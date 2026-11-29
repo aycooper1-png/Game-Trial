@@ -2181,6 +2181,7 @@ function paintTerr(i) {
   if (border) { b[o] = bc[0]; b[o + 1] = bc[1]; b[o + 2] = bc[2]; b[o + 3] = bc[3]; } else b[o + 3] = 0;
 }
 
+let quietClaim = 0;                                // > 0 while land is handed over peacefully (claim then starts no war)
 function claim(i, cid, conquer = false) {
   if (owner[i] || !isLand(i)) return false;
   const x = i % W, y = (i / W) | 0;
@@ -2191,7 +2192,7 @@ function claim(i, cid, conquer = false) {
     n.tiles--; n.sx -= x; n.sy -= y;
     if (n.tiles) { n.lx = n.sx / n.tiles + 0.5; n.ly = n.sy / n.tiles + 0.5; }
     aiOf[i] = 0;                                   // their buildings on this tile are now yours
-    provoke(n);
+    if (!quietClaim) provoke(n);                   // taken by force: war (land handed over in a deal or a surrender is not)
     game.bldDirty = true;
   }
   owner[i] = 1;
@@ -2493,9 +2494,28 @@ function atWar(a, b) {
   if (b === 'P') return !!game.nations[a].hostile;
   return game.dip.wars.has(opKey(a, b));
 }
+// a missile or shell already in the air when peace was made lands, but doesn't start the war again
+const firedBeforePeace = (m, who) => !!(m && who && who.peaceP != null && m.at != null && m.at <= who.peaceP);
+// peace (or surrender): every attack on that nation is called off, on every world; troops at the front and troops
+// still marching there turn round for their nearest fort
+function callOff(n) {
+  forWorlds(() => {
+    const ids = new Set();
+    for (const at of game.attacks) if (at.nation === n.id && !at.done && !at.defend) { at.done = true; at.calledOff = true; ids.add(at.id); }
+    for (const at of game.attacks) if (at.nation === n.id && !at.done && at.defend) { at.done = true; at.calledOff = true; ids.add(at.id); }
+    for (const a of game.armies) {
+      if (a.purpose !== 'attack' || !ids.has(a.attack)) continue;
+      const g = garrisons().sort((p, q) => tileDist(p.i, a.x, a.y) - tileDist(q.i, a.x, a.y))[0];
+      const from = idx(clamp(Math.floor(a.x), 0, W - 1), clamp(Math.floor(a.y), 0, H - 1));
+      const r = g && armyRoute(owner[from] ? from : nearestFrontierOwned(from), ...tileCenter(g.i), countryAt(g.i));
+      if (r) Object.assign(a, { pts: r.pts, spd: r.spd, ride: r.ride, k: 0, f: 0, x: r.pts[0][0], y: r.pts[0][1], purpose: 'home', home: g.i, dest: g.i, attack: undefined });
+      else { a.purpose = 'home'; a.attack = undefined; }   // no way back worked out: they join the nearest fort when they stop
+    }
+  });
+}
 function setWar(a, b, on) {
   if (on && !MODE().war) return;                   // peaceful: nobody goes to war
-  if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on && !was) warBegins(n); if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) forWorlds(() => wallsAfterWar(n)); } return; }
+  if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on && !was) warBegins(n); if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
   if (on) game.dip.wars.add(opKey(a, b)); else game.dip.wars.delete(opKey(a, b));
 }
 const allianceOf = id => game.alliances.find(al => al.members.includes(id)) || null;
@@ -2624,13 +2644,13 @@ function shoreOf(ocean, g) {
 // the way goods go between two places, over land and sea together: walking (or driving) on land, sailing on the sea,
 // with a stop to load the boat at each coast. Returns the tiles, or null. A boat is only boarded at a coast.
 let TP_G = null, TP_FROM = null, TP_ST = null, tpStamp = 0, tradeCache = new Map();
-function tradePath(a, b, seaCost = 0.6, board = 25, maxExp = 700000) {
+function tradePath(a, b, seaCost = 0.6, board = 25, maxExp = 700000, blk = false) {
   if (!TP_G) { TP_G = new Float64Array(N); TP_FROM = new Int32Array(N); TP_ST = new Int32Array(N); }
   const st = ++tpStamp, bx = b % W, by = (b / W) | 0, hk = 1;   // a greedy lean toward the goal: quick, and near enough the best
   const heapI = [], heapF = [];
   const push = (i, f) => { let k = heapI.length; heapI.push(i); heapF.push(f); while (k > 0) { const p = (k - 1) >> 1; if (heapF[p] <= f) break; heapI[k] = heapI[p]; heapF[k] = heapF[p]; k = p; } heapI[k] = i; heapF[k] = f; };
   const pop = () => { const top = heapI[0], li = heapI.pop(), lf = heapF.pop(); if (heapI.length) { let k = 0; for (;;) { let c = 2 * k + 1; if (c >= heapI.length) break; if (c + 1 < heapI.length && heapF[c + 1] < heapF[c]) c++; if (heapF[c] >= lf) break; heapI[k] = heapI[c]; heapF[k] = heapF[c]; k = c; } heapI[k] = li; heapF[k] = lf; } return top; };
-  const sea = i => biome[i] === OCEAN && !bridgeAt[i], ok = i => sea(i) || isLand(i) || bridgeAt[i];
+  const sea = i => biome[i] === OCEAN && !bridgeAt[i], ok = i => (sea(i) || isLand(i) || bridgeAt[i]) && !(blk && WBLK[i] && i !== a && i !== b);   // goods porters don't go through your walls
   TP_ST[a] = st; TP_G[a] = 0; TP_FROM[a] = -1; push(a, 0);
   let exp = 0, found = false;
   while (heapI.length && exp++ < maxExp) {
@@ -2676,8 +2696,8 @@ function shipGoods(from, to, res, opt = {}) {
   // from there), and what comes to you lands at your port, where your haulers take it on into stock
   if (!opt.troops && !opt.fromPort) {
     const R0 = techOf(from.side), flies = R0.has('flight');
-    const ck0 = WORLD + ':' + a + '>' + b + ':' + game.bridges.length;
-    if (!tradeCache.has(ck0)) { if (tradeCache.size > 60) tradeCache.clear(); tradeCache.set(ck0, tradePath(a, b, undefined, undefined, opt.maxExp)); }
+    const ck0 = WORLD + ':' + a + '>' + b + ':' + game.bridges.length + ':w' + wallVer;
+    if (!tradeCache.has(ck0)) { if (tradeCache.size > 60) tradeCache.clear(); tradeCache.set(ck0, tradePath(a, b, undefined, undefined, opt.maxExp, true)); }
     const P0 = tradeCache.get(ck0), wetWay = P0 && P0.some(t => biome[t] === OCEAN && !bridgeAt[t]);
     if (wetWay && !flies) {
       if (from.side === 'P' && opt.a == null) {
@@ -2697,12 +2717,13 @@ function shipGoods(from, to, res, opt = {}) {
   const [ax, ay] = tileCenter(a), [bx, by] = tileCenter(b);
   const smooth = P => {                           // straight stretches between corners, never over water
     const all = P.map(t => [t % W + 0.5, ((t / W) | 0) + 0.5]), key = [all[0]];
-    for (let i = 0; i < all.length - 1;) { let j = Math.min(all.length - 1, i + 30); while (j > i + 1 && crossesWater(all[i][0], all[i][1], all[j][0], all[j][1])) j--; key.push(all[j]); i = j; }
+    for (let i = 0; i < all.length - 1;) { let j = Math.min(all.length - 1, i + 30); while (j > i + 1 && (gw ? crossesBlock : crossesWater)(all[i][0], all[i][1], all[j][0], all[j][1])) j--; key.push(all[j]); i = j; }
     return polyLeg(key);
   };
   const legs = [];
-  const ck = WORLD + ':' + a + '>' + b + ':' + game.bridges.length;   // the same two towns trade often: remember the way
-  if (!tradeCache.has(ck)) { if (tradeCache.size > 60) tradeCache.clear(); tradeCache.set(ck, tradePath(a, b, undefined, undefined, opt.maxExp)); }
+  const gw = !opt.troops && WBLK_ANY();             // goods (not troops) go round your walls
+  const ck = WORLD + ':' + a + '>' + b + ':' + game.bridges.length + (gw ? ':w' + wallVer : '');   // the same two towns trade often: remember the way
+  if (!tradeCache.has(ck)) { if (tradeCache.size > 60) tradeCache.clear(); tradeCache.set(ck, tradePath(a, b, undefined, undefined, opt.maxExp, gw)); }
   let P = tradeCache.get(ck);
   if (opt.landOnly) P = overland(a, b, 60000) || P;
   const runs = [];                                 // the path cut into stretches of land and of sea
@@ -2891,7 +2912,7 @@ function handOver(t, to, C = null) {
   const b = buildingAt(t);
   if (!b) return;
   const land = settlementLand(b);
-  if (to === 'P') { const dom = C || nearestDomain(t % W, (t / W) | 0); for (const i of land) claim(i, dom.id, true); }
+  if (to === 'P') { const dom = C || nearestDomain(t % W, (t / W) | 0); quietClaim++; try { for (const i of land) claim(i, dom.id, true); } finally { quietClaim--; } }
   else for (const i of land) if (owner[i]) aiTake(to, i);
 }
 function nearestDomain(x, y) {
@@ -2975,11 +2996,17 @@ function aiThink(n) {
   const want = wants[0];
   const price = want ? CFG.buildings[want].cost.iron || 0 : 0;      // nations only keep iron, so that's the part they pay
   if (want && (n.iron || 0) >= price) { const sp = aiSpot(n, base % W, (base / W) | 0, 6); if (sp >= 0) { placeBuilding(sp, want); n.iron -= price; game.bldDirty = true; } }
-  // mine: a camp on any iron in its land that nobody works yet
+  // mine: a camp on iron in its land that no camp of theirs reaches yet, one per cluster, placed to reach the most of
+  // it (a big cluster gets another only where a good part is still out of reach)
+  const R = CFG.collectorReach, camps = byType('camp').filter(c => c.type === 'camp' && aiOf[c.i] === n.id + 1);
+  const reached = t => camps.some(c => { const dx = c.i % W - t % W, dy = ((c.i / W) | 0) - ((t / W) | 0); return dx * dx + dy * dy <= R * R; });
   for (const d of deposits) {
     if (d.type !== 'iron' || !d.tiles.length || aiOf[d.tiles[0]] !== n.id + 1) continue;
-    const t = d.tiles.find(q => aiOf[q] === n.id + 1 && !isHarvested(q) && !building[q]);
-    if (t !== undefined) { placeBuilding(t, 'camp'); game.bldDirty = true; break; }
+    const theirs = d.tiles.filter(q => aiOf[q] === n.id + 1), U = theirs.filter(q => !reached(q));
+    if (!U.length || (U.length < theirs.length && U.length < Math.max(AI_COLLECT.minNew, theirs.length * AI_COLLECT.minShare))) continue;
+    let t = -1, bn = 0;
+    for (const c of U) { if (building[c]) continue; let k = 0; for (const u of U) { const dx = u % W - c % W, dy = ((u / W) | 0) - ((c / W) | 0); if (dx * dx + dy * dy <= R * R) k++; } if (k > bn) { bn = k; t = c; } }
+    if (t >= 0) { placeBuilding(t, 'camp'); game.bldDirty = true; break; }
   }
   // 2) settle: a new settlement where a good patch of its land has none in reach
   const front = [...n.front];
@@ -3249,6 +3276,12 @@ function recomputeNetwork() {
 // Everything that travels (haulers, troops) picks the quickest mix of road and open country.
 // ======================================================================
 let NET = new Uint8Array(N);                     // bit 1: a road of yours on this tile, bit 2: one of your walls
+// Walls stop haulers (round 26): WBLK marks the wall tiles a hauler can't cross (not its fortresses, which are its
+// gates, and not the gaps cut where a road already ran when the wall went up), with the corner tiles that make a
+// diagonal wall solid. WSIDE marks the land right beside a wall, where haulers go faster ("slightly inferior roads").
+let WBLK = new Uint8Array(N), WSIDE = new Uint8Array(N), wallVer = 0;
+const WBLK_ANY = () => game.walls.length > 0;
+const WALL_SIDE = 0.7;                               // beside a wall: 70% of road speed (owner's number)
 let DEFM = new Uint8Array(N);                    // your walls and forts: how much harder this tile is to take (x10)
 let roads = [], roadsDirty = true, roadsAt = -9, graphNet = null;
 const roadWorks = r => r.works != null && r.works > game.time;   // a stretch your AI is rebuilding: closed until it's done
@@ -3328,6 +3361,7 @@ function tilePath(a, b, cost, maxExp = 30000) {
 const netCost = (side, follow) => i => {
   if (bridgeAt[i] && biome[i] === OCEAN) return 1.2;   // roads run over your bridges
   if (!isLand(i) || sideOf(i) !== side) return Infinity;
+  if (side > 0 && WBLK[i]) return Infinity;          // no road through a wall (only its gaps, and its fortresses)
   let c = biome[i] === MOUNTAIN ? 6 : biome[i] === DESERT ? 1.3 : 1;
   if (follow && (NET[i] & 1)) c *= 0.3;            // join the roads already there (to towns or to your mines) rather than run beside them
   else if (building[i]) c *= 4;
@@ -3373,7 +3407,7 @@ function wallLine(a, b, side) {
   return { pts: out, cum, len: cum[cum.length - 1], tiles: tl, bends: key.length - 2 };
 }
 // tiles -> a smooth line: straighten wherever the way ahead is clear, round the bends, then space the points evenly
-function smoothLine(tiles, ok) {
+function smoothLine(tiles, ok, cuts = 2) {
   const P = tiles.map(t => [t % W + 0.5, ((t / W) | 0) + 0.5]);
   const clear = (p, q) => {
     const n = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 2);
@@ -3387,7 +3421,7 @@ function smoothLine(tiles, ok) {
     key.push(P[j]); i = j;
   }
   let pts = key;
-  for (let it = 0; it < 2; it++) {                 // Chaikin: cut every corner, twice
+  for (let it = 0; it < cuts; it++) {              // Chaikin: cut every corner, twice
     if (pts.length < 3) break;
     const q = [pts[0]];
     for (let k = 0; k < pts.length - 1; k++) {
@@ -3426,8 +3460,10 @@ function unpackLine(p) {
 function makeLine(a, b, side, follow, maxExp) {
   const path = tilePath(a, b, netCost(side, follow), maxExp);
   if (!path) return null;
-  const cost = netCost(side, false);
-  return smoothLine(path, i => cost(i) <= 1.5 || i === a || i === b);
+  const cost = netCost(side, false), ok = i => cost(i) <= 1.5 || i === a || i === b;
+  const L = smoothLine(path, ok);
+  if (side > 0 && game.walls.length && !roadThroughWalls(L, true)) return smoothLine(path, ok, 0);   // rounded corners would clip a wall: keep the sharp ones
+  return L;
 }
 // The AI's road planner (C.A.I.S. road restructuring): the shape of the road from settlement a to settlement b that best
 // serves the buildings along it. It swings over to run right past a building where that costs little, and runs
@@ -3565,7 +3601,7 @@ function buildRoads() {
       if (have.has(key)) continue;
       if (budget-- <= 0) { roadsDirty = true; continue; }
       const L = makeLine(a, b, side, side > 0, 12000);
-      if (L) { roads.push({ ...L, key, side, kind: 'road', a, b }); have.set(key, [roads[roads.length - 1]]); changed = true; }
+      if (L && (side <= 0 || roadThroughWalls(L))) { roads.push({ ...L, key, side, kind: 'road', a, b }); have.set(key, [roads[roads.length - 1]]); changed = true; }
     }
     // 3. repairs: a road cut by an enemy whose two ends are both back in our hands is relaid after a while
     for (const [key, rs] of have) {
@@ -3573,7 +3609,7 @@ function buildRoads() {
       if (r0.side !== side || !rs.every(r => r.cut != null) || game.time - Math.max(...rs.map(r => r.cut)) < RC.repair) continue;
       if (sideOf(r0.a) !== side || sideOf(r0.b) !== side || budget-- <= 0) continue;
       const L = makeLine(r0.a, r0.b, side, side > 0, 12000);
-      if (!L || L.tiles.some(t => roadEnemy(side, t))) continue;
+      if (!L || L.tiles.some(t => roadEnemy(side, t)) || (side > 0 && !roadThroughWalls(L))) continue;
       roads = roads.filter(r => r.key !== key);
       roads.push({ ...L, key, side, kind: 'road', a: r0.a, b: r0.b });
       changed = true;
@@ -3594,8 +3630,59 @@ function markNet() {
   // a wall stands while both its fortresses do (even in enemy hands: it may yet be won back); a breached one carries no one
   game.walls = game.walls.filter(w => building[w.a] === BLD_CODE.fort && building[w.b] === BLD_CODE.fort);
   for (const w of game.walls) if (wallState(w) !== 'breached') for (const t of w.tiles) if (owner[t]) NET[t] |= 2;
+  wallBlocks();
   graphNet = null;
   markDefense();
+}
+// the tiles a wall is made of, with a corner tile wherever it steps diagonally (so nothing slips between two corners)
+function wallSolid(w) {
+  const out = [];
+  for (let k = 0; k < w.tiles.length; k++) {
+    const t = w.tiles[k]; out.push(t);
+    const u = w.tiles[k + 1];
+    if (u == null) continue;
+    const x1 = t % W, y1 = (t / W) | 0, x2 = u % W, y2 = (u / W) | 0;
+    if (Math.abs(x2 - x1) === 1 && Math.abs(y2 - y1) === 1) { const c = idx(x2, y1); out.push(isLand(c) ? c : idx(x1, y2)); }
+  }
+  return out;
+}
+const roadTiles = () => { const S = new Set(); for (const r of roads) if (r.side > 0) for (const t of r.tiles) S.add(t); for (const c of game.connects) for (const t of c.tiles) S.add(t); return S; };
+function wallBlocks() {
+  WBLK.fill(0); WSIDE.fill(0); wallVer++;
+  if (!game.walls.length) return;
+  let RT = null;
+  for (const w of game.walls) {
+    if (!w.gaps) { RT = RT || roadTiles(); w.gaps = wallSolid(w).filter(t => RT.has(t)); }   // a road already there: a gap is left for it
+    if (wallState(w) === 'breached') continue;    // a breach lets everyone through
+    const gaps = new Set(w.gaps);
+    for (const t of wallSolid(w)) if (owner[t] && !gaps.has(t) && building[t] !== BLD_CODE.fort && (isLand(t) || bridgeAt[t])) WBLK[t] = 1;
+  }
+  for (const w of game.walls) {
+    if (wallState(w) === 'breached') continue;
+    for (const t of w.tiles) {
+      const x = t % W, y = (t / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!inb(x + dx, y + dy)) continue; const u = idx(x + dx, y + dy); if (!WBLK[u] && isLand(u)) WSIDE[u] = 1; }
+    }
+  }
+}
+// a road may not run through a wall: only through a gap, or through (or right beside) one of its fortresses, the gate.
+// Fortress-side crossings become gaps. false: the road would cut through the wall.
+function roadThroughWalls(L, dry) {
+  if (!L || !game.walls.length) return true;
+  const hit = L.tiles.filter(t => WBLK[t]);
+  if (!hit.length) return true;
+  const atGate = t => game.walls.some(w => [w.a, w.b].some(f => building[f] === BLD_CODE.fort && Math.max(Math.abs(f % W - t % W), Math.abs(((f / W) | 0) - ((t / W) | 0))) <= 2));
+  if (!hit.every(atGate)) return false;
+  if (!dry) { for (const t of hit) for (const w of game.walls) if (wallSolid(w).includes(t)) { w.gaps = [...(w.gaps || []), t]; break; } wallBlocks(); }
+  return true;
+}
+// how fast a hauler goes over a tile off the road: like everyone, plus the quick going beside a wall
+const hSpeed = i => (WSIDE[i] ? Math.max(terrSpeed(i), WALL_SIDE / FLEET.car.offRoad) : terrSpeed(i));
+// does the straight line from a to b cross water or (for haulers) a wall? (the tiles at both ends don't count)
+function crossesBlock(ax, ay, bx, by) {
+  const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 3)), a = tileAt(ax, ay), b = tileAt(bx, by);
+  for (let k = 1; k < n; k++) { const x = Math.floor(ax + (bx - ax) * k / n), y = Math.floor(ay + (by - ay) * k / n); if (!inb(x, y)) continue; const i = idx(x, y); if (i === a || i === b) continue; if (wet(i) || WBLK[i]) return true; }
+  return false;
 }
 function markDefense() {
   DEFM.fill(0);
@@ -3655,19 +3742,20 @@ function crossesWater(ax, ay, bx, by) {
 }
 let landWayCache = new Map(), longWayCache = new Map();
 // the way over land (and bridges) from one point to another, as corner points; null if there is none
-function landWay(ax, ay, bx, by) {
+function landWay(ax, ay, bx, by, hb = false) {
   const a = idx(clamp(Math.floor(ax), 0, W - 1), clamp(Math.floor(ay), 0, H - 1)), b = idx(clamp(Math.floor(bx), 0, W - 1), clamp(Math.floor(by), 0, H - 1));
-  const key = WORLD + ':' + (a * N + b) + ':' + game.bridges.length;
+  const key = WORLD + ':' + (a * N + b) + ':' + game.bridges.length + (hb ? 'h' + wallVer : '');
   if (landWayCache.has(key)) return landWayCache.get(key);
   if (landWayCache.size > 6000) { let k = 0; for (const old of landWayCache.keys()) { landWayCache.delete(old); if (++k >= 2000) break; } }   // full: forget the oldest third (forgetting all at once made big fleets search again and again)
   let out = null;
   if (!wet(a) && !wet(b) && landGroup(a) === landGroup(b)) {
-    const cost = i => (wet(i) ? Infinity : 1 / terrSpeed(i));
+    const cost = hb ? (i => (wet(i) || (WBLK[i] && i !== a && i !== b) ? Infinity : 1 / hSpeed(i))) : (i => (wet(i) ? Infinity : 1 / terrSpeed(i)));
+    const cross = hb ? crossesBlock : crossesWater;
     // a long way round a bay or a big lake is worked out once for each 8×8 patch of starting tiles and shared by
     // everything starting there (a big fleet would otherwise search the whole coast once per hauler, for seconds)
-    const blk = (((ay / 8) | 0) * 1000 + ((ax / 8) | 0)) + ':' + b + ':' + WORLD + ':' + game.bridges.length;
+    const blk = (((ay / 8) | 0) * 1000 + ((ax / 8) | 0)) + ':' + b + ':' + WORLD + ':' + game.bridges.length + (hb ? 'h' + wallVer : '');
     let P = null, far = longWayCache.get(blk);
-    if (far && far.rep !== a && !crossesWater(ax, ay, far.rep % W + 0.5, ((far.rep / W) | 0) + 0.5) && landGroup(far.rep) === landGroup(a)) P = far.P ? [a, ...far.P] : null;
+    if (far && far.rep !== a && !cross(ax, ay, far.rep % W + 0.5, ((far.rep / W) | 0) + 0.5) && landGroup(far.rep) === landGroup(a)) P = far.P ? [a, ...far.P] : null;
     else {
       P = tilePath(a, b, cost, 40000);
       if (!P) {
@@ -3682,7 +3770,7 @@ function landWay(ax, ay, bx, by) {
       const all = [[ax, ay], ...pts, [bx, by]];
       while (i < all.length - 1) {
         let j = Math.min(all.length - 1, i + 30);
-        while (j > i + 1 && crossesWater(all[i][0], all[i][1], all[j][0], all[j][1])) j--;
+        while (j > i + 1 && cross(all[i][0], all[i][1], all[j][0], all[j][1])) j--;
         key2.push(all[j]); i = j;
       }
       out = key2;
@@ -3697,13 +3785,14 @@ function keepOnLand(r, prof) {
   let extra = 0, wetLeg = false;
   for (let k = 0; k < r.pts.length - 1; k++) {
     const [x0, y0] = r.pts[k], [x1, y1] = r.pts[k + 1], sp = r.spd[k];
-    const way = sp <= prof.off * 1.01 && crossesWater(x0, y0, x1, y1) ? landWay(x0, y0, x1, y1) : null;
+    const cross = prof.hauler && WBLK_ANY() ? crossesBlock : crossesWater;   // haulers can't go through walls either
+    const way = sp <= prof.off * 1.01 && cross(x0, y0, x1, y1) ? landWay(x0, y0, x1, y1, cross === crossesBlock) : null;
     if (way) {
       for (let m = 1; m < way.length; m++) { pts.push(way[m]); spd.push(sp); via.push(null); }
       let L = 0; for (let m = 1; m < way.length; m++) L += Math.hypot(way[m][0] - way[m - 1][0], way[m][1] - way[m - 1][1]);
       extra += (L - Math.hypot(x1 - x0, y1 - y0)) / sp;
     } else {
-      if (sp <= prof.off * 1.01 && crossesWater(x0, y0, x1, y1)) wetLeg = true;   // no way round: porters and carts don't swim
+      if (sp <= prof.off * 1.01 && cross(x0, y0, x1, y1)) wetLeg = true;   // no way round: porters and carts don't swim (nor climb walls)
       pts.push(r.pts[k + 1]); spd.push(sp); via.push(r.via ? r.via[k] : null);
     }
   }
@@ -3730,7 +3819,7 @@ function findRoute(ax, ay, bx, by, prof) {
 function findRoute0(ax, ay, bx, by, prof) {
   // `avoid`: how much a vehicle dislikes leaving the road when it picks its way (porters 1: they cut across freely;
   // self-driving haulers stay on the road to the point nearest where they're going). It sways the choice, not the speed.
-  const av = prof.avoid || 1, offW = (x0, y0, x1, y1) => offTime(x0, y0, x1, y1, prof.off) * av;
+  const av = prof.avoid || 1, offW = (x0, y0, x1, y1) => offTime(x0, y0, x1, y1, prof.off, !!prof.hauler) * av;
   const direct = offW(ax, ay, bx, by);
   const G = netGraph();
   const plain = { pts: [[ax, ay], [bx, by]], spd: [prof.off], len: direct };
@@ -3811,7 +3900,7 @@ const boatTier = R => R.has('computing') ? 'container' : R.has('petroleum') ? 'f
 // a hauler in domain C: how fast it goes on and off the road, and what it carries
 function haulProf(C) {
   const t = FLEET.car.tiers[Math.max(0, fleetTarget('car'))], st = { speed: t.speed, cargo: t.cargo };
-  return { off: st.speed * CFG.roads.offRoad, road: st.speed, wall: 0, cargo: st.cargo, land: true };
+  return { off: st.speed * CFG.roads.offRoad, road: st.speed, wall: 0, cargo: st.cargo, land: true, hauler: true };
 }
 // troops: on foot (or horse, or truck) off-road; faster on roads, and along walls
 function troopProf() {
@@ -3925,12 +4014,12 @@ const sideOf = i => (owner[i] ? countryOf[i] + 1 : -aiOf[i]);        // whose la
 // how fast you can go over a tile, off the network: mountains and ice are slow going (roads and walls are full speed)
 const terrSpeed = i => NET[i] || bridgeAt[i] ? 1 : biome[i] === MOUNTAIN ? CFG.terrainSpeed.mountain : biome[i] === POLAR ? CFG.terrainSpeed.polar : 1;
 // seconds to go straight across country from a to b at `off` tiles/s, slowed by the ground on the way
-function offTime(ax, ay, bx, by, off) {
-  const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.min(120, Math.ceil(len)));
+function offTime(ax, ay, bx, by, off, hauler = false) {
+  const len = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.min(120, Math.ceil(len))), spf = hauler ? hSpeed : terrSpeed;
   let t = 0;
   for (let k = 0; k < n; k++) {
     const f = (k + 0.5) / n, x = Math.floor(ax + (bx - ax) * f), y = Math.floor(ay + (by - ay) * f);
-    t += len / n / (off * (inb(x, y) ? terrSpeed(idx(x, y)) : 1));
+    t += len / n / (off * (inb(x, y) ? spf(idx(x, y)) : 1));
   }
   return t;
 }
@@ -4108,7 +4197,7 @@ function recomputeBuildings() {
       }
       b.peak = Math.max(b.peak ?? lvl, lvl);
     }
-    if (def.use) c.pw.need += def.use;
+    if (def.use && !(b.type === 'chipfab' && b.halt)) c.pw.need += def.use;   // a chip factory switched off or paused draws nothing
     if (b.type === 'computer') c.pw.compMW += COMP[b.lvl || 0].mw;   // the computer itself is exempt from its own saving
     if (b.type === 'burner') c.pw.burners++;
     if (b.type === 'solar') c.pw.solar++;
@@ -5533,7 +5622,7 @@ function scaledTier(kind, t) {
 const tierOf = v => scaledTier(v.kind, workTier(v));
 function carProf(v) {
   const T = tierOf(v);
-  return { off: T.speed * FLEET.car.offRoad, road: T.speed, wall: 0, cargo: T.cargo, land: true, avoid: T.stick || 1 };
+  return { off: T.speed * FLEET.car.offRoad, road: T.speed, wall: 0, cargo: T.cargo, land: true, avoid: T.stick || 1, hauler: true };
 }
 // a domain's settlement nearest a spot, or null if it has none
 function nearestSettlement(C, x, y) {
@@ -6620,7 +6709,7 @@ function bridgeRoadPlan(br) {
     const S = settlementsOf(C).filter(q => landmass[q.i] === landmass[e]).sort((p, q) => tileDist(p.i, ...tileCenter(e)) - tileDist(q.i, ...tileCenter(e)))[0];
     if (!S) continue;
     const to = countryAt(f) === C ? f : e, L = makeLine(S.i, to, sideOf(S.i), true, 40000);
-    if (L && !lines.some(x => x.a === S.i)) lines.push({ ...L, a: S.i, b: to, side: sideOf(S.i) });
+    if (L && roadThroughWalls(L, true) && !lines.some(x => x.a === S.i)) lines.push({ ...L, a: S.i, b: to, side: sideOf(S.i) });
     if (to === f) break;                            // one road right across serves both ends
   }
   const stone = lines.reduce((t, L) => t + Math.max(CFG.roads.connectMin, Math.ceil(L.len * CFG.roads.connectPerTile)), 0);
@@ -6652,7 +6741,7 @@ function bridgeConnect(key) {
   if (!P.lines.length || !C) { toast('No settlement of yours near either end to connect.'); return false; }
   if (C.res.stone < P.cost.stone) { toast(`Not enough stone: ${P.cost.stone} needed.`); return false; }
   C.res.stone -= P.cost.stone;
-  for (const L of P.lines) { const k = Math.min(L.a, L.b) + ':' + Math.max(L.a, L.b); game.noRoad = (game.noRoad || []).filter(x => x !== k); roads.push({ pts: L.pts, cum: L.cum, len: L.len, tiles: L.tiles, key: k, side: L.side, kind: 'road', a: L.a, b: L.b, bridge: true }); }
+  for (const L of P.lines) { roadThroughWalls(L); const k = Math.min(L.a, L.b) + ':' + Math.max(L.a, L.b); game.noRoad = (game.noRoad || []).filter(x => x !== k); roads.push({ pts: L.pts, cum: L.cum, len: L.len, tiles: L.tiles, key: k, side: L.side, kind: 'road', a: L.a, b: L.b, bridge: true }); }
   markNet(); graphVer++; planCache.key = null; game.netDirty = true;
   toast(`Road laid over the bridge (${P.cost.stone} stone).`);
   return true;
@@ -6714,7 +6803,7 @@ function roadToBridge(S) {
   }
   if (!best) return;
   const to = sideOf(best.f) === side ? best.f : best.e, L = makeLine(S.i, to, side, true, 40000);
-  if (!L) return;
+  if (!L || !roadThroughWalls(L)) return;
   roads.push({ ...L, key: Math.min(S.i, to) + ':' + Math.max(S.i, to), side, kind: 'road', a: S.i, b: to, bridge: true });
   markNet(); graphVer++; planCache.key = null; game.netDirty = true;
 }
@@ -7024,7 +7113,7 @@ function moveAlong(a, dt, gate) {
     const [x0, y0] = a.pts[a.k], [x1, y1] = a.pts[a.k + 1], seg = Math.hypot(x1 - x0, y1 - y0);
     if (gate && game.bridges.length && !bridgeGate(gate, lerp(x0, x1, seg ? a.f / seg : 0), lerp(y0, y1, seg ? a.f / seg : 0), x1, y1)) break;   // a bridge it must take its turn on
     const px = Math.floor(lerp(x0, x1, seg ? a.f / seg : 0)), py = Math.floor(lerp(y0, y1, seg ? a.f / seg : 0));
-    const sp = (a.spd[a.k] || 1) * (a.ride && a.ride[a.k] ? 1 : inb(px, py) ? terrSpeed(idx(px, py)) : 1);   // slower over mountains, off the road
+    const sp = (a.spd[a.k] || 1) * (a.ride && a.ride[a.k] ? 1 : inb(px, py) ? (gate === 'road' ? hSpeed : terrSpeed)(idx(px, py)) : 1);   // slower over mountains, off the road (haulers: quicker beside a wall)
     const left = seg - a.f, step = sp * Math.min(move, 0.25);
     if (step < left) { a.f += step; move -= Math.min(move, 0.25); } else { move -= left / sp; a.f = 0; a.k++; }
   }
@@ -7324,6 +7413,13 @@ function autoDefend(dt) {
   const pressing = r => r.budget / (1 + game.attacks.filter(a => a.defend && a.nation === r.n).reduce((t, a) => t + a.units + a.coming, 0));
   waves.sort((p, q) => pressing(q) - pressing(p));
   for (const r of waves) {
+    const bw = beyondWall(r);
+    if (bw && !bw.out) {                           // beyond the wall: the troops hold the wall and let that land go
+      r.atWall = true;
+      for (const t of bw.region) if (game.lost.has(t)) game.lost.delete(t);
+      continue;
+    }
+    r.atWall = false;
     let def = game.attacks.find(a => a.defend && a.nation === r.n && Math.hypot(a.tx - r.lx, a.ty - r.ly) < 30);
     const want = Math.ceil(r.budget * 1.3) - (def ? def.units + def.coming : 0);
     if (want < 2) continue;
@@ -7378,6 +7474,60 @@ function autoDefend(dt) {
     toast(`Your troops are marching to take back the fortress ${n.short} captured.`);
     break;
   }
+}
+// An invasion of land on the far side of one of your walls (round 26, owner's rule). The wall's garrison weighs
+// itself against the wave: stronger by more than a quarter, it goes out if 15+ tiles lie beyond the wall there;
+// about as strong (within a quarter either way), if 30+ do; weaker, it never goes out. Buildings (or a road) of yours
+// out there make it go out too, unless it's weaker. Otherwise the troops hold the wall and its forts, the enemy may
+// come up to it, and the land out there isn't taken back. null: no wall between the wave and your heartland.
+const WALL_OUT = { strong: 15, even: 30, margin: 0.25 };   // tiles (owner's numbers); within 25% = about as strong (AI's number, approved)
+function beyondWall(r) {
+  if (!game.walls.length || r.lx == null) return null;
+  if (r.bwAt != null && game.time - r.bwAt < 4 && r.bw !== undefined) return r.bw;   // worked out every few seconds
+  r.bwAt = game.time;
+  r.bw = null;
+  const C = liveCountry(r.dom) || nearestDomain(r.lx, r.ly), core = C && nearestSettlement(C, C.lx, C.ly);
+  if (!C || !core) return null;
+  const [cx, cy] = tileCenter(core.i);
+  // the nearest standing wall of that territory, and the side of it the wave is on (seen from the wall right there)
+  let best = null;
+  for (const w of game.walls) {
+    if (wallState(w) === 'breached' || countryAt(w.a) !== C || w.pts.length < 3) continue;
+    for (let k = 0; k < w.pts.length; k += 2) { const d = Math.hypot(w.pts[k][0] - r.lx, w.pts[k][1] - r.ly); if (!best || d < best.d) best = { w, k, d }; }
+  }
+  if (!best || best.d > 30) return null;
+  const sideOfW = (w, k, x, y) => {               // +1 / -1: which side of the wall's line at point k
+    const p = w.pts[k], a = w.pts[Math.max(0, k - 3)], b = w.pts[Math.min(w.pts.length - 1, k + 3)];
+    return Math.sign((b[0] - a[0]) * (y - p[1]) - (b[1] - a[1]) * (x - p[0]));
+  };
+  const nearK = (w, x, y) => { let kk = 0, dd = Infinity; for (let k = 0; k < w.pts.length; k++) { const d = Math.hypot(w.pts[k][0] - x, w.pts[k][1] - y); if (d < dd) { dd = d; kk = k; } } return [kk, dd]; };
+  const { w } = best, [kw] = nearK(w, r.lx, r.ly), sw = sideOfW(w, kw, r.lx, r.ly);
+  const [kc] = nearK(w, cx, cy);
+  if (!sw || sw === sideOfW(w, kc, cx, cy)) return null;   // the wave is on your side of the wall
+  // something of yours out there: a point beyond the wall (on the wave's side, alongside the wall, not past its ends)
+  const outThere = (x, y) => { const [k, d] = nearK(w, x, y); return d <= 60 && k > 0 && k < w.pts.length - 1 && sideOfW(w, k, x, y) === sw; };
+  // how deep the land beyond runs at that stretch: from the wall straight out, over your land (and land just lost)
+  const ours = t => countryAt(t) === C || game.lost.has(t);
+  let depth = 0;
+  for (let k = Math.max(1, kw - 6); k <= Math.min(w.pts.length - 2, kw + 6); k += 3) {
+    const a = w.pts[k - 1], b = w.pts[k + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    let nx = -(b[1] - a[1]) / L, ny = (b[0] - a[0]) / L;
+    if (Math.sign((b[0] - a[0]) * ny - (b[1] - a[1]) * nx) !== sw) { nx = -nx; ny = -ny; }
+    let d = 1;
+    for (; d < 80; d += 0.5) { const x = Math.floor(w.pts[k][0] + nx * d), y = Math.floor(w.pts[k][1] + ny * d); if (!inb(x, y) || !ours(idx(x, y))) break; }
+    depth = Math.max(depth, Math.floor(d));
+  }
+  let mine = false;
+  for (const b of game.buildings) { if (b.type === 'fort' && (b.i === w.a || b.i === w.b)) continue; if (owner[b.i] && countryAt(b.i) === C && outThere(...tileCenter(b.i))) { mine = true; break; } }
+  if (!mine) for (const q of [...roads.filter(x => x.side > 0), ...game.connects]) { for (let m = 0; m < q.pts.length && !mine; m += 3) if (owner[tileAt(...q.pts[m])] && countryAt(tileAt(...q.pts[m])) === C && outThere(...q.pts[m])) mine = true; if (mine) break; }
+  // the wall's own force: the troops in its forts (all the forts it's joined to), and those marching to them
+  const G = wallGroups().find(g => g.some(f => f.i === w.a || f.i === w.b)) || [w.a, w.b].map(f => buildingAt(f)).filter(Boolean);
+  const force = G.reduce((t, f) => t + (f.units || 0), 0) + game.armies.filter(a => a.purpose === 'home' && G.some(f => f.i === a.dest)).reduce((t, a) => t + a.n, 0);
+  const foe = r.budget, M = WALL_OUT.margin;
+  const rel = force > foe * (1 + M) ? 'strong' : force >= foe * (1 - M) ? 'even' : 'weak';
+  const out = rel === 'weak' ? false : mine || depth >= (rel === 'strong' ? WALL_OUT.strong : WALL_OUT.even);
+  r.bw = { depth, mine, force: Math.round(force), rel, out, region: [...game.lost.keys()].filter(t => outThere(...tileCenter(t))) };
+  return r.bw;
 }
 // forts joined by walls share their troops: in quiet times they spread out evenly along the wall; when a threat comes
 // near, they gather at the fort closest to it
@@ -7466,6 +7616,7 @@ function endAttack(at) {
     }
   }
   const nat = game.nations[at.nation];
+  if (at.calledOff) { if (at.start >= 1 && !at.defend) toast(`Peace with ${nat ? nat.short : 'the enemy'}: your attack is called off and the troops head home.`); return; }
   if (at.start >= 1 && at.defend) toast(`Your defenders are done near ${nat ? nat.short : 'the enemy'}'s border: ${Math.round(at.killed || 0)} invaders fell, you lost ${Math.round(at.lost || 0)}${at.units >= 1 ? `, ${Math.floor(at.units)} going back to their fort` : ''}.`);
   else if (at.start >= 1) toast(`Attack on ${nat ? nat.short : 'the enemy'} is over: ${Math.round(at.killed || 0)} of theirs fell, you lost ${Math.round(at.lost || 0)}${at.units >= 1 ? `, ${Math.floor(at.units)} are heading back` : ''}.`);
 }
@@ -7870,21 +8021,21 @@ function worldSave() {
       green: WORLD ? greenRuns() : undefined, terra: WORLD ? planetTerra[WORLD] || null : undefined,
       v: SAVE_V, seed: SEED, savedAt: Date.now(), gmode: game.gmode, time: game.time, active: game.active, peakPop: game.peakPop,
       sendPct: game.sendPct, troopPct: game.troopPct, recruit: game.recruit, warhead: game.warhead, debug: !!game.debug, debugSnap: game.debugSnap || null,
-      connects: game.connects.map(c => [c.a, c.b, packLine(c)]), walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0 }]),
+      connects: game.connects.map(c => [c.a, c.b, packLine(c)]), walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
       research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts }, style: game.style || null, cutState: game.cutState || null, noRoad: game.noRoad || [],
       countries: game.countries.map(c => {
         const res = {};
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
-        return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res };
+        return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null };
       }),
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
-        sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, supply: b.supply || null, paused: !!b.paused, only: !!b.shuttleOnly } : undefined,
+        sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, supply: b.supply || null, paused: !!b.paused, only: !!b.shuttleOnly, made: b.made || 0, q: b.rocketQ || 0 } : undefined,
         site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
         field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined })),
       shipments: game.shipments.map(S => ({ res: S.res, to: S.to, w: S.w, troops: S.troops, on: S.on })),
@@ -7934,6 +8085,7 @@ function loadGame(sv) {
   for (const sc of sv.countries) {
     const c = newCountry({ people: sc.people, res: sc.res });
     Object.assign(c, { short: sc.short, full: sc.full, tier: sc.tier, alive: sc.alive, mergedInto: sc.mergedInto, hex: sc.hex, sign: sc.sign });
+    if (sc.chip) c.chip = sc.chip;
   }
   // a chain of merges that goes round in a circle (an older save) is cut: those territories simply stay gone
   for (const c of game.countries) { const seen = new Set(); let d = c; while (d && !d.alive && d.mergedInto >= 0) { if (seen.has(d.id)) { d.mergedInto = -1; break; } seen.add(d.id); d = game.countries[d.mergedInto]; } }
@@ -7970,8 +8122,9 @@ function loadGame(sv) {
     if (sb.inv) b.inv = sb.inv;
     if (sb.sow) b.toSow = sb.sow;
     if (sb.lvl) b.lvl = sb.lvl;
+    if (sb.gl != null) b.gl = sb.gl;               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
-    if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.supply = sb.sp.supply; b.paused = sb.sp.paused; b.shuttleOnly = sb.sp.only; }
+    if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.supply = sb.sp.supply; b.paused = sb.sp.paused; b.shuttleOnly = sb.sp.only; b.made = sb.sp.made ?? (sb.sp.rocket != null ? 1 : 0); b.rocketQ = sb.sp.q || 0; }
     if (sb.site) b.site = { ...sb.site, cost: sb.site.cost || {} };   // its delivery (if one was on the way) sets out again
     if (sb.raze) b.raze = { ...sb.raze, since: game.time, h: null };
     if (sb.field) {
@@ -8034,7 +8187,7 @@ function loadGame(sv) {
   roads = (sv.roads || []).map(r => ({ ...unpackLine(r.p), key: r.k, side: r.s, kind: 'road', a: r.a, b: r.b, ...(r.c != null ? { cut: r.c } : {}), ...(r.w ? { works: (sv.time || 0) + r.w } : {}), ...(r.l0 != null ? { len0: r.l0, bent: true } : {}), ...(r.n ? { lanes: r.n } : {}) }));
   buildRoads();
   for (const [a, b, P] of sv.connects || []) { const L = P ? unpackLine(P) : building[a] && makeLine(a, b, sideOf(a), true, 20000); if (L && building[a]) game.connects.push({ a, b, ...L }); }
-  for (const [a, b, P, X] of sv.walls || []) { const L = P ? unpackLine(P) : building[a] && building[b] && wallLine(a, b, sideOf(a)); if (L && building[a] && building[b]) game.walls.push({ a, b, ...L, dmg: (X && X.dmg) || 0, up: (X && X.up) || {}, stock: (X && X.stock) || 0 }); }
+  for (const [a, b, P, X] of sv.walls || []) { const L = P ? unpackLine(P) : building[a] && building[b] && wallLine(a, b, sideOf(a)); if (L && building[a] && building[b]) game.walls.push({ a, b, ...L, dmg: (X && X.dmg) || 0, up: (X && X.up) || {}, stock: (X && X.stock) || 0, gaps: (X && X.gaps) || undefined }); }
   markNet();
   for (const b of game.buildings) if (b.site) { b.site.car = null; b.site.cars = 0; b.site.claim = 0; b.site.ready = boxSum(b.site.need) < 0.01; }
   for (const b of game.buildings) { b.claim = 0; b.supplying = false; }
@@ -8142,7 +8295,7 @@ function gunStep(dt) {
 }
 function launchShot(b, x1, y1, w, nation = null, nuke = false) {
   const Wp = CFG.weapons[w], [x0, y0] = tileCenter(b.i);
-  game.missiles.push({ x0, y0, x1, y1, t: 0, dur: Math.max(0.6, Math.hypot(x1 - x0, y1 - y0) / Wp.speed) * (nuke ? 1.3 : 1), w, ai: nation ? nation.id : -1, nuke });
+  game.missiles.push({ at: game.time, x0, y0, x1, y1, t: 0, dur: Math.max(0.6, Math.hypot(x1 - x0, y1 - y0) / Wp.speed) * (nuke ? 1.3 : 1), w, ai: nation ? nation.id : -1, nuke });
 }
 function fireMissile(tx, ty) {
   const { inR, ready } = pickWeapon(tx, ty);
@@ -8207,7 +8360,7 @@ function explode(x, y, m) {
   const Wp0 = CFG.weapons[m.w], Wp = m.nuke ? { ...Wp0, radius: CFG.nuke.radius, damage: CFG.nuke.damage } : Wp0;
   const R = Wp.radius, cx = Math.floor(x), cy = Math.floor(y), before = everyone();
   if (m.ai < 0 && (m.w === 'missile' || m.nuke)) styleAdd(m.nuke ? 'nukes' : 'missiles', 1);   // yours
-  if (m.nuke) nukeFallout(x, y, R);
+  if (m.nuke) nukeFallout(x, y, R, m);
   const foe = m.ai >= 0 ? game.nations[m.ai] : null;
   const hit = new Map();                           // nation or country -> tiles hit
   let wrecked = 0, damaged = 0, ruined = 0, touched = !!m.nuke;   // touched: a building or wall was in the blast
@@ -8239,7 +8392,7 @@ function explode(x, y, m) {
     for (const t of w.tiles) if (Math.hypot(t % W + 0.5 - x, ((t / W) | 0) + 0.5 - y) <= R + 0.5) k++;
     if (k) { damageWall(w, Wp.damage * Math.min(4, 0.6 + k * 0.4) * (m.nuke ? 3 : 1)); touched = true; }
   }
-  if (!foe) for (const who of hit.keys()) if (who.col) provoke(who);   // you shelled a nation: that's war
+  if (!foe) for (const who of hit.keys()) if (who.col && !firedBeforePeace(m, who)) provoke(who);   // you shelled a nation: that's war (not a shot fired before peace was made)
   let lost = 0;                                    // expeditions caught in the blast are gone
   for (const e of game.expeditions) {
     if (e.done || Math.hypot(e.x - x, e.y - y) > R + 0.8) continue;
@@ -8262,7 +8415,7 @@ function explode(x, y, m) {
 function floatText(x, y, text, color) { game.floats.push({ x, y, text, color, t: 0 }); }
 // a nuclear blast: besides wrecking every building in reach, it kills the people and troops of whoever lives there,
 // in proportion to how much of their land it covers, and burns out the land at its centre
-function nukeFallout(x, y, R) {
+function nukeFallout(x, y, R, m) {
   const share = new Map();
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
     if (dx * dx + dy * dy > R * R || !inb(Math.floor(x) + dx, Math.floor(y) + dy)) continue;
@@ -8277,7 +8430,7 @@ function nukeFallout(x, y, R) {
     const f = Math.min(0.8, 3 * t / Math.max(1, who.tiles));
     who.people *= 1 - f;
     if (who.units != null) who.units *= 1 - f;
-    if (who.col) provoke(who);
+    if (who.col && !firedBeforePeace(m, who)) provoke(who);
   }
   for (const at of game.attacks) if (Math.hypot(at.lx - x, at.ly - y) < R) at.units *= 0.2;
   for (const r of game.raids) if (r.lx != null && Math.hypot(r.lx - x, r.ly - y) < R) r.budget *= 0.2;
@@ -9986,6 +10139,11 @@ function megaPos(k) {                              // where it hangs in space, i
   const [cx, cy] = worldAnchor(M.w), r = worldOrbitR(M.w), a = (M.ang || 0) + game.time * 0.04;
   return [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.85];
 }
+// the reusable rocket that took a megaproject's load lands back on its pad, empty, to be fuelled again
+function megaShuttleBack(M) {
+  const sh = M.run && M.run.sh != null && game.shuttles.find(q => q.id === M.run.sh);
+  if (sh && sh.state === 'mega') { sh.state = 'docked'; sh.mega = null; sh.since = game.time; sh.plan = []; sh.cargo = {}; sh.people = 0; }
+}
 function startMega(k, b) {
   const K = MEGA[k], M = megaOf(k);
   if (needsComputer(`The ${K.name}`)) return false;
@@ -9993,7 +10151,7 @@ function startMega(k, b) {
   if (M) { M.pad = b.i; M.padW = WORLD; M.short = null; toast(`The ${K.name}'s loads now go up from this launch pad.`); return true; }
   const st = { stage: 'building', pad: b.i, padW: WORLD, w: WORLD, runs: 0, run: null, ang: Math.random() * Math.PI * 2 };
   if (k === 'dyson') game.dyson = st; else game.warp = st;
-  toast(`Work begins on the ${K.name}: ${K.runs} rocketloads of ${costText(megaChunk(k))} each, ${k === 'dyson' ? 'flown to the sun' : `assembled in orbit round ${WORLDS[WORLD].name}`}.`);
+  toast(`Work begins on the ${K.name}: ${K.runs} rocketloads of ${costText(megaChunk(k))} each, ${k === 'dyson' ? 'flown to the sun' : `assembled in orbit round ${WORLDS[WORLD].name}`}${megaByShuttle() ? ', carried by your reusable rockets' : `, each on a ${rocketCost(countryAt(b.i))}-iron rocket this pad builds (the pad is busy until it's done)`}.`);
   return true;
 }
 function stepMega(k, dt) {
@@ -10005,21 +10163,40 @@ function stepMega(k, dt) {
     if (M.run.t < M.run.T) return;
     if (M.run.leg === 'out') {                     // a load delivered: the structure grows
       M.runs++;
-      M.run = { leg: 'back', t: 0, T: K.back };
+      M.run = { leg: 'back', t: 0, T: K.back, sh: M.run.sh };
       M.flash = game.time;
       if (M.runs >= K.runs) {
-        M.run = null;
+        megaShuttleBack(M); M.run = null;
         if (k === 'dyson') { M.stage = 'done'; notify('☀ The Dyson swarm is complete', 'Millions of mirrors circle the sun. Every Dyson receiver you build, on any world, now pours out power.'); }
         else { M.stage = 'ready'; notify('🌀 The Alcubierre drive is ready', `It waits in orbit round ${WORLDS[M.w].name}. A reusable rocket or colony ship bound further than it can fly docks with it and arrives almost at once.`); }
       }
-    } else M.run = null;
+    } else { megaShuttleBack(M); M.run = null; }
+    return;
+  }
+  if (megaByShuttle()) {                           // a reusable rocket takes the load up, and comes back to land
+    let why = 'waiting for a fuelled reusable rocket on a launch pad';
+    for (const sh of game.shuttles) {
+      if (sh.dead || sh.state !== 'docked' || boxSum(sh.cargo || {}) > 0.5 || (sh.people || 0) > 0 || sh.fuel < CFG.shuttle.tank * 0.9) continue;
+      if (!worldGenerated(sh.w) && sh.w) continue;
+      const res = onWorld(sh.w, () => {
+        const C = game.countries[sh.c], ch = megaChunk(k), miss = C && C.alive ? missingFor(ch, C) : 'a territory';
+        if (miss) return `waiting for ${miss}`;
+        for (const r in ch) C.res[r] -= ch[r];
+        return 'go';
+      });
+      if (res !== 'go') { why = res; continue; }
+      sh.plan = []; sh.want = {}; sh.claimed = 0; sh.state = 'mega'; sh.mega = k; sh.fuel = 0;
+      M.short = null; M.run = { leg: 'out', t: 0, T: K.out, sh: sh.id };
+      return;
+    }
+    M.short = why;
     return;
   }
   if (!worldGenerated(M.padW) && M.padW) return;
-  const res = onWorld(M.padW, () => {              // the next load, from the launch pad's domain
+  const res = onWorld(M.padW, () => {              // the next load, from the launch pad's domain, on a rocket the pad builds
     const b = buildingAt(M.pad);
     if (!b || b.type !== 'pad' || !owner[b.i] || underway(b)) return 'its launch pad is gone: pick another pad';
-    const C = countryAt(b.i), ch = megaChunk(k), miss = missingFor(ch, C);
+    const C = countryAt(b.i), ch = addCost(megaChunk(k), { iron: rocketCost(C) }), miss = missingFor(ch, C);
     if (miss) return `waiting for ${miss}`;
     for (const r in ch) C.res[r] -= ch[r];
     return 'go';
@@ -10268,7 +10445,7 @@ function sendBomber(tx, ty) {
   if (miss) return toast(`A nuclear bomber sortie costs ${costText(BOMBER.cost)}: ${C.short} is short of ${miss}`);
   for (const r in BOMBER.cost) C.res[r] -= BOMBER.cost[r];
   const [x0, y0] = tileCenter(A.i);
-  game.bombers.push({ x0, y0, x1: tx + 0.5, y1: ty + 0.5, d: 0, len: Math.hypot(tx + 0.5 - x0, ty + 0.5 - y0), back: false, hit: 0, w: WORLD, home: A.i });
+  game.bombers.push({ at: game.time, x0, y0, x1: tx + 0.5, y1: ty + 0.5, d: 0, len: Math.hypot(tx + 0.5 - x0, ty + 0.5 - y0), back: false, hit: 0, w: WORLD, home: A.i });
   toast('A nuclear bomber takes off. Air defenses along its way may bring it down.');
   setBombing(false);
 }
@@ -10299,7 +10476,7 @@ function stepBombers(dt) {
       if (p > 0) { B.flak = game.time; if (Math.random() < p) { B.down = true; game.blasts.push({ x, y, t: 0, R: 1.2, life: 1.2, big: false, seed: (x * 13 + y * 7) | 0 }); floatText(x, y - 2, 'Bomber shot down', '#ff7a6b'); continue; } }
     }
     if (!B.back && B.d >= B.len) {                 // over the target: the bomb goes
-      explode(B.x1, B.y1, { w: 'missile', nuke: true, ai: -1 });
+      explode(B.x1, B.y1, { w: 'missile', nuke: true, ai: -1, at: B.at });
       B.back = true; B.d = 0;
       [B.x0, B.y0, B.x1, B.y1] = [B.x1, B.y1, B.x0, B.y0];
     } else if (B.back && B.d >= B.len) B.done = true;   // home again
@@ -10358,7 +10535,7 @@ function fireIPBM(tx, ty) {
   for (const r in cost) C.res[r] -= cost[r];
   S.b.ready = game.time + CFG.weapons.missile.reload * 4;
   const T = WORLDS[S.w === 0 ? WORLD : S.w].trip * IPBM.trip + 8;
-  game.ipbms.push({ from: S.w, to: WORLD, tx: tx + 0.5, ty: ty + 0.5, t: 0, T, nuke, fx: S.b.i });
+  game.ipbms.push({ at: game.time, from: S.w, to: WORLD, tx: tx + 0.5, ty: ty + 0.5, t: 0, T, nuke, fx: S.b.i });
   toast(`Interplanetary missile launched from ${WORLDS[S.w].short === 'Home' ? 'home' : WORLDS[S.w].name}: ${Math.round(T)} s to impact.`);
   setAiming(false);
 }
@@ -10372,7 +10549,7 @@ function stepIPBMs(dt) {
       for (const b of game.buildings) if (b.type === 'airdef' && aiOf[b.i] && tileDist(b.i, m.tx, m.ty) <= CFG.airDefense.range && Math.random() < 0.5) {
         game.blasts.push({ x: m.tx, y: m.ty - 3, t: 0, R: 0.6, life: 0.9, big: false, seed: 7 }); floatText(m.tx, m.ty - 4, 'Shot down', '#ff7a6b'); return;
       }
-      explode(m.tx, m.ty, { w: 'missile', nuke: m.nuke, ai: -1 });
+      explode(m.tx, m.ty, { w: 'missile', nuke: m.nuke, ai: -1, at: m.at });
     });
   }
   if (game.ipbms.some(m => m.done)) game.ipbms = game.ipbms.filter(m => !m.done);
@@ -10887,7 +11064,7 @@ function colonyReady(b) {
   if (!game.research.done.has('domes')) return 'Research Bubble Habitats first';
   if (padBusy(b)) return 'A reusable rocket is using the pad';
   if (b.shuttleOnly) return 'The pad builds only reusable rockets';
-  if (rocketState(b) !== 'ready') return 'The pad needs a fuelled rocket';
+  if (rocketState(b) !== 'ready') return b.rocket || !b.made ? 'The pad needs a fuelled rocket' : 'Order a rocket on the pad first';
   if (!C || C.people < COLONY.people + 20) return `Needs ${COLONY.people} settlers to spare`;
   const need = addCost(COLONY.kit, COLONY.cost), miss = missingFor(need, C);
   return miss ? `Short of ${miss} (needs ${costText(need)})` : null;
@@ -11074,6 +11251,27 @@ let rocketCount = 0, stationCount = 0, shuttleId = 0;
 const padsOf = C => byType('pad').filter(b => b.type === 'pad' && !underway(b) && owner[b.i] && countryAt(b.i) === C);
 // a reusable rocket loading or fuelling on a pad has it to itself: nothing else is built, fuelled or launched there meanwhile
 const padBusy = b => game.shuttles.some(sh => sh.w === WORLD && sh.pad === b.i && sh.state === 'docked');
+// a one-way rocket's price: the same each time, less with a better computer in the pad's territory
+// (owner's numbers: M.C.C.S. 5%, Q.C.A. 10%, C.A.I.S. 15%)
+const ROCKET_OFF = [0, 0.05, 0.10, 0.15];
+const rocketCost = C => Math.round(CFG.rocket.iron * (1 - (ROCKET_OFF[C ? compLvl(C) : -1] || 0)));
+// once you own reusable rockets, the megaprojects' loads fly with them (from any pad) and no pad is held
+const megaByShuttle = () => game.research.done.has('reusable') && game.shuttles.some(sh => !sh.dead);
+// what holds this pad, if anything: a station it keeps supplying, or a megaproject it builds the rockets for
+function padJob(b) {
+  if (!b || b.type !== 'pad') return null;
+  if (b.supply) return 'supply';
+  if (!megaByShuttle()) for (const k of ['dyson', 'warp']) { const M = megaOf(k); if (M && M.stage === 'building' && M.pad === b.i && (M.padW || 0) === WORLD) return k; }
+  return null;
+}
+function padJobText(b, job) {
+  if (job === 'supply') return `supplying Station ${b.supply} with one-way rockets`;
+  const M = megaOf(job), K = MEGA[job];
+  return `building the ${K.name} (${M.runs} of ${K.runs} loads; it makes its own rockets)`;
+}
+// order another one-way rocket on this pad (they queue: the pad holds one at a time) / cancel one not yet built
+function orderRocket(i) { const b = buildingAt(i); if (!b || b.type !== 'pad' || !owner[b.i]) return; b.rocketQ = Math.min(20, (b.rocketQ || 0) + 1); }
+function cancelRocket(i) { const b = buildingAt(i); if (b && b.rocketQ > 0) b.rocketQ--; }
 function stepPads(dt) {
   const R = CFG.rocket;
   for (const C of game.countries) {
@@ -11088,10 +11286,16 @@ function stepPads(dt) {
       b.useFuel = 0;
       if (b.paused) continue;
       const busy = padBusy(b);
-      if (!b.rocket && !b.shuttleOnly && !WORLD && !busy && !(game.dyson && game.dyson.pad === b.i && game.dyson.stage === 'building')) {   // hand-flown rockets fly from home
-        if (C.res.iron - R.iron >= R.ironReserve) {
-          C.res.iron -= R.iron; b.rocket = { fuel: 0 };
-          floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, `Rocket built: -${R.iron} iron`, '#f2c14e');
+      const job = padJob(b);
+      // a new rocket: the pad's first one by itself; after that only when you order one (they queue: one on the pad at a
+      // time), or while the pad supplies a station. A pad building a megaproject makes that project's rockets itself.
+      if (!b.rocket && !b.shuttleOnly && !WORLD && !busy && job !== 'dyson' && job !== 'warp' && (!b.made || (b.rocketQ || 0) > 0 || job === 'supply')) {
+        const cost = rocketCost(C);
+        if (C.res.iron - cost >= R.ironReserve) {
+          C.res.iron -= cost; b.rocket = { fuel: 0 };
+          if ((b.rocketQ || 0) > 0 && b.made && job !== 'supply') b.rocketQ--;
+          b.made = (b.made || 0) + 1;
+          floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, `Rocket built: -${cost} iron`, '#f2c14e');
         }
       }
       if (b.rocket && b.rocket.fuel < R.tank && !busy) tanks.push({ o: b.rocket, cap: R.tank, pad: b });
@@ -11250,7 +11454,7 @@ const STATION_ORDER = { cost: { iron: 40, stone: 40 }, alt: 40, T: 9 };
 function stationOrder(b, C, lines, btns, busy) {
   if (!game.research.done.has('spaceflight')) return;
   const st = rocketState(b), cost = STATION_ORDER.cost, miss = C && missingFor(cost, C), first = !myStations().length && !game.stationOrders.length;
-  const why = busy ? 'the pad is in use' : b.supply ? 'its rocket is supplying a station' : st === 'none' ? `it needs ${CFG.rocket.iron} iron for a rocket first` : st === 'fuelling' ? `its rocket is still fuelling (${Math.floor(b.rocket.fuel / CFG.rocket.tank * 100)}%)` : miss ? `short of ${miss}` : null;
+  const why = busy ? 'the pad is in use' : b.supply ? 'its rocket is supplying a station' : st === 'none' ? (b.made ? 'order a rocket first' : `it needs ${rocketCost(C)} iron for a rocket first`) : st === 'fuelling' ? `its rocket is still fuelling (${Math.floor(b.rocket.fuel / CFG.rocket.tank * 100)}%)` : miss ? `short of ${miss}` : null;
   lines.push(`${first ? '<span class="g">★ <b>Next step: build a space station.</b></span> ' : ''}A space station: the pad's fuelled rocket flies itself into orbit with ${costText(cost)} of modules. Its people are all scientists. (Or fly the rocket yourself.)${why ? ` <span class="a">Not yet: ${why}.</span>` : ''}`);
   btns.push({ label: `${first ? '★ ' : ''}Build a space station · ${costText(cost)}`, cls: why ? '' : 'go', act: () => { orderStation(b); refreshCard(true); }, off: !!why });
 }
@@ -11885,7 +12089,7 @@ function drawPadRockets(z, x0, y0, x1, y1) {
     const tank = b.rocket ? b.rocket.fuel / R.tank : docked.length ? docked[0].fuel / CFG.shuttle.tank : -1;
     if (tank < 0 || tank >= 0.999 && !b.paused) {
       if (!b.rocket && !docked.length && z >= CFG.cityZoom && owner[b.i] && !b.shuttleOnly && !WORLD) {
-        const [sx, sy] = toScreen(x + 0.5, y + 1.45), txt = b.paused ? 'Paused' : `Needs ${R.iron} iron`;
+        const [sx, sy] = toScreen(x + 0.5, y + 1.45), txt = b.paused ? 'Paused' : padJob(b) === 'dyson' || padJob(b) === 'warp' ? 'Occupied' : b.made && !(b.rocketQ > 0) && !b.supply ? 'No rocket' : `Needs ${rocketCost(countryAt(b.i))} iron`;
         ctx.font = `700 ${Math.round(clamp(z * 0.42, 9, 13))}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,12,0.85)'; ctx.strokeText(txt, sx, sy);
         ctx.fillStyle = b.paused ? '#c4cad2' : '#e8a77f'; ctx.fillText(txt, sx, sy);
@@ -13434,7 +13638,8 @@ function connectPlan(b, own = null) {
     const S = nearestSettlement(C, bx + 0.5, by + 0.5);
     if (S && S.i !== to && S.i !== b.i && sameLand(S.i, b.i)) { line = makeLine(b.i, S.i, sideOf(b.i), true, 60000); if (line) to = S.i; }
   }
-  if (!line) return { why: 'No way over your land from here to the road' };
+  if (!line) return { why: game.walls.length ? 'No way over your land from here to the road (roads go through a wall only at its fortresses)' : 'No way over your land from here to the road' };
+  if (!roadThroughWalls(line, true)) return { why: 'A wall is in the way: roads go through a wall only at its fortresses' };
   const RC = CFG.roads;
   return { line, to, cost: { stone: Math.max(RC.connectMin, Math.ceil(line.len * RC.connectPerTile)) } };
 }
@@ -13444,6 +13649,7 @@ function connectToRoad(b) {
   const miss = missingFor(P.cost, C);
   if (miss) return toast(`${C.short} needs ${P.cost.stone} stone for this road (it has ${fmtNum(C.res.stone)})`);
   C.res.stone -= P.cost.stone;
+  roadThroughWalls(P.line);
   game.connects.push({ a: b.i, b: P.to, ...P.line });
   markNet();
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `Road: ${Math.round(P.line.len)} tiles`, '#7bd389');
@@ -13582,15 +13788,68 @@ function craft(id, n = 1) {
   toast(`Crafted ${made} ${made > 1 ? 'batteries' : 'battery'}: ${fmtNum(C.res[K.res])} in ${C.short}.`);
 }
 // ---------- chip factories: silicon and a little gold into chips ----------
+// Each territory has one switch for all its chip factories, and (with a computer) two small rules under it:
+// stop once there are N chips (central computer), and keep N silicon in reserve (M.C.C.S. and later). A factory
+// switched off or paused by a rule makes nothing and draws no power (b.halt says why).
+const CHIP_DEF = { stop: 200, keep: 100 };
+function chipSet(C) { return C.chip || (C.chip = { off: false, stop: { on: false, n: CHIP_DEF.stop }, keep: { on: false, n: CHIP_DEF.keep } }); }
+const compLvl = C => { const cb = compOf(C); return cb ? (cb.lvl || 0) : -1; };   // -1: no computer; 0 central, 1 M.C.C.S., 2 Q.C.A., 3 C.A.I.S.
+// change a territory's chip settings (a player order: the switch, a rule on or off, or a rule's number)
+function setChipFabs(cid, key, value) {
+  const C = liveCountry(cid);
+  if (!C) return;
+  const S = chipSet(C);
+  if (key === 'off') S.off = !!value;
+  else if (key === 'stop' || key === 'keep') {
+    if (typeof value === 'boolean') S[key].on = value;
+    else { const v = Math.round(+value); if (v >= 0 && v <= 1e7) { S[key].n = v; S[key].on = true; } }
+  }
+  game.bldDirty = true;
+}
+function chipHalt(C, was) {                       // (a little slack before starting again, so it doesn't flicker)
+  const S = chipSet(C), L = compLvl(C);
+  if (S.off) return 'off';
+  if (L >= 0 && S.stop.on && C.res.chips >= S.stop.n - (was === 'stop' ? 1 : 0.01)) return 'stop';
+  if (L >= 1 && S.keep.on && C.res.silicon <= S.keep.n + (was === 'keep' ? 2 : 0.01)) return 'keep';
+  return null;
+}
 function stepChipFabs(dt) {
   for (const b of game.buildings) {
     if (b.type !== 'chipfab' || underway(b) || !owner[b.i]) continue;
     const C = countryAt(b.i);
     if (!C) continue;
-    const want = 0.085 * (C.sat ?? 1) * dt, k = Math.max(0, Math.min(want, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips : 1e9) - C.res.chips));
+    const halt = chipHalt(C, b.halt);
+    if (halt !== (b.halt || null)) { b.halt = halt; game.bldDirty = true; }   // power is counted again
+    if (halt) { b.idle = false; continue; }
+    const S = chipSet(C), L = compLvl(C);
+    let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips : 1e9) - C.res.chips));
+    if (L >= 0 && S.stop.on) k = Math.min(k, Math.max(0, S.stop.n - C.res.chips));
+    if (L >= 1 && S.keep.on) k = Math.min(k, Math.max(0, (C.res.silicon - S.keep.n) / 2));
     if (k <= 0) { b.idle = true; continue; }
     b.idle = false; C.res.silicon -= k * 2; C.res.gold -= k * 0.5; C.res.chips += k; C.prod.chips = (C.prod.chips || 0) + k / dt;
   }
+}
+// the chip factory's card: the switch for the territory, and the rules its computer allows
+function chipCard(b, C, lines, btns) {
+  const S = chipSet(C), L = compLvl(C), halt = b.halt, n = byType('chipfab').filter(q => q.type === 'chipfab' && !underway(q) && countryAt(q.i) === C).length;
+  lines.push(halt === 'off' ? `<span class="a">Switched off</span> (all ${n > 1 ? n + ' chip factories' : 'chip factories'} in ${C.short}): silicon piles up.`
+    : halt === 'stop' ? `<span class="g">Paused: ${fmtNum(S.stop.n)} chips reached.</span> It starts again when you use some.`
+    : halt === 'keep' ? `<span class="g">Paused: keeping ${fmtNum(S.keep.n)} silicon in reserve.</span>`
+    : b.idle ? `<span class="a">Idle: needs silicon (2 a chip) and gold (0.5 a chip)${(C.sat ?? 1) < 1 ? ', and power' : ''}.</span>` : '<span class="g">Making chips.</span>');
+  const cid = C.id;
+  btns.push({ label: S.off ? `Chip factories: OFF · switch on` : `Chip factories: ON · switch off`, cls: S.off ? 'go' : '', act: () => { setChipFabs(cid, 'off', !S.off); refreshCard(true); } });
+  const ask = (key, title, what) => showModal(`<div class="md-title">${title}</div><div class="md-body">${what}<br><input id="chip-n" class="ins-name" type="number" min="0" step="10" inputmode="numeric" value="${S[key].n}"></div>`,
+    [{ label: 'Set', cls: 'go', act: () => { const v = +(document.getElementById('chip-n') || {}).value; if (v >= 0) setChipFabs(cid, key, v); refreshCard(true); } }, { label: 'Cancel', act: () => {} }]);
+  if (L >= 0) {
+    btns.push({ label: `${S.stop.on ? '☑' : '☐'} Stop at chips`, cls: 'mini', act: () => { setChipFabs(cid, 'stop', !S.stop.on); refreshCard(true); } });
+    btns.push({ label: `${fmtNum(S.stop.n)} ✎`, cls: 'mini', act: () => ask('stop', 'Stop at how many chips?', `The factories pause once ${C.short} has this many chips, and start again when you use some.`) });
+  }
+  if (L >= 1) {
+    btns.push({ label: `${S.keep.on ? '☑' : '☐'} Keep silicon`, cls: 'mini', act: () => { setChipFabs(cid, 'keep', !S.keep.on); refreshCard(true); } });
+    btns.push({ label: `${fmtNum(S.keep.n)} ✎`, cls: 'mini', act: () => ask('keep', 'Keep how much silicon?', `The factories never use the last of this much silicon in ${C.short}.`) });
+  }
+  if (L < 0) lines.push('<span class="d">A central computer here adds a "stop at" chip target; its next upgrade adds a silicon reserve.</span>');
+  else if (L < 1) lines.push('<span class="d">Upgrade the computer (M.C.C.S.) to also keep a silicon reserve.</span>');
 }
 // =====================================================================================================
 // ---------- C.A.I.S.: the AI a central computer becomes. It runs parts of its domain for you ----------
@@ -13710,18 +13969,63 @@ function aiDoBuild(b, C) {
   if (!S.length || game.time - (A.buildAt || 0) < 15) return;   // one project at a time, and give each a chance to work
   A.buildAt = game.time;
   const near = S[(Math.random() * S.length) | 0].i;
-  if ((C.rates.wheat || 0) < 0 && C.res.wheat < C.store.wheat * 0.5) { const i = aiSpotNear(C, near, 'farm', 12); if (aiBuild(b, C, i, 'farm')) return; }
+  // a farm only when the territory makes less wheat than it eats (what the fields yield, delivered or not), for a while
+  const WH = CFG.wheat, net = (C.prod.wheat || 0) - (C.people * WH.perPerson + (C.feedWheat || 0));
+  if (net < 0) { if (A.wheatShort == null) A.wheatShort = game.time; } else A.wheatShort = null;
+  if (A.wheatShort != null && game.time - A.wheatShort >= AI_COLLECT.farmShort) { const i = aiSpotNear(C, near, 'farm', 12); if (aiBuild(b, C, i, 'farm')) { A.wheatShort = game.time; return; } }
   if ((C.sat ?? 1) < 0.95) {
     for (const t of ['solar', 'oilplant', 'burner']) if (isUnlocked(t) && (t !== 'solar' || C.res.silicon > 20) && (t !== 'oilplant' || C.res.oil > 60)) { if (aiBuild(b, C, aiSpotNear(C, near, t, 12), t)) return; }
   }
-  // a deposit in the domain that nobody works
+  // collectors: one for each cluster nobody works yet, placed to reach as much of it as it can; a big cluster gets
+  // another only where a good part of it is still out of every collector's reach
   marksHere();
-  for (const d of deposits) {
-    if (!d.tiles.length || !depVisible(deposits.indexOf(d)) || d.type === 'wheat' || countryAt(d.tiles[0]) !== C || d.tiles.some(t => isHarvested(t))) continue;
+  for (let di = 0; di < deposits.length; di++) {
+    const d = deposits[di];
+    if (!d.tiles.length || !depVisible(di) || d.type === 'wheat' || countryAt(d.tiles[0]) !== C) continue;
     const type = d.type === 'forest' ? 'cabin' : d.type === 'oil' ? 'derrick' : d.type === 'silicon' ? 'refinery' : 'camp';
     if (!isUnlocked(type)) continue;
-    const i = aiSpotNear(C, d.tiles[0], type, 4);
-    if (aiBuild(b, C, i, type)) return;
+    const i = aiCollectorSpot(C, d, type);
+    if (i >= 0 && aiBuild(b, C, i, type)) return;
+  }
+  aiPruneCollectors(b, C);
+}
+// where a new collector on cluster d should go (-1: none needed): the open spot that reaches the most of the cluster
+// that no collector (built or being built) reaches yet; only if that's a good part of it
+const AI_COLLECT = { minNew: 6, minShare: 0.3, farmShort: 45, pruneEvery: 60 };   // (AI's numbers)
+function aiCollectorSpot(C, d, type) {
+  const R = CFG.collectorReach, side = sideOf(d.tiles[0]);
+  const mine = d.tiles.filter(t => countryAt(t) === C && sideOf(t) === side);
+  if (!mine.length) return -1;
+  const U = mine.filter(t => !claimedTile(t, -1, d.type, R));
+  if (!U.length) return -1;
+  if (U.length < mine.length && U.length < Math.max(AI_COLLECT.minNew, mine.length * AI_COLLECT.minShare)) return -1;   // mostly worked already
+  let sx = 0, sy = 0; for (const t of U) { sx += t % W; sy += (t / W) | 0; }
+  const cx = Math.round(sx / U.length), cy = Math.round(sy / U.length), span = R + 6, cand = [];
+  for (let dy = -span; dy <= span; dy++) for (let dx = -span; dx <= span; dx++) {
+    const x = cx + dx, y = cy + dy;
+    if (!inb(x, y)) continue;
+    const i = idx(x, y);
+    if (countryAt(i) !== C || building[i]) continue;
+    let n = 0; for (const t of U) { const ex = t % W - x, ey = ((t / W) | 0) - y; if (ex * ex + ey * ey <= R * R) n++; }
+    if (n) cand.push([n, -(dx * dx + dy * dy), i]);
+  }
+  cand.sort((p, q) => q[0] - p[0] || q[1] - p[1]);
+  for (const [, , i] of cand.slice(0, 24)) if (!canBuild(i, type)) return i;
+  return -1;
+}
+// now and then, a collector with nothing left to work, or whose every tile another collector already works, comes down
+function aiPruneCollectors(b, C) {
+  const A = aiState(b);
+  if (game.time - (A.pruneAt || 0) < AI_COLLECT.pruneEvery) return;
+  A.pruneAt = game.time;
+  const R = CFG.collectorReach;
+  for (const q of game.buildings) {
+    if (!['cabin', 'camp', 'derrick', 'refinery'].includes(q.type) || q.site || q.raze || countryAt(q.i) !== C || underway(q)) continue;
+    const kinds = COLLECT_KINDS(q.type), side = sideOf(q.i);
+    let any = 0, own = 0;
+    eachInReach(q.i, t => { if (!harvestable(t, side, kinds)) return; any++; if (!claimedTile(t, q.i, deposits[depositOf[t]].type, R)) own++; }, R);
+    if (any && own) continue;                      // it works something nobody else does
+    if (razeOrder(q.i)) { aiNote(b, any ? `took down a ${CFG.buildings[q.type].name.toLowerCase()} whose ground another already works` : `took down a ${CFG.buildings[q.type].name.toLowerCase()} with nothing left to work`); return; }
   }
 }
 function aiDoGrid(b, C) {
@@ -13797,6 +14101,7 @@ function aiDoRoads(b, C) {
     if (!L) continue;
     const now = roadScore(r.pts, r.len, near), then = roadScore(L.pts, L.len, near);
     if (then > now - Math.max(8, now * 0.03)) continue;   // not clearly better: leave it be
+    if (!roadThroughWalls(L)) continue;            // it would cut through a wall
     roads = roads.filter(x => x !== r);
     const dur = Math.round(8 + L.len * 0.6);
     roads.push({ ...L, key: r.key, side: r.side, kind: 'road', a: r.a, b: r.b, bent: true, len0: r.len0, lanes: r.lanes, works: game.time + dur });
@@ -13816,6 +14121,7 @@ function aiDoRoads(b, C) {
     const P = connectPlan(B);
     if (P.why || !aiSpend(b, C, P.cost)) continue;
     for (const [r2, n] of Object.entries(P.cost)) C.res[r2] -= n;
+    roadThroughWalls(P.line);
     game.connects.push({ a: B.i, b: P.to, ...P.line });
     markNet();
     aiNote(b, `built a spur road to a ${CFG.buildings[B.type].name.toLowerCase()} (${P.cost.stone} stone)`);
@@ -13837,35 +14143,87 @@ function aiDoWarning(b, C) {
   }
 }
 // Hadrian's Gambit: fortresses along the domain's edge, walled together, upgraded over time
+// Hadrian's Gambit (round 26, owner's rules): one line of forts and wall along the border, mainly facing nations; no
+// zigzags. A new line goes up only once the border has moved far enough past the walls already there: 25 tiles where
+// an enemy is close opposite, otherwise 30 to 60, the thinner the land the sooner (a short wall is a cheap wall).
+// Edges facing open land or the sea get a line only if a nation lies out that way, and only after the rest.
+const GAMBIT = { spacing: 18, inset: 3, link: 28, threat: 40, gapThreat: 25, gapMin: 30, gapMax: 60, far: 120 };   // tiles (AI's numbers, gaps the owner's)
+function gambitEdges(C) {
+  const [x0, y0, x1, y1] = C.box || [0, 0, -1, -1], out = [];
+  if (x1 < x0) return out;
+  const foe = t => { const a = aiOf[t]; if (!a) return false; const n = game.nations[a - 1]; return !!n && n.alive && !allied('P', n.id); };
+  const area = (x1 - x0 + 1) * (y1 - y0 + 1), tries = Math.min(4000, area);
+  for (let k = 0; k < tries; k++) {
+    const x = x0 + ((Math.random() * (x1 - x0 + 1)) | 0), y = y0 + ((Math.random() * (y1 - y0 + 1)) | 0), i = idx(x, y);
+    if (countryAt(i) !== C) continue;
+    let dir = null;
+    for (const [dx, dy] of DIRS4) { const u = inb(x + dx * 3, y + dy * 3) ? idx(x + dx * 3, y + dy * 3) : -1; if (u >= 0 && countryAt(u) !== C && (isLand(u) || !isLand(u))) { dir = [dx, dy]; break; } }
+    if (!dir) continue;
+    // what lies out there: a nation close by (threat), or open land / sea with a nation somewhere that way
+    let near = false, far = false;
+    for (let a = 0; a < 8 && !near; a++) { const ca = Math.cos(a * Math.PI / 4), sa = Math.sin(a * Math.PI / 4); for (let d = 4; d <= GAMBIT.threat; d += 4) { const px = Math.round(x + ca * d), py = Math.round(y + sa * d); if (inb(px, py) && foe(idx(px, py))) { near = true; break; } } }
+    if (!near) { const base = Math.atan2(dir[1], dir[0]); for (let a = -2; a <= 2 && !far; a++) { const ang = base + a * 0.25; for (let d = 6; d <= GAMBIT.far; d += 6) { const px = Math.round(x + Math.cos(ang) * d), py = Math.round(y + Math.sin(ang) * d); if (inb(px, py) && foe(idx(px, py))) { far = true; break; } } } }
+    if (!near && !far) continue;                   // nothing to wall against out there
+    // how thin the land is here: your land straight back from the edge (the shorter, the cheaper a wall across it)
+    let width = 0; for (let d = 1; d <= 100; d++) { const px = x - dir[0] * d, py = y - dir[1] * d; if (!inb(px, py) || countryAt(idx(px, py)) !== C) break; width = d; }
+    out.push({ i, x, y, dir, near, width });
+  }
+  return out;
+}
 function aiDoGambit(b, C) {
   const A = aiState(b);
   if (game.time - (A.gambitAt || 0) < 8) return;
   A.gambitAt = game.time;
   if (!isUnlocked('fort')) return;
   const forts = byType('fort').filter(q => q.type === 'fort' && countryAt(q.i) === C);
-  // 1) a fortress where the edge has none within 18 tiles (edge: owned land beside land that isn't ours)
-  const edge = [];
-  for (let k = 0; k < 600; k++) {
-    const i = (Math.random() * N) | 0;
-    if (countryAt(i) !== C) continue;
-    const x = i % W, y = (i / W) | 0;
-    if (DIRS4.some(([dx, dy]) => inb(x + dx * 3, y + dy * 3) && isLand(idx(x + dx * 3, y + dy * 3)) && !owner[idx(x + dx * 3, y + dy * 3)])) edge.push(i);
+  // a wall (or fortress) of yours behind this edge, within `gap` tiles straight back: then it's too soon for a new line
+  const behind = (e, gap) => {
+    for (let d = 1; d <= gap; d++) for (let s2 = -1; s2 <= 1; s2++) {
+      const px = e.x - e.dir[0] * d + e.dir[1] * s2, py = e.y - e.dir[1] * d + e.dir[0] * s2;
+      if (!inb(px, py)) continue;
+      const t = idx(px, py);
+      if ((NET[t] & 2) || (building[t] === BLD_CODE.fort && (buildingAt(t) || {}).gl != null)) return true;
+    }
+    return false;
+  };
+  // 1) a fortress on the border line where it has none: nation-facing edges first, the far ones only after
+  const edges = gambitEdges(C).sort((p, q) => (q.near - p.near) || (p.width - q.width));
+  for (const pass of [true, false]) {
+    for (const e of edges) {
+      if (e.near !== pass) continue;
+      if (forts.some(f => f.gl != null && Math.hypot(f.i % W - e.x, ((f.i / W) | 0) - e.y) < GAMBIT.spacing)) continue;   // the line already has a fort near here
+      const gap = e.near ? GAMBIT.gapThreat : clamp(GAMBIT.gapMin + (GAMBIT.gapMax - GAMBIT.gapMin) * (e.width - 20) / 80, GAMBIT.gapMin, GAMBIT.gapMax);
+      if (behind(e, gap)) continue;                  // too close in front of the walls already there
+      const spot = aiSpotNear(C, idx(clamp(e.x - e.dir[0] * GAMBIT.inset, 0, W - 1), clamp(e.y - e.dir[1] * GAMBIT.inset, 0, H - 1)), 'fort', 3);
+      if (spot < 0) continue;
+      if (aiBuild(b, C, spot, 'fort')) { const f = buildingAt(spot); if (f) f.gl = (A.gline = A.gline || 1); return; }
+    }
+    if (pass && edges.some(e => e.near)) break;    // the nation-facing border comes first
   }
-  for (const e of edge) {
-    if (forts.some(f => tileDist(f.i, e % W + 0.5, ((e / W) | 0) + 0.5) < 18)) continue;
-    if (aiBuild(b, C, aiSpotNear(C, e, 'fort', 3), 'fort')) return;
+  // 2) the wall: each fort of the line joined to its neighbours along the border, at most two each (a line, not a web)
+  const line = forts.filter(f => f.gl != null && !underway(f) && owner[f.i]);
+  const deg = f => game.walls.filter(w => w.a === f.i || w.b === f.i).length;
+  const pairs = [];
+  for (const f of line) for (const g of line) {
+    if (f.i >= g.i || deg(f) >= 2 || deg(g) >= 2 || game.walls.some(w => (w.a === f.i && w.b === g.i) || (w.a === g.i && w.b === f.i))) continue;
+    const d = Math.hypot(f.i % W - g.i % W, ((f.i / W) | 0) - ((g.i / W) | 0));
+    if (d <= GAMBIT.link) pairs.push([d, f, g]);
   }
-  // 2) walls between neighbouring fortresses
-  const ready = forts.filter(f => !underway(f) && owner[f.i]);
-  for (const f of ready) {
-    const g = ready.filter(o => o !== f && !game.walls.some(w => (w.a === f.i && w.b === o.i) || (w.a === o.i && w.b === f.i))).sort((p, q) => tileDist(p.i, ...tileCenter(f.i)) - tileDist(q.i, ...tileCenter(f.i)))[0];
-    if (!g) continue;
+  pairs.sort((p, q) => p[0] - q[0]);
+  // the wall must run along the border (its middle stays near the edge), and never close a triangle of forts
+  const nearEdge = (x, y) => { for (let r = 1; r <= GAMBIT.inset + 4; r++) for (let a = 0; a < 12; a++) { const px = Math.round(x + Math.cos(a * Math.PI / 6) * r), py = Math.round(y + Math.sin(a * Math.PI / 6) * r); if (inb(px, py) && countryAt(idx(px, py)) !== C) return true; } return false; };
+  const linked = (p, q) => game.walls.some(w => (w.a === p && w.b === q) || (w.a === q && w.b === p));
+  for (const [, f, g] of pairs) {
+    if (deg(f) >= 2 || deg(g) >= 2) continue;
+    const [fx, fy] = tileCenter(f.i), [gx, gy] = tileCenter(g.i);
+    if (![0.3, 0.5, 0.7].every(u => nearEdge(fx + (gx - fx) * u, fy + (gy - fy) * u))) continue;
+    if (line.some(h => h !== f && h !== g && linked(h.i, f.i) && linked(h.i, g.i))) continue;
     const P = wallPlan(f, g);
     if (P.why || !aiSpend(b, C, P.cost)) continue;
     C.res.stone -= P.cost.stone;
     game.walls.push({ a: f.i, b: g.i, ...P.line, dmg: 0, up: {} });
     markNet();
-    aiNote(b, `walled two fortresses (${Math.round(P.line.len)} tiles)`);
+    aiNote(b, `walled two fortresses along the border (${Math.round(P.line.len)} tiles)`);
     return;
   }
   // 3) upgrades, a bit at a time
@@ -14360,6 +14718,11 @@ function drawWallLine(wl, z) {
   traceLine(wl); ctx.strokeStyle = 'rgba(30,32,36,0.75)'; ctx.lineWidth = Math.max(3, z * 0.62); ctx.stroke();
   traceLine(wl); ctx.strokeStyle = body; ctx.lineWidth = Math.max(2, z * 0.45); ctx.stroke();
   if (z >= 3) { traceLine(wl); ctx.setLineDash([z * 0.22, z * 0.22]); ctx.lineCap = 'butt'; ctx.strokeStyle = top; ctx.lineWidth = Math.max(1.2, z * 0.2); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'round'; }
+  if (wl.gaps && wl.gaps.length && z >= 1.5) for (const t of wl.gaps) {   // the gaps left for the roads that were there first
+    const [sx, sy] = toScreen(t % W + 0.5, ((t / W) | 0) + 0.5), r = Math.max(2, z * 0.42);
+    ctx.fillStyle = 'rgba(30,32,36,0.75)'; ctx.fillRect(sx - r - 1, sy - r - 1, 2 * r + 2, 2 * r + 2);
+    ctx.fillStyle = '#a08a62'; ctx.fillRect(sx - r, sy - r, 2 * r, 2 * r);
+  }
   if (st === 'cracked' && z >= 2) for (let k = 1; k < wl.pts.length; k += 2) {   // dark zigzag cracks
     const [x0, y0] = wl.pts[k - 1], [x1, y1] = wl.pts[k], [sx, sy] = toScreen((x0 + x1) / 2, (y0 + y1) / 2), s = Math.max(2.5, z * 0.28);
     ctx.beginPath(); ctx.moveTo(sx - s, sy - s * 0.6); ctx.lineTo(sx - s * 0.2, sy + s * 0.3); ctx.lineTo(sx + s * 0.3, sy - s * 0.4); ctx.lineTo(sx + s, sy + s * 0.5);
@@ -14727,17 +15090,25 @@ function showBuildingCard(b) {
   }
   if (b.type === 'computer' && !underway(b) && C) computerLines(b, C, lines, btns);
   if (b.type === 'datacenter' && !underway(b) && C) { const cb = compOf(C); lines.push(cb ? ((cb.lvl || 0) >= 3 ? `Part of the AI's brain in ${C.short}: compute ${aiCompute(C)}.` : `Makes ${C.short}'s ${COMP[cb.lvl || 0].short} 1% more effective.`) : `<span class="a">No central computer in ${C.short} yet: it does nothing until there is one.</span>`); }
-  if (b.type === 'chipfab' && !underway(b) && C) lines.push(b.idle ? `<span class="a">Idle: needs silicon (2 a chip) and gold (0.5 a chip)${(C.sat ?? 1) < 1 ? ', and power' : ''}.</span>` : '<span class="g">Making chips.</span>');
+  if (b.type === 'chipfab' && !underway(b) && C) chipCard(b, C, lines, btns);
   if (b.type === 'pad' && !underway(b)) {
+    const job = padJob(b), b0 = btns.length;
+    if (job) lines.unshift(`<span class="a"><b>Occupied:</b> ${padJobText(b, job)}.</span>`);   // what it is busy with, at the top
     const st = rocketState(b), R = CFG.rocket, sp = C && C.space || { drills: 0 };
     lines.push(sp.drills ? `Fuel from ${sp.drills} ice drill${sp.drills > 1 ? 's' : ''} (${(sp.drills * R.drillFuel * (C.sat ?? 1)).toFixed(1)}/s, shared)` : `<span class="a">No ice drills in ${C ? C.short : 'this domain'}: fuel comes from burning oil (${R.padOil}/s for ${R.padOil * R.oilFuel} fuel/s). Ice drills on the polar caps are free.</span>`);
     const busy = padBusy(b), only = !!b.shuttleOnly, dy = game.dyson && game.dyson.pad === b.i && ['building', 'ready'].includes(game.dyson.stage);
     if (only) lines.push('<span class="g"><b>Reusable rockets only.</b></span> This pad makes no other rockets until you switch it back.');
     if (busy) lines.push('<span class="a"><b>In use:</b> a reusable rocket is loading and fuelling here. Nothing else can use this pad until it flies.</span>');
-    if (!only && !WORLD && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? `<span class="a">Waiting for ${R.iron} iron to build a rocket</span>` : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
+    if (!only && !WORLD && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (b.made && !(b.rocketQ > 0) && !b.supply ? 'No rocket on the pad: order one below.' : `<span class="a">Waiting for ${rocketCost(C)} iron to build a rocket</span>`) : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
     if (!only && st === 'ready' && !b.supply && !WORLD) btns.push({ label: 'Fly the rocket', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
+    if (!only && !WORLD && b.made) {                 // after the pad's first rocket, each new one is ordered (they queue)
+      const q = b.rocketQ || 0, cost = rocketCost(C), cut = Math.round((1 - cost / R.iron) * 100);
+      if (q) lines.push(`${q} rocket${q > 1 ? 's' : ''} ordered: built one at a time, as the pad comes free (${cost} iron each${cut ? `, ${cut}% off thanks to the computer` : ''}).`);
+      btns.push({ label: `Order a rocket · ${cost} iron${q ? ` (${q} queued)` : ''}`, act: () => { orderRocket(b.i); refreshCard(true); } });
+      if (q) btns.push({ label: 'Cancel one', act: () => { cancelRocket(b.i); refreshCard(true); } });
+    }
     if (!only && !WORLD) stationOrder(b, C, lines, btns, busy);
-    if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, act: () => { stopPadSupply(b); refreshCard(true); } });
+    if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, keep: true, act: () => { stopPadSupply(b); refreshCard(true); } });
     else if (!only && !WORLD && myStations().length && !(C && shuttlesOf(C).length)) btns.push({ label: `Supply Station ${myStations()[0].n} with one-way rockets`, act: () => { if (needsComputer('A supply rocket')) return; setPadSupply(b, myStations()[0].n); refreshCard(true); } });
     const mine = game.shuttles.filter(sh => sh.w === WORLD && sh.pad === b.i && sh.state === 'docked'), out = game.shuttles.filter(sh => sh.state !== 'docked' && sh.c === (C && C.id)).length;
     if (game.research.done.has('reusable')) {
@@ -14767,7 +15138,8 @@ function showBuildingCard(b) {
       lines.push(`Colony ship: the ready rocket carries ${COLONY.people} settlers and ${costText(COLONY.kit)} (plus ${costText(COLONY.cost)} for the lander).${why ? ` <span class="a">${why}.</span>` : ''}`);
       for (const P of WORLDS.slice(1)) btns.push({ label: `Colony ship to ${P.short} · ${P.trip} s`, cls: why ? '' : 'go', act: () => { showBuildingCard(null); startColony(b, P.id); }, off: !!why });
     }
-    btns.push({ label: b.paused ? 'Resume' : 'Pause', act: () => { setPadPaused(b, !b.paused); refreshCard(true); } });
+    btns.push({ label: b.paused ? 'Resume' : 'Pause', keep: true, act: () => { setPadPaused(b, !b.paused); refreshCard(true); } });
+    if (job) for (let k = b0; k < btns.length; k++) if (!btns[k].keep) btns[k].off = true;   // occupied: everything else greyed
   }
   if (b.type === 'receiver' && !underway(b)) lines.push(dysonStage() === 'done' ? `<span class="g">Receiving ${CFG.buildings.receiver.gen} MW from the Dyson swarm round the sun.</span>` : dysonStage() === 'building' ? `Receiving ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW: the swarm is still being built.` : '<span class="a">Idle: there is no Dyson swarm yet. Start it from a launch pad at home. (Receivers can only draw on the nearest star: your sun.)</span>');
   if (b.type === 'terraformer' && !underway(b)) {
@@ -14967,7 +15339,8 @@ function doSurrender(n, T) {
     const goods = { ...n.stock, iron: n.iron || 0 };
     for (const r in goods) if (!(goods[r] >= 1)) delete goods[r];
     const troops = Math.floor(n.units);
-    for (let i = 0; i < N; i++) if (aiOf[i] === n.id + 1) { const D = nearestDomain(i % W, (i / W) | 0); claim(i, (D || C).id, true); }
+    quietClaim++;                                  // handed over, not taken: no new war
+    try { for (let i = 0; i < N; i++) if (aiOf[i] === n.id + 1) { const D = nearestDomain(i % W, (i / W) | 0); claim(i, (D || C).id, true); } } finally { quietClaim--; }
     if (boxSum(goods)) storeIn(C, goods);
     const g = garrisons().sort((p, q) => tileDist(p.i, n.lx, n.ly) - tileDist(q.i, n.lx, n.ly))[0];
     if (g) g.units = (g.units || 0) + troops;
@@ -15156,6 +15529,7 @@ function renderDiplomacy() {
     ${(game.envoys || []).filter(e => e.n === n.id).map(e => `<div class="dp-result top"><span class="d">✉ Waiting for their answer: ${e.label.toLowerCase()}</span></div>`).join('')}
     <div class="lbl">THEIR OPINION OF YOU: ${opWord(op).toUpperCase()} (${Math.round(op)})</div>
     <div class="op-bar"><i style="left:${(op + 100) / 2}%"></i></div>
+    ${(n.replies || []).length ? `<div class="lbl">THEIR RECENT ANSWERS</div><div class="dp-replies">${n.replies.map(x => `<div><span class="${x.ok === 'yes' ? 'g' : x.ok === 'no' ? 'r' : 'a'}">${x.ok === 'yes' ? '✓' : x.ok === 'no' ? '✕' : '↔'}</span> ${x.label}: ${x.why} <span class="d">→ ${x.then}</span></div>`).join('')}</div>` : ''}
     <div class="dp-row">
       ${plan ? `<button class="danger" data-dp="attack">⚔ Attack${allied('P', n.id) ? ' (betrayal)' : ''}</button>` : `<button disabled>Out of reach (${strikeReach()} tiles)</button>`}
       <button data-dp="expand">Expand to their border</button>
@@ -15216,14 +15590,14 @@ function dipAction(n, act, tx, ty) {
     if (!['war', 'attack', 'expand'].includes(act)) return say2({ accept: false, why: `${n.short} is another player: offer peace or a trade, or go to war.` });
   }
   // a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later
-  const envoy = (label, decide) => {
+  const envoy = (label, decide, then) => {
     if ((game.envoys || []).some(e => e.n === n.id && e.label === label)) return say2({ accept: false, why: `Your envoy is already on the way to ${n.short} about this: wait for their answer.` });
     const C = nearestDomain(n.lx, n.ly), delay = clamp(2 + Math.hypot(n.lx - C.lx, n.ly - C.ly) / 20, 2, 25);   // farther away, longer on the road
-    (game.envoys || (game.envoys = [])).push({ n: n.id, label, at: game.time + delay, decide });
+    (game.envoys || (game.envoys = [])).push({ n: n.id, label, at: game.time + delay, decide, then });
     notify(`✉ Envoy sent to ${n.short}`, `${label}. Their answer comes back in a few seconds.`);
     return say2({ accept: true, why: `Envoy sent: ${label.toLowerCase()}. Their answer will come as a notification.` });
   };
-  if (act === 'peace') return envoy('Asking for peace', () => { const r = aiPeace(n); return r.accept ? r : withCounter(n, r, 'peace', {}); });
+  if (act === 'peace') return envoy('Asking for peace', () => { const r = aiPeace(n); return r.accept ? r : withCounter(n, r, 'peace', {}); }, 'The war is over: your attacks are called off and your troops head home.');
   if (act === 'all') return openDiplomacyAll();
   if (act === 'surrender') return surrenderDialog([n]);
   const opt = { gold: Math.max(0, Math.floor(game.dipSweet || 0)), amt: Math.max(1, Math.floor(game.dipTrib || 10)) };
@@ -15237,11 +15611,11 @@ function dipAction(n, act, tx, ty) {
       const r = aiTreaty(n, kind, opt);
       if (r.accept) signTreaty(n, kind, opt);
       return r.accept ? r : withCounter(n, r, kind, opt);
-    });
+    }, kind === 'joint' ? `They go to war with ${game.nations[opt.foe].short} beside you.` : kind === 'truce' ? 'No fighting between you while the ceasefire lasts.' : `Signed: ${TREATY[kind].name.toLowerCase()}${TREATY[kind].T ? `, for ${fmtLeft({ until: game.time + TREATY[kind].T })}` : ''}.`);
   }
-  if (act === 'ally') return envoy('Proposing an alliance', () => aiAlly(n, 'new'));
-  if (act === 'invite') return envoy('Inviting them into your alliance', () => aiAlly(n, 'invite'));
-  if (act === 'join') return envoy('Asking to join their alliance', () => aiAlly(n, 'join'));
+  if (act === 'ally') return envoy('Proposing an alliance', () => aiAlly(n, 'new'), 'You are allies now: you come to each other\'s aid.');
+  if (act === 'invite') return envoy('Inviting them into your alliance', () => aiAlly(n, 'invite'), 'They have joined your alliance.');
+  if (act === 'join') return envoy('Asking to join their alliance', () => aiAlly(n, 'join'), 'You are in their alliance now.');
   if (act === 'kick') { const al = allianceOf('P'); al.members = al.members.filter(m => m !== n.id); addOp('P', n.id, -20); if (al.members.length < 2) game.alliances = game.alliances.filter(a => a !== al); return say2({ accept: true, why: `${n.short} is no longer in ${al.name}.` }); }
   if (act === 'trade') {
     const offer = JSON.parse(JSON.stringify(dipDraft));
@@ -15256,7 +15630,7 @@ function dipAction(n, act, tx, ty) {
       const r = gift ? { accept: true, why: `They gladly accept your gift (opinion up).` } : aiConsider(n, offer);
       if (r.accept) doTrade(n, offer);
       return r.accept ? r : withCounter(n, r, 'trade', { offer });
-    });
+    }, gift ? 'Your gift is on its way to them.' : `${boxSum(offer.ask.res) ? `${costText(offer.ask.res)} on its way to ${C.short}` : 'Done'}${boxSum(offer.give.res) ? `; your ${costText(offer.give.res)} goes to them` : ''}.`);
   }
 }
 // attacking an ally is a betrayal: ask first
@@ -15327,6 +15701,8 @@ function showCounter(n, label, r) {
   notify(`↔ ${n.short} counters`, `${label}: ${r.why} ${K.text}`, [{ label: 'Accept', cls: 'go', act: accept }, { label: 'Counter…', act: counter }, { label: 'Reject', act: () => addOp('P', n.id, -1) }]);
   if (dipOf === n.id) { dipMsg = `<span class="a">↔ ${K.text}</span>`; renderDiplomacy(); }
 }
+// a nation's recent answers to you, newest first (shown on its panel; the last five are kept)
+function replyLog(n, x) { (n.replies || (n.replies = [])).unshift({ t: game.time, ...x }); n.replies.length = Math.min(n.replies.length, 5); }
 function stepEnvoys() {
   if (!game.envoys || !game.envoys.length) return;
   for (const e of game.envoys) {
@@ -15334,15 +15710,19 @@ function stepEnvoys() {
     e.done = true;
     if (e.all) {                                   // every nation's answer, in one notification
       const rows = e.decide(), yes = rows.filter(([, r]) => r.accept).length;
-      notify(rows.length ? `✉ ${yes} of ${rows.length} nations agree` : '✉ No nation this applies to', rows.map(([n, r]) => `${r.accept ? '✓' : '✕'} <b>${n.short}</b>: ${r.why}`).join('<br>') || e.label);
+      for (const [m, rr] of rows) if (m) replyLog(m, { ok: rr.accept ? 'yes' : 'no', label: e.label, why: rr.why, then: rr.accept ? 'Done.' : 'Nothing changes.' });
+      notify(rows.length ? `✉ ${yes} of ${rows.length} nations agree` : '✉ No nation this applies to', rows.map(([n, r]) => `${r.accept ? '✓' : '✕'} <b>${n.short}</b>: ${r.why}`).join('<br>') || e.label, null, null, null, true);
       if (dipOf === -2) dipResult(rows.length ? rows : [[null, { accept: false, why: 'No nation this applies to.' }]]);
       continue;
     }
     const n = game.nations[e.n];
     if (!n || !n.alive) continue;
-    const r = e.decide();
+    const op0 = getOp('P', n.id), r = e.decide(), dOp = Math.round(getOp('P', n.id) - op0);
+    const feel = dOp ? ` Their opinion of you: ${dOp > 0 ? '+' : ''}${dOp}.` : '';
+    const then = r.counter ? 'They made a counter-offer: answer it in the notice.' : r.accept ? (e.then || 'Done.') : 'Nothing changes.';
+    replyLog(n, { ok: r.counter ? 'counter' : r.accept ? 'yes' : 'no', label: e.label, why: r.why, then: then + feel });
     if (r.counter) showCounter(n, e.label, r);
-    else notify(`${r.accept ? '✓' : '✕'} ${n.short} ${r.accept ? 'agrees' : 'refuses'}`, `${e.label}: ${r.why}`, null, null, () => openDiplomacy(n));
+    else notify(`${r.accept ? '✓' : '✕'} ${n.short} ${r.accept ? 'agrees' : 'refuses'}: ${e.label.toLowerCase()}`, `${r.why}<br><b>→</b> ${then}${feel}`, null, null, () => openDiplomacy(n), true);
     if (dipOf === n.id) { dipMsg = `<span class="${r.accept ? 'g' : 'r'}">${r.accept ? '✓' : '✕'} ${r.why}</span>`; renderDiplomacy(); }
   }
   game.envoys = game.envoys.filter(e => !e.done);
@@ -16497,7 +16877,7 @@ const TUT_STEPS = {
       text: `Research <b>Warrior Code</b> to build <b>military bases</b>, which train troops. Forts (later) defend your border on their own. To attack, open <b>Command</b>, pick <b>Attack</b>, and ${say('click', 'tap')} a nation's land. <b>Troops per attack</b> sets how many go. Be brave, not reckless.`,
       el: '#btn-cmd' },
     { title: 'Neighbours', pic: ['person', 'goldI'],
-      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. Your envoy carries the message, and their answer arrives later as a notification: yes, no, or a counter-offer you can accept, reject or counter back.`,
+      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. Your envoy carries the message, and their answer arrives later as a notification that stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back.`,
       cam: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; if (n) tutLook([n.lx, n.ly], 6); },
       map: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; return n ? [n.lx, n.ly] : null; } },
     { title: "That's the basics!", pic: ['settle1', 'house3', 'rocket'], last: true,
@@ -16519,7 +16899,7 @@ const TUT_STEPS = {
     { title: 'The central computer', pic: ['computer', 'computerAI', 'datacenter'],
       text: `Later on, a <b>central computer</b> speeds up research and saves power. Upgrade it far enough and it becomes an AI that can run things for you: building, trade, war, even reshaping roads. Data centers and power make it smarter. Keep an eye on it.` },
     { title: 'Missiles and walls', pic: ['silo', 'mortar', 'fort'],
-      text: `Cannons and machine guns fire by themselves. Missile silos you aim: <b>Command → Fire</b>. With Masonry you can build walls between two fortresses (${say('click', 'tap')} a fortress and choose <b>Build a wall</b>).` },
+      text: `Cannons and machine guns fire by themselves. Missile silos you aim: <b>Command → Fire</b>. With Masonry you can build walls between two fortresses (${say('click', 'tap')} a fortress and choose <b>Build a wall</b>). Walls stop haulers too: they go through the fortresses, so think where your roads run.` },
     { title: 'Space', pic: ['pad', 'rocket', 'lpad'],
       text: `Far up the research tree: launch pads, rockets and colonies on the Moon and beyond, each its own territory with its own landing pad. Getting things there takes rockets, patience, and fuel.` },
     { title: 'Playing with a friend', pic: ['person', 'person'],
@@ -16586,9 +16966,9 @@ function tutFrame() {
 }
 
 // ---------- notifications and questions ----------
-function notify(title, body, buttons = null, onExpire = null, onClick = null) {
+function notify(title, body, buttons = null, onExpire = null, onClick = null, stay = false) {
   const el = document.createElement('div');
-  el.className = 'note';
+  el.className = stay ? 'note stay' : 'note';
   el.innerHTML = `<div class="nt">${title}</div><div class="nb">${body}</div>`;
   if (buttons) {                                   // an offer: it stays until you answer (or it expires)
     const row = document.createElement('div');
@@ -16609,8 +16989,9 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null) {
   if (onClick) el.style.cursor = 'pointer';
   $('notes').prepend(el);
   // old news makes room for new; an offer waiting for your answer is never pushed out by news
-  for (let plain = [...$('notes').children].filter(x => !x.querySelector('.nbtns')); plain.length > 3;) plain.pop().remove();
-  setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.remove(), 600); }, 9000);
+  for (let plain = [...$('notes').children].filter(x => !x.querySelector('.nbtns') && !x.classList.contains('stay')); plain.length > 3;) plain.pop().remove();
+  if (stay) { for (let st = [...$('notes').children].filter(x => x.classList.contains('stay')); st.length > 4;) st.pop().remove(); }   // an answer stays until you tap it (only the newest few are kept)
+  else setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.remove(), 600); }, 9000);
   game.notes.push({ t: game.time, title, body });
 }
 let modalOpen = false;
@@ -17750,7 +18131,7 @@ function mpApply(sv, first) {
 function mpLight(sv) {
   const lightWorld = w => {
     if (game.countries.length !== w.countries.length || game.buildings.length !== w.buildings.length) return false;
-    w.countries.forEach((sc, k) => { const c = game.countries[k]; Object.assign(c, { people: sc.people, alive: sc.alive, short: sc.short, full: sc.full, tier: sc.tier, mergedInto: sc.mergedInto }); if (sc.hex !== c.hex || sc.sign !== c.sign) setInsignia(c, sc.hex || '#2f7de1', sc.sign || 'bands'); c.res = { ...resBox(), ...sc.res }; });
+    w.countries.forEach((sc, k) => { const c = game.countries[k]; Object.assign(c, { people: sc.people, alive: sc.alive, short: sc.short, full: sc.full, tier: sc.tier, mergedInto: sc.mergedInto }); if (sc.chip) c.chip = sc.chip; if (sc.hex !== c.hex || sc.sign !== c.sign) setInsignia(c, sc.hex || '#2f7de1', sc.sign || 'bands'); c.res = { ...resBox(), ...sc.res }; });
     for (let k = 0; k < w.buildings.length; k++) {
       const sb = w.buildings[k], b = game.buildings[k];
       if (b.i !== sb.i || b.type !== sb.t) return false;
@@ -17801,7 +18182,7 @@ function toGuestView(sv, nid) {
 }
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
-const MP_ORDERS = ['importAndBuild', 'importAndBuy', 'requestPorter', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
+const MP_ORDERS = ['orderRocket', 'cancelRocket', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
   'buildBridge', 'connectToRoad', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'marketTrade', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'setPadPaused', 'stopPadSupply', 'setPadSupply', 'setPadOnly', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call

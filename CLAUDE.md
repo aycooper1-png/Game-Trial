@@ -170,7 +170,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 39 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 40 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -375,6 +375,74 @@ lines). The order of sections in the file:
   friend wasn't in), the guest's `mpOnMsg` → `cutFromHost`; after an alien scene the guest also calls `newGame`.
   Renaming: `setInsignia(C, hex, sign, name)` (an MP order already), `cleanName`, `NAME_MAX` (20), `escAttr`, the
   `#ins-name` box in `showInsignia`.
+- **Round 26:**
+  - *Peace* (item 3): `setWar('P', n, false)` sets `n.peaceP` (time of peace) and calls `callOff(n)` (every attack on
+    that nation done with `calledOff`; armies marching to it re-routed home; `endAttack` gives one "called off" toast).
+    Missiles, bombers and interplanetary missiles carry `at` (launch time); `explode` / `nukeFallout(x, y, R, m)` don't
+    `provoke` when `firedBeforePeace(m, who)`. `quietClaim` (counter, before `claim`): land handed over (`handOver`,
+    total surrender in `doSurrender`) no longer calls `provoke` (it used to restart the war at once: a real bug).
+  - *Chip factories* (item 7): `C.chip = { off, stop: { on, n }, keep: { on, n } }` (saved with the territory, copied in
+    co-op), `chipSet(C)`, `CHIP_DEF` (200 chips / 100 silicon, *AI's defaults*), `compLvl(C)` (−1 none, 0 central …
+    3 C.A.I.S.), `setChipFabs(cid, key, value)` (in `MP_ORDERS`), `chipHalt(C, was)` (with 1 chip / 2 silicon of slack
+    before restarting), `stepChipFabs` sets `b.halt` (`'off'`, `'stop'`, `'keep'`): a halted factory makes nothing and
+    `recomputeBuildings` counts no power for it. Card: `chipCard` (buttons with class `mini` for the rules, ✎ opens a
+    number box `#chip-n`). "Stop at" needs any computer, "keep" needs the M.C.C.S. or later.
+  - *One-way rockets* (item 5): `b.made` (rockets this pad has built) and `b.rocketQ` (ordered, waiting) on a pad
+    (saved in `sp.made` / `sp.q`; an old save's pad counts as having made one if it holds a rocket). In `stepPads`: a pad
+    builds a rocket by itself only if it has never made one, or one is queued (`orderRocket(i)` / `cancelRocket(i)`, in
+    `MP_ORDERS`, max 20), or it supplies a station. Price `rocketCost(C)` = `CFG.rocket.iron` less `ROCKET_OFF` by
+    `compLvl` (0 / 5 / 10 / 15%). `padJob(b)` = `'supply'`, `'dyson'` or `'warp'` (a megaproject's pad, only while
+    `megaByShuttle()` is false) and `padJobText`: the card's first line says "Occupied: …" and every pad button made
+    after `b0` is greyed except those with `keep` (Pause, Stop supplying; Deconstruct and Connect to road come from
+    outside the pad block). Megaprojects (`stepMega`): without reusable rockets each load also costs a rocket (iron) from
+    its pad; with them (`megaByShuttle()`: Reusable Rockets researched and at least one bought) a docked, empty reusable
+    rocket fuelled to 90%+ on any world takes the load (`sh.state = 'mega'`, fuel used up, `M.run.sh`), and
+    `megaShuttleBack` docks it again empty at the end of the return leg (an old save reloads it docked).
+  - *Answers from nations* (item 4): `notify(title, body, buttons, onExpire, onClick, stay)`: with `stay` the notice
+    (class `note stay`, gold edge) never fades or gets pushed out by news; a tap closes it (and opens their panel); at
+    most 4 are kept (on a phone one shows at a time, as for all news). The diplomacy `envoy(label, decide, then)` takes
+    the text of what follows an acceptance; `stepEnvoys` adds the change in their opinion of you (`getOp` before and
+    after), writes "→ …" under the reason, and logs it with `replyLog(n, …)` in `n.replies` (last 5, not saved), shown on
+    the nation's panel as "THEIR RECENT ANSWERS" (`.dp-replies`). Asking every nation: also lasting, also logged.
+  - *Walls and haulers* (item 2): `WBLK` (wall tiles a hauler can't cross: every standing (not breached) wall tile of
+    yours plus the corner tiles of its diagonal steps (`wallSolid(w)`), except fortress tiles (the gates) and `w.gaps`)
+    and `WSIDE` (land right beside a wall), rebuilt by `wallBlocks()` from `markNet` (`wallVer` goes up each time).
+    `w.gaps` (saved in the wall's extras): worked out once, when `wallBlocks` first sees the wall, as the tiles where a
+    road already runs (so old saves get gaps wherever roads cross now). Haulers (`carProf` / `haulProf` have `hauler`):
+    `keepOnLand` uses `crossesBlock` (water or `WBLK`, the end tiles excepted) and `landWay(…, hb)` (A* with `WBLK`
+    impassable and `hSpeed`); `offTime(…, hauler)` and `moveAlong` (gate `'road'`) use `hSpeed` = `WALL_SIDE` (0.7) of
+    road speed beside a wall. Car graph `wall` speed stays 0 (they don't ride on the wall itself). Goods shipments
+    (`shipGoods` without troops; nations' trade porters too) use `tradePath(…, blk)`; troops are not blocked. Roads:
+    `netCost` makes `WBLK` impassable for your roads; `makeLine` drops the corner rounding if it would clip a wall;
+    `roadThroughWalls(L, dry)` refuses a line through a wall except within 2 tiles of a fortress (those tiles become
+    gaps); checked for new settlement roads, relaid roads, bridge roads, Connect to road (`connectPlan` says why), spur
+    roads and the C.A.I.S. road restructuring. Gaps are drawn as a patch of road across the wall (`drawWallLine`).
+  - *Troops behind a wall* (item 1): in `autoDefend`, each wave first asks `beyondWall(r)` (worked out every 4 s, kept on
+    the wave as `r.bw`): the nearest standing wall of that territory within 30 tiles, and which side of it the wave is on
+    against the territory's central settlement (the wall's line seen locally, `sideOfW`). On the far side: `depth` (rays
+    straight out from the wall near the wave over your land and land just lost, max 80), `mine` (a building or road
+    of yours beyond that stretch of wall, not past its ends), `force` (troops in the forts of that wall group and on
+    their way there) against the wave (`WALL_OUT`: stronger by 25%+ → out from 15 tiles deep, within 25% → 30, weaker →
+    never; `mine` → out unless weaker). Held (`r.atWall`): no defenders are sent, and the land it took beyond the wall
+    is dropped from `game.lost` (not taken back). `wallGarrisons` still gathers the wall's troops at the fort nearest
+    the threat. A wave on your side of the wall is met as before.
+  - *The C.A.I.S.'s collectors* (item 6, in `aiDoBuild`): a farm only after the territory's net wheat
+    (`C.prod.wheat` − people × `CFG.wheat.perPerson` − `C.feedWheat`, i.e. what the fields yield whether or not it was
+    carried in) has been short for `AI_COLLECT.farmShort` (45 s) (`A.wheatShort`). Collectors: `aiCollectorSpot(C, d,
+    type)` (cluster tiles no collector reaches, `claimedTile` counts sites too; none if it's under `minNew` 6 tiles and
+    `minShare` 30% of the cluster, unless nothing works it yet; the free spot within reach+6 of their middle that reaches
+    the most). `aiPruneCollectors(b, C)` every 60 s: a cabin, camp, derrick or refinery that works nothing nobody else
+    does is deconstructed (`razeOrder`), one at a time, with a log line. Nations (in their build step): one camp per iron
+    cluster, on the tile reaching the most iron no camp of theirs reaches, another only on the same "good part" rule.
+  - *Hadrian's Gambit* (item 8, `aiDoGambit`, every 8 s): `gambitEdges(C)` samples up to 4,000 tiles in the territory's
+    box (`C.box`) for border tiles, each with its outward direction, `near` (a nation not allied with you within
+    `GAMBIT.threat` 40 tiles) or else a nation within `GAMBIT.far` 120 tiles out that way (open land or sea: a line only
+    after the nation-facing ones), and `width` (your land straight back from it). A fort goes up `inset` 3 tiles inside an
+    edge with no line fort (`b.gl`, saved) within `spacing` 18 tiles, unless a wall or line fort stands within the gap
+    straight behind it (`behind`): 25 tiles where `near`, else 30 to 60 by `width` (thin land 30, wide 60). Walls join
+    line forts within `link` 28 tiles, nearest first, at most two walls per fort, only if the wall's middle runs near the
+    border, and never closing a triangle. Old walls and forts are left as they are (forts without `gl` aren't linked by it).
+    Wall upgrades (step 3) as before.
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -596,7 +664,8 @@ The owner answered every question ("push through"; numbers marked *AI's* were le
   yard job for a hauler to carry to the nearest settlement; then a dust cloud for **3 to 5 s** by how advanced it is
   (*AI's split*: by the tech's place in the tree, under 30% → 3 s, under 60% → 4 s, else 5 s; `razeTime`). While it
   comes down it no longer works (`underway` is true for `b.raze`). Allowed in war and in creative mode. Computer
-  nations and the in-game AI never deconstruct buildings.
+  nations never deconstruct buildings; the in-game AI didn't either until round 26, when the owner let it take down
+  extra collectors (see Round 26, item 6).
 - **Settlement:** its goods (its `b.inv` share) are carried to the other settlements first; its people move to your
   other settlements with room (this territory first, then others on the world; the rest leave: owner answers 4a, 5a);
   its roads stay. The **last** settlement of a territory may go: the land stays yours, empty.
@@ -925,6 +994,46 @@ The owner's design, in their words where possible (answers of 2026-11-28):
   to their own single-player game (a fresh world if they have none: their own save is not deleted). Names: up to 20
   letters, numbers, spaces and . ' -.
 
+### Round 26 (2026-11-29): defence, walls, peace, answers, rockets, the C.A.I.S. (built and published, v40)
+The owner's eight items and answers (close to their words):
+1. **Troops behind a wall** ("defend by themselves"): forts with no wall work as before. At a wall, whether the troops
+   go out to meet a wave beyond it depends on the wall's force against the wave: **larger → they go out when 15+
+   tiles** lie beyond the wall there; **roughly equal → 30+ tiles**; **smaller → they never go out**. Buildings beyond
+   the wall make them go out; **a road counts**. After beating a wave at the wall they **don't retake** the strip.
+2. **Haulers and walls:** walls block haulers (porters included, and the nations' trade porters). Along a wall they go
+   at **about 70% of road speed** ("slightly inferior roads"). A road already there when a wall is built gets **a gap
+   cut in the wall**; a road cannot be built through an existing wall; **haulers can pass through forts**.
+3. **Peace or surrender** calls off every attack (troops march back to the nearest fort); missiles and shells already
+   flying still land but **don't restart the war**.
+4. **Answers from nations** (trades, asking for goods, demands, joining a war, treaties: all of them) stay on screen
+   until tapped: yes / no / counter-offer, why, and what follows. **Keep it simple.** A short list of recent replies on
+   each nation's panel: yes.
+5. **Disposable rockets:** the first on **each pad** is built automatically; after that each is ordered with a button
+   on the pad, **several can be queued**, but **never more than one rocket on a pad** (the rest wait their turn). Same
+   cost each time, cut by the territory's computer: **M.C.C.S. 5%, Q.C.A. 10%, C.A.I.S. 15%** (owner's numbers). A pad
+   busy with a many-launch job (Dyson swarm, Alcubierre drive) is **occupied**: its card says so at the top, every
+   other button greyed; it keeps making its own rockets for that job. Once reusable rockets are on a pad, such missions
+   fly from any pad with a rocket and no pad is held.
+6. **The C.A.I.S.'s collectors** (and the computer nations' if they do the same, at the AI's discretion): one per
+   resource cluster that has none; a big cluster may get more, placed to cover the most ground with the fewest
+   buildings. Farms only when the territory's **net production** of wheat is short, not merely its stock. It may
+   **deconstruct** extra collectors it finds.
+7. **Chip factories:** one **on/off switch** for all of a territory's chip factories (on any chip factory's card).
+   With a central computer, a small box under it: **stop at N chips** (on/off, number adjustable). With the next
+   upgrade (M.C.C.S.): **keep N silicon** in reserve.
+8. **The C.A.I.S.'s walls (Hadrian's Gambit):** one line along the border, no zigzags. A new line only when the border
+   has moved **25 to 60 tiles** past the old one: closer (down to 25) when an enemy is close opposite that border; with
+   no threat at least **30**, chosen by the **thinnest stretch of land** (cheapest wall). Mainly facing nations;
+   unclaimed land and coast only if an opponent lies that way, at much lower priority. **Nothing already built is
+   undone.**
+- **Follow-ups (owner, 2026-11-29):** (a) buildings beyond the wall but the wall's force **smaller**: they **stay on the
+  wall**; "roughly equal" = within 25% either way *(AI's number, owner fine)*. (b) **New roads may pass through a fort**
+  in a wall (the fort is the gate), and walls that already cross roads in existing games get a gap. (c) Reusable
+  rockets carrying Dyson swarm / Alcubierre drive loads **come back** to land and fly again (they're reusable).
+  *(AI's choices, told to the owner:* the rocket discount uses the best computer in the pad's own territory; the new
+  switches and buttons are multiplayer orders; "an enemy close to the border" = a nation's land within about 40 tiles
+  of that stretch.)
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1006,6 +1115,17 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     reload plays nothing; the aliens, owed and replayed if closed, then a fresh world; the galaxy with no rival; one rival
     → Murder and one king; renaming), `r25mp` (`node r25mp.mjs coop` and `rivals`: both players see the host's scene, and
     an alien scene sends both to a fresh world). Both need `&cuttest=1` (in the scripts).
+  - Round 26: `r26peace` (peace calls off an attack and sends marching troops home; a missile fired before peace lands
+    without restarting the war; a total surrender stays at peace), `r26chip` (phone: the switch, no power while off,
+    "stop at" with a computer, "keep silicon" with an M.C.C.S., setting a number by hand), `r26rocket` (phone: first
+    rocket by itself, then only ordered ones, queued one at a time, prices by computer level, a Dyson pad occupied and
+    greyed, a reusable rocket carrying a load and coming back), `r26ans` (phone: answers stay 40 s+ with reason and
+    "→", logged on the panel, a tap closes one), `r26wall` (a wall across a road leaves a gap, a hauler's route and a real
+    drive never step on the wall and go by a fort or gap, speed beside the wall, a new road goes by the fort, troops
+    still cross), `r26def` (the wall decision for weak/even/strong, with and without a building beyond, a wave on the
+    near side, held at the wall in play), `r26col` (one cabin per forest cluster where it reaches most, no second for a
+    small rest, an idle cabin taken down, the nations' one mine per iron cluster), `r26gam` (the C.A.I.S.'s border line:
+    forts near the border, at most two walls each).
   - Round 17 fixes: `r17fix` (one territory: no "shipped in" wording; upgrades of parked haulers and of one walking in
     empty to load; Connect to road far away and greyed; Request porter across a sea route; importing to buy a hauler
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
@@ -1069,6 +1189,12 @@ End commit messages with whatever attribution lines your own environment require
 - Round 23: the friend's game still runs below real time on a desktop (about 0.55 game seconds per second here, most
   of it drawing 1,788 porters in this machine's software graphics); on his phone it will be slower but should no
   longer stop. Not tried on his phone yet.
+- Round 26: not seen on a real iPhone. Haulers already on their way when a new wall goes up finish that trip over it
+  (the next trip goes round). The "beyond the wall" judgement uses the nearest wall within 30 tiles and the side of its
+  line facing the central settlement; a wall that curls round on itself could be judged the wrong way. The C.A.I.S.'s
+  "thinnest land" rule is read as: the thinner the land at that edge, the sooner a new line (30 tiles) and the wider,
+  the later (up to 60); it does not search for the narrowest neck of land. A nation's recent answers (`n.replies`) are
+  not saved. The rocket queue and reusable rockets doing megaproject loads were tested on home only.
 - Round 25: the cutscenes were not seen on a real iPhone (Chrome at phone and desktop sizes, picture by picture), nor in
   multiplayer between two real devices (two tabs of one browser). A scene triggered by the host opening the game while
   the friend is not connected yet reaches the friend only if it is still playing when they join.
