@@ -170,7 +170,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 37 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 38 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -360,7 +360,7 @@ lines). The order of sections in the file:
   `kings3` (made by `cutKingScene(level)`; its text part's length is set by `cutFitText`), `aliens`, `galaxy`. Texts in
   `CUT_TEXT`. Drawing: `cutText` (letter by letter, wrapped, `cutN`), `cutSky`, `cutFade`, `cutRing`, `cutBoom`,
   `cutKing` / `cutKings` (ranks) / `cutHall`, `cutAlienShip`, `cutDreadnought`, `cutAlien`, `cutHand`, `cutGalaxy`
-  (drawn once), `cutCockpit`, `cutBlackHole`, `cutBitten` (the planet with a chunk out), `cutPlanetZoom` /
+  (drawn once), `cutCockpit`, `cutBlackHole`, `cutCrater` / `cutEjecta` / `cutFireball` / `cutSmoke` / `cutPlume` (the impact), `cutPlanetZoom` /
   `cutPlanet` / `cutPlanetOnScreen`, `cutCam`. **Previews:** `cutPreview()` (end of `init`) plays `?cutscene=<id>`
   (`&one=1` for a single king) over the saved world and changes nothing. Ships: `cutAlienShip(g, x, y, s, t, ang, { shadow, fire })`, `cutDreadnought(g, x, y, s, t, charge, ang)` (seen from above; `ang` = where the nose points), `cutShipFlare`, `cutBarePlanet`. **Not yet done:** the triggers, the
   difficulty and alliance changes, the new world after an alien scene, multiplayer, the name option and the warning.
@@ -888,7 +888,19 @@ The owner's design, in their words where possible (answers of 2026-11-28):
   positions** when they fire (the warship hangs high over your land, its shadow on the ground, nose on the target;
   the black-hole ship faces the planet and fires the hole between itself and it); the pointing hand **comes up from
   the bottom corner of the screen** like the viewer's own arm, and that scene a little more realistic (shaded alien,
-  glass reflections, console screens). Waiting for the owner's approval again.
+  glass reflections, console screens).
+- **Owner's notes on the second previews (2026-11-29):** "most scenes are good", but the warship scene was "highly
+  unrealistic … ignores a lot of the laws of physics": after the smoke cleared everything was still intact, then a
+  crater appeared that was **not where the laser struck**. Wanted: the explosion and the crater as physics would have
+  it (or as people would expect). **Done (third previews):** the beam heats a glowing patch where it strikes; a flash,
+  the screen shakes; a fireball that swells and cools white → yellow → orange → red → black smoke; a shock wave over
+  the ground that slows as it spreads; rocks thrown out on arcs (bigger near the top of their flight, a shadow
+  further off the higher they are) that land in a ring; the smoke thins to show **the crater exactly where the beam
+  struck**, the land under the blast gone (from the flash on, the planet is drawn bare); then, with the same crater in
+  the same place and the same size, the planet seen from afar, smoke trailing out of it, rocks flung into space. The
+  "chunk out of the planet" is now **a vast crater with molten rock in it** (`CUT_CRATER` = 0.28 of the planet's
+  radius, *AI's number*), not a bite out of the rim. Helpers: `cutNear`, `cutCraterPx`, `cutRand`, `cutCrater`,
+  `cutEjecta`, `cutFireball`, `cutSmoke`, `cutPlume` (`cutBitten` is gone). Waiting for the owner's approval again.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls

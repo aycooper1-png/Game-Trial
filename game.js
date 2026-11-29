@@ -16006,34 +16006,119 @@ function cutBlackHole(g, x, y, r, t) {
   g.strokeStyle = 'rgba(255,230,200,0.85)'; g.lineWidth = Math.max(1, r * 0.06); g.beginPath(); g.arc(0, 0, r * 1.04, 0, Math.PI * 2); g.stroke();
   g.restore();
 }
-// the planet with a great bite blasted out of it, its molten insides showing. P: the planet on screen {x, y, r};
-// (bx, by): the middle of the bite on screen
-function cutBitten(g, P, bx, by, br, t) {
-  const pts = [], r = mulberry32(99);
-  for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, rr = br * (0.86 + r() * 0.22); pts.push([bx + Math.cos(a) * rr, by + Math.sin(a) * rr]); }
+// ---------- the impact (the warship's scene) ----------
+// Where the beam strikes is where everything happens: the camera close over it, the crater the same size in the world
+// (DISK.R * CUT_CRATER) whether seen close up or from far out. Light comes from the top left, as on the game's map.
+const CUT_CRATER = 0.28;
+const cutNear = S => ({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 });
+const cutCraterPx = () => DISK.R * CUT_CRATER * cam.zoom;
+// fixed random numbers for one scene (so its rocks and puffs keep their shapes from frame to frame)
+function cutRand(S, key, n, make) { const k = '_' + key; if (!S[k]) { const r = mulberry32(S.seed + key.length * 977); S[k] = Array.from({ length: n }, (_, i) => make(r, i)); } return S[k]; }
+// the crater: a burnt land round it, light streaks of thrown-out rock, a raised rim, the bowl, and molten rock in it
+// (heat 0 … 1: how bright the molten rock is; show: how much of it can be seen yet)
+function cutCrater(g, S, x, y, r, P, { heat = 1, age = 0, show = 1 } = {}) {
+  if (show <= 0 || r <= 0) return;
+  const rim = cutRand(S, 'rim', 48, (q, i) => 1 + (q() - 0.5) * 0.14);
+  const shape = k => { g.beginPath(); rim.forEach((f, i) => { const a = i / rim.length * Math.PI * 2, rr = r * k * f; i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }); g.closePath(); };
   g.save();
-  g.beginPath(); g.arc(P.x, P.y, P.r * 1.002, 0, Math.PI * 2); g.clip();
-  g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
-  g.save(); g.clip();
-  // the layers inside: rock, mantle, molten core
-  const gr = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, P.r);
-  gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.16, '#ffe066'); gr.addColorStop(0.3, '#ff9a1f'); gr.addColorStop(0.55, '#d4401a'); gr.addColorStop(0.8, '#7a2414'); gr.addColorStop(0.93, '#3d2a20'); gr.addColorStop(1, '#2a221d');
-  g.fillStyle = gr; g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
-  const pulse = 0.5 + 0.5 * Math.sin(t * 2.5);
-  const core = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, P.r * 0.35); core.addColorStop(0, `rgba(255,255,255,${0.5 + 0.4 * pulse})`); core.addColorStop(1, 'rgba(255,200,80,0)');
-  g.fillStyle = core; g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
+  g.beginPath(); g.arc(P.x, P.y, P.r, 0, Math.PI * 2); g.clip();          // the crater is in the ground: nothing of it past the planet's edge
+  g.globalAlpha = c01(show);
+  // the burnt ground, darkest near the rim
+  for (const [ox, oy, k] of cutRand(S, 'burn', 7, q => [(q() - 0.5) * 0.5, (q() - 0.5) * 0.5, 1.5 + q() * 0.5])) {
+    const bx = x + ox * r, by = y + oy * r, gr = g.createRadialGradient(bx, by, r * 0.8, bx, by, r * k);
+    gr.addColorStop(0, 'rgba(22,14,10,0.6)'); gr.addColorStop(0.5, 'rgba(40,28,20,0.3)'); gr.addColorStop(1, 'rgba(40,28,20,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(bx, by, r * k, 0, Math.PI * 2); g.fill();
+  }
+  // rays of pale thrown-out rock (as round craters on the Moon)
+  g.lineCap = 'round';
+  for (const [a, L, w] of cutRand(S, 'rays', 18, q => [q() * Math.PI * 2, 1.4 + q() * 1.4, 0.015 + q() * 0.03])) {
+    const gr = g.createLinearGradient(x + Math.cos(a) * r, y + Math.sin(a) * r, x + Math.cos(a) * r * L, y + Math.sin(a) * r * L);
+    gr.addColorStop(0, 'rgba(160,150,138,0.4)'); gr.addColorStop(1, 'rgba(160,150,138,0)');
+    g.strokeStyle = gr; g.lineWidth = r * w; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r * L, y + Math.sin(a) * r * L); g.stroke();
+  }
+  // the raised rim: lit on the side facing the light, in shadow on the other
+  const rg = g.createLinearGradient(x - r, y - r, x + r, y + r); rg.addColorStop(0, '#a89a88'); rg.addColorStop(0.5, '#6e6255'); rg.addColorStop(1, '#2e2620');
+  g.fillStyle = rg; shape(1.2); g.fill();
+  // the bowl: the wall facing the light is lit (bottom right), the near wall in shadow (top left)
+  const bg = g.createRadialGradient(x, y, 0, x, y, r);
+  bg.addColorStop(0, '#2a1d16'); bg.addColorStop(0.7, '#3d3028'); bg.addColorStop(1, '#55483d');
+  g.fillStyle = bg; shape(1); g.fill();
+  g.save(); shape(1); g.clip();
+  const wl = g.createLinearGradient(x - r, y - r, x + r, y + r); wl.addColorStop(0, 'rgba(0,0,0,0.55)'); wl.addColorStop(0.55, 'rgba(0,0,0,0)'); wl.addColorStop(1, 'rgba(255,230,200,0.18)');
+  g.fillStyle = wl; g.fillRect(x - r * 1.3, y - r * 1.3, r * 2.6, r * 2.6);
+  // molten rock pooled at the bottom, a dark crust floating on it, cracks glowing between the plates
+  if (heat > 0) {
+    const mr = r * 0.62, pulse = 0.85 + 0.15 * Math.sin(age * 2.3);
+    const mg = g.createRadialGradient(x + r * 0.05, y + r * 0.05, 0, x, y, mr);
+    mg.addColorStop(0, `rgba(255,250,215,${heat * pulse})`); mg.addColorStop(0.25, `rgba(255,200,80,${heat})`); mg.addColorStop(0.6, `rgba(230,90,20,${heat * 0.95})`); mg.addColorStop(1, 'rgba(120,30,10,0)');
+    g.fillStyle = mg; g.beginPath(); g.arc(x, y, mr, 0, Math.PI * 2); g.fill();
+    // a cooling crust: dark plates near the edge of the pool, fewer toward its white-hot middle
+    for (const [a, d, s, sp, j] of cutRand(S, 'crust', 22, q => [q() * Math.PI * 2, 0.3 + q() * 0.32, 0.04 + q() * 0.06, (q() - 0.5) * 0.06, [q(), q(), q(), q(), q(), q(), q()]])) {
+      const cx = x + Math.cos(a + age * sp) * d * r, cy = y + Math.sin(a + age * sp) * d * r, cs = s * r;
+      g.fillStyle = `rgba(40,22,15,${0.55 + d * 0.5})`;
+      g.beginPath(); j.forEach((u, k) => { const aa = k / j.length * Math.PI * 2 + a, rr = cs * (0.55 + u * 0.7); k ? g.lineTo(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr) : g.moveTo(cx + Math.cos(aa) * rr, cy + Math.sin(aa) * rr); }); g.closePath(); g.fill();
+    }
+    // its glow lights the bowl
+    g.globalCompositeOperation = 'lighter';
+    const gl = g.createRadialGradient(x, y, 0, x, y, r * 1.1); gl.addColorStop(0, `rgba(255,120,30,${0.35 * heat})`); gl.addColorStop(1, 'rgba(255,80,0,0)');
+    g.fillStyle = gl; g.fillRect(x - r * 1.2, y - r * 1.2, r * 2.4, r * 2.4);
+    g.globalCompositeOperation = 'source-over';
+  }
   g.restore();
-  // a glowing, broken rim round the bite
-  g.strokeStyle = 'rgba(255,120,40,0.85)'; g.lineWidth = Math.max(2, P.r * 0.02); g.shadowColor = '#ff6a20'; g.shadowBlur = 14;
-  g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke();
   g.restore();
-  // the space where the bite pokes past the planet's edge stays space; rocks drift out of it
-  const rr = mulberry32(7);
+}
+// rock thrown out of the blast: seen from above, a rock grows as it flies up toward you and shrinks as it falls, then
+// lies where it landed; the hot ones glow
+function cutEjecta(g, S, x, y, r, t) {
+  for (const [a, v, s, hot] of cutRand(S, 'ej', 170, q => [q() * Math.PI * 2, 0.5 + q() * 1.2, 0.012 + q() * 0.03, q() < 0.35])) {
+    const T = 1.1 * v, f = c01(t / T), d = r * (0.6 + 3.4 * v * (1 - Math.pow(1 - f, 2)));
+    const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, up = Math.sin(Math.PI * f), sz = Math.max(1, r * s * (1 + 1.4 * up));
+    if (f < 1) { g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(px + up * r * 0.12, py + up * r * 0.2, sz, sz * 0.7); }   // its shadow, further off the higher it is
+    g.fillStyle = f < 1 ? (hot ? `rgba(255,${140 + (v * 60 | 0)},60,0.95)` : '#8a7a6a') : (hot && t < T + 3 ? `rgba(200,80,30,${0.9 - (t - T) * 0.25})` : 'rgba(70,58,48,0.9)');
+    g.fillRect(px - sz / 2, py - sz / 2, sz, sz * 0.8);
+  }
+}
+// the fireball: puffs of burning gas that swell and rise (toward you, so they grow), cooling white → yellow → orange →
+// red → black smoke
+function cutFireball(g, S, x, y, r, t) {
+  if (t > 5.5) return;
+  const puffs = cutRand(S, 'fb', 18, q => [q() * Math.PI * 2, q(), 0.5 + q() * 0.7, q()]);
+  for (const [a, u, w, ph] of puffs) {
+    const grow = 1 - Math.exp(-t * 1.6), d = r * 0.9 * grow * u, rr = r * (0.45 + 1.1 * grow) * w * (1 + 0.15 * t);
+    const px = x + Math.cos(a) * d + t * r * 0.12, py = y + Math.sin(a) * d - t * r * 0.05;
+    const T = Math.exp(-(t + ph * 0.4) / 1.0);                     // how hot it still is
+    const col = T > 0.65 ? [255, 250, 220] : T > 0.4 ? [255, 200, 90] : T > 0.22 ? [240, 110, 30] : T > 0.1 ? [140, 50, 25] : [45, 38, 34];
+    const al = (t < 3 ? 0.9 : 0.9 * (1 - (t - 3) / 2.5)) * (T > 0.1 ? 1 : 0.8);
+    const gr = g.createRadialGradient(px, py, 0, px, py, rr);
+    gr.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${al})`); gr.addColorStop(0.6, `rgba(${col[0] * 0.8 | 0},${col[1] * 0.7 | 0},${col[2] * 0.6 | 0},${al * 0.7})`); gr.addColorStop(1, `rgba(${col[0] * 0.5 | 0},${col[1] * 0.4 | 0},${col[2] * 0.4 | 0},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, rr, 0, Math.PI * 2); g.fill();
+  }
+}
+// smoke and dust: grey puffs spreading out and drifting with the wind, thinning as they go
+function cutSmoke(g, S, x, y, spread, t, alpha, n) {
+  if (alpha <= 0 || t < 0) return;
+  for (const [a, u, w, sh] of cutRand(S, 'sm' + n, n, q => [q() * Math.PI * 2, q(), 0.6 + q() * 0.8, 0.5 + q() * 0.5])) {
+    const d = spread * (0.3 + u * (1 - Math.exp(-t * 0.6)) * 1.6), rr = spread * 0.5 * w * (1 + t * 0.25);
+    const px = x + Math.cos(a) * d + t * spread * 0.18, py = y + Math.sin(a) * d - t * spread * 0.06;
+    const gr = g.createRadialGradient(px, py, 0, px, py, rr);
+    gr.addColorStop(0, `rgba(${60 * sh | 0},${55 * sh | 0},${52 * sh | 0},${alpha})`); gr.addColorStop(1, `rgba(40,36,34,0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, rr, 0, Math.PI * 2); g.fill();
+  }
+}
+// from far out: smoke and dust still pouring out of the crater and trailing away, the finest of it out past the edge of
+// the planet into space; the crater's glow on the ground round it
+function cutPlume(g, S, x, y, r, P, t) {
+  const ang = Math.atan2(y - P.y, x - P.x) + 0.6;                     // the wind carries it round
   for (let k = 0; k < 26; k++) {
-    const a = rr() * Math.PI * 2, d = br * (0.9 + rr() * 0.8) + t * 6 * (0.4 + rr()), sz = P.r * (0.006 + rr() * 0.02);
-    const x = bx + Math.cos(a) * d, y = by + Math.sin(a) * d;
-    if (Math.hypot(x - P.x, y - P.y) < P.r * 0.98) continue;
-    g.fillStyle = rr() < 0.3 ? '#ff8a3a' : '#5a4a40'; g.save(); g.translate(x, y); g.rotate(t * (rr() - 0.5) * 2); g.fillRect(-sz, -sz * 0.7, sz * 2, sz * 1.4); g.restore();
+    const f = ((k / 26) + t * 0.05) % 1, d = r * (0.3 + f * 4.5), w = r * (0.35 + f * 1.2);
+    const px = x + Math.cos(ang) * d + Math.sin(k * 1.7) * r * 0.25 * f, py = y + Math.sin(ang) * d + Math.cos(k * 2.3) * r * 0.25 * f;
+    const gr = g.createRadialGradient(px, py, 0, px, py, w); gr.addColorStop(0, `rgba(70,62,58,${0.32 * (1 - f)})`); gr.addColorStop(1, 'rgba(50,45,42,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(px, py, w, 0, Math.PI * 2); g.fill();
+  }
+  for (const [a, v, s] of cutRand(S, 'drift', 60, q => [q() * Math.PI * 2, 0.3 + q(), 1 + q() * 1.6])) {   // rock flung out into space, still flying
+    const d = r * (1.2 + v * (3 + t * 0.6)), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+    if (Math.hypot(px - P.x, py - P.y) < P.r) continue;            // (over the planet it has landed)
+    g.fillStyle = v > 0.9 ? 'rgba(255,140,60,0.8)' : 'rgba(120,105,92,0.85)'; g.fillRect(px, py, s, s);
   }
 }
 // where the planet is on screen now
@@ -16104,32 +16189,56 @@ const CUT_SCENES = {
         let da = aim - S.ship.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
         S.over = { x: cLerp(S.ship.x, hx, k), y: cLerp(S.ship.y, hy, k), s: cLerp(S.ship.s, s1, k), a: S.ship.a + da * k };
         cutAlienShip(g, S.over.x, S.over.y, S.over.s, t + 9.5, S.over.a, { shadow: k }); } },
-    { d: 2.2, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
+    // the beam: the gun charges, the beam burns into the ground; the ground at the spot glows, then boils
+    { d: 2.4, cam: (e, t, S) => cutCam(cutNear(S), cutNear(S), 1),
       draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), O = S.over, nx = O.x + Math.cos(O.a) * O.s * 0.5, ny = O.y + Math.sin(O.a) * O.s * 0.5;
-        const ch0 = c01(t / 0.6), on = t > 0.6, w = on ? (7 + 5 * Math.sin(t * 40)) * Math.min(1, (t - 0.6) * 5) : 0;
-        if (on) { g.save(); g.lineCap = 'round'; g.shadowColor = '#3dff7a'; g.shadowBlur = 30;
+        const ch0 = c01(t / 0.6), on = t > 0.6, w = on ? (7 + 5 * Math.sin(t * 40)) * Math.min(1, (t - 0.6) * 5) : 0, heat = c01((t - 0.6) / 1.8);
+        if (on) {
+          const hr = cutCraterPx(S) * (0.15 + 0.6 * heat);          // the patch of ground heating up round the spot
+          const hg = g.createRadialGradient(x, y, 0, x, y, hr); hg.addColorStop(0, `rgba(255,250,220,${0.9 * heat + 0.1})`); hg.addColorStop(0.3, `rgba(255,170,60,${0.8 * heat})`); hg.addColorStop(1, 'rgba(120,20,0,0)');
+          g.fillStyle = hg; g.beginPath(); g.arc(x, y, hr, 0, Math.PI * 2); g.fill();
+          g.save(); g.lineCap = 'round'; g.shadowColor = '#3dff7a'; g.shadowBlur = 30;
           g.strokeStyle = 'rgba(80,255,130,0.5)'; g.lineWidth = w * 3; g.beginPath(); g.moveTo(nx, ny); g.lineTo(x, y); g.stroke();
           g.strokeStyle = '#eaffef'; g.lineWidth = w; g.stroke(); g.restore();
-          cutBoom(g, x, y, 14 + 30 * (t - 0.6), 0.9); cutRing(g, x, y, 20 + 60 * (t - 0.6), 6, 'rgba(120,255,160,0.6)', 1); }
+          cutSmoke(g, S, x, y, cutCraterPx(S) * 0.5, t - 0.6, 0.35 * heat, 6);   // steam and smoke boiling off
+        }
         cutAlienShip(g, O.x, O.y, O.s, t + 13.3, O.a, { shadow: 1, fire: ch0 }); } },
-    { d: 3, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
-      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), far = Math.hypot(cw, ch), O = S.over;
-        g.fillStyle = `rgba(255,255,240,${Math.max(0, 1 - t * 1.5)})`; g.fillRect(0, 0, cw, ch);
-        cutBoom(g, x, y, far * 0.25 * cE(c01(t / 1.2)) + 40, 1 - c01((t - 1.6) / 1.4));
-        cutRing(g, x, y, Math.pow(c01(t / 2.6), 0.8) * far, 30, 'rgba(255,220,170,0.9)', 1 - t / 3);
-        const k = cE(c01(t / 3));                   // it climbs away, its shadow falling further behind
-        cutAlienShip(g, O.x - k * cw * 0.15, O.y - k * ch * 0.55, O.s * (1 + 0.3 * k), t + 15.5, O.a - k * 0.6, { shadow: 1 - k }); } },   // (its shadow fades in the glare)
-    { d: 3, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
-      draw: (g, e) => { cutBoom(g, cw / 2, ch / 2, Math.hypot(cw, ch) * 0.3, 0.4 * (1 - e)); cutFade(g, e); } },
-    // the planet again, bare: nothing left on it, a great piece torn out of it, its burning heart showing
-    { d: 9, cover: true, cam: e => { cam.x = DISK.cx + DISK.R * cLerp(-0.35, 0.25, e); cam.y = DISK.cy + DISK.R * 0.05; cam.zoom = cutPlanetZoom(1.15); setCamRot(CUT.v0.rot + e * 0.22); },
+    // the blast: a blinding flash; a fireball that swells, rises and cools from white to orange to black smoke; a shock
+    // wave running out over the ground; rock thrown out in every direction, landing in a ring; the land under it all is
+    // gone (from here on the planet is drawn bare, with the crater where the beam struck)
+    { d: 6.5, cover: true, cam: (e, t, S) => cutCam(cutNear(S), { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2 }, cE(c01((t - 1.5) / 5))),
+      draw: (g, e, t, S) => {
+        const shake = Math.max(0, 1 - t / 1.4) * 9; g.save(); g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        cutSky(g); cutBarePlanet(g);
+        const [x, y] = toScreen(S.main.x, S.main.y), r = cutCraterPx(S), P = cutPlanetOnScreen();
+        cutCrater(g, S, x, y, r, P, { heat: 1, age: t, show: c01((t - 1.2) / 2.5) });
+        cutEjecta(g, S, x, y, r, t);
+        // the shock wave: fast at first, slowing as it spreads (a blast wave grows like t^0.4); bright at its front, dust behind it
+        const sr = r * 6 * Math.pow(c01(t / 5), 0.4);
+        cutRing(g, x, y, sr, 4 + sr * 0.04, 'rgba(255,240,220,0.85)', 1 - c01(t / 4.5));
+        cutRing(g, x, y, sr * 0.93, sr * 0.08, 'rgba(120,90,70,0.45)', 1 - c01(t / 5));
+        cutSmoke(g, S, x, y, r * 1.6, t - 0.6, 0.7 * c01((t - 0.6) / 1.4) * (1 - c01((t - 3) / 3.5)), 22);   // the smoke rises behind the fire, then thins
+        cutFireball(g, S, x, y, r, t);
+        g.restore();
+        if (t < 0.7) { g.fillStyle = `rgba(255,255,245,${1 - t / 0.7})`; g.fillRect(0, 0, cw, ch); }   // the flash
+        const O = S.over, k = cE(c01(t / 2));       // the ship climbs away, its shadow fading in the glare
+        if (k < 1) cutAlienShip(g, O.x - k * cw * 0.2, O.y - k * ch * 0.7, O.s * (1 + 0.4 * k), t + 15.7, O.a - k * 0.6, { shadow: Math.max(0, 1 - 2 * k) });
+      } },
+    // the smoke clears from the crater; the light slowly goes
+    { d: 3.2, cover: true, cam: (e, t, S) => { const z = cutPlanetZoom(1) * 2; cam.x = S.main.x; cam.y = S.main.y; cam.zoom = z; },
+      draw: (g, e, t, S) => { cutSky(g); cutBarePlanet(g); const [x, y] = toScreen(S.main.x, S.main.y), r = cutCraterPx(S), P = cutPlanetOnScreen();
+        cutCrater(g, S, x, y, r, P, { heat: 1 - 0.15 * e, age: 6.5 + t, show: 1 });
+        cutEjecta(g, S, x, y, r, 6.5 + t);
+        cutSmoke(g, S, x, y, r * 1.6, 6.5 + t, 0.25 * (1 - e), 18);
+        cutFade(g, cE(e)); } },
+    // the planet again: bare, nothing left on it, and where your land was a vast crater with the molten rock showing,
+    // smoke and dust still pouring up out of it and drifting off into space
+    { d: 9, cover: true, cam: e => { cam.x = DISK.cx + DISK.R * cLerp(-0.3, 0.25, e); cam.y = DISK.cy + DISK.R * 0.05; cam.zoom = cutPlanetZoom(1.15); setCamRot(CUT.v0.rot + e * 0.22); },
       draw: (g, e, t, S) => {
         cutSky(g);
-        const P = cutBarePlanet(g), [tx, ty] = toScreen(S.main.x, S.main.y);
-        let dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy);
-        if (d < 1) { dx = 1; dy = 0; d = 1; }
-        const reach = Math.max(d, P.r * 0.62), bx = P.x + dx / d * reach, by = P.y + dy / d * reach;
-        cutBitten(g, P, bx, by, P.r * 0.62, t);
+        const P = cutBarePlanet(g), [x, y] = toScreen(S.main.x, S.main.y), r = cutCraterPx(S);
+        cutCrater(g, S, x, y, r, P, { heat: 0.85, age: 10 + t, show: 1 });
+        cutPlume(g, S, x, y, r, P, t);
         cutFade(g, 1 - c01(t / 1.6));
         if (t > 3) cutText(g, CUT_TEXT.wiped, cutN(t - 3, 26), { y: 0.86, size: 22, color: '#fff', glow: 'rgba(255,90,40,0.8)' });
       } },
