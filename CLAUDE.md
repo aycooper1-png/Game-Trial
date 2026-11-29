@@ -103,7 +103,8 @@ small bug fix). When in doubt, ask.
 2. Report to the owner in plain language (they are not a programmer):
    - what changed, item by item, in their numbering;
    - what you tested and what you could **not** test (for example: real iPhone Safari, real two-device multiplayer);
-   - side effects and any numbers you chose yourself, so they can adjust them.
+   - side effects and any numbers you chose yourself, so they can adjust them;
+   - **the link to the game, every time** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/
    Keep it readable on a phone. No code, no function names.
 
 ### If you cannot run code or push
@@ -133,6 +134,7 @@ Standing preferences:
 6. **Plain language** with the owner. No code words.
 7. **Multiplayer parity:** the second player must be able to do everything the host can, except creative mode.
 8. No security constraints were given.
+9. **Every report after an update ends with the game's link** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/
 
 ### The owner's words, and what they mean in the code
 These are easy to misread. Read requests with this table in mind, and ask when unsure.
@@ -170,7 +172,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 40 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 41 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
