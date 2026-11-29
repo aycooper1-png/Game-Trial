@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-27.
+Last updated: 2026-11-28.
 
 ---
 
@@ -170,7 +170,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 35 on 2026-11-27). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 36 on 2026-11-28). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -349,6 +349,21 @@ lines). The order of sections in the file:
     or wall was in the blast. `byType` and `buildingAt` keep one index per world's building list (`byTypeIdx`,
     `bldMaps`), so `useWorld` no longer bumps `bldVer` / `graphVer`. The per-route step work skips resources neither
     end makes and empty quays. `CAR_THINK_MS` is a `let` so tests can lift it.
+- **Cutscenes (round 25, previews only so far)** (just before the tutorial section): `CUT` (state: `on`, `id`, `t`, `v0`
+  = the camera to return to, `S` = the scene's data: `main` (your main territory: `cutMain`), `rivals` (`cutRivals`),
+  `cover` = the scene's own picture covers the screen so the game isn't drawn), the overlay canvas `cutCv` (`#cut`,
+  styles at the end of `style.css`; `body.cutting` hides every other element), `cutStart(id, { one, rivals, done })`,
+  `cutEnd`, `cutBefore(dt)` (moves the camera, from `frame()` before `render`) and `cutAfter()` (draws over the game,
+  after `render`). In `frame()`: `if (CUT.on) acc = 0` (paused, multiplayer too), no pan keys or camera animation, and
+  `render` is skipped while `CUT.cover`. `saveGame` and the key handler do nothing while `CUT.on`. Scenes:
+  `CUT_SCENES` = lists of parts `{ d, cam(e, t, S), draw(g, e, t, S), cover }`: `creative`, `kings` / `kings2` /
+  `kings3` (made by `cutKingScene(level)`; its text part's length is set by `cutFitText`), `aliens`, `galaxy`. Texts in
+  `CUT_TEXT`. Drawing: `cutText` (letter by letter, wrapped, `cutN`), `cutSky`, `cutFade`, `cutRing`, `cutBoom`,
+  `cutKing` / `cutKings` (ranks) / `cutHall`, `cutAlienShip`, `cutDreadnought`, `cutAlien`, `cutHand`, `cutGalaxy`
+  (drawn once), `cutCockpit`, `cutBlackHole`, `cutBitten` (the planet with a chunk out), `cutPlanetZoom` /
+  `cutPlanet` / `cutPlanetOnScreen`, `cutCam`. **Previews:** `cutPreview()` (end of `init`) plays `?cutscene=<id>`
+  (`&one=1` for a single king) over the saved world and changes nothing. **Not yet done:** the triggers, the
+  difficulty and alliance changes, the new world after an alien scene, multiplayer, the name option and the warning.
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -821,6 +836,49 @@ a simpler way to track Earth's goods instead of individual porters.
   dashes on a long road or rail line can sit a fraction of a pixel differently; zoomed far out, overlapping house dots
   are drawn once. Nothing else should look different (checked picture by picture at 7 zooms).
 
+### Round 25 (2026-11-28): cutscenes for creative mode (in progress: previews shown, waiting for approval)
+The owner's design, in their words where possible (answers of 2026-11-28):
+- **Scene 1, creative mode switched on:** the view slowly zooms out from what the player is looking at to the whole
+  planet, a little further; after a few seconds a **red pulse/shockwave** goes out from the player's territory, off
+  the planet and into space; then the text **"You have broken the laws of this world. Beware. Others may take
+  notice."**; then the camera **rapidly zooms back** to the original view and the scene **ends abruptly**.
+- **Scene 2, the kings:** when a player **opens the game again** on a world already in creative mode, still in
+  creative mode, and has **not conquered the world**: with **one** rival left, difficulty goes to the **max**
+  (Murder); with **several**, it goes **up two levels** (capped at the max) and **all rivals ally against the player**
+  (an alliance that good diplomacy can undo over time). The scene: zoom out to the planet, a dramatic, imposing text
+  (written by the AI; one king: "the King of … staked everything on defeating you"), then a picture of the **kings, one
+  per rival still alive, in their territory's colours**, who **draw their swords**; a single king **points his at the
+  viewer**. **The second time** (owner): similar, the kings **more intimidating, more armour**, harsher text. **A third
+  time** (owner): even more intense, then a **zoom out all the way to the alien ship, no alien, no dialogue**.
+- **Scene 3, the aliens:** reopening in creative mode when the rivals are **already at the max** (from this rule or
+  from the start): zoom out; an **alien ship pulls up beside the planet**: "Human [name], you have violated galactic
+  and universal law, prepare to be eliminated."; the camera zooms in as the ship flies over the player's territory,
+  a **green laser beam**, a **huge explosion and shockwave**; the screen **slowly goes dark** and lights up on a pan
+  across the planet with **a huge chunk blasted out and the core showing**; notification **"You have been wiped off
+  the face of the earth."**
+- **Scene 4, the galaxy:** reopening in creative mode **after eliminating every rival**: zoom out and **keep zooming**
+  until a **whole galaxy** shows (a still image is fine), out to the view from **inside an alien spaceship**; an
+  **alien walks up**: "Sir, [name] has broken this world's laws, they are a danger to this world and must be
+  terminated"; an **alien hand rises from the viewer and points** at the galaxy; a voice: **"Destroy it all."**; the
+  screen goes dark and comes back **5 seconds later** on the planet, zooming out slowly; a **big, intimidating
+  spaceship** flies up, **shoots a black hole**, the planet is **sucked in**; notification "[name] has been wiped out
+  of existence."
+- **After either alien scene the player starts a new world** as soon as it ends (the old world is gone).
+- **Unskippable**, each **plays once per game**, the **game pauses**, and **both players see it** in multiplayer. In
+  multiplayer, when the aliens destroy the world the **multiplayer game ends for both and each starts a fresh world**
+  (owner: yes to the AI's suggestion).
+- **Name** = the player's **main territory's name** (owner's answer c), with **an option to change it where the flag
+  and colours are changed** (the insignia editor).
+- **The switch-on question gets a stern warning** (owner loved "the world will remember this"-style wording).
+- Art in the game's own smooth style (owner's answer a), still and animated mixed (c), text written by the AI.
+- **Previews first** (owner: links rather than putting it in the game): `?cutscene=creative | kings | kings2 | kings3 |
+  aliens | galaxy`, `&one=1` for a single king. *(AI's choices: "opening the game" will not count the game's own
+  reload after an update, nor opening a copy someone sent; the main territory = the one with the most people; up to 8
+  kings a rank, the ranks behind smaller; the timings, wordings and pictures are the AI's.)*
+- **Open question for the owner:** by the rules above the kings scene can play at most twice (two levels at a time from
+  Peaceful or Easy), so the third version can only happen if the player lowers the mode by hand from the Command menu
+  between reopenings. Not yet asked/decided whether to lock the mode or to show the third version then.
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -957,6 +1015,8 @@ End commit messages with whatever attribution lines your own environment require
 - Round 23: the friend's game still runs below real time on a desktop (about 0.55 game seconds per second here, most
   of it drawing 1,788 porters in this machine's software graphics); on his phone it will be slower but should no
   longer stop. Not tried on his phone yet.
+- Round 25: the cutscenes exist only as previews (`?cutscene=…`); nothing triggers them yet. Not seen on a real
+  iPhone; checked in Chrome at phone and desktop sizes, picture by picture.
 - Round 24: speed was measured in desktop Chrome with software graphics, not on an iPhone (whose canvas works
   differently: the gains in drawing calls should carry over, the exact numbers won't). Other worlds still run in full
   every step (to keep the game identical); a world of ~460 buildings costs ~2–3 ms a step here. Panning still draws

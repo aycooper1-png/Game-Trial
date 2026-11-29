@@ -7811,7 +7811,7 @@ let noSave = false;
 let saveWarned = false;
 let slowFrames = 0;                                // frames whose game steps were cut short to keep the screen moving
 function saveGame() {
-  if (noSave || !game.started || game.over) return;
+  if (noSave || !game.started || game.over || CUT.on) return;
   const was = WORLD;
   try {
     useWorld(0);
@@ -12790,6 +12790,7 @@ canvas.addEventListener('dblclick', e => {
 
 const keys = new Set();
 window.addEventListener('keydown', e => {
+  if (CUT.on) return;                              // no keys during a cutscene
   if (modalOpen) { if (e.key === 'Escape') closeModal(); return; }
   if (!e.key) return;                              // some browsers send key events with no key (autofill)
   // typing a number into a trade or treaty box is not a shortcut, and neither is Ctrl+R or Cmd+F
@@ -15499,6 +15500,630 @@ function sndBuilderSays(b, k) {
 }
 
 // =====================================================================================================
+// ---------- cutscenes: short scenes drawn in the game's own style, with text ----------
+// The camera moves over the real world (the game draws itself as usual); everything else (shockwaves, kings, alien
+// ships, the galaxy, text) is drawn on a canvas of its own laid over the game (#cut). While a scene plays the game is
+// paused, the buttons and bars are hidden and taps do nothing. Each scene is a list of timed parts in CUT_SCENES; a
+// part is a function of its own time. Round 25: shown first as previews only (address ?cutscene=<name>), changing
+// nothing in the game; the triggers (creative mode) come once the owner approves them.
+// =====================================================================================================
+const CUT = { on: false, id: '', t: 0, v0: null, S: null, cover: false, done: null };
+const cutCv = document.createElement('canvas');
+cutCv.id = 'cut';
+const cutG = cutCv.getContext('2d');
+const cE = t => (t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);   // ease in-out
+const c01 = t => (t < 0 ? 0 : t > 1 ? 1 : t);
+const cLerp = (a, b, e) => a + (b - a) * e;
+// the camera between two views (zoom changes evenly in steps of scale, like the game's own camera moves)
+function cutCam(a, b, e) { cam.x = cLerp(a.x, b.x, e); cam.y = cLerp(a.y, b.y, e); cam.zoom = a.zoom * Math.pow(b.zoom / a.zoom, e); }
+// the zoom at which the whole planet fits the screen (k > 1 leaves more space round it)
+const cutPlanetZoom = (k = 1) => Math.min(cw, ch) / (2 * DISK.R * 1.12 * k);
+const cutPlanet = k => ({ x: DISK.cx, y: DISK.cy, zoom: cutPlanetZoom(k) });
+// the player's main territory (the one with the most people on the world in hand) and its name
+function cutMain() {
+  const L = game.countries.filter(c => c.alive && c.tiles > 0);
+  const C = L.sort((p, q) => q.people - p.people)[0] || activeCountry();
+  return { C, x: C ? C.lx : DISK.cx, y: C ? C.ly : DISK.cy, name: C ? C.short : 'Stranger' };
+}
+// the rivals still standing (their colours and names, for the kings)
+function cutRivals() {
+  const L = game.nations.filter(n => n.alive && n.tiles > 0).map(n => ({ hex: n.hex, col: n.col, short: n.short, full: n.full }));
+  return L;
+}
+
+// ---------- starting and ending ----------
+function cutStart(id, opt = {}) {
+  if (CUT.on || !CUT_SCENES[id]) return;
+  if (!cutCv.parentNode) document.body.appendChild(cutCv);
+  const M = cutMain();
+  CUT.on = true; CUT.id = id; CUT.t = 0; CUT.cover = false; CUT.done = opt.done || null;
+  CUT.v0 = { x: cam.x, y: cam.y, zoom: cam.zoom, rot: cam.rot };
+  CUT.S = { main: M, rivals: opt.rivals || cutRivals(), level: opt.level || 1, seed: 1 + (Math.random() * 1e6 | 0) };
+  if (!CUT.S.rivals.length) CUT.S.rivals = [{ hex: '#c0392b', short: 'Varn' }, { hex: '#2e86c1', short: 'Ostria' }, { hex: '#27ae60', short: 'Kell' }];
+  if (opt.one) CUT.S.rivals = CUT.S.rivals.slice(0, 1);
+  cam.follow = null; cam.anim = null;
+  document.body.classList.add('cutting');
+  cutFitText();
+}
+function cutEnd() {
+  const v = CUT.v0;
+  if (v) { cam.x = v.x; cam.y = v.y; cam.zoom = v.zoom; setCamRot(v.rot); }
+  CUT.on = false; CUT.cover = false; CUT.S = null;
+  cutG.setTransform(1, 0, 0, 1, 0, 0); cutG.clearRect(0, 0, cutCv.width, cutCv.height);
+  document.body.classList.remove('cutting');
+  const d = CUT.done; CUT.done = null;
+  if (d) d();
+}
+// before the game draws: move the camera for this moment of the scene
+function cutBefore(dt) {
+  if (!CUT.on) return;
+  CUT.t += dt;
+  const sc = CUT_SCENES[CUT.id];
+  let t = CUT.t;
+  for (const p of sc) { if (t < p.d) { if (p.cam) p.cam(t / p.d, t, CUT.S); CUT.cover = !!p.cover; return; } t -= p.d; }
+  cutEnd();
+}
+// after the game draws: the scene's own pictures and text on top
+function cutAfter() {
+  if (!CUT.on) return;
+  const W2 = Math.round(cw * dpr), H2 = Math.round(ch * dpr);
+  if (cutCv.width !== W2 || cutCv.height !== H2) { cutCv.width = W2; cutCv.height = H2; }
+  const g = cutG;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W2, H2); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sc = CUT_SCENES[CUT.id];
+  let t = CUT.t;
+  for (const p of sc) { if (t < p.d) { if (p.draw) p.draw(g, t / p.d, t, CUT.S); return; } t -= p.d; }
+}
+
+// ---------- drawing helpers ----------
+const CUT_SERIF = '"Palatino Linotype", Palatino, Georgia, "Times New Roman", serif';
+const CUT_MONO = 'Menlo, "Courier New", monospace';
+// text written out letter by letter (n letters shown), wrapped to the screen, on a dark band
+function cutText(g, text, n, { y = 0.5, size = 22, color = '#f4ead2', glow = 'rgba(0,0,0,0)', font = CUT_SERIF, band = 0.6, caps = false, jitter = 0, weight = 700 } = {}) {
+  size = Math.max(14, Math.min(size, cw / 14));
+  g.save();
+  g.font = `${weight} ${size}px ${font}`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  const lines = [], maxW = Math.min(cw * 0.86, 640);
+  for (const para of (caps ? text.toUpperCase() : text).split('\n')) {
+    let cur = '';
+    for (const w of para.split(' ')) { const tryL = cur ? cur + ' ' + w : w; if (g.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryL; }
+    lines.push(cur);
+  }
+  const lh = size * 1.32, h = lines.length * lh, y0 = ch * y - h / 2;
+  if (band > 0) {
+    const gr = g.createLinearGradient(0, y0 - size * 1.4, 0, y0 + h + size * 1.4);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.25, `rgba(0,0,0,${band})`); gr.addColorStop(0.75, `rgba(0,0,0,${band})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, y0 - size * 1.4, cw, h + size * 2.8);
+  }
+  let left = n;
+  lines.forEach((L, k) => {
+    if (left <= 0) return;
+    const s = L.slice(0, Math.max(0, Math.floor(left)));
+    left -= L.length + 1;
+    const full = g.measureText(L).width, x = cw / 2 - full / 2 + g.measureText(s).width / 2;
+    const jx = jitter ? (Math.random() - 0.5) * jitter : 0, jy = jitter ? (Math.random() - 0.5) * jitter : 0;
+    g.shadowColor = glow; g.shadowBlur = size * 0.7;
+    g.fillStyle = color; g.fillText(s, x + jx, y0 + lh * (k + 0.5) + jy);
+  });
+  g.restore();
+}
+// the letters to show at time t (seconds) for a text written at cps letters a second
+const cutN = (t, cps = 28) => Math.max(0, t * cps);
+// a starry sky of our own (for the parts where the game isn't drawn)
+let cutStars = null;
+function cutSky(g, tint = '#03040a') {
+  g.fillStyle = tint; g.fillRect(0, 0, cw, ch);
+  if (!cutStars) { const r = mulberry32(77); cutStars = Array.from({ length: 420 }, () => [r(), r(), r() * 1.4 + 0.3, 0.3 + r() * 0.7]); }
+  for (const [x, y, s, a] of cutStars) { g.fillStyle = `rgba(230,236,255,${a})`; g.fillRect(x * cw, y * ch, s, s); }
+}
+// a fade to black (a = 0 clear, 1 black)
+function cutFade(g, a) { if (a > 0) { g.fillStyle = `rgba(0,0,0,${c01(a)})`; g.fillRect(0, 0, cw, ch); } }
+// a ring of light (shockwave) round a screen point
+function cutRing(g, x, y, r, w, col, a) {
+  if (r <= 0 || a <= 0) return;
+  g.save(); g.globalAlpha = c01(a);
+  const gr = g.createRadialGradient(x, y, Math.max(0, r - w), x, y, r + w);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.5, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r + w, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+// a fiery burst: white core, orange fire, dark smoke at the edge
+function cutBoom(g, x, y, r, a) {
+  if (r <= 0 || a <= 0) return;
+  g.save(); g.globalAlpha = c01(a);
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, 'rgba(255,255,240,1)'); gr.addColorStop(0.25, 'rgba(255,230,140,1)'); gr.addColorStop(0.55, 'rgba(255,120,30,0.95)');
+  gr.addColorStop(0.8, 'rgba(150,40,20,0.7)'); gr.addColorStop(1, 'rgba(40,20,20,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+// ---------- the kings ----------
+function cutShade(hex, f) {             // a colour made darker (f < 1) or lighter (f > 1)
+  const m = /rgb\((\d+),\s*(\d+),\s*(\d+)\)/.exec(hex) || null;
+  let r, gg, b;
+  if (m) [r, gg, b] = [+m[1], +m[2], +m[3]];
+  else { const h = hex.replace('#', ''); r = parseInt(h.slice(0, 2), 16); gg = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16); }
+  const k = v => Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))));
+  return `rgb(${k(r)},${k(gg)},${k(b)})`;
+}
+// one king, standing at (x, y) (his feet), h pixels tall. sw: how far he has drawn his sword (0 sheathed … 1 raised
+// high); pt: how far he points it at you (0 … 1); armor: 0 robes, 1 plate armour and a helm, 2 heavier still
+function cutKing(g, x, y, h, col, { sw = 0, pt = 0, armor = 0, glint = 0 } = {}) {
+  g.save(); g.translate(x, y); g.scale(h / 100, h / 100);
+  g.lineJoin = 'round'; g.lineCap = 'round';
+  const dark = cutShade(col, 0.55), steel = '#aeb6c2', steelD = '#5d6573', gold = '#e8b830', goldD = '#a87c18';
+  // cape
+  g.fillStyle = dark;
+  g.beginPath(); g.moveTo(-17, -70); g.quadraticCurveTo(-33, -30, -34, 0); g.lineTo(34, 0); g.quadraticCurveTo(33, -30, 17, -70); g.closePath(); g.fill();
+  // scabbard at the left hip
+  g.fillStyle = '#3a2416'; g.save(); g.translate(-15, -40); g.rotate(0.28); g.fillRect(-2.5, 0, 5, 40); g.fillStyle = gold; g.fillRect(-3, 38, 6, 3); g.restore();
+  // body
+  if (!armor) {
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(-15, -68); g.lineTo(15, -68); g.lineTo(24, -3); g.lineTo(-24, -3); g.closePath(); g.fill();
+    g.fillStyle = '#f4f1ea';                       // ermine trim
+    g.fillRect(-24, -8, 48, 6); g.fillRect(-3, -68, 6, 62);
+    g.fillStyle = '#1b1b1b'; for (const [ex, ey] of [[-18, -5], [-9, -5], [8, -5], [17, -5], [0, -58], [0, -44], [0, -30], [0, -16]]) g.fillRect(ex - 0.8, ey - 1.2, 1.6, 2.4);
+    g.fillStyle = gold; g.fillRect(-17, -42, 34, 4);   // belt
+  } else {
+    // plate armour: steel body, a tabard in his colours, pauldrons
+    const gr = g.createLinearGradient(-20, 0, 20, 0); gr.addColorStop(0, steelD); gr.addColorStop(0.45, steel); gr.addColorStop(1, steelD);
+    g.fillStyle = gr;
+    g.beginPath(); g.moveTo(-16, -68); g.lineTo(16, -68); g.lineTo(20, -3); g.lineTo(-20, -3); g.closePath(); g.fill();
+    g.fillStyle = col; g.beginPath(); g.moveTo(-9, -60); g.lineTo(9, -60); g.lineTo(11, -4); g.lineTo(-11, -4); g.closePath(); g.fill();
+    g.fillStyle = gold; g.fillRect(-1.5, -52, 3, 18); g.fillRect(-6, -46, 12, 3);   // a cross on the tabard
+    g.fillStyle = steelD; for (let k = 0; k < 4; k++) g.fillRect(-18, -30 + k * 7, 36, 1.4);
+    for (const s of [-1, 1]) { g.fillStyle = steel; g.beginPath(); g.ellipse(s * 16, -66, armor > 1 ? 10 : 8, armor > 1 ? 7 : 5.5, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = steelD; g.lineWidth = 1; g.stroke();
+      if (armor > 1) { g.fillStyle = steelD; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(s * (10 + k * 4), -72); g.lineTo(s * (12 + k * 4), -80); g.lineTo(s * (14 + k * 4), -72); g.fill(); } } }
+    g.fillStyle = '#2b2b2b'; g.fillRect(-17, -42, 34, 4);
+  }
+  // the left arm, resting on the hilt of nothing (the sword hand is the right)
+  g.strokeStyle = armor ? steel : cutShade(col, 0.8); g.lineWidth = 7;
+  g.beginPath(); g.moveTo(-15, -64); g.lineTo(-20, -44); g.lineTo(-15, -36); g.stroke();
+  // head
+  g.fillStyle = '#e2b48f'; g.beginPath(); g.arc(0, -80, 10, 0, Math.PI * 2); g.fill();
+  if (!armor) {
+    g.fillStyle = '#6b4a2e'; g.beginPath(); g.moveTo(-9, -79); g.quadraticCurveTo(-8, -64, 0, -62); g.quadraticCurveTo(8, -64, 9, -79); g.quadraticCurveTo(0, -73, -9, -79); g.fill();
+    g.fillStyle = '#1b1b1b'; g.fillRect(-5, -83, 2.4, 2.4); g.fillRect(2.6, -83, 2.4, 2.4);
+    g.strokeStyle = '#3a2416'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-7, -87); g.lineTo(-2, -85); g.moveTo(7, -87); g.lineTo(2, -85); g.stroke();   // a frown
+  } else {
+    // a closed helm with a slit, eyes glowing in the dark of it
+    const gr = g.createLinearGradient(-11, 0, 11, 0); gr.addColorStop(0, steelD); gr.addColorStop(0.5, steel); gr.addColorStop(1, steelD);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(-11, -70); g.lineTo(-11, -84); g.quadraticCurveTo(0, -96, 11, -84); g.lineTo(11, -70); g.quadraticCurveTo(0, -66, -11, -70); g.fill();
+    g.fillStyle = '#0d0d0d'; g.fillRect(-9, -84, 18, 3.4);
+    g.shadowColor = '#ff2a1a'; g.shadowBlur = 6; g.fillStyle = '#ff3a22'; g.fillRect(-6, -83.6, 3, 2.4); g.fillRect(3, -83.6, 3, 2.4); g.shadowBlur = 0;
+    g.strokeStyle = steelD; g.lineWidth = 1; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 3, -78); g.lineTo(k * 3, -72); g.stroke(); }
+  }
+  // crown
+  g.fillStyle = gold; g.strokeStyle = goldD; g.lineWidth = 0.8;
+  const cy = armor ? -92 : -88;
+  g.beginPath(); g.moveTo(-10, cy + 2); g.lineTo(-10, cy - 6); g.lineTo(-6, cy - 2); g.lineTo(-3, cy - 9); g.lineTo(0, cy - 3); g.lineTo(3, cy - 9); g.lineTo(6, cy - 2); g.lineTo(10, cy - 6); g.lineTo(10, cy + 2); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#d0213a'; g.beginPath(); g.arc(0, cy - 1, 1.6, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#2f7de1'; g.beginPath(); g.arc(-6, cy, 1.1, 0, Math.PI * 2); g.arc(6, cy, 1.1, 0, Math.PI * 2); g.fill();
+  // the sword arm and the sword
+  const sh = [15, -64];
+  let hx, hy, ang, len = 52;
+  if (pt > 0) {                                     // swinging round to point at you: the blade shortens as it turns toward you
+    hx = cLerp(24, 6, pt); hy = cLerp(-112, -70, pt); ang = cLerp(-1.2, -1.57, pt); len = 52 * (1 - 0.86 * pt);
+  } else if (sw < 0.3) {                            // drawing it out of the scabbard
+    const e = sw / 0.3; hx = cLerp(-12, 12, e); hy = cLerp(-40, -60, e); ang = cLerp(1.85, 1.6, e); len = 52 * e;
+  } else {                                          // raising it high
+    const e = cE((sw - 0.3) / 0.7); hx = cLerp(12, 24, e); hy = cLerp(-60, -112, e); ang = cLerp(1.6, -1.2, e);
+  }
+  g.strokeStyle = armor ? steel : cutShade(col, 0.8); g.lineWidth = 7;
+  g.beginPath(); g.moveTo(sh[0], sh[1]); g.lineTo((sh[0] + hx) / 2 + 4, (sh[1] + hy) / 2); g.lineTo(hx, hy); g.stroke();
+  g.fillStyle = armor ? steelD : '#e2b48f'; g.beginPath(); g.arc(hx, hy, 3.6, 0, Math.PI * 2); g.fill();
+  if (sw > 0 || pt > 0) {
+    g.save(); g.translate(hx, hy); g.rotate(ang);
+    g.fillStyle = '#5a3a20'; g.fillRect(-7, -1.8, 7, 3.6);                // grip
+    g.fillStyle = gold; g.fillRect(-1, -7, 3, 14);                        // crossguard
+    const bg = g.createLinearGradient(0, -3, 0, 3); bg.addColorStop(0, '#f6f8fb'); bg.addColorStop(0.5, '#c9d0da'); bg.addColorStop(1, '#8a929e');
+    g.fillStyle = bg; g.beginPath(); g.moveTo(2, -2.6); g.lineTo(2 + len, -2.2); g.lineTo(2 + len + 6 * (len / 52), 0); g.lineTo(2 + len, 2.2); g.lineTo(2, 2.6); g.closePath(); g.fill();
+    if (glint > 0) { const gx = 2 + len + 4; g.globalAlpha = c01(glint); g.fillStyle = '#fff'; g.shadowColor = '#fff'; g.shadowBlur = 12;
+      const s = 4 + 8 * Math.min(1, glint) + (pt > 0 ? 6 * pt : 0); g.beginPath(); g.moveTo(gx - s, 0); g.lineTo(gx, -s * 0.18); g.lineTo(gx + s, 0); g.lineTo(gx, s * 0.18); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(gx, -s); g.lineTo(gx + s * 0.18, 0); g.lineTo(gx, s); g.lineTo(gx - s * 0.18, 0); g.closePath(); g.fill(); }
+    g.restore();
+  } else { g.fillStyle = '#5a3a20'; g.save(); g.translate(-14, -42); g.rotate(0.28); g.fillRect(-1.8, -8, 3.6, 8); g.fillStyle = gold; g.fillRect(-5, -1, 10, 2.4); g.restore(); }
+  g.restore();
+}
+// the hall the kings stand in: a sky (dusk, or red for the second time), a castle against it, their banners
+function cutHall(g, S, level, a) {
+  const sky = g.createLinearGradient(0, 0, 0, ch);
+  if (level >= 2) { sky.addColorStop(0, '#12030a'); sky.addColorStop(0.55, '#5a0e0e'); sky.addColorStop(1, '#1a0606'); }
+  else { sky.addColorStop(0, '#070a1c'); sky.addColorStop(0.6, '#2c1f45'); sky.addColorStop(1, '#120c18'); }
+  g.fillStyle = sky; g.fillRect(0, 0, cw, ch);
+  // a castle in silhouette
+  const base = ch * 0.78;
+  g.fillStyle = level >= 2 ? '#1a0505' : '#0b0912';
+  g.beginPath(); g.moveTo(0, base);
+  const tw = cw / 9;
+  for (let k = 0; k <= 9; k++) { const x = k * tw, hh = (k % 3 === 1 ? 0.36 : k % 2 ? 0.26 : 0.2) * ch; g.lineTo(x, base - hh); for (let m = 0; m < 3; m++) { g.lineTo(x + tw * (m + 0.25) / 3, base - hh); g.lineTo(x + tw * (m + 0.25) / 3, base - hh - 8); g.lineTo(x + tw * (m + 0.6) / 3, base - hh - 8); g.lineTo(x + tw * (m + 0.6) / 3, base - hh); } }
+  g.lineTo(cw, base); g.lineTo(cw, ch); g.lineTo(0, ch); g.closePath(); g.fill();
+  // banners, one per king, hanging behind them
+  const n = S.rivals.length;
+  S.rivals.forEach((r, k) => {
+    const x = cw * (k + 0.5) / n, w = Math.min(46, cw / n * 0.42), top = ch * 0.12, hh = ch * 0.34;
+    g.fillStyle = '#2a2018'; g.fillRect(x - w * 0.62, top - 4, w * 1.24, 4);
+    g.fillStyle = r.hex; g.beginPath(); g.moveTo(x - w / 2, top); g.lineTo(x + w / 2, top); g.lineTo(x + w / 2, top + hh); g.lineTo(x, top + hh - w * 0.4); g.lineTo(x - w / 2, top + hh); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + w * 0.2, top, w * 0.3, hh - w * 0.2);
+    g.fillStyle = '#e8b830'; g.beginPath(); g.arc(x, top + hh * 0.35, w * 0.18, 0, Math.PI * 2); g.fill();
+  });
+  // embers rising (the second time)
+  if (level >= 2) { const r = mulberry32(S.seed); for (let k = 0; k < 70; k++) { const x = r() * cw, sp = 20 + r() * 50, y = ch - ((CUT.t * sp + r() * ch) % ch); g.fillStyle = `rgba(255,${120 + (r() * 80 | 0)},40,${0.4 + r() * 0.5})`; g.fillRect(x, y, 2, 2); } }
+  g.fillStyle = level >= 2 ? '#140404' : '#0a0810'; g.fillRect(0, ch * 0.9, cw, ch * 0.1);   // the floor
+  cutFade(g, 1 - a);
+}
+// the kings in a row; t: time since they appeared
+function cutKings(g, S, level, t) {
+  const n = S.rivals.length, one = n === 1;
+  // many kings stand in ranks: the front rank biggest, the ones behind smaller and higher up (drawn first)
+  const per = one ? 1 : Math.max(3, Math.min(8, Math.floor(cw / 85))), rows = Math.ceil(n / per);
+  const h0 = one ? Math.min(ch * 0.62, cw * 1.1) : Math.min(ch * 0.36, cw / Math.min(n, per) * 1.25, ch * 0.5 / (1 + 0.55 * (rows - 1)));
+  const armor = level >= 3 ? 2 : level >= 2 ? 1 : 0, gap = Math.min(0.35, 2.2 / n);
+  const spot = k => { const r = Math.floor(k / per), inRow = Math.min(per, n - r * per), c = k - r * per, b = rows - 1 - r, f = Math.pow(0.85, b);
+    return { x: cw * (c + 0.5 + (b % 2 ? 0.5 : 0)) / (inRow + (b % 2 ? 1 : 0)), y: ch * 0.9 - b * h0 * 0.58, h: h0 * f, back: b }; };
+  S.rivals.forEach((r, k) => {
+    const P = spot(k), x = P.x, y = P.y, h = P.h;
+    const t0 = 1.2 + k * gap, sw = c01((t - t0) / 1.1), pt = one ? c01((t - t0 - 1.6) / 0.9) : 0;
+    const glint = sw >= 1 ? Math.max(0, 1 - Math.abs((t - t0 - 1.25) * 3)) + (one && pt >= 1 ? 0.6 : 0) : 0;
+    const push = one ? 1 + 0.35 * cE(c01((t - t0 - 1.6) / 1.4)) : 1;    // the last king comes toward you as he points
+    g.save(); g.translate(x, y); g.scale(push, push); g.translate(-x, -y);
+    cutKing(g, x, y, h, r.hex, { sw, pt, armor, glint });
+    g.restore();
+    if (!one && rows === 1) { g.font = `700 ${Math.max(9, Math.min(14, h * 0.11))}px ${CUT_SERIF}`; g.textAlign = 'center'; g.fillStyle = '#e8d9a8'; g.fillText(r.short.toUpperCase(), x, y + Math.max(11, h * 0.12)); }
+  });
+}
+
+// ---------- spaceships, aliens, the galaxy ----------
+// the alien warship (the one that fires the laser): s = its length in pixels; it faces left
+function cutAlienShip(g, x, y, s, t) {
+  g.save(); g.translate(x, y + Math.sin(t * 2.2) * s * 0.02); g.scale(s / 100, s / 100);
+  g.fillStyle = 'rgba(80,255,140,0.35)'; g.beginPath(); g.ellipse(52, 0, 10 + Math.sin(t * 30) * 2, 6, 0, 0, Math.PI * 2); g.fill();   // engine glow
+  const hull = g.createLinearGradient(0, -20, 0, 20); hull.addColorStop(0, '#5b6370'); hull.addColorStop(0.5, '#2a2f38'); hull.addColorStop(1, '#14171c');
+  g.fillStyle = hull;
+  g.beginPath(); g.moveTo(-50, 0); g.lineTo(-10, -12); g.lineTo(30, -22); g.lineTo(48, -10); g.lineTo(48, 10); g.lineTo(30, 22); g.lineTo(-10, 12); g.closePath(); g.fill();
+  g.fillStyle = '#1b1f26'; g.beginPath(); g.moveTo(10, -14); g.lineTo(26, -34); g.lineTo(38, -30); g.lineTo(30, -16); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(10, 14); g.lineTo(26, 34); g.lineTo(38, 30); g.lineTo(30, 16); g.closePath(); g.fill();
+  g.shadowColor = '#4dff8a'; g.shadowBlur = 8; g.fillStyle = '#5dff96';
+  for (let k = 0; k < 6; k++) g.fillRect(-20 + k * 9, -3, 4, 2);
+  g.beginPath(); g.ellipse(-28, 0, 6, 3, 0, 0, Math.PI * 2); g.fill();     // the eye at its nose
+  g.restore();
+}
+// the great black ship (the one with the black hole): s = its length; it faces left; ch0: how charged it is (0 … 1)
+function cutDreadnought(g, x, y, s, t, ch0 = 0) {
+  g.save(); g.translate(x, y + Math.sin(t * 1.3) * s * 0.01); g.scale(s / 100, s / 100);
+  const hull = g.createLinearGradient(0, -30, 0, 30); hull.addColorStop(0, '#6a6070'); hull.addColorStop(0.35, '#2a2430'); hull.addColorStop(1, '#0a080c');
+  g.fillStyle = hull;
+  g.beginPath(); g.moveTo(-55, 0); g.lineTo(-20, -10); g.lineTo(10, -28); g.lineTo(50, -24); g.lineTo(62, -8); g.lineTo(62, 8); g.lineTo(50, 24); g.lineTo(10, 28); g.lineTo(-20, 10); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(190,120,255,0.55)'; g.lineWidth = 1; g.stroke();          // the sun catching its edges
+  g.fillStyle = 'rgba(255,60,40,0.5)'; g.beginPath(); g.ellipse(64, 0, 5 + Math.sin(t * 20), 12, 0, 0, Math.PI * 2); g.fill();   // its engines
+  g.fillStyle = '#2a2330';
+  for (const s2 of [-1, 1]) { for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(5 + k * 10, s2 * 24); g.lineTo(10 + k * 10, s2 * (40 + (k % 2) * 8)); g.lineTo(15 + k * 10, s2 * 24); g.fill(); } }
+  g.fillStyle = '#ff2030'; g.shadowColor = '#ff2030'; g.shadowBlur = 6;
+  for (let k = 0; k < 9; k++) { const on = (Math.floor(t * 3) + k) % 3 !== 0; if (on) g.fillRect(-14 + k * 7, -9, 2.2, 1.6), g.fillRect(-14 + k * 7, 7.4, 2.2, 1.6); }
+  // the cannon at its nose, glowing as it charges
+  const r = 7 + 6 * ch0;
+  const gl = g.createRadialGradient(-55, 0, 0, -55, 0, r * 2); gl.addColorStop(0, `rgba(230,180,255,${0.4 + 0.6 * ch0})`); gl.addColorStop(0.4, `rgba(140,40,220,${0.3 + 0.5 * ch0})`); gl.addColorStop(1, 'rgba(60,0,120,0)');
+  g.shadowBlur = 0; g.fillStyle = gl; g.beginPath(); g.arc(-55, 0, r * 2, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+// an alien, seen from the waist up, facing right; walk: 0 … 1 bobbing as it walks
+function cutAlien(g, x, y, h, walk = 0, talk = 0) {
+  g.save(); g.translate(x, y + Math.abs(Math.sin(walk * Math.PI * 4)) * -h * 0.02); g.scale(h / 100, h / 100);
+  g.fillStyle = '#20262e'; g.beginPath(); g.moveTo(-26, 0); g.lineTo(-22, -48); g.quadraticCurveTo(0, -60, 22, -48); g.lineTo(26, 0); g.closePath(); g.fill();   // uniform
+  g.fillStyle = '#3b8f5a'; g.fillRect(-18, -50, 36, 4);                                   // collar
+  g.fillStyle = '#c9a43a'; for (let k = 0; k < 3; k++) g.fillRect(8, -38 + k * 6, 8, 2.4);  // rank stripes
+  g.fillStyle = '#7ec98f'; g.fillRect(-4, -62, 8, 12);                                    // neck
+  g.beginPath(); g.ellipse(4, -84, 20, 25, 0.12, 0, Math.PI * 2); g.fill();               // head
+  g.fillStyle = '#0a0d0b';                                                                // the big eyes
+  g.beginPath(); g.ellipse(-3, -86, 6, 10, -0.5, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(14, -86, 5, 9, 0.5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(-4, -92, 2, 2); g.fillRect(13, -92, 2, 2);
+  g.strokeStyle = '#3f6e4b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(1, -68); g.lineTo(10, -68 + talk * 2); g.stroke();   // the mouth
+  g.restore();
+}
+// the viewer's own hand rising from the bottom of the screen, pointing; u: 0 below the screen … 1 in place
+function cutHand(g, u) {
+  const s = Math.min(cw, ch) / 400, x = cw * 0.62, y = ch + 40 * s - cE(u) * ch * 0.42;
+  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(-0.35);
+  g.fillStyle = '#20262e'; g.fillRect(-34, 60, 68, 160);                                   // sleeve
+  g.fillStyle = '#3b8f5a'; g.fillRect(-36, 54, 72, 12);
+  g.fillStyle = '#74c287';
+  g.beginPath(); g.moveTo(-30, 60); g.quadraticCurveTo(-36, 10, -18, -2); g.lineTo(18, -6); g.quadraticCurveTo(34, 20, 30, 60); g.closePath(); g.fill();   // palm
+  g.beginPath(); g.moveTo(-8, -2); g.quadraticCurveTo(-10, -100, -2, -150); g.quadraticCurveTo(8, -150, 9, -120); g.quadraticCurveTo(10, -60, 10, -4); g.closePath(); g.fill();   // the long pointing finger
+  for (const [ox, k] of [[16, 0], [27, 1]]) { g.beginPath(); g.ellipse(ox, 2 + k * 6, 8, 16, 0.3, 0, Math.PI * 2); g.fill(); }   // the curled fingers
+  g.beginPath(); g.ellipse(-30, 24, 9, 22, -0.7, 0, Math.PI * 2); g.fill();                 // thumb
+  g.strokeStyle = '#4f9a63'; g.lineWidth = 2; g.beginPath(); g.moveTo(-3, -60); g.lineTo(5, -60); g.moveTo(-4, -100); g.lineTo(4, -100); g.stroke();
+  g.restore();
+}
+// the galaxy: a spiral of stars, drawn once into a picture of its own
+let cutGalaxyImg = null;
+function cutGalaxy() {
+  if (cutGalaxyImg) return cutGalaxyImg;
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+  const g = c.getContext('2d'), r = mulberry32(4242), C = S / 2;
+  const core = g.createRadialGradient(C, C, 0, C, C, S * 0.22); core.addColorStop(0, 'rgba(255,240,210,1)'); core.addColorStop(0.3, 'rgba(255,200,150,0.55)'); core.addColorStop(1, 'rgba(120,80,160,0)');
+  g.fillStyle = core; g.fillRect(0, 0, S, S);
+  for (let k = 0; k < 26000; k++) {
+    const arm = k % 2, d = Math.pow(r(), 0.65) * S * 0.47, a = arm * Math.PI + d / (S * 0.085) + (r() - 0.5) * (0.5 + 60 / (d + 30));
+    const x = C + Math.cos(a) * d + (r() - 0.5) * 14, y = C + Math.sin(a) * d * 0.62 + (r() - 0.5) * 10;
+    const hot = r();
+    g.fillStyle = hot < 0.15 ? 'rgba(160,190,255,0.9)' : hot < 0.3 ? 'rgba(255,190,170,0.8)' : 'rgba(240,235,255,0.75)';
+    const sz = r() < 0.04 ? 2 : 1;
+    g.fillRect(x, y, sz, sz);
+  }
+  for (let k = 0; k < 90; k++) {                    // glowing gas clouds along the arms
+    const d = (0.15 + r() * 0.3) * S, arm = k % 2, a = arm * Math.PI + d / (S * 0.085);
+    const x = C + Math.cos(a) * d, y = C + Math.sin(a) * d * 0.62, rr = 8 + r() * 20;
+    const gl = g.createRadialGradient(x, y, 0, x, y, rr); gl.addColorStop(0, r() < 0.5 ? 'rgba(255,90,160,0.25)' : 'rgba(90,150,255,0.25)'); gl.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gl; g.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+  }
+  cutGalaxyImg = c;
+  return c;
+}
+// the inside of the spaceship's window: a dark metal frame, a console with lights
+function cutCockpit(g, a) {
+  g.save(); g.globalAlpha = c01(a);
+  g.fillStyle = '#15191f';
+  g.beginPath(); g.rect(0, 0, cw, ch);
+  const m = Math.min(cw, ch) * 0.07, r = Math.min(cw, ch) * 0.12;
+  g.moveTo(m + r, m); g.lineTo(cw - m - r, m); g.quadraticCurveTo(cw - m, m, cw - m, m + r); g.lineTo(cw - m, ch * 0.68 - r); g.quadraticCurveTo(cw - m, ch * 0.68, cw - m - r, ch * 0.68);
+  g.lineTo(m + r, ch * 0.68); g.quadraticCurveTo(m, ch * 0.68, m, ch * 0.68 - r); g.lineTo(m, m + r); g.quadraticCurveTo(m, m, m + r, m); g.closePath();
+  g.fill('evenodd');
+  g.strokeStyle = '#2c333d'; g.lineWidth = 4; g.stroke();
+  // the console
+  const cg = g.createLinearGradient(0, ch * 0.7, 0, ch); cg.addColorStop(0, '#222831'); cg.addColorStop(1, '#0b0d10');
+  g.fillStyle = cg; g.fillRect(0, ch * 0.72, cw, ch * 0.28);
+  for (let k = 0; k < 14; k++) { const on = (Math.floor(CUT.t * 2.5) + k * 7) % 5 !== 0; g.fillStyle = on ? ['#4dff8a', '#ffcc33', '#ff4040', '#4db8ff'][k % 4] : '#333'; g.fillRect(cw * (0.08 + k * 0.064), ch * 0.79 + (k % 2) * 10, 8, 5); }
+  g.restore();
+}
+// a black hole: the dark middle, a bright ring swirling round it
+function cutBlackHole(g, x, y, r, t) {
+  if (r <= 0) return;
+  const gl = g.createRadialGradient(x, y, r * 0.8, x, y, r * 3.2); gl.addColorStop(0, 'rgba(190,120,255,0.55)'); gl.addColorStop(0.4, 'rgba(90,30,170,0.25)'); gl.addColorStop(1, 'rgba(20,0,40,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 3.2, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(x, y);
+  for (let k = 0; k < 3; k++) { g.save(); g.rotate(t * (1.6 + k * 0.7) + k); g.scale(1, 0.32);
+    const ring = g.createRadialGradient(0, 0, r * 1.05, 0, 0, r * (2.2 + k * 0.3)); ring.addColorStop(0, 'rgba(255,240,220,0.9)'); ring.addColorStop(0.35, 'rgba(255,170,90,0.6)'); ring.addColorStop(1, 'rgba(120,40,200,0)');
+    g.fillStyle = ring; g.beginPath(); g.arc(0, 0, r * (2.2 + k * 0.3), 0, Math.PI * 2); g.fill(); g.restore(); }
+  g.fillStyle = '#000'; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(255,230,200,0.85)'; g.lineWidth = Math.max(1, r * 0.06); g.beginPath(); g.arc(0, 0, r * 1.04, 0, Math.PI * 2); g.stroke();
+  g.restore();
+}
+// the planet with a great bite blasted out of it, its molten insides showing. P: the planet on screen {x, y, r};
+// (bx, by): the middle of the bite on screen
+function cutBitten(g, P, bx, by, br, t) {
+  const pts = [], r = mulberry32(99);
+  for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, rr = br * (0.86 + r() * 0.22); pts.push([bx + Math.cos(a) * rr, by + Math.sin(a) * rr]); }
+  g.save();
+  g.beginPath(); g.arc(P.x, P.y, P.r * 1.002, 0, Math.PI * 2); g.clip();
+  g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath();
+  g.save(); g.clip();
+  // the layers inside: rock, mantle, molten core
+  const gr = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, P.r);
+  gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.16, '#ffe066'); gr.addColorStop(0.3, '#ff9a1f'); gr.addColorStop(0.55, '#d4401a'); gr.addColorStop(0.8, '#7a2414'); gr.addColorStop(0.93, '#3d2a20'); gr.addColorStop(1, '#2a221d');
+  g.fillStyle = gr; g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
+  const pulse = 0.5 + 0.5 * Math.sin(t * 2.5);
+  const core = g.createRadialGradient(P.x, P.y, 0, P.x, P.y, P.r * 0.35); core.addColorStop(0, `rgba(255,255,255,${0.5 + 0.4 * pulse})`); core.addColorStop(1, 'rgba(255,200,80,0)');
+  g.fillStyle = core; g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
+  g.restore();
+  // a glowing, broken rim round the bite
+  g.strokeStyle = 'rgba(255,120,40,0.85)'; g.lineWidth = Math.max(2, P.r * 0.02); g.shadowColor = '#ff6a20'; g.shadowBlur = 14;
+  g.beginPath(); pts.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.stroke();
+  g.restore();
+  // the space where the bite pokes past the planet's edge stays space; rocks drift out of it
+  const rr = mulberry32(7);
+  for (let k = 0; k < 26; k++) {
+    const a = rr() * Math.PI * 2, d = br * (0.9 + rr() * 0.8) + t * 6 * (0.4 + rr()), sz = P.r * (0.006 + rr() * 0.02);
+    const x = bx + Math.cos(a) * d, y = by + Math.sin(a) * d;
+    if (Math.hypot(x - P.x, y - P.y) < P.r * 0.98) continue;
+    g.fillStyle = rr() < 0.3 ? '#ff8a3a' : '#5a4a40'; g.save(); g.translate(x, y); g.rotate(t * (rr() - 0.5) * 2); g.fillRect(-sz, -sz * 0.7, sz * 2, sz * 1.4); g.restore();
+  }
+}
+// where the planet is on screen now
+function cutPlanetOnScreen() { const [x, y] = toScreen(DISK.cx, DISK.cy); return { x, y, r: DISK.R * cam.zoom }; }
+
+// ---------- the texts ----------
+const CUT_TEXT = {
+  creative: ['You have broken the laws of this world.', 'Beware. Others may take notice.'],
+  kings: (S, level) => {
+    const n = S.rivals.length, names = S.rivals.map(r => r.short);
+    const list = n === 2 ? names.join(' and ') : names.slice(0, -1).join(', ') + ' and ' + names[n - 1];
+    if (n === 1) return level >= 2
+      ? `The King of ${names[0]} has not slept since you defied him.\nHe has melted down his treasury to arm every soul that still draws breath in his land.\nThere is no wall he will not break, no price he will not pay.\nHe does not want your surrender. He wants you gone.`
+      : `One crown still stands against you.\nThe King of ${names[0]} has seen you tear at the laws that hold this world together.\nHe has nothing left but his throne, his blade and his people,\nand he has staked every last one of them on your end.`;
+    return level >= 2
+      ? `You were warned. You did not listen.\nThe kings of ${list} have melted their crowns into war-helms and emptied every treasury into the forges.\nThere will be no truce, no tribute and no mercy.\nThey will not rest until your name is ash.`
+      : `Word of your crime has crossed every border.\nThe rulers of ${list} have seen you break the laws that bind this world.\nOld wars are forgotten. Old grudges are buried.\nToday they stand as one, and they have sworn an oath: this world will not suffer you to live.`;
+  },
+  alienWarn: name => `HUMAN ${name.toUpperCase()}.\nYOU HAVE VIOLATED GALACTIC AND UNIVERSAL LAW.\nPREPARE TO BE ELIMINATED.`,
+  wiped: 'You have been wiped off the face of the earth.',
+  report: name => `Sir. ${name} has broken this world's laws.\nThey are a danger to this world... and must be terminated.`,
+  destroy: 'Destroy it all.',
+  gone: name => `${name} has been wiped out of existence.`,
+};
+
+// ---------- the scenes ----------
+// every part: d (seconds), cam(e, t, S) to move the camera (e: 0 … 1 through the part), draw(g, e, t, S), cover: the
+// scene's own picture covers the whole screen (the game isn't drawn)
+const cutOut = d => ({ d, cam: e => cutCam(CUT.v0, cutPlanet(1), cE(e)) });   // from your view out to the whole planet
+const CUT_SCENES = {
+  // 1) creative mode switched on
+  creative: [
+    cutOut(4),
+    { d: 1.5, cam: e => cutCam(cutPlanet(1), cutPlanet(1.6), cE(e)) },
+    { d: 4, cam: () => cutCam(cutPlanet(1.6), cutPlanet(1.6), 1),
+      draw: (g, e, t, S) => {
+        const [x, y] = toScreen(S.main.x, S.main.y), far = Math.hypot(cw, ch);
+        g.fillStyle = `rgba(255,30,20,${0.35 * Math.max(0, 1 - t * 2)})`; g.fillRect(0, 0, cw, ch);   // a red flash
+        for (let k = 0; k < 3; k++) { const tt = t - k * 0.45, r = tt > 0 ? Math.pow(tt / 3.2, 1.15) * far * 1.25 : 0; cutRing(g, x, y, r, 18 + r * 0.05, 'rgba(255,40,30,0.95)', 1 - tt / 3.4); }
+        cutBoom(g, x, y, 22 * Math.max(0, 1 - t), 1 - t);
+      } },
+    { d: 6, cam: () => cutCam(cutPlanet(1.6), cutPlanet(1.6), 1),
+      draw: (g, e, t) => { g.fillStyle = `rgba(0,0,0,${0.5 * c01(t / 0.6)})`; g.fillRect(0, 0, cw, ch);   // the world dims under the words
+        cutText(g, CUT_TEXT.creative[0], cutN(t, 30), { y: 0.42, size: 26, color: '#ffe6e0', glow: 'rgba(255,40,30,0.9)', caps: true, band: 0 });
+        if (t > 2.2) cutText(g, CUT_TEXT.creative[1], cutN(t - 2.2, 30), { y: 0.57, size: 22, color: '#ff6a5a', glow: 'rgba(255,0,0,0.9)', band: 0 }); } },
+    { d: 0.6, cam: e => cutCam(cutPlanet(1.6), CUT.v0, e * e * e) },
+  ],
+  // 2) the kings (level 1; kings2 and kings3 are the harsher repeats)
+  kings: null, kings2: null, kings3: null,
+  // 3) the alien warship burns your land away
+  aliens: [
+    cutOut(4),
+    { d: 1.2, cam: e => cutCam(cutPlanet(1), cutPlanet(1.7), cE(e)) },
+    { d: 3, cam: () => cutCam(cutPlanet(1.7), cutPlanet(1.7), 1),
+      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(); const s = Math.min(cw * 0.62, P.r * 1.5), wide = cw > ch;   // it pulls up beside the planet (below it, on a tall phone screen)
+        S.ship = { x: cLerp(cw + s, wide ? P.x + P.r + s * 0.7 : cw - s * 0.62, cE(e)), y: wide ? P.y : P.y + P.r * 1.05 + s * 0.3, s }; cutAlienShip(g, S.ship.x, S.ship.y, S.ship.s, t); } },
+    { d: 6.5, cam: () => cutCam(cutPlanet(1.7), cutPlanet(1.7), 1),
+      draw: (g, e, t, S) => { cutAlienShip(g, S.ship.x, S.ship.y, S.ship.s, t + 3);
+        cutText(g, CUT_TEXT.alienWarn(S.main.name), cutN(t, 22), { y: 0.15, size: 19, color: '#7dff9e', glow: 'rgba(40,255,120,0.9)', font: CUT_MONO, jitter: 1.4 }); } },
+    { d: 3.5, cam: (e, t, S) => cutCam(cutPlanet(1.7), { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, cE(e)),
+      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), k = cE(e);
+        S.over = { x: cLerp(S.ship.x, x + cw * 0.12, k), y: cLerp(S.ship.y, y - ch * 0.3, k), s: cLerp(S.ship.s, Math.min(cw, ch) * 0.45, k) };
+        cutAlienShip(g, S.over.x, S.over.y, S.over.s, t + 9); } },
+    { d: 2, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
+      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), O = S.over, nx = O.x - O.s * 0.28, ny = O.y;
+        const w = (8 + 6 * Math.sin(t * 40)) * Math.min(1, t * 4);
+        g.save(); g.lineCap = 'round'; g.shadowColor = '#3dff7a'; g.shadowBlur = 30;
+        g.strokeStyle = 'rgba(80,255,130,0.55)'; g.lineWidth = w * 3; g.beginPath(); g.moveTo(nx, ny); g.lineTo(x, y); g.stroke();
+        g.strokeStyle = '#eaffef'; g.lineWidth = w; g.stroke(); g.restore();
+        cutBoom(g, x, y, 18 + 26 * t, 0.9);
+        cutAlienShip(g, O.x, O.y, O.s, t + 12.5); } },
+    { d: 3, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
+      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), far = Math.hypot(cw, ch);
+        g.fillStyle = `rgba(255,255,240,${Math.max(0, 1 - t * 1.5)})`; g.fillRect(0, 0, cw, ch);
+        cutBoom(g, x, y, far * 0.25 * cE(c01(t / 1.2)) + 40, 1 - c01((t - 1.6) / 1.4));
+        cutRing(g, x, y, Math.pow(c01(t / 2.6), 0.8) * far, 30, 'rgba(255,220,170,0.9)', 1 - t / 3);
+        const O = S.over; cutAlienShip(g, O.x - t * cw * 0.25, O.y - t * ch * 0.1, O.s, t + 14.5); } },
+    { d: 3, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
+      draw: (g, e) => { cutBoom(g, cw / 2, ch / 2, Math.hypot(cw, ch) * 0.3, 0.4 * (1 - e)); cutFade(g, e); } },
+    { d: 9, cover: false, cam: e => { const z = cutPlanetZoom(1.15); cam.x = DISK.cx + DISK.R * cLerp(-0.35, 0.25, e); cam.y = DISK.cy + DISK.R * 0.05; cam.zoom = z; },
+      draw: (g, e, t, S) => {
+        const P = cutPlanetOnScreen(), [tx, ty] = toScreen(S.main.x, S.main.y);
+        let dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy);
+        if (d < 1) { dx = 1; dy = 0; d = 1; }
+        const reach = Math.max(d, P.r * 0.62), bx = P.x + dx / d * reach, by = P.y + dy / d * reach;
+        cutBitten(g, P, bx, by, P.r * 0.62, t);
+        cutFade(g, 1 - c01(t / 1.6));
+        if (t > 3) cutText(g, CUT_TEXT.wiped, cutN(t - 3, 26), { y: 0.86, size: 22, color: '#fff', glow: 'rgba(255,90,40,0.8)' });
+      } },
+  ],
+  // 4) the galaxy: someone far away gives the order, and the world falls into a black hole
+  galaxy: [
+    cutOut(4),
+    { d: 5, cam: e => cutCam(cutPlanet(1), { x: DISK.cx, y: DISK.cy, zoom: cutPlanetZoom(1) / 600 }, e * e) },
+    { d: 1.2, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 7; g.globalAlpha = e; g.drawImage(G, cw / 2 - s / 2, ch / 2 - s / 2, s, s); g.globalAlpha = 1; } },
+    { d: 6, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 7 * Math.pow(1.1 / 7, cE(e)); g.drawImage(G, cw / 2 - s / 2, cLerp(ch / 2, ch * 0.42, cE(e)) - s / 2, s, s); } },
+    { d: 2, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, e); } },
+    { d: 3, cover: true, draw: (g, e, t) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1);
+        cutAlien(g, cLerp(-cw * 0.3, cw * 0.24, cE(e)), ch * 0.95, Math.min(ch * 0.55, cw * 0.8), t / 3); } },
+    { d: 6.5, cover: true, draw: (g, e, t, S) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1);
+        cutAlien(g, cw * 0.24, ch * 0.95, Math.min(ch * 0.55, cw * 0.8), 0, Math.sin(t * 14) > 0 && t < 5 ? 1 : 0);
+        cutText(g, CUT_TEXT.report(S.main.name), cutN(t, 24), { y: 0.12, size: 18, color: '#9effb6', glow: 'rgba(40,255,120,0.7)', font: CUT_MONO }); } },
+    { d: 4.5, cover: true, draw: (g, e, t) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1);
+        cutAlien(g, cw * 0.24, ch * 0.95, Math.min(ch * 0.55, cw * 0.8));
+        cutHand(g, c01(t / 1.6));
+        if (t > 1.9) cutText(g, CUT_TEXT.destroy, cutN(t - 1.9, 9), { y: 0.14, size: 34, color: '#ffdddd', glow: 'rgba(255,0,0,0.9)', caps: true }); } },
+    { d: 2, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1); cutAlien(g, cw * 0.24, ch * 0.95, Math.min(ch * 0.55, cw * 0.8)); cutHand(g, 1); cutFade(g, e); } },
+    { d: 5, cover: true, draw: g => cutFade(g, 1) },
+    { d: 4.5, cam: e => cutCam(cutPlanet(1.05), cutPlanet(1.7), cE(e) * 0.6), draw: (g, e) => cutFade(g, 1 - c01(e * 2.5)) },
+    { d: 3, cam: e => cutCam(cutPlanet(1.05), cutPlanet(1.7), 0.6 + 0.4 * cE(e)),
+      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(); const s = Math.min(cw * 0.8, P.r * 2.6), wide = cw > ch;   // it rises up beside the planet (below it, on a tall phone screen)
+        S.dn = { x: cLerp(cw + s, wide ? P.x + P.r + s * 0.75 : cw - s * 0.5, cE(e)), y: cLerp(ch + s * 0.4, wide ? P.y + P.r * 0.3 : P.y + P.r * 1.2 + s * 0.3, cE(e)), s }; cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t); } },
+    { d: 1.6, cam: () => cutCam(cutPlanet(1.05), cutPlanet(1.7), 1),
+      draw: (g, e, t, S) => { cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t + 3, e); } },
+    { d: 1.4, cam: () => cutCam(cutPlanet(1.05), cutPlanet(1.7), 1),
+      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(), nx = S.dn.x - S.dn.s * 0.55, ny = S.dn.y;
+        S.bh = { x: cLerp(nx, P.x + P.r * 1.25, cE(e)), y: cLerp(ny, P.y - P.r * 0.05, cE(e)) };
+        cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t + 4.6, 1 - e);
+        cutBlackHole(g, S.bh.x, S.bh.y, P.r * cLerp(0.04, 0.16, e), t);
+        if (e > 0.98 && !S.snap) {                  // a picture of the planet as it is, to pull into the hole
+          const s = document.createElement('canvas'), R = Math.ceil(P.r * 1.08 * dpr);
+          s.width = s.height = R * 2; s.getContext('2d').drawImage(canvas, P.x * dpr - R, P.y * dpr - R, R * 2, R * 2, 0, 0, R * 2, R * 2);
+          S.snap = { c: s, x: P.x, y: P.y, r: P.r * 1.08 };
+        } } },
+    { d: 6, cover: true, draw: (g, e, t, S) => {
+        cutSky(g);
+        const sn = S.snap, B = S.bh, k = cE(e);
+        cutDreadnought(g, S.dn.x + t * cw * 0.02, S.dn.y, S.dn.s, t + 6, 0);
+        if (sn) {                                   // the planet stretched toward the hole, turning, shrinking into it
+          const x = cLerp(sn.x, B.x, k * k), y = cLerp(sn.y, B.y, k * k), sc = Math.max(0, 1 - k * 1.02);
+          const ang = Math.atan2(B.y - sn.y, B.x - sn.x);
+          g.save(); g.translate(x, y); g.rotate(ang); g.scale(sc * (1 + 0.9 * k), sc * (1 - 0.35 * k)); g.rotate(-ang + k * 3);
+          g.drawImage(sn.c, -sn.r, -sn.r, sn.r * 2, sn.r * 2); g.restore();
+          const rr = mulberry32(3);
+          for (let m = 0; m < 60; m++) { const a = rr() * Math.PI * 2 + t * (1 + rr()), d = sn.r * (1.4 - k) * rr() + 6; g.fillStyle = rr() < 0.5 ? '#5a7fb0' : '#7a6a50'; g.fillRect(B.x + Math.cos(a) * d * 1.6, B.y + Math.sin(a) * d * 0.6, 2, 2); }
+        }
+        const P0 = sn ? sn.r : 60;
+        cutBlackHole(g, B.x, B.y, P0 * 0.15 * (1 + 0.6 * Math.sin(k * Math.PI)), t);
+      } },
+    { d: 6, cover: true, draw: (g, e, t, S) => {
+        cutSky(g);
+        const B = S.bh, P0 = S.snap ? S.snap.r : 60;
+        cutBlackHole(g, B.x, B.y, P0 * 0.15 * (1 - cE(c01(e * 1.3))), t + 6);
+        if (t > 1.2) cutText(g, CUT_TEXT.gone(S.main.name), cutN(t - 1.2, 22), { y: 0.82, size: 22, color: '#e8dcff', glow: 'rgba(150,60,255,0.9)' });
+      } },
+  ],
+};
+// the kings: zoom out, the words, then the hall and the kings drawing their swords (level 3 ends looking out at the
+// alien warship, silently)
+function cutKingScene(level) {
+  const parts = [
+    cutOut(4),
+    { d: 0.6, cam: () => cutCam(CUT.v0, cutPlanet(1), 1) },
+    { d: 0, cam: () => {} },                        // (the text part below sets its own length)
+  ];
+  parts[2] = { d: 14, cam: () => cutCam(CUT.v0, cutPlanet(1), 1),
+    draw: (g, e, t, S) => {
+      const txt = CUT_TEXT.kings(S, level);
+      if (!S.tl) S.tl = txt.length / 30 + 2.5;      // the time it takes to write, and a moment to read it
+      g.fillStyle = `rgba(0,0,0,${level >= 2 ? 0.45 : 0.3})`; g.fillRect(0, 0, cw, ch);
+      if (level >= 2) { g.fillStyle = `rgba(120,0,0,${0.2 + 0.08 * Math.sin(t * 3)})`; g.fillRect(0, 0, cw, ch); }
+      cutText(g, txt, cutN(t, 30), { y: 0.5, size: level >= 2 ? 21 : 20, color: level >= 2 ? '#ffd9cc' : '#f4ead2', glow: level >= 2 ? 'rgba(255,30,10,0.85)' : 'rgba(232,184,48,0.6)', band: 0.7 });
+      // the text fades into the hall as it ends
+      const a = c01((t - S.tl) / 1.2);
+      if (a > 0) { g.globalAlpha = a; cutHall(g, S, level, 1); g.globalAlpha = 1; }
+    } };
+  parts.push({ d: 6.5, cover: true, draw: (g, e, t, S) => {
+    cutHall(g, S, level, 1);
+    cutKings(g, S, level, t);
+    const title = S.rivals.length === 1 ? (level >= 2 ? 'THE LAST KING WILL NOT KNEEL' : 'THE LAST KING') : (level >= 2 ? 'THE WORLD IS AT WAR WITH YOU' : 'THE ALLIANCE OF KINGS');
+    if (t > 3.6) cutText(g, title, cutN(t - 3.6, 18), { y: 0.06, size: 22, color: level >= 2 ? '#ff8a70' : '#e8b830', band: 0.35, glow: 'rgba(0,0,0,0.9)' });
+  } });
+  parts.push({ d: 1.4, cover: true, draw: (g, e, t, S) => { cutHall(g, S, level, 1); cutKings(g, S, level, 6.5 + t); cutFade(g, e); } });
+  if (level >= 3) {                                 // the third time: far above, something has been watching
+    parts.push({ d: 0.8, cam: () => cutCam(CUT.v0, cutPlanet(1), 1), draw: (g, e) => cutFade(g, 1 - e) });
+    parts.push({ d: 6, cam: e => cutCam(cutPlanet(1), cutPlanet(3.2), cE(e)),
+      draw: (g, e, t) => { const P = cutPlanetOnScreen(), s = Math.min(cw * 0.5, P.r * 1.3); cutAlienShip(g, Math.min(cw - s * 0.55, P.x + P.r + s * 0.6), P.y - P.r * 0.9, s, t); } });
+    parts.push({ d: 2.5, cam: () => cutCam(cutPlanet(1), cutPlanet(3.2), 1),
+      draw: (g, e, t) => { const P = cutPlanetOnScreen(), s = Math.min(cw * 0.5, P.r * 1.3); cutAlienShip(g, Math.min(cw - s * 0.55, P.x + P.r + s * 0.6), P.y - P.r * 0.9, s, t + 6); cutFade(g, e); } });
+  }
+  parts.push({ d: 0.5, draw: (g, e) => cutFade(g, 1 - e) });
+  return parts;
+}
+CUT_SCENES.kings = cutKingScene(1);
+CUT_SCENES.kings2 = cutKingScene(2);
+CUT_SCENES.kings3 = cutKingScene(3);
+// the kings' text part lasts as long as its words take: set when the scene starts (see cutStart's caller below)
+function cutFitText() {
+  for (const id of ['kings', 'kings2', 'kings3']) {
+    const lvl = id === 'kings' ? 1 : id === 'kings2' ? 2 : 3, P = CUT_SCENES[id][2];
+    if (CUT.on && CUT.id === id) P.d = CUT_TEXT.kings(CUT.S, lvl).length / 30 + 2.5 + 1.3;
+  }
+}
+// previews (round 25): ?cutscene=creative | kings | kings2 | kings3 | aliens | galaxy (&one=1: a single king) plays the
+// scene over your world once it has loaded, then you're back where you were. Nothing in the game changes.
+function cutPreview() {
+  const id = params.get('cutscene');
+  if (!id || !CUT_SCENES[id]) return;
+  const go = () => cutStart(id, { one: params.get('one') === '1' });
+  const wait = () => (document.getElementById('loading') ? setTimeout(wait, 400) : setTimeout(go, 900));
+  wait();
+}
+
+// =====================================================================================================
 // ---------- the tutorial: a guided tour, step by step ----------
 // Offered whenever a new world starts (and to the second player when they join). Each step is a card (a picture,
 // a few plain and slightly silly sentences) and, where it helps, a glowing ring around the real button or spot on the
@@ -17023,7 +17648,8 @@ function start() {
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
     acc += dt;
-    if (TUT.on && !MP.role && game.time > 0.5) acc = 0;   // the tutorial pauses a single-player game (multiplayer keeps going); a new world gets its first moment so the numbers are filled in
+    if (TUT.on && !MP.role && game.time > 0.5) acc = 0;
+    if (CUT.on) acc = 0;                           // a cutscene pauses the game   // the tutorial pauses a single-player game (multiplayer keeps going); a new world gets its first moment so the numbers are filled in
     // the game's steps get at most FRAME_BUDGET ms of each frame: in a very big realm the game then runs slower than
     // real time instead of freezing the screen (a phone could otherwise spend seconds per frame catching up)
     const t0 = performance.now();
@@ -17031,10 +17657,10 @@ function start() {
       guard(tickAll, step); acc -= step;
       if (acc >= step && performance.now() - t0 > FRAME_BUDGET) { acc = Math.min(acc, step); slowFrames++; break; }
     }
-    guard(panKeys, dt);
-    guard(stepCamAnim, dt);
-    guard(applyFollow);
-    guard(render);
+    if (!CUT.on) { guard(panKeys, dt); guard(stepCamAnim, dt); guard(applyFollow); }
+    guard(cutBefore, dt);                          // a cutscene moves the camera, draws its own pictures over the game
+    if (!CUT.cover) guard(render);
+    guard(cutAfter);
     guard(stepSound);
     guard(tutFrame);
     guard(stepLostView, dt);
@@ -17045,6 +17671,7 @@ function start() {
     if (slowT >= 10) { if (!slowSaid && slowFrames > slowN * 0.6) { slowSaid = true; toast('Your realm is very big, so the game runs slower than real time to keep the screen responsive.'); } slowT = 0; slowFrames = 0; slowN = 0; }
   }
   requestAnimationFrame(frame);
+  cutPreview();
 }
 
 // handy for debugging/testing in the browser console
