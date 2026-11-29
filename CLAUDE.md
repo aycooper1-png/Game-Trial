@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-28.
+Last updated: 2026-11-29.
 
 ---
 
@@ -170,7 +170,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 36 on 2026-11-28). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 37 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -362,7 +362,7 @@ lines). The order of sections in the file:
   `cutKing` / `cutKings` (ranks) / `cutHall`, `cutAlienShip`, `cutDreadnought`, `cutAlien`, `cutHand`, `cutGalaxy`
   (drawn once), `cutCockpit`, `cutBlackHole`, `cutBitten` (the planet with a chunk out), `cutPlanetZoom` /
   `cutPlanet` / `cutPlanetOnScreen`, `cutCam`. **Previews:** `cutPreview()` (end of `init`) plays `?cutscene=<id>`
-  (`&one=1` for a single king) over the saved world and changes nothing. **Not yet done:** the triggers, the
+  (`&one=1` for a single king) over the saved world and changes nothing. Ships: `cutAlienShip(g, x, y, s, t, ang, { shadow, fire })`, `cutDreadnought(g, x, y, s, t, charge, ang)` (seen from above; `ang` = where the nose points), `cutShipFlare`, `cutBarePlanet`. **Not yet done:** the triggers, the
   difficulty and alliance changes, the new world after an alien scene, multiplayer, the name option and the warning.
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
@@ -875,9 +875,20 @@ The owner's design, in their words where possible (answers of 2026-11-28):
   aliens | galaxy`, `&one=1` for a single king. *(AI's choices: "opening the game" will not count the game's own
   reload after an update, nor opening a copy someone sent; the main territory = the one with the most people; up to 8
   kings a rank, the ranks behind smaller; the timings, wordings and pictures are the AI's.)*
-- **Open question for the owner:** by the rules above the kings scene can play at most twice (two levels at a time from
-  Peaceful or Easy), so the third version can only happen if the player lowers the mode by hand from the Command menu
-  between reopenings. Not yet asked/decided whether to lock the mode or to show the third version then.
+- **Lowering the mode by hand** (owner, answer to the AI's question): **leave it open** (no lock), but **all the
+  computer nations always gang up on the player** whenever the kings scene plays. **After the third kings scene there
+  is no turning back: the next time the game opens, the player is wiped off the face of the earth** (scene 3, the
+  aliens), whatever the mode.
+- **Owner's notes on the first previews (2026-11-28), done in the second previews:** crowns sat too high (lowered onto
+  the brow); the wiped-out planet must show **only the world**, no territories or things on it (`cutBarePlanet` draws
+  the plain ground); the third kings scene's ship is **far away**, the camera must **zoom out much more** (slowly) to
+  find it, and it must **keep its size and place in space** as the camera pulls back (now a real object 12 planet
+  radii out, 1.4 radii long, drawn at the camera's scale); **better, more detailed ships** (redrawn seen from above,
+  like the game's map: plating, seams, lit windows, engine flames, running lights, a glowing gun); **realistic
+  positions** when they fire (the warship hangs high over your land, its shadow on the ground, nose on the target;
+  the black-hole ship faces the planet and fires the hole between itself and it); the pointing hand **comes up from
+  the bottom corner of the screen** like the viewer's own arm, and that scene a little more realistic (shaded alien,
+  glass reflections, console screens). Waiting for the owner's approval again.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls

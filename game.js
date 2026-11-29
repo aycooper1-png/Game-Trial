@@ -15698,7 +15698,7 @@ function cutKing(g, x, y, h, col, { sw = 0, pt = 0, armor = 0, glint = 0 } = {})
   }
   // crown
   g.fillStyle = gold; g.strokeStyle = goldD; g.lineWidth = 0.8;
-  const cy = armor ? -92 : -88;
+  const cy = armor ? -90 : -86.5;   // (the band sits low on the brow, just above the eyes)
   g.beginPath(); g.moveTo(-10, cy + 2); g.lineTo(-10, cy - 6); g.lineTo(-6, cy - 2); g.lineTo(-3, cy - 9); g.lineTo(0, cy - 3); g.lineTo(3, cy - 9); g.lineTo(6, cy - 2); g.lineTo(10, cy - 6); g.lineTo(10, cy + 2); g.closePath(); g.fill(); g.stroke();
   g.fillStyle = '#d0213a'; g.beginPath(); g.arc(0, cy - 1, 1.6, 0, Math.PI * 2); g.fill();
   g.fillStyle = '#2f7de1'; g.beginPath(); g.arc(-6, cy, 1.1, 0, Math.PI * 2); g.arc(6, cy, 1.1, 0, Math.PI * 2); g.fill();
@@ -15777,65 +15777,147 @@ function cutKings(g, S, level, t) {
 }
 
 // ---------- spaceships, aliens, the galaxy ----------
-// the alien warship (the one that fires the laser): s = its length in pixels; it faces left
-function cutAlienShip(g, x, y, s, t) {
-  g.save(); g.translate(x, y + Math.sin(t * 2.2) * s * 0.02); g.scale(s / 100, s / 100);
-  g.fillStyle = 'rgba(80,255,140,0.35)'; g.beginPath(); g.ellipse(52, 0, 10 + Math.sin(t * 30) * 2, 6, 0, 0, Math.PI * 2); g.fill();   // engine glow
-  const hull = g.createLinearGradient(0, -20, 0, 20); hull.addColorStop(0, '#5b6370'); hull.addColorStop(0.5, '#2a2f38'); hull.addColorStop(1, '#14171c');
-  g.fillStyle = hull;
-  g.beginPath(); g.moveTo(-50, 0); g.lineTo(-10, -12); g.lineTo(30, -22); g.lineTo(48, -10); g.lineTo(48, 10); g.lineTo(30, 22); g.lineTo(-10, 12); g.closePath(); g.fill();
-  g.fillStyle = '#1b1f26'; g.beginPath(); g.moveTo(10, -14); g.lineTo(26, -34); g.lineTo(38, -30); g.lineTo(30, -16); g.closePath(); g.fill();
-  g.beginPath(); g.moveTo(10, 14); g.lineTo(26, 34); g.lineTo(38, 30); g.lineTo(30, 16); g.closePath(); g.fill();
-  g.shadowColor = '#4dff8a'; g.shadowBlur = 8; g.fillStyle = '#5dff96';
-  for (let k = 0; k < 6; k++) g.fillRect(-20 + k * 9, -3, 4, 2);
-  g.beginPath(); g.ellipse(-28, 0, 6, 3, 0, 0, Math.PI * 2); g.fill();     // the eye at its nose
+// The ships are seen from above, like everything else in the game. ang: the way the nose points (radians, 0 = right);
+// shadow (0 … 1): the ship hangs high over the ground and its shadow falls below and to the side (over the planet);
+// fire (0 … 1): its gun glows.
+function cutShipFlare(g, x, y, w, L, col, t, k) {     // an engine's flame, pointing backwards (+x)
+  const len = L * (0.85 + 0.15 * Math.sin(t * 31 + k * 1.7));
+  const fl = g.createLinearGradient(x, 0, x + len, 0);
+  fl.addColorStop(0, 'rgba(255,255,255,0.95)'); fl.addColorStop(0.25, col); fl.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fl; g.beginPath(); g.moveTo(x, y - w); g.quadraticCurveTo(x + len * 0.4, y - w * 0.8, x + len, y); g.quadraticCurveTo(x + len * 0.4, y + w * 0.8, x, y + w); g.closePath(); g.fill();
+}
+function cutAlienShipShape(g) {
+  g.beginPath();
+  g.moveTo(-52, 0); g.lineTo(-34, -6); g.lineTo(-8, -9); g.lineTo(4, -30); g.lineTo(20, -38); g.lineTo(26, -33); g.lineTo(22, -15);
+  g.lineTo(42, -11); g.lineTo(52, -7); g.lineTo(52, 7); g.lineTo(42, 11); g.lineTo(22, 15); g.lineTo(26, 33); g.lineTo(20, 38); g.lineTo(4, 30);
+  g.lineTo(-8, 9); g.lineTo(-34, 6); g.closePath();
+}
+function cutAlienShip(g, x, y, s, t, ang = Math.PI, { shadow = 0, fire = 0 } = {}) {
+  if (shadow > 0) {
+    g.save(); g.translate(x + s * 0.3 * shadow, y + s * 0.5 * shadow); g.rotate(ang + Math.PI); g.scale(s / 100 * 0.9, s / 100 * 0.9);
+    g.fillStyle = `rgba(0,0,0,${0.32 * shadow})`; cutAlienShipShape(g); g.fill(); g.restore();
+  }
+  g.save(); g.translate(x, y + Math.sin(t * 2.2) * s * 0.01); g.rotate(ang + Math.PI); g.scale(s / 100, s / 100);
+  g.lineJoin = 'round';
+  cutShipFlare(g, 52, 0, 4.5, 26, 'rgba(90,255,150,0.7)', t, 0);
+  for (const sy of [-1, 1]) cutShipFlare(g, 25, sy * 30, 3, 15, 'rgba(90,255,150,0.6)', t, sy + 2);
+  // the hull, lit from the top left
+  const hull = g.createLinearGradient(-20, -40, 20, 40); hull.addColorStop(0, '#7c8794'); hull.addColorStop(0.45, '#3a414b'); hull.addColorStop(1, '#161a20');
+  g.fillStyle = hull; cutAlienShipShape(g); g.fill();
+  g.strokeStyle = 'rgba(200,220,235,0.55)'; g.lineWidth = 0.8; g.stroke();
+  // the wings' darker plates and their seams
+  g.fillStyle = 'rgba(10,14,18,0.45)';
+  for (const sy of [-1, 1]) { g.beginPath(); g.moveTo(6, sy * 13); g.lineTo(18, sy * 33); g.lineTo(22, sy * 30); g.lineTo(19, sy * 15); g.closePath(); g.fill(); }
+  g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 0.6;
+  g.beginPath(); for (const xx of [-22, -8, 8, 24, 38]) { g.moveTo(xx, -8); g.lineTo(xx + 2, 8); } g.moveTo(-34, 0); g.lineTo(52, 0); g.stroke();
+  // the raised spine and the bridge
+  const sp = g.createLinearGradient(0, -5, 0, 5); sp.addColorStop(0, '#a9b4c0'); sp.addColorStop(1, '#4a525d');
+  g.fillStyle = sp; g.beginPath(); g.moveTo(-40, 0); g.lineTo(-20, -3.5); g.lineTo(40, -4.5); g.lineTo(46, 0); g.lineTo(40, 4.5); g.lineTo(-20, 3.5); g.closePath(); g.fill();
+  g.fillStyle = '#20262d'; g.beginPath(); g.ellipse(14, 0, 7, 3.2, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(120,255,170,0.85)'; g.beginPath(); g.ellipse(12.5, -0.6, 4, 1.5, 0, 0, Math.PI * 2); g.fill();   // its lit windows
+  // rows of small windows, running lights blinking on the wingtips
+  g.fillStyle = '#7dffaa'; g.shadowColor = '#4dff8a'; g.shadowBlur = 4;
+  for (let k = 0; k < 7; k++) { g.fillRect(-26 + k * 8, -6.5, 2, 1); g.fillRect(-26 + k * 8, 5.5, 2, 1); }
+  const on = Math.floor(t * 1.5) % 2;
+  g.fillStyle = on ? '#ff4d4d' : '#552020'; g.beginPath(); g.arc(20, -37, 1.4, 0, Math.PI * 2); g.fill();
+  g.fillStyle = on ? '#552020' : '#4dff6a'; g.beginPath(); g.arc(20, 37, 1.4, 0, Math.PI * 2); g.fill();
+  // the gun in its nose
+  g.shadowBlur = 0;
+  const r = 3 + 2.5 * fire, gl = g.createRadialGradient(-50, 0, 0, -50, 0, r * 3);
+  gl.addColorStop(0, `rgba(230,255,235,${0.6 + 0.4 * fire})`); gl.addColorStop(0.35, `rgba(80,255,140,${0.35 + 0.5 * fire})`); gl.addColorStop(1, 'rgba(40,255,120,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(-50, 0, r * 3, 0, Math.PI * 2); g.fill();
   g.restore();
 }
-// the great black ship (the one with the black hole): s = its length; it faces left; ch0: how charged it is (0 … 1)
-function cutDreadnought(g, x, y, s, t, ch0 = 0) {
-  g.save(); g.translate(x, y + Math.sin(t * 1.3) * s * 0.01); g.scale(s / 100, s / 100);
-  const hull = g.createLinearGradient(0, -30, 0, 30); hull.addColorStop(0, '#6a6070'); hull.addColorStop(0.35, '#2a2430'); hull.addColorStop(1, '#0a080c');
-  g.fillStyle = hull;
-  g.beginPath(); g.moveTo(-55, 0); g.lineTo(-20, -10); g.lineTo(10, -28); g.lineTo(50, -24); g.lineTo(62, -8); g.lineTo(62, 8); g.lineTo(50, 24); g.lineTo(10, 28); g.lineTo(-20, 10); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(190,120,255,0.55)'; g.lineWidth = 1; g.stroke();          // the sun catching its edges
-  g.fillStyle = 'rgba(255,60,40,0.5)'; g.beginPath(); g.ellipse(64, 0, 5 + Math.sin(t * 20), 12, 0, 0, Math.PI * 2); g.fill();   // its engines
-  g.fillStyle = '#2a2330';
-  for (const s2 of [-1, 1]) { for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(5 + k * 10, s2 * 24); g.lineTo(10 + k * 10, s2 * (40 + (k % 2) * 8)); g.lineTo(15 + k * 10, s2 * 24); g.fill(); } }
-  g.fillStyle = '#ff2030'; g.shadowColor = '#ff2030'; g.shadowBlur = 6;
-  for (let k = 0; k < 9; k++) { const on = (Math.floor(t * 3) + k) % 3 !== 0; if (on) g.fillRect(-14 + k * 7, -9, 2.2, 1.6), g.fillRect(-14 + k * 7, 7.4, 2.2, 1.6); }
-  // the cannon at its nose, glowing as it charges
-  const r = 7 + 6 * ch0;
-  const gl = g.createRadialGradient(-55, 0, 0, -55, 0, r * 2); gl.addColorStop(0, `rgba(230,180,255,${0.4 + 0.6 * ch0})`); gl.addColorStop(0.4, `rgba(140,40,220,${0.3 + 0.5 * ch0})`); gl.addColorStop(1, 'rgba(60,0,120,0)');
-  g.shadowBlur = 0; g.fillStyle = gl; g.beginPath(); g.arc(-55, 0, r * 2, 0, Math.PI * 2); g.fill();
+// the great black ship that fires the black hole (seen from above, nose pointing at ang); ch0: how charged its gun is
+function cutDreadShape(g) {
+  g.beginPath();
+  g.moveTo(-60, 0); g.lineTo(-44, -8); g.lineTo(-10, -14); g.lineTo(10, -24); g.lineTo(36, -26); g.lineTo(48, -40); g.lineTo(56, -36); g.lineTo(54, -20);
+  g.lineTo(64, -12); g.lineTo(64, 12); g.lineTo(54, 20); g.lineTo(56, 36); g.lineTo(48, 40); g.lineTo(36, 26); g.lineTo(10, 24); g.lineTo(-10, 14); g.lineTo(-44, 8); g.closePath();
+}
+function cutDreadnought(g, x, y, s, t, ch0 = 0, ang = Math.PI) {
+  g.save(); g.translate(x, y + Math.sin(t * 1.3) * s * 0.006); g.rotate(ang + Math.PI); g.scale(s / 100, s / 100);
+  g.lineJoin = 'round';
+  for (const [yy, k] of [[-30, 0], [-8, 1], [8, 2], [30, 3]]) cutShipFlare(g, Math.abs(yy) > 20 ? 54 : 64, yy, 4, 22, 'rgba(255,90,40,0.75)', t, k);
+  const hull = g.createLinearGradient(-20, -40, 20, 40); hull.addColorStop(0, '#5e5866'); hull.addColorStop(0.4, '#25212b'); hull.addColorStop(1, '#09080b');
+  g.fillStyle = hull; cutDreadShape(g); g.fill();
+  g.strokeStyle = 'rgba(200,140,255,0.5)'; g.lineWidth = 0.7; g.stroke();
+  // spikes along its flanks
+  g.fillStyle = '#1a1620';
+  for (const sy of [-1, 1]) for (let k = 0; k < 6; k++) { const xx = -30 + k * 11, w = 12 + k * 2.2; g.beginPath(); g.moveTo(xx, sy * (w * 0.55)); g.lineTo(xx + 3, sy * (w + 7)); g.lineTo(xx + 6, sy * (w * 0.6)); g.closePath(); g.fill(); }
+  // armour plates and seams
+  g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 0.6; g.beginPath();
+  for (let k = 0; k < 9; k++) { const xx = -40 + k * 11; g.moveTo(xx, -12 - k * 1.2); g.lineTo(xx + 3, 12 + k * 1.2); }
+  g.moveTo(-50, 0); g.lineTo(64, 0); g.stroke();
+  // the raised middle, a tower with the bridge, hangar slits, rows of red windows
+  const mid = g.createLinearGradient(0, -10, 0, 10); mid.addColorStop(0, '#7a7284'); mid.addColorStop(1, '#2a2530');
+  g.fillStyle = mid; g.beginPath(); g.moveTo(-30, -6); g.lineTo(44, -9); g.lineTo(50, 0); g.lineTo(44, 9); g.lineTo(-30, 6); g.closePath(); g.fill();
+  g.fillStyle = '#8e86a0'; g.fillRect(30, -5, 10, 10); g.fillStyle = '#b5adc6'; g.fillRect(33, -3, 5, 6);
+  g.fillStyle = '#0a090c'; for (const sy of [-1, 1]) g.fillRect(-4, sy * 17 - 1.2, 22, 2.4);
+  g.fillStyle = '#ff2b3a'; g.shadowColor = '#ff2030'; g.shadowBlur = 4;
+  for (let k = 0; k < 12; k++) { const lit = (Math.floor(t * 2) + k * 5) % 7 !== 0; if (!lit) continue; g.fillRect(-24 + k * 5.6, -8.5, 1.6, 1.2); g.fillRect(-24 + k * 5.6, 7.3, 1.6, 1.2); }
+  g.fillStyle = '#ff7a3a'; g.fillRect(34.5, -1, 2, 2);
+  // the cannon at its nose, glowing violet as it charges
+  g.shadowBlur = 0;
+  g.fillStyle = '#16121b'; g.beginPath(); g.arc(-52, 0, 6.5, 0, Math.PI * 2); g.fill();
+  const r = 5 + 7 * ch0, gl = g.createRadialGradient(-52, 0, 0, -52, 0, r * 2.4);
+  gl.addColorStop(0, `rgba(245,225,255,${0.35 + 0.65 * ch0})`); gl.addColorStop(0.3, `rgba(160,60,255,${0.3 + 0.6 * ch0})`); gl.addColorStop(1, 'rgba(70,0,140,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(-52, 0, r * 2.4, 0, Math.PI * 2); g.fill();
   g.restore();
 }
-// an alien, seen from the waist up, facing right; walk: 0 … 1 bobbing as it walks
+// an alien officer, from the waist up, facing right; walk: bobbing as it walks; talk: its mouth moving
 function cutAlien(g, x, y, h, walk = 0, talk = 0) {
   g.save(); g.translate(x, y + Math.abs(Math.sin(walk * Math.PI * 4)) * -h * 0.02); g.scale(h / 100, h / 100);
-  g.fillStyle = '#20262e'; g.beginPath(); g.moveTo(-26, 0); g.lineTo(-22, -48); g.quadraticCurveTo(0, -60, 22, -48); g.lineTo(26, 0); g.closePath(); g.fill();   // uniform
-  g.fillStyle = '#3b8f5a'; g.fillRect(-18, -50, 36, 4);                                   // collar
-  g.fillStyle = '#c9a43a'; for (let k = 0; k < 3; k++) g.fillRect(8, -38 + k * 6, 8, 2.4);  // rank stripes
-  g.fillStyle = '#7ec98f'; g.fillRect(-4, -62, 8, 12);                                    // neck
-  g.beginPath(); g.ellipse(4, -84, 20, 25, 0.12, 0, Math.PI * 2); g.fill();               // head
-  g.fillStyle = '#0a0d0b';                                                                // the big eyes
-  g.beginPath(); g.ellipse(-3, -86, 6, 10, -0.5, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(14, -86, 5, 9, 0.5, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillRect(-4, -92, 2, 2); g.fillRect(13, -92, 2, 2);
-  g.strokeStyle = '#3f6e4b'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(1, -68); g.lineTo(10, -68 + talk * 2); g.stroke();   // the mouth
+  // uniform: shoulders with pads, lit from the galaxy on its right
+  const un = g.createLinearGradient(-30, 0, 30, 0); un.addColorStop(0, '#0d1014'); un.addColorStop(0.7, '#262d36'); un.addColorStop(1, '#3d4753');
+  g.fillStyle = un; g.beginPath(); g.moveTo(-30, 2); g.lineTo(-27, -40); g.quadraticCurveTo(-20, -54, 0, -56); g.quadraticCurveTo(20, -54, 27, -40); g.lineTo(30, 2); g.closePath(); g.fill();
+  g.fillStyle = '#2e3742'; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * 22, -46, 10, 5, sx * 0.3, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-14, -30); g.quadraticCurveTo(-10, -12, -14, 2); g.moveTo(12, -30); g.quadraticCurveTo(9, -14, 13, 2); g.stroke();   // folds
+  g.fillStyle = '#3b8f5a'; g.fillRect(-16, -53, 32, 3.5);                                         // collar
+  g.fillStyle = '#c9a43a'; for (let k = 0; k < 3; k++) g.fillRect(9, -38 + k * 5, 9, 2);         // rank stripes
+  g.fillStyle = '#9b1d2a'; g.beginPath(); g.arc(-12, -36, 3, 0, Math.PI * 2); g.fill();            // a medal
+  // neck and head: green skin, lit on the right, a shadow under the jaw
+  const sk = g.createLinearGradient(-20, 0, 24, 0); sk.addColorStop(0, '#2f5e3e'); sk.addColorStop(0.55, '#6db27d'); sk.addColorStop(1, '#9fe0ad');
+  g.fillStyle = sk; g.fillRect(-4.5, -66, 9, 14);
+  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-4.5, -66, 9, 4);
+  g.fillStyle = sk; g.beginPath(); g.moveTo(-14, -78); g.quadraticCurveTo(-22, -112, 4, -114); g.quadraticCurveTo(28, -112, 24, -82); g.quadraticCurveTo(18, -64, 5, -63); g.quadraticCurveTo(-8, -64, -14, -78); g.fill();
+  g.strokeStyle = 'rgba(30,60,40,0.5)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-6, -106); g.quadraticCurveTo(4, -110, 14, -106); g.stroke();   // brow ridge
+  // the big black eyes with a gleam of the galaxy in them
+  g.fillStyle = '#050706';
+  g.beginPath(); g.ellipse(-3, -88, 6, 10, -0.5, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(14, -88, 5, 9.5, 0.45, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(255,230,200,0.85)'; g.beginPath(); g.arc(-1, -93, 1.4, 0, Math.PI * 2); g.arc(16, -93, 1.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(150,120,255,0.5)'; g.beginPath(); g.arc(-4, -85, 0.9, 0, Math.PI * 2); g.arc(13, -85, 0.8, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(20,40,25,0.6)'; g.fillRect(4, -78, 1.2, 2); g.fillRect(7, -78, 1.2, 2);       // nostrils
+  g.strokeStyle = '#244a31'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(1, -71); g.quadraticCurveTo(6, -70 + talk * 2.5, 11, -71); g.stroke();   // mouth
   g.restore();
 }
-// the viewer's own hand rising from the bottom of the screen, pointing; u: 0 below the screen … 1 in place
-function cutHand(g, u) {
-  const s = Math.min(cw, ch) / 400, x = cw * 0.62, y = ch + 40 * s - cE(u) * ch * 0.42;
-  g.save(); g.translate(x, y); g.scale(s, s); g.rotate(-0.35);
-  g.fillStyle = '#20262e'; g.fillRect(-34, 60, 68, 160);                                   // sleeve
-  g.fillStyle = '#3b8f5a'; g.fillRect(-36, 54, 72, 12);
-  g.fillStyle = '#74c287';
-  g.beginPath(); g.moveTo(-30, 60); g.quadraticCurveTo(-36, 10, -18, -2); g.lineTo(18, -6); g.quadraticCurveTo(34, 20, 30, 60); g.closePath(); g.fill();   // palm
-  g.beginPath(); g.moveTo(-8, -2); g.quadraticCurveTo(-10, -100, -2, -150); g.quadraticCurveTo(8, -150, 9, -120); g.quadraticCurveTo(10, -60, 10, -4); g.closePath(); g.fill();   // the long pointing finger
-  for (const [ox, k] of [[16, 0], [27, 1]]) { g.beginPath(); g.ellipse(ox, 2 + k * 6, 8, 16, 0.3, 0, Math.PI * 2); g.fill(); }   // the curled fingers
-  g.beginPath(); g.ellipse(-30, 24, 9, 22, -0.7, 0, Math.PI * 2); g.fill();                 // thumb
-  g.strokeStyle = '#4f9a63'; g.lineWidth = 2; g.beginPath(); g.moveTo(-3, -60); g.lineTo(5, -60); g.moveTo(-4, -100); g.lineTo(4, -100); g.stroke();
+// your own arm and hand, reaching in from the bottom right corner of the screen and pointing at (tx, ty); u: 0 out of
+// sight … 1 in place
+function cutHand(g, u, tx = cw / 2, ty = ch * 0.42) {
+  const s = Math.min(cw, ch) / 230, wx = cw * 0.74, wy = ch * 0.76, a = Math.atan2(ty - wy, tx - wx);
+  const back = (1 - cE(u)) * Math.hypot(cw, ch) * 0.6;
+  g.save(); g.translate(wx - Math.cos(a) * back, wy - Math.sin(a) * back); g.rotate(a); g.scale(s, s);
+  // the sleeve, running back off the corner of the screen, with folds
+  const sl = g.createLinearGradient(0, -60, 0, 60); sl.addColorStop(0, '#3c4652'); sl.addColorStop(0.5, '#1b2028'); sl.addColorStop(1, '#0a0c10');
+  g.fillStyle = sl; g.beginPath(); g.moveTo(-26, -30); g.lineTo(-900, -70); g.lineTo(-900, 80); g.lineTo(-26, 32); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 2;
+  g.beginPath(); for (const xx of [-90, -170, -260, -360]) { g.moveTo(xx, -34 - xx * 0.03); g.quadraticCurveTo(xx - 20, 0, xx + 6, 36 - xx * 0.04); } g.stroke();
+  g.strokeStyle = 'rgba(160,180,200,0.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-30, -30); g.lineTo(-900, -69); g.stroke();   // light along its top
+  g.fillStyle = '#3b8f5a'; g.beginPath(); g.moveTo(-34, -32); g.lineTo(-20, -31); g.lineTo(-20, 33); g.lineTo(-34, 34); g.closePath(); g.fill();   // the cuff
+  // the hand: palm and back of the hand, curled fingers, thumb, one long finger pointing
+  const sk = g.createLinearGradient(0, -30, 0, 30); sk.addColorStop(0, '#a6e4b3'); sk.addColorStop(0.45, '#6aae7b'); sk.addColorStop(1, '#2d5a3b');
+  g.fillStyle = sk;
+  g.beginPath(); g.moveTo(-22, -26); g.quadraticCurveTo(10, -32, 34, -18); g.quadraticCurveTo(44, -6, 40, 10); g.quadraticCurveTo(26, 30, -22, 28); g.closePath(); g.fill();
+  for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(34 - k * 3, 2 + k * 9, 12, 6.5, 0.35, 0, Math.PI * 2); g.fill(); }   // curled fingers
+  g.strokeStyle = 'rgba(25,50,32,0.6)'; g.lineWidth = 1.2;
+  for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(34 - k * 3, 2 + k * 9, 6.5, 0.4, 2.4); g.stroke(); }
+  g.fillStyle = sk; g.beginPath(); g.moveTo(-4, -24); g.quadraticCurveTo(18, -40, 34, -34); g.quadraticCurveTo(38, -28, 30, -24); g.quadraticCurveTo(14, -20, 2, -14); g.closePath(); g.fill();   // thumb
+  // the pointing finger, three joints and a dark nail
+  const fg = g.createLinearGradient(0, -20, 0, -6); fg.addColorStop(0, '#b4ecc0'); fg.addColorStop(1, '#4f8f60');
+  g.fillStyle = fg; g.beginPath(); g.moveTo(30, -21); g.quadraticCurveTo(80, -24, 128, -18); g.quadraticCurveTo(136, -14, 128, -9); g.quadraticCurveTo(80, -6, 32, -6); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(25,50,32,0.55)'; g.lineWidth = 1; g.beginPath(); for (const xx of [60, 95]) { g.moveTo(xx, -21); g.quadraticCurveTo(xx + 2, -14, xx, -7); } g.stroke();
+  g.fillStyle = '#2a3a30'; g.beginPath(); g.ellipse(127, -15.5, 5, 3, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(200,190,255,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(34, -21); g.quadraticCurveTo(80, -24, 126, -19); g.stroke();   // the galaxy's light on it
   g.restore();
 }
 // the galaxy: a spiral of stars, drawn once into a picture of its own
@@ -15863,21 +15945,53 @@ function cutGalaxy() {
   cutGalaxyImg = c;
   return c;
 }
-// the inside of the spaceship's window: a dark metal frame, a console with lights
+// the inside of the spaceship's window: a metal frame round the glass, faint reflections on it, a console with screens
 function cutCockpit(g, a) {
   g.save(); g.globalAlpha = c01(a);
-  g.fillStyle = '#15191f';
-  g.beginPath(); g.rect(0, 0, cw, ch);
-  const m = Math.min(cw, ch) * 0.07, r = Math.min(cw, ch) * 0.12;
-  g.moveTo(m + r, m); g.lineTo(cw - m - r, m); g.quadraticCurveTo(cw - m, m, cw - m, m + r); g.lineTo(cw - m, ch * 0.68 - r); g.quadraticCurveTo(cw - m, ch * 0.68, cw - m - r, ch * 0.68);
-  g.lineTo(m + r, ch * 0.68); g.quadraticCurveTo(m, ch * 0.68, m, ch * 0.68 - r); g.lineTo(m, m + r); g.quadraticCurveTo(m, m, m + r, m); g.closePath();
-  g.fill('evenodd');
-  g.strokeStyle = '#2c333d'; g.lineWidth = 4; g.stroke();
-  // the console
-  const cg = g.createLinearGradient(0, ch * 0.7, 0, ch); cg.addColorStop(0, '#222831'); cg.addColorStop(1, '#0b0d10');
-  g.fillStyle = cg; g.fillRect(0, ch * 0.72, cw, ch * 0.28);
-  for (let k = 0; k < 14; k++) { const on = (Math.floor(CUT.t * 2.5) + k * 7) % 5 !== 0; g.fillStyle = on ? ['#4dff8a', '#ffcc33', '#ff4040', '#4db8ff'][k % 4] : '#333'; g.fillRect(cw * (0.08 + k * 0.064), ch * 0.79 + (k % 2) * 10, 8, 5); }
+  const m = Math.min(cw, ch) * 0.07, r = Math.min(cw, ch) * 0.12, bot = ch * 0.68;
+  const win = () => { g.moveTo(m + r, m); g.lineTo(cw - m - r, m); g.quadraticCurveTo(cw - m, m, cw - m, m + r); g.lineTo(cw - m, bot - r); g.quadraticCurveTo(cw - m, bot, cw - m - r, bot);
+    g.lineTo(m + r, bot); g.quadraticCurveTo(m, bot, m, bot - r); g.lineTo(m, m + r); g.quadraticCurveTo(m, m, m + r, m); g.closePath(); };
+  // reflections on the glass
+  g.save(); g.beginPath(); win(); g.clip();
+  const rf = g.createLinearGradient(0, 0, cw, ch); rf.addColorStop(0, 'rgba(255,255,255,0.06)'); rf.addColorStop(0.3, 'rgba(255,255,255,0)'); rf.addColorStop(0.55, 'rgba(255,255,255,0.04)'); rf.addColorStop(0.62, 'rgba(255,255,255,0)');
+  g.fillStyle = rf; g.fillRect(0, 0, cw, ch);
+  g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = cw * 0.05; g.beginPath(); g.moveTo(cw * 0.15, bot); g.lineTo(cw * 0.55, m); g.stroke();
   g.restore();
+  // the frame: brushed metal, a highlight on its inner edge, rivets
+  const fr = g.createLinearGradient(0, 0, 0, ch); fr.addColorStop(0, '#2a313b'); fr.addColorStop(0.5, '#171b21'); fr.addColorStop(1, '#0d1014');
+  g.fillStyle = fr; g.beginPath(); g.rect(0, 0, cw, ch); win(); g.fill('evenodd');
+  g.strokeStyle = 'rgba(150,170,195,0.35)'; g.lineWidth = 2; g.beginPath(); win(); g.stroke();
+  g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 6; g.beginPath(); g.moveTo(cw / 2, 0); g.lineTo(cw / 2, m); g.stroke();
+  g.fillStyle = '#3a434f'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(m / 2, m + k * (bot - m) / 8, 2, 0, Math.PI * 2); g.arc(cw - m / 2, m + k * (bot - m) / 8, 2, 0, Math.PI * 2); g.fill(); }
+  // the console, lit faintly by the galaxy, with screens and buttons
+  const cg = g.createLinearGradient(0, ch * 0.7, 0, ch); cg.addColorStop(0, '#2c3440'); cg.addColorStop(0.15, '#1a1f26'); cg.addColorStop(1, '#07090b');
+  g.fillStyle = cg; g.beginPath(); g.moveTo(0, ch * 0.74); g.quadraticCurveTo(cw / 2, ch * 0.7, cw, ch * 0.74); g.lineTo(cw, ch); g.lineTo(0, ch); g.closePath(); g.fill();
+  g.strokeStyle = 'rgba(170,150,255,0.25)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, ch * 0.74); g.quadraticCurveTo(cw / 2, ch * 0.7, cw, ch * 0.74); g.stroke();
+  const sw = Math.min(80, cw * 0.17), sh = sw * 0.55;
+  for (const [fx, k] of [[0.3, 0], [0.55, 1]]) {
+    const x = cw * fx, y = ch * 0.79;
+    g.fillStyle = '#05140c'; g.fillRect(x, y, sw, sh); g.strokeStyle = '#33404c'; g.lineWidth = 2; g.strokeRect(x, y, sw, sh);
+    g.strokeStyle = 'rgba(80,255,140,0.7)'; g.lineWidth = 1; g.beginPath();
+    for (let j = 0; j <= 20; j++) { const px = x + 3 + j * (sw - 6) / 20, py = y + sh / 2 + Math.sin(j * 0.9 + CUT.t * (3 + k)) * sh * 0.3 * (k ? 0.5 : 1); j ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+  }
+  for (let k = 0; k < 14; k++) { const on = (Math.floor(CUT.t * 2.5) + k * 7) % 5 !== 0, col = ['#4dff8a', '#ffcc33', '#ff4040', '#4db8ff'][k % 4];
+    g.fillStyle = on ? col : '#2a2f36'; g.shadowColor = col; g.shadowBlur = on ? 6 : 0; g.fillRect(cw * (0.06 + k * 0.066), ch * 0.9 + (k % 2) * 8, 7, 4); }
+  g.shadowBlur = 0;
+  g.restore();
+}
+// the planet as bare ground: no territories, no buildings, no names (after it has been wiped clean)
+function cutBarePlanet(g) {
+  const P = cutPlanetOnScreen();
+  const gl = g.createRadialGradient(P.x, P.y, P.r * 0.95, P.x, P.y, P.r * 1.12); gl.addColorStop(0, 'rgba(140,190,255,0.35)'); gl.addColorStop(1, 'rgba(140,190,255,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(P.x, P.y, P.r * 1.12, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(cw / 2, ch / 2); g.rotate(cam.rot); g.imageSmoothingEnabled = cam.zoom < 2;
+  g.drawImage(terrainCanvas, -cam.x * cam.zoom, -cam.y * cam.zoom, W * cam.zoom, H * cam.zoom);
+  g.restore();
+  const sh = g.createRadialGradient(P.x - P.r * 0.4, P.y - P.r * 0.4, P.r * 0.2, P.x, P.y, P.r);   // the night side
+  sh.addColorStop(0, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,0,10,0.45)');
+  g.fillStyle = sh; g.beginPath(); g.arc(P.x, P.y, P.r, 0, Math.PI * 2); g.fill();
+  return P;
 }
 // a black hole: the dark middle, a bright ring swirling round it
 function cutBlackHole(g, x, y, r, t) {
@@ -15972,36 +16086,46 @@ const CUT_SCENES = {
   // 3) the alien warship burns your land away
   aliens: [
     cutOut(4),
-    { d: 1.2, cam: e => cutCam(cutPlanet(1), cutPlanet(1.7), cE(e)) },
-    { d: 3, cam: () => cutCam(cutPlanet(1.7), cutPlanet(1.7), 1),
-      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(); const s = Math.min(cw * 0.62, P.r * 1.5), wide = cw > ch;   // it pulls up beside the planet (below it, on a tall phone screen)
-        S.ship = { x: cLerp(cw + s, wide ? P.x + P.r + s * 0.7 : cw - s * 0.62, cE(e)), y: wide ? P.y : P.y + P.r * 1.05 + s * 0.3, s }; cutAlienShip(g, S.ship.x, S.ship.y, S.ship.s, t); } },
-    { d: 6.5, cam: () => cutCam(cutPlanet(1.7), cutPlanet(1.7), 1),
-      draw: (g, e, t, S) => { cutAlienShip(g, S.ship.x, S.ship.y, S.ship.s, t + 3);
-        cutText(g, CUT_TEXT.alienWarn(S.main.name), cutN(t, 22), { y: 0.15, size: 19, color: '#7dff9e', glow: 'rgba(40,255,120,0.9)', font: CUT_MONO, jitter: 1.4 }); } },
-    { d: 3.5, cam: (e, t, S) => cutCam(cutPlanet(1.7), { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, cE(e)),
-      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), k = cE(e);
-        S.over = { x: cLerp(S.ship.x, x + cw * 0.12, k), y: cLerp(S.ship.y, y - ch * 0.3, k), s: cLerp(S.ship.s, Math.min(cw, ch) * 0.45, k) };
-        cutAlienShip(g, S.over.x, S.over.y, S.over.s, t + 9); } },
-    { d: 2, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
-      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), O = S.over, nx = O.x - O.s * 0.28, ny = O.y;
-        const w = (8 + 6 * Math.sin(t * 40)) * Math.min(1, t * 4);
-        g.save(); g.lineCap = 'round'; g.shadowColor = '#3dff7a'; g.shadowBlur = 30;
-        g.strokeStyle = 'rgba(80,255,130,0.55)'; g.lineWidth = w * 3; g.beginPath(); g.moveTo(nx, ny); g.lineTo(x, y); g.stroke();
-        g.strokeStyle = '#eaffef'; g.lineWidth = w; g.stroke(); g.restore();
-        cutBoom(g, x, y, 18 + 26 * t, 0.9);
-        cutAlienShip(g, O.x, O.y, O.s, t + 12.5); } },
+    { d: 1.2, cam: e => cutCam(cutPlanet(1), cutPlanet(1.8), cE(e)) },
+    { d: 3, cam: () => cutCam(cutPlanet(1.8), cutPlanet(1.8), 1),
+      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(), tall = ch > cw, s = Math.min(cw * 0.55, P.r * 1.25), k = cE(e);
+        // it pulls up beside the planet, its nose turned toward it (below it on a tall phone screen)
+        const st = tall ? { x: P.x, y: P.y + P.r + s * 0.78, a: -Math.PI / 2 } : { x: P.x + P.r + s * 0.85, y: P.y, a: Math.PI };
+        const from = tall ? { x: P.x + s * 0.3, y: ch + s } : { x: cw + s, y: P.y - s * 0.3 };
+        S.ship = { x: cLerp(from.x, st.x, k), y: cLerp(from.y, st.y, k), s, a: st.a };
+        cutAlienShip(g, S.ship.x, S.ship.y, s, t, st.a); } },
+    { d: 6.5, cam: () => cutCam(cutPlanet(1.8), cutPlanet(1.8), 1),
+      draw: (g, e, t, S) => { cutAlienShip(g, S.ship.x, S.ship.y, S.ship.s, t + 3, S.ship.a, { fire: 0.2 + 0.2 * Math.sin(t * 3) });
+        cutText(g, CUT_TEXT.alienWarn(S.main.name), cutN(t, 22), { y: 0.12, size: 19, color: '#7dff9e', glow: 'rgba(40,255,120,0.9)', font: CUT_MONO, jitter: 1.4 }); } },
+    // it comes down over your land and hangs there, high up, its shadow on the ground below, its nose on the target
+    { d: 3.8, cam: (e, t, S) => cutCam(cutPlanet(1.8), { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, cE(e)),
+      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), k = cE(e), s1 = Math.min(cw, ch) * 0.5;
+        const hx = x - s1 * 0.15, hy = y - Math.min(ch * 0.26, s1 * 0.75), aim = Math.atan2(y - hy, x - hx);
+        let da = aim - S.ship.a; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+        S.over = { x: cLerp(S.ship.x, hx, k), y: cLerp(S.ship.y, hy, k), s: cLerp(S.ship.s, s1, k), a: S.ship.a + da * k };
+        cutAlienShip(g, S.over.x, S.over.y, S.over.s, t + 9.5, S.over.a, { shadow: k }); } },
+    { d: 2.2, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
+      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), O = S.over, nx = O.x + Math.cos(O.a) * O.s * 0.5, ny = O.y + Math.sin(O.a) * O.s * 0.5;
+        const ch0 = c01(t / 0.6), on = t > 0.6, w = on ? (7 + 5 * Math.sin(t * 40)) * Math.min(1, (t - 0.6) * 5) : 0;
+        if (on) { g.save(); g.lineCap = 'round'; g.shadowColor = '#3dff7a'; g.shadowBlur = 30;
+          g.strokeStyle = 'rgba(80,255,130,0.5)'; g.lineWidth = w * 3; g.beginPath(); g.moveTo(nx, ny); g.lineTo(x, y); g.stroke();
+          g.strokeStyle = '#eaffef'; g.lineWidth = w; g.stroke(); g.restore();
+          cutBoom(g, x, y, 14 + 30 * (t - 0.6), 0.9); cutRing(g, x, y, 20 + 60 * (t - 0.6), 6, 'rgba(120,255,160,0.6)', 1); }
+        cutAlienShip(g, O.x, O.y, O.s, t + 13.3, O.a, { shadow: 1, fire: ch0 }); } },
     { d: 3, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
-      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), far = Math.hypot(cw, ch);
+      draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), far = Math.hypot(cw, ch), O = S.over;
         g.fillStyle = `rgba(255,255,240,${Math.max(0, 1 - t * 1.5)})`; g.fillRect(0, 0, cw, ch);
         cutBoom(g, x, y, far * 0.25 * cE(c01(t / 1.2)) + 40, 1 - c01((t - 1.6) / 1.4));
         cutRing(g, x, y, Math.pow(c01(t / 2.6), 0.8) * far, 30, 'rgba(255,220,170,0.9)', 1 - t / 3);
-        const O = S.over; cutAlienShip(g, O.x - t * cw * 0.25, O.y - t * ch * 0.1, O.s, t + 14.5); } },
+        const k = cE(c01(t / 3));                   // it climbs away, its shadow falling further behind
+        cutAlienShip(g, O.x - k * cw * 0.15, O.y - k * ch * 0.55, O.s * (1 + 0.3 * k), t + 15.5, O.a - k * 0.6, { shadow: 1 - k }); } },   // (its shadow fades in the glare)
     { d: 3, cam: (e, t, S) => cutCam({ x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, { x: S.main.x, y: S.main.y, zoom: cutPlanetZoom(1) * 2.6 }, 1),
       draw: (g, e) => { cutBoom(g, cw / 2, ch / 2, Math.hypot(cw, ch) * 0.3, 0.4 * (1 - e)); cutFade(g, e); } },
-    { d: 9, cover: false, cam: e => { const z = cutPlanetZoom(1.15); cam.x = DISK.cx + DISK.R * cLerp(-0.35, 0.25, e); cam.y = DISK.cy + DISK.R * 0.05; cam.zoom = z; },
+    // the planet again, bare: nothing left on it, a great piece torn out of it, its burning heart showing
+    { d: 9, cover: true, cam: e => { cam.x = DISK.cx + DISK.R * cLerp(-0.35, 0.25, e); cam.y = DISK.cy + DISK.R * 0.05; cam.zoom = cutPlanetZoom(1.15); setCamRot(CUT.v0.rot + e * 0.22); },
       draw: (g, e, t, S) => {
-        const P = cutPlanetOnScreen(), [tx, ty] = toScreen(S.main.x, S.main.y);
+        cutSky(g);
+        const P = cutBarePlanet(g), [tx, ty] = toScreen(S.main.x, S.main.y);
         let dx = tx - P.x, dy = ty - P.y, d = Math.hypot(dx, dy);
         if (d < 1) { dx = 1; dy = 0; d = 1; }
         const reach = Math.max(d, P.r * 0.62), bx = P.x + dx / d * reach, by = P.y + dy / d * reach;
@@ -16030,14 +16154,18 @@ const CUT_SCENES = {
     { d: 5, cover: true, draw: g => cutFade(g, 1) },
     { d: 4.5, cam: e => cutCam(cutPlanet(1.05), cutPlanet(1.7), cE(e) * 0.6), draw: (g, e) => cutFade(g, 1 - c01(e * 2.5)) },
     { d: 3, cam: e => cutCam(cutPlanet(1.05), cutPlanet(1.7), 0.6 + 0.4 * cE(e)),
-      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(); const s = Math.min(cw * 0.8, P.r * 2.6), wide = cw > ch;   // it rises up beside the planet (below it, on a tall phone screen)
-        S.dn = { x: cLerp(cw + s, wide ? P.x + P.r + s * 0.75 : cw - s * 0.5, cE(e)), y: cLerp(ch + s * 0.4, wide ? P.y + P.r * 0.3 : P.y + P.r * 1.2 + s * 0.3, cE(e)), s }; cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t); } },
+      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(), tall = ch > cw, s = Math.min(cw * (tall ? 0.85 : 0.5), P.r * 2.4), k = cE(e);
+        // it rises up beside the planet (below it on a tall phone screen) and turns its cannon on it
+        const st = tall ? { x: P.x, y: P.y + P.r * 1.45 + s * 0.5, a: -Math.PI / 2 } : { x: P.x + P.r * 1.5 + s * 0.55, y: P.y, a: Math.PI };
+        const from = tall ? { x: P.x, y: ch + s * 0.8 } : { x: cw + s, y: P.y };
+        S.dn = { x: cLerp(from.x, st.x, k), y: cLerp(from.y, st.y, k), s, a: st.a }; cutDreadnought(g, S.dn.x, S.dn.y, s, t, 0, st.a); } },
     { d: 1.6, cam: () => cutCam(cutPlanet(1.05), cutPlanet(1.7), 1),
-      draw: (g, e, t, S) => { cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t + 3, e); } },
+      draw: (g, e, t, S) => { cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t + 3, e, S.dn.a); } },
     { d: 1.4, cam: () => cutCam(cutPlanet(1.05), cutPlanet(1.7), 1),
-      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(), nx = S.dn.x - S.dn.s * 0.55, ny = S.dn.y;
-        S.bh = { x: cLerp(nx, P.x + P.r * 1.25, cE(e)), y: cLerp(ny, P.y - P.r * 0.05, cE(e)) };
-        cutDreadnought(g, S.dn.x, S.dn.y, S.dn.s, t + 4.6, 1 - e);
+      draw: (g, e, t, S) => { const P = cutPlanetOnScreen(), D = S.dn, nx = D.x + Math.cos(D.a) * D.s * 0.52, ny = D.y + Math.sin(D.a) * D.s * 0.52;
+        const gx = P.x - Math.cos(D.a) * P.r * 1.3, gy = P.y - Math.sin(D.a) * P.r * 1.3;   // it stops between the ship and the planet
+        S.bh = { x: cLerp(nx, gx, cE(e)), y: cLerp(ny, gy, cE(e)) };
+        cutDreadnought(g, D.x, D.y, D.s, t + 4.6, 1 - e, D.a);
         cutBlackHole(g, S.bh.x, S.bh.y, P.r * cLerp(0.04, 0.16, e), t);
         if (e > 0.98 && !S.snap) {                  // a picture of the planet as it is, to pull into the hole
           const s = document.createElement('canvas'), R = Math.ceil(P.r * 1.08 * dpr);
@@ -16047,7 +16175,7 @@ const CUT_SCENES = {
     { d: 6, cover: true, draw: (g, e, t, S) => {
         cutSky(g);
         const sn = S.snap, B = S.bh, k = cE(e);
-        cutDreadnought(g, S.dn.x + t * cw * 0.02, S.dn.y, S.dn.s, t + 6, 0);
+        cutDreadnought(g, S.dn.x - Math.cos(S.dn.a) * t * S.dn.s * 0.04, S.dn.y - Math.sin(S.dn.a) * t * S.dn.s * 0.04, S.dn.s, t + 6, 0, S.dn.a);   // it backs away
         if (sn) {                                   // the planet stretched toward the hole, turning, shrinking into it
           const x = cLerp(sn.x, B.x, k * k), y = cLerp(sn.y, B.y, k * k), sc = Math.max(0, 1 - k * 1.02);
           const ang = Math.atan2(B.y - sn.y, B.x - sn.x);
@@ -16093,12 +16221,15 @@ function cutKingScene(level) {
     if (t > 3.6) cutText(g, title, cutN(t - 3.6, 18), { y: 0.06, size: 22, color: level >= 2 ? '#ff8a70' : '#e8b830', band: 0.35, glow: 'rgba(0,0,0,0.9)' });
   } });
   parts.push({ d: 1.4, cover: true, draw: (g, e, t, S) => { cutHall(g, S, level, 1); cutKings(g, S, level, 6.5 + t); cutFade(g, e); } });
-  if (level >= 3) {                                 // the third time: far above, something has been watching
-    parts.push({ d: 0.8, cam: () => cutCam(CUT.v0, cutPlanet(1), 1), draw: (g, e) => cutFade(g, 1 - e) });
-    parts.push({ d: 6, cam: e => cutCam(cutPlanet(1), cutPlanet(3.2), cE(e)),
-      draw: (g, e, t) => { const P = cutPlanetOnScreen(), s = Math.min(cw * 0.5, P.r * 1.3); cutAlienShip(g, Math.min(cw - s * 0.55, P.x + P.r + s * 0.6), P.y - P.r * 0.9, s, t); } });
-    parts.push({ d: 2.5, cam: () => cutCam(cutPlanet(1), cutPlanet(3.2), 1),
-      draw: (g, e, t) => { const P = cutPlanetOnScreen(), s = Math.min(cw * 0.5, P.r * 1.3); cutAlienShip(g, Math.min(cw - s * 0.55, P.x + P.r + s * 0.6), P.y - P.r * 0.9, s, t + 6); cutFade(g, e); } });
+  if (level >= 3) {                                 // the third time: far out in space, something has been watching
+    const far = () => { const tall = ch > cw, d = tall ? [0.32, -0.95] : [0.95, -0.32], R = DISK.R;
+      return { x: DISK.cx + d[0] * R * 12, y: DISK.cy + d[1] * R * 12, s: R * 1.4, a: Math.atan2(-d[1], -d[0]) }; };
+    const outView = () => { const F = far(); return { x: (DISK.cx + F.x) / 2, y: (DISK.cy + F.y) / 2, zoom: Math.min(cw, ch) / (DISK.R * 2 * 8.4) }; };
+    const ship = (g, t) => { const F = far(), [x, y] = toScreen(F.x, F.y); cutAlienShip(g, x, y, F.s * cam.zoom, t, F.a + cam.rot); };
+    parts.push({ d: 0.8, cam: () => cutCam(CUT.v0, cutPlanet(1), 1), draw: (g, e, t) => { ship(g, t); cutFade(g, 1 - e); } });
+    parts.push({ d: 10, cam: e => cutCam(cutPlanet(1), outView(), cE(e)), draw: (g, e, t) => ship(g, t + 0.8) });
+    parts.push({ d: 3.5, cam: () => cutCam(cutPlanet(1), outView(), 1), draw: (g, e, t) => ship(g, t + 10.8) });
+    parts.push({ d: 2.5, cam: () => cutCam(cutPlanet(1), outView(), 1), draw: (g, e, t) => { ship(g, t + 14.3); cutFade(g, e); } });
   }
   parts.push({ d: 0.5, draw: (g, e) => cutFade(g, 1 - e) });
   return parts;
