@@ -172,7 +172,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 42 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 43 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1061,6 +1061,13 @@ The owner asked what makes the game lag "where I am right now" and to optimise i
 as a file: a pasted link was cut off at 20,000 characters by the chat). No answers came to the questions about where
 and how it lags, so the AI measured the whole game, kept to speed-ups that leave the game the same (round 24's rule),
 and fixed one real bug found on the way. Details in section 3, "Speed, round 27".
+
+### 2026-11-29: the in-game AI and other worlds (no change)
+The owner asked that the in-game AI control nothing on other planets. Checked: each C.A.I.S. runs only its own
+territory on its own world. The three ways it reaches further were explained: (a) a C.A.I.S. on another world short of
+materials orders them by rocket from your territory on another world (`shipIns`, see `aiBuild`); (b) the rocket landing
+bonus counts every world's C.A.I.S. power (`aiPowerAll`); (c) its diplomacy deals with nations that live on every
+world. **The owner: "I'm fine with the AI doing all of that"**: keep all three.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
