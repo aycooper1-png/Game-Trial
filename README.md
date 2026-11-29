@@ -59,6 +59,10 @@ produce; offers from nations stay on screen until you answer; a building's card 
 picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
 defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
 
+## Fixes (after round 28)
+- **Only one copy of your game saves.** If the game is open in two tabs (or an old tab is still around), the one opened last keeps saving and the older one stops, with a message and a **Reload** button. Before, an old tab could save its older game over your newer one, so a whole session of progress could seem to vanish.
+- Roads out to single buildings keep their extra lanes after a reload (they used to drop back to one lane), and a road rebuilt after a war comes back as wide as it was.
+
 ## Round 28: roads where you want them, trains for imports, hungry haulers
 - **Connect to road** now asks how: **Nearest road** (as before) or **Select location**. With Select location a circle shows the 30 tiles around the building. Tap any of your roads, buildings or settlements inside it (near is good enough: the closest one to your finger is picked). A dashed line shows where the road will run, with its price in stone, and you **Confirm** or **Cancel** in the banner at the top. A building can have one of each. A choice that can't be done is greyed out, with the reason.
 - **Goods between your territories take the train (or boat) when that's better.** For every import and every automatic delivery the game compares walking all the way with a hauler carrying the goods to the station, the train taking them across, and the other territory's haulers taking them on from there. It counts how soon the goods arrive, how long the haulers are kept busy (a hauler freed early goes and fetches more), and the fuel used. Fuel counts for little while a territory has plenty and for a lot when it's nearly out. Planes are only used when they're clearly better. If the far territory has no haulers of its own, one rides along and stays. Goods left waiting at a station whose train can't run (no fuel at either end) go on by road after 20 seconds.

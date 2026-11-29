@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 28).
+Last updated: 2026-11-29 (after round 28: one saver per game, v45).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 44 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 45 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -482,6 +482,12 @@ lines). The order of sections in the file:
     `dispatchSupplies`); a consignment keeps its chosen links in `q.via` and `sendConsignment` follows it (falls back to
     `routesTo` if a link is gone). `rescueQuay(L, dt)` / `LINK_DEAD`, `L.deadT` (not saved).
   - *Upkeep:* tiers' `walk` beside `feed`; `v.riding` (set in `stepCars`), `v.moving` is now false while `v.wait` runs.
+- **One saver per game (2026-11-29, v45):** right after `SAVED` is read at the top: `TAB_KEY` (`SAVE_KEY + ':tab'`),
+  `TAB_ID` (made from the clock, **not** `Math.random`, which tests fix), written on every page load; `tabOwnsSave()`
+  (called in `saveGame` just before writing): if another page has written `TAB_KEY` since, it sets `tabLost` and
+  `noSave` and shows a lasting notice with **Reload**. Road lanes: roads out to buildings save their `lanes` as a 5th
+  element of the `connects` entry (`[a, b, line, pick 0/1, lanes]`), and a road relaid after a war (`buildRoads` step 3)
+  keeps the lanes it had.
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -1129,6 +1135,16 @@ world. **The owner: "I'm fine with the AI doing all of that"**: keep all three.
     was the case on the owner's Moon) isn't offered; goods already on a quay of a route where nothing can run go on by
     road after **20 s** (`LINK_DEAD`), if the site is on the same land (troops, riders and called haulers keep waiting).
 
+### 2026-11-29 (after round 28): "everything's been downgraded" (v45)
+The owner forwarded a friend's message (single player): on opening the game in the morning, his three-lane highways
+were two lanes and "a lot of my stuff has been downgraded". His save wasn't available. Checked: saves keep road lanes
+between settlements, and his kind of save is far below a phone's storage limit. Most likely cause found: **two copies
+of the game open** (two tabs, or an old tab) both save to the same slot, so an old copy waking up (an update reload
+saves first) wrote its older realm over the newer one. The owner: "Go ahead, get rid of all the bugs", without taxing
+the game's processing power. Done: **only the newest copy saves**; an older one stops and says so, with Reload
+(*AI's design*). Also fixed: roads out to single buildings lost their extra lanes on every reload (a bug since round
+18), and a road relaid after a war came back one lane wide. Cost: one small storage read every 10 s.
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1230,6 +1246,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - After round 28: `r29save` (two tabs of one game: the older stops saving with the notice, the newer's game stays saved,
+    Reload hands the save back; a road out to a building widened to a highway stays one after a reload).
   - Round 17 fixes: `r17fix` (one territory: no "shipped in" wording; upgrades of parked haulers and of one walking in
     empty to load; Connect to road far away and greyed; Request porter across a sea route; importing to buy a hauler
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
@@ -1293,6 +1311,8 @@ End commit messages with whatever attribution lines your own environment require
 - Round 23: the friend's game still runs below real time on a desktop (about 0.55 game seconds per second here, most
   of it drawing 1,788 porters in this machine's software graphics); on his phone it will be slower but should no
   longer stop. Not tried on his phone yet.
+- One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
+  (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
 - Round 28: not seen on a real iPhone or in co-op between two devices. The scores are estimates (a train's wait is half
   its round trip, whatever the timetable holds), so a close call can go either way. The owner's Moon: both trains are
   stuck because Rahquais and Torkelus have no wood, oil or power; nothing tells the player that a train is out of fuel

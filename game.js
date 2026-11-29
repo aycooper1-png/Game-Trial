@@ -1707,6 +1707,22 @@ const SHARED = params.has('shared') ? (() => { try { return window.name.startsWi
 const SAVE_KEY = params.has('shared') ? 'game-trial-shared-view' : params.get('join') ? 'game-trial-mp-' + params.get('join') : 'game-trial-save-v2';   // a friend's realm in a rivals game keeps its own save
 const SAVE_V = 1;
 const SAVED = SHARED && SHARED.v === SAVE_V ? SHARED : (() => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); return v && v.v === SAVE_V ? v : null; } catch (e) { return null; } })();
+// Only one copy of a game saves (2026-11-29): a tab opened (or reloaded) later claims the save, and an older tab still
+// open stops saving instead of writing its older realm over the newer one (a player lost a night's progress that way).
+// The check is one small read before each save. (No Math.random here: tests fix its numbers.)
+const TAB_KEY = SAVE_KEY + ':tab', TAB_ID = Date.now().toString(36) + '-' + Math.floor(performance.now() * 1000).toString(36);
+try { localStorage.setItem(TAB_KEY, TAB_ID); } catch (e) { /* storage blocked: nothing to guard */ }
+let tabLost = false;
+function tabOwnsSave() {
+  if (tabLost) return false;
+  let now = null;
+  try { now = localStorage.getItem(TAB_KEY); } catch (e) { return true; }
+  if (now == null || now === TAB_ID) return true;
+  tabLost = true; noSave = true;
+  notify('⚠ This game is open somewhere else', 'You opened this game in another tab or window, so this copy has stopped saving (it would have written an older game over the newer one). Reload to carry on here with the latest save.',
+    [{ label: 'Reload', act: () => location.reload() }], null, null, true);
+  return false;
+}
 const SEED = params.has('seed') ? (parseInt(params.get('seed'), 10) || 1) : SAVED ? SAVED.seed : ((Math.random() * 1e6) | 0);
 const RESUME = SAVED && SAVED.seed === SEED && (!params.get('join') || params.get('style') === 'rivals') ? SAVED : null;   // a friend joining a game never loads their own save
 const W = CFG.mapW, H = CFG.mapH, N = W * H;
@@ -3610,8 +3626,9 @@ function buildRoads() {
       if (sideOf(r0.a) !== side || sideOf(r0.b) !== side || budget-- <= 0) continue;
       const L = makeLine(r0.a, r0.b, side, side > 0, 12000);
       if (!L || L.tiles.some(t => roadEnemy(side, t)) || (side > 0 && !roadThroughWalls(L))) continue;
+      const ln = Math.max(...rs.map(r => r.lanes || 1));   // relaid as wide as it was (it used to come back one lane)
       roads = roads.filter(r => r.key !== key);
-      roads.push({ ...L, key, side, kind: 'road', a: r0.a, b: r0.b });
+      roads.push({ ...L, key, side, kind: 'road', a: r0.a, b: r0.b, ...(ln > 1 ? { lanes: ln } : {}) });
       changed = true;
     }
   }
@@ -8174,6 +8191,7 @@ function saveGame() {
     data.worlds = WORLDS.map(P => P.id && worldData[P.id] ? onWorld(P.id, worldSave) : null);
     if (was !== 0 && camOf[0]) data.cam = camOf[0];   // the view saved is home's
     useWorld(was);
+    if (!tabOwnsSave()) return;                    // another copy of this game has the save now
     localStorage.setItem(SAVE_KEY, JSON.stringify(data));
     game.savedAt = game.time;
     saveWarned = false;
@@ -8212,7 +8230,7 @@ function worldSave() {
       green: WORLD ? greenRuns() : undefined, terra: WORLD ? planetTerra[WORLD] || null : undefined,
       v: SAVE_V, seed: SEED, savedAt: Date.now(), gmode: game.gmode, time: game.time, active: game.active, peakPop: game.peakPop,
       sendPct: game.sendPct, troopPct: game.troopPct, recruit: game.recruit, warhead: game.warhead, debug: !!game.debug, debugSnap: game.debugSnap || null,
-      connects: game.connects.map(c => (c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])), walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
+      connects: game.connects.map(c => (c.lanes > 1 ? [c.a, c.b, packLine(c), c.pick ? 1 : 0, c.lanes] : c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])),   // (lanes saved since 2026-11-29: they were lost on reload) walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
       research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts }, style: game.style || null, cutState: game.cutState || null, noRoad: game.noRoad || [],
@@ -8377,7 +8395,7 @@ function loadGame(sv) {
   // roads come back exactly as they were laid (older saves: worked out once, now)
   roads = (sv.roads || []).map(r => ({ ...unpackLine(r.p), key: r.k, side: r.s, kind: 'road', a: r.a, b: r.b, ...(r.c != null ? { cut: r.c } : {}), ...(r.w ? { works: (sv.time || 0) + r.w } : {}), ...(r.l0 != null ? { len0: r.l0, bent: true } : {}), ...(r.n ? { lanes: r.n } : {}) }));
   buildRoads();
-  for (const [a, b, P, pk] of sv.connects || []) { const L = P ? unpackLine(P) : building[a] && makeLine(a, b, sideOf(a), true, 20000); if (L && building[a]) game.connects.push({ a, b, ...L, ...(pk ? { pick: true } : {}) }); }
+  for (const [a, b, P, pk, n] of sv.connects || []) { const L = P ? unpackLine(P) : building[a] && makeLine(a, b, sideOf(a), true, 20000); if (L && building[a]) game.connects.push({ a, b, ...L, ...(pk ? { pick: true } : {}), ...(n > 1 ? { lanes: n } : {}) }); }
   for (const [a, b, P, X] of sv.walls || []) { const L = P ? unpackLine(P) : building[a] && building[b] && wallLine(a, b, sideOf(a)); if (L && building[a] && building[b]) game.walls.push({ a, b, ...L, dmg: (X && X.dmg) || 0, up: (X && X.up) || {}, stock: (X && X.stock) || 0, gaps: (X && X.gaps) || undefined }); }
   markNet();
   for (const b of game.buildings) if (b.site) { b.site.car = null; b.site.cars = 0; b.site.claim = 0; b.site.ready = boxSum(b.site.need) < 0.01; }
