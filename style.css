@@ -455,13 +455,13 @@ body.sheet-open #notes .note:not(:has(.nbtns)) { display: none; }
   #topbar .res .ic { display: none; }
 }
 /* building a wall: what to do, and a way out */
-#wall-hint, #colony-hint, #shared-hint {
+#wall-hint, #colony-hint, #shared-hint, #pick-hint {
   position: fixed; left: 50%; top: calc(var(--top-h, 58px) + 56px); transform: translateX(-50%); z-index: 9;
   display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px);
   background: rgba(20, 26, 37, 0.95); border: 1px solid #f2c14e; color: var(--text);
   padding: 6px 8px 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
 }
-#wall-hint button, #colony-hint button, #shared-hint button { padding: 6px 12px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
+#wall-hint button, #colony-hint button, #shared-hint button, #pick-hint button { padding: 6px 12px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
 /* a settlement's stock, laid out like the stock in the top bar */
 .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 4px; margin: 4px 0 2px; }
 .inv-res { display: flex; align-items: center; gap: 7px; padding: 5px 7px 5px 4px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
@@ -582,3 +582,10 @@ body.cutting > *:not(#game):not(#cut) { visibility: hidden !important; }
 .dp-replies { font-size: 12px; line-height: 1.35; margin: 2px 0 8px; }
 .dp-replies > div { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
 .note.stay { border-left: 3px solid #f2c14e; }
+
+/* round 28: picking where a road goes: Confirm stands out, greyed until a good spot is picked */
+#pick-hint button.go { background: #2f6b3f; border-color: #4f9a62; }
+#pick-hint button:disabled { opacity: 0.45; cursor: default; }
+#pick-hint { flex-wrap: wrap; justify-content: center; width: max-content; }
+#pick-hint span { flex: 1 1 200px; min-width: 0; }
+@media (max-width: 700px) { #pick-hint { width: calc(100vw - 24px); } #pick-hint span { flex-basis: 100%; text-align: center; } #pick-hint button { flex: 1 1 0; } }

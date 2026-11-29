@@ -287,14 +287,15 @@ const CFG = {
   // before Petroleum). Out of fuel, a vehicle drops to the tier below until it calls in somewhere that has fuel again.
   fleet: {
     car: { name: 'cars', hub: 'settlement', offRoad: 0.2, start: 3, store: 80, tiers: [
-      { id: 'porter',   name: 'Porters',     tech: null,         cargo: 10, speed: 4,  cost: { wood: 8 }, stick: 1, feed: 0.012 },
-      { id: 'handcart', name: 'Handcarts',   tech: 'wheel',      cargo: 16, speed: 5,  cost: { wood: 12 }, stick: 1.3, feed: 0.012 },
-      { id: 'horse',    name: 'Pack horses', tech: 'horses',     cargo: 22, speed: 7,  cost: { wood: 10, wheat: 20 }, stick: 1.6, feed: 0.03 },
-      { id: 'carriage', name: 'Carriages',   tech: 'carriages',  cargo: 60, speed: 8,  cost: { wood: 25, iron: 5 }, stick: 2.2, feed: 0.03 },
-      { id: 'caravan',  name: 'Caravans',    tech: 'caravans',   cargo: 140, speed: 8.5, cost: { wood: 30, iron: 8, wheat: 20 }, stick: 3, feed: 0.045 },
-      { id: 'truck',    name: 'Trucks',      tech: 'automobile', cargo: 250, speed: 15, cost: { iron: 25, oil: 5 }, stick: 5, feed: 0.01, fuel: 0.03 },
+      { id: 'porter',   name: 'Porters',     tech: null,         cargo: 10, speed: 4,  cost: { wood: 8 }, stick: 1, feed: 0.007, walk: 0.02 },
+      { id: 'handcart', name: 'Handcarts',   tech: 'wheel',      cargo: 16, speed: 5,  cost: { wood: 12 }, stick: 1.3, feed: 0.007, walk: 0.017 },
+      { id: 'horse',    name: 'Pack horses', tech: 'horses',     cargo: 22, speed: 7,  cost: { wood: 10, wheat: 20 }, stick: 1.6, feed: 0.018, walk: 0.045 },
+      { id: 'carriage', name: 'Carriages',   tech: 'carriages',  cargo: 60, speed: 8,  cost: { wood: 25, iron: 5 }, stick: 2.2, feed: 0.018, walk: 0.04 },
+      { id: 'caravan',  name: 'Caravans',    tech: 'caravans',   cargo: 140, speed: 8.5, cost: { wood: 30, iron: 8, wheat: 20 }, stick: 3, feed: 0.027, walk: 0.065 },
+      { id: 'truck',    name: 'Trucks',      tech: 'automobile', cargo: 250, speed: 15, cost: { iron: 25, oil: 5 }, stick: 5, feed: 0.008, walk: 0.012, fuel: 0.03 },
+      // `feed`: wheat a second standing still; `walk`: wheat a second while moving (people and animals working hard eat far more; a driver barely more). AI's numbers, owner's rule (2026-11-29)
       // later tiers come by themselves (auto): a truck is refitted next time it calls in, once you know how, for a little gold (owner: "a small amount of gold"; AI's numbers)
-      { id: 'etruck',   name: 'Electric trucks', tech: 'batteries', cargo: 400, speed: 17, cost: { gold: 10 }, stick: 9, feed: 0.01, mw: 0.15, auto: true },
+      { id: 'etruck',   name: 'Electric trucks', tech: 'batteries', cargo: 400, speed: 17, cost: { gold: 10 }, stick: 9, feed: 0.008, walk: 0.012, mw: 0.15, auto: true },
       { id: 'autohauler', name: 'Self-driving haulers', tech: 'cais', cargo: 800, speed: 22, cost: { gold: 25 }, stick: 30, mw: 0.2, auto: true } ] },
     boat: { name: 'boats', hub: 'port', tiers: [
       { id: 'sailboat',  name: 'Sailboats',  tech: 'sailing',      cargo: 30, speed: 6,  cost: { wood: 30 } },
@@ -4327,7 +4328,13 @@ function sendConsignment(D, q, at = -1) {
     if (at >= 0) return toYard(D, at, q.res, { type: 'site', site: q.site, imp: true });
     return impArrive(D, q.site, q.res);
   }
-  const hop = routesTo(dest).get(D.id);
+  let hop = null;
+  if (q.via && q.via.length) {                     // the way chosen when it set off (round 28): the next link on it
+    const h = q.via[0], L = linkByEnds(h.a, h.b);
+    if (L && countryAt(h.end === 'a' ? L.a : L.b) === D) { hop = { L, end: h.end }; q.via = q.via.slice(1); }
+    else delete q.via;                             // that link is gone (or it's somewhere else): the usual way from here
+  }
+  if (!hop) hop = routesTo(dest).get(D.id);
   if (!hop) return at >= 0 ? toYard(D, at, q.res, { type: 'stock' }) : storeIn(D, q.res);   // the way on is gone
   const hub = hop.end === 'a' ? hop.L.a : hop.L.b, then = { type: 'board', a: hop.L.a, b: hop.L.b, end: hop.end };
   // the hauler's leg: from where the goods are now out to the hub
@@ -4360,6 +4367,28 @@ function tradeFromPort(C, then, res) {
   const to = then.to.side === 'P' ? { side: 'P', C: liveCountry(then.to.c) } : { side: then.to.side };
   if ((to.side === 'P' && !to.C) || (to.side !== 'P' && !(game.nations[to.side] || {}).alive)) return storeIn(C, res);
   shipGoods({ side: 'P', C }, to, res, { a: buildingAt(then.port) ? then.port : undefined, fromPort: true });
+}
+// goods waiting on a quay for a boat (train, plane) that can't run: after LINK_DEAD seconds with nothing able to move
+// on the route, goods for a building site on the same land are taken on by road instead (round 28; AI's number 20 s).
+// Troops, riders and haulers you called keep waiting, as before.
+const LINK_DEAD = 20;
+function rescueQuay(L, dt) {
+  if (!L.req || (!L.req.a.length && !L.req.b.length)) { L.deadT = 0; return; }
+  if (L.ships.some(V => !V.grounded && !V.stalled && linkRuns(L, V))) { L.deadT = 0; return; }
+  L.deadT = (L.deadT || 0) + dt;
+  if (L.deadT < LINK_DEAD) return;
+  for (const e of ['a', 'b']) {
+    const hub = e === 'a' ? L.a : L.b, C = countryAt(hub);
+    if (!C) continue;
+    L.req[e] = L.req[e].filter(q => {
+      if (q.intra || q.troops || q.porter || q.rider || q.site == null || !sameLand(hub, q.site)) return true;
+      const dest = liveCountry(q.dest), by = hasCarOn(C, hub) ? C : dest && hasCarOn(dest, hub) ? dest : null;
+      if (by) game.hubJobs.push({ c: by.id, at: hub, res: { ...q.res }, then: { type: 'site', site: q.site, imp: true }, car: null, since: game.time });
+      else impArrive(dest || C, q.site, q.res);
+      floatText(...tileCenter(hub), `No ${L.kind === 'rail' ? 'train' : L.kind === 'sea' ? 'boat' : 'plane'} running: on by road`, '#f0a64a');
+      return false;
+    });
+  }
 }
 // ---------- troops between your territories across the water ----------
 // They march to their port and go aboard a boat on the sea route. With Electronics (mechanized infantry and later),
@@ -4606,7 +4635,7 @@ function dispatchSupplies() {
         if (spare < 0.5) continue;
         const amt = Math.min(spare, want);
         D.res[r] -= amt; want -= amt;
-        sendConsignment(D, { dest: C.id, site: b.i, res: { [r]: amt } });
+        sendBy(D, C, b.i, { [r]: amt }, false);   // walked over or by train, boat or plane, whichever is better (round 28)
         if (want < 0.05) break;
       }
       if (want >= 0.05 && !(mv[r] > 0)) S.waiting = r;   // nobody linked to it has any: it waits for production
@@ -5091,6 +5120,93 @@ function importWay(D, C, site) {
   if (S && sameLand(S.i, site)) return 'land';
   return routesTo(C).get(D.id) ? 'link' : null;
 }
+// ---------- round 28: which way goods go between your territories ----------
+// Walking all the way, or carried to a station (port, airport), across by train (boat, plane), and taken on by the far
+// territory's haulers. Each way gets a score in seconds: when the goods arrive, plus how long haulers are kept busy
+// (the owner: a hauler can fetch more while the train carries the load; counted the same, owner's answer), plus the
+// extra fuel it burns (wheat for walking people and animals, oil for trucks, the train's or plane's extra burn for the
+// load) turned into seconds: cheap while the territory has plenty, dear when it's nearly out (owner: "fuel matters
+// more when it's scarce, otherwise time matters more"). Planes must beat the next best way by a clear margin.
+// AI's numbers: plenty = 500 in stock, a unit of fuel is worth 2 s then, up to 40 s with none left; planes 1.5x.
+const WAY = { plenty: 500, secLo: 2, secHi: 40, air: 1.5, keep: 30 };
+function fuelSec(C, r) {
+  if (game.debug) return WAY.secLo;
+  const f = clamp(1 - Math.max(0, (C && C.res[r]) || 0) / WAY.plenty, 0, 1);
+  return WAY.secLo + (WAY.secHi - WAY.secLo) * f * f;
+}
+// can this vehicle keep going both ways? A train burns wood, oil or power from the territory it leaves: with none at
+// either end it gets stuck there (the owner's Moon had two such trains)
+function linkRuns(L, V) {
+  if (V.kind !== 'rail') return true;
+  return trainTier(countryAt(L.a), V.tier, V.paid ?? 0) >= 0 && trainTier(countryAt(L.b), V.tier, V.paid ?? 0) >= 0;
+}
+const wayMemo = new Map();
+// seconds a hauler of territory C takes from tile a to tile b (remembered a while: the road network changes slowly)
+function haulSecs(C, a, b) {
+  if (a === b) return 0;
+  const k = WORLD + '|' + a + '|' + b + '|' + fleetTarget('car'), m = wayMemo.get(k);
+  if (m && game.time - m.t < WAY.keep) return m.s;
+  if (wayMemo.size > 3000) wayMemo.clear();
+  const r = findRoute(...tileCenter(a), ...tileCenter(b), haulProf(C));
+  const s = r && isFinite(r.len) ? r.len : Infinity;
+  wayMemo.set(k, { s, t: game.time });
+  return s;
+}
+// what a hauler leg costs: amt goods from a to b by C's haulers (by `by`'s when C has none: a rider or the sender's)
+function legScore(C, a, b, amt) {
+  if (a === b || a < 0 || b < 0) return 0;
+  const T = FLEET.car.tiers[Math.max(0, fleetTarget('car'))], t = haulSecs(C, a, b);
+  if (!isFinite(t)) return Infinity;
+  const trips = Math.max(1, Math.ceil(amt / T.cargo)), busy = 2 * trips * t, arrive = (2 * trips - 1) * t;
+  const fuel = ((T.walk || T.feed || 0) - (T.feed || 0)) * busy * fuelSec(C, 'wheat') + (T.fuel || 0) * busy * fuelSec(C, 'oil');
+  return arrive + busy + fuel;
+}
+// a link's ride: waiting for the next departure (half a round trip, shared by its vehicles), the ride, and the extra
+// fuel the load costs; Infinity if nothing runs on it
+function rideScore(L, amt, from) {
+  const run = L.ships.filter(V => !V.grounded && !V.stalled && linkRuns(L, V));
+  if (!run.length) return Infinity;
+  const T = tierOf(run[0]), len = Math.max(1, L.path.length - 1), ride = len / Math.max(1, T.speed);
+  const wait = (2 * ride + 2 * SCHED.stop) / 2 / run.length, share = clamp(amt / Math.max(1, T.cargo), 0, 1);
+  let fuel = 0;
+  if (L.kind === 'rail') fuel = ((T.oil || 0) * fuelSec(from, 'oil') + (T.wood || 0) * fuelSec(from, 'wood')) * share * ride;
+  else if (T.fuel) fuel = T.fuel * (L.kind === 'air' ? 0.6 : 0.2) * share * ride * fuelSec(from, 'oil');
+  return wait + ride + fuel;
+}
+// the best way for amt goods from territory D to tile `site` of territory C: { kind: 'land' }, { kind: 'link', via:
+// [{ a, b, end }, ...] } (the links to ride, in order), or null when there is none. Walking needs a shared landmass.
+function bestWay(D, C, site, amt) {
+  const S = nearestSettlement(D, ...tileCenter(site)), start = S ? S.i : -1;
+  const walker = game.cars.some(v => v.country === D.id) ? D : C;
+  let best = null, bs = Infinity;
+  if (S && sameLand(S.i, site)) { bs = legScore(walker, S.i, site, amt); best = { kind: 'land', score: bs }; }
+  // the links: cheapest path over territories, the haulers' legs between hubs counted on the way
+  const g = linkGraph(), dist = new Map(), q = [{ C: D, at: start, s: 0, via: [], air: false }];
+  dist.set(D.id + ':' + start, 0);
+  for (let n = 0; q.length && n < 400; n++) {
+    q.sort((p, r) => p.s - r.s);
+    const cur = q.shift();
+    if (cur.C === C && cur.via.length) {
+      const sc = (cur.s + legScore(game.cars.some(v => v.country === C.id) ? C : D, cur.at, site, amt)) * (cur.air ? WAY.air : 1);
+      if (sc < bs) { bs = sc; best = { kind: 'link', via: cur.via, score: sc }; }
+      continue;
+    }
+    for (const e of g.get(cur.C.id) || []) {
+      if (cur.via.some(h => liveCountry(countryAt(h.end === 'a' ? h.b : h.a)) === e.to)) continue;   // no going back
+      const hub = e.end === 'a' ? e.L.a : e.L.b, far = e.end === 'a' ? e.L.b : e.L.a;
+      if (cur.at >= 0 && !sameLand(cur.at, hub)) continue;   // (a hub across water from here is another link's job)
+      const leg = cur.at < 0 ? 0 : legScore(game.cars.some(v => v.country === cur.C.id) ? cur.C : C, cur.at, hub, amt);
+      const s = cur.s + leg + rideScore(e.L, amt, cur.C);
+      if (!isFinite(s)) continue;
+      const k = e.to.id + ':' + far;
+      if (dist.has(k) && dist.get(k) <= s) continue;
+      dist.set(k, s);
+      q.push({ C: e.to, at: far, s, via: [...cur.via, { a: e.L.a, b: e.L.b, end: e.end }], air: cur.air || e.L.kind === 'air' });
+    }
+  }
+  if (!best && routesTo(C).get(D.id)) return { kind: 'link', via: null, score: Infinity };   // nothing runs right now: the old way (it waits on the quay)
+  return best;
+}
 function importPlan(C, short, site = -1) {
   const doms = game.countries.filter(D => D.alive && D !== C && D.tiles && (site < 0 || importWay(D, C, site))).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly));
   const left = { ...short }, from = [];
@@ -5130,13 +5246,22 @@ function sendImports(P, C, i) {
   for (const f of P.from) {                        // take it now and send it on its way
     const D = game.countries[f.id];
     for (const r in f.res) D.res[r] -= f.res[r];
-    const way = importWay(D, C, i);
-    if (way === 'land') {                          // overland: a hauler of the sender's (or else the builder's) walks it over
-      const S = nearestSettlement(D, ...tileCenter(i)), by = hasCarOn(D, S.i) ? D : hasCarOn(C, S.i) ? C : null;
-      if (by) game.hubJobs.push({ c: by.id, at: S.i, res: { ...f.res }, then: { type: 'site', site: i, imp: true }, car: null, since: game.time });
-      else impArrive(C, i, f.res);
-    } else sendConsignment(D, { dest: C.id, site: i, res: { ...f.res }, imp: true });
+    sendBy(D, C, i, f.res, true);
   }
+}
+// goods res leave D for tile i of C by the best way (round 28): walked over, or handed to a train, boat or plane
+function sendBy(D, C, i, res, imp) {
+  const way = bestWay(D, C, i, boxSum(res));
+  if (way && way.kind === 'land') {                // overland: a hauler of the sender's (or else the builder's) walks it over
+    const S = nearestSettlement(D, ...tileCenter(i)), by = hasCarOn(D, S.i) ? D : hasCarOn(C, S.i) ? C : null;
+    if (by) game.hubJobs.push({ c: by.id, at: S.i, res: { ...res }, then: { type: 'site', site: i, imp: true }, car: null, since: game.time });
+    else impArrive(C, i, res);
+    return;
+  }
+  const q = { dest: C.id, site: i, res: { ...res } };
+  if (imp) q.imp = true;
+  if (way && way.via) q.via = way.via.map(h => ({ ...h }));
+  sendConsignment(D, q);
 }
 // ---------- importing for something you hire or buy (troops at a base or fort, a hauler at a settlement) ----------
 // The territory is short of what it costs, and your other territories on this world can send it: you're asked, the
@@ -6181,14 +6306,14 @@ function stepCars(dt) {
   for (const v of game.cars) {
     const C = liveCountry(v.country);
     if (!C) { v.gone = true; continue; }
-    if (v.wait > 0) { v.wait -= dt; continue; }
+    if (v.wait > 0) { v.wait -= dt; v.moving = false; continue; }   // loading, unloading or being refitted: standing still
     // fuel: a truck in a domain with no oil works as a carriage until it calls in where there's oil
     const T = FLEET.car.tiers[v.tier];
     if (T.fuel && C.noOil) v.down = true;
     if (v.pts) {
       const onRoad = v.via && v.via[v.k];
       moveAlong(v, dt * (v.ride && v.ride[v.k] ? 1 : loadSpeed(carFull(v)) * (onRoad ? jam(onRoad) : 1)), v.ride && v.ride[v.k] ? null : 'road');   // laden: slower; empty: faster; in traffic: slower
-      v.moving = true;
+      v.moving = true; v.riding = !!(v.ride && v.ride[v.k]);
       if (v.done) carArrive(v, C);
       continue;
     }
@@ -6568,6 +6693,9 @@ function roadNear(wx, wy) {
 }
 const roadPayer = L => { const t = L.tiles && L.tiles.length ? L.tiles[(L.tiles.length / 2) | 0] : L.a; return countryAt(t) || countryAt(L.a) || countryAt(L.b); };
 const laneCost = L => Math.ceil((L.len || L.tiles.length) * LANE.stone);
+// a road out to a building is named by its building's tile; the one to a spot you picked (round 28) by 'p' + that tile
+const spurRef = c => (c.pick ? 'p' + c.a : c.a);
+const spurBy = ref => (typeof ref === 'string' && ref[0] === 'p' ? game.connects.find(q => q.pick && q.a === +ref.slice(1)) : game.connects.find(q => !q.pick && q.a === ref));
 const spurPaid = L => Math.max(CFG.roads.connectMin, Math.ceil((L.len || L.tiles.length) * CFG.roads.connectPerTile));
 function showRoadCard(sel) {
   if (!sel || (!roads.includes(sel.L) && !game.connects.includes(sel.L))) { roadSel = null; return showBuildingCard(null); }
@@ -6577,7 +6705,7 @@ function showRoadCard(sel) {
   $('bc-ic').innerHTML = SVG.settlement;
   $('bc-title').textContent = lanes === 1 ? 'Road' : lanes === 2 ? 'Two-lane road' : 'Three-lane highway';
   const lines = [`${what} · ${tiles} tiles.${L.busy > 0.5 ? ' <span class="a">Busy.</span>' : ''}`];
-  const btns = [lanes < ROAD_MAX_LANES ? { label: `Expand · ${cost} stone`, cls: 'go', off: !C || C.res.stone < cost, act: () => { roadExpandAt(sel.kind, sel.kind === 'road' ? L.key : L.a); showRoadCard(sel); } } : { label: 'A highway: 3 lanes, the most', off: true, act: () => {} },
+  const btns = [lanes < ROAD_MAX_LANES ? { label: `Expand · ${cost} stone`, cls: 'go', off: !C || C.res.stone < cost, act: () => { roadExpandAt(sel.kind, sel.kind === 'road' ? L.key : spurRef(L)); showRoadCard(sel); } } : { label: 'A highway: 3 lanes, the most', off: true, act: () => {} },
     { label: 'Delete', act: () => askRoadDelete(sel) }];
   fillCard(lines, btns);
 }
@@ -6590,14 +6718,14 @@ function roadExpand(L) {
   floatText(m[0], m[1] - 1, L.lanes === 3 ? `Now a three-lane highway (${cost} stone)` : `Widened to two lanes (${cost} stone)`, '#9fd0ff');
   return true;
 }
-function roadExpandAt(kind, ref) { return roadExpand(kind === 'road' ? roads.find(r => r.key === ref && r.side > 0) : game.connects.find(q => q.a === ref)); }
+function roadExpandAt(kind, ref) { return roadExpand(kind === 'road' ? roads.find(r => r.key === ref && r.side > 0) : spurBy(ref)); }
 function askRoadDelete(sel) {
   const L = sel.L, back = sel.kind === 'spur' ? Math.floor(spurPaid(L) / 2) : 0;
   roadSel = sel;
   showModal(`<div class="md-title">Delete this road?</div><div class="md-body">Are you sure? ${sel.kind === 'road'
     ? 'It joins two of your settlements. <b>It will not come back</b> unless you rebuild it (from either settlement\'s card). It was free, so nothing comes back.'
     : `The building it serves will no longer be on a road. You get back ${back} stone (half of what it cost).`}</div>`,
-    [{ label: 'Yes, delete', cls: 'danger', act: () => { roadDelete(sel.kind, sel.kind === 'road' ? L.key : L.a); roadSel = null; showBuildingCard(null); } }, { label: 'No', act: () => {} }]);
+    [{ label: 'Yes, delete', cls: 'danger', act: () => { roadDelete(sel.kind, sel.kind === 'road' ? L.key : spurRef(L)); roadSel = null; showBuildingCard(null); } }, { label: 'No', act: () => {} }]);
 }
 // the order (by key, so a second player's game can send it): a settlement road by its key, a spur by its building
 function roadDelete(kind, ref, quiet) {
@@ -6608,7 +6736,7 @@ function roadDelete(kind, ref, quiet) {
     (game.noRoad || (game.noRoad = [])).includes(ref) || game.noRoad.push(ref);
     if (!quiet) toast('Road deleted. Rebuild it from either settlement\'s card.');
   } else {
-    const c = game.connects.find(q => q.a === ref);
+    const c = spurBy(ref);
     if (!c) return false;
     const C = countryAt(c.a) || roadPayer(c);
     game.connects = game.connects.filter(q => q !== c);
@@ -7721,7 +7849,8 @@ function tick(dt, global = true) {
     const T = tierOf(v), C = liveCountry(v.country);
     if (!C) continue;
     if (T.fuel && v.moving) C.fuel += T.fuel;
-    C.feedWheat += T.feed || 0; C.carMW += T.mw || 0;
+    // moving on its own feet or wheels it eats `walk`, standing (or riding a train or boat) only `feed` (owner, 2026-11-29)
+    C.feedWheat += (v.moving && !v.riding ? T.walk : T.feed) || T.feed || 0; C.carMW += T.mw || 0;
   }
   // troops eat too: every unit in a garrison, an army or an attack
   const feedUnit = CFG.military.feed;
@@ -7944,6 +8073,7 @@ function tick(dt, global = true) {
       for (const r of CARGO_RES) if (L.out.a[r] || L.out.b[r]) { A.res[r] += L.out.a[r] + L.out.b[r]; L.out.a[r] = L.out.b[r] = 0; }   // (only what's there: most of these are empty every step)
       for (const e of ['a', 'b']) if (L.req[e].length && L.req[e].some(q => !q.intra)) { for (const q of L.req[e]) if (!q.intra) deliver(q, A); L.req[e] = L.req[e].filter(q => q.intra); }
     }
+    if (A && B && A !== B) rescueQuay(L, dt);
     // each boat, plane or train on the route shuttles between its ends, loading and unloading at each
     const end = L.path.length - 1;
     for (const V of L.ships) {
@@ -8082,7 +8212,7 @@ function worldSave() {
       green: WORLD ? greenRuns() : undefined, terra: WORLD ? planetTerra[WORLD] || null : undefined,
       v: SAVE_V, seed: SEED, savedAt: Date.now(), gmode: game.gmode, time: game.time, active: game.active, peakPop: game.peakPop,
       sendPct: game.sendPct, troopPct: game.troopPct, recruit: game.recruit, warhead: game.warhead, debug: !!game.debug, debugSnap: game.debugSnap || null,
-      connects: game.connects.map(c => [c.a, c.b, packLine(c)]), walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
+      connects: game.connects.map(c => (c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])), walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
       research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts }, style: game.style || null, cutState: game.cutState || null, noRoad: game.noRoad || [],
@@ -8247,7 +8377,7 @@ function loadGame(sv) {
   // roads come back exactly as they were laid (older saves: worked out once, now)
   roads = (sv.roads || []).map(r => ({ ...unpackLine(r.p), key: r.k, side: r.s, kind: 'road', a: r.a, b: r.b, ...(r.c != null ? { cut: r.c } : {}), ...(r.w ? { works: (sv.time || 0) + r.w } : {}), ...(r.l0 != null ? { len0: r.l0, bent: true } : {}), ...(r.n ? { lanes: r.n } : {}) }));
   buildRoads();
-  for (const [a, b, P] of sv.connects || []) { const L = P ? unpackLine(P) : building[a] && makeLine(a, b, sideOf(a), true, 20000); if (L && building[a]) game.connects.push({ a, b, ...L }); }
+  for (const [a, b, P, pk] of sv.connects || []) { const L = P ? unpackLine(P) : building[a] && makeLine(a, b, sideOf(a), true, 20000); if (L && building[a]) game.connects.push({ a, b, ...L, ...(pk ? { pick: true } : {}) }); }
   for (const [a, b, P, X] of sv.walls || []) { const L = P ? unpackLine(P) : building[a] && building[b] && wallLine(a, b, sideOf(a)); if (L && building[a] && building[b]) game.walls.push({ a, b, ...L, dmg: (X && X.dmg) || 0, up: (X && X.up) || {}, stock: (X && X.stock) || 0, gaps: (X && X.gaps) || undefined }); }
   markNet();
   for (const b of game.buildings) if (b.site) { b.site.car = null; b.site.cars = 0; b.site.claim = 0; b.site.ready = boxSum(b.site.need) < 0.01; }
@@ -12597,6 +12727,7 @@ function render0() {
   drawTroops(z);
   drawIdleMarks(z);
   drawWallFx(z);
+  drawPick(z);
   drawDiskLabel(z);
 
   drawCountryLabels(z);
@@ -12960,12 +13091,16 @@ window.addEventListener('mouseup', e => {
   if (btn < 0) return;
   mouse.x = e.clientX; mouse.y = e.clientY;
   if (e.target !== canvas) return;
-  if (wasDrag && !(game.wallFrom >= 0 && Math.hypot(e.clientX - mouse.sx, e.clientY - mouse.sy) < 18)) return;
+  if (wasDrag && !((game.wallFrom >= 0 || PK.from >= 0) && Math.hypot(e.clientX - mouse.sx, e.clientY - mouse.sy) < 18)) return;
   clickAt(btn, e.clientX, e.clientY);
 });
 // a click (or a tap: btn 0; a long press: btn 2) at a screen point
 function clickAt(btn, x, y) {
   mouse.x = x; mouse.y = y;
+  if (PK.from >= 0) {                              // picking where a road goes (round 28): before anything else, and generously
+    if (btn !== 0 && performance.now() - lastTouch > 1500) { cancelPick(true); return; }
+    return pickAt(x, y);
+  }
   if (game.wallFrom >= 0) {                        // picking the second fortress for a wall: before anything else, and generously
     const a = buildingAt(game.wallFrom);
     if (!a || a.type !== 'fort') { game.wallFrom = -1; wallHint(); return; }
@@ -13128,6 +13263,7 @@ window.addEventListener('keyup', e => { if (e.key) keys.delete(e.key.toLowerCase
 
 // Esc: let go of whatever you're doing
 function cancelAll() {
+  if (PK.from >= 0) { cancelPick(true); return; }
   if (game.wallFrom >= 0) { cancelWall(); return; }
   if (bombing) { setBombing(false); toast('Bomber cancelled'); return; }
   if (game.colonyPick) { game.colonyPick = false; viewWorld(game.colonyFrom ? game.colonyFrom.home : 0); game.colonyFrom = null; toast('Colony ship cancelled'); return; }
@@ -13174,7 +13310,7 @@ canvas.addEventListener('pointerdown', e => {
     tch.drag = false; tch.long = false; tch.sx = e.clientX; tch.sy = e.clientY;
     tch.ghost = !!(game.ghost && onGhost(e.clientX, e.clientY));
     tch.timer = setTimeout(() => {               // held still: a right-click (an expedition from there)
-      if (fingers.size !== 1 || tch.drag || tch.ghost || game.ghost || game.aiming || game.wallFrom >= 0) return;
+      if (fingers.size !== 1 || tch.drag || tch.ghost || game.ghost || game.aiming || game.wallFrom >= 0 || PK.from >= 0) return;
       tch.long = true;
       if (navigator.vibrate) navigator.vibrate(12);
       clickAt(2, tch.sx, tch.sy);
@@ -13196,7 +13332,7 @@ canvas.addEventListener('pointermove', e => {
     nudgeScreen(-(mx1 - mx0) / cam.zoom, -(my1 - my0) / cam.zoom);
     return;
   }
-  if (!tch.drag && Math.hypot(e.clientX - tch.sx, e.clientY - tch.sy) > (game.wallFrom >= 0 ? 24 : 10)) { tch.drag = true; clearTimeout(tch.timer); }
+  if (!tch.drag && Math.hypot(e.clientX - tch.sx, e.clientY - tch.sy) > (game.wallFrom >= 0 || PK.from >= 0 ? 24 : 10)) { tch.drag = true; clearTimeout(tch.timer); }
   if (tch.drag && tch.ghost) moveGhost(e.clientX, e.clientY);
   else if (tch.drag && !tch.long) nudgeScreen(-(e.clientX - f.x) / cam.zoom, -(e.clientY - f.y) / cam.zoom);
   f.x = e.clientX; f.y = e.clientY;
@@ -13697,7 +13833,9 @@ function roadStop(i) {
 // a road out to building b: to the nearest road (or settlement) of its domain within reach. { line, to, cost } or a reason
 function connectPlan(b, own = null) {
   const C = countryAt(b.i), R = CFG.roads.connectReach, bx = b.i % W, by = (b.i / W) | 0;
-  const mine = own ? new Set(own.tiles) : null;    // when re-routing: its own road doesn't count as a road to join
+  // when re-routing: its own road doesn't count as a road to join; nor does the road to a spot you picked (round 28)
+  const pk = game.connects.find(c => c.pick && c.a === b.i);
+  const mine = own || pk ? new Set([...(own ? own.tiles : []), ...(pk ? pk.tiles : [])]) : null;
   if (!C) return { why: 'Not your land' };
   let to = -1, td = Infinity;
   const scan = R => {
@@ -13723,6 +13861,9 @@ function connectPlan(b, own = null) {
   return { line, to, cost: { stone: Math.max(RC.connectMin, Math.ceil(line.len * RC.connectPerTile)) } };
 }
 function connectToRoad(b) {
+  if (typeof b === 'number') b = buildingAt(b);    // (the order by tile, from a second player's game)
+  if (!b) return false;
+  if (game.connects.some(c => c.a === b.i && !c.pick)) return toast('It already has its road to the nearest road');
   const P = connectPlan(b), C = countryAt(b.i);
   if (P.why) return toast(P.why);
   const miss = missingFor(P.cost, C);
@@ -13733,6 +13874,158 @@ function connectToRoad(b) {
   markNet();
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `Road: ${Math.round(P.line.len)} tiles`, '#7bd389');
   showBuildingCard(b);
+}
+// ---------- round 28: Connect to road, two ways ----------
+// "Nearest road" (as before: 30 tiles, then 90) or "Select location": tap one of your roads, buildings or settlements
+// within PICK_REACH tiles (owner's number), see the dashed road and its price, Confirm. A building may have one of each.
+// Either is greyed out, with the reason, when it can't be done.
+const PICK_REACH = 30;
+// a road (of this territory) running right beside b, other than its own roads out
+function besideRoad(b) {
+  const own = new Set(game.connects.filter(c => c.a === b.i).flatMap(c => c.tiles)), x = b.i % W, y = (b.i / W) | 0;
+  for (const [dx, dy] of [[0, 0], ...D8]) { const t = idx(x + dx, y + dy); if (inb(x + dx, y + dy) && (NET[t] & 1) && !own.has(t)) return true; }
+  return false;
+}
+// the two choices for building b, each { label, off, why }
+function connectChoices(b) {
+  const near = game.connects.some(c => c.a === b.i && !c.pick), pick = game.connects.some(c => c.a === b.i && c.pick);
+  const out = [];
+  if (near) out.push({ id: 'near', label: 'Nearest road: already built', off: true });
+  else if (besideRoad(b)) out.push({ id: 'near', label: 'Nearest road: it is already beside a road', off: true });
+  else { const P = connectPlan(b), C = countryAt(b.i); out.push(P.why ? { id: 'near', label: `Nearest road: ${P.why.toLowerCase()}`, off: true } : { id: 'near', label: `Nearest road · ${P.cost.stone} stone`, off: !C || C.res.stone < P.cost.stone, P }); }
+  if (pick) out.push({ id: 'pick', label: 'Select location: already built', off: true });
+  else if (!pickTargets(b).length) out.push({ id: 'pick', label: `Select location: nothing of yours within ${PICK_REACH} tiles`, off: true });
+  else out.push({ id: 'pick', label: 'Select location…', off: false });
+  return out;
+}
+function askConnect(b) {
+  const ch = connectChoices(b), C = countryAt(b.i);
+  showModal(`<div class="md-title">Connect to road</div><div class="md-body">Lay a road out from this ${CFG.buildings[b.type].name.toLowerCase()}, paid in stone by ${C ? C.short : 'its territory'}${C ? ` (it has ${fmtNum(C.res.stone)})` : ''}:
+    <br>· <b>Nearest road</b>: straight to the closest road or settlement.
+    <br>· <b>Select location</b>: tap any of your roads, buildings or settlements within ${PICK_REACH} tiles.
+    <br>It can have one of each.</div>`,
+    [...ch.map(o => ({ label: o.label, cls: o.off ? '' : 'go', off: o.off, act: () => (o.id === 'near' ? connectToRoad(b.i) : startPick(b)) })), { label: 'Cancel', act: () => {} }]);
+}
+// what a picked road can go to: road tiles of this territory (every other one, to keep it light) and its buildings,
+// within reach of b (its own roads out don't count)
+function pickTargets(b) {
+  const C = countryAt(b.i), bx = b.i % W, by = (b.i / W) | 0, R = PICK_REACH, out = [];
+  if (!C) return out;
+  const own = new Set(game.connects.filter(c => c.a === b.i).flatMap(c => c.tiles));
+  for (const q of game.buildings) {
+    if (q === b || (q.site && q.site.type === q.type)) continue;   // (not a building that's still only a site)
+    const d = Math.hypot(q.i % W - bx, ((q.i / W) | 0) - by);
+    if (d > R || d < 1.5 || countryAt(q.i) !== C) continue;
+    out.push({ t: q.i, kind: 'bld' });
+  }
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    if (dx * dx + dy * dy > R * R || dx * dx + dy * dy < 4 || !inb(bx + dx, by + dy)) continue;
+    const t = idx(bx + dx, by + dy);
+    if ((NET[t] & 1) && !own.has(t) && countryAt(t) === C) out.push({ t, kind: 'road' });
+  }
+  return out;
+}
+// the road from b to tile `to`: { line, to, cost } or { why }
+function pickPlan(b, to) {
+  const C = countryAt(b.i);
+  if (!C || to < 0 || countryAt(to) !== C) return { why: 'Pick one of your own roads, buildings or settlements' };
+  if (Math.hypot(to % W - b.i % W, ((to / W) | 0) - ((b.i / W) | 0)) > PICK_REACH + 0.5) return { why: `Too far: at most ${PICK_REACH} tiles` };
+  const line = makeLine(b.i, to, sideOf(b.i), true, 20000);
+  if (!line) return { why: 'No way over your land to there' };
+  if (!roadThroughWalls(line, true)) return { why: 'A wall is in the way: roads go through a wall only at its fortresses' };
+  const RC = CFG.roads;
+  return { line, to, cost: { stone: Math.max(RC.connectMin, Math.ceil(line.len * RC.connectPerTile)) } };
+}
+const PK = { from: -1, to: -1, P: null, T: null, n: 0 };   // picking a spot: the building, the spot, its plan, the targets
+function startPick(b) {
+  PK.from = b.i; PK.to = -1; PK.P = null; PK.T = pickTargets(b); PK.n = game.buildings.length;
+  showBuildingCard(null); if (cmdOpen && (TOUCH || innerWidth <= 700)) toggleCmdMenu(false);   // (on a phone the menu would cover the map)
+  pickHint();
+}
+function cancelPick(say0) { PK.from = -1; PK.to = -1; PK.P = null; PK.T = null; pickHint(); if (say0) toast('Road cancelled'); }
+// a tap while picking: the nearest target to the finger, generously (a tile is small on a phone)
+function pickAt(x, y) {
+  const b = buildingAt(PK.from);
+  if (!b) return cancelPick();
+  if (PK.n !== game.buildings.length) { PK.T = pickTargets(b); PK.n = game.buildings.length; }
+  const R = Math.max(TOUCH ? 46 : 30, cam.zoom * 1.2);
+  let best = null, bd = R;
+  for (const q of PK.T) {
+    const [sx, sy] = toScreen(...tileCenter(q.t)), d = Math.hypot(sx - x, sy - y) - (q.kind === 'bld' ? 8 : 0);   // a building wins a near tie
+    if (d < bd) { bd = d; best = q; }
+  }
+  if (!best) return toast(say('Click on or near one of your roads or buildings inside the circle', 'Tap on or near one of your roads or buildings inside the circle'));
+  PK.to = best.t; PK.P = pickPlan(b, best.t);
+  if (PK.P.why) toast(PK.P.why);
+  pickHint();
+}
+function confirmPick() {
+  if (PK.from < 0 || PK.to < 0 || !PK.P || PK.P.why) return;
+  const a = PK.from, to = PK.to;
+  cancelPick();
+  connectPick(a, to);
+  const b = buildingAt(a); if (b) showBuildingCard(b);
+}
+// the order (by tiles, so a second player's game can send it): lay the road from building at a to tile to
+function connectPick(a, to) {
+  const b = buildingAt(a);
+  if (!b) return false;
+  if (game.connects.some(c => c.pick && c.a === a)) { toast('It already has a road to a spot you picked'); return false; }
+  const P = pickPlan(b, to), C = countryAt(a);
+  if (P.why) { toast(P.why); return false; }
+  if (missingFor(P.cost, C)) { toast(`${C.short} needs ${P.cost.stone} stone for this road (it has ${fmtNum(C.res.stone)})`); return false; }
+  C.res.stone -= P.cost.stone;
+  roadThroughWalls(P.line);
+  game.connects.push({ a, b: to, pick: true, ...P.line });
+  markNet(); graphVer++; planCache.key = null;
+  floatText(a % W + 0.5, ((a / W) | 0) - 1, `Road: ${Math.round(P.line.len)} tiles`, '#7bd389');
+  return true;
+}
+// the banner while picking: what to do, the price once a spot is picked, Confirm and Cancel
+function pickHint() {
+  let el = $('pick-hint');
+  if (PK.from < 0) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'pick-hint';
+    el.innerHTML = '<span></span><button class="go">Confirm</button><button>Cancel</button>';
+    const [ok, no] = el.querySelectorAll('button');
+    ok.onclick = () => confirmPick(); no.onclick = () => cancelPick(true);
+    document.body.appendChild(el);
+  }
+  const C = countryAt(PK.from), P = PK.P, ok = P && !P.why && C && C.res.stone >= P.cost.stone;
+  el.querySelector('span').innerHTML = !P ? say('Road: click one of your roads or buildings inside the circle', 'Road: tap one of your roads or buildings inside the circle')
+    : P.why ? P.why : `Road: ${Math.round(P.line.len)} tiles · <b>${P.cost.stone} stone</b>${C && C.res.stone < P.cost.stone ? ` (${C.short} has ${fmtNum(C.res.stone)})` : ''}`;
+  el.querySelector('button').disabled = !ok;
+}
+// drawn while picking: the reach circle, the targets faintly, the picked spot and the dashed road to it
+function drawPick(z) {
+  if (PK.from < 0) return;
+  const b = buildingAt(PK.from);
+  if (!b) { cancelPick(); return; }
+  if (!$('pick-hint')) pickHint();
+  const [bx, by] = toScreen(...tileCenter(b.i)), pulse = 0.55 + 0.45 * Math.sin(game.time * 5);
+  ctx.save();
+  ctx.beginPath(); ctx.arc(bx, by, PICK_REACH * z, 0, Math.PI * 2);
+  ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(242,193,78,0.7)'; ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(242,193,78,0.06)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(bx, by, Math.max(14, z * 1.2), 0, Math.PI * 2); ctx.strokeStyle = 'rgba(242,193,78,0.95)'; ctx.lineWidth = 3; ctx.stroke();
+  if (PK.T) for (const q of PK.T) if (q.kind === 'bld') {      // the buildings it can go to glow a little
+    const [sx, sy] = toScreen(...tileCenter(q.t));
+    if (sx < -30 || sy < -30 || sx > cw + 30 || sy > ch + 30) continue;
+    ctx.beginPath(); ctx.arc(sx, sy, Math.max(10, z * 0.9), 0, Math.PI * 2); ctx.strokeStyle = `rgba(123,211,137,${0.35 + 0.3 * pulse})`; ctx.lineWidth = 2; ctx.stroke();
+  }
+  if (PK.to >= 0) {
+    const [tx, ty] = toScreen(...tileCenter(PK.to)), bad = !PK.P || PK.P.why;
+    ctx.beginPath(); ctx.arc(tx, ty, Math.max(12, z * 1) + pulse * 4, 0, Math.PI * 2); ctx.strokeStyle = bad ? 'rgba(255,107,107,0.95)' : 'rgba(123,211,137,0.95)'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.setLineDash([Math.max(5, z * 0.6), Math.max(4, z * 0.4)]); ctx.lineWidth = Math.max(2.5, z * 0.35);
+    ctx.strokeStyle = bad ? 'rgba(255,107,107,0.85)' : 'rgba(242,193,78,0.95)';
+    ctx.beginPath();
+    if (!bad) PK.P.line.pts.forEach((p, k) => { const [x, y] = toScreen(p[0], p[1]); if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+    else { ctx.moveTo(bx, by); ctx.lineTo(tx, ty); }
+    ctx.stroke(); ctx.setLineDash([]);
+    if (!bad) { const m = PK.P.line.pts[(PK.P.line.pts.length / 2) | 0], [mx, my] = toScreen(m[0], m[1]); pill(mx, my - 14, `${PK.P.cost.stone} stone`, { fg: '#f2c14e' }); }
+  }
+  ctx.restore();
 }
 // walls: pick a fort, then another one within range in the same domain
 const wallPlanMemo = { from: -1, t: 0, n: 0, map: new Map() };
@@ -15120,9 +15413,9 @@ function showBuildingCard(b) {
     else {
       const P = connectPlan(b);
       lines.push(P.why ? `<span class="d">Not on a road (${P.why.toLowerCase()}). Haulers and troops go slower off-road.</span>` : '<span class="d">Not on a road yet: haulers and troops go slower off-road.</span>');
-      if (!P.why) btns.push({ label: `Connect to road · ${P.cost.stone} stone`, cls: 'go', act: () => connectToRoad(b), off: C && C.res.stone < P.cost.stone });
-      else btns.push({ label: `Connect to road: ${P.why.toLowerCase()}`, act: () => toast(P.why), off: true });   // the option is always there; when it can't be done it says why
     }
+    // Connect to road (round 28): two choices, the nearest road or a spot you pick within 30 tiles; one of each
+    if (!isConnected(b) || connectChoices(b).some(o => !o.off)) btns.push({ label: 'Connect to road…', cls: isConnected(b) ? '' : 'go', act: () => askConnect(b) });
   }
   if ((b.type === 'fort' || b.type === 'base' || b.type === 'settlement') && !underway(b) && (b.units || 0) >= 1) btns.push({ label: 'Transfer troops…', act: () => showTransfer(b) });
   if (b.type === 'settlement' && (b.units || 0) >= 1) lines.push(`<b>${Math.floor(b.units)} troops</b> stay here: this territory has no fortress or base left.`);
@@ -18262,7 +18555,7 @@ function toGuestView(sv, nid) {
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
 const MP_ORDERS = ['orderRocket', 'cancelRocket', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
-  'buildBridge', 'connectToRoad', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'marketTrade', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
+  'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'marketTrade', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'setPadPaused', 'stopPadSupply', 'setPadSupply', 'setPadOnly', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call
 function mpRef(x) {

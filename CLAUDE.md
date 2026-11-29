@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29.
+Last updated: 2026-11-29 (round 28).
 
 ---
 
@@ -104,7 +104,9 @@ small bug fix). When in doubt, ask.
    - what changed, item by item, in their numbering;
    - what you tested and what you could **not** test (for example: real iPhone Safari, real two-device multiplayer);
    - side effects and any numbers you chose yourself, so they can adjust them;
-   - **the link to the game, every time** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/
+   - **the link to the game, after every update** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/ .
+     **Only when the game was changed** (owner, 2026-11-29: "only give me the game link when you update/change the
+     game. Not every time you respond"): replies that change nothing (questions, explanations) don't carry it.
    Keep it readable on a phone. No code, no function names.
 
 ### If you cannot run code or push
@@ -134,7 +136,8 @@ Standing preferences:
 6. **Plain language** with the owner. No code words.
 7. **Multiplayer parity:** the second player must be able to do everything the host can, except creative mode.
 8. No security constraints were given.
-9. **Every report after an update ends with the game's link** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/
+9. **Every report after an update ends with the game's link** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/ ,
+   **but only when the game was changed**, not in replies that only ask or explain (owner, 2026-11-29).
 
 ### The owner's words, and what they mean in the code
 These are easy to misread. Read requests with this table in mind, and ask when unsure.
@@ -172,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 43 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 44 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -465,6 +468,20 @@ lines). The order of sections in the file:
     with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
   - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
     switched off in turn: what it costs).
+- **Round 28:**
+  - *Connect to road:* `PICK_REACH` (30), `besideRoad(b)`, `connectChoices(b)` (the dialog's two choices), `askConnect`,
+    `pickTargets(b)`, `pickPlan(b, to)`, `PK` (picking state: `from`, `to`, `P`, `T`; not saved), `startPick`, `pickAt(x, y)`
+    (from the top of `clickAt`), `confirmPick`, `cancelPick` (also from `cancelAll`/Esc), `pickHint` (`#pick-hint`, styles at
+    the end of `style.css`), `drawPick` (after `drawWallFx` in the map drawing), `connectPick(a, to)` (the order, in
+    `MP_ORDERS`; `connectToRoad` now also takes a tile). A picked road is a `game.connects` entry with `pick: true`
+    (saved as a 4th element `1`); refs to roads out: `spurRef(c)` (`'p' + tile` for a picked one) and `spurBy(ref)` (used
+    by `roadExpandAt` and `roadDelete`). `connectPlan` ignores the building's picked road when looking for the nearest.
+  - *Ways for goods:* `WAY` (numbers), `fuelSec(C, r)`, `linkRuns(L, V)`, `haulSecs(C, a, b)` (`findRoute` time,
+    remembered 30 s in `wayMemo`), `legScore`, `rideScore`, `bestWay(D, C, site, amt)` (→ `{ kind: 'land' }` or
+    `{ kind: 'link', via: [{ a, b, end }, …] }`), `sendBy(D, C, i, res, imp)` (used by `sendImports` and
+    `dispatchSupplies`); a consignment keeps its chosen links in `q.via` and `sendConsignment` follows it (falls back to
+    `routesTo` if a link is gone). `rescueQuay(L, dt)` / `LINK_DEAD`, `L.deadT` (not saved).
+  - *Upkeep:* tiers' `walk` beside `feed`; `v.riding` (set in `stepCars`), `v.moving` is now false while `v.wait` runs.
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -511,9 +528,10 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
 ### Hauling and logistics
 - **Haulers never change shape.** A porter never turns into a boat. Goods between your territories go: the sending
   territory's hauler carries them to its port (station, airport) → they wait on the quay → boat (train, plane) →
-  far quay → a hauler of the receiving territory takes them to where they're needed. Overland if the two share a
-  landmass. Across water with no link between them: no import; the game tells the player what to build. Automatic
-  supplies between linked territories use the same chain.
+  far quay → a hauler of the receiving territory takes them to where they're needed. Overland (walked all the way)
+  only when that scores better than the link (round 28: `bestWay`, see Round 28 below); trains run over land too.
+  Across water with no link between them: no import; the game tells the player what to build. Automatic supplies
+  between linked territories use the same chain and the same choice.
 - **Riders:** if the receiving territory has no haulers at all, one hauler boards with the goods and stays there. Never
   a territory's last hauler, and only one on its way at a time. The owner said **no** other automatic transfer of
   haulers between territories.
@@ -567,8 +585,11 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   actively on their way to them; they never wait past a limit, and leave on schedule if full or nothing is coming.
   *(AI's numbers: 3 s stop, up to 15 s more.)*
 - **Upkeep:** porters, horses and drivers eat wheat; trucks use oil; electric vehicles use power; **troops eat wheat**
-  too. *(AI's numbers: `feed` and `mw` per model in `CFG.fleet.car.tiers`; troops 0.004 wheat per unit per second in
-  `CFG.military.feed`.)*
+  too. **Moving haulers eat more than standing ones** (owner, round 28): `feed` = wheat a second standing (also while
+  loading, being refitted, or riding a train), `walk` = while moving. *(AI's numbers, wheat a second standing / moving:
+  porter 0.007 / 0.02, handcart 0.007 / 0.017, pack horse 0.018 / 0.045, carriage 0.018 / 0.04, caravan 0.027 / 0.065,
+  truck and electric truck 0.008 / 0.012 (the driver), self-driving 0; before round 28 it was one rate, 0.012 to 0.045;
+  `mw` per model in `CFG.fleet.car.tiers`; troops 0.004 wheat per unit per second in `CFG.military.feed`.)*
 - **Planes fly straight lines at any angle**, not a tile-by-tile zig-zag.
 - **Top bar:** with more than one territory, each resource shows the selected territory's own stock in small type
   under the total (when zoomed in: the territory under the middle of the screen).
@@ -1069,6 +1090,45 @@ materials orders them by rocket from your territory on another world (`shipIns`,
 bonus counts every world's C.A.I.S. power (`aiPowerAll`); (c) its diplomacy deals with nations that live on every
 world. **The owner: "I'm fine with the AI doing all of that"**: keep all three.
 
+### Round 28 (2026-11-29): roads to a chosen spot, trains for imports, hungrier moving haulers (built and published, v44)
+1. **Connect to road** gets two choices: **Nearest road** (as now, 30 then 90 tiles) or **Select location**: tap any
+   point of one of your roads, any of your buildings or a settlement within **30 tiles**, see a dashed line with its stone
+   price, then Confirm / Cancel. It must be **easy to tap** the spot. Either choice is **greyed out when unavailable**.
+   A building may have **one of each** (one road to the nearest, one to a chosen spot).
+2. **Settlements requesting a resource:** **no** (skipped).
+3. **Imports use trains (and boats) more:** the owner clarified the old line "overland if the two share a landmass"
+   meant: a hauler carrying goods must stay on land unless a cheaper way exists; trains run over land too. Goods
+   should be handed to the train at the station and the other territory's haulers take them on from the far station,
+   whenever that is quicker than walking all the way. The owner asked that the hauler's own time be counted too (it
+   can fetch more goods while the train carries the load). **Boats: yes. Planes:** dearer, kept for the cases already in
+   the code, but used whenever clearly quicker, more efficient and cheaper than a hauler. No haulers at the far end: a
+   hauler **rides along and stays** (as across water).
+   **The automatic supplies between linked territories follow the same rule** (owner: "ok", 2026-11-29).
+- **Follow-ups (owner, 2026-11-29):** (1) **fuel matters more when it's scarce; otherwise time matters more** (the rest
+  left to the AI); (2) the haulers' busy time counts **the same** as the goods' travel time ("sure"); (3) "one of each" is
+  right: at most one road to the nearest road plus one road to a chosen spot.
+4. **Moving haulers eat more wheat than idle ones** (owner, 2026-11-29: "definitely cost more wheat if they are moving vs
+   when they are idle"; how much, per model, left to the AI: numbers under Hauling, Upkeep).
+- **How it was built (AI's choices):**
+  - *Connect to road:* the card has one button, **Connect to road…** (shown while the building is off the road, or
+    while either choice can still be made), which opens a dialog with **Nearest road · N stone** and **Select
+    location…**, each greyed with its reason ("already built", "it is already beside a road", "nothing of yours within
+    30 tiles", or `connectPlan`'s reason). Select location: the card closes, a dashed **circle of 30 tiles** and a ring on
+    the building show, the buildings in reach glow green, a banner at the top says what to do and later shows "Road: N
+    tiles · M stone" with **Confirm** (greyed until a good spot) and **Cancel**. A tap snaps to the nearest road tile or
+    building within 46 px on a touch screen (30 px with a mouse; buildings win near ties). The road is laid straight
+    (`makeLine`), same stone price as the nearest-road one, can't cross a wall except at a fort. Targets: your own road
+    tiles, finished buildings and settlements of the same territory, not the building's own roads out. Settlements don't
+    get the button (they have their own roads).
+  - *Imports and supplies:* each way's score in seconds = arrival time of the last load + 2 × trips × each hauler leg
+    (busy time, counted equal) + fuel. Train wait = half a round trip ÷ trains running; ride = length ÷ speed. Fuel:
+    the extra wheat of walking (`walk` − `feed`) and a truck's oil for the busy time; a train's oil or wood for the share
+    of a load it carries; a plane's oil ×0.6 of the load share, a boat's ×0.2. A unit of fuel is worth **2 s while the
+    territory has 500 or more, rising to 40 s with none** (curve squared). **Planes**: their score is multiplied by
+    **1.5** (they must be a third better). A **train that can't run** (no wood, oil or spare power at either end, which
+    was the case on the owner's Moon) isn't offered; goods already on a quay of a route where nothing can run go on by
+    road after **20 s** (`LINK_DEAD`), if the site is on the same land (troops, riders and called haulers keep waiting).
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1164,6 +1224,12 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - Round 27: `perf_prof.mjs`, `perf_parts.mjs` (see section 3); `tests/fixtures/owner-lag.txt` is the owner's game
     of 2026-11-29 (920 buildings, 114 walls, 11 planes, colonies on the Moon and Aries): use it with `perf_bench.mjs`
     and `perf_eq.mjs`.
+  - Round 28: `r28road` (phone: the card's Connect to road…, the two choices, Nearest laid then greyed, Select location's
+    banner, a tap outside the circle ignored, a tap near the settlement picked, Confirm, one of each, both survive a
+    reload, the picked one expanded and deleted on its own), `r28imp` (the owner's Moon from `owner-lag.txt`: an import
+    from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
+    gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
+    code on port 8766).
   - Round 17 fixes: `r17fix` (one territory: no "shipped in" wording; upgrades of parked haulers and of one walking in
     empty to load; Connect to road far away and greyed; Request porter across a sea route; importing to buy a hauler
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
@@ -1227,6 +1293,11 @@ End commit messages with whatever attribution lines your own environment require
 - Round 23: the friend's game still runs below real time on a desktop (about 0.55 game seconds per second here, most
   of it drawing 1,788 porters in this machine's software graphics); on his phone it will be slower but should no
   longer stop. Not tried on his phone yet.
+- Round 28: not seen on a real iPhone or in co-op between two devices. The scores are estimates (a train's wait is half
+  its round trip, whatever the timetable holds), so a close call can go either way. The owner's Moon: both trains are
+  stuck because Rahquais and Torkelus have no wood, oil or power; nothing tells the player that a train is out of fuel
+  (offered to the owner as an idea, not built). A hauler's wheat now changes with what it does, so a territory's upkeep
+  number on the people bar moves up and down.
 - Round 26: not seen on a real iPhone. Haulers already on their way when a new wall goes up finish that trip over it
   (the next trip goes round). The "beyond the wall" judgement uses the nearest wall within 30 tiles and the side of its
   line facing the central settlement; a wall that curls round on itself could be judged the wrong way. The C.A.I.S.'s
