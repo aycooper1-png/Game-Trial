@@ -59,6 +59,13 @@ produce; offers from nations stay on screen until you answer; a building's card 
 picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
 defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
 
+## Round 27: a big game runs lighter
+Zoomed out over a big realm the map took about a tenth of a second to draw, mostly because of the planes' shadows. Each
+shadow was being recoloured from scratch on every frame. Shadows are now made once and reused, and they look the same.
+Zoomed out, the map now draws two to three times faster. Haulers and troops also work out their routes faster, and the
+game no longer throws away routes it has already worked out every time the road network is tidied. One real bug was
+fixed too: a colony on the Moon or Aries could make your walls at home stop blocking haulers for a while.
+
 ## Round 26: walls, peace, answers, rockets and a tidier C.A.I.S.
 - **Troops behind a wall** (with "Forts defend by themselves"): when enemies invade land on the far side of one of your walls, the wall's troops weigh themselves against them. Clearly stronger, they go out if there are 15 or more tiles beyond the wall there; about as strong, only if there are 30 or more; weaker, they stay on the wall and in its forts. Anything you've built out there (a road counts) makes them go out, unless they're weaker. Held at the wall, they let the enemy come up to it and don't go back for that land. Forts without a wall work as before.
 - **Walls stop haulers.** Porters, carts and trucks (and the nations' trade porters) can't cross a wall: they go through its fortresses, or through a gap left where a road ran before the wall was built. Right beside a wall they move almost as fast as on a road (70%). A new road can't be laid through a wall, only through one of its fortresses. Troops still cross walls as before.

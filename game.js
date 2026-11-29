@@ -2891,8 +2891,7 @@ function drawShipments(z) {
       const s2 = clamp(z * 1.3, 14, 36), spr = RAS[L.spr] || RAS.soldier;
       ctx.save(); ctx.translate(sx, sy); if (Math.cos(ang) < 0) ctx.scale(-1, 1);
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(-s2 * 0.35, s2 * 0.18, s2 * 0.45, s2 * 0.1, 0, 0, Math.PI * 2); ctx.fill();   // the wake
-      ctx.filter = 'sepia(1) hue-rotate(55deg) saturate(3.2) brightness(0.85)';
-      if (spr) ctx.drawImage(spr[s2 * dpr > 44 ? 0 : 1], -s2 / 2, -s2 * 0.6, s2, s2);
+      if (spr) ctx.drawImage(spriteTint(spr[s2 * dpr > 44 ? 0 : 1], 'sepia(1) hue-rotate(55deg) saturate(3.2) brightness(0.85)'), -s2 / 2, -s2 * 0.6, s2, s2);
       ctx.restore();
       if (z >= 2) badge(sx, sy - Math.max(16, z * 1.4), S.troops, { icon: unitStats().helm });
       continue;
@@ -3647,8 +3646,18 @@ function wallSolid(w) {
   return out;
 }
 const roadTiles = () => { const S = new Set(); for (const r of roads) if (r.side > 0) for (const t of r.tiles) S.add(t); for (const c of game.connects) for (const t of c.tiles) S.add(t); return S; };
+let wallSig = '';
 function wallBlocks() {
-  WBLK.fill(0); WSIDE.fill(0); wallVer++;
+  WBLK.fill(0); WSIDE.fill(0);
+  wallBlocks0();
+  // wallVer (which the remembered hauler ways go by) only moves when the roads, walls or wall-side tiles really changed:
+  // the network is redone often (a wall mended, a road's works ending) with the walls just as they were
+  let h = 2166136261, n = 0;
+  for (let i = 0; i < N; i++) if (WBLK[i] || WSIDE[i] || NET[i]) { h = Math.imul(h ^ (i * 16 + NET[i] * 4 + WBLK[i] * 2 + WSIDE[i]), 16777619); n++; }   // (roads too: they speed up the way round)
+  const sig = (h >>> 0) + ':' + n + ':' + WORLD;
+  if (sig !== wallSig) { wallSig = sig; wallVer++; }
+}
+function wallBlocks0() {
   if (!game.walls.length) return;
   let RT = null;
   for (const w of game.walls) {
@@ -3837,10 +3846,32 @@ function findRoute0(ax, ay, bx, by, prof) {
     return out.sort((p, q) => p.d - q.d).slice(0, 6);
   };
   const along = (e, k0, k1) => Math.abs(e.L.cum[k1] - e.L.cum[k0]) / spOf(e);
-  const near = (x, y) => G.nodes.map(n => [Math.hypot(n.x - x, n.y - y), n]).sort((p, q) => p[0] - q[0]).slice(0, 5);
+  // the 5 junctions nearest a point (nearest first; equal distances in the network's own order, as a stable sort gives)
+  const near = (x, y) => {
+    const top = [];
+    for (const n of G.nodes) {
+      const d = Math.hypot(n.x - x, n.y - y);
+      if (top.length === 5 && d >= top[4][0]) continue;
+      let k = top.length; while (k > 0 && top[k - 1][0] > d) k--;
+      top.splice(k, 0, [d, n]); if (top.length > 5) top.pop();
+    }
+    return top;
+  };
   // segments: ['off', x0, y0, x1, y1] straight across country; ['line', e, k0, k1] along a road or wall
-  const dist = new Map(), prev = new Map(), done = new Set();
-  const relax = (n, d, p) => { if (d < (dist.get(n) ?? Infinity)) { dist.set(n, d); prev.set(n, p); } };
+  // Dijkstra with a heap: the junction taken next is the nearest not yet done, and among equals the one that was
+  // reached first (exactly the one the old one-by-one scan of the list picked)
+  const dist = new Map(), prev = new Map(), done = new Set(), ord = new Map(), HD = [], HO = [], HN = [];
+  const hpush = (d, o, n) => { let k = HD.length; HD.push(d); HO.push(o); HN.push(n); while (k > 0) { const p = (k - 1) >> 1; if (HD[p] < d || (HD[p] === d && HO[p] < o)) break; HD[k] = HD[p]; HO[k] = HO[p]; HN[k] = HN[p]; k = p; } HD[k] = d; HO[k] = o; HN[k] = n; };
+  const hpop = () => {
+    const n = HN[0], d = HD.pop(), o = HO.pop(), m = HN.pop();
+    if (HD.length) {
+      let k = 0;
+      for (;;) { let c = 2 * k + 1; if (c >= HD.length) break; if (c + 1 < HD.length && (HD[c + 1] < HD[c] || (HD[c + 1] === HD[c] && HO[c + 1] < HO[c]))) c++; if (HD[c] > d || (HD[c] === d && HO[c] > o)) break; HD[k] = HD[c]; HO[k] = HO[c]; HN[k] = HN[c]; k = c; }
+      HD[k] = d; HO[k] = o; HN[k] = m;
+    }
+    return n;
+  };
+  const relax = (n, d, p) => { if (d < (dist.get(n) ?? Infinity)) { if (!ord.has(n)) ord.set(n, ord.size); dist.set(n, d); prev.set(n, p); hpush(d, ord.get(n), n); } };
   for (const [, n] of near(ax, ay)) relax(n, offW(ax, ay, n.x, n.y), { segs: [['off', ax, ay, n.x, n.y]] });
   const PA = project(ax, ay), PB = project(bx, by);
   for (const P of PA) {
@@ -3850,7 +3881,7 @@ function findRoute0(ax, ay, bx, by, prof) {
   }
   for (let guard = 0; guard < 5000; guard++) {
     let u = null, ud = Infinity;
-    for (const [n, d] of dist) if (!done.has(n) && d < ud) { ud = d; u = n; }
+    while (HD.length) { const d = HD[0], n = hpop(); if (!done.has(n) && d === dist.get(n)) { u = n; ud = d; break; } }   // stale copies are skipped
     if (!u) break;
     done.add(u);
     for (const e of u.adj) {
@@ -7177,7 +7208,7 @@ function militaryTick(dt) {
     for (const f of near) {
       const room = garrisonCap(f) - (f.units || 0) - (f.incoming || 0);
       if (room < 1) continue;
-      const r = armyRoute(b.i, ...tileCenter(f.i), countryAt(f.i));
+      const r = garrisonRoute(b, f);
       if (r && r.len < bl) { bl = r.len; best = f; route = r; }
     }
     if (!best) continue;
@@ -7186,6 +7217,36 @@ function militaryTick(dt) {
     best.incoming = (best.incoming || 0) + n;
     sendArmy(b, n, route, 'garrison', { dest: best.i });
   }
+}
+// the way from a base to a fortress, remembered until anything it depends on changes (the road and wall network,
+// whose territory each end is in, the routes between territories, the troops' speed): the same answer as working it out again, without
+// the dozens of route searches every 3 s that a big realm of bases and fortresses cost
+const garRouteMemo = new Map();
+let garRouteSig = null;
+// a fingerprint of everything a march's route reads: every road and wall line of the network, and the road/wall
+// marks on the ground. The network is rebuilt often (a wall mended, a road's works ending) without changing at all.
+function graphSig(G) {
+  if (G.sig != null) return G.sig;
+  let h = 2166136261;
+  const mix = v => { h = Math.imul(h ^ (v | 0), 16777619); };
+  for (const L of G.lines) {
+    mix(L.kind === 'wall' ? 2 : 1); mix(L.pts.length); mix(Math.round(L.len * 1000));
+    const a = L.pts[0], z = L.pts[L.pts.length - 1]; mix(a[0] * 1000); mix(a[1] * 1000); mix(z[0] * 1000); mix(z[1] * 1000);
+    for (let k = 1; k < L.pts.length - 1; k++) { mix(L.pts[k][0] * 1000); mix(L.pts[k][1] * 1000); }
+  }
+  for (let i = 0; i < N; i++) if (NET[i]) { mix(i); mix(NET[i]); }
+  G.sig = (h >>> 0) + ':' + G.lines.length;
+  return G.sig;
+}
+function garrisonRoute(b, f) {
+  const G = netGraph(), T = countryAt(f.i), A = countryAt(b.i), P = troopProf(), sig = graphSig(G);
+  if (sig !== garRouteSig) { garRouteMemo.clear(); garRouteSig = sig; garRouteMemo.clears = (garRouteMemo.clears || 0) + 1; }
+  const key = WORLD + ':' + b.i + '>' + f.i + ':' + (A ? A.id : -1) + ':' + (T ? T.id : -1) + ':' + game.links.length + ':' + game.bridges.length + ':' + P.off + ':' + P.road + ':' + P.wall;
+  if (garRouteMemo.has(key)) return garRouteMemo.get(key);
+  if (garRouteMemo.size > 4000) garRouteMemo.clear();
+  const r = armyRoute(b.i, ...tileCenter(f.i), T);
+  garRouteMemo.set(key, r);
+  return r;
 }
 // a nation's troops: how tough and strong (from its own techs), and how hard it defends
 function nationStats(n) {
@@ -9993,6 +10054,24 @@ function drawYards(z) {
   }
 }
 // a plane: its own graphic (a prop freighter, or a jet), its shadow on the ground below, higher in mid-flight
+// a sprite's shadow (all black, same shape) and a tinted copy, each made once and kept: a canvas filter applied while
+// drawing costs a whole extra pass per sprite every frame (with a few planes in the air it was most of the frame)
+const shadowCache = new WeakMap(), tintCache = new WeakMap();
+function spriteShadow(img) {
+  let c = shadowCache.get(img);
+  if (!c) {
+    c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+    shadowCache.set(img, c);
+  }
+  return c;
+}
+function spriteTint(img, filter) {
+  let m = tintCache.get(img); if (!m) tintCache.set(img, (m = new Map()));
+  let c = m.get(filter);
+  if (!c) { c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.filter = filter; g.drawImage(img, 0, 0); m.set(filter, c); }
+  return c;
+}
 function drawPlane(V, sx, sy, ang, z, L) {
   const pid = (FLEET.plane.tiers[workTier(V)] || {}).id, id = V.grounded ? 'cargoplane' : pid === 'jet' || pid === 'cargojet' ? pid : 'cargoplane';
   const s = Math.max(28, z * 2.2), u = clamp((V.t || 0) / Math.max(1, L.path.length - 1), 0, 1), alt = Math.sin(Math.PI * u);   // climbs out, cruises, comes down
@@ -10000,8 +10079,8 @@ function drawPlane(V, sx, sy, ang, z, L) {
   if (!RAS[id]) return;
   const img = RAS[id][s * dpr > 44 ? 0 : 1];
   ctx.save(); ctx.translate(sx + lift * 0.6, sy + lift * 0.9); ctx.rotate(ang);   // the shadow
-  ctx.globalAlpha = 0.22 * (0.4 + 0.6 * (1 - alt * 0.5)); ctx.filter = 'brightness(0)';
-  ctx.drawImage(img, -s / 2 * 0.9, -s / 2 * 0.9, s * 0.9, s * 0.9);
+  ctx.globalAlpha = 0.22 * (0.4 + 0.6 * (1 - alt * 0.5));
+  ctx.drawImage(spriteShadow(img), -s / 2 * 0.9, -s / 2 * 0.9, s * 0.9, s * 0.9);
   ctx.restore();
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang);
   ctx.drawImage(img, -s / 2, -s / 2, s, s);
@@ -10495,8 +10574,8 @@ function drawBombers(z) {
       ctx.restore();
       continue;
     }
-    ctx.save(); ctx.translate(sx + 8, sy + 12); ctx.rotate(ang); ctx.globalAlpha = 0.25; ctx.filter = 'brightness(0)';
-    if (RAS.bomber) ctx.drawImage(RAS.bomber[1], -s / 2 * 0.9, -s / 2 * 0.9, s * 0.9, s * 0.9);
+    ctx.save(); ctx.translate(sx + 8, sy + 12); ctx.rotate(ang); ctx.globalAlpha = 0.25;
+    if (RAS.bomber) ctx.drawImage(spriteShadow(RAS.bomber[1]), -s / 2 * 0.9, -s / 2 * 0.9, s * 0.9, s * 0.9);
     ctx.restore();
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(ang);
     if (RAS.bomber) ctx.drawImage(RAS.bomber[s * dpr > 44 ? 0 : 1], -s / 2, -s / 2, s, s);
@@ -10936,7 +11015,7 @@ const GAME_KEYS = ['countries', 'active', 'landTiles', 'ownedCount', 'buildings'
 const worldGenerated = w => w === 0 || !!worldData[w];
 function stashWorld() {
   const d = worldData[WORLD] || (worldData[WORLD] = {});
-  Object.assign(d, { elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, bridgeAt, bridgeEnd,
+  Object.assign(d, { elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
     netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer });
   d.g = {};
@@ -10946,7 +11025,7 @@ function useWorld(w) {
   if (w === WORLD) return;
   stashWorld();
   const d = worldData[w];
-  ({ elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, bridgeAt, bridgeEnd,
+  ({ elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
     netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer } = d);
   for (const k of GAME_KEYS) game[k] = d.g[k];
@@ -10970,7 +11049,7 @@ function genWorld(w) {
   elev = new Float32Array(N); moist = new Float32Array(N); detail = new Float32Array(N); oceanDist = new Uint8Array(N); iceT = new Float32Array(N);
   biome = new Uint8Array(N); landmass = new Int32Array(N).fill(-1); owner = new Uint8Array(N); depositOf = new Int16Array(N).fill(-1);
   building = new Uint8Array(N); aiOf = new Uint8Array(N); comp = new Int32Array(N).fill(-1); countryOf = new Int16Array(N).fill(-1);
-  NET = new Uint8Array(N); DEFM = new Uint8Array(N); bridgeAt = new Uint8Array(N); bridgeEnd = new Uint8Array(N);
+  NET = new Uint8Array(N); DEFM = new Uint8Array(N); WBLK = new Uint8Array(N); WSIDE = new Uint8Array(N); wallSig = ''; bridgeAt = new Uint8Array(N); bridgeEnd = new Uint8Array(N);
   deposits = []; frontier = new Set(); roads = []; roadsDirty = true; roadsAt = -9; graphNet = null; lastSettlements = -1; graphCache = null; graphStamp = -1;
   planCache = { key: null, val: null }; netTimer = landTimer = aiTimer = aiFireTimer = supplyTimer = transferTimer = defendTimer = terraTimer = invTimer = repTimer = aiTimer2 = 0;   // every world keeps its own clocks (a shared one gave each job to one world only)
   terrainCanvas = document.createElement('canvas'); terrainCtx = null; fillLayer = makeLayer(); borderLayer = makeLayer();

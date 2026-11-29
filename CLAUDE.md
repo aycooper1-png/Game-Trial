@@ -172,7 +172,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 41 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 42 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -445,6 +445,26 @@ lines). The order of sections in the file:
     line forts within `link` 28 tiles, nearest first, at most two walls per fort, only if the wall's middle runs near the
     border, and never closing a triangle. Old walls and forts are left as they are (forts without `gl` aren't linked by it).
     Wall upgrades (step 3) as before.
+- **Speed, round 27** (the owner's own lagging game, `tests/fixtures/owner-lag.txt`):
+  - *Plane shadows:* `ctx.filter = 'brightness(0)'` per plane per frame (and the bombers' shadow, and the green tint of
+    troops crossing water by themselves) cost a full extra drawing pass each: 11 planes in the air took ~55–100 ms of a
+    ~100 ms frame zoomed out. Now `spriteShadow(img)` (a black silhouette made once, `shadowCache`) and
+    `spriteTint(img, filter)` (`tintCache`). **Don't set `ctx.filter` while drawing the map**: make a tinted copy once.
+  - *Route search:* `findRoute0`'s Dijkstra picked the next junction by scanning the whole list (`dist`) each time; now a
+    heap (`HD`/`HO`/`HN`, ties broken by `ord` = order first reached, exactly the old scan's choice); `near` keeps the 5
+    nearest with a stable insertion instead of sorting every junction.
+  - *Bases → fortresses:* `garrisonRoute(b, f)` remembers `armyRoute` results (`garRouteMemo`), cleared when
+    `graphSig(G)` (a fingerprint of every network line's points and of `NET`) changes; the network object is rebuilt
+    often without changing.
+  - *Walls:* `wallVer` now moves only when `WBLK`, `WSIDE` or `NET` really changed (`wallSig`), so remembered hauler
+    ways (`landWay`, trade paths) aren't thrown away at every `markNet`.
+  - *A real bug fixed (round 26's):* `WBLK`, `WSIDE`, `wallVer`, `wallSig` were one set for all worlds, so a world with no
+    walls (Moon, Aries) wiped home's: home haulers then walked through walls until home's network was next redone. They
+    are now kept per world (`stashWorld` / `useWorld`, made fresh in `genWorld`).
+  - Checked with `perf_eq.mjs`: identical on the friend's game; on the owner's game identical to the published code
+    with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
+  - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
+    switched off in turn: what it costs).
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -1036,6 +1056,12 @@ The owner's eight items and answers (close to their words):
   switches and buttons are multiplayer orders; "an enemy close to the border" = a nation's land within about 40 tiles
   of that stretch.)
 
+### Round 27 (2026-11-29): the owner's lag
+The owner asked what makes the game lag "where I am right now" and to optimise it; they sent their game (Send my game,
+as a file: a pasted link was cut off at 20,000 characters by the chat). No answers came to the questions about where
+and how it lags, so the AI measured the whole game, kept to speed-ups that leave the game the same (round 24's rule),
+and fixed one real bug found on the way. Details in section 3, "Speed, round 27".
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1128,6 +1154,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     near side, held at the wall in play), `r26col` (one cabin per forest cluster where it reaches most, no second for a
     small rest, an idle cabin taken down, the nations' one mine per iron cluster), `r26gam` (the C.A.I.S.'s border line:
     forts near the border, at most two walls each).
+  - Round 27: `perf_prof.mjs`, `perf_parts.mjs` (see section 3); `tests/fixtures/owner-lag.txt` is the owner's game
+    of 2026-11-29 (920 buildings, 114 walls, 11 planes, colonies on the Moon and Aries): use it with `perf_bench.mjs`
+    and `perf_eq.mjs`.
   - Round 17 fixes: `r17fix` (one territory: no "shipped in" wording; upgrades of parked haulers and of one walking in
     empty to load; Connect to road far away and greyed; Request porter across a sea route; importing to buy a hauler
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
