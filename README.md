@@ -59,6 +59,18 @@ produce; offers from nations stay on screen until you answer; a building's card 
 picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
 defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
 
+## Round 25: creative mode has consequences
+Switching creative mode on now asks first, sternly: the world will remember. If you go ahead, a short scene shows the
+world noticing. Come back later to a world still in creative mode and the rival nations' kings rise against you: the
+game gets harder (two difficulty levels up, or straight to Murder mode when only one rival is left) and every rival
+nation allies against you and goes to war with you; good diplomacy can still win some of them back over time. It gets
+worse the second and third time, and after the third there is no turning back: the next time you open that world,
+an alien warship wipes you off the face of the earth. If you had already conquered every rival, something far
+bigger notices instead. After either alien scene the old world is gone and you start a new one. The scenes can't be
+skipped, each plays once per game, the game pauses while they play, and in multiplayer both players see them (an
+alien scene ends the multiplayer game for both). The flag and colour editor can now also **rename** a territory: the
+scenes call you by your main territory's name.
+
 ## Round 24: big games run lighter
 The game now does much less work for the same result, especially in big realms and with colonies on other worlds:
 haulers choose their jobs far faster, the land is only recounted when it has actually changed, switching between
@@ -107,7 +119,7 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 - With lots going on, only the few nearest the middle of the screen are heard for each kind of sound, so it never turns into a din.
 
 ## Creative mode
-**Do not touch** (Command menu) switches creative mode on: every resource is infinite and every technology is researched. Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.
+**Do not touch** (Command menu) switches creative mode on, after a warning: every resource is infinite and every technology is researched. Beware: the world remembers (see Round 25). Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.
 
 ## What's new compared with the original prototype
 

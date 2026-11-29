@@ -11,7 +11,7 @@ const out = await page.evaluate(() => {
   const G = window.__game, g = G.game, E = s => (0, eval)(s), log = [];
   const steps = E('TUT_STEPS').core; log.push(['tutorial steps', steps.length, 'porter step', steps.findIndex(s => s.title === 'More porters') + 1]);
   E('tutEnd()'); G.stopSaving();
-  E('toggleDebug()'); E('updateHud()');
+  E('debugOn()'); E('updateHud()');
   const b = document.querySelector('#people-rate .dbg-off'); log.push(['bottom-bar button', b ? b.textContent : 'none']);
   b.click(); log.push(['it asks', document.querySelector('#modal.show .md-title')?.textContent]);
   [...document.querySelectorAll('#md-btns button')].find(x => x.textContent.startsWith('Off, keep')).click();

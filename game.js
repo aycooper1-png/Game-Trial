@@ -2119,25 +2119,34 @@ function domainRGB(cid) {
 // the insignia editor: tap the flag at the top left
 function showInsignia(C = activeCountry()) {
   if (!C) return;
-  let hex = domHex(C), sign = C.sign || 'bands';
+  let hex = domHex(C), sign = C.sign || 'bands', name = C.short;
   const draw = () => {
     const T = { ...C, hex, sign };
     showModal(`<div class="md-title">${C.full}: flag and colour</div><div class="md-body">
       <div class="ins-preview">${flagSVG(T, 60, 78)}<span>Its flag, and the colour of its land on the map.</span></div>
+      <div class="lbl" style="margin-top:8px">NAME</div>
+      <input id="ins-name" class="ins-name" type="text" maxlength="${NAME_MAX}" autocomplete="off" value="${escAttr(name)}">
       <div class="lbl" style="margin-top:8px">SIGN</div>
       <div class="ins-grid">${Object.keys(DOMAIN_SIGNS).map(k => `<button class="ins-sign${k === sign ? ' sel' : ''}" data-sign="${k}">${flagSVG({ hex, sign: k }, 30, 39)}</button>`).join('')}</div>
       <div class="lbl" style="margin-top:8px">COLOUR</div>
       <div class="ins-grid">${DOMAIN_COLORS.map(c => `<button class="ins-col${c === hex ? ' sel' : ''}" data-col="${c}" style="background:${c}"></button>`).join('')}</div></div>`,
-      [{ label: 'Save', cls: 'go', act: () => setInsignia(C, hex, sign) }, { label: 'Cancel', act: () => {} }]);
+      [{ label: 'Save', cls: 'go', act: () => setInsignia(C, hex, sign, name) }, { label: 'Cancel', act: () => {} }]);
+    const box = document.getElementById('ins-name');
+    if (box) box.oninput = () => { name = box.value; };
     for (const el of document.querySelectorAll('#md-text [data-sign]')) el.onclick = () => { sign = el.dataset.sign; draw(); };
     for (const el of document.querySelectorAll('#md-text [data-col]')) el.onclick = () => { hex = el.dataset.col; draw(); };
   };
   draw();
 }
-function setInsignia(C, hex, sign) {
+// a territory's name as the player typed it: letters, numbers, spaces and simple punctuation, at most NAME_MAX long
+const NAME_MAX = 20;
+const cleanName = t => String(t || '').replace(/[^\p{L}\p{N} .'\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX);
+const escAttr = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function setInsignia(C, hex, sign, name) {
   if (!C || !DOMAIN_SIGNS[sign] || !DOMAIN_COLORS.includes(hex)) return false;
-  const recolor = C.hex !== hex;
+  const recolor = C.hex !== hex, nm = cleanName(name);
   C.hex = hex; C.sign = sign;
+  if (nm && nm !== C.short) { C.short = nm; try { C.full = titleFor(C); } catch (e) { C.full = `the Colony of ${nm}`; } }   // the name (it also names you in the cutscenes)
   if (recolor) for (let i = 0; i < N; i++) if (owner[i] && liveCountry(countryOf[i]) === C) paintTerr(i);
   flagKey = '';
   return true;
@@ -7772,7 +7781,14 @@ function tick(dt, global = true) {
 // ---------- debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map ----------
 const DEBUG_RES = 1e7;
 function toggleDebug() {
-  if (!game.debug) {
+  if (!game.debug) return askCreative();
+  showModal('<div class="md-title">Switch creative mode off?</div><div class="md-body">Keep this map: your stock goes back to what it was before you switched creative mode on (technologies you have stay researched). Or start a new map without it.</div>',
+    [{ label: 'Off, keep this map', cls: 'go', act: debugOff }, { label: 'Off, and start a new map', cls: 'danger', act: () => newGame(game.gmode) }, { label: 'Keep it on', act: () => {} }]);
+}
+// creative mode on (after the warning): infinite stock, every technology
+function debugOn() {
+  if (game.debug) return;
+  {
     game.debug = true;
     // remember every domain's stock (on every world), to put it back when creative mode is switched off
     game.debugSnap = {};
@@ -7783,10 +7799,7 @@ function toggleDebug() {
     if (buildOpen) renderBuildMenu();
     toast('Creative mode on: every resource is infinite, people refill at once and every technology is researched. Press it again to switch it off: your stock goes back to what it was.');
     updateCmdMenu();
-    return;
   }
-  showModal('<div class="md-title">Switch creative mode off?</div><div class="md-body">Keep this map: your stock goes back to what it was before you switched creative mode on (technologies you have stay researched). Or start a new map without it.</div>',
-    [{ label: 'Off, keep this map', cls: 'go', act: debugOff }, { label: 'Off, and start a new map', cls: 'danger', act: () => newGame(game.gmode) }, { label: 'Keep it on', act: () => {} }]);
 }
 function debugOff() {
   const snap = game.debugSnap || {};
@@ -7860,7 +7873,7 @@ function worldSave() {
       connects: game.connects.map(c => [c.a, c.b, packLine(c)]), walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0 }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
-      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts }, style: game.style || null, noRoad: game.noRoad || [],
+      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts }, style: game.style || null, cutState: game.cutState || null, noRoad: game.noRoad || [],
       countries: game.countries.map(c => {
         const res = {};
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
@@ -7939,7 +7952,7 @@ function loadGame(sv) {
     n.engaged = !!sn.engaged;
   });
   const RS = sv.research || {};
-  if (home) { game.research.done = new Set(RS.done || []); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.noRoad = sv.noRoad || []; }
+  if (home) { game.research.done = new Set(RS.done || []); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; game.noRoad = sv.noRoad || []; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
     const v = sv.runs[k], n = sv.runs[k + 1];
@@ -15531,11 +15544,79 @@ function cutRivals() {
   return L;
 }
 
+// ---------- when the cutscenes play (round 25) ----------
+// game.cutState (saved with the home world): the scenes already played (each plays once per game), how many kings scenes,
+// the doom after the third, a scene owed (its consequences are saved before it plays, so closing the page can't dodge them)
+function cutState() { return game.cutState || (game.cutState = { seen: {}, kings: 0, doomed: false, pending: null, mode0: null }); }
+const CUT_MODES = ['peaceful', 'easy', 'normal', 'hard', 'murder'];
+const homeRivals = () => onWorld(0, () => game.nations.filter(n => n.alive && n.tiles > 0));
+// play a scene here and, as the host of a multiplayer game, on the friend's screen too (or as soon as the friend is in)
+function cutPlay(id, opt = {}) {
+  const S0 = { main: cutMain(), rivals: cutRivals() };
+  if (MP.role === 'host') { MP.cutMsg = { t: 'cut', id, level: opt.level || 1, one: !!opt.one, main: { x: S0.main.x, y: S0.main.y, name: S0.main.name }, rivals: S0.rivals }; MP.cutSent = mpSend(MP.cutMsg); }
+  cutStart(id, { ...opt, rivals: S0.rivals });
+}
+// the friend's side: the host's scene (an alien scene ends this multiplayer game for both: a fresh world each)
+function cutFromHost(m) {
+  if (!CUT_SCENES[m.id] || CUT.on) return;
+  const wipe = m.id === 'aliens' || m.id === 'galaxy';
+  cutStart(m.id, { level: m.level, one: m.one, rivals: m.rivals || [], main: m.main, done: wipe ? () => newGame(game.gmode) : null });
+}
+// the world-ending scenes: the game is gone; a new world in the mode the player had before the kings raised it
+function cutWipe(id) {
+  const st = cutState();
+  st.pending = id; st.seen[id] = true;
+  saveGame();                                        // closing the page mid-scene: it plays again next time
+  cutPlay(id, { done: () => newGame(st.mode0 || game.gmode) });
+}
+// every rival nation bands together against you (opinions of you sink; at war with you where the mode allows wars)
+function cutGangUp() {
+  const R = homeRivals();
+  if (!R.length) return;
+  onWorld(0, () => {
+    const ids = R.map(n => n.id);
+    for (const al of game.alliances) al.members = al.members.filter(m => m !== 'P' && !ids.includes(m));
+    game.alliances = game.alliances.filter(al => al.members.length > 1);
+    if (ids.length > 1) { const al = makeAlliance(ids[0], ids[1]); for (const id of ids.slice(2)) joinAlliance(al, id); }
+    game.treaties = (game.treaties || []).filter(t => !(t.a === 'P' && ids.includes(t.b)) && !(t.b === 'P' && ids.includes(t.a)));
+    for (const n of R) { addOp('P', n.id, -60); if (MODE().war) setWar('P', n.id, true); }
+  });
+}
+// the kings: the rivals raise their game (one left: the hardest mode; several: two modes harder, and all of them ally)
+function cutRaiseKings() {
+  const st = cutState(), R = homeRivals();
+  if (st.mode0 == null) st.mode0 = game.gmode;
+  st.kings = (st.kings || 0) + 1;
+  const level = Math.min(3, st.kings), id = level === 1 ? 'kings' : level === 2 ? 'kings2' : 'kings3';
+  st.seen[id] = true;
+  if (level >= 3) st.doomed = true;                  // no turning back: the next time the game opens, the aliens come
+  const k = Math.max(0, CUT_MODES.indexOf(game.gmode));
+  setGameMode(R.length === 1 ? 'murder' : CUT_MODES[Math.min(CUT_MODES.length - 1, k + 2)]);
+  cutGangUp();
+  saveGame();
+  cutPlay(id, { level, one: R.length === 1 });
+}
+// the game was opened on a world already in creative mode: which scene, if any
+function cutOnOpen() {
+  if (!game.debug || CUT.on || game.over) return;
+  const st = cutState();
+  if (st.pending) return cutWipe(st.pending);         // closed in the middle of the end of the world
+  const R = homeRivals();
+  if (!R.length) return cutWipe('galaxy');            // nobody left to fight: the universe takes notice
+  if (st.doomed || game.gmode === 'murder') return cutWipe('aliens');
+  cutRaiseKings();
+}
+// creative mode switched on: the stern question first, then (once per game) the warning scene
+function askCreative() {
+  showModal('<div class="md-title">⚠ Break the laws of this world?</div><div class="md-body">Creative mode gives you infinite resources and every technology at once. <b>The world will remember this.</b> Others may take notice, and every time you come back to a world you have bent this way, they will make you pay for it. There may be no undoing what follows.</div>',
+    [{ label: 'Do it anyway', cls: 'danger', act: () => { debugOn(); if (!cutState().seen.creative) { cutState().seen.creative = true; cutPlay('creative'); } } }, { label: 'Leave the world alone', cls: 'go', act: () => {} }]);
+}
+
 // ---------- starting and ending ----------
 function cutStart(id, opt = {}) {
   if (CUT.on || !CUT_SCENES[id]) return;
   if (!cutCv.parentNode) document.body.appendChild(cutCv);
-  const M = cutMain();
+  const M = opt.main ? { C: null, ...opt.main } : cutMain();
   CUT.on = true; CUT.id = id; CUT.t = 0; CUT.cover = false; CUT.done = opt.done || null;
   CUT.v0 = { x: cam.x, y: cam.y, zoom: cam.zoom, rot: cam.rot };
   CUT.S = { main: M, rivals: opt.rivals || cutRivals(), level: opt.level || 1, seed: 1 + (Math.random() * 1e6 | 0) };
@@ -16222,7 +16303,7 @@ const CUT_SCENES = {
         g.restore();
         if (t < 0.7) { g.fillStyle = `rgba(255,255,245,${1 - t / 0.7})`; g.fillRect(0, 0, cw, ch); }   // the flash
         const O = S.over, k = cE(c01(t / 2));       // the ship climbs away, its shadow fading in the glare
-        if (k < 1) cutAlienShip(g, O.x - k * cw * 0.2, O.y - k * ch * 0.7, O.s * (1 + 0.4 * k), t + 15.7, O.a - k * 0.6, { shadow: Math.max(0, 1 - 2 * k) });
+        if (O && k < 1) cutAlienShip(g, O.x - k * cw * 0.2, O.y - k * ch * 0.7, O.s * (1 + 0.4 * k), t + 15.7, O.a - k * 0.6, { shadow: Math.max(0, 1 - 2 * k) });
       } },
     // the smoke clears from the crater; the light slowly goes
     { d: 3.2, cover: true, cam: (e, t, S) => { const z = cutPlanetZoom(1) * 2; cam.x = S.main.x; cam.y = S.main.y; cam.zoom = z; },
@@ -16355,13 +16436,6 @@ function cutFitText() {
 }
 // previews (round 25): ?cutscene=creative | kings | kings2 | kings3 | aliens | galaxy (&one=1: a single king) plays the
 // scene over your world once it has loaded, then you're back where you were. Nothing in the game changes.
-function cutPreview() {
-  const id = params.get('cutscene');
-  if (!id || !CUT_SCENES[id]) return;
-  const go = () => cutStart(id, { one: params.get('one') === '1' });
-  const wait = () => (document.getElementById('loading') ? setTimeout(wait, 400) : setTimeout(go, 900));
-  wait();
-}
 
 // =====================================================================================================
 // ---------- the tutorial: a guided tour, step by step ----------
@@ -17581,11 +17655,13 @@ function rivOnAnswer(m) {
 }
 
 function mpOnMsg(m) {
+  if (m.t === 'cut') { if (MP.role === 'guest') cutFromHost(m); return; }
   if (MP.role === 'host') {
     if (m.t === 'rejoin' && MP.live && !MP.waiting) {   // the friend's line dropped and is back: carry on where we were
       LINK.gone = false;
       if (mpRival()) { const n = game.nations[MP.nid]; if (n) n.human = true; RIV.at = SNAP_EVERY; }
       mpSend({ t: 'back', sv: mpRival() ? null : mpSnapshot() });
+      if (MP.cutMsg && !MP.cutSent && CUT.on) MP.cutSent = mpSend(MP.cutMsg);
       MP.lastSnap = 0;
       toast('Your friend is back.');
       return;
@@ -17596,6 +17672,7 @@ function mpOnMsg(m) {
       if (mpRival()) { const n = game.nations[MP.nid]; n.human = true; n.hostile = n.hostile || false; RIV.prev = {}; RIV.pend = {}; RIV.lastUnits = null; }
       MP.waiting = false; closeModal();
       mpSend({ t: 'hello', style: MP.style, nid: MP.nid, sv: mpSnapshot() });
+      if (MP.cutMsg && !MP.cutSent && CUT.on) MP.cutSent = mpSend(MP.cutMsg);   // a scene that started before the friend was in
       if (mpRival()) RIV.at = SNAP_EVERY;            // and the world straight after
       const c0 = MP.conn; MP.conn = null;          // (this one is for the host only)
       notify('🎮 Your friend has joined', mpRival() ? `They run a realm of their own (where ${game.nations[MP.nid].full} was): every building, vehicle and tech, just like you. Trade, make peace or fight: it's up to you both.` : 'You share this empire: both of you can give any order.');
@@ -17806,7 +17883,7 @@ function checkFresh() {
       if (!live || +live <= +mine[1]) return;
       let tried = null; try { tried = sessionStorage.getItem('gt-fresh'); } catch (e) { /* private mode */ }
       if (tried === live) return;
-      try { sessionStorage.setItem('gt-fresh', live); } catch (e) { return; }   // can't remember the try: don't risk a loop
+      try { sessionStorage.setItem('gt-fresh', live); sessionStorage.setItem('gt-fresh-now', '1'); } catch (e) { return; }   // can't remember the try: don't risk a loop ('gt-fresh-now': this reload is not the player opening the game)
       saveGame(); noSave = true;
       location.reload();
     }).catch(() => {});
@@ -17862,6 +17939,10 @@ function start() {
   else if (params.has('shared')) { /* the banner says it all */ }
   else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 10 s.`);
   else tutStart();                                 // a new world: the tutorial offers itself (one tap to say no thanks)
+  // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy
+  // someone sent, not the friend's side of a multiplayer game: the host's scene comes to them)
+  let freshReload = false; try { freshReload = sessionStorage.getItem('gt-fresh-now') === '1'; sessionStorage.removeItem('gt-fresh-now'); } catch (e) { /* private mode */ }
+  if (RESUME && !noSave && !params.has('shared') && MP.role !== 'guest' && !freshReload && (!navigator.webdriver || params.has('cuttest'))) setTimeout(() => { try { cutOnOpen(); } catch (e) { console.error(e); } }, 1200);
 
   const step = 1 / CFG.tickHz;
   let last = performance.now(), acc = 0, hudT = 0;
@@ -17911,7 +17992,6 @@ function start() {
     if (slowT >= 10) { if (!slowSaid && slowFrames > slowN * 0.6) { slowSaid = true; toast('Your realm is very big, so the game runs slower than real time to keep the screen responsive.'); } slowT = 0; slowFrames = 0; slowN = 0; }
   }
   requestAnimationFrame(frame);
-  cutPreview();
 }
 
 // handy for debugging/testing in the browser console
@@ -17921,5 +18001,5 @@ window.__game = { TOUCH, mouse, game, cam, CFG, SEED, tick: tickAll, tickOne: ti
   render, followBody, stopFollow, sunPos, wallGarrisons, buildDysonRocket, launchDyson, sendBomber, fireIPBM, setBombing, dysonPower, buildBridge, bridgePlan, POLAR, claim, isLand, launchRocket, makeStation, buyShuttle, toggleEngine, orbitOf, DISK, keys, showBuildingCard, refreshCard, openDiplomacy, aiConsider, doTrade, aiPeace, aiAlly, allianceOf, getOp, addOp, atWar, setWar, settlementLand, guardedAttack, autoDefend, buyVehicle, orderUpgrade, fleetSummary, tierOpen, addCar, seaCrossing, settleExpedition, takeWheel, completeTech, setPct, setTroopPct, roadsList: () => roads, buildRoads, netGraph, findRoute, connectPlan, connectToRoad, wallPlan, pickWallEnd, strikePlan, strikeReach, techIn, goldBoost, haulProf, NET, defenseMult, nextVehicle, driveStep: (e, dt) => driveStep(e, dt), removeBuilding, TECH, unitStats, garrisons, totalUnits, launchAttack, frontWith, setTool, confirmGhost, setCmd, clickAt, commandClick,
   routesTo, dispatchSupplies, linkStats, techCost, pickTech, playerTechScore, resourceProfile, research: () => game.research, hasDep, oilKnown, W, frontier, tileCenter,
   stopSaving: () => { noSave = true; }, scanAiBorders, dbgAI: () => ({ borders: [...aiBorders.keys()], gaps: [...aiGap.entries()].map(([k, v]) => k + ':' + Math.round(v.d)), dipTimer, borderTimer, offerTimer }), aiOffers, aiRelations, driftOpinions, SVG, RAS, SPR, debugOff, terraOf, planetTerra, poweredTerraformers, terraNeed, stepPlanetTerraform, compFx, compOf, bestComputer, upgradeComputer, researchPeople, SHUTTLE_MK, upgradeShuttle, shRange, canReachWorld, craft, CRAFTS, aiCompute, aiState, showAIPanel, stepAIs, aiDoRoads, aiDoGambit, aiDoWar, aiDoBuild, aiDoTrade, roadsList2: () => roads, invPull, invOf, lootSettlement, lootNation, sourceSettlement, stepInventories, skyWorldPos, foreignSkyClick, setGameMode, MODE, modePicker, aiUnitCap, aiTreaty, signTreaty, treaty, aiSurrender, doSurrender, warLosing, nationWorth, termsValue, askAll, openDiplomacyAll, aiNeeds, surrenderDialog, fearOf, showMarket, marketTrade, rushSite, rushCost, hireTroops, mercCost, treasury, orderStation, padBusy, myStations, wallState, fortState, damageWall, damageFort, wallMax, fortMax, showWallCard, wallNear, fortNear, buyWallUpgrade, upgradeCost, wallGroupOf, wallsAfterWar, stepRepairs, ironWallCross, viaLink, landWay, keepOnLand, shipGoods, crossesWater, tradePath, shoreOf, landGroup, overland, wet, tradeEnd, tilePath, intraArrive, stationNearSettlement, carProf };
-Object.assign(window.__game, { TUT, tutStart, tutAct, TUT_STEPS, SND, toggleMute, stepSound, sndTapBuilder, crewPos, sndZoom, startMega, megaOf, megaFrac, drawWarpDrive, warpFree, setFallBack, gunRange, rangeEdge, carGo, landOf, sameLand, markNet, roadWorks, setInsignia, checkVictory, aggression, viewingWorld, returnToMap, saneCamera, LV, razeOrder, razeRefund, paidFor, askRaze, askAbort, aiRefuse, playStyle, landChance, hubGone, requestPorter, askPorter, porterPick, porterHop, carRefit, importAndBuy, buyImportPlan, shortLine, domainCount, sendConsignment, rocketPorts, showInsignia, domHex, worldSave, loadGame, fleetTarget, FLEET, wallLine, owner, aiOf, countryOf, building, MP, LINK, MP_NET, mpMakeCode, mpReadCode, mpCodeSeed, mpWatch, mpDrop, mpSetup, mpJoin, mpSnapshot, toGuestView, mpApply, RIV, rivWorldMsg, rivRealmMsg, buildWall, sowFields, stepSowing });
+Object.assign(window.__game, { CUT, cutStart, cutEnd, cutState, cutOnOpen, cutRaiseKings, cutGangUp, askCreative, debugOn, homeRivals, TUT, tutStart, tutAct, TUT_STEPS, SND, toggleMute, stepSound, sndTapBuilder, crewPos, sndZoom, startMega, megaOf, megaFrac, drawWarpDrive, warpFree, setFallBack, gunRange, rangeEdge, carGo, landOf, sameLand, markNet, roadWorks, setInsignia, checkVictory, aggression, viewingWorld, returnToMap, saneCamera, LV, razeOrder, razeRefund, paidFor, askRaze, askAbort, aiRefuse, playStyle, landChance, hubGone, requestPorter, askPorter, porterPick, porterHop, carRefit, importAndBuy, buyImportPlan, shortLine, domainCount, sendConsignment, rocketPorts, showInsignia, domHex, worldSave, loadGame, fleetTarget, FLEET, wallLine, owner, aiOf, countryOf, building, MP, LINK, MP_NET, mpMakeCode, mpReadCode, mpCodeSeed, mpWatch, mpDrop, mpSetup, mpJoin, mpSnapshot, toGuestView, mpApply, RIV, rivWorldMsg, rivRealmMsg, buildWall, sowFields, stepSowing });
 init();

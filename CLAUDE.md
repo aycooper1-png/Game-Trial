@@ -170,7 +170,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 38 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 39 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -349,10 +349,10 @@ lines). The order of sections in the file:
     or wall was in the blast. `byType` and `buildingAt` keep one index per world's building list (`byTypeIdx`,
     `bldMaps`), so `useWorld` no longer bumps `bldVer` / `graphVer`. The per-route step work skips resources neither
     end makes and empty quays. `CAR_THINK_MS` is a `let` so tests can lift it.
-- **Cutscenes (round 25, previews only so far)** (just before the tutorial section): `CUT` (state: `on`, `id`, `t`, `v0`
+- **Cutscenes (round 25)** (just before the tutorial section): `CUT` (state: `on`, `id`, `t`, `v0`
   = the camera to return to, `S` = the scene's data: `main` (your main territory: `cutMain`), `rivals` (`cutRivals`),
   `cover` = the scene's own picture covers the screen so the game isn't drawn), the overlay canvas `cutCv` (`#cut`,
-  styles at the end of `style.css`; `body.cutting` hides every other element), `cutStart(id, { one, rivals, done })`,
+  styles at the end of `style.css`; `body.cutting` hides every other element), `cutStart(id, { one, rivals, main, level, done })`,
   `cutEnd`, `cutBefore(dt)` (moves the camera, from `frame()` before `render`) and `cutAfter()` (draws over the game,
   after `render`). In `frame()`: `if (CUT.on) acc = 0` (paused, multiplayer too), no pan keys or camera animation, and
   `render` is skipped while `CUT.cover`. `saveGame` and the key handler do nothing while `CUT.on`. Scenes:
@@ -361,9 +361,20 @@ lines). The order of sections in the file:
   `CUT_TEXT`. Drawing: `cutText` (letter by letter, wrapped, `cutN`), `cutSky`, `cutFade`, `cutRing`, `cutBoom`,
   `cutKing` / `cutKings` (ranks) / `cutHall`, `cutAlienShip`, `cutDreadnought`, `cutAlien`, `cutHand`, `cutGalaxy`
   (drawn once), `cutCockpit`, `cutBlackHole`, `cutCrater` / `cutEjecta` / `cutFireball` / `cutSmoke` / `cutPlume` (the impact), `cutPlanetZoom` /
-  `cutPlanet` / `cutPlanetOnScreen`, `cutCam`. **Previews:** `cutPreview()` (end of `init`) plays `?cutscene=<id>`
-  (`&one=1` for a single king) over the saved world and changes nothing. Ships: `cutAlienShip(g, x, y, s, t, ang, { shadow, fire })`, `cutDreadnought(g, x, y, s, t, charge, ang)` (seen from above; `ang` = where the nose points), `cutShipFlare`, `cutBarePlanet`. **Not yet done:** the triggers, the
-  difficulty and alliance changes, the new world after an alien scene, multiplayer, the name option and the warning.
+  `cutPlanet` / `cutPlanetOnScreen`, `cutCam`. Ships: `cutAlienShip(g, x, y, s, t, ang, { shadow, fire })`, `cutDreadnought(g, x, y, s, t, charge, ang)` (seen from above; `ang` = where the nose points), `cutShipFlare`, `cutBarePlanet`. (The `?cutscene=` preview links of the approval rounds are gone.)
+  **When they play** (right after `cutRivals`): `game.cutState` = `{ seen, kings, doomed, pending, mode0 }` (saved with
+  the home world in `saveGame` / `loadGame`; `cutState()` makes it). `askCreative` (the stern question; `toggleDebug`
+  calls it when switching on) → `debugOn` (the old switching-on code) and, once, `cutPlay('creative')`. `init` calls
+  `cutOnOpen` 1.2 s after loading a saved game, except: a copy someone sent, the multiplayer guest, the game's own
+  update reload (`checkFresh` sets `sessionStorage` `gt-fresh-now`, read and cleared in `init`), and a Playwright browser
+  (`navigator.webdriver`) unless the URL has `&cuttest=1`. `cutOnOpen`: an owed scene (`pending`) → `cutWipe`; no rival
+  on the home world (`homeRivals`) → `cutWipe('galaxy')`; `doomed` or mode Murder → `cutWipe('aliens')`; else
+  `cutRaiseKings` (level = kings count, max 3; mode up two in `CUT_MODES` or Murder with one rival; `cutGangUp`; level 3
+  sets `doomed`). **Everything is saved before the scene starts.** `cutWipe` ends with `newGame(mode0)`. Multiplayer:
+  `cutPlay` (host) sends `{ t: 'cut', id, level, one, main, rivals }` (`MP.cutMsg`, re-sent on `hello` / `back` if the
+  friend wasn't in), the guest's `mpOnMsg` → `cutFromHost`; after an alien scene the guest also calls `newGame`.
+  Renaming: `setInsignia(C, hex, sign, name)` (an MP order already), `cleanName`, `NAME_MAX` (20), `escAttr`, the
+  `#ins-name` box in `showInsignia`.
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -836,7 +847,7 @@ a simpler way to track Earth's goods instead of individual porters.
   dashes on a long road or rail line can sit a fraction of a pixel differently; zoomed far out, overlapping house dots
   are drawn once. Nothing else should look different (checked picture by picture at 7 zooms).
 
-### Round 25 (2026-11-28): cutscenes for creative mode (in progress: previews shown, waiting for approval)
+### Round 25 (2026-11-28/29): cutscenes for creative mode (approved and in the game, v39)
 The owner's design, in their words where possible (answers of 2026-11-28):
 - **Scene 1, creative mode switched on:** the view slowly zooms out from what the player is looking at to the whole
   planet, a little further; after a few seconds a **red pulse/shockwave** goes out from the player's territory, off
@@ -900,7 +911,19 @@ The owner's design, in their words where possible (answers of 2026-11-28):
   the same place and the same size, the planet seen from afar, smoke trailing out of it, rocks flung into space. The
   "chunk out of the planet" is now **a vast crater with molten rock in it** (`CUT_CRATER` = 0.28 of the planet's
   radius, *AI's number*), not a bite out of the rim. Helpers: `cutNear`, `cutCraterPx`, `cutRand`, `cutCrater`,
-  `cutEjecta`, `cutFireball`, `cutSmoke`, `cutPlume` (`cutBitten` is gone). Waiting for the owner's approval again.
+  `cutEjecta`, `cutFireball`, `cutSmoke`, `cutPlume` (`cutBitten` is gone). The laser aims at the middle of the main
+  territory, wherever it is (owner asked; told so).
+- **Approved (2026-11-29): "Perfect, push all of this onto the game itself."** Wired in (code map, "Cutscenes"). *AI's
+  choices:* the switch-on question's wording ("Break the laws of this world? … The world will remember this."; buttons
+  Do it anyway / Leave the world alone); "rivals" = computer nations alive with land on the home world (in Rivals the
+  other human counts); ganging up = one alliance of all of them, any alliance or treaty you had with them dropped, their
+  opinion of you −60, and war with you where the mode allows wars (Peaceful: no war); the kings scene counts each time
+  even when the mode can't go higher (only the third makes the next open fatal); a new world after an alien scene
+  starts in the mode the player had before the kings first raised it; in multiplayer the host's scene goes to the
+  guest (only the host can switch creative on), and if the guest isn't connected when the host opens the game the scene
+  is sent when they join (if still playing); after an alien scene the guest leaves the multiplayer game too and goes back
+  to their own single-player game (a fresh world if they have none: their own save is not deleted). Names: up to 20
+  letters, numbers, spaces and . ' -.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -978,6 +1001,11 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     scan across world swaps; the still picture of the route lines follows a new route; off-screen labels aren't drawn).
     Tools for speed work: `perf_eq.mjs` (old vs new, prints IDENTICAL or the differences) and `perf_bench.mjs`
     (ms per step and per frame); both take a `{k, v}` save file or a Send-my-game payload such as the fixture.
+  - Round 25: `r25` (phone size: the stern question and both answers; the warning scene, paused, once per game; reopening:
+    kings with 7 rivals → Murder, all allied and at war, saved first; kings2 (easy → hard); kings3 → doomed; the update
+    reload plays nothing; the aliens, owed and replayed if closed, then a fresh world; the galaxy with no rival; one rival
+    → Murder and one king; renaming), `r25mp` (`node r25mp.mjs coop` and `rivals`: both players see the host's scene, and
+    an alien scene sends both to a fresh world). Both need `&cuttest=1` (in the scripts).
   - Round 17 fixes: `r17fix` (one territory: no "shipped in" wording; upgrades of parked haulers and of one walking in
     empty to load; Connect to road far away and greyed; Request porter across a sea route; importing to buy a hauler
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
@@ -992,6 +1020,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     step 1, "No thanks" closes at once). Run `node r16tut.mjs` and `node r16tut.mjs phone`. It must start with a fresh
     browser (no saved game), because a saved game skips the offer.
   - Saving: `r5save`. Other files are older one-off checks.
+  - Round 25 changed how tests switch creative mode on: call `debugOn()` (`toggleDebug()` now opens the warning first);
+    `r6c` and `mob5` tap the button, so they press "Do it anyway" and wait for the scene to end. `r7a` (old one-off) fails
+    at the colony step on the published v38 code too: its pad isn't finished in time (timing-dependent), not a new bug.
 - **Timing:** tests give the game a fixed amount of time. Since real loads, building takes longer, and some loops were
   lengthened. An error like "Cannot read properties of undefined" right after a build loop usually means the building
   wasn't finished in time. Check that before assuming a bug.
@@ -1038,8 +1069,9 @@ End commit messages with whatever attribution lines your own environment require
 - Round 23: the friend's game still runs below real time on a desktop (about 0.55 game seconds per second here, most
   of it drawing 1,788 porters in this machine's software graphics); on his phone it will be slower but should no
   longer stop. Not tried on his phone yet.
-- Round 25: the cutscenes exist only as previews (`?cutscene=…`); nothing triggers them yet. Not seen on a real
-  iPhone; checked in Chrome at phone and desktop sizes, picture by picture.
+- Round 25: the cutscenes were not seen on a real iPhone (Chrome at phone and desktop sizes, picture by picture), nor in
+  multiplayer between two real devices (two tabs of one browser). A scene triggered by the host opening the game while
+  the friend is not connected yet reaches the friend only if it is still playing when they join.
 - Round 24: speed was measured in desktop Chrome with software graphics, not on an iPhone (whose canvas works
   differently: the gains in drawing calls should carry over, the exact numbers won't). Other worlds still run in full
   every step (to keep the game identical); a world of ~460 buildings costs ~2–3 ms a step here. Panning still draws

@@ -8,6 +8,8 @@ await page.evaluate(() => localStorage.clear()); await page.reload();
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 90000 });
 await page.evaluate(() => { window.__game.toggleCmdMenu(true); });
 await page.tap('#cmdmenu [data-act="debug"]');
+await page.tap('#md-btns button.danger');                         // "Do it anyway" (round 25's warning)
+await page.waitForFunction(() => !(0, eval)('CUT.on'), null, { timeout: 60000 });
 await page.evaluate(() => { const G = window.__game, A = G.activeCountry(); const spotIn = (type, r0 = 3) => { for (let r = r0; r < 14; r++) for (let dx = -r; dx <= r; dx++) for (const dy of [-r, r]) { const i = G.idx(Math.floor(A.lx) + dx, Math.floor(A.ly) + dy); if (!G.canBuild(i, type)) return i; } return -1; };
   G.tryBuild(spotIn('airport', 5), 'airport'); G.tryBuild(spotIn('silo', 7), 'silo'); for (let k = 0; k < 2400; k++) G.tick(0.05); document.querySelectorAll('#notes .note').forEach(n => n.remove()); G.toggleCmdMenu(true); });
 await page.waitForTimeout(800);

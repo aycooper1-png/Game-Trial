@@ -25,7 +25,7 @@ const open = async (opts = {}) => {
 // 1
 {
   const { ctx, page, mine } = await open({ ios15: true });
-  await page.evaluate(() => { (0, eval)('toggleDebug()'); const G = window.__game, C = G.activeCountry(); for (let r = 3; r < 14; r++) for (let dx = -r; dx <= r; dx++) { const i = G.idx(Math.floor(C.lx) + dx, Math.floor(C.ly) + r); if (!G.canBuild(i, 'base') && G.countryAt(i) === C) { G.tryBuild(i, 'base'); return; } } });
+  await page.evaluate(() => { (0, eval)('debugOn()'); const G = window.__game, C = G.activeCountry(); for (let r = 3; r < 14; r++) for (let dx = -r; dx <= r; dx++) { const i = G.idx(Math.floor(C.lx) + dx, Math.floor(C.ly) + r); if (!G.canBuild(i, 'base') && G.countryAt(i) === C) { G.tryBuild(i, 'base'); return; } } });
   for (const z of [0.35, 0.05, 0.01, 0.002, 8, 30]) { await page.evaluate(z => { const G = window.__game, C = G.activeCountry(); G.cam.zoom = z; G.cam.x = C.lx; G.cam.y = C.ly; }, z); await page.waitForTimeout(500); }
   const lbl = await page.evaluate(() => { let n = 0; const g = document.getElementById('game').getContext('2d'), f = g.roundRect; g.roundRect = function (...a) { n++; return f.apply(this, a); }; (0, eval)('render()'); g.roundRect = f; return n; });
   say('as on iOS 15: every zoom draws without errors, and rounded labels are drawn', mine.length === 0 && lbl > 0, { errors: mine.slice(0, 3), labels: lbl });
@@ -84,7 +84,7 @@ const open = async (opts = {}) => {
   const { ctx, page, mine } = await open();
   const r = await page.evaluate(() => {
     const G = window.__game, g = G.game, E = s => (0, eval)(s), A = G.arrays();
-    E('toggleDebug()'); G.stopSaving();
+    E('debugOn()'); G.stopSaving();
     const types = Object.keys(E('CFG').buildings), byType = E('byType'), siteBlds = E('siteBlds');
     let checks = 0, bad = [];
     const check = tag => {

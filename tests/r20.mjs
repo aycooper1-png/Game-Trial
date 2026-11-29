@@ -21,7 +21,7 @@ const pinch = async (from, to) => {
 };
 const st = () => page.evaluate(() => { const G = window.__game; return { zoom: +G.cam.zoom.toPrecision(3), view: G.viewingWorld(), cmd: document.getElementById('cmdmenu').classList.contains('show'), fingers: (0, eval)('fingers.size') }; });
 const say = (what, ok, extra) => console.log((ok ? 'ok   ' : 'FAIL ') + what, extra === undefined ? '' : JSON.stringify(extra));
-await page.evaluate(() => { const E = s => (0, eval)(s); E('tutEnd()'); E('toggleDebug()'); const G = window.__game; for (let k = 0; k < 600; k++) G.tick(0.05); });
+await page.evaluate(() => { const E = s => (0, eval)(s); E('tutEnd()'); E('debugOn()'); const G = window.__game; for (let k = 0; k < 600; k++) G.tick(0.05); });
 for (let k = 0; k < 14; k++) await pinch(300, 40);
 // (each swipe ends with the finger resting: otherwise Chrome's touch simulator treats it as a fling and swallows the next tap)
 for (let k = 0; k < 4; k++) { await touch('touchStart', [[300, 600]]); for (let j = 1; j <= 6; j++) await touch('touchMove', [[300 - j * 40, 600 - j * 60]]); await page.waitForTimeout(150); await touch('touchMove', [[60, 240]]); await page.waitForTimeout(150); await touch('touchEnd', []); }

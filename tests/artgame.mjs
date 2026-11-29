@@ -8,7 +8,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload();
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
 const c = await page.evaluate(() => {
   const G = window.__game, g = G.game; G.stopSaving();
-  (0, eval)('toggleDebug()');
+  (0, eval)('debugOn()');
   const A = G.activeCountry(), cx = Math.floor(A.lx), cy = Math.floor(A.ly);
   for (let k = 0; k < 6; k++) { A.people = A.cap + 400; G.setPct(100); G.startPush(cx + [30, -30, 0, 0, 25, -25][k], cy + [0, 0, 30, -30, 25, -25][k]); for (let s = 0; s < 240; s++) G.tick(0.05); }
   const types = ['farm', 'cabin', 'camp', 'base', 'fort', 'turret', 'mortar', 'airdef', 'station', 'port', 'airport', 'burner', 'oilplant', 'reactor', 'solar', 'chipfab', 'datacenter', 'computer', 'pad', 'lpad', 'silo', 'refinery', 'derrick', 'receiver', 'settlement'];

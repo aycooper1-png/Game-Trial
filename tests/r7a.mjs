@@ -14,7 +14,7 @@ const out = await page.evaluate(() => {
   // 1. creative on, spend, off: stock restored, map kept
   const before = JSON.stringify(Object.fromEntries(Object.entries(A.res).map(([k, v]) => [k, Math.round(v)])));
   const owned0 = g.ownedCount;
-  (0, eval)('toggleDebug()');
+  (0, eval)('debugOn()');
   run(3);
   log.push(['creative on', g.debug, 'wood', Math.round(A.res.wood)]);
   (0, eval)('toggleDebug()');

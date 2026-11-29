@@ -6,6 +6,8 @@ await page.goto('http://localhost:8765/?seed=42');
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
 await page.evaluate(() => window.__game.toggleCmdMenu(true));
 await page.click('#cmdmenu [data-act="debug"]');
+await page.evaluate(() => document.querySelector('#md-btns button.danger').click());   // "Do it anyway" (round 25's warning)
+await page.waitForFunction(() => !(0, eval)('CUT.on'), null, { timeout: 60000 });   // the warning scene plays out
 const out = await page.evaluate(() => {
   const G = window.__game, g = G.game, log = [];
   G.stopSaving();

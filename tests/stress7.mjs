@@ -43,7 +43,7 @@ for (const mode of modes) {
     log.push(['sim 25 min', Math.round(performance.now() - t0) + 'ms', 'actions', actions, 'owned', g.ownedCount, 'blds', g.buildings.length, 'techs', g.research.done.size, 'nations alive', g.nations.filter(n => n.alive).length, 'cars', g.cars.length, 'over', !!g.over]);
     log.push(['bad', bad.slice(0, 6).join(' | ') || 'none', 'deposits', G.deposits ? G.deposits.length : '?']);
     // creative on/off twice
-    (0, eval)('toggleDebug()'); for (let k = 0; k < 60; k++) G.tick(0.05); G.debugOff(); (0, eval)('toggleDebug()'); G.debugOff();
+    (0, eval)('debugOn()'); for (let k = 0; k < 60; k++) G.tick(0.05); G.debugOff(); (0, eval)('debugOn()'); G.debugOff();
     check('creative'); log.push(['after creative cycles', bad.length, 'debug', g.debug]);
     // snapshot round trip, as a multiplayer friend would get it
     const t1 = performance.now(); const snap = G.mpSnapshot(); const t2 = performance.now();
