@@ -16,7 +16,8 @@ const out = await page.evaluate(() => {
   E(`dipAction(game.nations[${n.id}], 'trade')`);
   E(`dipDraft.ask.res = {}; dipDraft.give.res = { wheat: 5 }; dipAction(game.nations[${n.id}], 'trade')`);   // a small gift
   E(`dipAction(game.nations[${n.id}], 't:nonagg')`);
-  for (let k = 0; k < 40 * 20; k++) G.tick(0.05);   // 40 s: answers come back and would have faded before
+  for (let k = 0; k < 200 * 20 && (g.envoys || []).length; k++) G.tick(0.05);   // round 30: couriers walk there and back
+  for (let k = 0; k < 40 * 20; k++) G.tick(0.05);   // then 40 s: answers that would have faded before
   log.push(['answers still on screen after 40 s', [...document.querySelectorAll('#notes .note.stay')].map(x => x.innerText.replace(/\s+/g, ' ')).join('\n   ')]);
   E(`openDiplomacy(game.nations[${n.id}])`);
   log.push(['on the panel', document.querySelector('.dp-replies')?.innerText.replace(/\n/g, ' | ')]);

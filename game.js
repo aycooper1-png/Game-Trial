@@ -6891,6 +6891,47 @@ function bridgeRoadPlan(br) {
   const stone = lines.reduce((t, L) => t + Math.max(CFG.roads.connectMin, Math.ceil(L.len * CFG.roads.connectPerTile)), 0);
   return { lines, cost: { stone } };
 }
+// round 30: each end of a bridge is connected on its own, to the nearest road (or settlement) of the territory on that
+// side. The first end connected also lays the road over the bridge; the second only runs up to its end of the deck.
+const brEndTile = (br, w) => (w === 's' ? br.s : br.b);
+const deckRoaded = br => br.tiles.every(t => NET[t] & 1);   // a road runs all the way over the deck
+// is this end joined to a road on its own side (a road tile, not the deck, right beside the end)?
+function bridgeEndDone(br, w) {
+  const e = brEndTile(br, w), deck = new Set(br.tiles), x = e % W, y = (e / W) | 0;
+  if (!deckRoaded(br)) return false;
+  for (const [dx, dy] of D8) { const t = idx(x + dx, y + dy); if (inb(x + dx, y + dy) && !deck.has(t) && (NET[t] & 1) && landmass[t] === landmass[e]) return true; }
+  return false;
+}
+// the road for one end: { line, cost } or { why }
+function bridgeEndPlan(br, w) {
+  const e = brEndTile(br, w), f = brEndTile(br, w === 's' ? 'b' : 's'), C = countryAt(e);
+  if (!C) return { why: 'Not your land at this end' };
+  if (bridgeEndDone(br, w)) return { why: 'Already connected' };
+  const deck = new Set(br.tiles), ex = e % W, ey = (e / W) | 0;
+  let to = -1, td = Infinity;
+  for (const R of [CFG.roads.connectReach, CFG.roads.connectFar]) {
+    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+      const d = dx * dx + dy * dy;
+      if (d >= td || d > R * R || !inb(ex + dx, ey + dy)) continue;
+      const t = idx(ex + dx, ey + dy);
+      if (t === e || deck.has(t) || countryAt(t) !== C || landmass[t] !== landmass[e]) continue;
+      if ((NET[t] & 1) || building[t] === BLD_CODE.settlement) { td = d; to = t; }
+    }
+    if (to >= 0) break;
+  }
+  if (to < 0) return { why: `No road or settlement of ${C.short} near this end` };
+  const line = makeLine(to, e, sideOf(to), true, 60000);
+  if (!line) return { why: 'No way over your land from this end to a road' };
+  if (!roadThroughWalls(line, true)) return { why: 'A wall is in the way: roads go through a wall only at its fortresses' };
+  const lines = [{ ...line, a: to, b: e, side: sideOf(to) }];
+  if (!deckRoaded(br)) { const D = makeLine(e, f, sideOf(e), true, 4000); if (D) lines.push({ ...D, a: e, b: f, side: sideOf(e) }); }   // the first end also lays the road over the deck
+  return { lines, cost: { stone: lines.reduce((t, L) => t + Math.max(CFG.roads.connectMin, Math.ceil(L.len * CFG.roads.connectPerTile)), 0) } };
+}
+// which way an end faces, in words ("north end"), seen from the other end
+function bridgeEndName(br, w) {
+  const e = brEndTile(br, w), f = brEndTile(br, w === 's' ? 'b' : 's'), dx = e % W - f % W, dy = ((e / W) | 0) - ((f / W) | 0);
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'east' : 'west') : (dy > 0 ? 'south' : 'north');
+}
 let bridgeSel = null;
 function showBridgeCard(br) {
   if (!br || !game.bridges.includes(br)) { bridgeSel = null; return showBuildingCard(null); }
@@ -6904,15 +6945,33 @@ function showBridgeCard(br) {
   if (br.closing) lines.push('<span class="a">Coming down as soon as the traffic on it has crossed.</span>');
   const btns = [];
   if (!br.closing) {
-    if (!bridgeRoaded(br)) btns.push(P.lines.length ? { label: `Connect to road · ${P.cost.stone} stone`, cls: 'go', off: !C || C.res.stone < P.cost.stone, act: () => { bridgeConnect(key); showBridgeCard(br); } } : { label: 'Connect to road: no settlement near', off: true, act: () => {} });
+    for (const w of ['s', 'b']) {                 // round 30: each end on its own
+      const EP = bridgeEndPlan(br, w), EC = countryAt(brEndTile(br, w)), nm = bridgeEndName(br, w);
+      if (EP.why === 'Already connected') continue;
+      btns.push(EP.why ? { label: `Connect the ${nm} end: ${EP.why.charAt(0).toLowerCase() + EP.why.slice(1)}`, off: true, act: () => {} }
+        : { label: `Connect the ${nm} end · ${EP.cost.stone} stone`, cls: 'go', off: !EC || EC.res.stone < EP.cost.stone, act: () => { bridgeConnect(key, w); showBridgeCard(br); } });
+    }
     if (!br.up) btns.push({ label: `Upgrade · ${costText(up)}`, off: !C || !!missingFor(up, C), act: () => { bridgeUpgrade(key); showBridgeCard(br); } });
     btns.push({ label: 'Deconstruct', act: () => showModal(`<div class="md-title">Deconstruct this bridge?</div><div class="md-body">Are you sure? You get back ${Math.floor(bridgeCost(br.len).stone / 2)} stone (half of what it cost). Nothing new will be routed over it; it comes down once the traffic on it has crossed. Roads and rail lines over it are cut.</div>`, [{ label: 'Yes, deconstruct', cls: 'danger', act: () => { bridgeClose(key); showBridgeCard(br); } }, { label: 'No', act: () => {} }]) });
   }
   fillCard(lines, btns);
 }
-function bridgeConnect(key) {
+function bridgeConnect(key, w) {
   const br = bridgeByKey(key);
   if (!br) return false;
+  if (w === 's' || w === 'b') {                    // round 30: one end, paid by the territory on that side
+    const EP = bridgeEndPlan(br, w), EC = countryAt(brEndTile(br, w));
+    if (EP.why) { toast(EP.why); return false; }
+    if (EC.res.stone < EP.cost.stone) { toast(`Not enough stone: ${EP.cost.stone} needed.`); return false; }
+    EC.res.stone -= EP.cost.stone;
+    for (const L of EP.lines) {
+      roadThroughWalls(L);
+      roads.push({ pts: L.pts, cum: L.cum, len: L.len, tiles: L.tiles, key: 'br' + Math.min(L.a, L.b) + ':' + Math.max(L.a, L.b), side: L.side, kind: 'road', a: L.a, b: L.b, bridge: true });
+    }
+    markNet(); graphVer++; planCache.key = null; game.netDirty = true;
+    toast(`The ${bridgeEndName(br, w)} end is connected (${EP.cost.stone} stone).`);
+    return true;
+  }
   const P = bridgeRoadPlan(br), C = countryAt(br.s) || countryAt(br.b);
   if (!P.lines.length || !C) { toast('No settlement of yours near either end to connect.'); return false; }
   if (C.res.stone < P.cost.stone) { toast(`Not enough stone: ${P.cost.stone} needed.`); return false; }
@@ -7253,6 +7312,45 @@ function porterArrive(v, C, act, J) {
     floatText(v.x, v.y - 1, `A ${FLEET.car.tiers[v.tier].name.toLowerCase().replace(/s$/, '')} lifts off for ${WORLDS[to].short}`, '#f2c14e');
     v.gone = true; v.job = null;
   }
+}
+// ---------- round 30: Request boat (train, plane) at a port (station, airport) ----------
+// An idle vessel of that kind moves over from your other route that can best spare one (least waiting per vessel,
+// never a route's last) to this hub's route with the fewest. Boats and planes come from any route on this world;
+// trains only along connected rail lines (owner). It's on its way for the time the trip takes, then joins the route.
+const HUB_LINK = { port: 'sea', station: 'rail', airport: 'air' };
+const VESSEL_WORD = { sea: 'boat', rail: 'train', air: 'plane' };
+// the rail lines joined to line L through shared stations
+function railNet(L) {
+  const out = new Set([L]), q = [L];
+  while (q.length) { const X = q.pop(); for (const Y of game.links) if (Y.kind === 'rail' && !out.has(Y) && (Y.a === X.a || Y.a === X.b || Y.b === X.a || Y.b === X.b)) { out.add(Y); q.push(Y); } }
+  return out;
+}
+// what a request would do: { to, from, V, secs } or { why }
+function vesselPlan(hub) {
+  const b = buildingAt(hub), kind = b && HUB_LINK[b.type];
+  if (!kind) return { why: 'Not a port, station or airport' };
+  const mine = game.links.filter(L => L.kind === kind && (L.a === hub || L.b === hub) && countryAt(L.a) && countryAt(L.b));
+  if (!mine.length) return { why: `No ${kind === 'sea' ? 'sea route' : kind === 'rail' ? 'rail line' : 'air route'} from here yet` };
+  const to = mine.slice().sort((p, q) => p.ships.length - q.ships.length)[0];
+  const net = kind === 'rail' ? railNet(to) : null;
+  const waiting = L => (boxSum(L.out.a) + boxSum(L.out.b) + [...L.req.a, ...L.req.b].reduce((t, q) => t + boxSum(q.res), 0)) / Math.max(1, L.ships.length);
+  const donors = game.links.filter(L => L.kind === kind && !mine.includes(L) && countryAt(L.a) && countryAt(L.b) && (!net || net.has(L))
+    && L.ships.filter(V => !(V.transit > 0)).length >= 2 && L.ships.some(V => !V.cargo && !(V.transit > 0)));
+  if (!donors.length) return { why: kind === 'rail' ? 'No connected rail line can spare a train (each keeps at least one)' : `No other route can spare a ${VESSEL_WORD[kind]} (each keeps at least one)` };
+  const from = donors.sort((p, q) => waiting(p) - waiting(q))[0], V = from.ships.find(x => !x.cargo && !(x.transit > 0));
+  const [vx, vy] = vehiclePos(from, V), [hx, hy] = tileCenter(hub), T = FLEET[V.kind].tiers[Math.max(0, V.tier)];
+  return { to, from, V, secs: Math.max(3, Math.hypot(vx - hx, vy - hy) / Math.max(1, T.speed)) };
+}
+// the order: one vessel moves over to this hub's route
+function requestVessel(hub) {
+  const P = vesselPlan(hub);
+  if (P.why) { toast(P.why); return false; }
+  P.from.ships = P.from.ships.filter(x => x !== P.V);
+  const atA = P.to.a === hub;
+  P.V.t = atA ? 0 : P.to.path.length - 1; P.V.dir = atA ? 1 : -1; P.V.cargo = undefined; P.V.to = -1; P.V.transit = P.secs;
+  P.to.ships.push(P.V);
+  toast(`A ${FLEET[P.V.kind].tiers[Math.max(0, P.V.tier)].name.toLowerCase().replace(/s$/, '')} is on its way here (about ${Math.round(P.secs)} s)`);
+  return true;
 }
 // a called hauler gets off a boat, train, plane or rocket at tile `at` of territory C, and carries on from there
 function porterLands(P, C, at) {
@@ -8094,6 +8192,7 @@ function tick(dt, global = true) {
     // each boat, plane or train on the route shuttles between its ends, loading and unloading at each
     const end = L.path.length - 1;
     for (const V of L.ships) {
+      if (V.transit > 0) { V.transit -= dt; continue; }   // round 30: a requested vessel still on its way over from another route
       const from = V.dir > 0 ? A : B, T = FLEET[V.kind].tiers[V.tier];
       if (V.kind === 'rail') {                     // a train burns wood, oil or power from the domain it's leaving
         if (!from) { V.stalled = true; continue; }
@@ -10103,6 +10202,7 @@ function drawVehicles(z) {
     if (z >= 1.5) pill(sx, sy + s * 0.7, V.towed ? 'being brought to the airport' : V.crashed ? 'crash-landed' : 'no route: waiting', { size: 9.5, fg: V.crashed ? '#ff7a6b' : '#f0a64a' });
   }
   for (const L of game.links) for (const V of L.ships || []) {
+    if (V.transit > 0) continue;                   // (on its way over from another route: not here yet)
     const [wx, wy, ang] = vehiclePos(L, V);
     const [sx, sy] = toScreen(wx, wy);
     if (sx < -60 || sy < -60 || sx > cw + 60 || sy > ch + 60) continue;
@@ -12866,6 +12966,7 @@ function render0() {
   if (!WORLD) drawShipments(z);
   drawSites(z);
   drawPuffs(z);
+  drawEnvoys(z);
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); }
   drawBombers(z); drawIPBMs(z);
   drawBuildPreview(z);
@@ -15532,6 +15633,14 @@ function showStationCard(st) {
   lines.push(`Orbit: ${o.escape ? 'escaping' : `${Math.round(o.pe - DISK.R)} to ${Math.round(o.ap - DISK.R)} tiles up, once round every ${Math.round(o.period)} s`}`);
   fillCard(lines, btns);
 }
+// the Request boat / train / plane button on a hub's card (greyed with the reason when none can come)
+function vesselBtn(b, lines, btns) {
+  const kind = HUB_LINK[b.type], word = VESSEL_WORD[kind], P = vesselPlan(b.i);
+  const coming = game.links.filter(L => L.a === b.i || L.b === b.i).reduce((t, L) => t + L.ships.filter(V => V.transit > 0).length, 0);
+  if (coming) lines.push(`<span class="g">${coming} ${word}${coming > 1 ? 's' : ''} on the way here, as you asked.</span>`);
+  if (!game.links.some(L => L.kind === kind && (L.a === b.i || L.b === b.i))) return;   // no route here yet: nothing to ask for
+  btns.push(P.why ? { label: `Request ${word}: ${P.why.charAt(0).toLowerCase() + P.why.slice(1)}`, off: true, act: () => {} } : { label: `Request ${word}`, act: () => { requestVessel(b.i); refreshCard(true); } });
+}
 function showBuildingCard(b) {
   game.wallSel = null;
   if (!b) { $('bcard').classList.remove('show'); $('bcard').dataset.key = ''; cardOf = -1; roadSel = null; bridgeSel = null; return; }
@@ -15595,11 +15704,13 @@ function showBuildingCard(b) {
       if (coming) lines.push(`<span class="g">${coming} hauler${coming > 1 ? 's' : ''} on the way here, as you asked.</span>`);
       btns.push({ label: `Request ${carWord()}`, act: () => askPorter(b) });
     }
+    if (fk !== 'car') vesselBtn(b, lines, btns);   // round 30: Request boat / plane
     if (F.behind && F.tgt > 0) lines.push(`<span class="a">Upgrading to ${FLEET[fk].tiers[F.tgt].name.toLowerCase()}: ${F.behind} still to refit (${costText(F.leftCost)} left), each as it next calls in.</span>`);
     if (F.up) btns.push({ label: `Upgrade all to ${F.up.name.toLowerCase()} · ${costText(F.upCost)}`, act: () => { orderUpgrade(fk); showBuildingCard(b); } });
   }
   // a rail station: upgrade every train (steam, diesel, electric bullet trains)
   if (b.type === 'station' && !underway(b) && tierOpen('rail') >= 0) {
+    vesselBtn(b, lines, btns);                     // round 30: Request train
     const F = fleetSummary('rail'), T = FLEET.rail.tiers, tiers = {};
     for (const v of F.list) { const n = T[Math.max(0, v.tier)].name; tiers[n] = (tiers[n] || 0) + 1; }
     lines.push(`<b>${F.count} train${F.count === 1 ? '' : 's'}</b>${F.count ? ` (${Object.entries(tiers).map(([n, k]) => `${k} ${n.toLowerCase()}`).join(', ')})` : ': each rail line comes with one'}`);
@@ -16072,7 +16183,7 @@ function renderDiplomacy() {
       <button class="x" id="dp-close">✕</button></div>
     <div class="dp-status">${st}${wars.length ? ` <span class="d">· at war with ${wars.join(', ')}</span>` : ''}</div>
     ${dipMsg ? `<div class="dp-result top">${dipMsg}</div>` : ''}
-    ${(game.envoys || []).filter(e => e.n === n.id).map(e => `<div class="dp-result top"><span class="d">✉ Waiting for their answer: ${e.label.toLowerCase()}</span></div>`).join('')}
+    ${(game.envoys || []).filter(e => e.n === n.id).map(e => `<div class="dp-result top envoy-prog"><b>${e.label}</b><br><span class="a" data-et="${e.n}:${e.t0}">${e.leg != null ? courierText(e) : '✉ Waiting for their answer'}</span></div>`).join('')}
     <div class="lbl">THEIR OPINION OF YOU: ${opWord(op).toUpperCase()} (${Math.round(op)})</div>
     <div class="op-bar"><i style="left:${(op + 100) / 2}%"></i></div>
     ${(n.replies || []).length ? `<div class="lbl">THEIR RECENT ANSWERS</div><div class="dp-replies">${n.replies.map(x => `<div><span class="${x.ok === 'yes' ? 'g' : x.ok === 'no' ? 'r' : 'a'}">${x.ok === 'yes' ? '✓' : x.ok === 'no' ? '✕' : '↔'}</span> ${x.label}: ${x.why} <span class="d">→ ${x.then}</span></div>`).join('')}</div>` : ''}
@@ -16138,10 +16249,13 @@ function dipAction(n, act, tx, ty) {
   // a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later
   const envoy = (label, decide, then) => {
     if ((game.envoys || []).some(e => e.n === n.id && e.label === label)) return say2({ accept: false, why: `Your envoy is already on the way to ${n.short} about this: wait for their answer.` });
-    const C = nearestDomain(n.lx, n.ly), delay = clamp(2 + Math.hypot(n.lx - C.lx, n.ly - C.ly) / 20, 2, 25);   // farther away, longer on the road
-    (game.envoys || (game.envoys = [])).push({ n: n.id, label, at: game.time + delay, decide, then });
-    notify(`✉ Envoy sent to ${n.short}`, `${label}. Their answer comes back in a few seconds.`);
-    return say2({ accept: true, why: `Envoy sent: ${label.toLowerCase()}. Their answer will come as a notification.` });
+    // round 30: a courier you can see on the map carries it there, they decide when it arrives, and their answer comes
+    // when the courier is back. With a computer the message is sent at once; they still take a few seconds to reply.
+    const C = nearestDomain(n.lx, n.ly), wire = bestComputer() >= 0, d = Math.hypot(n.lx - C.lx, n.ly - C.ly);
+    const leg = wire ? 0 : clamp(d / COURIER.speed, COURIER.min, COURIER.max);
+    (game.envoys || (game.envoys = [])).push({ n: n.id, label, decide, then, w: WORLD, wire, t0: game.time, leg, think: wire ? COURIER.think : 0, fx: C.lx, fy: C.ly, tx: n.lx, ty: n.ly, at: game.time + 2 * leg + (wire ? COURIER.think : 0) });
+    notify(wire ? `✉ Message sent to ${n.short}` : `✉ Courier sent to ${n.short}`, wire ? `${label}. They'll answer in a few seconds.` : `${label}. You can watch the courier on the map: their answer comes when it's back (about ${Math.round(2 * leg)} s).`);
+    return say2({ accept: true, why: wire ? `Message sent: ${label.toLowerCase()}.` : `Courier sent: ${label.toLowerCase()}. It's shown on the map.` });
   };
   if (act === 'peace') return envoy('Asking for peace', () => { const r = aiPeace(n); return r.accept ? r : withCounter(n, r, 'peace', {}); }, 'The war is over: your attacks are called off and your troops head home.');
   if (act === 'all') return openDiplomacyAll();
@@ -16249,9 +16363,43 @@ function showCounter(n, label, r) {
 }
 // a nation's recent answers to you, newest first (shown on its panel; the last five are kept)
 function replyLog(n, x) { (n.replies || (n.replies = [])).unshift({ t: game.time, ...x }); n.replies.length = Math.min(n.replies.length, 5); }
+const COURIER = { speed: 10, min: 2, max: 40, think: 4 };   // (AI's numbers) tiles a second, each way's limits, a reply's thinking time with a computer
+// where a courier is: 'out' (on the way there), 'there' (they're deciding), 'back'; and its share of the way
+function courierAt(e) {
+  const t = game.time - e.t0;
+  if (e.leg == null) return { stage: 'out', u: 0 };
+  if (t < e.leg) return { stage: 'out', u: t / Math.max(0.01, e.leg) };
+  if (t < e.leg + e.think) return { stage: 'there', u: 1 };
+  return { stage: 'back', u: clamp(1 - (t - e.leg - e.think) / Math.max(0.01, e.leg), 0, 1) };
+}
+// in words, for the diplomacy panel
+function courierText(e) {
+  const c = courierAt(e), left = Math.max(0, Math.ceil(e.at - game.time));
+  if (e.wire) return `✉ Message delivered: ${c.stage === 'back' ? 'their answer is on its way' : 'they are thinking it over'} (${left} s)`;
+  return c.stage === 'out' ? `✉ Courier on the way there (${Math.ceil(e.leg - (game.time - e.t0))} s), back in about ${left} s` : c.stage === 'there' ? '✉ They are reading it' : `✉ Courier on the way back with their answer (${left} s)`;
+}
+// the couriers on the map: a little figure (or boat, over water) with a letter above it
+function drawEnvoys(z) {
+  for (const e of game.envoys || []) {
+    if (e.wire || e.all || e.leg == null || (e.w || 0) !== WORLD) continue;
+    const c = courierAt(e), x = lerp(e.fx, e.tx, c.u), y = lerp(e.fy, e.ty, c.u), i = tileAt(x, y);
+    const [sx, sy] = toScreen(x, y);
+    if (sx < -40 || sy < -40 || sx > cw + 40 || sy > ch + 40) continue;
+    if (z >= 2) drawSprite(isLand(i) ? 'porter' : 'sailboat', x, y, Math.max(z * 1.1, 12), c.stage === 'back' ? -1 : 1);
+    pill(sx, sy - Math.max(14, z * 1.2), c.stage === 'back' ? '✉ answer' : '✉', { size: 11, fg: '#f2c14e' });
+  }
+}
 function stepEnvoys() {
   if (!game.envoys || !game.envoys.length) return;
+  if (dipOf >= 0 && game.time - (stepEnvoys.ui || 0) > 0.5) {   // the diplomacy panel's "in progress" lines count down
+    stepEnvoys.ui = game.time;
+    for (const el of document.querySelectorAll('.envoy-prog [data-et]')) { const e = game.envoys.find(x => `${x.n}:${x.t0}` === el.dataset.et); if (e && e.leg != null) el.textContent = courierText(e); }
+  }
   for (const e of game.envoys) {
+    if (!e.all && e.leg != null && !e.r && game.time >= e.t0 + e.leg) {   // the courier (or message) reaches them: they decide now
+      const n0 = game.nations[e.n];
+      if (n0 && n0.alive) { const op0 = getOp('P', n0.id); e.r = e.decide(); e.dOp = Math.round(getOp('P', n0.id) - op0); }
+    }
     if (game.time < e.at) continue;
     e.done = true;
     if (e.all) {                                   // every nation's answer, in one notification
@@ -16263,7 +16411,8 @@ function stepEnvoys() {
     }
     const n = game.nations[e.n];
     if (!n || !n.alive) continue;
-    const op0 = getOp('P', n.id), r = e.decide(), dOp = Math.round(getOp('P', n.id) - op0);
+    if (!e.r) { const op0 = getOp('P', n.id); e.r = e.decide(); e.dOp = Math.round(getOp('P', n.id) - op0); }   // (an old-style envoy: decided now)
+    const r = e.r, dOp = e.dOp;
     const feel = dOp ? ` Their opinion of you: ${dOp > 0 ? '+' : ''}${dOp}.` : '';
     const then = r.counter ? 'They made a counter-offer: answer it in the notice.' : r.accept ? (e.then || 'Done.') : 'Nothing changes.';
     replyLog(n, { ok: r.counter ? 'counter' : r.accept ? 'yes' : 'no', label: e.label, why: r.why, then: then + feel });
@@ -17423,7 +17572,7 @@ const TUT_STEPS = {
       text: `Research <b>Warrior Code</b> to build <b>military bases</b>, which train troops. Forts (later) defend your border on their own. To attack, open <b>Command</b>, pick <b>Attack</b>, and ${say('click', 'tap')} a nation's land. <b>Troops per attack</b> sets how many go. Be brave, not reckless.`,
       el: '#btn-cmd' },
     { title: 'Neighbours', pic: ['person', 'goldI'],
-      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. Your envoy carries the message, and their answer arrives later as a notification that stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back.`,
+      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer, messages arrive at once and they answer in a few seconds. The answer stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back.`,
       cam: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; if (n) tutLook([n.lx, n.ly], 6); },
       map: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; return n ? [n.lx, n.ly] : null; } },
     { title: "That's the basics!", pic: ['settle1', 'house3', 'rocket'], last: true,
@@ -18730,7 +18879,7 @@ function toGuestView(sv, nid) {
 }
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
-const MP_ORDERS = ['orderRocket', 'cancelRocket', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
+const MP_ORDERS = ['orderRocket', 'cancelRocket', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
   'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'marketTrade', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'setPadPaused', 'shuttleAside', 'settleShuttle', 'stopPadSupply', 'setPadSupply', 'setPadOnly', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call

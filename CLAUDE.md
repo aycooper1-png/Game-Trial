@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 29, v46).
+Last updated: 2026-11-29 (round 30 part 1, v47).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 46 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 47 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -646,9 +646,9 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
 ### Trade and diplomacy
 - Trades with computer nations go through ports: goods wait on a quay between the porter and the boat. With your own
   port, your haulers carry outgoing goods to it, and incoming goods land there for your haulers to bring in.
-- **Proposals go by envoy**: the player sees "envoy sent", and the answer arrives later as a notification. The wait
-  grows with distance. A war between you and them in between does not block an envoy (owner said no). *(AI's numbers:
-  2 to 25 s.)*
+- **Proposals go by courier** (round 30): a courier is seen on the map; they decide when it arrives and the answer comes
+  when it's back; with a computer, instant message and a reply a few seconds later. A war between you and them in between
+  does not block it (owner said no). *(AI's numbers: 10 tiles/s, 2–40 s each way, 4 s reply; it was 2 to 25 s in all.)*
 - **Every answer is one of three: acceptance, refusal, or counter-offer.** A counter-offer can be accepted, rejected
   or countered back. This is for everyone: the player, computer nations (their offers to you always have a Counter…
   button; for a demand, you offer to pay less) and both humans in Rivals. (Computer nations trading with each other
@@ -1193,6 +1193,52 @@ The owner's answers (close to their words):
   one of your territories joins it (notice "… joined X"), without the greenhouse farm. Freight pad = the old "reusable
   rockets only" (teal, label "Freight pad"; no one-way rockets, no colonies, no settling from it).
 
+### Round 30 (2026-11-29): a long list; done in parts (part 1 built and published, v47)
+The owner sent 11 items. Answers so far (close to their words):
+- **3 Launch pad modes:** "ok" to the AI's view (two modes, each showing only its own buttons; with 5 and 6 one redesign).
+- **4 Space stations:** explained (people count double for research; supplies bring people, wood, stone, iron; the stock
+  pays for Expand); **no change for now**. Ideas for stations come in the later brainstorm.
+- **8 Hand-flight fuel:** the gauge is exact (checked); **no change**.
+- **Q1 Bridges:** **each end has its own** connect button. *(Built.)*
+- **Q2 Request boats:** (a) an existing vessel **moves over** from another route; **trains too, only if the routes are
+  connected**; planes too. *(Built.)*
+- **Q3 Rocket factory:** it makes **any type of rocket** whose tech is unlocked, **the make chosen** there; it supplies the
+  pads (yes). *(Not built: rocket part, follow-ups.)*
+- **Q4:** reusable rockets need a **landing pad** to land anywhere that isn't space/orbit; if the pad is busy they **wait in
+  orbit** for their turn; with no landing pad, the round-18 crash rules apply.
+- **Q5:** "OCCUPIED" as a **big banner** on the pad card and over the pad on the map: ok.
+- **Q6:** switching a pad's mode aborts only rockets **still on the ground**; ones in flight finish their mission.
+- **Q7/Q8 Space content (later brainstorm):** propose ideas after the rest; the owner's own idea: an **orbital docking
+  station** where ships launch and dock for a fraction of the fuel, rockets shuttle resources up to it, and resource
+  caches drop down to landing pads. Intelligent aliens: loved the three ideas; **also aliens like the cutscene ones**.
+  Monsters: needs more work. **No aliens inside the solar system**; found in deep space / far planets (a procedurally
+  generated galaxy is planned later); late-game invasions as special events, to brainstorm.
+- **Q9:** yes, alien designs as preview links once a direction is chosen.
+- **Q10 Navigation:** when a computer is unlocked and you choose to pilot a rocket yourself: a **navigation menu**, a
+  **countdown from 10 in large bright yellow** letters above it, every moon/planet/body the rocket can reach, and a
+  transparent **dotted line** showing the path. *(Not built yet: follow-ups.)*
+- **Q11 Couriers:** yes, the reply pops up when the courier returns; the diplomacy panel shows requests **in progress**;
+  **with computers the message is instant**, but a reply still takes several seconds. *(Built.)*
+- **Q12–14 Trade:** one simple screen replacing market and diplomacy trades (yes); **"Standing order"** (ok); it fires
+  when a party **runs low**, and **you don't give what you're low on yourself**; at market rate or any agreed rate;
+  **any party may cancel at any time**; market prices from world supply and demand, nations trading with each other
+  too (yes). *(Not built: follow-ups.)*
+- **Q15 Research:** **2.5× slower**; a **university** is needed to get past the middle ages, with **consistent gold
+  and wheat**. **Q16:** yes, propose new techs between the walls (Mechanics, Flight, Spaceflight, Settling space).
+- **Q17:** push what's clear; split the rest into steps checked with the owner.
+- **Part 1, how it was built (AI's choices):** *Bridges:* `brEndTile`, `deckRoaded`, `bridgeEndDone`, `bridgeEndPlan(br,
+  w)` (nearest road or settlement of that end's territory on that landmass, 30 then 90 tiles; the first end also lays
+  the deck road), `bridgeEndName` (north/south/east/west), `bridgeConnect(key, w)` (w = 's' or 'b'; without w the old
+  both-at-once behaviour). *Vessels:* `HUB_LINK`, `VESSEL_WORD`, `railNet(L)`, `vesselPlan(hub)` (this hub's route with
+  the fewest vessels; donor = another route of the kind with 2+ vessels and an empty one, least goods waiting per
+  vessel; trains only from `railNet`), `requestVessel(hub)` (order, in `MP_ORDERS`; `V.transit` seconds = distance ÷
+  speed, at least 3; while in transit it isn't stepped or drawn; not saved, so a reload lands it at once),
+  `vesselBtn` (the card button, greyed with the reason). *Couriers:* `COURIER` (speed 10 tiles/s, each way 2–40 s, a
+  reply's thinking time 4 s with a computer), `courierAt(e)`, `courierText(e)`, `drawEnvoys(z)` (a porter, or a sailboat
+  over water, with ✉ / "✉ answer"), envoys carry `t0`, `leg`, `think`, `wire`, `fx/fy/tx/ty`, `w`; `stepEnvoys` decides
+  when the courier arrives (`e.r`, `e.dOp`) and notifies at `e.at`; the panel line `.envoy-prog` counts down. "Ask every
+  nation" keeps its old 5 s.
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1294,6 +1340,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Round 30 part 1: `r30` (phone: one button per bridge end, the first end lays the deck road, then only the other end is
+    offered and connects on its own; Request train moves a spare train over along connected lines and says why when none can
+    be spared; a courier decides on arrival and answers on return; with a computer the message is instant and the reply
+    takes 4 s; the panel shows it in progress).
   - Round 29: `r29rocket` (phone: no extra buttons before pausing; pausing returns the load and shows the paused menu;
     the one-way rocket goes first and the reusable one goes back on; the goods menu; the spot; "Are you sure?"; the
     rocket gone; a new Moon colony with a hold of wheat plus half the price and one farm; a second one joins it with no

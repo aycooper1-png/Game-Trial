@@ -59,6 +59,11 @@ produce; offers from nations stay on screen until you answer; a building's card 
 picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
 defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
 
+## Round 30 (first part): bridge ends, calling boats, couriers
+- **Bridges:** each end has its own **Connect the north/south/east/west end** button: a road from that end to the nearest road or settlement on its side, paid by that side's territory. The first end connected also lays the road over the deck.
+- **Request boat / train / plane** on a port's, station's or airport's card: one idle vessel moves over from another of your routes that can spare one (each route keeps at least one), and is on its way for as long as the trip takes. Trains only come along rail lines that are connected to this one.
+- **Diplomacy couriers** (see Couriers below): you can see your message travelling, the answer comes when the courier is back, and computers make it instant.
+
 ## Round 29: reusable rockets, freight pads, settling with a big rocket
 - **Reusable rockets work like boats between ports.** Once a world has a launch pad or landing pad of yours, they fly back and forth by themselves. They carry whatever your territories asked for first, then fill the rest of the hold with what the destination is short of, and only take off full (as full as home can spare). If a world has just one pad, they land there and the goods are passed on to your other territories on that world.
 - **Pausing a pad** that has a reusable rocket on it puts its load back in stock and shows a short menu:
@@ -243,7 +248,7 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 - **They come to you too, now and then:** trade offers for what they actually need, treaties, alliance invitations, peace offers from a losing enemy, calls for help from an ally, and the occasional threat ("pay, or else").
 - **Treaties:** non-aggression (breaking it angers every nation), "don't expand toward my border", research pacts, open borders (strike nations beyond a friend's land), tribute, ceasefires, and asking a nation to join your war. Add gold to sweeten a proposal.
 - **Demand surrender** from a nation at war with you: goods, gold, people, soldiers, transport units, settlements, or total surrender. They weigh how badly the war is going for them against how harsh the terms are.
-- **Envoys:** peace, treaties, alliances and trades go by envoy. The panel says the envoy is on its way, and the nation's answer comes back as a notification: a few seconds for a neighbour, up to 25 for one far away.
+- **Couriers:** peace, treaties, alliances and trades go by courier, shown on the map with a ✉ over it, walking (or sailing) to the nation and back. They decide when it arrives, and their answer comes when it's back. The nation's panel shows where it is and how long is left. With a computer, messages arrive at once and the answer comes a few seconds later.
 - **Counter-offers:** an answer is an acceptance, a refusal or a counter-offer (the terms they would take: less in return for your goods, gold to sweeten a treaty, reparations for peace, a smaller tribute). A counter-offer can be accepted, rejected or countered in turn (it opens their panel with their terms filled in). The nations' own offers to you can be countered too, demands included (offer less), and so can your friend's in Rivals.
 - **Ask every nation at once** (Command menu, or any nation's panel): treaties, peace and trades go to all of them, and their answers come back together in one notification.
 - **Trade travels:** whatever is traded (by you or between nations) is carried by the sender's own tech: porters or carts early on, boats of their era over water, and planes only once they can fly. Over water it waits on the quay for the boat, and with your own ports it goes through them: your haulers carry what you send out to your port, and what you receive lands at your port for them to bring in.
