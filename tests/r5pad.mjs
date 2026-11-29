@@ -43,7 +43,7 @@ const out = await page.evaluate(() => {
   G.refreshCard(true);
   log.push(['card busy', btns().join(' | ')]);
   // reusable-only mode
-  const tog = [...document.querySelectorAll('#bc-btns button')].find(b => b.textContent.includes('reusable rockets only')); tog.click();
+  const tog = [...document.querySelectorAll('#bc-btns button')].find(b => b.textContent.includes('freight pad')); tog.click();
   log.push(['card only', btns().join(' | ')]);
   window.__pad = pi;
   return log;

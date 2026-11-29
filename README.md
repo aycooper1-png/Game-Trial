@@ -59,6 +59,15 @@ produce; offers from nations stay on screen until you answer; a building's card 
 picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
 defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
 
+## Round 29: reusable rockets, freight pads, settling with a big rocket
+- **Reusable rockets work like boats between ports.** Once a world has a launch pad or landing pad of yours, they fly back and forth by themselves. They carry whatever your territories asked for first, then fill the rest of the hold with what the destination is short of, and only take off full (as full as home can spare). If a world has just one pad, they land there and the goods are passed on to your other territories on that world.
+- **Pausing a pad** that has a reusable rocket on it puts its load back in stock and shows a short menu:
+  - **Let a one-way rocket use the pad**: the reusable rocket waits beside the pad and goes back on once the one-way rocket has flown.
+  - **Settle on the Moon / Aries with this rocket…**: choose the goods (Fill with wheat, Fill with building materials, Fill with everything, or Custom), tap the landing spot, and confirm "This will consume this rocket". It carries 40 settlers, a full hold, and half of what the rocket cost. It won't come back. Landing in one of your own territories adds everything to it.
+- **Make it a freight pad**: the old "reusable rockets only" button. A freight pad turns teal and only ships goods with reusable rockets.
+- A colony ship landing in a territory you already have no longer builds a free greenhouse farm (only brand-new colonies get one).
+- The tutorial's advanced part has a new step on reusable rockets.
+
 ## Fixes (after round 28)
 - **Only one copy of your game saves.** If the game is open in two tabs (or an old tab is still around), the one opened last keeps saving and the older one stops, with a message and a **Reload** button. Before, an old tab could save its older game over your newer one, so a whole session of progress could seem to vanish.
 - Roads out to single buildings keep their extra lanes after a reload (they used to drop back to one lane), and a road rebuilt after a war comes back as wide as it was.
@@ -242,7 +251,7 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 ### 7. Space
 - **Polar ice caps** at the north and south of the world. **Ice drills** there make rocket fuel; without them, launch pads burn oil.
 - **Launch pads** build and fuel a rocket. Fly it by hand like the original: coast out past the rim, climb, turn and burn. Once it's in orbit, make it a **space station**, or simply press **Build a space station** on the pad's card and the rocket flies itself up. When you get Spaceflight, the launch pad (and then your pad on the map) glows to show the next step. Stations house scientists and grow with supplies.
-- **Reusable rockets** (bought at a launch pad) are big freighters between worlds. Trucks load them while they fuel; they drop station supplies on the way, land on another world's **landing pad**, trucks unload them, and a truck tows the rocket to that world's launch pad for the trip back. While one loads and fuels on a pad, nothing else can use that pad. Set a pad to **reusable rockets only** and it turns teal and stops offering other rockets until you switch it back.
+- **Reusable rockets** (bought at a launch pad) are big freighters between worlds. Trucks load them while they fuel; they drop station supplies on the way, land on another world's **landing pad**, trucks unload them, and a truck tows the rocket to that world's launch pad for the trip back. While one loads and fuels on a pad, nothing else can use that pad. **Make it a freight pad** and it turns teal and ships goods with reusable rockets only.
 - **The more advanced AI nations** put up stations of their own.
 
 ### 8. Other worlds

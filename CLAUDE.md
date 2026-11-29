@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (after round 28: one saver per game, v45).
+Last updated: 2026-11-29 (round 29, v46).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 45 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 46 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -482,6 +482,16 @@ lines). The order of sections in the file:
     `dispatchSupplies`); a consignment keeps its chosen links in `q.via` and `sendConsignment` follows it (falls back to
     `routesTo` if a link is gone). `rescueQuay(L, dt)` / `LINK_DEAD`, `L.deadT` (not saved).
   - *Upkeep:* tiers' `walk` beside `feed`; `v.riding` (set in `stepCars`), `v.moving` is now false while `v.wait` runs.
+- **Round 29 (reusable rockets):** `setPadPaused` now calls `shuttleUnload(sh, C)` for a docked reusable rocket (load
+  back to stock, plan and claimed shipping orders dropped). `shuttleAside(pi)` (order; `sh.state = 'aside'`,
+  `sh.asideSeen`, handled at the top of the non-docked part of `stepShuttlesGround`; saved as `aside: 1|2`; drawn beside
+  the pad). Settling: `SETTLE` (people 40, keep 20), `settleLoad(C, hold, how)` (`'wheat'`, `'build'`, `'all'` or a box),
+  `shuttlePaid(sh)`, `halfBox`, `settleWhy(sh, w)`, `settleShuttle(pi, w, tx, ty, how)` (order; pushes a colony ship
+  with `big: true`), `askSettleGoods` / `askSettleCustom` (`.settle-custom` inputs), and `startColony(b, w, rs)` /
+  `pickColonySite` (with `game.colonyFrom.rs` it asks "Are you sure?" and calls `settleShuttle`). Freighters:
+  `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
+  on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
+  Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
 - **One saver per game (2026-11-29, v45):** right after `SAVED` is read at the top: `TAB_KEY` (`SAVE_KEY + ':tab'`),
   `TAB_ID` (made from the clock, **not** `Math.random`, which tests fix), written on every page load; `tabOwnsSave()`
   (called in `saveGame` just before writing): if another page has written `TAB_KEY` since, it sets `tabLost` and
@@ -691,7 +701,7 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   own sprites). **Next** and **Back** on every step.
 - **Skip tutorial** is on every step and **asks first** ("Skip the tutorial?" Keep going / Yes, skip).
 - **Pausing:** single player pauses while the tutorial is open; **multiplayer keeps running**.
-- **Content:** a **core** tour of the early game (17 steps since round 19), then an optional **Advanced** part (10 steps) offered at
+- **Content:** a **core** tour of the early game (17 steps since round 19), then an optional **Advanced** part (11 steps since round 29) offered at
   the end of the core. Written **simply and humorously** (owner). **Creative mode and sound/mute are not in it**
   (owner excluded them).
 - **The 📖 book button** sits next to the speaker and "Do not touch" in the Command panel and always **starts again
@@ -1145,6 +1155,44 @@ the game's processing power. Done: **only the newest copy saves**; an older one 
 (*AI's design*). Also fixed: roads out to single buildings lost their extra lanes on every reload (a bug since round
 18), and a road relaid after a war came back one lane wide. Cost: one small storage read every 10 s.
 
+### Round 29 (2026-11-29): reusable rockets, pads, settling (built and published, v46)
+The owner's answers (close to their words):
+- **Sharing a pad:** no extra buttons in the pad's first menu. When the reusable rocket's **fuelling is paused**, a menu
+  opens with what you can do; one item lets a one-way rocket use the pad: the reusable rocket is **towed off** and comes
+  back when there's room again (**after that one rocket has flown**, answer 1a). Pausing a loaded one puts its cargo
+  back in stock (no separate Abort).
+- **Settling with a reusable rocket:** from that menu, "fly to the Moon" (or another world) asks **"Are you sure? This
+  will consume this rocket"** (only reusable rockets ask). A first launch at a world settles there like a colony ship
+  but with **much more resources, plus 50% of what the rocket cost**; it can land in one of your own territories too
+  (it then joins it with all of that). **You choose the goods.**
+- **Reusable rockets as freighters:** like boats between ports, trains between stations, planes between airports: they
+  shuttle goods back and forth, but **only once there is a launch pad and a landing pad**. One-way rockets can't supply
+  territories by themselves; they're launched at a spot.
+- **Freight pad:** the existing "reusable rockets only" setting becomes the way a pad is **converted into a resource
+  transferring launch pad** (another colour; shipping with reusable rockets only, never settlements); same button.
+  A regular pad offers to produce rockets, with more choices as techs allow (one-way, reusable). **Keep the pad menu very
+  simple, as few buttons as possible.** These extras appear only once Reusable Rockets is researched.
+- **Free greenhouse farm:** only with **brand-new colonies** (not a ship joining a territory you already have).
+- **Update the tutorial** so this is clear.
+- **Follow-ups (owner, 2026-11-29):** (1) a launched freighter sends **any goods being requested, as much as needed**;
+  the rest of the hold fills with **what that settlement is scarce of**; it **launches only when full**. "Choose goods"
+  is **only for settling**, and only with reusable (higher) rockets. (2) The settling goods menu: **Fill with wheat /
+  Fill with building materials / Fill with everything**, and **Custom** below. (3) **Any pad works at either end**;
+  reusable rockets launch from a freight pad or a regular pad; if a world has only one landing pad, they land there and
+  **the goods are passed on between the territories on that world** as needed. (5) Yes: half the rocket's price comes
+  on top of the full hold.
+- **How it was built (AI's choices):** "full" = as full as the sending territory can make it (it keeps 80 of each good,
+  and the destination's storage limits what's worth sending); if haulers can't finish loading, it still goes after
+  3 min (was 60 s). The paused menu: **Let a one-way rocket use the pad** (orders one if none is queued; the reusable
+  rocket waits beside the pad, drawn there, and goes back on once a one-way rocket has been on the pad and left, or after
+  2 min if none came) and **Settle on <world> with this rocket…** (greyed with the reason: Bubble Habitats, a computer,
+  range, 40 settlers to spare). Settling: goods menu → pick the spot (the colony-ship pick) → "Are you sure? This will
+  consume this reusable rocket" → it flies (trip time ÷ its mark's speed, or the Alcubierre drive), carrying **40
+  settlers** and the chosen goods (from the pad's territory, keeping 20 of each), plus half of everything paid for the
+  rocket (purchase and refits); a notice says it won't come back. Settling **doesn't need fuel** in the tank. Landing in
+  one of your territories joins it (notice "… joined X"), without the greenhouse farm. Freight pad = the old "reusable
+  rockets only" (teal, label "Freight pad"; no one-way rockets, no colonies, no settling from it).
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1246,6 +1294,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Round 29: `r29rocket` (phone: no extra buttons before pausing; pausing returns the load and shows the paused menu;
+    the one-way rocket goes first and the reusable one goes back on; the goods menu; the spot; "Are you sure?"; the
+    rocket gone; a new Moon colony with a hold of wheat plus half the price and one farm; a second one joins it with no
+    second farm; a freighter run is planned full).
   - After round 28: `r29save` (two tabs of one game: the older stops saving with the notice, the newer's game stays saved,
     Reload hands the save back; a road out to a building widened to a highway stays one after a reload).
   - Round 17 fixes: `r17fix` (one territory: no "shipped in" wording; upgrades of parked haulers and of one walking in
@@ -1313,6 +1365,10 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- Round 29: not seen on a real iPhone or in co-op between two devices. The reusable rocket is moved aside at once (no
+  tow animation). A rocket waiting to be full can wait long if its territory has little to spare (it goes after 3 min
+  only if haulers can't finish loading). Shuttles saved before v46 lost their refit mark on reload (`mk` wasn't saved:
+  an old bug, fixed now; refits made before can't be recovered).
 - Round 28: not seen on a real iPhone or in co-op between two devices. The scores are estimates (a train's wait is half
   its round trip, whatever the timetable holds), so a close call can go either way. The owner's Moon: both trains are
   stuck because Rahquais and Torkelus have no wood, oil or power; nothing tells the player that a train is out of fuel
