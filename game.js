@@ -3310,7 +3310,7 @@ function stepRoadWorks() {
 // (AS_G is 64-bit: with 32-bit numbers, a second way to a tile exactly as good as the first looked like an improvement
 // after rounding, so the search went over the same ground again and again and, on a big map, gave up on places it could reach)
 const AS_G = new Float64Array(N), AS_STAMP = new Int32Array(N), AS_FROM = new Int32Array(N);
-let asRun = 0;
+let asRun = 0, asExp = 0;                        // asExp: tiles the last search went over
 const D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
 // (the queue lives in typed arrays kept between searches, and each tile's cost is asked for once per search: the
 // same search, step for step, with far less work)
@@ -3368,6 +3368,7 @@ function tilePath(a, b, cost, maxExp = 30000) {
       push(n, ng + Math.hypot(nx - bx, ny - by));
     }
   }
+  asExp = exp;
   if (AS_STAMP[b] !== asRun) return null;
   const out = [];
   for (let i = b; i >= 0; i = AS_FROM[i]) out.push(i);
@@ -3784,9 +3785,10 @@ function landWay(ax, ay, bx, by, hb = false) {
     let P = null, far = longWayCache.get(blk);
     if (far && far.rep !== a && !cross(ax, ay, far.rep % W + 0.5, ((far.rep / W) | 0) + 0.5) && landGroup(far.rep) === landGroup(a)) P = far.P ? [a, ...far.P] : null;
     else {
-      P = tilePath(a, b, cost, 40000);
-      if (!P) {
-        P = tilePath(a, b, cost, 400000);            // round a big lake takes a longer search
+      // one search with the long allowance: it goes step for step as the short one did, so where the short one would
+      // have found the way it finds the very same way (the short try that failed first used to be wasted work)
+      P = tilePath(a, b, cost, 400000);
+      if (!P || asExp >= 40000) {                    // round a big lake (or no way): shared with the patch
         if (longWayCache.size > 1500) { let k = 0; for (const old of longWayCache.keys()) { longWayCache.delete(old); if (++k >= 500) break; } }
         longWayCache.set(blk, { rep: a, P });
       }
@@ -6327,6 +6329,7 @@ function stepCars(dt) {
     // fuel: a truck in a domain with no oil works as a carriage until it calls in where there's oil
     const T = FLEET.car.tiers[v.tier];
     if (T.fuel && C.noOil) v.down = true;
+    if (v.pts && v.reroute && v.act && thinkMs < CAR_THINK_MS) { v.reroute = false; const t0 = performance.now(); carGo(v, ...v.pts[v.pts.length - 1], v.act); thinkMs += performance.now() - t0; }
     if (v.pts) {
       const onRoad = v.via && v.via[v.k];
       moveAlong(v, dt * (v.ride && v.ride[v.k] ? 1 : loadSpeed(carFull(v)) * (onRoad ? jam(onRoad) : 1)), v.ride && v.ride[v.k] ? null : 'road');   // laden: slower; empty: faster; in traffic: slower
@@ -10201,12 +10204,16 @@ function drawVehicles(z) {
     if (V.towed && RAS.porter) ctx.drawImage(RAS.porter[1], sx - s * 0.9, sy - s * 0.25, s * 0.5, s * 0.5);
     if (z >= 1.5) pill(sx, sy + s * 0.7, V.towed ? 'being brought to the airport' : V.crashed ? 'crash-landed' : 'no route: waiting', { size: 9.5, fg: V.crashed ? '#ff7a6b' : '#f0a64a' });
   }
+  // a plane or boat lying almost exactly on top of another one already drawn isn't drawn again: hundreds on one route
+  // (a friend's game had 501 planes on one air route) made one long smear that took most of the time of a frame
+  const onTop = new Set(), pg = Math.max(5, Math.max(28, z * 2.2) * 0.2), bg = Math.max(4, Math.max(18, z * 1.6) * 0.2);
   for (const L of game.links) for (const V of L.ships || []) {
     if (V.transit > 0) continue;                   // (on its way over from another route: not here yet)
     const [wx, wy, ang] = vehiclePos(L, V);
     const [sx, sy] = toScreen(wx, wy);
     if (sx < -60 || sy < -60 || sx > cw + 60 || sy > ch + 60) continue;
     const back = V.dir < 0 ? Math.PI : 0;
+    if (V.kind !== 'rail') { const g = V.kind === 'plane' ? pg : bg, key = V.kind + Math.round(sx / g) + ',' + Math.round(sy / g) + (V.dir < 0 ? '<' : '>'); if (onTop.has(key)) continue; onTop.add(key); }
     if (V.kind === 'plane') { drawPlane(V, sx, sy, ang + back, z, L); if (V.cargo && z >= 2) cargoBadge(sx, sy - Math.max(18, z * 1.8) * 0.85, V.cargo); continue; }
     if (V.kind === 'boat') {                       // the boat you bought, at the tier it's working at
       const spr = SHIP_SPRITE(V), s = Math.max(18, z * 1.6);
@@ -11791,7 +11798,7 @@ function stationOrder(b, C, lines, btns, busy) {
   const st = rocketState(b), cost = STATION_ORDER.cost, miss = C && missingFor(cost, C), first = !myStations().length && !game.stationOrders.length;
   const why = busy ? 'the pad is in use' : b.supply ? 'its rocket is supplying a station' : st === 'none' ? (b.made ? 'order a rocket first' : `it needs ${rocketCost(C)} iron for a rocket first`) : st === 'fuelling' ? `its rocket is still fuelling (${Math.floor(b.rocket.fuel / CFG.rocket.tank * 100)}%)` : miss ? `short of ${miss}` : null;
   lines.push(`${first ? '<span class="g">★ <b>Next step: build a space station.</b></span> ' : ''}A space station: the pad's fuelled rocket flies itself into orbit with ${costText(cost)} of modules. Its people are all scientists. (Or fly the rocket yourself.)${why ? ` <span class="a">Not yet: ${why}.</span>` : ''}`);
-  btns.push({ label: `${first ? '★ ' : ''}Build a space station · ${costText(cost)}`, cls: why ? '' : 'go', act: () => { orderStation(b); refreshCard(true); }, off: !!why });
+  btns.push({ label: `${first ? '★ ' : ''}Build a space station · ${costText(cost)}`, tip: 'a rocket takes it up to orbit', cls: why ? '' : 'go', act: () => { orderStation(b); refreshCard(true); }, off: !!why });
 }
 function orderStation(b) {
   const C = countryAt(b.i), cost = STATION_ORDER.cost;
@@ -14741,7 +14748,8 @@ function aiDoRoads(b, C) {
     const dur = Math.round(8 + L.len * 0.6);
     roads.push({ ...L, key: r.key, side: r.side, kind: 'road', a: r.a, b: r.b, bent: true, len0: r.len0, lanes: r.lanes, works: game.time + dur });
     markNet();
-    for (const v of game.cars) if (v.pts && v.country === C.id && v.act) carGo(v, ...v.pts[v.pts.length - 1], v.act);   // haulers on their way find another route
+    // haulers on their way over that road find another route, a few each step (all of a big fleet at once froze the game for seconds)
+    for (const v of game.cars) if (v.pts && v.country === C.id && v.act && v.via && v.via.indexOf(r, v.k) >= 0) v.reroute = true;
     aiNote(b, `is relaying a road to serve ${near.length} building${near.length === 1 ? '' : 's'} better (${Math.round((L.len / r.len0 - 1) * 100)}% longer than first laid; closed for ${dur} s)`);
     return;                                        // one road at a time
   }
@@ -15745,35 +15753,35 @@ function showBuildingCard(b) {
     if (only) lines.push('<span class="g"><b>Freight pad.</b></span> It ships goods with reusable rockets only: no other rockets, no colonies.');
     if (busy && !b.paused) lines.push(`<span class="a"><b>In use:</b> a reusable rocket is loading and fuelling here. Nothing else can use this pad until it flies${only ? '' : ' (pause the pad for other choices)'}.</span>`);
     if (!only && !WORLD && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (b.made && !(b.rocketQ > 0) && !b.supply ? 'No rocket on the pad: order one below.' : `<span class="a">Waiting for ${rocketCost(C)} iron to build a rocket</span>`) : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
-    if (!only && st === 'ready' && !b.supply && !WORLD) btns.push({ label: 'Fly the rocket', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
+    if (!only && st === 'ready' && !b.supply && !WORLD) btns.push({ label: 'Fly the rocket', tip: 'you steer it into space', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
     if (!only && !WORLD && b.made) {                 // after the pad's first rocket, each new one is ordered (they queue)
       const q = b.rocketQ || 0, cost = rocketCost(C), cut = Math.round((1 - cost / R.iron) * 100);
       if (q) lines.push(`${q} rocket${q > 1 ? 's' : ''} ordered: built one at a time, as the pad comes free (${cost} iron each${cut ? `, ${cut}% off thanks to the computer` : ''}).`);
-      btns.push({ label: `Order a rocket · ${cost} iron${q ? ` (${q} queued)` : ''}`, act: () => { orderRocket(b.i); refreshCard(true); } });
-      if (q) btns.push({ label: 'Cancel one', act: () => { cancelRocket(b.i); refreshCard(true); } });
+      btns.push({ label: `Order a rocket · ${cost} iron${q ? ` (${q} queued)` : ''}`, tip: 'a new one-way rocket on this pad', act: () => { orderRocket(b.i); refreshCard(true); } });
+      if (q) btns.push({ label: 'Cancel one', tip: 'one rocket fewer on order', act: () => { cancelRocket(b.i); refreshCard(true); } });
     }
     if (!only && !WORLD) stationOrder(b, C, lines, btns, busy);
-    if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, keep: true, act: () => { stopPadSupply(b); refreshCard(true); } });
-    else if (!only && !WORLD && myStations().length && !(C && shuttlesOf(C).length)) btns.push({ label: `Supply Station ${myStations()[0].n} with one-way rockets`, act: () => { if (needsComputer('A supply rocket')) return; setPadSupply(b, myStations()[0].n); refreshCard(true); } });
+    if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, tip: 'no more rockets to the station', keep: true, act: () => { stopPadSupply(b); refreshCard(true); } });
+    else if (!only && !WORLD && myStations().length && !(C && shuttlesOf(C).length)) btns.push({ label: `Supply Station ${myStations()[0].n} with one-way rockets`, tip: 'people and goods up to it', act: () => { if (needsComputer('A supply rocket')) return; setPadSupply(b, myStations()[0].n); refreshCard(true); } });
     const mine = game.shuttles.filter(sh => sh.w === WORLD && sh.pad === b.i && sh.state === 'docked'), out = game.shuttles.filter(sh => sh.state !== 'docked' && sh.state !== 'aside' && sh.c === (C && C.id)).length;
     if (game.research.done.has('reusable')) {
-      for (const sh of mine) { const nx = SHUTTLE_MK[(sh.mk || 0) + 1]; if (nx) btns.push({ label: `Refit a rocket to ${nx.name} · ${costText(nx.cost)}`, act: () => { upgradeShuttle(sh, C); refreshCard(true); }, off: !game.research.done.has(nx.tech) || (C && !!missingFor(nx.cost, C)) }); break; }
+      for (const sh of mine) { const nx = SHUTTLE_MK[(sh.mk || 0) + 1]; if (nx) btns.push({ label: `Refit a rocket to ${nx.name} · ${costText(nx.cost)}`, tip: 'bigger hold, longer range', act: () => { upgradeShuttle(sh, C); refreshCard(true); }, off: !game.research.done.has(nx.tech) || (C && !!missingFor(nx.cost, C)) }); break; }
       const say1 = sh => { const d = sh.plan[sh.plan.length - 1]; return `fuel ${Math.floor(sh.fuel / CFG.shuttle.tank * 100)}%${sh.plan.length ? `, loading ${Math.round(boxSum(sh.cargo))} of ${Math.round(boxSum(sh.cargo) + shuttleLoadLeft(sh))} for ${d.w ? WORLDS[d.w].short : sh.plan[0].st != null ? 'Station ' + sh.plan[0].st : 'home'}` : ', waiting for something to carry'}`; };
       lines.push(mine.length ? `<b>Reusable rocket${mine.length > 1 ? 's' : ''} here:</b> ${mine.map(sh => `${shMk(sh).name} (cargo ${shCargo(sh)}, range ${Math.round(shRange(sh))}: ${WORLDS.slice(1).filter(P => canReachWorld(sh, P.id)).map(P => P.short).join(', ') || 'stations only'}), ${say1(sh)}`).join('; ')}.` : `Reusable rockets: big freighters between worlds (Mk I: ${SHUTTLE_MK[0].cargo} goods, range ${SHUTTLE_MK[0].range}: the Moon is ${WORLDS[1].trip} away, Aries ${WORLDS[2].trip}), and station supplies on the way. Refits and an M.C.C.S. computer go further.`);
       if (bestComputer() < 0) lines.push('<span class="a">Reusable rockets fly themselves: they need a central computer (Computing) somewhere in your empire.</span>');
       if (game.shuttles.some(x => x.w === WORLD && x.pad === b.i && x.state === 'aside')) lines.push('A reusable rocket waits beside the pad: it goes back on once the one-way rocket has flown.');
       if (out) lines.push(`${out} more of yours away (flying, or at a landing pad).`);
-      btns.push({ label: `Buy a reusable rocket · ${costText(CFG.shuttle.cost)}`, cls: mine.length ? '' : 'go', act: () => { buyShuttle(b); refreshCard(true); }, off: C && !!missingFor(CFG.shuttle.cost, C) });
-      if (!WORLD) btns.push({ label: only ? 'Make it a regular pad again' : 'Make it a freight pad', act: () => { setPadOnly(b, !b.shuttleOnly); refreshCard(true); } });
+      btns.push({ label: `Buy a reusable rocket · ${costText(CFG.shuttle.cost)}`, tip: 'flies goods back and forth by itself', cls: mine.length ? '' : 'go', act: () => { buyShuttle(b); refreshCard(true); }, off: C && !!missingFor(CFG.shuttle.cost, C) });
+      if (!WORLD) btns.push({ label: only ? 'Make it a regular pad again' : 'Make it a freight pad', tip: only ? 'one-way rockets and colonies again' : 'only reusable rockets ship goods here', act: () => { setPadOnly(b, !b.shuttleOnly); refreshCard(true); } });
       // round 29: paused with a reusable rocket on it: what you can do with that rocket (nothing extra shows otherwise)
       const sh = b.paused && mine[0];
       if (sh) {
         lines.unshift(`<b>Paused:</b> the reusable rocket stopped loading (its load went back to ${C ? C.short + "'s" : 'the'} stock).`);
-        if (!only && !WORLD) btns.push({ label: 'Let a one-way rocket use the pad', act: () => { shuttleAside(b.i); refreshCard(true); } });
+        if (!only && !WORLD) btns.push({ label: 'Let a one-way rocket use the pad', tip: 'this rocket waits beside it', act: () => { shuttleAside(b.i); refreshCard(true); } });
         if (!only && game.research.done.has('domes')) for (const P of WORLDS) {
           if (P.id === WORLD) continue;
           const why = settleWhy(sh, P.id);
-          btns.push({ label: why ? `Settle on ${P.short}: ${why.charAt(0).toLowerCase() + why.slice(1)}` : `Settle on ${P.short} with this rocket…`, cls: why ? '' : 'go', off: !!why, act: () => askSettleGoods(b, sh, P.id) });
+          btns.push({ label: why ? `Settle on ${P.short}: ${why.charAt(0).toLowerCase() + why.slice(1)}` : `Settle on ${P.short} with this rocket…`, tip: 'uses it up: a big new colony', cls: why ? '' : 'go', off: !!why, act: () => askSettleGoods(b, sh, P.id) });
         }
       }
     }
@@ -15784,18 +15792,18 @@ function showBuildingCard(b) {
       const here = M && M.pad === b.i && M.padW === WORLD;
       if (!M) {
         lines.push(`<b>${K.name}:</b> ${k === 'dyson' ? 'a swarm of mirrors round the sun; Dyson receivers on any world then pour out power.' : 'assembled in orbit round this world; it carries any rocket that docks with it to another world almost at once, and stays where it last went.'} ${K.runs} rocketloads of ${costText(megaChunk(k))}.`);
-        btns.push({ label: `Build the ${K.name} · ${K.runs} loads`, cls: 'go', act: () => { startMega(k, b); refreshCard(true); } });
+        btns.push({ label: `Build the ${K.name} · ${K.runs} loads`, tip: k === 'dyson' ? 'power for every world, from the sun' : 'other worlds almost at once', cls: 'go', act: () => { startMega(k, b); refreshCard(true); } });
       } else if (M.stage === 'building') {
         lines.push(`<b>${K.name}: under construction, ${M.runs} of ${K.runs} loads</b>${here ? (M.run ? ` · a load is ${M.run.leg === 'out' ? 'on its way up' : 'coming back'}` : M.short ? ` · <span class="a">${M.short}</span>` : '') : ` (its loads go up from another launch pad${M.short ? `: <span class="a">${M.short}</span>` : ''})`}`);
-        if (!here) btns.push({ label: `Send the ${K.name}'s loads from this pad`, act: () => { startMega(k, b); refreshCard(true); } });
+        if (!here) btns.push({ label: `Send the ${K.name}'s loads from this pad`, tip: 'this pad takes over the job', act: () => { startMega(k, b); refreshCard(true); } });
       } else lines.push(k === 'dyson' ? '<span class="g">The Dyson swarm is complete: Dyson receivers on any world pour out power.</span>' : `<span class="g">The Alcubierre drive is ready, in orbit round ${WORLDS[M.w].name}.</span>`);
     }
     if (game.research.done.has('domes') && !WORLD && !only) {
       const why = colonyReady(b);
       lines.push(`Colony ship: the ready rocket carries ${COLONY.people} settlers and ${costText(COLONY.kit)} (plus ${costText(COLONY.cost)} for the lander).${why ? ` <span class="a">${why}.</span>` : ''}`);
-      for (const P of WORLDS.slice(1)) btns.push({ label: `Colony ship to ${P.short} · ${P.trip} s`, cls: why ? '' : 'go', act: () => { showBuildingCard(null); startColony(b, P.id); }, off: !!why });
+      for (const P of WORLDS.slice(1)) btns.push({ label: `Colony ship to ${P.short} · ${P.trip} s`, tip: 'the rocket takes settlers there', cls: why ? '' : 'go', act: () => { showBuildingCard(null); startColony(b, P.id); }, off: !!why });
     }
-    btns.push({ label: b.paused ? 'Resume' : 'Pause', keep: true, act: () => { setPadPaused(b, !b.paused); refreshCard(true); } });
+    btns.push({ label: b.paused ? 'Resume' : 'Pause', tip: b.paused ? 'loading and fuelling go on' : 'stops loading and fuelling', keep: true, act: () => { setPadPaused(b, !b.paused); refreshCard(true); } });
     if (job) for (let k = b0; k < btns.length; k++) if (!btns[k].keep) btns[k].off = true;   // occupied: everything else greyed
   }
   if (b.type === 'receiver' && !underway(b)) lines.push(dysonStage() === 'done' ? `<span class="g">Receiving ${CFG.buildings.receiver.gen} MW from the Dyson swarm round the sun.</span>` : dysonStage() === 'building' ? `Receiving ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW: the swarm is still being built.` : '<span class="a">Idle: there is no Dyson swarm yet. Start it from a launch pad at home. (Receivers can only draw on the nearest star: your sun.)</span>');
@@ -15826,7 +15834,7 @@ function showBuildingCard(b) {
 // the card's text and buttons (left alone when nothing changed, so a refresh never swallows a tap)
 function fillCard(lines, btns) {
   game.cardAt = game.time;
-  const key = cardOf + '@' + lines.join('|') + '#' + btns.map(x => x.label + !!x.off).join('|');
+  const key = cardOf + '@' + lines.join('|') + '#' + btns.map(x => x.label + (x.tip || '') + !!x.off).join('|');
   if ($('bcard').dataset.key === key && $('bcard').classList.contains('show')) return;
   $('bcard').dataset.key = key;
   $('bc-body').innerHTML = lines.map(l => `<div>${l}</div>`).join('');
@@ -15835,6 +15843,7 @@ function fillCard(lines, btns) {
   for (const x of btns) {
     const el = document.createElement('button');
     el.textContent = x.label; if (x.cls) el.className = x.cls; el.disabled = !!x.off;
+    if (x.tip) { const t = document.createElement('small'); t.textContent = x.tip; el.appendChild(t); el.classList.add('tipped'); }   // what it does, in small print on the button
     el.addEventListener('click', x.act);
     wrap.appendChild(el);
   }

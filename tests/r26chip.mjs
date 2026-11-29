@@ -28,7 +28,7 @@ const out = await page.evaluate(() => {
   E(`setChipFabs(${A.id}, 'off', false)`); run(2); log.push(['power need off vs on', need0, A.pw.need]);
   // no computer: no rules shown
   E(`cardOf = ${fi}; refreshCard(true)`);
-  log.push(['card buttons (no computer)', [...document.querySelectorAll('#bc-btns button')].map(x => x.textContent).join(' | ')]);
+  log.push(['card buttons (no computer)', [...document.querySelectorAll('#bc-btns button')].map(x => (x.firstChild || x).textContent).join(' | ')]);
   // a computer: stop at N
   E('debugOn()'); const ci = spot('computer'); G.tryBuild(ci, 'computer'); done(ci); G.debugOff(); fill(); run(2);
   A.res.silicon = 400; A.res.gold = 400; A.res.chips = 0;
@@ -36,19 +36,19 @@ const out = await page.evaluate(() => {
   log.push(['stop at 3: chips', A.res.chips.toFixed(2), 'halt', b.halt]);
   A.res.chips = 0; run(3); log.push(['used some: starts again', b.halt, A.res.chips.toFixed(2)]);
   E(`cardOf = ${fi}; refreshCard(true)`);
-  log.push(['card buttons (computer)', [...document.querySelectorAll('#bc-btns button')].map(x => x.textContent).join(' | ')]);
+  log.push(['card buttons (computer)', [...document.querySelectorAll('#bc-btns button')].map(x => (x.firstChild || x).textContent).join(' | ')]);
   // M.C.C.S.: keep silicon
   E(`setChipFabs(${A.id}, 'stop', false)`);
   log.push(['computer', ci, JSON.stringify(G.canBuild(ci, 'computer')), !!G.buildingAt(ci)]); if (!G.buildingAt(ci)) return log; G.buildingAt(ci).lvl = 1; A.res.silicon = 104; A.res.chips = 0;
   E(`setChipFabs(${A.id}, 'keep', 100)`); run(60);
   log.push(['keep 100 silicon: silicon', A.res.silicon.toFixed(2), 'halt', b.halt]);
   E(`cardOf = ${fi}; refreshCard(true)`);
-  log.push(['card (M.C.C.S.)', [...document.querySelectorAll('#bc-body div')].map(x => x.textContent).join(' / ').slice(0, 200), [...document.querySelectorAll('#bc-btns button')].map(x => x.textContent).join(' | ')]);
+  log.push(['card (M.C.C.S.)', [...document.querySelectorAll('#bc-body div')].map(x => (x.firstChild || x).textContent).join(' / ').slice(0, 200), [...document.querySelectorAll('#bc-btns button')].map(x => (x.firstChild || x).textContent).join(' | ')]);
   return log;
 });
 for (const l of out) console.log(JSON.stringify(l));
 // tap the number button and set a new value
-await page.evaluate(() => [...document.querySelectorAll('#bc-btns button')].find(x => x.textContent.includes('✎')).click());
+await page.evaluate(() => [...document.querySelectorAll('#bc-btns button')].find(x => (x.firstChild || x).textContent.includes('✎')).click());
 await page.fill('#chip-n', '50');
 await page.evaluate(() => [...document.querySelectorAll('#md-btns button')].find(x => x.textContent === 'Set').click());
 console.log(JSON.stringify(['after setting 50 by hand', await page.evaluate(() => JSON.stringify(window.__game.activeCountry().chip))]));

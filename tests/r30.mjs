@@ -28,13 +28,13 @@ const b1 = await page.evaluate(() => {
   for (let k = 0; k < 600; k++) G.tick(0.05);
   G.debugOff(); for (const C of g.countries) C.res.stone = 5000;
   E('showBridgeCard')(br);
-  const btn0 = [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent);
+  const btn0 = [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent);
   const key = E('bridgeKey')(br);
   const P0 = E('bridgeEndPlan')(br, 's'); window.__p0 = P0.why || P0.lines.length;
   const r1 = E('bridgeConnect')(key, 's');
   const deck = br.tiles.every(t => E('NET')[t] & 1), s1 = E('bridgeEndDone')(br, 's'), b1 = E('bridgeEndDone')(br, 'b');
   E('showBridgeCard')(br);
-  const btn1 = [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent);
+  const btn1 = [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent);
   const r2 = E('bridgeConnect')(key, 'b');
   const dbg = { p0: window.__p0, r1, r2, deckNet: br.tiles.map(t => E('NET')[t]), s: br.s, b: br.b, tiles: br.tiles, roads: E('roads').filter(r => r.bridge).map(r => ({ a: r.a, b: r.b, n: r.tiles.length, has: br.tiles.filter(t => r.tiles.includes(t)).length, side: r.side })) };
   return { dbg, btn0, r1, deck, s1, b1, btn1, r2, b2: E('bridgeEndDone')(br, 'b'), why: E('bridgeEndPlan')(br, 'b').why };
@@ -64,7 +64,7 @@ const t1 = await page.evaluate(() => {
   const hub = [L[1].a, L[1].b].find(h => h !== L[0].a && h !== L[0].b) ?? L[1].a;
   const n0 = L[0].ships.length, P = E('vesselPlan')(hub);
   E(`showBuildingCard(buildingAt(${hub}))`);
-  const btns = [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent);
+  const btns = [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent);
   const ok1 = E('requestVessel')(hub), target = g.links.find(x => (x.a === hub || x.b === hub) && x.ships.some(V => V.transit > 0));
   const moved = L[0].ships.length === n0 - 1, transit = target && Math.round(target.ships.find(V => V.transit > 0).transit);
   for (let k = 0; k < 400; k++) G.tick(0.05);

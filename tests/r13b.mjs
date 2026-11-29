@@ -17,7 +17,7 @@ const out = await page.evaluate(async () => {
   for (const t of ['wheel', 'horses', 'carriages']) G.completeTech(t, true);
   const S = g.buildings.find(b => b.type === 'settlement' && G.owner[b.i]);
   G.showBuildingCard(S);
-  const btn = () => [...document.querySelectorAll('#bc-btns button, #bcard button')].map(b => b.textContent).filter(t => /Upgrade|Buy/.test(t));
+  const btn = () => [...document.querySelectorAll('#bc-btns button, #bcard button')].map(b => (b.firstChild || b).textContent).filter(t => /Upgrade|Buy/.test(t));
   log.push(['card buttons', btn().join(' | ')]);
   G.orderUpgrade('car');
   log.push(['target after one order', g.fleetTarget.car, 'card now', btn().join(' | ')]);

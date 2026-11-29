@@ -10,8 +10,8 @@ const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + 
 await page.goto('http://localhost:8765/?seed=42'); await page.waitForFunction(() => !document.getElementById('loading'));
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => !document.getElementById('loading'));
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
-const btns = () => page.evaluate(() => [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent));
-const click = t => page.evaluate(t => { const b = [...document.querySelectorAll('#bc-btns button, #md-btns button')].find(x => x.textContent.startsWith(t)); if (!b) return false; b.click(); return true; }, t);
+const btns = () => page.evaluate(() => [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent));
+const click = t => page.evaluate(t => { const b = [...document.querySelectorAll('#bc-btns button, #md-btns button')].find(x => (x.firstChild || x).textContent.startsWith(t)); if (!b) return false; b.click(); return true; }, t);
 const s1 = await page.evaluate(() => {
   const G = window.__game, g = G.game, E = s => (0, eval)(s);
   E('tutEnd()'); G.stopSaving();

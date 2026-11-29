@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 30 part 1, v47).
+Last updated: 2026-11-29 (round 30 part 2, v48).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 47 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 48 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -492,6 +492,10 @@ lines). The order of sections in the file:
   `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
   on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
   Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **Round 30 part 2 (v48):** `asExp` (set by `tilePath`), `landWay` (one 400,000 search), `v.reroute` (handled at the top
+  of the moving part of `stepCars`, set by `aiDoRoads` for haulers whose `v.via` holds the relaid road), `onTop` in
+  `drawVehicles`, button `tip` in `fillCard` (`.tipped` / `small`). **Give a new card button a `tip` when its words don't
+  say plainly what it does.**
 - **One saver per game (2026-11-29, v45):** right after `SAVED` is read at the top: `TAB_KEY` (`SAVE_KEY + ':tab'`),
   `TAB_ID` (made from the clock, **not** `Math.random`, which tests fix), written on every page load; `tabOwnsSave()`
   (called in `saveGame` just before writing): if another page has written `TAB_KEY` since, it sets `tabLost` and
@@ -1193,7 +1197,7 @@ The owner's answers (close to their words):
   one of your territories joins it (notice "… joined X"), without the greenhouse farm. Freight pad = the old "reusable
   rockets only" (teal, label "Freight pad"; no one-way rockets, no colonies, no settling from it).
 
-### Round 30 (2026-11-29): a long list; done in parts (part 1 built and published, v47)
+### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48)
 The owner sent 11 items. Answers so far (close to their words):
 - **3 Launch pad modes:** "ok" to the AI's view (two modes, each showing only its own buttons; with 5 and 6 one redesign).
 - **4 Space stations:** explained (people count double for research; supplies bring people, wood, stone, iron; the stock
@@ -1238,6 +1242,34 @@ The owner sent 11 items. Answers so far (close to their words):
   over water, with ✉ / "✉ answer"), envoys carry `t0`, `leg`, `think`, `wire`, `fx/fy/tx/ty`, `w`; `stepEnvoys` decides
   when the courier arrives (`e.r`, `e.dOp`) and notifies at `e.at`; the panel line `.envoy-prog` counts down. "Ask every
   nation" keeps its old 5 s.
+- **Follow-up answers (owner, 2026-11-29, second set):** (1) rockets go from the factory to the pads by **haulers**;
+  (2) the factory has **one rocket type selected** at a time (the other types greyed) and an extra **"Make one"** button;
+  (3) a **job queue** for a pad in launch mode: "Great idea"; (4) **no autopilot along the navigation line**: autopilot is
+  a separate choice, picked on its own, and the rocket goes by itself; (5) what a rocket can reach **scales with the type
+  of rocket** chosen to launch; (6) a standing order's "running low" level: as proposed **for resources that are readily
+  found on that planet**; rarer ones there (uranium or silicon on Earth, say) get a **lower level by rarity**, at the AI's
+  discretion for each; (7) the market becomes "trade with everyone", **but gold gets preferential treatment**; (8)
+  standing-order deliveries are carried by **porters** (via ports across water): yes; (9) the university is needed for
+  **Mechanics and everything after it**; (10) university upkeep **2 gold + 3 wheat a second**, research **+15%**: yes; (11)
+  computer nations get the **same 2.5× slowdown and need universities**: "The playing field should always be equal".
+  The owner also asked: **rocket production must not happen at launch pads** (only at the factory), and the launch pad
+  menu is still complicated: **a very small blurb under the button's words, on the button, without making it bigger**.
+- **Part 2 (v48): the friend's second game and the blurbs.** The owner forwarded the same friend's game ("starting to
+  glitch", then "too slow"): 8 hours, the whole planet one territory, **4,000 self-driving haulers**, 1,095 buildings,
+  **501 planes on one air route**, 206 settlements, 20,969 troops (`tests/fixtures/friend-rockets.txt`). Found and fixed:
+  (a) **a 3-second freeze** each time the C.A.I.S. relaid a road: it rerouted every moving hauler of the territory at once
+  (~1,300 route searches in one step). Now only haulers whose route uses that road are marked (`v.reroute`, not saved)
+  and they reroute in `stepCars` within the same `CAR_THINK_MS` allowance as choosing jobs (a real behaviour change: the
+  others keep the route they had). (b) `landWay` ran a 40,000 search, and when that failed, a 400,000 one; now one
+  400,000 search (it goes step for step the same, so it finds the same way; `asExp` = tiles the last `tilePath` went over
+  decides the `longWayCache` as before): identical game, about half the search time. (c) Planes and boats lying almost
+  exactly on top of one already drawn aren't drawn again (`onTop` in `drawVehicles`, grid of a fifth of the sprite, per
+  kind and direction). Measured here (desktop, software graphics): worst step 2,746 → 158 ms; zoomed out the game ran at
+  0.54 of real time, now 0.81 (zoomed in 0.88 → 0.99, and no 3 s stalls); a zoomed-out frame 187 → 14 ms. `perf_eq`
+  identical on `owner-lag` and `friend-freeze`, and on this game without a road relay. Card buttons take `tip` (small
+  print under the words, `.tipped` in `style.css`, same height as a one-line button); every launch pad button has one.
+  **Not built yet:** the rocket factory (the owner asked to confirm it was in: it is not), pad modes, OCCUPIED banner, job
+  queue, navigation menu, trade screen, research changes.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1340,6 +1372,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Round 30 part 2: `r31friend` (the friend's 4,000-hauler game: a forced C.A.I.S. road relay keeps every step under
+    1 s (2.7 s on v47); 501 planes drawn zoomed out quickly). Pass a port to run it against the published code.
   - Round 30 part 1: `r30` (phone: one button per bridge end, the first end lays the deck road, then only the other end is
     offered and connects on its own; Request train moves a spare train over along connected lines and says why when none can
     be spared; a courier decides on arrival and answers on return; with a computer the message is instant and the reply
@@ -1415,6 +1449,11 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- Round 30 part 2: the friend's game still runs below real time zoomed out (0.8 of real time here; slower on a phone):
+  4,000 haulers each cost something every step, and many cross roadless islands, so their long routes over land are
+  searched tile by tile (still ~30% of a step). Not proven what the friend meant by "glitch" (no description); the 3 s
+  stalls are the likeliest. A faster way for those long searches (a shared map of distances to a goal) would choose a
+  different but equally short way sometimes, so it was not done without asking.
 - Round 29: not seen on a real iPhone or in co-op between two devices. The reusable rocket is moved aside at once (no
   tow animation). A rocket waiting to be full can wait long if its territory has little to spare (it goes after 3 min
   only if haulers can't finish loading). Shuttles saved before v46 lost their refit mark on reload (`mk` wasn't saved:

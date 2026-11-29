@@ -14,9 +14,9 @@ const out = await page.evaluate(() => {
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const modal = () => (document.querySelector('#modal.show #md-text')?.innerText.replace(/\s+/g, ' ') || '').slice(0, 300);
   const mbtns = () => [...document.querySelectorAll('#modal.show #md-btns button')].map(x => x.textContent + (x.disabled ? ' [off]' : ''));
-  const cbtns = () => [...document.querySelectorAll('#bc-btns button')].map(x => x.textContent + (x.disabled ? ' [off]' : ''));
+  const cbtns = () => [...document.querySelectorAll('#bc-btns button')].map(x => (x.firstChild || x).textContent + (x.disabled ? ' [off]' : ''));
   const card = () => document.getElementById('bc-title').textContent + ': ' + document.getElementById('bc-body').innerText.replace(/\s+/g, ' ');
-  const cclick = t => { const x = [...document.querySelectorAll('#bc-btns button')].find(x => x.textContent.startsWith(t)); if (x) x.click(); return !!x; };
+  const cclick = t => { const x = [...document.querySelectorAll('#bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith(t)); if (x) x.click(); return !!x; };
   const click = t => { const x = [...document.querySelectorAll('#md-btns button')].find(x => x.textContent.startsWith(t)); if (x) x.click(); return !!x; };
   // --- placement: collectors need something to harvest ---
   const cx = Math.floor(A.lx), cy = Math.floor(A.ly), res = [];

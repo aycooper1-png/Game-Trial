@@ -15,7 +15,7 @@ const out = await page.evaluate(async () => {
   A.people = A.cap + 300; A.res.wood = 999; A.res.stone = 999;
 
   // ---- one territory only: nothing should talk about shipping in ----
-  const card = b => { G.showBuildingCard(b); return { btns: [...document.querySelectorAll('#bc-btns button')].map(x => x.textContent + (x.disabled ? ' [off]' : '')), text: document.getElementById('bc-body').innerText.replace(/\s+/g, ' ').slice(0, 260) }; };
+  const card = b => { G.showBuildingCard(b); return { btns: [...document.querySelectorAll('#bc-btns button')].map(x => (x.firstChild || x).textContent + (x.disabled ? ' [off]' : '')), text: document.getElementById('bc-body').innerText.replace(/\s+/g, ' ').slice(0, 260) }; };
   const modal = () => (document.querySelector('#modal.show #md-text')?.innerText.replace(/\s+/g, ' ') || '').slice(0, 330);
   const click = t => { const x = [...document.querySelectorAll('#md-btns button')].find(x => x.textContent.startsWith(t)); if (x) x.click(); return !!x; };
   const S0 = g.buildings.find(b => b.type === 'settlement' && G.owner[b.i]);
@@ -93,7 +93,7 @@ const out = await page.evaluate(async () => {
   // ---- request porter: B has none, A's stand idle ----
   for (let k = 0; k < 20 * 20; k++) G.tick(0.05);
   log.push(['B settlement card', JSON.stringify(card(SB).btns)]);
-  [...document.querySelectorAll('#bc-btns button')].find(x => x.textContent.startsWith('Request')).click();
+  [...document.querySelectorAll('#bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith('Request')).click();
   log.push(['request modal', modal()]);
   click('Confirm');
   log.push(['toast', document.getElementById('toast').textContent, 'called', g.cars.filter(v => v.call).length]);
@@ -106,7 +106,7 @@ const out = await page.evaluate(async () => {
   for (const r in T0.cost) B.res[r] = 0; for (const r in T0.cost) A.res[r] = 900;
   const nB = g.cars.filter(v => v.country === B.id).length;
   log.push(['B card (short)', JSON.stringify(card(SB).btns)]);
-  [...document.querySelectorAll('#bc-btns button')].find(x => x.textContent.startsWith('Buy')).click();
+  [...document.querySelectorAll('#bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith('Buy')).click();
   log.push(['buy modal', modal()]);
   click('Import');
   let got = -1; for (let k = 0; k < 400 * 20 && got < 0; k++) { G.tick(0.05); if (g.cars.filter(v => v.country === B.id).length > nB) got = k / 20; }
@@ -118,7 +118,7 @@ const out = await page.evaluate(async () => {
   const F = G.buildingAt(fi3); F.units = 0;
   B.res.gold = 0; A.res.gold = 900;
   log.push(['fort card (no gold in B)', JSON.stringify(card(F).btns)]);
-  [...document.querySelectorAll('#bc-btns button')].find(x => x.textContent.startsWith('Hire')).click();
+  [...document.querySelectorAll('#bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith('Hire')).click();
   log.push(['hire modal', modal()]);
   click('Import');
   let hired = -1; for (let k = 0; k < 1500 * 20 && hired < 0; k++) { G.tick(0.05); if ((F.units || 0) >= 10) hired = k / 20; }

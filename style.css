@@ -196,6 +196,9 @@ button.x { background: var(--panel); border: 1px solid #3a4560; border-radius: 8
 #bc-btns button { flex: 1 1 150px; border-radius: 10px; font-size: 13px; font-weight: 800; padding: 10px; cursor: pointer; border: 1px solid #3a4560; background: var(--panel); }
 #bc-btns button.go { background: var(--good); color: #0e2414; border-color: #2c6a3a; }
 #bc-btns button:disabled { opacity: 0.45; cursor: default; }
+/* a button with what it does in small print under its words: the same height as the others */
+#bc-btns button.tipped { padding: 4px 8px 4px; line-height: 1.15; }
+#bc-btns button.tipped small { display: block; font-size: 9px; font-weight: 600; line-height: 1.1; margin-top: 1px; opacity: 0.72; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pbtn.wide { width: auto; padding: 0 10px; }
 
 /* ---------- diplomacy ---------- */

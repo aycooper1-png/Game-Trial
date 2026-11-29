@@ -19,14 +19,14 @@ const out = await page.evaluate(() => {
   const pi = spotIn(A, 'pad'); G.tryBuild(pi, 'pad');
   for (let k = 0; k < 900 && G.buildingAt(pi).site; k++) { fill(A); run(1); }
   const pad = G.buildingAt(pi);
-  const btns = () => [...document.querySelectorAll('#bc-btns button')].map(b => b.textContent + (b.disabled ? ' [off]' : ''));
+  const btns = () => [...document.querySelectorAll('#bc-btns button')].map(b => (b.firstChild || b).textContent + (b.disabled ? ' [off]' : ''));
   G.showBuildingCard(pad);
   log.push(['card before fuel', btns().join(' | ')]);
   pad.rocket = { fuel: 400, told: true };
   G.refreshCard(true);
   log.push(['card fuelled', btns().join(' | ')]);
   log.push(['hint line', document.getElementById('bc-body').innerText.split('\n').filter(l => l.includes('station')).join(' / ')]);
-  const btn = [...document.querySelectorAll('#bc-btns button')].find(b => b.textContent.includes('Build a space station'));
+  const btn = [...document.querySelectorAll('#bc-btns button')].find(b => (b.firstChild || b).textContent.includes('Build a space station'));
   btn.click();
   log.push(['orders', g.stationOrders.length]);
   run(10);
@@ -43,7 +43,7 @@ const out = await page.evaluate(() => {
   G.refreshCard(true);
   log.push(['card busy', btns().join(' | ')]);
   // reusable-only mode
-  const tog = [...document.querySelectorAll('#bc-btns button')].find(b => b.textContent.includes('freight pad')); tog.click();
+  const tog = [...document.querySelectorAll('#bc-btns button')].find(b => (b.firstChild || b).textContent.includes('freight pad')); tog.click();
   log.push(['card only', btns().join(' | ')]);
   window.__pad = pi;
   return log;

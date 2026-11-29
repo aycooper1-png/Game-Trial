@@ -31,7 +31,7 @@ const out = await page.evaluate(() => {
   pad.rocket = null; run(1); log.push(['pad free: the queued one is built', !!pad.rocket, 'queued', pad.rocketQ]);
   // card while not occupied
   E(`cardOf = ${pi}; refreshCard(true)`);
-  log.push(['card', [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent).join(' | ')]);
+  log.push(['card', [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent).join(' | ')]);
   // discount with a computer
   E('debugOn()'); const ci = spot('computer'); G.tryBuild(ci, 'computer'); done(ci); G.debugOff(); fill();
   const cb = G.buildingAt(ci); const prices = [];
@@ -45,7 +45,7 @@ const out = await page.evaluate(() => {
   log.push(['Dyson first load: iron taken', ironA - A.res.iron, 'chunk iron', E("megaChunk('dyson').iron"), 'job', E(`padJob(buildingAt(${pi}))`)]);
   E(`cardOf = ${pi}; refreshCard(true)`);
   log.push(['occupied card top', document.querySelector('#bc-body div').textContent]);
-  log.push(['occupied buttons', [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent).join(' | ')]);
+  log.push(['occupied buttons', [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent).join(' | ')]);
   E(`orderRocket(${pi})`); run(3);
   log.push(['occupied pad builds no ordered rocket', !pad.rocket]);
   // reusable rockets: the loads go with them, the pad is free
