@@ -73,26 +73,34 @@ await page.screenshot({ path: path.join(OUT, 'sheets', 'all-portraits.jpg'), ful
 
 // 4. a static page: no script, every picture a real file, all the text
 const order = ['life', 'mind', 'mon'];
+// written descriptions of every picture (aliens/descriptions.json), so AIs that read only text can "see" them
+const DESC = JSON.parse(fs.readFileSync(path.join(OUT, 'descriptions.json'), 'utf8'));
+const dsc = k => DESC[k] || '';
+const miss = [...races.flatMap(r => [...r.pics.map(p => p[0]), ...(r.refs || []).map(f => f[0])])].filter(k => !DESC[k]);
+if (miss.length) console.log('NO DESCRIPTION FOR', miss);
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Trial · Aliens (plain version for AIs)</title>
 <style>body{max-width:980px;margin:0 auto;padding:16px;background:#0b0f18;color:#e8edf5;font:16px/1.5 Arial,sans-serif}a{color:#7fb8ff}
 img{width:100%;max-width:450px;border-radius:8px;display:block}.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 figure{margin:0}figcaption{font-size:13px;color:#9fb0c8}section{border-top:1px solid #232c3d;margin-top:24px}h1 .tag,h2 .tag{font-size:13px;color:#f2c14e}
-h2{color:#f2c14e;font-size:14px;letter-spacing:1px;text-transform:uppercase}section>h1{font-size:28px}.line{font-style:italic}</style></head><body>
+h2{color:#f2c14e;font-size:14px;letter-spacing:1px;text-transform:uppercase}section>h1{font-size:28px}.line{font-style:italic}.d{color:#c8d3e3;font-size:13px}</style></head><body>
 <h1>Game Trial · Aliens: design preview (plain version)</h1>
 <p>This page has no scripts: every picture is a real image file and all the information is written out, so any AI or
 reader can use it. The 14 designs are proposals for the game Game Trial (${SITE}/); none of them is in the game yet.
 The same information as text: <a href="README.md">README.md</a>. One sheet per race (pictures and text in one image):
 the <a href="sheets/">sheets folder</a>, and all portraits together: <a href="sheets/all-portraits.jpg">sheets/all-portraits.jpg</a>.
-The interactive page: <a href="../aliens.html">aliens.html</a>.</p>
+The interactive page: <a href="../aliens.html">aliens.html</a>.
+<b>Every picture is also described in words</b> under it (and in its alt text), so an AI that cannot open images still
+knows what each one shows. Everything in one text file: <a href="aliens-all.txt">aliens-all.txt</a>; everything in one PDF
+(text and pictures, for AIs that take file uploads): <a href="aliens-all.pdf">aliens-all.pdf</a>.</p>
 <p>Pictures per race: what they look like; three views of how they would look in the game (zoomed in on the map tiles,
 the zoomed-out map view, and in space, or the nearest equivalent); their home; their technology (for monsters: how
 they hunt or travel).</p>
 ${order.map(c => races.filter(r => r.cat === c).map(r => `<section id="${r.id}">${textHtml(r, false).replace('</h1>', '</h1>')}
 <p><b>Sheet (everything in one image):</b> <a href="sheets/${r.id}.jpg">sheets/${r.id}.jpg</a></p>
-<p><b>Reference pictures (the owner's, made with ChatGPT: the look to aim for):</b></p><div class="pics">${(r.refs || []).map(([f, c]) => `<figure><a href="${f}"><img src="${f}" alt="${esc(r.name)}: reference, ${esc(c)}"></a><figcaption>Reference: ${esc(c)} · ${f}</figcaption></figure>`).join('')}</div>
-<p><b>Drawn for the game:</b></p><div class="pics">${r.pics.map(([p, c]) => `<figure><a href="pics/${p}.jpg"><img src="pics/${p}.jpg" alt="${esc(r.name)}: ${esc(c)}"></a><figcaption>${esc(c)} · pics/${p}.jpg</figcaption></figure>`).join('')}</div></section>`).join('\n')).join('\n')}
+<p><b>Reference pictures (the owner's, made with ChatGPT: the look to aim for):</b></p><div class="pics">${(r.refs || []).map(([f, c]) => `<figure><a href="${f}"><img src="${f}" alt="${esc(r.name)}: reference, ${esc(c)}. ${esc(dsc(f))}"></a><figcaption>Reference: ${esc(c)} · ${f}<br><span class="d">What it shows: ${esc(dsc(f))}</span></figcaption></figure>`).join('')}</div>
+<p><b>Drawn for the game:</b></p><div class="pics">${r.pics.map(([p, c]) => `<figure><a href="pics/${p}.jpg"><img src="pics/${p}.jpg" alt="${esc(r.name)}: ${esc(c)}. ${esc(dsc(p))}"></a><figcaption>${esc(c)} · pics/${p}.jpg<br><span class="d">What it shows: ${esc(dsc(p))}</span></figcaption></figure>`).join('')}</div></section>`).join('\n')).join('\n')}
 </body></html>
 `);
 
@@ -101,7 +109,9 @@ const md = [`# Game Trial · Aliens: design preview (text version)`, '',
   `Proposals for the game Game Trial (${SITE}/). None of them is in the game yet. Made from \`aliens.html\` and`,
   `\`aliens-art.js\` by \`tools/render-aliens.mjs\` (run it again after changing them).`, '',
   `- Plain page with every picture: ${SITE}/aliens/`, `- All portraits in one image: ${SITE}/aliens/sheets/all-portraits.jpg`,
-  `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`, ''];
+  `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`,
+  `- Everything as one text file: ${SITE}/aliens/aliens-all.txt · as one PDF with the pictures: ${SITE}/aliens/aliens-all.pdf`, '',
+  `Every picture below has a written description ("What it shows"), so you can follow the designs without opening the images.`, ''];
 for (const c of order) for (const r of races.filter(x => x.cat === c)) {
   md.push(`## ${r.name} (${CAT[r.cat]})`, '', `*${r.line}*`, '', r.chips.map(([k, v]) => `**${k}:** ${v}`).join(' · '), '',
     `**${mon(r) ? 'What it is' : 'Who they are'}:** ${r.what}`, '', `**${mon(r) ? 'Where it lives' : 'Their settlements'}:** ${r.settle}`, '',
@@ -109,8 +119,23 @@ for (const c of order) for (const r of races.filter(x => x.cat === c)) {
     `**${mon(r) ? 'In the game it could' : 'In the game they could'}:**`, ...r.can.map(t => `- ${t}`), '',
     `**What you would see in the game:**`, ...r.units.map(([n, d]) => `- **${n}:** ${d}`), '',
     `**Why it could be real:** ${r.science}`, '',
-    `**Sheet:** ${SITE}/aliens/sheets/${r.id}.jpg`, '', `**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):`, ...(r.refs || []).map(([f, cap]) => `- ${cap}: ${SITE}/aliens/${f}`), '', `**Pictures drawn for the game:**`, ...r.pics.map(([p, cap]) => `- ${cap}: ${SITE}/aliens/pics/${p}.jpg`), '');
+    `**Sheet:** ${SITE}/aliens/sheets/${r.id}.jpg`, '', `**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):`, ...(r.refs || []).map(([f, cap]) => `- ${cap}: ${SITE}/aliens/${f}\n  - What it shows: ${dsc(f)}`), '', `**Pictures drawn for the game:**`, ...r.pics.map(([p, cap]) => `- ${cap}: ${SITE}/aliens/pics/${p}.jpg\n  - What it shows: ${dsc(p)}`), '');
 }
 fs.writeFileSync(path.join(OUT, 'README.md'), md.join('\n'));
+fs.writeFileSync(path.join(OUT, 'aliens-all.txt'), md.join('\n').replace(/\*\*/g, '').replace(/^\*(.*)\*$/gm, '$1'));
+
+// 6. everything in one PDF: each race's text with its pictures and their descriptions
+{
+  const pg = await browser.newPage();
+  const img = f => 'data:image/jpeg;base64,' + fs.readFileSync(path.join(OUT, f)).toString('base64');
+  const fig = (f, cap) => `<figure><img src="${img(f)}"><figcaption><b>${esc(cap)}</b> (${f})<br>${esc(dsc(f.startsWith('pics/') ? f.slice(5, -4) : f))}</figcaption></figure>`;
+  await pg.setContent(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:11px/1.45 Arial,sans-serif;color:#111;margin:0}
+section{page-break-before:always}h1{font-size:20px;margin:0 0 4px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:8px 0 2px;color:#7a5a00}
+figure{margin:6px 0;break-inside:avoid;display:flex;gap:10px;align-items:flex-start}img{width:300px;border-radius:4px;flex:none}figcaption{font-size:10.5px}</style></head><body>
+<h1>Game Trial · Aliens: design preview (all in one)</h1><p>Proposals for the game Game Trial (${SITE}/); none of them is in the game yet. Every picture has a written description beside it. Online: ${SITE}/aliens/</p>
+${order.map(c => races.filter(r => r.cat === c).map(r => `<section>${textHtml(r, false)}<h2>Reference pictures (the owner's)</h2>${(r.refs || []).map(([f, cap]) => fig(f, cap)).join('')}<h2>Drawn for the game</h2>${r.pics.map(([p, cap]) => fig('pics/' + p + '.jpg', cap)).join('')}</section>`).join('')).join('')}</body></html>`, { waitUntil: 'load' });
+  await pg.pdf({ path: path.join(OUT, 'aliens-all.pdf'), format: 'A4', margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' }, printBackground: true });
+  await pg.close();
+}
 console.log('races', races.length, 'pictures', races.reduce((s, r) => s + r.pics.length, 0), errs.length ? errs : 'no errors');
 await browser.close();
