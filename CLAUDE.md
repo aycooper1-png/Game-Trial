@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (alien designs parked for later, pointed to from README.md, v62).
+Last updated: 2026-11-30 (chips hauled from the factory; bubble habitats; galaxy answers, v63).
 
 ---
 
@@ -178,7 +178,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 62 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 63 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -561,6 +561,15 @@ lines). The order of sections in the file:
   `noSave` and shows a lasting notice with **Reload**. Road lanes: roads out to buildings save their `lanes` as a 5th
   element of the `connects` entry (`[a, b, line, pick 0/1, lanes]`), and a road relaid after a war (`buildRoads` step 3)
   keeps the lanes it had.
+- **Chips hauled, bubble habitats (2026-11-30, v63):** `stepChipFabs` puts chips into the factory's yard `b.buf.chips`
+  (a full yard, `FLEET.car.store`, stops it: `b.full`), haulers fetch them with the ordinary pickup job (step 3 of
+  `carNextJob`, any building with `buf`); `chipsWaiting(C)` counts chips still in yards, used by `chipHalt` ("stop at")
+  and the storage check. Cobalt and silicon already came through collector yards (`HARVESTS`). Batteries are crafted
+  from the Build menu (no building), so they're unchanged. Off home, settlements are drawn as **bubble habitats**:
+  `bubble(sx, sy, r, z)` (one film bubble: clear fill, iridescent rim, glint, reflection) and `bubbleCluster(b, sx, sy,
+  r, z)` (the big bubble and 2–4 small ones by `b.base`, joined by tunnels, the same for the same town from `b.i`), used by
+  `drawDome` (close up) and `drawDomes` (zoomed out). The tech was already called Bubble Habitats (`domes`); texts that
+  said "domes" now say bubble habitats (field names `dome`, `drawDome` kept).
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -1544,6 +1553,17 @@ doesn't apply here). Owner's answers so far:
 - **Resources:** only the existing ones for now, spread by world type; the owner is **open to new resources later**.
 - **Orbits:** whatever is more realistic (so: elliptical, on rails). **A preview page first** (like the aliens), then the
   game. One smooth zoom from your world to the galaxy; tapping a star shows its system and a card per world.
+- **Second answers (owner, 2026-11-30):** all the combinations of type, temperature, air, water, gravity and hazards
+  (impossible ones removed) **and** the rare special worlds (eyeball, carbon, iron, hycean, two-sun, rogue, stripped core)
+  are in. **Wormholes** (traversable, Morris–Thorne) are the step after the Alcubierre drive. **Wars on worlds you aren't
+  watching carry on as a summary** (answer 5a). Survival technologies: **each is its own research**, and the owner wants
+  **more of them, creative ones too** (e.g. floating habitats on the gases of Venus-like worlds and of giants like Zeus),
+  **some credited to alien species and not automatically open to the player**; **water may become a resource** (AI's
+  discretion). **Don't build the technologies yet**: they come out together with the aliens, more polished; first a
+  **design page to refine them together** (like the aliens page). Which aliens have no home star: the AI is to check its
+  own alien notes, and to include **how even the unintelligent monsters spread from planet to planet** (AI's liberty).
+- **Done at once (owner, 2026-11-30): chips are carried from the chip factory** by haulers like every other resource
+  (cobalt and silicon already were), and **the domes became bubble habitats** (the look changed to clusters of bubbles).
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1649,6 +1669,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - Freight between worlds: `r39freight` (the owner's game: an empty freight pad at home gets a reusable rocket from the
     factory, no more rockets than freight pads; a Moon rocket waits when nothing is short, flies home with stone when home
     is short, straight to Aries when Aries is (a landing pad is put on Aries for it), on the Moon-to-Aries trip time).
+  - Chips from the factory: `r40chips` (chips wait in the yard, a hauler brings them to stock, a full yard stops the
+    factory, the card says so). `r26chip`'s "stop at" now also counts chips still in the yard.
   - One-way rockets on every world: `r38moon` (the owner's Moon from `owner-lag.txt`: the pad card's switch and colony
     ships, no station button; a factory there makes a one-way rocket and a hauler brings it; fuelled; flown by hand with
     home in its navigation; a colony ship to Aries on the Moon-to-Aries trip).

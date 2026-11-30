@@ -256,7 +256,7 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 - **Silicon and cobalt** appear with Electronics. They're rare at home (a few small deposits, if any) and common on the Moon and Aries. Silicon refineries dig and refine silicon; miner's camps dig cobalt. You can also buy them from nations that have them.
 - **Cobalt is hard rock:** a miner's camp digs it at a quarter speed; upgrade the camp to a mining rig (Electricity) and it comes 24 times as fast.
 - **Settlement stock:** a settlement's card shows what's stored there laid out like the stock at the top of the screen: an icon, the amount and a bar for each resource.
-- **Chip factories** turn silicon and a little gold into computer chips. Solar panels, launch pads, reusable rockets, the Dyson swarm and more now need silicon, cobalt or chips.
+- **Chip factories** turn silicon and a little gold into computer chips. Like cobalt from the mines and silicon from the refineries, the chips pile up in the factory's yard until a hauler carries them to a settlement; a full yard stops the factory. Solar panels, launch pads, reusable rockets, the Dyson swarm and more now need silicon, cobalt or chips.
 - **Batteries** (Build menu, Crafting) store spare power and cover shortfalls. Electric trains draw on them too.
 - **Central computer** (one per domain, 30 MW): everything else in the domain uses 25% less power, wheat +10%, troops train 30% faster, research 25% faster. Every rocket that flies itself (freighters, supply rockets, colony ships, the Dyson swarm, interplanetary missiles) needs one somewhere in your empire. The first space station's rocket doesn't. **Data centers** add 1% each.
 - **Upgrades:** the M.C.C.S. (stronger bonuses, research +40%, rocket range x6), then the Q.C.A. (research +50% more), then **C.A.I.S.**, an AI.
@@ -288,7 +288,7 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 ### 8. Other worlds
 - **The sky from other worlds:** zoom out on the Moon or Aries and you see the Sun, your home world and the other planets where they really are. Click one of your worlds to go there.
 - **The Moon and Aries are full maps.** With Bubble Habitats, a launch pad can send a **colony ship**: you pick the landing spot on that world's map.
-- Colonies live under **glass domes** (yours and the nations'): the land outside holds few people. **Terraformers** slowly turn the dust around them green so it holds people like home does.
+- Colonies live in **bubble habitats** (yours and the nations'): clusters of inflated, sealed bubbles joined by short tunnels; the land outside holds few people. **Terraformers** slowly turn the dust around them green so it holds people like home does.
 - **Terraforming a whole world:** once enough terraformers stand on a world and are well powered (the terraformer card shows how many: about 10 on the Moon and 9 on Aries), the whole planet starts turning green, a little at a time and in random places. More than enough makes it go faster. When the whole world is green, its air is breathable: the domes come down.
 - Switch worlds from **Command → Worlds**, or lock onto the Moon or Aries from home and double-click (double-tap) it. Every world keeps running while you look at another.
 - Off home, wheat grows only on land the terraformers have turned green (a landing colony brings a small greenhouse patch).

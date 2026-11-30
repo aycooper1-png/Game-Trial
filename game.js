@@ -263,7 +263,7 @@ const CFG = {
     nukes:        { note: 'Your missile silos can carry a nuclear warhead (Command → Fire)' },
     spaceflight:  { note: 'Launch pads and ice drills: fly rockets by hand into orbit and turn them into space stations' },
     reusable:     { note: 'Landing pads, and reusable rockets that fly themselves between your pads and stations' },
-    domes:        { note: 'Colony ships: a launch pad can send settlers to the Moon or Aries, to live under domes' },
+    domes:        { note: 'Colony ships: a launch pad can send settlers to the Moon or Aries, to live in bubble habitats' },
     terraform:    { note: 'Terraformers slowly turn another world\'s land green and breathable' },
     bombers:      { note: 'Nuclear bombers fly from your airports (Command → Bomber): ruinously expensive, and easy prey for air defenses' },
     ipbm:         { note: 'Missile silos can strike other worlds: aim from the world you want to hit' },
@@ -11466,7 +11466,7 @@ const WORLDS = [
   { id: 0, key: 'home', name: 'Home', short: 'Home' },
   { id: 1, key: 'moon', name: 'the Moon', short: 'Moon', body: 'moon', trip: 30, cap: 0.22, farm: 0.45, dome: 45, deps: ['stone', 'iron', 'gold', 'uranium', 'silicon', 'cobalt'],
     gen: { waterFraction: 0, desertShare: 1, mountainShare: 0.08, continentScale: 150, poles: { start: 0.86, wobble: 0.04, strait: 0.0 } }, craters: 260,
-    blurb: 'Grey dust and craters, ice at the poles. Nothing grows outside the domes.' },
+    blurb: 'Grey dust and craters, ice at the poles. Nothing grows outside the bubble habitats.' },
   { id: 2, key: 'aries', name: 'Aries', short: 'Aries', body: 'aries', trip: 80, cap: 0.3, farm: 0.6, dome: 55, deps: ['stone', 'iron', 'gold', 'uranium', 'oil', 'silicon', 'cobalt'],
     gen: { waterFraction: 0.1, desertShare: 1, mountainShare: 0.16, continentScale: 190, poles: { start: 0.8, wobble: 0.06, strait: 0.02 } }, craters: 70,
     blurb: 'The red planet: rust deserts, old canyons and frozen poles. Terraform it green.' },
@@ -11699,7 +11699,7 @@ function stepColonyShips(dt) {
       return C.short;
     });
     if (name && name.joined) { notify(`Landed on ${WORLDS[s.w].name}`, `${s.n} settlers and their goods joined ${name.joined}. <b>${say('Click', 'Tap')} here to go there</b>.`, null, null, () => viewWorld(s.w)); continue; }
-    notify(`Landed on ${WORLDS[s.w].name}`, `${name ? `The colony of ${name} is down` : 'The settlers are down'}: domes up, and a small greenhouse farm going. Wheat grows only on green land here, and the land outside the domes holds few people, until terraformers turn it green. <b>${say('Click', 'Tap')} here to go there</b> (or use Worlds in the Command menu).`,
+    notify(`Landed on ${WORLDS[s.w].name}`, `${name ? `The colony of ${name} is down` : 'The settlers are down'}: bubble habitats up, and a small greenhouse farm going. Wheat grows only on green land here, and the land outside the habitats holds few people, until terraformers turn it green. <b>${say('Click', 'Tap')} here to go there</b> (or use Worlds in the Command menu).`,
       null, null, () => viewWorld(s.w));
   }
   if (game.colonyShips.some(s => s.done)) game.colonyShips = game.colonyShips.filter(s => !s.done);
@@ -11752,27 +11752,47 @@ function stepPlanetTerraform(dt) {
   if (P.desert != null && P.desert < Math.max(30, P.start * 0.004)) {   // the last scraps: done
     for (let i = 0; i < N; i++) if (biome[i] === DESERT) { biome[i] = GRASS; repaintTile(i); }
     P.desert = 0; P.done = true; game.landDirty = true;
-    notify(`🌍 ${WORLDS[WORLD].name[0].toUpperCase() + WORLDS[WORLD].name.slice(1)} is fully terraformed`, 'The whole world is green and the air is fit to breathe: the domes come down, and the land holds people like home does.');
+    notify(`🌍 ${WORLDS[WORLD].name[0].toUpperCase() + WORLDS[WORLD].name.slice(1)} is fully terraformed`, 'The whole world is green and the air is fit to breathe: the bubble habitats come down, and the land holds people like home does.');
   }
 }
 const terraPct = () => { const P = terraOf(); return P.done ? 100 : P.start ? Math.floor((1 - P.desert / P.start) * 100) : 0; };
-// zoomed out: a small glass dome over every settlement on a world you can't yet breathe on
+// ---------- bubble habitats (owner, 2026-11-30: the old glass domes became bubble habitats) ----------
+// Off home, until a world is terraformed, every settlement lives in a cluster of sealed, inflated bubbles: a big one
+// over the town, smaller ones round it joined by short tunnels. Each bubble is a thin film: nearly clear, an iridescent
+// rim (the colours of a soap bubble), a bright glint and a soft reflection.
+function bubble(sx, sy, r, z) {
+  const g = ctx.createRadialGradient(sx - r * 0.3, sy - r * 0.35, r * 0.05, sx, sy, r);
+  g.addColorStop(0, 'rgba(255,255,255,0.20)'); g.addColorStop(0.6, 'rgba(190,230,255,0.07)'); g.addColorStop(0.9, 'rgba(170,215,255,0.16)'); g.addColorStop(1, 'rgba(200,170,255,0.32)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+  const rim = ctx.createLinearGradient(sx - r, sy - r, sx + r, sy + r);   // the film's colours shift round the edge
+  rim.addColorStop(0, 'rgba(255,150,220,0.75)'); rim.addColorStop(0.3, 'rgba(140,230,255,0.75)'); rim.addColorStop(0.55, 'rgba(255,240,150,0.65)');
+  rim.addColorStop(0.8, 'rgba(150,255,190,0.6)'); rim.addColorStop(1, 'rgba(190,160,255,0.75)');
+  ctx.strokeStyle = rim; ctx.lineWidth = Math.max(1, z * 0.07); ctx.stroke();
+  ctx.beginPath(); ctx.arc(sx, sy, r * 0.93, Math.PI * 0.15, Math.PI * 0.85); ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.lineWidth = Math.max(0.6, z * 0.05); ctx.stroke();   // the film's far side
+  ctx.beginPath(); ctx.ellipse(sx - r * 0.42, sy - r * 0.45, r * 0.2, r * 0.09, -0.75, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();   // the glint
+  ctx.beginPath(); ctx.arc(sx, sy, r * 0.78, Math.PI * 0.05, Math.PI * 0.42); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = Math.max(0.6, z * 0.04); ctx.stroke();   // a soft reflection
+}
+// a settlement's cluster: the big bubble and 2 to 4 small ones (by its size), always the same for the same town
+function bubbleCluster(b, sx, sy, r, z) {
+  const n = 2 + Math.min(2, Math.floor((b.base || 0) / 60)), h = (b.i * 2654435761) >>> 0, sats = [];
+  for (let k = 0; k < n; k++) {
+    const a = ((h >>> (k * 5)) % 360) * Math.PI / 180 * 0.35 + k * Math.PI * 2 / n, rr = r * (0.42 + ((h >>> (k * 3 + 7)) % 20) / 100);
+    sats.push([sx + Math.cos(a) * (r + rr * 0.55), sy + Math.sin(a) * (r + rr * 0.55), rr]);
+  }
+  ctx.strokeStyle = 'rgba(200,225,245,0.35)'; ctx.lineWidth = Math.max(1.5, r * 0.18); ctx.lineCap = 'round';   // the tunnels between them
+  for (const [x, y, rr] of sats) { const d = Math.hypot(x - sx, y - sy) || 1, ux = (x - sx) / d, uy = (y - sy) / d; ctx.beginPath(); ctx.moveTo(sx + ux * r * 0.88, sy + uy * r * 0.88); ctx.lineTo(x - ux * rr * 0.88, y - uy * rr * 0.88); ctx.stroke(); }
+  ctx.lineCap = 'butt';
+  for (const [x, y, rr] of sats) bubble(x, y, rr, z);
+  bubble(sx, sy, r, z);
+}
+// zoomed out: a small bubble cluster over every settlement on a world you can't yet breathe on
 function drawDomes(z) {
-  if (!WORLD || terraOf().done || z < 1.5 || z >= CFG.detailZoom) return;   // up close, drawDome draws each town's full dome
+  if (!WORLD || terraOf().done || z < 1.5 || z >= CFG.detailZoom) return;   // up close, drawDome draws each town's full cluster
   for (const b of game.buildings) {
     if (b.type !== 'settlement' || (!owner[b.i] && !aiOf[b.i])) continue;
-    const [sx, sy] = toScreen(b.i % W + 0.5, ((b.i / W) | 0) + 0.5), r = Math.max(9, z * (0.75 + Math.min(0.6, settlementLevel(b) * 0.15)));
-    if (sx < -r || sy < -r || sx > cw + r || sy > ch + r) continue;
-    const g = ctx.createRadialGradient(sx - r * 0.35, sy - r * 0.55, r * 0.05, sx, sy - r * 0.2, r * 1.05);
-    g.addColorStop(0, 'rgba(255,255,255,0.42)'); g.addColorStop(0.35, 'rgba(190,225,255,0.16)'); g.addColorStop(1, 'rgba(150,200,255,0.30)');
-    ctx.beginPath(); ctx.ellipse(sx, sy + r * 0.12, r, r * 0.92, 0, Math.PI, 0); ctx.closePath();
-    ctx.fillStyle = g; ctx.fill();
-    ctx.strokeStyle = 'rgba(210,235,255,0.85)'; ctx.lineWidth = Math.max(1, z * 0.06); ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(sx, sy + r * 0.12, r, r * 0.92, 0, Math.PI * 1.08, Math.PI * 1.92);   // the frame of the glass
-    ctx.strokeStyle = 'rgba(210,235,255,0.35)'; ctx.lineWidth = Math.max(0.8, z * 0.03);
-    for (const f of [0.35, 0.65]) { ctx.moveTo(sx + Math.cos(Math.PI * (1 + f)) * r, sy + r * 0.12 + Math.sin(Math.PI * (1 + f)) * r * 0.92); ctx.lineTo(sx, sy + r * 0.12); }
-    ctx.stroke();
-    ctx.beginPath(); ctx.ellipse(sx - r * 0.38, sy - r * 0.42, r * 0.18, r * 0.09, -0.7, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill();   // a glint
+    const [sx, sy] = toScreen(b.i % W + 0.5, ((b.i / W) | 0) + 0.5), r = Math.max(7, z * (0.6 + Math.min(0.5, settlementLevel(b) * 0.12)));
+    if (sx < -r * 2.5 || sy < -r * 2.5 || sx > cw + r * 2.5 || sy > ch + r * 2.5) continue;
+    bubbleCluster(b, sx, sy, r, z);
   }
 }
 // ---------- terraforming: a terraformer slowly turns the dust around it green (and so fit to live on) ----------
@@ -12779,15 +12799,10 @@ function drawAtmosphere(z) {
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.arc(sx, sy, A, 0, Math.PI * 2); ctx.arc(sx, sy, R, 0, Math.PI * 2, true); ctx.fill('evenodd');
 }
-// off home, a settlement lives under a glass dome
+// off home, a settlement lives in a bubble habitat: the big bubble over the town and small ones round it
 function drawDome(b, z) {
   const [sx, sy] = toScreen(...tileCenter(b.i)), r = z * (3.2 + Math.min(3, (b.base || 0) / 40));
-  const g = ctx.createRadialGradient(sx - r * 0.35, sy - r * 0.4, r * 0.1, sx, sy, r);
-  g.addColorStop(0, 'rgba(255,255,255,0.32)'); g.addColorStop(0.55, 'rgba(170,215,255,0.12)'); g.addColorStop(1, 'rgba(140,200,255,0.26)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = 'rgba(210,235,255,0.55)'; ctx.lineWidth = Math.max(1, z * 0.08); ctx.stroke();
-  ctx.strokeStyle = 'rgba(210,235,255,0.18)'; ctx.lineWidth = Math.max(0.6, z * 0.04);
-  for (const k of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.ellipse(sx, sy, r * Math.abs(Math.cos(k * 1.2)) + 0.1, r, 0, 0, Math.PI * 2); ctx.stroke(); }
+  bubbleCluster(b, sx, sy, r, z);
 }
 function drawColonyShips(z) {
   for (const s of game.colonyShips) {
@@ -14953,9 +14968,16 @@ function setChipFabs(cid, key, value) {
 function chipHalt(C, was) {                       // (a little slack before starting again, so it doesn't flicker)
   const S = chipSet(C), L = compLvl(C);
   if (S.off) return 'off';
-  if (L >= 0 && S.stop.on && C.res.chips >= S.stop.n - (was === 'stop' ? 1 : 0.01)) return 'stop';
+  if (L >= 0 && S.stop.on && C.res.chips + chipsWaiting(C) >= S.stop.n - (was === 'stop' ? 1 : 0.01)) return 'stop';
   if (L >= 1 && S.keep.on && C.res.silicon <= S.keep.n + (was === 'keep' ? 2 : 0.01)) return 'keep';
   return null;
+}
+// chips made but not yet carried in: they wait in the chip factories' yards for a hauler (owner, 2026-11-30: chips,
+// like cobalt and silicon, are carried from where they're made, by the same rules as every other resource)
+function chipsWaiting(C) {
+  let n = 0;
+  for (const q of byType('chipfab')) if (q.type === 'chipfab' && q.buf && countryAt(q.i) === C) n += q.buf.chips || 0;
+  return n;
 }
 function stepChipFabs(dt) {
   for (const b of game.buildings) {
@@ -14966,11 +14988,14 @@ function stepChipFabs(dt) {
     if (halt !== (b.halt || null)) { b.halt = halt; game.bldDirty = true; }   // power is counted again
     if (halt) { b.idle = false; continue; }
     const S = chipSet(C), L = compLvl(C);
-    let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips : 1e9) - C.res.chips));
-    if (L >= 0 && S.stop.on) k = Math.min(k, Math.max(0, S.stop.n - C.res.chips));
+    if (!b.buf) b.buf = {};
+    const room = FLEET.car.store - boxSum(b.buf), held = C.res.chips + chipsWaiting(C);   // a full yard stops the work, as at a mine
+    let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips : 1e9) - held, room));
+    if (L >= 0 && S.stop.on) k = Math.min(k, Math.max(0, S.stop.n - held));
     if (L >= 1 && S.keep.on) k = Math.min(k, Math.max(0, (C.res.silicon - S.keep.n) / 2));
-    if (k <= 0) { b.idle = true; continue; }
-    b.idle = false; C.res.silicon -= k * 2; C.res.gold -= k * 0.5; C.res.chips += k; C.prod.chips = (C.prod.chips || 0) + k / dt;
+    b.full = room <= 0.01;
+    if (k <= 0) { b.idle = !b.full; continue; }
+    b.idle = false; C.res.silicon -= k * 2; C.res.gold -= k * 0.5; b.buf.chips = (b.buf.chips || 0) + k; C.prod.chips = (C.prod.chips || 0) + k / dt;
   }
 }
 // the chip factory's card: the switch for the territory, and the rules its computer allows
@@ -14979,7 +15004,10 @@ function chipCard(b, C, lines, btns) {
   lines.push(halt === 'off' ? `<span class="a">Switched off</span> (all ${n > 1 ? n + ' chip factories' : 'chip factories'} in ${C.short}): silicon piles up.`
     : halt === 'stop' ? `<span class="g">Paused: ${fmtNum(S.stop.n)} chips reached.</span> It starts again when you use some.`
     : halt === 'keep' ? `<span class="g">Paused: keeping ${fmtNum(S.keep.n)} silicon in reserve.</span>`
+    : b.full ? '<span class="a">Stopped: its yard is full until a hauler comes.</span>'
     : b.idle ? `<span class="a">Idle: needs silicon (2 a chip) and gold (0.5 a chip)${(C.sat ?? 1) < 1 ? ', and power' : ''}.</span>` : '<span class="g">Making chips.</span>');
+  const wait = (b.buf && b.buf.chips) || 0;
+  lines.push(wait >= 0.5 ? `${fmtNum(wait)} chips waiting for a hauler to carry them to a settlement.` : 'Haulers carry the chips it makes to the nearest settlement.');
   const cid = C.id;
   btns.push({ label: S.off ? `Chip factories: OFF · switch on` : `Chip factories: ON · switch off`, cls: S.off ? 'go' : '', act: () => { setChipFabs(cid, 'off', !S.off); refreshCard(true); } });
   const ask = (key, title, what) => showModal(`<div class="md-title">${title}</div><div class="md-body">${what}<br><input id="chip-n" class="ins-name" type="number" min="0" step="10" inputmode="numeric" value="${S[key].n}"></div>`,
@@ -16649,7 +16677,7 @@ function showBuildingCard(b) {
   if (b.type === 'terraformer' && !underway(b)) {
     lines.push(`Greening the desert within ${CFG.buildings.terraformer.reach} tiles${C && (C.sat ?? 1) < 0.3 ? ': <span class="r">not enough power</span>' : ''}. Green land holds people like home does.`);
     const P = terraOf(), have = poweredTerraformers(), need = terraNeed();
-    lines.push(P.done ? '<span class="g">This whole world is terraformed.</span>' : have >= need ? `<span class="g">The whole planet is greening: ${terraPct()}% done.</span> When it's finished, the domes come down.` : `<b>${have} of ${need}</b> powered terraformers on this world: with ${need}, the whole planet starts to green (${terraPct()}% green so far).`);
+    lines.push(P.done ? '<span class="g">This whole world is terraformed.</span>' : have >= need ? `<span class="g">The whole planet is greening: ${terraPct()}% done.</span> When it's finished, the bubble habitats come down.` : `<b>${have} of ${need}</b> powered terraformers on this world: with ${need}, the whole planet starts to green (${terraPct()}% green so far).`);
   }
   if (b.type === 'lpad' && !underway(b)) {
     const n = game.shuttles.filter(sh => sh.state === 'fly' && sh.plan.some(p => (p.w || 0) === WORLD && p.i === b.i)).length;
