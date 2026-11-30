@@ -11955,6 +11955,7 @@ function launchRocket(b) {
   const f = { x, y, vx: 0, vy: 0, a: Math.atan2(y - DISK.cy, x - DISK.cx), fuel: b.rocket.fuel, throttle: 1, engine: false,
     landed: true, left: false, orbit: false, t: 0, trail: [[x, y]], n: ++rocketCount, pad: b.i, home: countryAt(b.i) ? countryAt(b.i).id : null };
   b.rocket = null;
+  if (bestComputer() >= 0) f.nav = { t0: game.time, pick: null, open: true, fuel0: f.fuel };   // the computer's navigation menu and countdown
   game.flights.push(f);
   takeRocket(f);
   showBuildingCard(null);
@@ -11963,6 +11964,7 @@ function launchRocket(b) {
 }
 function toggleEngine(f) {
   if (!f) return;
+  if (navCounting(f)) return toast(`Countdown: ${navLeft(f)}… the engine can start at zero`);
   f.engine = !f.engine;
   if (f.engine && f.throttle < 0.05) f.throttle = 1;
   if (f.engine && f.fuel <= 0) toast('No fuel left: the engine has nothing to burn');
@@ -12000,6 +12002,7 @@ function stepFlight(f, dt) {
   const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n, tank = CFG.rocket.tank;
   for (let k = 0; k < n && !f.done; k++) {
     const m = rocketMass(f);
+    if (f.engine && navCounting(f)) f.engine = false;   // (no engine before the countdown reaches zero)
     let thrust = f.fuel > 0 && f.engine ? F.thrust * f.throttle : 0;
     const burn = thrust / F.ve / F.wet * tank * h;
     if (burn > f.fuel) { thrust *= f.fuel / burn; f.fuel = 0; } else f.fuel -= burn;
@@ -12017,6 +12020,7 @@ function stepFlight(f, dt) {
     if (r2 > DISK.R * F.lost) { endFlight(f); toast('The rocket drifted off into deep space.'); return; }
   }
   if (f.landed) return;
+  navArrived(f);
   const last = f.trail[f.trail.length - 1];
   if (Math.hypot(f.x - last[0], f.y - last[1]) > 3) { f.trail.push([f.x, f.y]); if (f.trail.length > 1500) f.trail.shift(); }
   const o = orbitOf(f.x, f.y, f.vx, f.vy), r = Math.hypot(f.x - DISK.cx, f.y - DISK.cy), safe = DISK.R + F.atm;
@@ -12690,6 +12694,13 @@ function drawFlights(z) {
   for (const f of game.flights) {
     if (f.done) continue;
     const mine = game.flying === f;
+    if (mine && f.nav && f.nav.pick) {             // the way to where you're heading: a faint dotted line (only a guide)
+      ctx.save(); ctx.setLineDash([5, 9]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,230,90,0.45)';
+      const [rx, ry] = toScreen(f.x, f.y);
+      if (f.nav.pick === 'orbit') { const [cx, cy] = toScreen(DISK.cx, DISK.cy), R = (DISK.R + CFG.rocket.flight.atm + 30) * z; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); }
+      else if (LOCK[f.nav.pick]) { const [tx, ty] = toScreen(...LOCK[f.nav.pick].pos()); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(tx, ty, Math.max(8, LOCK[f.nav.pick].r() * z * 1.3), 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+    }
     if (f.trail.length > 1) {
       ctx.beginPath();
       f.trail.forEach((q, k) => { const [sx, sy] = toScreen(q[0], q[1]); k ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); });
@@ -12877,13 +12888,64 @@ function drawPadRockets(z, x0, y0, x1, y1) {
   }
 }
 // the flight readout, shown while you fly
+// ---------- the navigation menu for hand flight (round 30, part 5; owner's rules) ----------
+// With a computer unlocked, pressing Fly the rocket opens a navigation menu with a countdown from 10 in big bright
+// yellow above it. The menu lists every world and body in the sky; those this rocket can reach are lit (what a rocket
+// can reach scales with the kind of rocket: a one-way rocket reaches orbit and the Moon). Picking one draws a faint
+// dotted line from the rocket to it: it only shows the way (owner). At zero the engine may start: the player starts it
+// (owner: it doesn't start by itself). Flying a rocket yourself is not autopilot: the pad's own jobs (station, colony
+// ship) still fly themselves. (AI's numbers: NAV.)
+const NAV = { count: 10, reach: 40, list: 5 };       // seconds; reach in the same trip-time units as reusable rockets' range
+const navLeft = f => Math.max(0, Math.ceil(NAV.count - (game.time - f.nav.t0)));
+const navCounting = f => !!(f && f.nav && game.time - f.nav.t0 < NAV.count);
+// how far a body is, in trip-time units: the Moon 30, Aries 80, the rest scaled by distance from the Moon's
+function navTrip(id) {
+  const W0 = WORLDS.find(P => P.body === id);
+  if (W0 && W0.trip) return W0.trip;
+  const [x, y] = LOCK[id].pos(), [mx, my] = moonPos();
+  return Math.round(30 * Math.hypot(x - DISK.cx, y - DISK.cy) / Math.max(1, Math.hypot(mx - DISK.cx, my - DISK.cy)));
+}
+function navList(f) {
+  const reach = NAV.reach * clamp((f.nav.fuel0 ?? f.fuel) / CFG.rocket.tank, 0, 1);   // what this rocket could reach when it left the pad
+  const out = [{ id: 'orbit', name: 'Orbit (a space station)', trip: 0, ok: f.fuel > 0 }];
+  for (const e of LOCKABLE) { if (e.id === 'sun') continue; const t = navTrip(e.id); out.push({ id: e.id, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), trip: t, ok: t <= reach }); }
+  out.sort((a, b) => (b.ok - a.ok) || a.trip - b.trip);
+  return out.slice(0, NAV.list);
+}
+function navPick(id) { const f = game.flying; if (f && f.nav) { f.nav.pick = id; f.nav.told = false; if (!navCounting(f)) { f.nav.open = false; f.nav.reopened = false; } } }
+function navArrived(f) {
+  const N = f.nav;
+  if (!N || !N.pick || N.pick === 'orbit' || N.told || !LOCK[N.pick]) return;
+  const [x, y] = LOCK[N.pick].pos();
+  if (Math.hypot(f.x - x, f.y - y) > LOCK[N.pick].r() * 1.6) return;
+  N.told = true; toast(`Rocket ${f.n} has reached ${LOCK[N.pick].name}.`);
+}
+// the menu itself, beside the flight readout: the countdown on top, then the places
+function navHud() {
+  let el = document.getElementById('nav-menu');
+  const f = game.flying;
+  if (f && f.nav && f.nav.open && !navCounting(f) && f.engine && !f.nav.reopened) f.nav.open = false;   // engine started after zero: the menu steps aside
+  if (!f || !f.nav || (!f.nav.open && !navCounting(f))) { if (el) el.style.display = 'none'; return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'nav-menu'; document.body.appendChild(el);
+    el.addEventListener('pointerdown', e => { const t = e.target.closest('[data-nav]'); if (!t) return; e.preventDefault(); const v = t.dataset.nav; if (v === 'close') { if (game.flying && game.flying.nav) { game.flying.nav.open = false; game.flying.nav.reopened = false; } } else if (!t.disabled) navPick(v); });
+  }
+  el.style.display = 'block';
+  const c = navLeft(f), key = c + '|' + f.nav.pick + '|' + Math.round(f.fuel);
+  if (el.dataset.key === key) return;
+  el.dataset.key = key;
+  el.innerHTML = `<div class="nav-count">${c > 0 ? c : 'GO'}</div><div class="nav-t">Navigation · pick where you're heading</div>` +
+    navList(f).map(o => `<button data-nav="${o.id}" class="${f.nav.pick === o.id ? 'on' : ''}" ${o.ok ? '' : 'disabled'}>${o.name}<small>${o.id === 'orbit' ? 'the path to orbit' : o.ok ? `about ${o.trip} s away` : 'out of this rocket\'s reach'}</small></button>`).join('') +
+    `<div class="nav-foot">${c > 0 ? 'The engine can start at zero.' : 'Start the engine when you\'re ready.'} The dotted line only shows the way: you fly.</div>` +
+    (c > 0 ? '' : '<button data-nav="close" class="nav-close">Close</button>');
+}
 function flightHud() {
   let el = document.getElementById('flight-hud');
   if (!el) {
     el = document.createElement('div');
     el.id = 'flight-hud';
     document.body.appendChild(el);
-    el.addEventListener('pointerdown', e => { const a = e.target.dataset && e.target.dataset.act; if (a === 'station') { e.preventDefault(); makeStation(game.flying); } if (a === 'engine') { e.preventDefault(); toggleEngine(game.flying); } if (a === 'letgo') { e.preventDefault(); game.flying = null; } });
+    el.addEventListener('pointerdown', e => { const a = e.target.dataset && e.target.dataset.act; if (a === 'station') { e.preventDefault(); makeStation(game.flying); } if (a === 'engine') { e.preventDefault(); toggleEngine(game.flying); } if (a === 'letgo') { e.preventDefault(); game.flying = null; } if (a === 'nav' && game.flying && game.flying.nav) { e.preventDefault(); game.flying.nav.open = true; game.flying.nav.reopened = true; } });
   }
   const f = game.flying;
   if (!f) { el.style.display = 'none'; return; }
@@ -12899,6 +12961,7 @@ function flightHud() {
     <div>Height <b>${r < DISK.R ? 'over the land' : alt(r) + ' tiles'}</b>${air > 0.001 ? ` · air ${Math.round(air * 100)}%` : ' · no air'}</div>
     ${r < DISK.R ? '<div>Past the rim: <b>' + Math.round(DISK.R - r) + ' tiles to go</b></div>' : `<div>High point <b>${o.escape ? 'none: escaping' : alt(o.ap)}</b></div>
     <div>Low point <b style="color:${o.pe > DISK.R + F.atm ? '#7be08a' : '#ff9a8a'}">${o.pe < DISK.R ? 'under the rim' : alt(o.pe)}</b></div>`}
+    ${f.nav ? `<button data-act="nav" class="fh-btn">${f.nav.pick ? '→ ' + (navList(f).find(o => o.id === f.nav.pick) || { name: f.nav.pick }).name : 'Navigation…'}</button>` : ''}
     ${f.orbit ? `<button data-act="station" class="fh-btn go">${say('Enter: make it a space station', 'Make it a space station')}</button>` : ''}
     ${TOUCH ? `<div class="fh-help">Orbit: low point above ${F.atm}</div>` : `<div class="fh-help">Orbit = low point above ${F.atm} (out of the air). Head out to the rim (a short burn, then coast across the land saves fuel), climb, then turn sideways and burn.<br>Space engine · W / S throttle · A / D turn · Shift full · Esc let go</div>`}`;
 }
@@ -18076,7 +18139,7 @@ function updateHud() {
   $('dpad').classList.toggle('show', !!(game.driving || game.flying) && TOUCH);
   $('dp-settle').textContent = game.flying ? (game.flying.engine ? 'Cut engine' : 'Engine') : 'Settle';
   $('dp-park').textContent = game.flying ? 'Let go' : 'Park';
-  flightHud();
+  flightHud(); navHud();
   if (cardOf !== -1 && $('bcard').classList.contains('show') && game.time - (game.cardAt || 0) > 0.5) refreshCard();
   // on a phone, an open sheet hides the plain notifications (offers waiting for an answer stay)
   document.body.classList.toggle('sheet-open', TOUCH && (buildOpen || cmdOpen || $('bcard').classList.contains('show')));

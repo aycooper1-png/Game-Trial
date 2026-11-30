@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 30 part 4, v50).
+Last updated: 2026-11-29 (round 30 part 5, v51).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 50 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 51 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -492,6 +492,11 @@ lines). The order of sections in the file:
   `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
   on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
   Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **Round 30 part 5 (v51):** `NAV` (count, reach, list), `navLeft`, `navCounting`, `navTrip(id)`, `navList(f)`,
+  `navPick(id)`, `navArrived(f)` (from `stepFlight`), `navHud()` (`#nav-menu`, called each frame after `flightHud`; styles
+  at the end of `style.css`); `f.nav = { t0, pick, open, fuel0, told, reopened }` (set in `launchRocket` when a computer
+  exists; flights aren't saved); the dotted line at the top of `drawFlights`; `toggleEngine` and `stepFlight` refuse the
+  engine while counting; the flight readout's `data-act="nav"` button.
 - **Round 30 part 4 (v50):** megaprojects: `MEGA_BOOM`, `megaPause(k, on)`, `megaResume(k, pi)`, `megaBlowUp(k)`,
   `megaBringDown(k)` (all in `MP_ORDERS`), `megaHome(M)`, `askMegaCancel(k)`; new stages `'boom'` (`M.boomAt`, `M.frac0`)
   and `'down'` (`M.t`, `M.T`), and `M.paused` (all saved with the whole object); `stepMega` handles them; `megaFrac` /
@@ -1217,7 +1222,7 @@ The owner's answers (close to their words):
   one of your territories joins it (notice "… joined X"), without the greenhouse farm. Freight pad = the old "reusable
   rockets only" (teal, label "Freight pad"; no one-way rockets, no colonies, no settling from it).
 
-### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48, part 3 v49, part 4 v50)
+### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48, part 3 v49, part 4 v50, part 5 v51)
 The owner sent 11 items. Answers so far (close to their words):
 - **3 Launch pad modes:** "ok" to the AI's view (two modes, each showing only its own buttons; with 5 and 6 one redesign).
 - **4 Space stations:** explained (people count double for research; supplies bring people, wood, stone, iron; the stock
@@ -1329,7 +1334,19 @@ The owner sent 11 items. Answers so far (close to their words):
   stops / the megaproject is paused) and **↑** (one place sooner). At most 12 jobs (*AI's*). The OCCUPIED banner stays
   while a standing job is on the list, but no longer greys the other buttons. The pad card's long explanations were cut
   to short status lines (every button explains itself in small print).
-  **Not built yet:** navigation menu, trade screen, research changes.
+- **Part 5 (v51): the navigation menu for hand flight.** Owner's answers (2026-11-29): (1) at the end of the countdown the
+  engine **does not start by itself**: the player starts it; (2) picking a destination **only shows the way**; (3) no new
+  autopilot: "keep what was on the menu previously" (the pad's self-flying jobs: station, colony ship). *Built (AI's
+  choices):* only with a computer unlocked (`bestComputer() >= 0`); pressing Fly the rocket opens the menu (left side;
+  on a phone under the top bar) with the countdown **10 → GO** in big bright yellow; the engine can't start before zero
+  (a toast says so). The list: **Orbit (a space station)** first, then the worlds and bodies in the sky, those this
+  rocket can reach lit, the rest greyed "out of this rocket's reach", 5 at most. Reach (*AI's numbers*): trip-time units
+  like the reusable rockets' range (the Moon 30, Aries 80, other bodies scaled by distance from the Moon's); a one-way
+  rocket reaches **40** × the fuel it left the pad with, i.e. orbit and the Moon. Picked: a faint yellow dotted line from
+  the rocket to the body (a dotted ring for orbit), and the flight readout gets a "→ The Moon" button that reopens the
+  menu. The menu steps aside once the engine starts after zero. Reaching the body only gives a toast ("Rocket N has
+  reached the Moon"): a hand-flown rocket still can't land there (it never could), told to the owner.
+  **Not built yet:** trade screen, research changes (the owner asked to move on to "the next slate of updates").
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1432,6 +1449,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Round 30 part 5: `r35nav` (phone: no menu without a computer; with one: countdown 10, orbit and the Moon lit, Aries
+    greyed, the engine refused while counting, pick the Moon, GO with the engine still off, the player starts it, the
+    menu steps aside, the Moon still in reach after burning fuel).
   - Round 30 part 4: `r33mega` (pause keeps it half built with its power and frees the pad; resume; cancel asks, then the
     blast, then gone with nothing back; a finished drive: self-destruct only without reusable rockets, bring it down for
     half with them), `r34jobs` (phone: three jobs in order, ↑, ✕, the first goes with the fuelled rocket, Fly the rocket
@@ -1518,6 +1538,8 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- Round 30 part 5: a hand-flown rocket that reaches the Moon or another body can't land or do anything there (only a toast);
+  only orbit (a space station) does something, as before. The reach of other bodies is a rough scale, not flight physics.
 - Round 30 part 4: the job list is home only (one-way rockets are); the explosion was checked picture by picture, not
   on a real iPhone. A colony job checks settlers and goods only when its turn comes (it waits, saying why).
 - Round 30 part 3: old saves with launch pads and no factory get no new rockets until a factory is built (the pad card
