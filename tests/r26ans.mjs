@@ -12,9 +12,8 @@ const out = await page.evaluate(() => {
   document.querySelectorAll('#notes .note').forEach(x => x.remove());
   const n = g.nations.find(m => m.alive && m.tiles);
   E(`openDiplomacy(game.nations[${n.id}])`);
-  E("dipDraft.ask.res.wood = 500");                 // asking for goods for nothing: they should refuse
-  E(`dipAction(game.nations[${n.id}], 'trade')`);
-  E(`dipDraft.ask.res = {}; dipDraft.give.res = { wheat: 5 }; dipAction(game.nations[${n.id}], 'trade')`);   // a small gift
+  E(`tradePropose(${n.id}, { wood: 500 }, {}, { mkt: false })`);   // asking for goods for nothing: they should refuse
+  E(`tradePropose(${n.id}, {}, { wheat: 5 }, { mkt: false })`);     // a small gift
   E(`dipAction(game.nations[${n.id}], 't:nonagg')`);
   for (let k = 0; k < 200 * 20 && (g.envoys || []).length; k++) G.tick(0.05);   // round 30: couriers walk there and back
   for (let k = 0; k < 40 * 20; k++) G.tick(0.05);   // then 40 s: answers that would have faded before

@@ -132,7 +132,7 @@ const CFG = {
     pad:     { cat: 'Space', name: 'Launch pad', tech: 'spaceflight', cost: { stone: 80, iron: 60, chips: 4 },
                desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
     university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
-               desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Costs 2 gold and 3 wheat a second; when its territory can\'t pay, it closes.' },
+               desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
     rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
                desc: 'Builds the rockets: one-way rockets (at home) and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
@@ -182,7 +182,7 @@ const CFG = {
   // Reusable rockets: big freighters between worlds (and station supply on the way). Each leg burns fuel from the tank.
   shuttle: { cost: { iron: 150, stone: 30, oil: 30, cobalt: 15, chips: 12 }, tank: 300, cargo: 400, people: 30, legs: { up: 110, down: 40, orbit: 20, trip: 140 },
     time: { up: 12, down: 9, orbit: 6, trip: 0.6 }, turn: 3 },   // trip: to another world's landing pad (time: x that world's distance)
-  research: { perPerson: 0.006, base: 60, growth: 1.2, goldPts: 4, aiMult: 0.5, slow: 2.5, uni: 1.15, uniGold: 2, uniWheat: 3, printing: 1.1 },   // slow, uni*: owner's numbers (round 30)
+  research: { perPerson: 0.006, base: 60, growth: 1.2, goldPts: 4, aiMult: 0.5, slow: 2.5, uni: 1.15, printing: 1.1 },   // slow, uni: owner's numbers (round 30; upkeep: UNI_COST)
   techs: [
     { id: 'warrior',     name: 'Warrior Code',      era: 0, uses: ['wood'],          tags: ['mil'],   req: [] },
     { id: 'wheel',       name: 'The Wheel',         era: 0, uses: ['wood'],          tags: ['trans'], req: [] },
@@ -2642,34 +2642,6 @@ function offerValue(side) {
   for (const t of side.towns || []) { const b = buildingAt(t); if (b) v += settlementValue(b); }
   return v;
 }
-// a nation's answer to your offer: { accept, why }. It weighs what it gets against what it gives, more generously
-// the more it likes you; it never gives what it doesn't have, and parts with land only reluctantly.
-function aiConsider(n, offer) {
-  const op = getOp('P', n.id), get = offerValue(offer.give), give = offerValue(offer.ask);
-  for (const r in offer.ask.res || {}) if ((offer.ask.res[r] || 0) > (r === 'iron' ? n.iron || 0 : (n.stock || {})[r] || 0)) return { accept: false, why: `It doesn't have ${offer.ask.res[r]} ${r} to give.` };
-  if (n.hostile) return { accept: false, why: "It won't trade with you while you're at war. Ask for peace first." };
-  const landPenalty = (offer.ask.towns || []).length ? 1.6 - op / 250 : 1;
-  const greed = (n.pers.id === 'opportunist' ? 1.25 : n.pers.id === 'scholar' ? 0.95 : 1.1) * landPenalty;
-  const ok = get * (1 + op / 200) >= give * greed - 5;
-  if (ok) return { accept: true, why: op > 30 ? 'A pleasure doing business with a friend.' : 'Agreed.' };
-  const short = Math.ceil((give * greed - 5) / (1 + op / 200) - get);
-  return { accept: false, why: `Not enough in it for them (worth about ${Math.max(1, short)} more to them${(offer.ask.towns || []).length ? '; land is dear' : ''}).` };
-}
-// carry out a trade between you (the domain nearest them) and a nation
-function doTrade(n, offer) {
-  const C = nearestDomain(n.lx, n.ly);
-  const give = {}, get = {};
-  for (const r in offer.give.res || {}) { const k = Math.min(offer.give.res[r] || 0, Math.max(0, C.res[r])); C.res[r] -= k; if (k > 0) give[r] = k; }
-  for (const r in offer.ask.res || {}) { const k = offer.ask.res[r] || 0; if (r === 'iron') n.iron -= k; else n.stock[r] -= k; if (k > 0) get[r] = k; }
-  // the goods travel: by truck over land, by boat across the sea, by plane once either side can fly
-  if (boxSum(give)) shipGoods({ side: 'P', C }, { side: n.id }, give);
-  if (boxSum(get)) shipGoods({ side: n.id }, { side: 'P', C }, get);
-  for (const t of offer.give.towns || []) handOver(t, n);
-  for (const t of offer.ask.towns || []) handOver(t, 'P', C);
-  addOp('P', n.id, 6 + Math.min(20, (offerValue(offer.give) - offerValue(offer.ask) * 0.8) / 20));
-  (n.trades || (n.trades = {})).P = Math.min(25, ((n.trades || {}).P || 0) + 3);   // a trading partner earns lasting trust
-  game.bldDirty = true; game.landDirty = true;
-}
 // ---------- trade shipments: what's traded between nations (and you) is carried, and arrives when it gets there ----------
 // an end of a trade: one of your domains, or a nation; where its goods leave from or arrive at (a settlement near the other)
 function tradeEnd(e, toward) {
@@ -4759,21 +4731,49 @@ const myUni = () => byType('university').find(q => q.type === 'university' && ow
 let uniPaidAt = -99;
 const uniWorks = () => game.time - uniPaidAt < 0.5;
 const anyUni = () => WORLDS.some(P => (P.id === WORLD || worldGenerated(P.id)) && onWorld(P.id, () => byType('university').some(q => q.type === 'university' && owner[q.i])));
-// a university's upkeep, every step: 2 gold and 3 wheat a second from its territory; when it can't pay, it closes
+// a university's upkeep (owner, round 30): in proportion to the realm's size, income and progress, for you and every
+// nation alike, so a smaller or poorer realm pays less. Worked out from the game alone: a share of the realm's own gold and
+// wheat income, bigger the further along the tech tree it is (10% at the start, 30% with every tech), times its size
+// against the average realm on the map (an average realm x1, half the average about x0.67, twice about x1.33, never past x2)
+const UNI_COST = { base: 0.1, prog: 0.2 };          // (AI's numbers)
+const TECH_N = CFG.techs.length;
+function uniShare(land, techs) {
+  let sum = land, k = 1;
+  for (const n of game.nations) if (n.alive && n.tiles) { sum += n.tiles; k++; }
+  const avg = sum / k;
+  return (UNI_COST.base + UNI_COST.prog * clamp(techs / TECH_N, 0, 1)) * (avg > 0 ? 2 * land / (land + avg) : 1);
+}
+// your bill a second, worked out every 2 s from all your territories on every world: { gold, wheat, share }
+let uniBillAt = -99, uniBillV = { gold: 0, wheat: 0, share: 0 };
+function uniBill() {
+  if (game.time - uniBillAt < 2 && game.time >= uniBillAt) return uniBillV;
+  uniBillAt = game.time;
+  let land = 0, gold = 0, wheat = 0;
+  forWorlds(() => { for (const c of game.countries) if (c.alive) { land += c.tiles || 0; gold += Math.max(0, (c.prod || {}).gold || 0); wheat += Math.max(0, (c.prod || {}).wheat || 0); } });
+  const share = uniShare(land, game.research.done.size);
+  return (uniBillV = { gold: gold * share, wheat: wheat * share, share });
+}
+const perSec = v => (v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
 function stepUniversity(dt) {
-  const u = myUni(), C = u && countryAt(u.i), R = CFG.research;
+  const u = myUni(), C = u && countryAt(u.i);
   if (!u || !C) return;
-  if (C.res.gold >= R.uniGold * dt && C.res.wheat >= R.uniWheat * dt) {
-    C.res.gold -= R.uniGold * dt; C.res.wheat -= R.uniWheat * dt;
-    C.rates.gold -= R.uniGold; C.rates.wheat -= R.uniWheat;
+  const B = uniBill();
+  if (C.res.gold >= B.gold * dt && C.res.wheat >= B.wheat * dt) {
+    C.res.gold -= B.gold * dt; C.res.wheat -= B.wheat * dt;
+    C.rates.gold -= B.gold; C.rates.wheat -= B.wheat;
     uniPaidAt = game.time;
     if (u.unpaid) { u.unpaid = false; toast('Your university has reopened.'); }
-  } else if (!u.unpaid) { u.unpaid = true; notify('🎓 Your university has closed', `${C.short} can't pay its 2 gold and 3 wheat a second. Research from Mechanics on stops until it reopens.`); }
+  } else if (!u.unpaid) { u.unpaid = true; notify('🎓 Your university has closed', `${C.short} can't pay its ${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second. Research from Mechanics on stops until it reopens.`); }
 }
-// a nation's university: the same rules as yours (owner: "the playing field should always be equal")
-// (for now a nation's university needs only Irrigation and costs it nothing: their treasuries earn far less than 2 gold a
-// second, so paying it would freeze every nation in the middle ages. Asked the owner how they want this; see the notes.)
-function stepNationUni(n, dt) { n.uni = n.R.has('irrigation'); }
+// a nation's university: the same rules as yours (owner: "the playing field should always be equal"): it has one once it
+// knows Irrigation, and pays the same share of its own income (its treasury and its harvest); when it can't, it closes
+function stepNationUni(n, dt) {
+  n.uni = false;
+  if (!n.R.has('irrigation') || !n.stock) return;
+  const sh = uniShare(n.tiles || 0, n.R.size), g = (n.tiles || 0) * 0.0002 * sh * dt, w = (n.tiles || 0) * 0.0012 * sh * dt;
+  if ((n.stock.gold || 0) < g || (n.stock.wheat || 0) < w) return;
+  n.stock.gold -= g; n.stock.wheat -= w; n.uni = true;
+}
 // what a tech does, in a few words: the buildings it opens, its effects, the unit it brings
 function techSummary(id) {
   const parts = [];
@@ -8042,7 +8042,7 @@ function tickAll(dt) {
   for (let w = 1; w < WORLDS.length; w++) if (worldData[w]) { useWorld(w); tick(dt, false); }
   if (MP.role === 'host') { useWorld(0); mpHostTick(dt); }
   if (MP.role) { useWorld(0); rivTick(dt); }
-  useWorld(0); stepEnvoys();
+  useWorld(0); stepEnvoys(); stepTradeUI();
   let g = 0;                                       // the treasury: every domain's gold, on every world
   for (const P of WORLDS) { const cs = P.id === WORLD ? game.countries : worldData[P.id] ? worldData[P.id].g.countries : []; for (const c of cs) if (c.alive) g += Math.max(0, c.res.gold || 0); }
   game.goldStock = g;
@@ -8211,7 +8211,7 @@ function tick(dt, global = true) {
   stepCars(dt);
   if (global) { stepSpace(dt); stepColonyShips(dt); stepShipments(dt); stepDyson(dt); stepIPBMs(dt); }
   stepBombers(dt);
-  stepUniversity(dt); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
+  stepUniversity(dt); stepStanding(); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
   for (const at of game.attacks) stepAttack(at, dt);
@@ -8442,7 +8442,7 @@ function worldSave() {
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
         return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null };
       }),
-      dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
+      dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
@@ -8568,7 +8568,7 @@ function loadGame(sv) {
   game.active = sv.active;
   if (home) {
     Object.assign(game, { debugSnap: sv.debugSnap || null, murderSet: true, gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50, recruit: sv.recruit !== false, warhead: sv.warhead || 'conventional' });
-    game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || [];
+    game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.standSeq = sv.standSeq || 0;
     game.alliances = sv.alliances || []; game.autoDefend = sv.autoDefend !== false; game.fallback = !!sv.fallback; game.mpNid = sv.mpNid ?? null;
     game.fleetTarget = { car: 0, boat: 0, plane: 0, rail: 0, ...(sv.fleetTarget || {}) };
     if (!sv.tv) { if (game.fleetTarget.car >= 4) game.fleetTarget.car++; game.fleetTarget.rail = 9; }   // Caravans slot in before Trucks; old trains keep running as they did
@@ -11287,6 +11287,7 @@ function aiRelations() {
     // trade: friends swap what they have plenty of, and like each other more for it
     if (!war && op > 15 && Math.random() < 0.2 && A.stock && B.stock) {
       const r = RESOURCES[(Math.random() * RESOURCES.length) | 0], give = A.stock[r] > B.stock[r] ? A : B, get = give === A ? B : A, n = Math.min(30, (give.stock[r] - get.stock[r]) / 3);
+      if (n > 5 && r !== 'gold') { const pay = Math.min(Math.max(0, get.stock.gold || 0), n * mktPrice(r)); get.stock.gold -= pay; give.stock.gold = (give.stock.gold || 0) + pay; }   // (round 30: the buyer pays the market price in gold, as far as it can)
       if (n > 5) { give.stock[r] -= n; if (n > 12 && game.shipments.length < 8) shipGoods({ side: give.id }, { side: get.id }, { [r]: n }, { maxExp: 60000 });   /* (a short search for the way: two nations' cargo is only a picture on the map; a long one could hold the game up for half a second) */ else get.stock[r] += n; addOp(A.id, B.id, 1.5); for (const [X, Y] of [[A, B], [B, A]]) (X.trades || (X.trades = {}))[Y.id] = ((X.trades || {})[Y.id] || 0) + 0.5; }
     }
   }
@@ -11346,6 +11347,7 @@ function aiOffers() {
   if (!n.hostile && touchesYou(n) && needs.length && !treaty('nonagg', n.id) && ['warlord', 'raider', 'opportunist'].includes(n.pers.id) && op < 10 && n.units * unitStats(n.R).power > yourStrength() * 1.3) ideas.push('demand');
   if (!n.hostile && op > -30 && n.stock && needs.some(([r]) => C.res[r] > 40)) ideas.push('trade');   // only for what it needs
   if (!n.hostile && touchesYou(n) && op > 0 && !treaty('nonagg', n.id) && fearOf(n) > 1.2 && n.pers.id !== 'warlord') ideas.push('nonagg');
+  if (!n.hostile && op > 10 && n.stock && !(game.standing || []).some(o => o.n === n.id) && needs.some(([r]) => r !== 'gold' && C.res[r] > lowOf(C, r) * 3)) ideas.push('standing');
   if (!n.hostile && op > 25 && !treaty('research', n.id) && (n.pers.id === 'scholar' || Math.random() < 0.3)) ideas.push('research');
   if (!n.hostile && op > 50 && !allied('P', n.id) && !(mine && theirs)) ideas.push('ally');
   if (allied('P', n.id)) { const foe = game.nations.find(m => m.alive && atWar(n.id, m.id) && !m.hostile && !allied('P', m.id)); if (foe) ideas.push('help:' + foe.id); }
@@ -11368,10 +11370,18 @@ function aiOffers() {
       (n.trades || (n.trades = {})).P = (n.trades.P || 0) + 3;
       toast(`Trade agreed with ${n.short}: ${giveN} ${theirs2} is on its way`);
     }, () => addOp('P', n.id, -1), 'Accept', 'Decline', null, () => {
-      dipDraft = { give: { res: { [want]: askN }, towns: [] }, ask: { res: { [theirs2]: giveN }, towns: [] } };
-      dipMsg = `<span class="d">↔ ${n.short} offered ${giveN} ${theirs2} for ${askN} ${want}. Change the terms and propose them.</span>`;
-      openDiplomacy(n);
+      TR.give = { [want]: askN }; TR.get = { [theirs2]: giveN }; TR.mkt = false;
+      showTrade(n.id); TR.msg = `${n.short} offered ${giveN} ${theirs2} for ${askN} ${want}: change it and propose.`; trDraw();
     });
+  } else if (idea === 'standing') {
+    // a standing order: they'd take a good of yours whenever they run low on it, paying the market price in gold
+    const r = needs.map(([q]) => q).find(q => q !== 'gold' && C.res[q] > lowOf(C, q) * 3);
+    if (!r) return;
+    const amt = Math.max(10, Math.round(Math.min(natWant(n, r), C.res[r] * 0.1) / 10) * 10);
+    offerTo(n, 'a standing order', `${n.full} asks for a <b>standing order</b>: whenever they run low on ${r}, ${C.short} sends them <b>${amt} ${r}</b>, and they pay the market price in gold (now about ${fmtG(amt * mktPrice(r))} gold). Either of you can cancel it at any time.`, () => {
+      addStanding(n, C, {}, { [r]: amt }, true, 'them'); addOp('P', n.id, 4);
+      toast(`Standing order with ${n.short} agreed`);
+    }, () => addOp('P', n.id, -1), 'Agree', 'Decline', null, () => { TR.give = { [r]: amt }; TR.get = {}; TR.mkt = true; showTrade(n.id); });
   } else if (idea === 'ally') {
     const join = theirs && !mine;
     offerTo(n, join ? `join ${theirs.name}?` : 'an alliance?', join ? `${n.full} invites you into ${theirs.name}. Allies come to each other's aid, and a betrayal is never forgotten.`
@@ -15124,8 +15134,19 @@ function aiDoTrade(b, C) {
       if (ask >= 5 && aiConsider(n, offer).accept && aiSpend(b, C, { [over]: give })) { doTrade(n, offer); aiNote(b, `traded ${give} ${over} for ${ask} ${short} with ${n.short}`); return; }
     }
   }
-  if (over && C.res[over] >= MARKET.lot && aiSpend(b, C, { [over]: MARKET.lot })) { C.res[over] += 0; marketTrade(C, over, 'sell'); aiNote(b, `sold ${MARKET.lot} ${over} at the market`); return; }
-  if (short && goldOf(C) >= lotGold(short, 'buy') && aiSpend(b, C, { gold: lotGold(short, 'buy') })) { marketTrade(C, short, 'buy'); aiNote(b, `bought ${MARKET.lot} ${short} at the market`); }
+  // then for gold: the nation that pays most for the surplus, or sells the shortage cheapest (round 30: there is no
+  // market of its own any more; the prices are the nations')
+  const lot = 50, ns = game.nations.filter(n => n.alive && n.tiles && !n.hostile && !n.human && nearestDomain(n.lx, n.ly) === C);
+  if (over && C.res[over] >= lot) {
+    let best = null;
+    for (const n of ns) { const r = quoteFrom(n, {}, { [over]: lot }, C); if (r.quote && r.quote.gold < 0 && (!best || r.quote.gold < best.gold)) best = r.quote; }
+    if (best && aiSpend(b, C, { [over]: lot })) { doTrade(game.nations[best.n], quoteDeal(best), C); aiNote(b, `sold ${lot} ${over} to ${game.nations[best.n].short} for ${fmtG(-best.gold)} gold`); return; }
+  }
+  if (short) {
+    let best = null;
+    for (const n of ns) { const r = quoteFrom(n, { [short]: lot }, {}, C); const k = r.quote && r.quote.get[short]; if (k && r.quote.gold > 0 && (!best || r.quote.gold / k < best.gold / best.get[short])) best = r.quote; }
+    if (best && goldOf(C) >= best.gold && aiSpend(b, C, { gold: best.gold })) { doTrade(game.nations[best.n], quoteDeal(best), C); aiNote(b, `bought ${best.get[short]} ${short} from ${game.nations[best.n].short} for ${fmtG(best.gold)} gold`); }
+  }
 }
 function aiDoLogistics(b, C) {
   const full = game.buildings.filter(q => q.full && countryAt(q.i) === C).length, cars = game.cars.filter(v => v.country === C.id).length;
@@ -15958,68 +15979,378 @@ function fortNear(wx, wy) {
 }
 // ---------- spending gold: the market, rushing a building, hiring troops ----------
 const goldOf = C => Math.max(0, (C && C.res.gold) || 0);
-// ---------- the market: pick a resource, pick how much, Buy or Sell ----------
-// Kept very simple (owner: "very simple and very intuitive"; layout reviewed by a second agent): one row of resource
-// tiles (one is always picked), how many (10 · 50 · 100), and two big buttons with the price on them. The prices are
-// fixed: buying costs a quarter more than the goods are worth, selling gets a quarter less.
-const MARKET = { lot: 50, buy: 1.25, sell: 0.75, sizes: [10, 50, 100] };
-const priceOf = (r, side, n = MARKET.lot) => Math.max(1, Math.round(n * PRICE[r] / PRICE.gold * (side === 'buy' ? MARKET.buy : MARKET.sell)));
-const lotGold = (r, side) => priceOf(r, side, MARKET.lot);
-// why a trade can't be done right now (a few words), or null
-function tradeWhy(C, r, side, n = MARKET.lot) {
-  if (side === 'buy') {
-    if (goldOf(C) < priceOf(r, 'buy', n)) return 'Not enough gold';
-    if (C.store && C.res[r] + n > C.store[r] + 0.5) return 'Storage full';
-  } else if ((C.res[r] || 0) < n) return `You have ${fmtNum(Math.max(0, C.res[r] || 0))}`;
-  return null;
+const MK_ORDER = ['gold', 'wood', 'stone', 'iron', 'wheat', 'oil', 'uranium', 'silicon', 'cobalt', 'chips', 'batteries'];
+// ---------- trade (round 30): one screen for the market and for trading with nations ----------
+// Owner's rules: pick who (one nation, or everyone), what you get and what you give; prices come from supply and demand
+// across the map, with nothing capping them but what really limits a market (no one can sell what they don't have, or pay
+// gold they don't have). Gold goes through at the market price unless you're at war with that nation; at war with most
+// of the others, you get gouged. Goods for goods costs nothing extra, and anyone may refuse (refusing gold is much rarer).
+// "Everyone": each nation answers with its own price (or what it would pay). Standing orders repeat a deal whenever the
+// side that receives runs low (a lower level for goods that are rare on that world), never taking from a side that is low
+// itself; either side may cancel at any time; nations may propose them too. Goods go by porter (by boat across water).
+const TRADE = {
+  e: 0.6,          // (AI's numbers) how strongly the price follows scarcity: price ~ (wanted / held) ^ e
+  own: 0.5,        // how strongly a nation's own shortage or plenty moves its price
+  hold: 0.5,       // a realm wants to hold this share of what it can store
+  gougeFrom: 0.5,  // at war with more than this share of the other nations, prices to you rise ...
+  gougeMax: 3,     // ... up to this many times, at war with all of them
+  quoteLife: 90,   // seconds a nation's price stands
+  standGap: 45,    // seconds between two deliveries of one standing order
+  low: 0.25,       // "running low": below this share of storage (times how common the good is on that world)
+  sizes: [1, 10, 100],
+};
+// what a nation holds of a good, and how much it wants to hold (only goods it can use)
+const natHave = (n, r) => (r === 'iron' ? n.iron || 0 : (n.stock || {})[r] || 0);
+function natWant(n, r) {
+  const scap = 200 + (n.tiles || 0) * 0.5;
+  if (r === 'iron') return (n.ironCap || CFG.storage.iron.base) * TRADE.hold;
+  if (r === 'oil' && !n.R.has('petroleum')) return 0;
+  if (r === 'uranium') return n.R.has('fission') ? 60 * TRADE.hold : 0;
+  if (r === 'silicon' || r === 'cobalt') return n.R.has('electronics') ? 55 * TRADE.hold : 0;
+  if (r === 'chips' || r === 'batteries') return 0;
+  return scap * (r === 'gold' ? 0.6 : 1) * TRADE.hold;
 }
-function marketTrade(C, r, side, n = MARKET.lot) {
-  if (!C || !PRICE[r]) return false;
-  const why = tradeWhy(C, r, side, n), g = priceOf(r, side, n);
-  if (why) { toast(`${C.short}: ${why.toLowerCase()}`); return false; }
-  if (side === 'buy') { C.res.gold -= g; C.res[r] += n; } else { C.res[r] -= n; C.res.gold += g; }
-  return true;
+// how common a good is on the world in hand: 1 for what is everywhere (fields, forests), less for rare finds
+let rarAt = null, rarV = {};
+function rarity(r) {
+  const key = WORLD + ':' + deposits.length;
+  if (rarAt !== key) {
+    rarAt = key; rarV = {};
+    const cnt = {}; let top = 1;
+    for (const d of deposits) { const k = d.type === 'forest' ? 'wood' : d.type; cnt[k] = (cnt[k] || 0) + d.tiles.length; }
+    for (const k in cnt) if (k !== 'wheat') top = Math.max(top, cnt[k]);
+    for (const q of RESOURCES) rarV[q] = q === 'wheat' || q === 'wood' || q === 'stone' ? 1 : q === 'chips' || q === 'batteries' ? 0.3 : clamp(Math.sqrt((cnt[q] || 0) / top), 0.15, 1);
+  }
+  return rarV[r] ?? 1;
 }
-const MK = { r: 'wood', n: 50, msg: '', msgT: 0 };    // what's picked (remembered between visits)
-const MK_ORDER = ['wood', 'stone', 'iron', 'wheat', 'oil', 'uranium', 'silicon', 'cobalt', 'chips', 'batteries'];
-function showMarket() {
-  const C = activeCountry();
-  if (!C) return;
-  showModal('<div id="mk"></div>', [{ label: 'Close', act: () => {} }]);
-  marketDraw(C);
+// "running low" for one of your territories, and for a nation
+const lowOf = (C, r) => ((C.store && C.store[r]) || 500) * TRADE.low * rarity(r);
+const natLow = (n, r) => natWant(n, r) * TRADE.low * 2 * rarity(r);
+// the market price of a good, in gold a unit: worked out from everything held across the map against everything wanted
+// (every nation, every territory of yours on the home world), every 2 s
+let mktAt = -99, mktV = {};
+function mktPrices() {
+  if (game.time - mktAt < 2 && game.time >= mktAt) return mktV;
+  mktAt = game.time;
+  const S = {}, D = {};
+  for (const r of RESOURCES) { S[r] = 0; D[r] = 0; }
+  for (const n of game.nations) if (n.alive && n.tiles && n.stock) for (const r of RESOURCES) { S[r] += natHave(n, r); D[r] += natWant(n, r); }
+  onWorld(0, () => { for (const c of game.countries) if (c.alive && c.tiles) for (const r of RESOURCES) { S[r] += Math.max(0, c.res[r] || 0); D[r] += ((c.store && c.store[r]) || 0) * TRADE.hold; } });
+  const v = {};
+  for (const r of RESOURCES) v[r] = r === 'gold' ? 1 : PRICE[r] / PRICE.gold * Math.pow((D[r] + 1) / (S[r] + 1), TRADE.e);
+  return (mktV = v);
 }
-function marketDraw(C, flash) {
-  const el = $('mk');
+const mktPrice = r => mktPrices()[r] || 1;
+const mktValue = box => { let v = 0; for (const r in box || {}) v += (box[r] || 0) * mktPrice(r); return v; };
+// prices to you rise when you're at war with most of the other nations (owner: "price gouged")
+function gouge(n) {
+  const others = game.nations.filter(m => m.alive && m.tiles && m !== n && !m.human);
+  if (!others.length) return 1;
+  const share = others.filter(m => m.hostile).length / others.length;
+  return share <= TRADE.gougeFrom ? 1 : 1 + (share - TRADE.gougeFrom) / (1 - TRADE.gougeFrom) * (TRADE.gougeMax - 1);
+}
+// a nation's own price for a good: the market price, moved by its own shortage or plenty after the deal
+function natPrice(n, r, amt, selling) {
+  if (r === 'gold') return 1;
+  const want = natWant(n, r), have = natHave(n, r) + (selling ? -amt / 2 : amt / 2);
+  const own = Math.pow((want + 1) / Math.max(1, have + 1), TRADE.own);
+  return mktPrice(r) * clamp(own, 0.2, 5) * (selling ? gouge(n) : 1 / gouge(n));   // (its own leaning is kept moderate; the market sets the level)
+}
+// gold value to the nation of what it gives and what it gets
+function natSide(n, box, selling) { let v = 0; for (const r in box || {}) v += (box[r] || 0) * natPrice(n, r, box[r] || 0, selling); return v; }
+const greedOf = n => (n.pers.id === 'opportunist' ? 1.08 : n.pers.id === 'scholar' ? 0.97 : 1.02);
+// the territory that trades: the one on screen if it is on the home world (where the nations are), else your biggest there
+function tradeC() {
+  if (!WORLD) return activeCountry();
+  return onWorld(0, () => game.countries.filter(c => c.alive && c.tiles).sort((a, b) => b.tiles - a.tiles)[0] || null);
+}
+const tradeNations = () => game.nations.filter(n => n.alive && n.tiles);
+
+// ---------- a nation weighs a deal: { accept, why } (and a counter-offer in gold when it would do it for more) ----------
+// offer = { give: { res, towns }, ask: { res, towns } } (give = what you give)
+function aiConsider(n, offer) {
+  const op = getOp('P', n.id), get = offer.give.res || {}, giv = offer.ask.res || {};
+  if (n.hostile) return { accept: false, why: "It won't trade with you while you're at war. Ask for peace first." };
+  for (const r in giv) if ((giv[r] || 0) > natHave(n, r) + 0.01) return { accept: false, why: `It doesn't have ${fmtNum(giv[r])} ${r} to give.` };
+  const gold = (get.gold || 0) > 0 || (giv.gold || 0) > 0, towns = (offer.ask.towns || []).length + (offer.give.towns || []).length;
+  // anyone can refuse: a nation that dislikes you won't deal at all (much less likely when gold is on the table)
+  if (op < (gold ? -60 : -30)) return { accept: false, why: `It doesn't want to deal with you (${opWord(op).toLowerCase()}).` };
+  if (!towns && !boxSum(giv)) return { accept: true, why: 'Gift accepted.' };
+  const townV = list => list.reduce((v, t) => { const b = buildingAt(t); return v + (b ? settlementValue(b) / PRICE.gold : 0); }, 0);
+  const landPenalty = (offer.ask.towns || []).length ? 1.6 - op / 250 : 1;
+  const theyGet = natSide(n, get, false) + townV(offer.give.towns || []);
+  const theyGive = (natSide(n, giv, true) + townV(offer.ask.towns || []) * landPenalty) * greedOf(n);
+  if (theyGet * (1 + op / 400) >= theyGive - 0.01) return { accept: true, why: op > 30 ? 'A pleasure doing business with a friend.' : 'Agreed.' };
+  const more = Math.ceil(theyGive / (1 + op / 400) - theyGet);
+  return { accept: false, why: `Not enough in it for them (about ${Math.max(1, more)} gold short${(offer.ask.towns || []).length ? '; land is dear' : ''}).`, more: Math.max(1, more) };
+}
+// carry out a trade between you (the territory nearest them on the home world) and a nation: the goods are carried
+function doTrade(n, offer, C0) {
+  onWorld(0, () => {
+    const C = C0 || nearestDomain(n.lx, n.ly);
+    const give = {}, get = {};
+    for (const r in offer.give.res || {}) { const k = Math.min(offer.give.res[r] || 0, Math.max(0, C.res[r])); C.res[r] -= k; if (k > 0) give[r] = k; }
+    for (const r in offer.ask.res || {}) { const k = Math.min(offer.ask.res[r] || 0, natHave(n, r)); if (r === 'iron') n.iron -= k; else n.stock[r] -= k; if (k > 0) get[r] = k; }
+    if (boxSum(give)) shipGoods({ side: 'P', C }, { side: n.id }, give);
+    if (boxSum(get)) shipGoods({ side: n.id }, { side: 'P', C }, get);
+    for (const t of offer.give.towns || []) handOver(t, n);
+    for (const t of offer.ask.towns || []) handOver(t, 'P', C);
+    addOp('P', n.id, 4 + Math.min(10, Math.max(0, mktValue(give) - mktValue(get)) / 10));
+    (n.trades || (n.trades = {})).P = Math.min(25, ((n.trades || {}).P || 0) + 3);   // a trading partner earns lasting trust
+    mktAt = -99;                                   // the prices move with what changed hands
+    game.bldDirty = true; game.landDirty = true;
+  });
+}
+// a nation's price for what you want (and/or what it would pay for what you offer), when everyone is asked:
+// it sells only what it has beyond its own low level; it pays only gold it has. Returns { accept, why, quote }
+function quoteFrom(n, want, offer, C) {
+  if (n.hostile) return { accept: false, why: "At war with you: it won't trade." };
+  const op = getOp('P', n.id), gold = !!(want.gold || offer.gold || !boxSum(want) || !boxSum(offer));
+  if (op < (gold ? -60 : -30)) return { accept: false, why: `It doesn't want to deal with you (${opWord(op).toLowerCase()}).` };
+  const get = {};                                  // what it can spare of what you want
+  for (const r in want) { if (r === 'gold') continue; const k = Math.floor(Math.min(want[r], natHave(n, r) - natLow(n, r))); if (k >= 1) get[r] = k; }
+  const off = {}; for (const r in offer) if (r !== 'gold' && offer[r] > 0) off[r] = offer[r];
+  if (boxSum(want) && !boxSum(get) && !boxSum(off)) return { accept: false, why: `It has none to spare (${Object.keys(want).join(', ')}).` };
+  // the balance in gold, at its own prices: > 0 you pay, < 0 it pays you
+  let bal = natSide(n, get, true) * greedOf(n) - natSide(n, off, false) * (1 + op / 400);
+  bal += (want.gold || 0) - (offer.gold || 0);
+  bal = Math.round(bal * 10) / 10;
+  if (bal < 0 && -bal > natHave(n, 'gold')) {
+    if (!boxSum(get)) return { accept: false, why: `It can't afford it (it has ${fmtNum(natHave(n, 'gold'))} gold).` };
+    bal = -Math.floor(natHave(n, 'gold'));
+  }
+  const q = { n: n.id, get, give: off, gold: bal, until: game.time + TRADE.quoteLife, C: C.id };
+  const words = [boxSum(get) ? `sells ${costText(get)}` : '', boxSum(off) ? `takes your ${costText(off)}` : '', bal > 0 ? `for ${perSec(bal)} gold` : bal < 0 ? `and pays you ${perSec(-bal)} gold` : 'straight swap'].filter(Boolean).join(' ');
+  return { accept: true, why: words[0].toUpperCase() + words.slice(1) + '.', quote: q };
+}
+// a quote as a deal: { give: what you give, ask: what you get }
+function quoteDeal(q) {
+  const give = { ...q.give }, ask = { ...q.get };
+  if (q.gold > 0) give.gold = (give.gold || 0) + q.gold; else if (q.gold < 0) ask.gold = (ask.gold || 0) - q.gold;
+  return { give: { res: give, towns: [] }, ask: { res: ask, towns: [] } };
+}
+// you take a nation's price: done if they still have the goods and you the gold (a quote stands while it lasts)
+function takeQuote(id) {
+  const q = (game.quotes || []).find(x => x.id === id), n = q && game.nations[q.n];
+  if (!q || !n || !n.alive) return toast('That price is no longer on offer');
+  if (game.time > q.until) return toast(`${n.short}'s price has expired: ask again`);
+  if (n.hostile) return toast(`You're at war with ${n.short}`);
+  const C = onWorld(0, () => liveCountry(q.C)) || tradeC(), deal = quoteDeal(q);
+  for (const r in deal.give.res) if (deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return toast(`${C.short} doesn't have ${fmtNum(deal.give.res[r])} ${r}`);
+  for (const r in deal.ask.res) if (deal.ask.res[r] > natHave(n, r) + 0.01) return toast(`${n.short} no longer has ${fmtNum(deal.ask.res[r])} ${r}`);
+  doTrade(n, deal, C);
+  game.quotes = game.quotes.filter(x => x !== q);
+  notify(`✓ Deal with ${n.short}`, `${costText(deal.ask.res)} on its way to ${C.short}${boxSum(deal.give.res) ? `; your ${costText(deal.give.res)} goes to them` : ''}.`);
+  TR.msg = `✓ Deal done with ${n.short}`;
+  trDraw();
+}
+
+// ---------- standing orders ----------
+// { id, n, C, get (what you receive each time), give (what you pay; with mkt the gold is worked out at the market price
+//   each time), mkt, when: 'you' (fires when you run low on what you get) | 'them' (when they run low on what you give),
+//   next (not before), sent (deliveries so far) }
+function standLabel(o) {
+  const n = game.nations[o.n];
+  const pay = o.mkt ? `${boxSum(o.give) ? costText(o.give) + ' + ' : ''}gold at the market price` : costText(o.give) || 'nothing';
+  return o.when === 'you' ? `${costText(o.get)} from ${n ? n.short : '?'} whenever you run low, for ${pay}` : `${costText(o.give)} to ${n ? n.short : '?'} whenever they run low, for ${o.mkt ? `${boxSum(o.get) ? costText(o.get) + ' + ' : ''}gold at the market price` : costText(o.get) || 'nothing'}`;
+}
+function addStanding(n, C, get, give, mkt, when) {
+  const o = { id: (game.standSeq = (game.standSeq || 0) + 1), n: n.id, C: C.id, get: { ...get }, give: { ...give }, mkt: !!mkt, when, next: game.time + 5, sent: 0 };
+  (game.standing || (game.standing = [])).push(o);
+  return o;
+}
+function cancelStanding(id) {
+  const o = (game.standing || []).find(x => x.id === id);
+  if (!o) return;
+  game.standing = game.standing.filter(x => x !== o);
+  const n = game.nations[o.n]; if (n && n.alive) addOp('P', n.id, -2);
+  toast('Standing order cancelled');
+  if (trOpen()) trDraw();
+}
+// every 2 s on the home world: an order whose receiving side has run low delivers once (then waits TRADE.standGap)
+function stepStanding() {
+  if (WORLD || !(game.standing || []).length || game.time - (stepStanding.t || 0) < 2) return;
+  stepStanding.t = game.time;
+  for (const o of game.standing.slice()) {
+    const n = game.nations[o.n], C = liveCountry(o.C);
+    // either side may cancel: a nation calls it off at war, or when it has come to dislike you
+    if (!n || !n.alive || !C) { game.standing = game.standing.filter(x => x !== o); continue; }
+    if (n.hostile || getOp('P', n.id) < -40) {
+      game.standing = game.standing.filter(x => x !== o);
+      notify(`✕ ${n.short} cancels a standing order`, `${standLabel(o)}: ${n.hostile ? "you're at war" : 'they no longer want to deal with you'}.`, null, null, null, true);
+      continue;
+    }
+    if (game.time < o.next) continue;
+    const low = o.when === 'you' ? Object.keys(o.get).some(r => (C.res[r] || 0) < lowOf(C, r)) : Object.keys(o.give).some(r => natHave(n, r) < natLow(n, r));
+    if (!low) continue;
+    const pay = { ...o.give }, get = { ...o.get };
+    if (o.mkt) { const d = mktValue(get) - mktValue(pay); if (d > 0) pay.gold = (pay.gold || 0) + Math.round(d * 10) / 10; else if (d < 0) get.gold = (get.gold || 0) + Math.round(-d * 10) / 10; }
+    // nobody gives what they're low on themselves
+    if (Object.keys(pay).some(r => (C.res[r] || 0) - pay[r] < (r === 'gold' ? 0 : lowOf(C, r)))) continue;
+    if (Object.keys(get).some(r => natHave(n, r) - get[r] < (r === 'gold' ? 0 : natLow(n, r)))) continue;
+    doTrade(n, { give: { res: pay, towns: [] }, ask: { res: get, towns: [] } }, C);
+    o.next = game.time + TRADE.standGap; o.sent++;
+  }
+}
+
+// ---------- the trade screen ----------
+const TR = { p: -1, get: {}, give: {}, side: 'get', pick: 'wood', mkt: true, stand: false, towns: { give: [], ask: [] }, custom: false, msg: '' };
+const trOpen = () => !!$('tr');
+function showTrade(p) {
+  if (p != null) { if (p !== TR.p) { TR.towns = { give: [], ask: [] }; TR.stand = false; } TR.p = p; }
+  if (TR.p !== -1 && !(game.nations[TR.p] && game.nations[TR.p].alive)) TR.p = -1;
+  TR.msg = '';
+  toggleCmdMenu(false, true); toggleBuildMenu(false);
+  showModal('<div id="tr"></div>', [{ label: 'Close', act: () => {} }]);
+  trDraw();
+}
+const showMarket = () => showTrade();             // (the gold in the top bar and the settlement's button open it)
+const fmtG = v => (v >= 100 ? fmtNum(Math.round(v)) : v >= 10 ? (Math.round(v * 10) / 10).toString() : v >= 0.1 ? (Math.round(v * 100) / 100).toString() : v > 0 ? v.toPrecision(2) : '0');
+// what you get and give as one deal, with the difference in gold at the market price if that's switched on
+function trDeal() {
+  const give = { ...TR.give }, ask = { ...TR.get };
+  for (const k of [give, ask]) for (const r in k) if (!(k[r] > 0)) delete k[r];
+  let bal = 0;
+  if (TR.mkt) {
+    bal = Math.round((mktValue(ask) - mktValue(give)) * 10) / 10;
+    if (bal > 0) give.gold = (give.gold || 0) + bal; else if (bal < 0) ask.gold = (ask.gold || 0) - bal;
+  }
+  return { give: { res: give, towns: TR.towns.give.slice() }, ask: { res: ask, towns: TR.towns.ask.slice() }, bal };
+}
+function trDraw() {
+  const el = $('tr');
   if (!el) return;
-  const list = MK_ORDER.filter(r => resKnown(r));
-  if (!list.includes(MK.r)) MK.r = list[0];
-  const r = MK.r, n = MK.n, buyWhy = tradeWhy(C, r, 'buy', n), sellWhy = tradeWhy(C, r, 'sell', n), coin = `<span class="mk-coin">${SVG.goldI}</span>`;
-  const several = game.countries.filter(c => c.alive && c.tiles).length > 1;
-  el.innerHTML = `<div class="mk-head"><b>Market</b><span class="mk-gold${flash && flash.gold ? ' ' + flash.gold : ''}">${coin}${fmtNum(goldOf(C))}${several ? `<small>${C.short}</small>` : ''}</span></div>
-    <div class="mk-grid">${list.map(k => `<button class="mk-tile${k === r ? ' sel' : ''}" data-r="${k}"><span class="mk-ic">${SVG[RES_ICON[k]]}</span><span class="mk-amt${flash && flash.r === k ? ' ' + flash.res : ''}">${fmtNum(Math.max(0, Math.floor(C.res[k] || 0)))}</span></button>`).join('')}</div>
-    <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · you have ${fmtNum(Math.max(0, Math.floor(C.res[r] || 0)))}</div>
-    <div class="mk-sizes">${MARKET.sizes.map(k => `<button class="mk-chip${k === n ? ' sel' : ''}" data-n="${k}">${k}</button>`).join('')}</div>
-    <div class="mk-acts">
-      <div><button class="mk-buy" data-side="buy" ${buyWhy ? 'disabled' : ''}>Buy ${n} for ${priceOf(r, 'buy', n)} ${coin}</button><span class="mk-why">${buyWhy || ''}</span></div>
-      <div><button class="mk-sell" data-side="sell" ${sellWhy ? 'disabled' : ''}>Sell ${n} for ${priceOf(r, 'sell', n)} ${coin}</button><span class="mk-why">${sellWhy || ''}</span></div>
+  const C = tradeC();
+  if (!C) { el.innerHTML = '<div class="md-title">Trade</div><div class="md-body">You have no territory on your home world to trade from.</div>'; return; }
+  const list = MK_ORDER.filter(r => resKnown(r) || TR.get[r] || TR.give[r]);
+  if (!list.includes(TR.pick)) TR.pick = list[0];
+  const ns = tradeNations(), n = TR.p >= 0 ? game.nations[TR.p] : null, human = n && n.human && rivals();
+  const coin = `<span class="mk-coin">${SVG.goldI}</span>`;
+  const chip = (box, side) => Object.keys(box).filter(r => box[r] > 0).map(r => `<span class="tr-item"><span class="ri">${SVG[RES_ICON[r]]}</span>${fmtNum(box[r])} ${r}<button data-del="${side}:${r}" title="Remove">✕</button></span>`).join('') || '<span class="d">nothing yet</span>';
+  const deal = trDeal(), mv = r => mktPrice(r);
+  const balTxt = TR.mkt && deal.bal ? (deal.bal > 0 ? `<div class="tr-bal">+ ${fmtG(deal.bal)} gold from you, at the market price</div>` : `<div class="tr-bal g">+ ${fmtG(-deal.bal)} gold to you, at the market price</div>`) : '';
+  const towns = side => {                          // land: only with one nation
+    const L = byType('settlement').filter(b => !underway(b) && (side === 'give' ? countryAt(b.i) === C : aiOf[b.i] === n.id + 1))
+      .sort((p, q) => (side === 'give' ? tileDist(p.i, n.lx, n.ly) - tileDist(q.i, n.lx, n.ly) : tileDist(p.i, C.lx, C.ly) - tileDist(q.i, C.lx, C.ly))).slice(0, 3);
+    return L.length ? `<div class="tr-towns">${L.map(b => `<label><input type="checkbox" data-town="${side}:${b.i}" ${TR.towns[side].includes(b.i) ? 'checked' : ''}> ${side === 'give' ? 'Your' : 'Their'} ${CFG.settlement.levels[settlementLevel(b)].name.toLowerCase()} (${settlementLand(b).length} tiles)</label>`).join('')}</div>` : '';
+  };
+  const quotes = (game.quotes || []).filter(q => q.until > game.time && game.nations[q.n] && game.nations[q.n].alive);
+  const asking = (game.envoys || []).filter(e => e.quoteG).length;
+  const stand = (game.standing || []).filter(o => game.nations[o.n]);
+  const r = TR.pick, have = Math.floor(Math.max(0, C.res[r] || 0));
+  const canStand = n && !human && boxSum(TR.get) + boxSum(TR.give) > 0;
+  const go = TR.p === -1 ? 'Ask everyone for their prices' : human ? `Offer to ${n.short}` : TR.stand ? `Propose a standing order to ${n.short}` : `Propose to ${n.short}`;
+  el.innerHTML = `
+    <div class="mk-head"><b>Trade</b><span class="mk-gold">${coin}${fmtNum(goldOf(C))}<small>${C.short}</small></span></div>
+    <div class="tr-who"><button class="tr-p${TR.p === -1 ? ' sel' : ''}" data-p="-1">🌐 Everyone</button>${ns.map(m => `<button class="tr-p${TR.p === m.id ? ' sel' : ''}${m.hostile ? ' war' : ''}" data-p="${m.id}" title="${m.full}${m.hostile ? ' (at war)' : ''}"><i style="background:${m.hex}"></i>${m.short}${m.hostile ? ' ⚔' : ''}</button>`).join('') || '<span class="d">No nations left to trade with.</span>'}</div>
+    ${n && n.hostile ? `<div class="mk-why">You're at war with ${n.short}: it won't trade until there's peace.</div>` : ''}
+    ${gouge(n) > 1.01 ? `<div class="mk-why">At war with most nations: prices to you are ${Math.round((gouge(n) - 1) * 100)}% worse.</div>` : ''}
+    <div class="tr-deal">
+      <div class="tr-sec${TR.side === 'get' ? ' on' : ''}" data-side="get"><div class="lbl">YOU GET</div>${chip(TR.get, 'get')}${TR.side !== 'get' ? '' : ''}${n && !human ? towns('ask') : ''}</div>
+      <div class="tr-sec${TR.side === 'give' ? ' on' : ''}" data-side="give"><div class="lbl">YOU GIVE</div>${chip(TR.give, 'give')}${n && !human ? towns('give') : ''}</div>
     </div>
-    <div class="mk-msg${MK.msg && game.time - MK.msgT < 2.5 ? ' on' : ''}">${MK.msg || '&nbsp;'}</div>`;
-  for (const b of el.querySelectorAll('[data-r]')) b.onclick = () => { MK.r = b.dataset.r; marketDraw(C); };
-  for (const b of el.querySelectorAll('[data-n]')) b.onclick = () => { MK.n = +b.dataset.n; marketDraw(C); };
-  for (const b of el.querySelectorAll('[data-side]')) b.onclick = () => {
-    const side = b.dataset.side, g = priceOf(r, side, n);
-    if (!marketTrade(C, r, side, n)) return;
-    MK.msg = side === 'buy' ? `Bought ${n} ${r} for ${g} gold` : `Sold ${n} ${r} for ${g} gold`; MK.msgT = game.time;
-    marketDraw(C, { r, res: side === 'buy' ? 'up' : 'down', gold: side === 'buy' ? 'down' : 'up' });
-    clearTimeout(marketDraw.t); marketDraw.t = setTimeout(() => { const m = document.querySelector('#mk .mk-msg'); if (m) m.classList.remove('on'); }, 2200);
+    ${balTxt}
+    <div class="tr-tabs"><button class="${TR.side === 'get' ? 'sel' : ''}" data-tab="get">Add to: You get</button><button class="${TR.side === 'give' ? 'sel' : ''}" data-tab="give">Add to: You give</button></div>
+    <div class="mk-grid">${list.map(k => `<button class="mk-tile${k === r ? ' sel' : ''}" data-r="${k}"><span class="mk-ic">${SVG[RES_ICON[k]]}</span><span class="tr-price">${k === 'gold' ? 'gold' : fmtG(mv(k)) + ' g'}</span></button>`).join('')}</div>
+    <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · ${r === 'gold' ? '' : `market ${fmtG(mv(r))} gold each · `}you have ${fmtNum(have)}</div>
+    <div class="mk-sizes">${TRADE.sizes.map(k => `<button class="mk-chip" data-n="${k}">+${k}</button>`).join('')}<button class="mk-chip${TR.custom ? ' sel' : ''}" data-n="c">✎</button></div>
+    ${TR.custom ? `<div class="tr-custom"><input id="tr-n" type="number" min="0" step="1" placeholder="how many"><button data-n="set">Set</button></div>` : ''}
+    <label class="tr-opt"><input type="checkbox" id="tr-mkt" ${TR.mkt ? 'checked' : ''}> Settle the difference in gold at the market price</label>
+    ${n && !human ? `<label class="tr-opt${canStand ? '' : ' off'}"><input type="checkbox" id="tr-stand" ${TR.stand ? 'checked' : ''} ${canStand ? '' : 'disabled'}> Standing order: repeat whenever ${C.short} runs low on what it gets</label>` : ''}
+    <button class="mk-buy tr-go" id="tr-go">${go}</button>
+    <div class="mk-msg${TR.msg ? ' on' : ''}">${TR.msg || '&nbsp;'}</div>
+    ${TR.p === -1 && (quotes.length || asking) ? `<div class="lbl">THEIR PRICES${asking ? ` · ${asking} answer${asking > 1 ? 's' : ''} still on the way` : ''}</div>
+      <div class="tr-quotes">${quotes.map(q => `<div class="tr-q"><i style="background:${game.nations[q.n].hex}"></i><b>${game.nations[q.n].short}</b> <span>${q.why}</span> <span class="d">${Math.max(0, Math.ceil(q.until - game.time))} s</span><button data-q="${q.id}">Accept</button></div>`).join('') || '<span class="d">Waiting for answers…</span>'}</div>` : ''}
+    ${stand.length ? `<div class="lbl">STANDING ORDERS</div><div class="tr-quotes">${stand.map(o => `<div class="tr-q"><i style="background:${game.nations[o.n].hex}"></i><span>${standLabel(o)}${o.sent ? ` · ${o.sent} sent` : ''}</span><button data-cancel="${o.id}" title="Cancel this standing order">✕</button></div>`).join('')}</div>` : ''}`;
+  for (const b of el.querySelectorAll('[data-p]')) b.onclick = () => { const p = +b.dataset.p; if (p !== TR.p) { TR.towns = { give: [], ask: [] }; TR.stand = false; } TR.p = p; TR.msg = ''; trDraw(); };
+  for (const b of el.querySelectorAll('[data-tab]')) b.onclick = () => { TR.side = b.dataset.tab; trDraw(); };
+  for (const b of el.querySelectorAll('.tr-sec')) b.onclick = e => { if (e.target.closest('button,input,label')) return; TR.side = b.dataset.side; trDraw(); };
+  for (const b of el.querySelectorAll('[data-r]')) b.onclick = () => { TR.pick = b.dataset.r; trDraw(); };
+  for (const b of el.querySelectorAll('[data-del]')) b.onclick = () => { const [s, q] = b.dataset.del.split(':'); delete TR[s][q]; trDraw(); };
+  for (const b of el.querySelectorAll('[data-town]')) b.onchange = () => { const [s, t] = b.dataset.town.split(':'), L = TR.towns[s]; if (b.checked) L.push(+t); else L.splice(L.indexOf(+t), 1); trDraw(); };
+  for (const b of el.querySelectorAll('[data-n]')) b.onclick = () => {
+    const v = b.dataset.n, box = TR[TR.side];
+    if (v === 'c') { TR.custom = !TR.custom; return trDraw(); }
+    if (v === 'set') { const k = Math.max(0, Math.floor(+($('tr-n') || {}).value || 0)); if (k) box[TR.pick] = k; else delete box[TR.pick]; TR.custom = false; return trDraw(); }
+    box[TR.pick] = (box[TR.pick] || 0) + +v; trDraw();
+  };
+  if ($('tr-mkt')) $('tr-mkt').onchange = () => { TR.mkt = $('tr-mkt').checked; trDraw(); };
+  if ($('tr-stand')) $('tr-stand').onchange = () => { TR.stand = $('tr-stand').checked; trDraw(); };
+  for (const b of el.querySelectorAll('[data-q]')) b.onclick = () => takeQuote(+b.dataset.q);
+  for (const b of el.querySelectorAll('[data-cancel]')) b.onclick = () => cancelStanding(+b.dataset.cancel);
+  $('tr-go').onclick = () => {
+    const get = {}, give = {};
+    for (const q in TR.get) if (TR.get[q] > 0) get[q] = TR.get[q];
+    for (const q in TR.give) if (TR.give[q] > 0) give[q] = TR.give[q];
+    if (!boxSum(get) && !boxSum(give) && !TR.towns.give.length && !TR.towns.ask.length) { TR.msg = 'Pick what you want or what you offer first'; return trDraw(); }
+    const res = TR.p === -1 ? tradeAskAll(get, give, C.id) : tradePropose(TR.p, get, give, { mkt: TR.mkt, stand: TR.stand && !human, towns: TR.towns, C: C.id });
+    TR.msg = (res && res.why) || '';
+    if (res && res.accept) { TR.get = {}; TR.give = {}; TR.towns = { give: [], ask: [] }; TR.stand = false; }
+    trDraw();
   };
 }
-// rush: gold pays for what's still missing (at market prices) and the crew's overtime: it's finished at once
+// refresh the open screen now and then (countdowns, answers arriving)
+function stepTradeUI() { if (trOpen() && game.time - (stepTradeUI.t || 0) > 1 && !document.activeElement?.closest?.('#tr')) { stepTradeUI.t = game.time; trDraw(); } }
+
+// ---------- the orders (multiplayer orders: plain data) ----------
+// propose one deal (or a standing order) to one nation, or to the other human player
+function tradePropose(nid, get, give, opt = {}) {
+  const n = game.nations[nid];
+  if (!n || !n.alive) return { accept: false, why: 'That nation is gone.' };
+  const C = onWorld(0, () => liveCountry(opt.C)) || tradeC();
+  if (!C) return { accept: false, why: 'No territory to trade from.' };
+  const towns = opt.towns || { give: [], ask: [] };
+  const deal = { give: { res: { ...give }, towns: (towns.give || []).slice() }, ask: { res: { ...get }, towns: (towns.ask || []).slice() } };
+  if (opt.mkt) { const d = Math.round((mktValue(get) - mktValue(give)) * 10) / 10; if (d > 0) deal.give.res.gold = (deal.give.res.gold || 0) + d; else if (d < 0) deal.ask.res.gold = (deal.ask.res.gold || 0) - d; }
+  for (const r in deal.give.res) if (!opt.stand && deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} only has ${fmtNum(Math.max(0, C.res[r] || 0))} ${r}.` };
+  if (rivals() && n.human) { rivOffer('trade', { give: deal.give.res, ask: deal.ask.res }); return { accept: true, why: 'Offer sent: they decide.' }; }
+  if (n.hostile) return { accept: false, why: `You're at war with ${n.short}.` };
+  if (opt.stand) {
+    const label = `Proposing a standing order: ${costText(get)} whenever ${C.short} runs low`;
+    return envoyTo(n, label, () => {
+      const r = aiConsider(n, deal);
+      if (r.accept) { addStanding(n, C, get, give, opt.mkt, 'you'); return { accept: true, why: r.why }; }
+      return r;
+    }, `It runs until either of you cancels it (in the trade screen).`);
+  }
+  const what = [boxSum(deal.ask.res) ? `you get ${costText(deal.ask.res)}` : '', boxSum(deal.give.res) ? `you give ${costText(deal.give.res)}` : '', deal.give.towns.length || deal.ask.towns.length ? 'settlements' : ''].filter(Boolean).join('; ');
+  const gift = !boxSum(deal.ask.res) && !deal.ask.towns.length;
+  return envoyTo(n, gift ? `Sending a gift (${what})` : `Proposing a trade (${what})`, () => {
+    for (const r in deal.give.res) if (deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} no longer has ${fmtNum(deal.give.res[r])} ${r}.` };
+    const r = gift ? { accept: true, why: 'They gladly accept your gift (opinion up).' } : aiConsider(n, deal);
+    if (r.accept) doTrade(n, deal, C);
+    return r.accept ? r : withCounter(n, r, 'trade', { offer: deal });
+  }, gift ? 'Your gift is on its way to them.' : `${boxSum(deal.ask.res) ? `${costText(deal.ask.res)} on its way to ${C.short}` : 'Done'}${boxSum(deal.give.res) ? `; your ${costText(deal.give.res)} goes to them` : ''}.`);
+}
+// ask every nation for its price: a courier (or message) to each; the prices come back one by one into the trade screen
+function tradeAskAll(get, give, cid) {
+  const C = onWorld(0, () => liveCountry(cid)) || tradeC(), ns = tradeNations().filter(n => !n.human);
+  if (!C || !ns.length) return { accept: false, why: 'No nation to ask.' };
+  if ((game.envoys || []).some(e => e.quoteG)) return { accept: false, why: 'Your couriers are still out: wait for their answers.' };
+  const g = { id: (game.quoteSeq = (game.quoteSeq || 0) + 1), left: 0, yes: 0, all: 0 };
+  game.quotes = (game.quotes || []).filter(q => q.until > game.time);
+  for (const n of ns) {
+    g.left++; g.all++;
+    envoyTo(n, `Asking their price (${[boxSum(get) ? 'you want ' + costText(get) : '', boxSum(give) ? 'you offer ' + costText(give) : ''].filter(Boolean).join('; ')})`, () => quoteFrom(n, get, give, C), null, {
+      quiet: true, quoteG: g.id,
+      onBack: r => {
+        replyLog(n, { ok: r.accept ? 'yes' : 'no', label: 'Asked their price', why: r.why, then: r.accept ? 'Their price stands for a minute and a half.' : 'Nothing changes.' });
+        if (r.quote) { r.quote.id = (game.quoteSeq = (game.quoteSeq || 0) + 1); r.quote.why = r.why; r.quote.until = game.time + TRADE.quoteLife; game.quotes.push(r.quote); g.yes++; }
+        if (--g.left === 0) notify(`✉ Prices are in: ${g.yes} of ${g.all} nations will deal`, g.yes ? 'Open the trade screen to take one.' : 'Nobody would deal on those terms.', null, null, () => showTrade(-1), true);
+        if (trOpen()) trDraw();
+      },
+    });
+  }
+  const wire = bestComputer() >= 0 || game.research.done.has('radio');
+  notify(wire ? '✉ Messages sent to every nation' : '✉ Couriers sent to every nation', wire ? 'Their prices come back in a few seconds.' : 'You can watch them on the map: each price comes back with its courier.');
+  return { accept: true, why: wire ? 'Messages sent: their prices come back in a few seconds.' : 'Couriers sent: their prices come back as the couriers return.' };
+}
+// rush: gold pays for what's still missing (at market prices, a quarter more) and the crew's overtime: it's finished at once
 function rushCost(b) {
   const S = b.site;
   if (!S) return 0;
   let g = 4 + boxSum(S.cost || {}) * 0.05;
-  for (const r in S.need || {}) if (S.need[r] > 0) g += S.need[r] * PRICE[r] / PRICE.gold * MARKET.buy;
+  for (const r in S.need || {}) if (S.need[r] > 0) g += S.need[r] * mktPrice(r) * 1.25;
   return Math.ceil(g);
 }
 function rushSite(b) {
@@ -16098,7 +16429,7 @@ function showBuildingCard(b) {
   else if (b.site) lines.push(`<span class="a">${(b.site.cars || 0) > 0 ? `Materials on their way: ${b.site.cars} hauler${b.site.cars > 1 ? 's' : ''}${boxSum(siteHaul(b.site)) - (b.site.claim || 0) >= 0.5 ? `, ${Math.ceil(boxSum(siteHaul(b.site)) - (b.site.claim || 0))} more to carry` : ''}` : (b.site.pending || 0) > 0.5 ? 'Materials on their way by train' : b.site.ready ? 'Waiting for a free car (buy more at any settlement)' : 'Waiting for ' + (Object.entries(b.site.need).filter(([, v]) => v >= 0.5).map(([r, v]) => `${Math.ceil(v)} ${r}`).join(', ') || 'a delivery')}</span>`);
   if (b.type === 'settlement') lines.push(`Holds ${Math.round(settlementCap(b))} people from ${b.tiles} tiles in reach. Roads join it to the other settlements of ${C ? C.short : 'its domain'} by themselves, and haulers bring harvests here.`);
   if ((b.type === 'base' || b.type === 'fort') && !underway(b) && C && unitStats().type) btns.push({ label: `Hire ${MERC.n} troops · ${mercCost()} gold${goldOf(C) < mercCost() && buyImportPlan(b, { gold: mercCost() }) ? ' (import…)' : ''}`, act: () => { hireTroops(b); refreshCard(true); }, off: (goldOf(C) < mercCost() && !buyImportPlan(b, { gold: mercCost() })) || (b.units || 0) >= garrisonCap(b) - 0.5 });
-  if (b.type === 'settlement' && !underway(b)) btns.push({ label: `Market · ${fmtNum(goldOf(C))} gold`, act: () => showMarket() });
+  if (b.type === 'settlement' && !underway(b)) btns.push({ label: `Trade · ${fmtNum(goldOf(C))} gold`, tip: 'Buy, sell and swap with the nations', act: () => showMarket() });
   if (b.type === 'settlement') for (const key of (game.noRoad || []).filter(k => k.split(':').map(Number).includes(b.i))) btns.push({ label: 'Rebuild the deleted road', act: () => { roadRebuild(key); refreshCard(true); } });
   if (b.type === 'settlement' && !underway(b) && C) {     // its share of the domain's stock
     const inv = invOf(b), list = RESOURCES.filter(r => (inv[r] || 0) >= 0.5 && resKnown(r));
@@ -16178,6 +16509,11 @@ function showBuildingCard(b) {
   if (b.type === 'datacenter' && !underway(b) && C) { const cb = compOf(C); lines.push(cb ? ((cb.lvl || 0) >= 3 ? `Part of the AI's brain in ${C.short}: compute ${aiCompute(C)}.` : `Makes ${C.short}'s ${COMP[cb.lvl || 0].short} 1% more effective.`) : `<span class="a">No central computer in ${C.short} yet: it does nothing until there is one.</span>`); }
   if (b.type === 'chipfab' && !underway(b) && C) chipCard(b, C, lines, btns);
   if (b.type === 'rocketfab' && !underway(b) && C) fabCard(b, C, lines, btns);
+  if (b.type === 'university' && !underway(b) && C) {   // what it costs now, and why
+    const B = uniBill();
+    lines.push(b.unpaid ? `<b class="r">Closed:</b> ${C.short} can't pay its upkeep. Research from Mechanics on has stopped.` : '<b>Open:</b> research is 15% faster.');
+    lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold and wheat income). It grows with your realm's size, income and progress.`);
+  }
   if (b.type === 'pad' && !underway(b)) {
     const job = padJob(b), b0 = btns.length;
     if (job) lines.unshift(`<div class="occupied">OCCUPIED</div><span class="a">${padJobText(b, job).charAt(0).toUpperCase() + padJobText(b, job).slice(1)}. Other jobs on its list take turns with it.</span>`);   // what it is busy with, at the top, in big letters
@@ -16583,10 +16919,7 @@ function renderDiplomacyAll() {
     </div>
     ${war.length ? `<div class="lbl">AT WAR WITH ${war.length}</div><div class="dp-row wrap"><button class="go" data-all="peace">🕊 Ask all for peace</button><button data-all="truce">Ceasefire</button><button class="danger" data-all="surrender">Demand surrender…</button></div>` : ''}
     ${war.length ? `<div class="dp-row wrap"><span class="d" style="font-size:12px">Ask all to join your war on</span>${war.map(m => `<button data-joint="${m.id}">${m.short}</button>`).join('')}</div>` : ''}
-    <div class="dp-trade"><div class="lbl">THE SAME TRADE, OFFERED TO ALL (EACH THAT ACCEPTS IS A SEPARATE DEAL)</div>
-      <div class="dp-cols"><div class="dp-col"><div class="lbl">YOU GIVE (EACH)</div>${resList.map(r => resRow('give', r)).join('')}</div>
-        <div class="dp-col"><div class="lbl">YOU ASK FOR (EACH)</div>${resList.map(r => resRow('ask', r)).join('')}</div></div>
-      <div class="dp-row"><button class="send" data-all="trade">Offer to all</button></div></div>
+    <div class="dp-row"><button class="send" data-all="trade">💰 Trade with everyone…</button></div>
     <div class="dp-result">${dipMsg}</div>`;
   $('dp-close').onclick = closeDiplomacy;
   // (a button from a panel that has since been redrawn may still be tapped: read the boxes as they are now, or the last values)
@@ -16601,6 +16934,7 @@ function renderDiplomacyAll() {
     if (e.target.tagName === 'INPUT') return;
     const k = el.dataset.all;
     if (k === 'surrender') return surrenderDialog(war);
+    if (k === 'trade') { closeDiplomacy(); return showTrade(-1); }
     askAll(k, opt());
   });
 }
@@ -16680,14 +17014,7 @@ function renderDiplomacy() {
         ${game.nations.some(m => m !== n && m.alive && m.hostile) ? `<div class="dp-row wrap"><span class="d" style="font-size:12px">Ask them to join your war on</span>${game.nations.filter(m => m !== n && m.alive && m.hostile).map(m => `<button data-joint="${m.id}">${m.short}</button>`).join('')}</div>` : ''}`}
       <div class="lbl">GOLD TO SWEETEN A PROPOSAL: <input type="number" min="0" step="5" id="dp-sweet1" class="dp-small" value="${game.dipSweet || ''}" placeholder="0"> <span class="d">(${C.short} has ${fmtNum(goldOf(C))})</span></div>
     </div>
-    <div class="dp-trade"><div class="lbl">TRADE · PAID FROM / RECEIVED BY ${C.short.toUpperCase()}</div>
-      <div class="dp-cols">
-        <div class="dp-col"><div class="lbl">YOU GIVE</div>${resList.map(r => resRow('give', r)).join('')}<div class="lbl" style="margin-top:6px">YOUR SETTLEMENTS</div>${towns('give')}</div>
-        <div class="dp-col"><div class="lbl">YOU ASK FOR</div>${resList.map(r => resRow('ask', r)).join('')}<div class="lbl" style="margin-top:6px">THEIR SETTLEMENTS</div>${towns('ask')}</div>
-      </div>
-      <div class="dp-row"><button class="send" data-dp="trade">Propose trade</button></div>
-      <div class="dp-result">${dipMsg}</div>
-    </div>
+    <div class="dp-row"><button class="send" data-dp="trade">💰 Trade with ${n.short}…</button></div>
     <div class="dp-row"><button data-dp="all">Ask every nation at once…</button></div>`;
   $('dp-close').onclick = closeDiplomacy;
   if ($('dp-sweet1')) $('dp-sweet1').oninput = () => { game.dipSweet = Math.max(0, +$('dp-sweet1').value || 0); };
@@ -16710,7 +17037,8 @@ function dipAction(n, act, tx, ty) {
   }
   if (rivals() && n.human) {                        // the other human decides for themselves
     if (act === 'peace') { rivOffer('peace'); return say2({ accept: true, why: 'Offer sent: they decide.' }); }
-    if (act === 'trade') {
+    if (act === 'trade') { closeDiplomacy(); return showTrade(n.id); }
+    if (act === 'trade-old') {
       const C = nearestDomain(n.lx, n.ly), give = { ...dipDraft.give.res }, ask = { ...dipDraft.ask.res };
       for (const r in give) if (give[r] > (C.res[r] || 0)) return say2({ accept: false, why: `${C.short} only has ${fmtNum(C.res[r])} ${r}.` });
       if (!boxSum(give) && !boxSum(ask)) return say2({ accept: false, why: 'Put something in the offer first.' });
@@ -16720,16 +17048,7 @@ function dipAction(n, act, tx, ty) {
     if (!['war', 'attack', 'expand'].includes(act)) return say2({ accept: false, why: `${n.short} is another player: offer peace or a trade, or go to war.` });
   }
   // a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later
-  const envoy = (label, decide, then) => {
-    if ((game.envoys || []).some(e => e.n === n.id && e.label === label)) return say2({ accept: false, why: `Your envoy is already on the way to ${n.short} about this: wait for their answer.` });
-    // round 30: a courier you can see on the map carries it there, they decide when it arrives, and their answer comes
-    // when the courier is back. With a computer the message is sent at once; they still take a few seconds to reply.
-    const C = nearestDomain(n.lx, n.ly), wire = bestComputer() >= 0 || game.research.done.has('radio'), d = Math.hypot(n.lx - C.lx, n.ly - C.ly);
-    const leg = wire ? 0 : clamp(d / COURIER.speed, COURIER.min, COURIER.max);
-    (game.envoys || (game.envoys = [])).push({ n: n.id, label, decide, then, w: WORLD, wire, t0: game.time, leg, think: wire ? COURIER.think : 0, fx: C.lx, fy: C.ly, tx: n.lx, ty: n.ly, at: game.time + 2 * leg + (wire ? COURIER.think : 0) });
-    notify(wire ? `✉ Message sent to ${n.short}` : `✉ Courier sent to ${n.short}`, wire ? `${label}. They'll answer in a few seconds.` : `${label}. You can watch the courier on the map: their answer comes when it's back (about ${Math.round(2 * leg)} s).`);
-    return say2({ accept: true, why: wire ? `Message sent: ${label.toLowerCase()}.` : `Courier sent: ${label.toLowerCase()}. It's shown on the map.` });
-  };
+  const envoy = (label, decide, then) => say2(envoyTo(n, label, decide, then));
   if (act === 'peace') return envoy('Asking for peace', () => { const r = aiPeace(n); return r.accept ? r : withCounter(n, r, 'peace', {}); }, 'The war is over: your attacks are called off and your troops head home.');
   if (act === 'all') return openDiplomacyAll();
   if (act === 'surrender') return surrenderDialog([n]);
@@ -16750,7 +17069,8 @@ function dipAction(n, act, tx, ty) {
   if (act === 'invite') return envoy('Inviting them into your alliance', () => aiAlly(n, 'invite'), 'They have joined your alliance.');
   if (act === 'join') return envoy('Asking to join their alliance', () => aiAlly(n, 'join'), 'You are in their alliance now.');
   if (act === 'kick') { const al = allianceOf('P'); al.members = al.members.filter(m => m !== n.id); addOp('P', n.id, -20); if (al.members.length < 2) game.alliances = game.alliances.filter(a => a !== al); return say2({ accept: true, why: `${n.short} is no longer in ${al.name}.` }); }
-  if (act === 'trade') {
+  if (act === 'trade') { closeDiplomacy(); return showTrade(n.id); }
+  if (act === 'trade-old') {
     const offer = JSON.parse(JSON.stringify(dipDraft));
     const C = nearestDomain(n.lx, n.ly);
     for (const r in offer.give.res) if (offer.give.res[r] > C.res[r]) return say2({ accept: false, why: `${C.short} only has ${fmtNum(C.res[r])} ${r}.` });
@@ -16766,6 +17086,18 @@ function dipAction(n, act, tx, ty) {
     }, gift ? 'Your gift is on its way to them.' : `${boxSum(offer.ask.res) ? `${costText(offer.ask.res)} on its way to ${C.short}` : 'Done'}${boxSum(offer.give.res) ? `; your ${costText(offer.give.res)} goes to them` : ''}.`);
   }
 }
+// a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later.
+// round 30: a courier you can see on the map carries it there, they decide when it arrives, and their answer comes
+// when the courier is back. With a computer (or Radio) the message is sent at once; they still take a few seconds to reply.
+// extra: { quiet (no notice now), onBack(r) (handles the answer itself), quoteG (a price asked of everyone) }
+function envoyTo(n, label, decide, then, extra = {}) {
+  if (!extra.quoteG && (game.envoys || []).some(e => e.n === n.id && e.label === label)) return { accept: false, why: `Your envoy is already on the way to ${n.short} about this: wait for their answer.` };
+  const C = nearestDomain(n.lx, n.ly), wire = bestComputer() >= 0 || game.research.done.has('radio'), d = Math.hypot(n.lx - C.lx, n.ly - C.ly);
+  const leg = wire ? 0 : clamp(d / COURIER.speed, COURIER.min, COURIER.max);
+  (game.envoys || (game.envoys = [])).push({ n: n.id, label, decide, then, w: WORLD, wire, t0: game.time, leg, think: wire ? COURIER.think : 0, fx: C.lx, fy: C.ly, tx: n.lx, ty: n.ly, at: game.time + 2 * leg + (wire ? COURIER.think : 0), ...extra });
+  if (!extra.quiet) notify(wire ? `✉ Message sent to ${n.short}` : `✉ Courier sent to ${n.short}`, wire ? `${label}. They'll answer in a few seconds.` : `${label}. You can watch the courier on the map: their answer comes when it's back (about ${Math.round(2 * leg)} s).`);
+  return { accept: true, why: wire ? `Message sent: ${label.toLowerCase()}.` : `Courier sent: ${label.toLowerCase()}. It's shown on the map.` };
+}
 // attacking an ally is a betrayal: ask first
 // ---------- counter-offers ----------
 // Any proposal can come back three ways: accepted, refused, or a counter-offer: the terms they would take. A counter
@@ -16775,10 +17107,14 @@ const goldFor = (n, opGap) => Math.ceil(opGap * Math.max(20, nationWorth(n) / 40
 function withCounter(n, r, kind, opt) {
   const C = nearestDomain(n.lx, n.ly), have = goldOf(C);
   const gold = need => (need >= 1 && need <= Math.max(5, have) ? need : 0);
-  if (kind === 'trade') {                          // what they'd give for what you offer: ask scaled down until it's fair to them
+  if (kind === 'trade') {                          // gold first (owner): the same deal with the gold they'd want on top
     const o = opt.offer;
-    if (n.hostile || (o.ask.towns || []).length || (o.give.towns || []).length) return r;
-    for (const k of [0.85, 0.7, 0.55, 0.4]) {
+    if (n.hostile || !r.more || (o.ask.towns || []).length || (o.give.towns || []).length) return r;
+    if (r.more + (o.give.res.gold || 0) <= have) {
+      const o2 = JSON.parse(JSON.stringify(o)); o2.give.res.gold = (o2.give.res.gold || 0) + r.more;
+      if (aiConsider(n, o2).accept) return { accept: false, why: r.why, counter: { kind, offer: o2, text: `They would do it for <b>${r.more} gold</b> more.` } };
+    }
+    for (const k of [0.85, 0.7, 0.55, 0.4]) {         // not enough gold: less of what you asked for
       const ask = {}; for (const q in o.ask.res) { const v = Math.floor(o.ask.res[q] * k); if (v >= 1) ask[q] = v; }
       if (!boxSum(ask)) break;
       const o2 = { give: { res: { ...o.give.res }, towns: [] }, ask: { res: ask, towns: [] } };
@@ -16812,7 +17148,8 @@ function showCounter(n, label, r) {
   const accept = () => {
     if (K.kind === 'trade') {
       for (const q in K.offer.give.res) if (K.offer.give.res[q] > C.res[q]) return toast(`${C.short} no longer has ${K.offer.give.res[q]} ${q}.`);
-      const a = aiConsider(n, K.offer); if (!a.accept) return toast(`${n.short}: ${a.why}`);
+      if (n.hostile) return toast(`You're at war with ${n.short}`);   // (their own terms stand: prices drifting since doesn't undo them)
+      for (const q in K.offer.ask.res) if (K.offer.ask.res[q] > natHave(n, q) + 0.01) return toast(`${n.short} no longer has ${K.offer.ask.res[q]} ${q}.`);
       doTrade(n, K.offer); notify(`✓ Trade agreed with ${n.short}`, costText(K.offer.give.res) + ' for ' + costText(K.offer.ask.res));
     } else if (K.kind === 'peace') {
       if (goldOf(C) < K.gold) return toast(`${C.short} doesn't have ${K.gold} gold.`);
@@ -16825,7 +17162,7 @@ function showCounter(n, label, r) {
     if (dipOf === n.id) renderDiplomacy();
   };
   const counter = () => {                          // their terms into your panel, to change and send back
-    if (K.kind === 'trade') dipDraft = JSON.parse(JSON.stringify(K.offer));
+    if (K.kind === 'trade') { TR.get = { ...K.offer.ask.res }; TR.give = { ...K.offer.give.res }; TR.mkt = false; TR.msg = ''; return showTrade(n.id); }
     else if (K.opt && K.opt.gold) game.dipSweet = K.opt.gold;
     if (K.kind === 'tribute') game.dipTrib = K.opt.amt;
     dipMsg = `<span class="d">↔ Their counter-offer: ${K.text} Change it and send it back.</span>`;
@@ -16886,6 +17223,7 @@ function stepEnvoys() {
     if (!n || !n.alive) continue;
     if (!e.r) { const op0 = getOp('P', n.id); e.r = e.decide(); e.dOp = Math.round(getOp('P', n.id) - op0); }   // (an old-style envoy: decided now)
     const r = e.r, dOp = e.dOp;
+    if (e.onBack) { e.onBack(r, n); continue; }
     const feel = dOp ? ` Their opinion of you: ${dOp > 0 ? '+' : ''}${dOp}.` : '';
     const then = r.counter ? 'They made a counter-offer: answer it in the notice.' : r.accept ? (e.then || 'Done.') : 'Nothing changes.';
     replyLog(n, { ok: r.counter ? 'counter' : r.accept ? 'yes' : 'no', label: e.label, why: r.why, then: then + feel });
@@ -18033,7 +18371,7 @@ const TUT_STEPS = {
       text: `Porters carry everything: from your settlement to building sites, and from cabins and camps back home. Each one carries only so much, so big jobs take several trips. ${say('Click', 'Tap')} a settlement to <b>buy more</b> or <b>upgrade</b> them (one model at a time: handcarts, horses, carriages... trucks). Better haulers stick to the roads.`,
       map: () => { const v = game.cars.find(v => countryAt(tileAt(v.x, v.y)) === activeCountry()) || game.cars[0]; return v ? [v.x, v.y] : tutHome(); }, cam: () => tutLook(tutHome(), 20) },
     { title: 'More porters', pic: ['settle1', 'porter', 'porter'],
-      text: `Need more porters? ${say('Click', 'Tap')} your <b>settlement</b> (the town in the middle of your land). Its card has <b>Buy porter</b>, and <b>Upgrade</b> for better haulers. That's also where you find the <b>Market</b>, and <b>Request porter</b> to call one over from another settlement.`,
+      text: `Need more porters? ${say('Click', 'Tap')} your <b>settlement</b> (the town in the middle of your land). Its card has <b>Buy porter</b>, and <b>Upgrade</b> for better haulers. That's also where you find <b>Trade</b> (also behind the gold in the top bar), and <b>Request porter</b> to call one over from another settlement.`,
       map: () => { const C = activeCountry(), S = C && nearestSettlement(C, C.lx, C.ly); return S ? tileCenter(S.i) : tutHome(); }, cam: () => tutLook(tutHome(), 22) },
     { title: 'Research', pic: ['research', 'gear'],
       text: `Your people invent things all by themselves as they grow. The <b>Build</b> button shows what they're working on. Open it to see what's next. New tech unlocks buildings, better haulers, soldiers and much more. To get past the middle ages you'll need a <b>university</b> (just one, and it eats gold and wheat).`,
@@ -18045,7 +18383,7 @@ const TUT_STEPS = {
       text: `Research <b>Warrior Code</b> to build <b>military bases</b>, which train troops. Forts (later) defend your border on their own. To attack, open <b>Command</b>, pick <b>Attack</b>, and ${say('click', 'tap')} a nation's land. <b>Troops per attack</b> sets how many go. Be brave, not reckless.`,
       el: '#btn-cmd' },
     { title: 'Neighbours', pic: ['person', 'goldI'],
-      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer, messages arrive at once and they answer in a few seconds. The answer stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back.`,
+      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer (or Radio), messages arrive at once and they answer in a few seconds. The answer stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back. To buy and sell, tap your <b>gold</b>: pick a nation or Everyone, what you want and what you give. Prices follow supply and demand, and a <b>standing order</b> sends goods whenever you run low.`,
       cam: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; if (n) tutLook([n.lx, n.ly], 6); },
       map: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; return n ? [n.lx, n.ly] : null; } },
     { title: "That's the basics!", pic: ['settle1', 'house3', 'rocket'], last: true,
@@ -18247,7 +18585,7 @@ function updateHud() {
   }
   $('rate-wheat').textContent = (rate.wheat < 0 ? '' : '+') + rate.wheat.toFixed(2) + '/s' + (hungry ? ' HUNGRY' : '');
   const gb = goldBoost();
-  $('res-gold').title = `Gold: spend it at the market (tap), to rush buildings, hire troops and in diplomacy. Your treasury also speeds research by ${fmtNum(gb.research * 60)} a minute, training by ${Math.round(gb.train * 100)}%, and makes your troops ${Math.round(gb.power * 100)}% stronger.`;
+  $('res-gold').title = `Gold: trade with the nations (tap), to rush buildings, hire troops and in diplomacy. Your treasury also speeds research by ${fmtNum(gb.research * 60)} a minute, training by ${Math.round(gb.train * 100)}%, and makes your troops ${Math.round(gb.power * 100)}% stronger.`;
   const noOil = live.some(c => c.noOil);
   $('rate-oil').textContent += noOil ? ' OUT' : '';
   const M = C.mw, short = M.need > 0 && C.sat < 0.999;
@@ -19316,7 +19654,7 @@ function mpLight(sv) {
   const RS = sv.research || {};
   game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0;
   Object.assign(game, { gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
-  game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.alliances = sv.alliances || [];
+  game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.alliances = sv.alliances || [];
   const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)));
   return ok;
 }
@@ -19353,7 +19691,7 @@ function toGuestView(sv, nid) {
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
 const MP_ORDERS = ['padJobAdd', 'padJobMove', 'padJobDrop', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'orderRocket', 'cancelRocket', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
-  'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'marketTrade', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
+  'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'tradePropose', 'tradeAskAll', 'takeQuote', 'cancelStanding', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'setPadPaused', 'shuttleAside', 'settleShuttle', 'stopPadSupply', 'setPadSupply', 'setPadOnly', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call
 function mpRef(x) {
@@ -19551,6 +19889,6 @@ window.__game = { TOUCH, mouse, game, cam, CFG, SEED, tick: tickAll, tickOne: ti
   fireMissile, setAiming, explode, saveGame, SAVE_KEY, recomputeBuildings, buildingAt, freePeople, params, isHarvested, aiTake, stepRaid, aiThink, aiFire, provoke,
   render, followBody, stopFollow, sunPos, wallGarrisons, buildDysonRocket, launchDyson, sendBomber, fireIPBM, setBombing, dysonPower, buildBridge, bridgePlan, POLAR, claim, isLand, launchRocket, makeStation, buyShuttle, toggleEngine, orbitOf, DISK, keys, showBuildingCard, refreshCard, openDiplomacy, aiConsider, doTrade, aiPeace, aiAlly, allianceOf, getOp, addOp, atWar, setWar, settlementLand, guardedAttack, autoDefend, buyVehicle, orderUpgrade, fleetSummary, tierOpen, addCar, seaCrossing, settleExpedition, takeWheel, completeTech, setPct, setTroopPct, roadsList: () => roads, buildRoads, netGraph, findRoute, connectPlan, connectToRoad, wallPlan, pickWallEnd, strikePlan, strikeReach, techIn, goldBoost, haulProf, NET, defenseMult, nextVehicle, driveStep: (e, dt) => driveStep(e, dt), removeBuilding, TECH, unitStats, garrisons, totalUnits, launchAttack, frontWith, setTool, confirmGhost, setCmd, clickAt, commandClick,
   routesTo, dispatchSupplies, linkStats, techCost, pickTech, playerTechScore, resourceProfile, research: () => game.research, hasDep, oilKnown, W, frontier, tileCenter,
-  stopSaving: () => { noSave = true; }, scanAiBorders, dbgAI: () => ({ borders: [...aiBorders.keys()], gaps: [...aiGap.entries()].map(([k, v]) => k + ':' + Math.round(v.d)), dipTimer, borderTimer, offerTimer }), aiOffers, aiRelations, driftOpinions, SVG, RAS, SPR, debugOff, terraOf, planetTerra, poweredTerraformers, terraNeed, stepPlanetTerraform, compFx, compOf, bestComputer, upgradeComputer, researchPeople, SHUTTLE_MK, upgradeShuttle, shRange, canReachWorld, craft, CRAFTS, aiCompute, aiState, showAIPanel, stepAIs, aiDoRoads, aiDoGambit, aiDoWar, aiDoBuild, aiDoTrade, roadsList2: () => roads, invPull, invOf, lootSettlement, lootNation, sourceSettlement, stepInventories, skyWorldPos, foreignSkyClick, setGameMode, MODE, modePicker, aiUnitCap, aiTreaty, signTreaty, treaty, aiSurrender, doSurrender, warLosing, nationWorth, termsValue, askAll, openDiplomacyAll, aiNeeds, surrenderDialog, fearOf, showMarket, marketTrade, rushSite, rushCost, hireTroops, mercCost, treasury, orderStation, padBusy, myStations, wallState, fortState, damageWall, damageFort, wallMax, fortMax, showWallCard, wallNear, fortNear, buyWallUpgrade, upgradeCost, wallGroupOf, wallsAfterWar, stepRepairs, ironWallCross, viaLink, landWay, keepOnLand, shipGoods, crossesWater, tradePath, shoreOf, landGroup, overland, wet, tradeEnd, tilePath, intraArrive, stationNearSettlement, carProf };
+  stopSaving: () => { noSave = true; }, scanAiBorders, dbgAI: () => ({ borders: [...aiBorders.keys()], gaps: [...aiGap.entries()].map(([k, v]) => k + ':' + Math.round(v.d)), dipTimer, borderTimer, offerTimer }), aiOffers, aiRelations, driftOpinions, SVG, RAS, SPR, debugOff, terraOf, planetTerra, poweredTerraformers, terraNeed, stepPlanetTerraform, compFx, compOf, bestComputer, upgradeComputer, researchPeople, SHUTTLE_MK, upgradeShuttle, shRange, canReachWorld, craft, CRAFTS, aiCompute, aiState, showAIPanel, stepAIs, aiDoRoads, aiDoGambit, aiDoWar, aiDoBuild, aiDoTrade, roadsList2: () => roads, invPull, invOf, lootSettlement, lootNation, sourceSettlement, stepInventories, skyWorldPos, foreignSkyClick, setGameMode, MODE, modePicker, aiUnitCap, aiTreaty, signTreaty, treaty, aiSurrender, doSurrender, warLosing, nationWorth, termsValue, askAll, openDiplomacyAll, aiNeeds, surrenderDialog, fearOf, showMarket, showTrade, tradePropose, tradeAskAll, takeQuote, quoteFrom, mktPrice, mktPrices, stepStanding, addStanding, cancelStanding, rushSite, rushCost, hireTroops, mercCost, treasury, orderStation, padBusy, myStations, wallState, fortState, damageWall, damageFort, wallMax, fortMax, showWallCard, wallNear, fortNear, buyWallUpgrade, upgradeCost, wallGroupOf, wallsAfterWar, stepRepairs, ironWallCross, viaLink, landWay, keepOnLand, shipGoods, crossesWater, tradePath, shoreOf, landGroup, overland, wet, tradeEnd, tilePath, intraArrive, stationNearSettlement, carProf };
 Object.assign(window.__game, { CUT, cutStart, cutEnd, cutState, cutOnOpen, cutRaiseKings, cutGangUp, askCreative, debugOn, homeRivals, TUT, tutStart, tutAct, TUT_STEPS, SND, toggleMute, stepSound, sndTapBuilder, crewPos, sndZoom, startMega, megaOf, megaFrac, drawWarpDrive, warpFree, setFallBack, gunRange, rangeEdge, carGo, landOf, sameLand, markNet, roadWorks, setInsignia, checkVictory, aggression, viewingWorld, returnToMap, saneCamera, LV, razeOrder, razeRefund, paidFor, askRaze, askAbort, aiRefuse, playStyle, landChance, hubGone, requestPorter, askPorter, porterPick, porterHop, carRefit, importAndBuy, buyImportPlan, shortLine, domainCount, sendConsignment, rocketPorts, showInsignia, domHex, worldSave, loadGame, fleetTarget, FLEET, wallLine, owner, aiOf, countryOf, building, MP, LINK, MP_NET, mpMakeCode, mpReadCode, mpCodeSeed, mpWatch, mpDrop, mpSetup, mpJoin, mpSnapshot, toGuestView, mpApply, RIV, rivWorldMsg, rivRealmMsg, buildWall, sowFields, stepSowing });
 init();

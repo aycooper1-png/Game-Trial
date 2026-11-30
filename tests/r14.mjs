@@ -16,12 +16,11 @@ const out = await page.evaluate(() => {
   const n = g.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - A.lx, p.ly - A.ly) - Math.hypot(q.lx - A.lx, q.ly - A.ly))[0];
   n.stock.stone = 500; A.res.wood = 300;
   G.openDiplomacy(n);
-  E(`dipDraft = { give: { res: { wood: 50 }, towns: [] }, ask: { res: { stone: 120 }, towns: [] } }`);
-  document.querySelector('#diplo button[data-dp="trade"]').click();
-  run(30);
+  E(`tradePropose(${n.id}, { stone: 120 }, { wood: 50 }, { mkt: false })`);
+  run(90);   // (round 30: the courier walks there and back)
   const note = [...document.querySelectorAll('#notes .note')].find(e => /counters/.test(e.innerText));
   log.push(['trade answer', notes(), 'buttons', note ? [...note.querySelectorAll('button')].map(b => b.textContent).join('/') : '-']);
-  if (note) { const st0 = A.res.stone, w0 = A.res.wood; [...note.querySelectorAll('button')].find(b => b.textContent === 'Accept').click(); log.push(['wood right after accepting', Math.round(w0), '->', Math.round(A.res.wood), 'shipments', g.shipments.length]); run(60); log.push(['accepted the counter: wood', Math.round(A.res.wood), 'stone gained (on its way or in)', Math.round(A.res.stone - st0)]); }
+  if (note) { const st0 = A.res.stone, w0 = A.res.wood; [...note.querySelectorAll('button')].find(b => b.textContent === 'Accept').click(); log.push(['wood right after accepting', Math.round(w0), '->', Math.round(A.res.wood), 'shipments', g.shipments.length, document.getElementById('toast').textContent]); run(60); log.push(['accepted the counter: wood', Math.round(A.res.wood), 'stone gained (on its way or in)', Math.round(A.res.stone - st0)]); }
   // 2) a treaty they won't sign: countered with gold
   A.res.gold = 500;
   G.openDiplomacy(n); document.querySelector('#diplo button[data-dp="t:research"]')?.click(); run(30);

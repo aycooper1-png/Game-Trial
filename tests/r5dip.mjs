@@ -15,8 +15,7 @@ const out = await page.evaluate(() => {
   log.push(['treasury', Math.round(G.treasury()), 'boost', JSON.stringify(G.goldBoost())]);
   log.push(['gold HUD', document.getElementById('val-gold').innerText.replace(/\n/g, ' ')]);
   G.showMarket();
-  log.push(['market rows', document.querySelectorAll('#md-text .mk-row').length]);
-  const w0 = A.res.wood; G.marketTrade(A, 'wood', 'buy'); log.push(['bought wood', Math.round(A.res.wood - w0), 'gold left', Math.round(A.res.gold)]);
+  log.push(['trade screen tiles', document.querySelectorAll('#tr .mk-tile').length]);
   document.querySelector('#md-btns button').click();
   // rush a site
   A.res.wood = 300; A.res.stone = 300;

@@ -48,7 +48,7 @@ await G(host, () => { const b = [...document.querySelectorAll('#notes .note butt
 await run(3);
 log('after peace: host hostile', (await st(host)).hostile, 'guest hostile', (await st(guest)).hostile);
 // 7) a trade: the friend offers 50 wood for 30 stone
-const tw = await G(guest, () => { const G = window.__game, C = G.activeCountry(); C.res.wood = 300; (0, eval)('dipDraft = { give: { res: { wood: 50 }, towns: [] }, ask: { res: { stone: 30 }, towns: [] } }'); (0, eval)('dipAction(window.__game.game.nations[window.__game.MP.nid], "trade")'); return Math.round(C.res.wood); });
+const tw = await G(guest, () => { const G = window.__game, C = G.activeCountry(); C.res.wood = 300; (0, eval)('tradePropose(window.__game.MP.nid, { stone: 30 }, { wood: 50 }, { mkt: false })'); return Math.round(C.res.wood); });
 await run(2);
 const hs0 = await G(host, () => { const C = window.__game.activeCountry(); C.res.stone = 200; return [Math.round(C.res.wood), Math.round(C.res.stone)]; });
 await G(host, () => { const b = [...document.querySelectorAll('#notes .note button')].find(b => b.textContent === 'Accept'); b && b.click(); });

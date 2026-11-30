@@ -1,6 +1,6 @@
 // Round 30 part 6: slower research, the university and the new techs. Costs 2.5x; without a working university
-// Mechanics and everything built on it can't be researched (the bar says why); one university only; it costs 2 gold +
-// 3 wheat a second and closes when its territory can't pay; +15% research; Printing +10%; Railways unlock trains;
+// Mechanics and everything built on it can't be researched (the bar says why); one university only; its upkeep is a
+// share of the realm's income (size, income, progress) and closes when its territory can't pay; +15% research; Printing +10%; Railways unlock trains;
 // Refrigeration +50% wheat storage; Radio makes proposals instant; old saves keep what they had. node r36uni.mjs
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
@@ -27,13 +27,18 @@ const res = await page.evaluate(() => {
   ok('university built', G.buildingAt(ui) && G.buildingAt(ui).type === 'university' && !G.buildingAt(ui).site);
   const u2 = spot('university');
   ok('a second one is refused', u2 < 0 || G.canBuild(u2, 'university') === 'Only one university in your whole realm', u2 >= 0 && G.canBuild(u2, 'university'));
-  A.res.gold = 100; A.res.wheat = 200; const g0 = A.res.gold, w0 = A.res.wheat; run(1);
-  ok('upkeep 2 gold + 3 wheat a second', Math.abs((g0 - A.res.gold) - 2) < 0.3 && (w0 - A.res.wheat) > 2.9, (g0 - A.res.gold).toFixed(2), (w0 - A.res.wheat).toFixed(2));
+  A.res.gold = 100; A.res.wheat = 200; run(1); E('uniBillAt = -99'); const B = E('uniBill()'); const g0 = A.res.gold, w0 = A.res.wheat; run(1);
+  console.log('bill', JSON.stringify(B), 'prod', JSON.stringify({ g: A.prod.gold, w: A.prod.wheat }));
+  ok('upkeep: its share of the realm\'s gold and wheat income, paid', B.share > 0.05 && B.share < 0.6 && Math.abs((g0 - A.res.gold) - B.gold) < Math.max(0.05, B.gold * 0.15) && Math.abs((w0 - A.res.wheat) - B.wheat) < Math.max(0.3, B.wheat * 0.15) + A.prod.wheat, B.share.toFixed(3), (g0 - A.res.gold).toFixed(2), B.gold.toFixed(2), (w0 - A.res.wheat).toFixed(2), B.wheat.toFixed(2));
+  ok('a bigger realm pays a bigger share; more techs, more again', E('uniShare(1000, 10) < uniShare(4000, 10) && uniShare(4000, 10) < uniShare(4000, 30) && uniShare(1e9, 42) <= 0.61'));
+  const nn = g.nations.find(n => n.alive && n.tiles); nn.R.add('irrigation'); nn.stock.gold = 50; nn.stock.wheat = 50; const ng = nn.stock.gold; E('stepNationUni')(nn, 1);
+  ok('a nation pays the same rule from its own income and has a university', nn.uni && ng - nn.stock.gold > 0 && ng - nn.stock.gold < nn.tiles * 0.0002, (ng - nn.stock.gold).toFixed(3));
+  nn.stock.gold = 0; E('stepNationUni')(nn, 1); ok('a nation that can\'t pay: closed', !nn.uni);
   run(1);
   ok('with it, Mechanics is researched', RS.cur === 'mechanics', RS.cur);
-  const r1 = RS.rate; for (let k = 0; k < 20; k++) { A.res.gold = 0; G.tick(0.05); }
+  const r1 = RS.rate; for (let k = 0; k < 20; k++) { A.res.gold = 0; A.res.wheat = 0; G.tick(0.05); }
   ok('no gold: it closes, research of Mechanics stops', !E('uniWorks()') && RS.cur !== 'mechanics' && G.buildingAt(ui).unpaid, RS.cur, E('uniWorks()'), G.buildingAt(ui).unpaid, A.res.gold, E('uniPaidAt'), E('game.time'));
-  A.res.gold = 500; run(1);
+  A.res.gold = 500; A.res.wheat = 500; run(1);
   ok('paid again: it reopens and research is 15% faster', E('uniWorks()') && RS.cur === 'mechanics' && Math.abs(RS.rate / (r1 / 1.15) - 1.15) < 0.02, (RS.rate / r1).toFixed(3));
   // railways unlock trains; refrigeration; radio
   G.completeTech('mechanics', true); G.completeTech('steam', true);

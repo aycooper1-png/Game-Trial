@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 30 part 6, v52).
+Last updated: 2026-11-29 (round 30 part 7, v53).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 52 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 53 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -253,8 +253,19 @@ lines). The order of sections in the file:
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
 - **Space gear:** `airless()`, `v.space`, sprites `sp_porter`, `sp_handcart`, `sp_horse`, `sp_carriage`, `sp_caravan`,
   `sp_truck`, `sp_etruck`, `sp_autohauler` (made right after the last `Object.assign(SHAPES, ...)`).
-- **Market:** `MARKET` (now beside the market code), `priceOf`, `lotGold`, `tradeWhy`, `marketTrade(C, r, side, n)`,
-  `showMarket`, `marketDraw`, `MK` (the picked resource and amount), styles `.mk-*` in `style.css`.
+- **Trade (round 30 part 7; replaced the market and the diplomacy trade boxes):** `TRADE` (numbers), `natHave`, `natWant`,
+  `rarity(r)` (per world, from `deposits`), `lowOf(C, r)` / `natLow(n, r)` ("running low"), `mktPrices()` / `mktPrice(r)` /
+  `mktValue(box)` (gold a unit, every 2 s; `mktAt = -99` forces a recount), `gouge(n)`, `natPrice(n, r, amt, selling)`,
+  `natSide`, `greedOf`, `tradeC()` (the trading territory, home world), `aiConsider(n, offer)` (rewritten: gold values;
+  `r.more` = gold short), `doTrade(n, offer, C)` (runs on the home world), `quoteFrom(n, want, offer, C)`, `quoteDeal(q)`,
+  `takeQuote(id)`, standing orders `game.standing` (saved, also in the co-op snapshot; `game.standSeq`), `standLabel`,
+  `addStanding(n, C, get, give, mkt, when)`, `cancelStanding(id)`, `stepStanding()` (home world, every 2 s, from `tick`),
+  the screen `TR` (state), `showTrade(p)` (`showMarket` opens it), `trDraw`, `trDeal`, `stepTradeUI` (redraw each second,
+  from `tickAll`), orders `tradePropose(nid, get, give, { mkt, stand, towns, C })` and `tradeAskAll(get, give, cid)` (in
+  `MP_ORDERS` with `takeQuote`, `cancelStanding`). Quotes: `game.quotes` (not saved). Proposals go by `envoyTo(n, label,
+  decide, then, extra)` (taken out of `dipAction`; `extra.onBack` handles the answer, `quiet`, `quoteG`). Styles `.tr-*`
+  (end of `style.css`); the old `.mk-*` tile and chip styles are reused. `MARKET`, `priceOf`, `lotGold`, `tradeWhy`,
+  `marketTrade`, `marketDraw`, `MK` are gone; `dipDraft` is left only for the old code paths (`trade-old`).
 - **Importing for a purchase:** `askBuyImport`, `importAndBuy`, `buyImportPlan`, `sendImports` (shared with
   `importAndBuild`), `buyArrived` (called from `impArrive`), `game.pendingBuys` (not saved).
 - **Haulers:** `carRefit(v, C)` (the upgrade, whenever an empty hauler stops in a settlement: called from `carArrive`
@@ -492,6 +503,8 @@ lines). The order of sections in the file:
   `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
   on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
   Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **Round 30 part 7 (v53):** see "Trade" above; university upkeep: `UNI_COST`, `TECH_N`, `uniShare(land, techs)`,
+  `uniBill()` (yours, every 2 s, all worlds), `perSec`, `stepNationUni` (pays from the nation's stock).
 - **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`,
   `uniPaidAt` / `uniWorks()` (paid within the last 0.5 s), `anyUni()` (every world; used by `canBuild` and, every 2 s,
   for the research bar's words: `RS.blocked`, `RS.hasUni`), `stepUniversity(dt)` (from `tick`, with `stepFabs`),
@@ -818,10 +831,7 @@ The owner answered every question ("push through"; numbers marked *AI's* were le
   trucks become **space buggies** (electric and self-driving versions too), same stats, on any world with no
   breathable air until it is fully terraformed. The look changes when a hauler stops in a settlement, like an
   upgrade (`v.space`, set in `atHub` / `addCar`; sprites `sp_*` in `SHAPES`). Art drawn by the AI.
-- **Market** (owner: "not intuitive at all", "hyper-simplify", design left to the AI, cross-checked by a second
-  agent): a grid of the resources you know (one always picked, last choice remembered), one line "Wood · you have
-  120", amount chips 10 · 50 · 100, two big buttons "Buy 50 for 10 🪙" / "Sell 50 for 6 🪙" with a short reason under a
-  greyed one, a fading confirmation, Close. Same prices as before (`MARKET`, `priceOf`, `tradeWhy`, `marketDraw`).
+- **Market** (round 18's simple Buy/Sell market): **replaced in round 30 part 7** by the trade screen (see Round 30).
 
 ### Round 19 (2026-11-27): a friend's playtest
 The owner relayed a friend's four points plus a "frozen" screenshot, and asked for fixes without questions.
@@ -1229,7 +1239,7 @@ The owner's answers (close to their words):
   one of your territories joins it (notice "… joined X"), without the greenhouse farm. Freight pad = the old "reusable
   rockets only" (teal, label "Freight pad"; no one-way rockets, no colonies, no settling from it).
 
-### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48, part 3 v49, part 4 v50, part 5 v51, part 6 v52)
+### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48, part 3 v49, part 4 v50, part 5 v51, part 6 v52, part 7 v53)
 The owner sent 11 items. Answers so far (close to their words):
 - **3 Launch pad modes:** "ok" to the AI's view (two modes, each showing only its own buttons; with 5 and 6 one redesign).
 - **4 Space stations:** explained (people count double for research; supplies bring people, wood, stone, iron; the stock
@@ -1357,7 +1367,7 @@ The owner sent 11 items. Answers so far (close to their words):
   through the rest of the list; **only one university** may be built; it unlocks with **Irrigation**; **all six proposed
   techs** are in; techs already researched stay. Built: every tech costs **2.5×** (`CFG.research.slow`, for you and the
   nations). The **University** (Housing; *AI's price*: 60 wood, 80 stone, 30 gold; one in the whole realm, any world)
-  costs **2 gold + 3 wheat a second** from its territory (owner's numbers) and gives **+15% research** (owner's); when
+  costs **2 gold + 3 wheat a second** from its territory (owner's numbers; **replaced in part 7** by an upkeep in proportion, see part 7) and gives **+15% research** (owner's); when
   the territory can't pay it **closes** (a notice; it reopens by itself when it can). **Mechanics and every tech built on
   it** (`UNI_GATE`, worked out from the requirements) can only be researched while it works; the research bar says
   "Needs a university (Build menu)" or "University closed: research stopped". New techs (owner approved the AI's list):
@@ -1367,11 +1377,42 @@ The owner sent 11 items. Answers so far (close to their words):
   messages, as with a computer), **Orbital Mechanics** (after Spaceflight, before Reusable Rockets: hand-flown rockets
   reach twice as far). Old saves: Steam or Gunpowder bring Mechanics, Steam brings Railways, Reusable Rockets bring
   Orbital Mechanics (`techMigrate`, also for the nations). **Nations:** the same 2.5× and the same gate, but **for now
-  their university needs only Irrigation and costs them nothing**: their treasuries earn about 0.3–1.8 gold a second
-  (measured in the owner's game), so the same 2 gold a second would freeze every nation in the middle ages; asked the
-  owner what they want. The tutorial's Research step mentions the university. **Space stations** you own are drawn in your
+  their university needed only Irrigation and cost them nothing** (part 7 replaced this: same proportional upkeep as you). The tutorial's Research step mentions the university. **Space stations** you own are drawn in your
   territory's colour (wings and ring), as nations' already were (owner, item 4).
-  **Not built yet:** the trade screen (item 10), more diplomacy clarity (item 9), aliens (item 7).
+- **Part 7 (v53): the trade screen, and the university's upkeep in proportion.** Owner's answers (2026-11-29):
+  (1) the university's upkeep is **proportional to size, overall income and progress**, for nations **and the player**
+  (a smaller realm pays less); (2) with **Everyone**, once you pick what you want, **the nations answer with their prices
+  or what they'd pay**; (3) **gold goes through at the market price** unless you're at war with that nation; **at war with
+  every or most other nations you get price-gouged**; **goods for goods costs nothing extra**; **anyone may refuse**, and
+  refusing gold is much less likely; (4) **no price limits**: only what really limits a market; and the owner's rule
+  (2026-11-29): **don't tune anything to the owner's own games; base it on in-game criteria only** (supply and demand and
+  the rest); (5) **nations can propose standing orders too**; (6) item 9 (diplomacy clarity): the couriers and countdowns
+  are "perfect", nothing more. Earlier answers kept: one screen replacing the market and diplomacy trades; standing orders
+  fire when a party runs low (a lower level for goods rare on that world), never give what the giver is low on, either side
+  may cancel at any time; deliveries go by porter (boats across water).
+  *Built (AI's choices):* **University upkeep** = a share of the realm's own gold and wheat income: 10% at the start of the
+  tech tree up to 30% with every tech, times its size against the average realm on the map (2 × size ÷ (size + average):
+  ×1 average, up to ×2), same rule for nations (their income: their treasury and harvest per tile). A realm with no gold
+  income pays no gold. The card shows the bill. *Trade screen* (tap the gold, or **Trade** on a settlement; the diplomacy
+  panels have "💰 Trade with …"): partner chips (🌐 Everyone, each nation, ⚔ at war), **You get** / **You give** boxes,
+  "Add to" tabs, the resource tiles with their market price, +1 · +10 · +100 · ✎, "Settle the difference in gold at the
+  market price" (on by default), "Standing order" (one nation), the go button, the prices that came back (each with its
+  seconds left and **Accept**), the standing orders (each with ✕). Settlements can still be traded with one nation (up to 3
+  each side). *Prices:* each good's market price = its old base value × (wanted ÷ held)^0.6 across every nation and your
+  home-world territories (held = stock; wanted = half of what each can store, nations only goods they use); a nation's own
+  price leans by its own shortage or plenty after the deal ((wanted ÷ held)^0.5, kept within ×0.2–×5 of the market) and
+  personality (opportunist +8%, scholar −3%, others +2%); at war with more than half the other nations, prices to you rise
+  up to ×3 (all of them). *Refusals:* at war: always; opinion below −30: no goods-for-goods; below −60: no gold either.
+  *Everyone:* a courier (or message) to each nation; each quote = what it can spare above its own low level, at its price;
+  it pays only gold it has; a quote stands 90 s; a lasting notice when all are back. *Counter-offers:* the same deal for the
+  gold they'd want on top; if you can't pay it, less of what you asked for. *Standing orders* (yours: you get goods when
+  you run low; theirs: you send when they run low, they pay the market price): at most one delivery per 45 s; "low" = a
+  quarter of storage (nations: half of what they want) × how common the good is on that world (√ of its deposit tiles
+  against the commonest, 0.15–1; wood, stone, wheat 1; chips, batteries 0.3); cancelled by them at war or below −40
+  opinion (with a notice); cancelling one yourself costs −2 opinion. Nations trading with each other now pay the market
+  price in gold. The C.A.I.S. trade manager sells to the best bidder and buys from the cheapest nation (no market of its
+  own). Rush costs use the market price (+25%). With the other player in Rivals: one-off offers only (no standing orders).
+  **Not built yet:** aliens (item 7).
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1474,6 +1515,12 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Round 30 part 7: `r37trade` (phone: prices rise when scarcer; the gold opens the screen; a proposal by courier, gold at
+    the market price accepted and carried; a fair swap accepted, a poor one refused; wary: swap refused, gold taken;
+    gouging at war with all others; no trade at war; Everyone: a courier each, each its own price, Accept; a standing
+    order waits while you have plenty, delivers when low, then waits; survives a reload; cancel; a nation proposes one).
+    `r18market` was removed (the old market is gone). `r12riv`, `r14`, `r26ans`, `r5dip` now use `tradePropose` / the
+    trade screen; `r36uni` checks the proportional upkeep.
   - Round 30 part 6: `r36uni` (costs 2.5×; the gate; no university → nothing past the middle ages and the bar says so;
     one university only; upkeep 2 gold + 3 wheat; it closes without gold and reopens; +15%; Railways unlock stations;
     Refrigeration; Radio makes a message; old saves keep their techs). Tests whose tech lists named Steam for rail now
@@ -1567,8 +1614,11 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
-- Round 30 part 6: nations' universities are free for now (see section 4, part 6). The university's upkeep comes from its
-  own territory only (not shared by your other territories). Research is now much slower overall; nobody has played a
+- Round 30 part 7: the trade screen was checked in Chrome at phone size, not on a real iPhone, nor in co-op between two
+  devices (quotes and answers go to the host's screen, as other offers do). Prices haven't been played over a long game:
+  watch for goods that get very dear or very cheap. Quotes aren't saved. Trading happens with your home-world
+  territories only. The university's upkeep is paid by its own territory only (not shared by your other territories), and a
+  realm with no gold income pays no gold for it. Research is now much slower overall; nobody has played a
   full game with it yet.
 - Round 30 part 5: a hand-flown rocket that reaches the Moon or another body can't land or do anything there (only a toast);
   only orbit (a space station) does something, as before. The reach of other bodies is a rough scale, not flight physics.
