@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (alien designs round 2, v56).
+Last updated: 2026-11-30 (alien designs round 3: near-realistic pictures, v57).
 
 ---
 
@@ -172,11 +172,11 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `tests/` | Playwright test scripts (section 5). Not loaded by the game. |
 | `CLAUDE.md` | This file. `AGENTS.md` points here (other AI tools look for that name). |
 | `save.html` | **Send my game** (round 22): a small page of its own (no game code) that packs the saved game into a link, or a file when it is too big for a message, and opens one someone sent. Reads the save straight from `localStorage`, so it works even when the game won't run. |
-| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences; their texts in `RACES` (in the page), the pictures in `aliens-art.js` (`PIC`: SVG drawn in script; helpers `G`, `R`, `blur`, `svg`, `seedAt`/`rnd`, `stars`, and for the in-game views `tiles`, `terr`, `pill`, `call`, `badge`, `pixels`, `blob`, `vn`, `planetArc`). Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
+| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences; their texts in `RACES` (in the page), the pictures in `aliens-art.js` (`PIC`: SVG drawn in script, one section per race; since round 3 each picture is `P(() => body, { bloom, vig, grain })`, whose helpers put their gradients and filters in that picture's own `<defs>` (`def`, `once`): gradients `lg`/`rg` (shape box) and `lgu`/`rgu` (picture coordinates); filters `filt`/`filtU`, `bl`/`blU` (blur), `glowF`, `tex(palette, o)` (noise mapped to a palette, clipped to the shape), `cloud`, `cumulus`/`clouds` (lit clouds), `skin(o)` (lit, textured surface) with ready materials `M.flesh`, `M.wet`, `M.soft`, `M.chitin`, `M.metal`, `M.shell`, `M.rock`, `M.scale`, `M.feather`, `M.cloth`; scenery `space`, `stars`, `planet(cx, cy, r, o)` with palettes `PL`, `terrain`, `relief`, `rays`, `motes`, `shd`, `cap` (caption, shrinks to fit); shapes `cr` (smooth curve), `limb` (tapered limb); the in-game views `ground`, `water`, `terr`, `shade`, `vol`, `pill`, `call`, `badge`, `pixels`, `mapRelief`, `blob`, `vn`; per-race helpers such as `shroom`, `zooid`, `armPts`, `smoker`, `plumage`, `probe`, `helix`, `kraal`, `leviathan`, `mawFinger`, `sporeTower`, `bloomFilm`). The page shows each picture as an `<img>` (a data URL), so the browser draws it once. **The lighting filters depend on the drawing scale: tune them by looking at the picture at phone size.** Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 56 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 57 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1473,6 +1473,19 @@ The owner sent 11 items. Answers so far (close to their words):
   teeth, a barbed tongue, grasping limbs with too many fingers, and long jointed "listening-fingers" it pushes up through
   the ground round its hunting grounds (in the game they show up in a ring round a busy mine a day before it strikes).
   The other portraits were kept as they were.
+- **Aliens, round 3 (owner, 2026-11-30):** "refine the detail on all of these images much much further". Answers: (1) the
+  in-game views: **between the game's look and near-realistic, leaning towards the game's look**; the pictures of the
+  aliens themselves "and images that will automatically be appearing in game": **near-realistic** (*AI's reading*: the
+  portraits, homes and technology pictures); (2) the in-game views **much richer** than the game's current art (they show
+  what the real sprites should become); (3) **no** tap-to-enlarge; (4) **all 14 in one go**. *Done (AI's designs):* every
+  picture (82) redrawn with lit, textured surfaces, soft shadows, glows, haze, lit clouds, realistic planets (oceans,
+  continents, clouds, night lights, atmosphere), film grain and a vignette; in-game views with textured, lightly lit tiles,
+  rounded sprites with shadows and more detail on every unit and building (labels kept). The Gravemaw portrait is new
+  again: its body rises out of torn ground at a mine at night, the mouth at its top end open towards the viewer, four
+  ragged flaps peeled back, rings of irregular hooked teeth down the throat, blind eye clusters on the rim, the barbed
+  tongue round a hauler, fingers from its back and from the ground, grasping limbs with too many fingers. The Vel'Shari now
+  stand in a bazaar inside their ring (its floor rising into the sky); the Arbiter is a head-and-shoulders portrait in a hall
+  of judgement; the Kraal soldier has spines; the Leviathan has a veined sail and feeding fringe. Texts unchanged.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1683,7 +1696,7 @@ End commit messages with whatever attribution lines your own environment require
 - Freight between worlds: not played over a long game; a rocket waits on its pad when no world needs what its world can
   spare, so rockets may gather on colonies while home builds new ones for its empty freight pads (the fleet stays at most
   one per freight pad). Rockets already docked two to a pad in old saves stay so until they fly. The alien page was
-  checked at phone and desktop sizes in Chrome, not on a real iPhone. The other portraits (all but the Gravemaw) weren't redrawn in round 2.
+  checked at phone and desktop sizes in Chrome, not on a real iPhone. Round 3's pictures use SVG filters (lighting, noise, blend modes): checked in Chrome only; Safari may draw the lighting a little differently (no iPhone here).
 - One-way rockets on every world: checked in Chrome at phone size on the owner's Moon, not on a real iPhone. A
   hand-flown rocket from another world flies over that world's map; reaching a body still only gives a toast. A colony
   ship to your home world lands like any colony (domes, a greenhouse farm).
