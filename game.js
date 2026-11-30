@@ -134,7 +134,7 @@ const CFG = {
     university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
                desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
     rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
-               desc: 'Builds the rockets: one-way rockets (at home) and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
+               desc: 'Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
                desc: 'Only on polar ice. Splits ice into rocket fuel, 0.5 a second on full power, straight into the rockets on your launch pads. Uses 6 MW.' },
     receiver: { cat: 'Energy', name: 'Dyson receiver', tech: 'dyson', cost: { stone: 200, iron: 300, silicon: 60, chips: 30 }, gen: 250,
@@ -11659,10 +11659,11 @@ function launchColony(pad, w, tx, ty) {
   b.rocket = null;
   const [fx, fy] = tileCenter(b.i);
   const warp = warpFree(WORLD) && WORLDS[F.w].trip > 40;   // a long way: through the Alcubierre drive, if it's here
-  game.colonyShips.push({ w: F.w, tx, ty, n: COLONY.people, kit: { ...COLONY.kit }, t: 0, T: warp ? WARP.trip : WORLDS[F.w].trip, fx, fy, from: WORLD, warp });
+  const trip = worldGap(WORLD, F.w);              // (from wherever the pad is: the Moon to Aries is not the trip from home)
+  game.colonyShips.push({ w: F.w, tx, ty, n: COLONY.people, kit: { ...COLONY.kit }, t: 0, T: warp ? WARP.trip : trip, fx, fy, from: WORLD, warp });
   if (warp) game.warp.busy = 'colony';
   floatText(fx, fy - 1.5, `Colony ship to ${WORLDS[F.w].short}!`, '#f2c14e');
-  toast(warp ? `The colony ship docks with the Alcubierre drive: ${WORLDS[F.w].name} in ${WARP.trip} s.` : `The colony ship is on its way to ${WORLDS[F.w].name}: ${WORLDS[F.w].trip} s.`);
+  toast(warp ? `The colony ship docks with the Alcubierre drive: ${WORLDS[F.w].name} in ${WARP.trip} s.` : `The colony ship is on its way to ${WORLDS[F.w].name}: ${trip} s.`);
 }
 function stepColonyShips(dt) {
   for (const s of game.colonyShips) {
@@ -11706,10 +11707,11 @@ function stepColonyShips(dt) {
 // where a colony ship is, seen from home: climbing away toward its world
 function colonyShipPos(s, lead = 0) {
   const P = WORLDS[s.w], body = LOCK[P.body], u = clamp((s.t + lead) / s.T, 0, 1);
-  const [bx, by] = body ? body.pos() : [DISK.cx + DISK.R * 4, DISK.cy];
-  if (s.warp && game.warp) return warpPath([s.fx, s.fy], [bx, by], u, game.warp);
+  const [bx, by] = !s.w ? [DISK.cx, DISK.cy] : body ? body.pos() : [DISK.cx + DISK.R * 4, DISK.cy];
+  const fb = s.from && LOCK[WORLDS[s.from].body], [fx, fy] = fb ? fb.pos() : [s.fx, s.fy];   // (seen from home: one sent from another world starts there)
+  if (s.warp && game.warp) return warpPath([fx, fy], [bx, by], u, game.warp);
   const e = u * u * (3 - 2 * u);
-  let x = lerp(s.fx, bx, e), y = lerp(s.fy, by, e);
+  let x = lerp(fx, bx, e), y = lerp(fy, by, e);
   const dx = x - DISK.cx, dy = y - DISK.cy, d = Math.hypot(dx, dy) || 1, bow = Math.sin(Math.PI * u) * 120;
   return [x + dx / d * bow, y + dy / d * bow];
 }
@@ -11860,7 +11862,7 @@ function padJobDone(b, j) { const n = b.jobs.indexOf(j); if (n < 0) return; b.jo
 function runPadJobs(b, C) {
   const J = padJobsSync(b);
   b.jobWhy = null;
-  if (!J.length || b.paused || b.shuttleOnly || WORLD || padBusy(b)) return;
+  if (!J.length || b.paused || b.shuttleOnly || padBusy(b)) return;
   const j = J[0];
   if (j.k === 'mega') return;                      // (a megaproject takes its rocket itself, in stepMega)
   if (rocketState(b) !== 'ready') return;
@@ -11914,16 +11916,16 @@ const FAB_NAME = { oneway: 'One-way rocket', reuse: 'Reusable rocket' };
 const fabsOf = C => byType('rocketfab').filter(b => b.type === 'rocketfab' && !underway(b) && owner[b.i] && countryAt(b.i) === C);
 function fabState(b) { if (!b.fab) b.fab = { kind: 'oneway', q: [], cur: null, t: 0, st: 0 }; return b.fab; }
 // the kinds this factory can make here and now
-const fabKinds = () => [...(!WORLD ? ['oneway'] : []), ...(game.research.done.has('reusable') ? ['reuse'] : [])];
+const fabKinds = () => ['oneway', ...(game.research.done.has('reusable') ? ['reuse'] : [])];
 // a pad with room for a one-way rocket (none on it or on its way, no reusable rocket loading, not paused or freight)
-const padFree = p => p.type === 'pad' && !underway(p) && owner[p.i] && !WORLD && !p.rocket && !p.shuttleOnly && !p.paused && !padBusy(p) && p.rkIn == null;
-// ... and one that should get a rocket without being asked: its first, its job's, or one ordered on it earlier
-const padWants = p => padFree(p) && (!p.made || (p.rocketQ || 0) > 0 || !!padJob(p) || !!(p.jobs && p.jobs.length));
+const padFree = p => p.type === 'pad' && !underway(p) && owner[p.i] && !p.rocket && !p.shuttleOnly && !p.paused && !padBusy(p) && p.rkIn == null;
+// ... and one that should get a rocket without being asked: its first (home only: pads on other worlds have been landing
+// pads for reusable rockets, so a rocket isn't parked on them unasked), its job's, or one ordered on it earlier
+const padWants = p => padFree(p) && ((!p.made && !WORLD) || (p.rocketQ || 0) > 0 || !!padJob(p) || !!(p.jobs && p.jobs.length));
 // what one rocket of that kind costs this territory
 const fabCost = (kind, C) => (kind === 'reuse' ? CFG.shuttle.cost : { iron: rocketCost(C) });
 // why the factory can't make that kind now ('' when it can)
 function fabWhy(kind, C) {
-  if (kind === 'oneway' && WORLD) return 'one-way rockets are made at home';
   if (kind === 'reuse' && !game.research.done.has('reusable')) return 'needs Reusable Rockets';
   if (kind === 'reuse' && bestComputer() < 0) return 'needs a central computer to fly itself';
   return '';
@@ -11938,13 +11940,13 @@ function stepFabs(dt) {
     if (!fabs.length) continue;
     // one-way rockets the pads want that aren't already made or on their way
     let owed = 0;
-    if (!WORLD) for (const p of padsOf(C)) if (padWants(p)) owed++;
+    for (const p of padsOf(C)) if (padWants(p)) owed++;
     for (const b of fabs) owed -= fabState(b).st + (b.fab.cur && b.fab.cur.auto ? 1 : 0);
     for (const b of fabs) {
       const F = fabState(b);
       if (!F.cur) {
         let kind = null, auto = false;
-        if (owed > 0 && !WORLD) { kind = 'oneway'; auto = true; owed--; }
+        if (owed > 0) { kind = 'oneway'; auto = true; owed--; }
         else if (F.q.length) kind = F.q[0];
         if (!kind) { F.wait = null; continue; }
         const why = fabWhy(kind, C);
@@ -11969,7 +11971,6 @@ function stepFabs(dt) {
 }
 // a hauler of C free to carry a finished rocket from a factory to a pad: the job, or null
 function fabHaulJob(v, C, here) {
-  if (WORLD) return null;
   for (const f of fabsOf(C)) {
     if (!f.fab || f.fab.st < 1 || !here(f.i)) continue;
     const pads = padsOf(C).filter(p => padFree(p) && sameLand(p.i, f.i));
@@ -12027,7 +12028,7 @@ function launchRocket(b) {
   if (b.shuttleOnly || !b.rocket) return;
   const x = b.i % W + 0.5, y = ((b.i / W) | 0) + 0.5;
   const f = { x, y, vx: 0, vy: 0, a: Math.atan2(y - DISK.cy, x - DISK.cx), fuel: b.rocket.fuel, throttle: 1, engine: false,
-    landed: true, left: false, orbit: false, t: 0, trail: [[x, y]], n: ++rocketCount, pad: b.i, home: countryAt(b.i) ? countryAt(b.i).id : null };
+    landed: true, left: false, orbit: false, t: 0, trail: [[x, y]], n: ++rocketCount, pad: b.i, home: countryAt(b.i) ? countryAt(b.i).id : null, w: WORLD };
   b.rocket = null;
   if (bestComputer() >= 0) f.nav = { t0: game.time, pick: null, open: true, fuel0: f.fuel };   // the computer's navigation menu and countdown
   game.flights.push(f);
@@ -12044,6 +12045,7 @@ function toggleEngine(f) {
   if (f.engine && f.fuel <= 0) toast('No fuel left: the engine has nothing to burn');
 }
 function takeRocket(f) {
+  if (f && (f.w || 0) !== WORLD) viewWorld(f.w || 0);   // (a rocket flown from another world: go and look at it there)
   stopFollow(); cam.anim = null;
   game.driving = null; game.flying = f;
   setTool(null); setAiming(false); toggleBuildMenu(false);
@@ -12206,6 +12208,7 @@ function drawStationHint(z) {
 }
 function makeStation(f) {
   if (!f || !f.orbit) return toast('Get the rocket into a stable orbit first (its low point above the air)');
+  if (f.w) return toast(`Space stations orbit ${WORLDS[0].name} only: launch from there to build one`);   // (owner's option a: stations still go up from home)
   let home = liveCountry(f.home ?? -1), pad = f.pad != null ? buildingAt(f.pad) : null;
   if (!home) home = activeCountry();
   if (!pad || pad.type !== 'pad' || countryAt(pad.i) !== home) pad = padsOf(home)[0] || null;
@@ -12721,7 +12724,7 @@ function growOutpost(n, w, k) {
 }
 // everything in space, once a frame
 function stepSpace(dt) {
-  for (const f of game.flights) if (!f.done) stepFlight(f, dt);
+  for (const f of game.flights) if (!f.done) { if ((f.w || 0) === WORLD) stepFlight(f, dt); else if (worldGenerated(f.w)) onWorld(f.w, () => stepFlight(f, dt)); else endFlight(f); }   // (each over the world it left from)
   if (game.flights.some(f => f.done)) game.flights = game.flights.filter(f => !f.done);
   for (const st of game.orbitals) stepOrbit(st, dt);
   stepSupplyRuns(dt);
@@ -12766,13 +12769,13 @@ function drawExhaust(size, k) {
 }
 function drawFlights(z) {
   for (const f of game.flights) {
-    if (f.done) continue;
+    if (f.done || (f.w || 0) !== WORLD) continue;
     const mine = game.flying === f;
     if (mine && f.nav && f.nav.pick) {             // the way to where you're heading: a faint dotted line (only a guide)
       ctx.save(); ctx.setLineDash([5, 9]); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,230,90,0.45)';
       const [rx, ry] = toScreen(f.x, f.y);
       if (f.nav.pick === 'orbit') { const [cx, cy] = toScreen(DISK.cx, DISK.cy), R = (DISK.R + CFG.rocket.flight.atm + 30) * z; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke(); }
-      else if (LOCK[f.nav.pick]) { const [tx, ty] = toScreen(...LOCK[f.nav.pick].pos()); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(tx, ty, Math.max(8, LOCK[f.nav.pick].r() * z * 1.3), 0, Math.PI * 2); ctx.stroke(); }
+      else if (navPos(f.nav.pick)) { const [tx, ty] = toScreen(...navPos(f.nav.pick)); ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(tx, ty); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.arc(tx, ty, Math.max(8, navR(f.nav.pick) * z * 1.3), 0, Math.PI * 2); ctx.stroke(); }
       ctx.restore();
     }
     if (f.trail.length > 1) {
@@ -12976,26 +12979,45 @@ const NAV = { count: 10, reach: 40, list: 5 };       // seconds; reach in the sa
 const navLeft = f => Math.max(0, Math.ceil(NAV.count - (game.time - f.nav.t0)));
 const navCounting = f => !!(f && f.nav && game.time - f.nav.t0 < NAV.count);
 // how far a body is, in trip-time units: the Moon 30, Aries 80, the rest scaled by distance from the Moon's
-function navTrip(id) {
-  const W0 = WORLDS.find(P => P.body === id);
-  if (W0 && W0.trip) return W0.trip;
-  const [x, y] = LOCK[id].pos(), [mx, my] = moonPos();
-  return Math.round(30 * Math.hypot(x - DISK.cx, y - DISK.cy) / Math.max(1, Math.hypot(mx - DISK.cx, my - DISK.cy)));
+// where a body is, and how big, in the sky of the world in hand ('home' = your home world, seen from another one)
+function navPos(id) {
+  const d = WORLD ? skyShift() : null;
+  if (id === 'home') return d ? [DISK.cx + d[0], DISK.cy + d[1]] : null;
+  if (!LOCK[id]) return null;
+  const [x, y] = LOCK[id].pos();
+  return d ? [x + d[0], y + d[1]] : WORLD ? null : [x, y];
 }
+const navR = id => (id === 'home' ? DISK.R : LOCK[id] ? LOCK[id].r() : 1);
+const navName = id => (id === 'home' ? WORLDS[0].name : LOCK[id] ? LOCK[id].name.charAt(0).toUpperCase() + LOCK[id].name.slice(1) : id);
+// how far a body is, in trip-time units: worlds you can settle by their trips (from the world in hand), others by
+// distance in the sky against the Moon's from home (the Moon is 30)
+function navTrip(id) {
+  if (id === 'home') return worldGap(WORLD, 0);
+  const W0 = WORLDS.find(P => P.body === id);
+  if (W0 && W0.trip) return worldGap(WORLD, W0.id);
+  const p = navPos(id), [mx, my] = moonPos();
+  if (!p) return Infinity;
+  return Math.round(30 * Math.hypot(p[0] - DISK.cx, p[1] - DISK.cy) / Math.max(1, Math.hypot(mx - DISK.cx, my - DISK.cy)));
+}
+// (worked out over the world the rocket left from)
 function navList(f) {
+  const w = f.w || 0;
+  if (w !== WORLD && worldGenerated(w)) return onWorld(w, () => navList(f));
   const reach = NAV.reach * (game.research.done.has('orbital') ? 2 : 1) * clamp((f.nav.fuel0 ?? f.fuel) / CFG.rocket.tank, 0, 1);   // what this rocket could reach when it left the pad
-  const out = [{ id: 'orbit', name: 'Orbit (a space station)', trip: 0, ok: f.fuel > 0 }];
-  for (const e of LOCKABLE) { if (e.id === 'sun') continue; const t = navTrip(e.id); out.push({ id: e.id, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), trip: t, ok: t <= reach }); }
+  const out = [{ id: 'orbit', name: WORLD ? `Orbit round ${WORLDS[WORLD].name}` : 'Orbit (a space station)', trip: 0, ok: f.fuel > 0 }];
+  const own = WORLD ? WORLDS[WORLD].body : null;
+  if (WORLD) { const t = navTrip('home'); out.push({ id: 'home', name: navName('home'), trip: t, ok: t <= reach }); }
+  for (const e of LOCKABLE) { if (e.id === 'sun' || e.id === own) continue; const t = navTrip(e.id); if (!isFinite(t)) continue; out.push({ id: e.id, name: navName(e.id), trip: t, ok: t <= reach }); }
   out.sort((a, b) => (b.ok - a.ok) || a.trip - b.trip);
   return out.slice(0, NAV.list);
 }
 function navPick(id) { const f = game.flying; if (f && f.nav) { f.nav.pick = id; f.nav.told = false; if (!navCounting(f)) { f.nav.open = false; f.nav.reopened = false; } } }
 function navArrived(f) {
   const N = f.nav;
-  if (!N || !N.pick || N.pick === 'orbit' || N.told || !LOCK[N.pick]) return;
-  const [x, y] = LOCK[N.pick].pos();
-  if (Math.hypot(f.x - x, f.y - y) > LOCK[N.pick].r() * 1.6) return;
-  N.told = true; toast(`Rocket ${f.n} has reached ${LOCK[N.pick].name}.`);
+  if (!N || !N.pick || N.pick === 'orbit' || N.told) return;
+  const p = navPos(N.pick);
+  if (!p || Math.hypot(f.x - p[0], f.y - p[1]) > navR(N.pick) * 1.6) return;
+  N.told = true; toast(`Rocket ${f.n} has reached ${N.pick === 'home' ? WORLDS[0].name : LOCK[N.pick].name}.`);
 }
 // the menu itself, beside the flight readout: the countdown on top, then the places
 function navHud() {
@@ -13039,7 +13061,7 @@ function flightHud() {
     ${r < DISK.R ? '<div>Past the rim: <b>' + Math.round(DISK.R - r) + ' tiles to go</b></div>' : `<div>High point <b>${o.escape ? 'none: escaping' : alt(o.ap)}</b></div>
     <div>Low point <b style="color:${o.pe > DISK.R + F.atm ? '#7be08a' : '#ff9a8a'}">${o.pe < DISK.R ? 'under the rim' : alt(o.pe)}</b></div>`}
     ${f.nav ? `<button data-act="nav" class="fh-btn">${f.nav.pick ? '→ ' + (navList(f).find(o => o.id === f.nav.pick) || { name: f.nav.pick }).name : 'Navigation…'}</button>` : ''}
-    ${f.orbit ? `<button data-act="station" class="fh-btn go">${say('Enter: make it a space station', 'Make it a space station')}</button>` : ''}
+    ${f.orbit && !f.w ? `<button data-act="station" class="fh-btn go">${say('Enter: make it a space station', 'Make it a space station')}</button>` : ''}
     ${TOUCH ? `<div class="fh-help">Orbit: low point above ${F.atm}</div>` : `<div class="fh-help">Orbit = low point above ${F.atm} (out of the air). Head out to the rim (a short burn, then coast across the land saves fuel), climb, then turn sideways and burn.<br>Space engine · W / S throttle · A / D turn · Shift full · Esc let go</div>`}`;
 }
 function padClick(b) {
@@ -13413,6 +13435,7 @@ function render0() {
   drawSites(z);
   drawPuffs(z);
   drawEnvoys(z);
+  if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); }
   drawBombers(z); drawIPBMs(z);
   drawBuildPreview(z);
@@ -13827,7 +13850,7 @@ function clickAt(btn, x, y) {
   }
   if (btn === 0) {                                 // a rocket in flight: take the controls; a station: its card
     for (const f of game.flights) {
-      if (f.done) continue;
+      if (f.done || (f.w || 0) !== WORLD) continue;
       const [fx, fy] = toScreen(f.x, f.y);
       if (Math.hypot(fx - x, fy - y) < Math.max(16, cam.zoom * 1.4)) { takeRocket(f); return; }
     }
@@ -16517,7 +16540,7 @@ function showBuildingCard(b) {
   if (b.type === 'pad' && !underway(b)) {
     const job = padJob(b), b0 = btns.length;
     if (job) lines.unshift(`<div class="occupied">OCCUPIED</div><span class="a">${padJobText(b, job).charAt(0).toUpperCase() + padJobText(b, job).slice(1)}. Other jobs on its list take turns with it.</span>`);   // what it is busy with, at the top, in big letters
-    if (!WORLD && game.research.done.has('reusable')) {   // the pad's mode: one picked (lit), the other greyed; each shows only its own buttons
+    if (game.research.done.has('reusable')) {   // the pad's mode (every world: owner, 2026-11-30): one picked (lit), the other greyed; each shows only its own buttons
       for (const [m, label, tip] of [['launch', 'Launch', 'one-way rockets: stations, colonies…'], ['freight', 'Freight', 'reusable rockets ship goods']]) {
         const on = (m === 'freight') === !!b.shuttleOnly;
         btns.push({ label: (on ? '● ' : '') + label, tip, cls: on ? 'mini sel' : 'mini dim', keep: true, act: () => { if (on) return; if (m === 'freight' && padJobsSync(b).length) return askFreight(b); setPadOnly(b, m === 'freight'); refreshCard(true); } });
@@ -16528,8 +16551,8 @@ function showBuildingCard(b) {
     const busy = padBusy(b), only = !!b.shuttleOnly, dy = game.dyson && game.dyson.pad === b.i && ['building', 'ready'].includes(game.dyson.stage);
     if (only) lines.push('<span class="g"><b>Freight pad.</b></span> It ships goods with reusable rockets only: no other rockets, no colonies.');
     if (busy && !b.paused) lines.push(`<span class="a"><b>In use:</b> a reusable rocket is loading and fuelling here. Nothing else can use this pad until it flies${only ? '' : ' (pause the pad for other choices)'}.</span>`);
-    if (!only && !WORLD && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (!(C && fabsOf(C).length) ? `<span class="a">No rocket on the pad, and no rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets.</span>` : b.rkIn != null ? 'A hauler is bringing a rocket from the factory.' : padWants(b) ? '<span class="a">Waiting for a rocket from the rocket factory.</span>' : 'No rocket on the pad: make one at the rocket factory.') : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
-    if (!only && st === 'ready' && !WORLD) btns.push({ label: 'Fly the rocket', tip: 'you steer it into space', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
+    if (!only && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (!(C && fabsOf(C).length) ? `<span class="a">No rocket on the pad, and no rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets.</span>` : b.rkIn != null ? 'A hauler is bringing a rocket from the factory.' : padWants(b) ? '<span class="a">Waiting for a rocket from the rocket factory.</span>' : 'No rocket on the pad: make one at the rocket factory.') : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
+    if (!only && st === 'ready') btns.push({ label: 'Fly the rocket', tip: 'you steer it into space', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
     // (rockets are made at a rocket factory now: no ordering here)
     if (!only && !WORLD) stationOrder(b, C, lines, btns, busy);
     if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, tip: 'no more rockets to the station', keep: true, act: () => { stopPadSupply(b); refreshCard(true); } });
@@ -16547,7 +16570,7 @@ function showBuildingCard(b) {
       const sh = b.paused && mine[0];
       if (sh) {
         lines.unshift(`<b>Paused:</b> the reusable rocket stopped loading (its load went back to ${C ? C.short + "'s" : 'the'} stock).`);
-        if (!only && !WORLD) btns.push({ label: 'Let a one-way rocket use the pad', tip: 'this rocket waits beside it', act: () => { shuttleAside(b.i); refreshCard(true); } });
+        if (!only) btns.push({ label: 'Let a one-way rocket use the pad', tip: 'this rocket waits beside it', act: () => { shuttleAside(b.i); refreshCard(true); } });
         if (!only && game.research.done.has('domes')) for (const P of WORLDS) {
           if (P.id === WORLD) continue;
           const why = settleWhy(sh, P.id);
@@ -16578,13 +16601,13 @@ function showBuildingCard(b) {
         btns.push({ label: `Dismantle the ${K.name}…`, tip: megaByShuttle() ? 'bring it down for half, or blow it up' : 'it self-destructs: nothing back', act: () => askMegaCancel(k) });
       }
     }
-    if (game.research.done.has('domes') && !WORLD && !only) {
+    if (game.research.done.has('domes') && !only) {   // (from any world: owner, 2026-11-30)
       const why = colonyReady(b, true);
       if (why) lines.push(`<span class="a">Colony ship: ${why.charAt(0).toLowerCase() + why.slice(1)}.</span>`);
-      for (const P of WORLDS.slice(1)) btns.push({ label: `Colony ship to ${P.short} · ${P.trip} s`, tip: `pick a spot; ${COLONY.people} settlers go, in turn`, cls: why ? '' : 'go', act: () => { showBuildingCard(null); startColony(b, P.id); }, off: !!why });
+      for (const P of WORLDS.filter(q => q.id !== WORLD && (q.id || worldGenerated(0)))) btns.push({ label: `Colony ship to ${P.short} · ${worldGap(WORLD, P.id)} s`, tip: `pick a spot; ${COLONY.people} settlers go, in turn`, cls: why ? '' : 'go', act: () => { showBuildingCard(null); startColony(b, P.id); }, off: !!why });
     }
     btns.push({ label: b.paused ? 'Resume' : 'Pause', tip: b.paused ? 'loading and fuelling go on' : 'stops loading and fuelling', keep: true, act: () => { setPadPaused(b, !b.paused); refreshCard(true); } });
-    if (!only && !WORLD) padJobCard(b, lines, btns);  // the job list, with ↑ and ✕ for each job
+    if (!only) padJobCard(b, lines, btns);  // the job list, with ↑ and ✕ for each job
   }
   if (b.type === 'receiver' && !underway(b)) lines.push(dysonStage() === 'done' ? `<span class="g">Receiving ${CFG.buildings.receiver.gen} MW from the Dyson swarm round the sun.</span>` : dysonStage() === 'building' ? `Receiving ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW: the swarm is still being built.` : '<span class="a">Idle: there is no Dyson swarm yet. Start it from a launch pad at home. (Receivers can only draw on the nearest star: your sun.)</span>');
   if (b.type === 'terraformer' && !underway(b)) {

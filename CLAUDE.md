@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 30 part 7, v53).
+Last updated: 2026-11-30 (one-way rockets on every world, v54).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 53 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 54 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -503,6 +503,14 @@ lines). The order of sections in the file:
   `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
   on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
   Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **One-way rockets on every world (v54):** `!WORLD` checks removed from `fabKinds`, `fabWhy`, `padFree`, `fabHaulJob`,
+  `stepFabs`, `runPadJobs`, the pad card (mode switch, status line, Fly the rocket, Let a one-way rocket use the pad, job
+  list, colony ships); `padWants` gives a first rocket unasked at home only; `launchColony` uses `worldGap(WORLD, w)`;
+  `colonyShipPos` starts a ship from another world at that world's body. Flights carry `f.w` (the world they left from):
+  stepped over it (`stepSpace`), drawn only there (`drawFlights` also runs on other worlds), clicked only there, and
+  `takeRocket` views it; navigation: `navPos(id)` / `navR` / `navName` (bodies in the sky of the world in hand, via
+  `skyShift`; `'home'` = your home world), `navTrip` / `navList` work from the rocket's world; `makeStation` refuses away
+  from home.
 - **Round 30 part 7 (v53):** see "Trade" above; university upkeep: `UNI_COST`, `TECH_N`, `uniShare(land, techs)`,
   `uniBill()` (yours, every 2 s, all worlds), `perSec`, `stepNationUni` (pays from the nation's stock).
 - **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`,
@@ -1413,6 +1421,15 @@ The owner sent 11 items. Answers so far (close to their words):
   price in gold. The C.A.I.S. trade manager sells to the best bidder and buys from the cheapest nation (no market of its
   own). Rush costs use the market price (+25%). With the other player in Rivals: one-off offers only (no standing orders).
   **Not built yet:** aliens (item 7).
+- **One-way rockets on every world (v54, owner 2026-11-30: "Option a").** The owner asked why the Launch / Freight switch
+  showed on Earth's pads but not the Moon's: one-way rockets used to be made and launched at home only, so pads elsewhere
+  hid it. Now on every world: a rocket factory makes one-way rockets, haulers bring them to pads, pads have the switch, the
+  job list and colony ships (to any other world, home included, on `worldGap` trip times), and a rocket can be flown by hand
+  (its navigation lists the worlds and bodies in that world's sky, with your home world; "Orbit round the Moon").
+  *AI's choices (the owner didn't answer this part):* **space stations still go up from home only** (no "Build a space
+  station" or station supply away from home; a hand-flown rocket in orbit elsewhere can't become a station); a pad away
+  from home gets no first rocket unasked (those pads were landing pads for reusable rockets), only rockets ordered with
+  Make one or needed by a job; the Dyson swarm still goes up from home only.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1515,6 +1532,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - One-way rockets on every world: `r38moon` (the owner's Moon from `owner-lag.txt`: the pad card's switch and colony
+    ships, no station button; a factory there makes a one-way rocket and a hauler brings it; fuelled; flown by hand with
+    home in its navigation; a colony ship to Aries on the Moon-to-Aries trip).
   - Round 30 part 7: `r37trade` (phone: prices rise when scarcer; the gold opens the screen; a proposal by courier, gold at
     the market price accepted and carried; a fair swap accepted, a poor one refused; wary: swap refused, gold taken;
     gouging at war with all others; no trade at war; Everyone: a courier each, each its own price, Accept; a standing
@@ -1614,6 +1634,9 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- One-way rockets on every world: checked in Chrome at phone size on the owner's Moon, not on a real iPhone. A
+  hand-flown rocket from another world flies over that world's map; reaching a body still only gives a toast. A colony
+  ship to your home world lands like any colony (domes, a greenhouse farm).
 - Round 30 part 7: the trade screen was checked in Chrome at phone size, not on a real iPhone, nor in co-op between two
   devices (quotes and answers go to the host's screen, as other offers do). Prices haven't been played over a long game:
   watch for goods that get very dear or very cheap. Quotes aren't saved. Trading happens with your home-world
