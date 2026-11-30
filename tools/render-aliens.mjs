@@ -1,0 +1,115 @@
+// Turns the alien design preview (aliens.html + aliens-art.js) into plain files that any AI can read without running
+// any script: one JPEG per picture (aliens/pics/), one sheet per race with its pictures and all its text
+// (aliens/sheets/), an overview of all portraits, a static page (aliens/index.html) and a text file (aliens/README.md).
+// Run it after changing the aliens: serve the repo (python3 -m http.server 8765), then: node tools/render-aliens.mjs
+import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import fs from 'fs';
+import path from 'path';
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const OUT = path.join(ROOT, 'aliens');
+const BASE = 'http://localhost:8765';
+const SITE = 'https://aycooper1-png.github.io/Game-Trial';
+fs.mkdirSync(path.join(OUT, 'pics'), { recursive: true });
+fs.mkdirSync(path.join(OUT, 'sheets'), { recursive: true });
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const CAT = { life: 'Intelligent life', mind: 'Other intelligence', mon: 'Monster' };
+
+const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+await page.goto(BASE + '/aliens.html?x=' + Date.now());
+const races = await page.evaluate(() => RACES);
+
+// 1. every picture as a PNG, 900 × 600
+for (const r of races) for (const [p] of r.pics) {
+  const b64 = await page.evaluate(async (p) => {
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PIC[p]());
+    await im.decode();
+    const c = document.createElement('canvas'); c.width = 900; c.height = 600;
+    c.getContext('2d').drawImage(im, 0, 0, 900, 600);
+    return c.toDataURL('image/jpeg', 0.88).split(',')[1];
+  }, p);
+  fs.writeFileSync(path.join(OUT, 'pics', p + '.jpg'), Buffer.from(b64, 'base64'));
+}
+
+// the text of one race, as HTML
+const mon = r => r.cat === 'mon';
+const textHtml = (r, pic) => `
+  <h1>${esc(r.name)} <span class="tag">${CAT[r.cat]}</span></h1><p class="line">${esc(r.line)}</p>
+  <p class="chips">${r.chips.map(([k, v]) => `<b>${esc(k)}:</b> ${esc(v)}`).join(' &middot; ')}</p>
+  <h2>${mon(r) ? 'What it is' : 'Who they are'}</h2><p>${esc(r.what)}</p>
+  <h2>${mon(r) ? 'Where it lives' : 'Their settlements'}</h2><p>${esc(r.settle)}</p>
+  <h2>${mon(r) ? 'Its weapons' : 'Their technology'}</h2><ul>${r.tech.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+  <h2>${mon(r) ? 'In the game it could' : 'In the game they could'}</h2><ul>${r.can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+  <h2>What you would see in the game</h2><ul>${r.units.map(([n, d]) => `<li><b>${esc(n)}:</b> ${esc(d)}</li>`).join('')}</ul>
+  <h2>Why it could be real</h2><p>${esc(r.science)}</p>
+  ${pic ? `<h2>Pictures</h2><ul>${r.pics.map(([p, c]) => `<li>${esc(c)}: <a href="pics/${p}.jpg">pics/${p}.jpg</a></li>`).join('')}</ul>` : ''}`;
+
+// 2. one sheet per race: its pictures on the left, all its text on the right
+const sheetCss = `body{margin:0;background:#0b0f18;color:#e8edf5;font:17px/1.45 Arial,sans-serif}
+  .w{display:flex;gap:24px;padding:24px;width:1552px}.p{width:820px;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+  figure{margin:0}figure img{width:100%;display:block;border-radius:8px}figcaption{font-size:15px;color:#9fb0c8;text-align:center;margin-top:3px}
+  .t{flex:1}h1{margin:0 0 4px;font-size:34px}.tag{font-size:15px;color:#f2c14e;border:1px solid #f2c14e;border-radius:9px;padding:2px 8px;vertical-align:middle}
+  .line{font-style:italic;color:#c8d2e3;margin:2px 0 8px}.chips{color:#c9d4e6;font-size:15px}h2{font-size:15px;letter-spacing:1.5px;text-transform:uppercase;color:#f2c14e;margin:12px 0 2px}
+  p,ul{margin:2px 0}ul{padding-left:20px}li{margin:2px 0}`;
+for (const r of races) {
+  await page.setContent(`<html><head><meta charset="utf-8"><style>${sheetCss}</style></head><body><div class="w">
+    <div class="p">${r.pics.map(([p, c]) => `<figure><img src="${BASE}/aliens/pics/${p}.jpg"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="t">${textHtml(r, false)}</div></div></body></html>`);
+  await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+  await page.screenshot({ path: path.join(OUT, 'sheets', r.id + '.jpg'), fullPage: true, type: 'jpeg', quality: 85 });
+}
+
+// 3. one overview: every portrait with its name
+await page.setContent(`<html><head><meta charset="utf-8"><style>body{margin:0;background:#0b0f18;color:#e8edf5;font:16px Arial,sans-serif}
+  .g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px;width:1568px}figure{margin:0}img{width:100%;display:block;border-radius:8px}
+  figcaption{text-align:center;margin-top:4px}b{font-size:18px}small{color:#9fb0c8}</style></head><body><div class="g">
+  ${races.map(r => `<figure><img src="${BASE}/aliens/pics/${r.pics[0][0]}.jpg"><figcaption><b>${esc(r.name)}</b> <small>${CAT[r.cat]}</small></figcaption></figure>`).join('')}
+  </div></body></html>`);
+await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
+await page.screenshot({ path: path.join(OUT, 'sheets', 'all-portraits.jpg'), fullPage: true, type: 'jpeg', quality: 85 });
+
+// 4. a static page: no script, every picture a real file, all the text
+const order = ['life', 'mind', 'mon'];
+fs.writeFileSync(path.join(OUT, 'index.html'), `<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Trial · Aliens (plain version for AIs)</title>
+<style>body{max-width:980px;margin:0 auto;padding:16px;background:#0b0f18;color:#e8edf5;font:16px/1.5 Arial,sans-serif}a{color:#7fb8ff}
+img{width:100%;max-width:450px;border-radius:8px;display:block}.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+figure{margin:0}figcaption{font-size:13px;color:#9fb0c8}section{border-top:1px solid #232c3d;margin-top:24px}h1 .tag,h2 .tag{font-size:13px;color:#f2c14e}
+h2{color:#f2c14e;font-size:14px;letter-spacing:1px;text-transform:uppercase}section>h1{font-size:28px}.line{font-style:italic}</style></head><body>
+<h1>Game Trial · Aliens: design preview (plain version)</h1>
+<p>This page has no scripts: every picture is a real image file and all the information is written out, so any AI or
+reader can use it. The 14 designs are proposals for the game Game Trial (${SITE}/); none of them is in the game yet.
+The same information as text: <a href="README.md">README.md</a>. One sheet per race (pictures and text in one image):
+the <a href="sheets/">sheets folder</a>, and all portraits together: <a href="sheets/all-portraits.jpg">sheets/all-portraits.jpg</a>.
+The interactive page: <a href="../aliens.html">aliens.html</a>.</p>
+<p>Pictures per race: what they look like; three views of how they would look in the game (zoomed in on the map tiles,
+the zoomed-out map view, and in space, or the nearest equivalent); their home; their technology (for monsters: how
+they hunt or travel).</p>
+${order.map(c => races.filter(r => r.cat === c).map(r => `<section id="${r.id}">${textHtml(r, false).replace('</h1>', '</h1>')}
+<p><b>Sheet (everything in one image):</b> <a href="sheets/${r.id}.jpg">sheets/${r.id}.jpg</a></p>
+<div class="pics">${r.pics.map(([p, c]) => `<figure><a href="pics/${p}.jpg"><img src="pics/${p}.jpg" alt="${esc(r.name)}: ${esc(c)}"></a><figcaption>${esc(c)} · pics/${p}.jpg</figcaption></figure>`).join('')}</div></section>`).join('\n')).join('\n')}
+</body></html>
+`);
+
+// 5. the same as plain text (Markdown), with full links to every image
+const md = [`# Game Trial · Aliens: design preview (text version)`, '',
+  `Proposals for the game Game Trial (${SITE}/). None of them is in the game yet. Made from \`aliens.html\` and`,
+  `\`aliens-art.js\` by \`tools/render-aliens.mjs\` (run it again after changing them).`, '',
+  `- Plain page with every picture: ${SITE}/aliens/`, `- All portraits in one image: ${SITE}/aliens/sheets/all-portraits.jpg`,
+  `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`, ''];
+for (const c of order) for (const r of races.filter(x => x.cat === c)) {
+  md.push(`## ${r.name} (${CAT[r.cat]})`, '', `*${r.line}*`, '', r.chips.map(([k, v]) => `**${k}:** ${v}`).join(' · '), '',
+    `**${mon(r) ? 'What it is' : 'Who they are'}:** ${r.what}`, '', `**${mon(r) ? 'Where it lives' : 'Their settlements'}:** ${r.settle}`, '',
+    `**${mon(r) ? 'Its weapons' : 'Their technology'}:**`, ...r.tech.map(t => `- ${t}`), '',
+    `**${mon(r) ? 'In the game it could' : 'In the game they could'}:**`, ...r.can.map(t => `- ${t}`), '',
+    `**What you would see in the game:**`, ...r.units.map(([n, d]) => `- **${n}:** ${d}`), '',
+    `**Why it could be real:** ${r.science}`, '',
+    `**Sheet:** ${SITE}/aliens/sheets/${r.id}.jpg`, '', `**Pictures:**`, ...r.pics.map(([p, cap]) => `- ${cap}: ${SITE}/aliens/pics/${p}.jpg`), '');
+}
+fs.writeFileSync(path.join(OUT, 'README.md'), md.join('\n'));
+console.log('races', races.length, 'pictures', races.reduce((s, r) => s + r.pics.length, 0), errs.length ? errs : 'no errors');
+await browser.close();
