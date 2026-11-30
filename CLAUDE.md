@@ -1521,6 +1521,30 @@ The owner sent 11 items. Answers so far (close to their words):
   approved; don't change them unasked.** Next, when the owner returns to it: how each race shows up in the game, then
   other space techs (the orbital docking station).
 
+### The galaxy (2026-11-30, being designed; nothing built yet)
+The owner wants a procedurally generated galaxy: stars, planets and moons orbiting realistically, most rocky worlds
+landable if conditions allow, as realistic as possible at the least cost to the game. References: yclen's galaxy demo
+(https://yclen.github.io/map-factory/galaxy-demo/, source in github.com/yclen/map-factory `galaxy-demo/`, rules in
+`js/rules.js`: 1,000 stars, 4 arms, red/yellow/blue stars, planet type by starlight "heat" and frost line, the same
+Sun system as ours) and another AI's answer (types × settings; seed everything; orbits on rails; its 3D-engine advice
+doesn't apply here). Owner's answers so far:
+- **~1,000 stars, a fixed galaxy** from the map's seed. **Our solar system stays exactly as it is**, placed in a spiral
+  arm **about 1/3 of the way out from the centre**.
+- **Travel:** keep the Alcubierre drive; the AI is to propose **one step up from it, from real scientific hypotheses**.
+- **Landing:** rocky planets and moons landable (domes where no air); **humans can't land on gas or ice giants**; harsh
+  worlds need techs. **Later, with the alien technologies, some aliens settle giants in some way, and the player can
+  get those techs from them** (owner: to be worked out then).
+- **Variety matters most:** the owner wants as much variety of worlds as possible. The AI is to **design one or two
+  realistic survival technologies for each kind of world.**
+- **Performance (answer 5: a and b):** map size follows the body's size; worlds the player isn't on must put **as little
+  load as possible on the game while keeping what's needed to carry on**; and in general **expansion must not slow the
+  game or hurt play**.
+- **Aliens:** the galaxy marks their places but **no alien appears until the owner approves**; note which races have no
+  home star of their own.
+- **Resources:** only the existing ones for now, spread by world type; the owner is **open to new resources later**.
+- **Orbits:** whatever is more realistic (so: elliptical, on rails). **A preview page first** (like the aliens), then the
+  game. One smooth zoom from your world to the galaxy; tapping a star shows its system and a card per world.
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
