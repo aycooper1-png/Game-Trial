@@ -115,7 +115,7 @@ const CFG = {
                desc: 'Pick your own coast, then the land across the water. Stone for every tile of water, and each tile costs more than the last. Joins the land on both ends into one domain: roads, cars, troops and rail cross it. A bridge to free land claims where it lands.' },
     port:    { cat: 'Transport', name: 'Port', tech: 'sailing', cost: { wood: 25, stone: 10 }, link: 'sea',
                desc: 'On the coast. Opens a sea route to your nearest port. Ships carry goods, people and troops.' },
-    station: { cat: 'Transport', name: 'Rail station', tech: 'steam', cost: { wood: 15, stone: 10, iron: 10 }, link: 'rail',
+    station: { cat: 'Transport', name: 'Rail station', tech: 'railways', cost: { wood: 15, stone: 10, iron: 10 }, link: 'rail',
                desc: 'Lays rail to your nearest station on the same land. Trains are fast and carry a lot.' },
     airport: { cat: 'Transport', name: 'Airport', tech: 'flight', cost: { stone: 40, iron: 30, oil: 20 }, link: 'air',
                desc: 'Planes fly straight to every other airport you own, over land and sea.' },
@@ -131,6 +131,8 @@ const CFG = {
     // space: rockets fly from launch pads; ice drills on the polar caps make their fuel (oil does too, slower and dearer)
     pad:     { cat: 'Space', name: 'Launch pad', tech: 'spaceflight', cost: { stone: 80, iron: 60, chips: 4 },
                desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
+    university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
+               desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Costs 2 gold and 3 wheat a second; when its territory can\'t pay, it closes.' },
     rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
                desc: 'Builds the rockets: one-way rockets (at home) and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
@@ -180,7 +182,7 @@ const CFG = {
   // Reusable rockets: big freighters between worlds (and station supply on the way). Each leg burns fuel from the tank.
   shuttle: { cost: { iron: 150, stone: 30, oil: 30, cobalt: 15, chips: 12 }, tank: 300, cargo: 400, people: 30, legs: { up: 110, down: 40, orbit: 20, trip: 140 },
     time: { up: 12, down: 9, orbit: 6, trip: 0.6 }, turn: 3 },   // trip: to another world's landing pad (time: x that world's distance)
-  research: { perPerson: 0.006, base: 60, growth: 1.2, goldPts: 4, aiMult: 0.5 },
+  research: { perPerson: 0.006, base: 60, growth: 1.2, goldPts: 4, aiMult: 0.5, slow: 2.5, uni: 1.15, uniGold: 2, uniWheat: 3, printing: 1.1 },   // slow, uni*: owner's numbers (round 30)
   techs: [
     { id: 'warrior',     name: 'Warrior Code',      era: 0, uses: ['wood'],          tags: ['mil'],   req: [] },
     { id: 'wheel',       name: 'The Wheel',         era: 0, uses: ['wood'],          tags: ['trans'], req: [] },
@@ -190,13 +192,19 @@ const CFG = {
     { id: 'horses',      name: 'Equestrianism',     era: 1, uses: ['wheat'],         tags: ['mil', 'trans'], req: ['wheel'] },
     { id: 'irrigation',  name: 'Irrigation',        era: 1, uses: ['wheat', 'stone'], tags: ['econ'], req: ['masonry'] },
     { id: 'carriages',   name: 'Carriages',         era: 2, uses: ['wood'],          tags: ['trans'], req: ['horses'] },
+    // round 30: the first great hurdle out of the middle ages (it and everything after it need a working university)
+    { id: 'mechanics',   name: 'Mechanics',         era: 2, uses: ['wood', 'iron'],  tags: ['econ', 'trans'], req: ['carriages', 'metallurgy'], costMult: 2 },
+    { id: 'printing',    name: 'Printing Press',    era: 3, uses: ['wood'],          tags: ['econ'],  req: ['mechanics'] },
     { id: 'shipbuilding',name: 'Shipbuilding',      era: 2, uses: ['wood', 'iron'],  tags: ['trans'], req: ['sailing'] },
-    { id: 'gunpowder',   name: 'Gunpowder',         era: 2, uses: ['iron', 'stone'], tags: ['mil'],   req: ['metallurgy'] },
+    { id: 'gunpowder',   name: 'Gunpowder',         era: 2, uses: ['iron', 'stone'], tags: ['mil'],   req: ['metallurgy', 'mechanics'] },
     { id: 'firearms',    name: 'Firearms',          era: 3, uses: ['iron'],          tags: ['mil'],   req: ['gunpowder'] },
     { id: 'caravans',    name: 'Trade Caravans',    era: 3, uses: ['wheat', 'wood'], tags: ['trans', 'econ'], req: ['carriages'] },
-    { id: 'steam',       name: 'Steam Power',       era: 3, uses: ['wood', 'iron'],  tags: ['econ', 'trans'], req: ['metallurgy', 'carriages'] },
+    { id: 'steam',       name: 'Steam Power',       era: 3, uses: ['wood', 'iron'],  tags: ['econ', 'trans'], req: ['mechanics'] },
+    { id: 'railways',    name: 'Railways',          era: 3, uses: ['wood', 'iron'],  tags: ['trans'], req: ['steam'] },
     { id: 'petroleum',   name: 'Petroleum',         era: 3, uses: ['iron'],          tags: ['econ'],  req: ['steam'] },
     { id: 'electricity', name: 'Electricity',       era: 4, uses: ['iron', 'stone'], tags: ['econ'],  req: ['steam'] },
+    { id: 'refrigeration', name: 'Refrigeration',   era: 4, uses: ['wheat', 'iron'], tags: ['econ'],  req: ['electricity'] },
+    { id: 'radio',       name: 'Radio',             era: 4, uses: ['iron', 'silicon'], tags: ['econ', 'mil'], req: ['electricity'] },
     { id: 'mechfarm',    name: 'Mechanized Farming',era: 4, uses: ['wheat', 'oil'],  tags: ['econ'],  req: ['irrigation', 'petroleum'] },
     { id: 'automobile',  name: 'Automobiles',       era: 4, uses: ['oil', 'iron'],   tags: ['mil', 'trans'], req: ['petroleum'] },
     { id: 'flight',      name: 'Flight',            era: 5, uses: ['oil', 'iron'],   tags: ['trans', 'mil'], req: ['automobile', 'electricity'] },
@@ -211,7 +219,8 @@ const CFG = {
     { id: 'fission',     name: 'Nuclear Fission',   era: 5, uses: ['iron', 'stone'], tags: ['econ'],  req: ['electricity'] },
     { id: 'nukes',       name: 'Nuclear Weapons',   era: 6, uses: ['uranium', 'oil'], tags: ['mil'],  req: ['fission', 'rocketry'] },
     { id: 'spaceflight', name: 'Spaceflight',       era: 6, uses: ['iron', 'oil'],   tags: ['trans'], req: ['rocketry', 'electricity'] },
-    { id: 'reusable',    name: 'Reusable Rockets',  era: 7, uses: ['iron', 'cobalt'], tags: ['trans'], req: ['spaceflight', 'computing'] },
+    { id: 'orbital',     name: 'Orbital Mechanics', era: 7, uses: ['iron', 'oil'],   tags: ['trans'], req: ['spaceflight'] },
+    { id: 'reusable',    name: 'Reusable Rockets',  era: 7, uses: ['iron', 'cobalt'], tags: ['trans'], req: ['orbital', 'computing'] },
     { id: 'domes',       name: 'Bubble Habitats',   era: 7, uses: ['stone', 'iron'], tags: ['econ'],  req: ['spaceflight'] },
     { id: 'terraform',   name: 'Terraforming',      era: 8, uses: ['uranium', 'iron'], tags: ['econ'], req: ['domes', 'fission', 'reusable'] },
     { id: 'bombers',     name: 'Strategic Bombers', era: 7, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['nukes', 'flight'] },
@@ -221,6 +230,12 @@ const CFG = {
   ],
   // what each tech does besides unlocking buildings (multipliers stack). Shown in the unlock notification.
   techFx: {
+    mechanics:    { note: 'Gears, levers and clockwork: the way out of the middle ages (Steam Power and Gunpowder build on it)' },
+    printing:     { note: 'Books for everyone: research 10% faster' },
+    railways:     { note: 'Rail stations and steam trains' },
+    refrigeration:{ note: 'Cold stores: every territory holds 50% more wheat' },
+    radio:        { note: 'Your proposals reach other nations at once (no courier), and their answers come back in a few seconds' },
+    orbital:      { note: 'Better flight paths: rockets you fly yourself reach twice as far' },
     wheel:        { note: 'Handcarts: upgrade your cars at any settlement' },
     masonry: { capMult: 0.25, note: 'Stone roads · walls between fortresses', veh: { car: { speed: 1.06 } }, vnote: 'Paved roads: carts and trucks 6% faster' },
     sailing:      { note: 'Ports, and boats to buy for them' },
@@ -312,7 +327,7 @@ const CFG = {
     // a train comes free with each rail line. You upgrade them at any station (steam, then diesel, then electric bullet
     // trains): each is refitted, and paid for, when it next pulls in. Short of oil or power, a train runs on the tier below.
     rail: { name: 'trains', hub: 'station', tiers: [
-      { id: 'steamtrain', name: 'Steam trains',    tech: 'steam',       cargo: 220, people: 60,  speed: 20, cost: {}, wood: 0.12 },
+      { id: 'steamtrain', name: 'Steam trains',    tech: 'railways',       cargo: 220, people: 60,  speed: 20, cost: {}, wood: 0.12 },
       { id: 'diesel',     name: 'Diesel trains',   tech: 'automobile',  cargo: 1100, people: 90,  speed: 26, cost: { iron: 30, oil: 10 }, oil: 0.06 },
       { id: 'electric',   name: 'Electric bullet trains', tech: 'electricity', cargo: 1750, people: 140, speed: 42, cost: { iron: 50, stone: 30 }, mw: 4 } ] },
   },
@@ -1389,6 +1404,16 @@ Object.assign(SHAPES, {
     <rect x="-13" y="-14" width="5" height="25" rx="0.6" fill="#d24a3a" stroke="#3a120c" stroke-width="1"/>
     <path d="M-12 -8 H-9 M-12 -2 H-9 M-12 4 H-9" stroke="#7a2418" stroke-width="1.2"/>
     <path d="M-8 -9 H-4.5" stroke="#3a120c" stroke-width="1.8"/>`,
+  // a university: a stone hall with columns, a domed library and a little bell tower
+  university: `<rect x="-11" y="-6" width="26" height="20" rx="1" fill="#000" opacity="0.22"/>
+    <rect x="-13" y="-1" width="26" height="13" fill="#e8dcc0" stroke="#3a2c18" stroke-width="1"/>
+    <path d="M-14 -1 L0 -8 L14 -1 Z" fill="#b8553f" stroke="#3a2c18" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-10 1 V11 M-5.5 1 V11 M5.5 1 V11 M10 1 V11" stroke="#bfae88" stroke-width="2"/>
+    <rect x="-2.5" y="4" width="5" height="8" rx="2.5" fill="#5a3f22" stroke="#3a2c18" stroke-width="0.8"/>
+    <path d="M-13 11.5 H13" stroke="#8a7a58" stroke-width="1.4"/>
+    <rect x="7" y="-12" width="4" height="7" fill="#e8dcc0" stroke="#3a2c18" stroke-width="0.8"/><path d="M6.5 -12 L9 -15 L11.5 -12 Z" fill="#b8553f" stroke="#3a2c18" stroke-width="0.7"/>
+    <circle cx="9" cy="-9" r="0.9" fill="#d6a83a"/>
+    <path d="M-9 -4 A4 4 0 0 1 -1 -4 Z" fill="#7fb4d8" stroke="#3a2c18" stroke-width="0.8"/>`,
   // a long assembly hall with a rocket standing in its open bay and a gantry crane over it
   rocketfab: `<rect x="-11" y="-7" width="26" height="21" rx="1" fill="#000" opacity="0.24"/>
     <rect x="-13" y="-4" width="26" height="16" rx="1" fill="#d7dce1" stroke="#1a1e24" stroke-width="1"/>
@@ -1642,10 +1667,10 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33 };
+  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34 };
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4' };
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;
 const bldMaps = new WeakMap();                     // each world's building list → its index (so swapping worlds keeps them)
@@ -2985,10 +3010,12 @@ function aiAlly(n, mode) {
 // a nation's own research: it leans toward the kind of tech its personality likes
 const aiCompBoost = n => 1 + (n.comp || 0) * 0.25;   // a nation's central computer (Hard and Murder): see the computer section
 function aiResearch(n, dt) {
-  if (!n.rcur) n.rcur = pickTech(n.R, t => (t.tags.includes(n.pers.prefer) ? 0.6 : 0.2) + Math.random() * 0.15);
+  stepNationUni(n, dt);
+  if (n.rcur && UNI_GATE.has(n.rcur) && !n.uni) n.rcur = null;
+  if (!n.rcur) n.rcur = pickTech(n.R, t => (t.tags.includes(n.pers.prefer) ? 0.6 : 0.2) + Math.random() * 0.15, !!n.uni);
   if (!n.rcur) return;
   // paced by the same things as yours: its people (scientists), its treasury of gold, its research pacts, its computers
-  n.rpts += (n.people * CFG.research.perPerson * CFG.research.aiMult * n.pers.research * (treaty('research', n.id) ? 1.1 : 1) * aiCompBoost(n) + goldBoost(((n.stock && n.stock.gold) || 0) / CFG.gold.perRate).research) * MODE().research * dt;
+  n.rpts += (n.people * CFG.research.perPerson * CFG.research.aiMult * n.pers.research * (treaty('research', n.id) ? 1.1 : 1) * aiCompBoost(n) * (n.uni ? CFG.research.uni : 1) * (n.R.has('printing') ? CFG.research.printing : 1) + goldBoost(((n.stock && n.stock.gold) || 0) / CFG.gold.perRate).research) * MODE().research * dt;
   const cost = techCost(n.R, n.rcur);
   if (n.rpts >= cost) {
     n.rpts -= cost; n.R.add(n.rcur);
@@ -4713,7 +4740,40 @@ function nearestCountryTo(tx, ty) {
 // ======================================================================
 const TECH = Object.fromEntries(CFG.techs.map((t, k) => [t.id, { ...t, k }]));
 const isUnlocked = type => { const t = CFG.buildings[type].tech; return !t || game.research.done.has(t); };
-const techCost = (R, id) => CFG.research.base * Math.pow(CFG.research.growth, R.size) * ((id && TECH[id] && TECH[id].costMult) || 1);   // a few techs cost several times more
+// a game saved before round 30's new techs: the ones that now sit inside chains it had already passed are filled in
+// (owner: techs already researched stay), so nothing it had is lost: Steam or Gunpowder bring Mechanics, Steam brings
+// Railways (trains came with it), Reusable Rockets bring Orbital Mechanics
+function techMigrate(R) {
+  if (R.has('steam') || R.has('gunpowder')) R.add('mechanics');
+  if (R.has('steam')) R.add('railways');
+  if (R.has('reusable')) R.add('orbital');
+  return R;
+}
+const techCost = (R, id) => CFG.research.base * CFG.research.slow * Math.pow(CFG.research.growth, R.size) * ((id && TECH[id] && TECH[id].costMult) || 1);   // a few techs cost several times more; all 2.5x slower (owner)
+// Mechanics and everything built on it need a working university (owner: the hurdle out of the middle ages)
+const UNI_GATE = new Set(['mechanics']);
+for (let grew = true; grew;) { grew = false; for (const t of CFG.techs) if (!UNI_GATE.has(t.id) && t.req.some(q => UNI_GATE.has(q))) { UNI_GATE.add(t.id); grew = true; } }
+// your university: is it standing and paid for right now?
+const myUni = () => byType('university').find(q => q.type === 'university' && owner[q.i] && !underway(q));
+// (the university may stand on any world: its own world's step pays for it and notes when it last did)
+let uniPaidAt = -99;
+const uniWorks = () => game.time - uniPaidAt < 0.5;
+const anyUni = () => WORLDS.some(P => (P.id === WORLD || worldGenerated(P.id)) && onWorld(P.id, () => byType('university').some(q => q.type === 'university' && owner[q.i])));
+// a university's upkeep, every step: 2 gold and 3 wheat a second from its territory; when it can't pay, it closes
+function stepUniversity(dt) {
+  const u = myUni(), C = u && countryAt(u.i), R = CFG.research;
+  if (!u || !C) return;
+  if (C.res.gold >= R.uniGold * dt && C.res.wheat >= R.uniWheat * dt) {
+    C.res.gold -= R.uniGold * dt; C.res.wheat -= R.uniWheat * dt;
+    C.rates.gold -= R.uniGold; C.rates.wheat -= R.uniWheat;
+    uniPaidAt = game.time;
+    if (u.unpaid) { u.unpaid = false; toast('Your university has reopened.'); }
+  } else if (!u.unpaid) { u.unpaid = true; notify('🎓 Your university has closed', `${C.short} can't pay its 2 gold and 3 wheat a second. Research from Mechanics on stops until it reopens.`); }
+}
+// a nation's university: the same rules as yours (owner: "the playing field should always be equal")
+// (for now a nation's university needs only Irrigation and costs it nothing: their treasuries earn far less than 2 gold a
+// second, so paying it would freeze every nation in the middle ages. Asked the owner how they want this; see the notes.)
+function stepNationUni(n, dt) { n.uni = n.R.has('irrigation'); }
 // what a tech does, in a few words: the buildings it opens, its effects, the unit it brings
 function techSummary(id) {
   const parts = [];
@@ -4736,8 +4796,8 @@ function resourceProfile() {
 // The open techs are those whose requirements you know. Only the earliest era (and the one after it) are in
 // reach, so progress follows history. Among those, the one using what you have most wins; a tech whose
 // resources you don't have only goes first when nothing else makes sense.
-function pickTech(R, score) {
-  const open = CFG.techs.filter(t => !R.has(t.id) && t.req.every(q => R.has(q)));
+function pickTech(R, score, uni = true) {
+  const open = CFG.techs.filter(t => !R.has(t.id) && t.req.every(q => R.has(q)) && (uni || !UNI_GATE.has(t.id)));
   if (!open.length) return null;
   const minEra = Math.min(...open.map(t => t.era));
   let best = null, bs = -Infinity;
@@ -4818,8 +4878,11 @@ function techFactor(R) {
 const garrisonCap = b => Math.round((b.type === 'fort' ? CFG.military.fortCap : CFG.military.baseCap) * techFactor(game.research.done)) * (b.type === 'settlement' ? 3 : 1);   // troops staying in a settlement (no fortress or base left) fit
 function researchTick(dt, gold) {
   const RS = game.research;
-  if (!RS.cur) { RS.cur = pickTech(RS.done, playerTechScore()); if (!RS.cur) { RS.rate = 0; return; } }
-  RS.rate = (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost();   // people in space are all scientists; research pacts help
+  const uni = uniWorks();
+  if (RS.cur && UNI_GATE.has(RS.cur) && !uni) RS.cur = null;   // (no working university: back to what can be learned without one)
+  if (!RS.cur) { RS.cur = pickTech(RS.done, playerTechScore(), uni); if (!RS.cur) { RS.rate = 0; RS.blocked = !uni && CFG.techs.some(t => !RS.done.has(t.id) && t.req.every(q => RS.done.has(q))); if (RS.blocked && !(game.time < (RS.uniCheck || 0))) { RS.uniCheck = game.time + 2; RS.hasUni = anyUni(); } return; } }
+  RS.blocked = false;
+  RS.rate = (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? CFG.research.uni : 1) * (RS.done.has('printing') ? CFG.research.printing : 1);   // people in space are all scientists; research pacts, the university and printing help
   RS.gold = goldBoost(gold).research;
   RS.pts += (RS.rate + RS.gold) * dt;
   const cost = techCost(RS.done, RS.cur);
@@ -4835,7 +4898,7 @@ function completeTech(id, quiet = false) {
   if (quiet) return;
   notify(`🔬 ${t.name} discovered`, techSummary(id));
   if (id === 'spaceflight' && !myStations().length) setTimeout(() => notify('★ Next step: a space station', byType('pad').some(b => b.type === 'pad' && owner[b.i]) ? 'Open your launch pad (it is glowing) and press “Build a space station”. Its rocket flies itself into orbit.' : 'Build a launch pad (Build menu, Space). Once its rocket is fuelled, press “Build a space station” on the pad. It flies itself into orbit.'), 600);
-  RS.cur = pickTech(RS.done, playerTechScore());
+  RS.cur = pickTech(RS.done, playerTechScore(), uniWorks());
   if (buildOpen) renderBuildMenu();
 }
 // research progress as a share of the current tech
@@ -5070,6 +5133,7 @@ function canBuild(i, type) {
   } else if (hasDep(i) && !isField(i) && (!def.on || def.farm)) return "Can't build on a resource deposit (collectors can go beside it)";
   if (type === 'port' && !isCoastal(i)) return 'Ports must be on the coast';
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
+  if (type === 'university' && anyUni()) return 'Only one university in your whole realm';
   if (type === 'computer' && byType('computer').some(q => q.type === 'computer' && countryAt(q.i) === countryAt(i))) return 'A domain has only one central computer (upgrade it instead)';
   return harvestWhy(i, type, have);
 }
@@ -8086,7 +8150,7 @@ function tick(dt, global = true) {
     c.mw = { gen: made, max: P.solar * B.solar.gen + beamed + rx.max + op.max + bn.max, need, burn: bn.use };
     c.housing = c.capBase + P.capPow * c.sat;
     c.store = {};                                  // how much of each resource this domain can hold
-    for (const r in CFG.storage) c.store[r] = CFG.storage[r].base + CFG.storage[r].perCap * c.housing;
+    for (const r in CFG.storage) c.store[r] = (CFG.storage[r].base + CFG.storage[r].perCap * c.housing) * (r === 'wheat' && game.research.done.has('refrigeration') ? 1.5 : 1);
     // fuel: oil burned by trucks, planes, ships, motorized troops and oil plants; wood by early steamships
     c.res.oil -= c.fuel * dt; c.res.wood -= c.fuelWood * dt;
     c.noOil = c.res.oil <= 0 && c.fuel > 0; c.noWood = c.res.wood <= 0 && c.fuelWood > 0;
@@ -8147,7 +8211,7 @@ function tick(dt, global = true) {
   stepCars(dt);
   if (global) { stepSpace(dt); stepColonyShips(dt); stepShipments(dt); stepDyson(dt); stepIPBMs(dt); }
   stepBombers(dt);
-  stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);             // launch pads and reusable rockets on every world
+  stepUniversity(dt); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
   for (const at of game.attacks) stepAttack(at, dt);
@@ -8444,7 +8508,7 @@ function loadGame(sv) {
     if (!sn) return;
     Object.assign(n, { people: sn.people, alive: sn.alive, hostile: !!sn.hostile, units: sn.units || 0, rpts: sn.rpts || 0, lastRaid: sn.lastRaid ?? undefined });
     if (sn.iron != null) n.iron = sn.iron;
-    if (sn.R) n.R = new Set(sn.R);
+    if (sn.R) n.R = techMigrate(new Set(sn.R));
     if (sn.pers) n.pers = sn.pers;
     if (sn.stock) n.stock = sn.stock;
     if (sn.outposts) n.outposts = sn.outposts;
@@ -8453,7 +8517,7 @@ function loadGame(sv) {
     n.engaged = !!sn.engaged;
   });
   const RS = sv.research || {};
-  if (home) { game.research.done = new Set(RS.done || []); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; game.noRoad = sv.noRoad || []; }
+  if (home) { game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; game.noRoad = sv.noRoad || []; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
     const v = sv.runs[k], n = sv.runs[k + 1];
@@ -12766,7 +12830,10 @@ function drawStation(st, z) {
   const [sx, sy] = toScreen(st.x, st.y), s = stationSize(st, z) / 2;
   if (sx < -s * 3 || sy < -s * 3 || sx > cw + s * 3 || sy > ch + s * 3) return;
   const fill = clamp(st.people / stationCap(st), 0, 1), lw = Math.max(1, s * 0.03), n = st.nation != null ? game.nations[st.nation] : null;
-  const wing = n ? `rgb(${n.col.map(v => Math.round(v * 0.55)).join(',')})` : '#1f4f8c';
+  // in the owner's colours (owner: each station the colour of the nation owning it): a nation's, or your territory's
+  const mine = !n && (liveCountry(st.home) || activeCountry()), hx = mine && /^#[0-9a-f]{6}$/i.test(mine.hex || '') ? mine.hex : null;
+  const myCol = hx ? [1, 3, 5].map(k => parseInt(hx.slice(k, k + 2), 16)) : null;
+  const wing = n ? `rgb(${n.col.map(v => Math.round(v * 0.55)).join(',')})` : myCol ? `rgb(${myCol.map(v => Math.round(v * 0.55)).join(',')})` : '#1f4f8c';
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.35 + (cam.rot || 0));
   const out = s * 1.25 + (st.level - 1) * s * 0.34;
   ctx.fillStyle = '#7d8896'; ctx.fillRect(-out - s * 1.0, -s * 0.05, (out + s * 1.0) * 2, s * 0.1);
@@ -12794,7 +12861,7 @@ function drawStation(st, z) {
   }
   ctx.lineWidth = s * 0.3; ctx.strokeStyle = '#3d4753'; ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI * 2); ctx.stroke();
   ctx.lineWidth = s * 0.24; ctx.strokeStyle = '#dfe4ea'; ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI * 2); ctx.stroke();
-  ctx.lineWidth = s * 0.05; ctx.strokeStyle = n ? `rgb(${n.col.join(',')})` : '#b9c2cc'; ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = s * 0.05; ctx.strokeStyle = n ? `rgb(${n.col.join(',')})` : myCol ? `rgb(${myCol.join(',')})` : '#b9c2cc'; ctx.beginPath(); ctx.arc(0, 0, s, 0, Math.PI * 2); ctx.stroke();
   for (let k = 0; k < 24; k++) {
     const a = k / 24 * Math.PI * 2, lit = ((k * 0.618034) % 1) < fill;
     ctx.save(); ctx.rotate(a); ctx.translate(s, 0);
@@ -12906,7 +12973,7 @@ function navTrip(id) {
   return Math.round(30 * Math.hypot(x - DISK.cx, y - DISK.cy) / Math.max(1, Math.hypot(mx - DISK.cx, my - DISK.cy)));
 }
 function navList(f) {
-  const reach = NAV.reach * clamp((f.nav.fuel0 ?? f.fuel) / CFG.rocket.tank, 0, 1);   // what this rocket could reach when it left the pad
+  const reach = NAV.reach * (game.research.done.has('orbital') ? 2 : 1) * clamp((f.nav.fuel0 ?? f.fuel) / CFG.rocket.tank, 0, 1);   // what this rocket could reach when it left the pad
   const out = [{ id: 'orbit', name: 'Orbit (a space station)', trip: 0, ok: f.fuel > 0 }];
   for (const e of LOCKABLE) { if (e.id === 'sun') continue; const t = navTrip(e.id); out.push({ id: e.id, name: e.name.charAt(0).toUpperCase() + e.name.slice(1), trip: t, ok: t <= reach }); }
   out.sort((a, b) => (b.ok - a.ok) || a.trip - b.trip);
@@ -16657,7 +16724,7 @@ function dipAction(n, act, tx, ty) {
     if ((game.envoys || []).some(e => e.n === n.id && e.label === label)) return say2({ accept: false, why: `Your envoy is already on the way to ${n.short} about this: wait for their answer.` });
     // round 30: a courier you can see on the map carries it there, they decide when it arrives, and their answer comes
     // when the courier is back. With a computer the message is sent at once; they still take a few seconds to reply.
-    const C = nearestDomain(n.lx, n.ly), wire = bestComputer() >= 0, d = Math.hypot(n.lx - C.lx, n.ly - C.ly);
+    const C = nearestDomain(n.lx, n.ly), wire = bestComputer() >= 0 || game.research.done.has('radio'), d = Math.hypot(n.lx - C.lx, n.ly - C.ly);
     const leg = wire ? 0 : clamp(d / COURIER.speed, COURIER.min, COURIER.max);
     (game.envoys || (game.envoys = [])).push({ n: n.id, label, decide, then, w: WORLD, wire, t0: game.time, leg, think: wire ? COURIER.think : 0, fx: C.lx, fy: C.ly, tx: n.lx, ty: n.ly, at: game.time + 2 * leg + (wire ? COURIER.think : 0) });
     notify(wire ? `✉ Message sent to ${n.short}` : `✉ Courier sent to ${n.short}`, wire ? `${label}. They'll answer in a few seconds.` : `${label}. You can watch the courier on the map: their answer comes when it's back (about ${Math.round(2 * leg)} s).`);
@@ -17969,7 +18036,7 @@ const TUT_STEPS = {
       text: `Need more porters? ${say('Click', 'Tap')} your <b>settlement</b> (the town in the middle of your land). Its card has <b>Buy porter</b>, and <b>Upgrade</b> for better haulers. That's also where you find the <b>Market</b>, and <b>Request porter</b> to call one over from another settlement.`,
       map: () => { const C = activeCountry(), S = C && nearestSettlement(C, C.lx, C.ly); return S ? tileCenter(S.i) : tutHome(); }, cam: () => tutLook(tutHome(), 22) },
     { title: 'Research', pic: ['research', 'gear'],
-      text: `Your people invent things all by themselves as they grow. The <b>Build</b> button shows what they're working on. Open it to see what's next. New tech unlocks buildings, better haulers, soldiers and much more.`,
+      text: `Your people invent things all by themselves as they grow. The <b>Build</b> button shows what they're working on. Open it to see what's next. New tech unlocks buildings, better haulers, soldiers and much more. To get past the middle ages you'll need a <b>university</b> (just one, and it eats gold and wheat).`,
       el: '#rb-label' },
     { title: 'Power', pic: ['burner', 'bolt'],
       text: `A settlement holds its first 170 people for free. Past that, the extra room only works with power: build a <b>Steam plant</b> once you've researched it. No power, no big city.`,
@@ -18217,7 +18284,7 @@ function updateHud() {
   // research on the Build button
   const f = researchFrac(), t = game.research.cur && TECH[game.research.cur];
   $('rb-fill').style.width = (f * 100).toFixed(1) + '%';
-  $('rb-label').textContent = t ? `${t.name} ${Math.floor(f * 100)}%` : Object.keys(TECH).every(id => game.research.done.has(id)) ? 'All researched' : 'Research starting…';
+  $('rb-label').textContent = t ? `${t.name} ${Math.floor(f * 100)}%` : Object.keys(TECH).every(id => game.research.done.has(id)) ? 'All researched' : game.research.blocked ? (game.research.hasUni ? 'University closed: research stopped' : 'Needs a university (Build menu)') : 'Research starting…';
   $('cmd-label').textContent = game.aiming ? 'Fire' : game.mode === 'build' ? 'Back' : { expand: 'Expand', attack: 'Attack', expedition: 'Expedition' }[game.cmd];
   $('send-n').textContent = `= ${sendFrom(C)} people`;
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0);
@@ -19245,9 +19312,9 @@ function mpLight(sv) {
     return true;
   };
   if (!lightWorld(sv)) return false;
-  game.nations.forEach((n, k) => { const sn = sv.nations[k]; if (!sn) return; Object.assign(n, { people: sn.people, alive: sn.alive, hostile: !!sn.hostile, units: sn.units || 0, rpts: sn.rpts || 0 }); if (sn.iron != null) n.iron = sn.iron; if (sn.R) n.R = new Set(sn.R); if (sn.stock) n.stock = sn.stock; });
+  game.nations.forEach((n, k) => { const sn = sv.nations[k]; if (!sn) return; Object.assign(n, { people: sn.people, alive: sn.alive, hostile: !!sn.hostile, units: sn.units || 0, rpts: sn.rpts || 0 }); if (sn.iron != null) n.iron = sn.iron; if (sn.R) n.R = techMigrate(new Set(sn.R)); if (sn.stock) n.stock = sn.stock; });
   const RS = sv.research || {};
-  game.research.done = new Set(RS.done || []); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0;
+  game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0;
   Object.assign(game, { gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
   game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.alliances = sv.alliances || [];
   const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)));

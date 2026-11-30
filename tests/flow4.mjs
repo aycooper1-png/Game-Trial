@@ -34,7 +34,7 @@ const out = await page.evaluate(() => {
   log.push(['recovering', A.hungry, Math.round(A.people), 'growth', A.growth.toFixed(2)]);
   // oil
   const oilTiles = G.deposits.filter(d => d.type === 'oil').length;
-  for (const t of ['warrior', 'wheel', 'horses', 'carriages', 'metallurgy', 'steam', 'petroleum']) G.completeTech(t);
+  for (const t of ['warrior', 'wheel', 'horses', 'carriages', 'metallurgy', 'mechanics', 'steam', 'railways', 'petroleum']) G.completeTech(t);
   log.push(['oil deposits', oilTiles, 'known', G.oilKnown(), 'derrick unlocked', G.isUnlocked('derrick')]);
   // airport between two domains
   for (const t of ['automobile', 'electricity', 'flight']) G.completeTech(t);

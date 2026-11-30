@@ -10,7 +10,7 @@ const out = await page.evaluate(() => {
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const A = G.activeCountry(), cx = Math.floor(A.lx), cy = Math.floor(A.ly);
   log.push(['rare deposits at home', G.deposits.filter(d => d.type === 'silicon').length, G.deposits.filter(d => d.type === 'cobalt').length]);
-  for (const t of ['warrior', 'wheel', 'masonry', 'metallurgy', 'horses', 'carriages', 'steam', 'electricity', 'electronics', 'batteries', 'computing']) G.completeTech(t, true);
+  for (const t of ['warrior', 'wheel', 'masonry', 'metallurgy', 'horses', 'carriages', 'mechanics', 'steam', 'railways', 'electricity', 'electronics', 'batteries', 'computing']) G.completeTech(t, true);
   for (let k = 0; k < 8; k++) { A.people = A.cap + 300; G.setPct(100); G.startPush(cx + (k % 2 ? 40 : -40), cy + ((k % 3) - 1) * 10); run(12); }
   const fill = () => Object.assign(A.res, { wood: 2000, stone: 2000, iron: 900, silicon: 300, cobalt: 200, chips: 300, gold: 400, oil: 300 });
   fill();

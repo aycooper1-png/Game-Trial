@@ -300,3 +300,4 @@ Each nation is dealt a personality, varied a little on every map: **Warlord**, *
 ## Files
 
 `index.html`, `style.css` and `game.js` (plus `peerjs.min.js`, the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs straight from GitHub Pages. Every tuning number is in `CFG` at the top of `game.js`.
+- **Research is slow, and the middle ages are a wall.** Every technology takes 2.5× longer. Past the middle ages (Mechanics and everything after it) you need a **University**: only one in your realm, unlocked by Irrigation. It costs 2 gold and 3 wheat a second and makes research 15% faster; if its territory can't pay, it closes and that research stops. New technologies: Mechanics, Printing Press (research +10%), Railways (trains and rail stations), Refrigeration (+50% wheat storage), Radio (proposals to nations arrive at once), Orbital Mechanics (rockets you fly reach twice as far). Your space stations wear your colours.

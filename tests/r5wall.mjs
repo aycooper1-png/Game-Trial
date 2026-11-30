@@ -58,7 +58,7 @@ const out = await page.evaluate(() => {
   log.push(['group size', G0.length, 'turret cost', JSON.stringify(G.upgradeCost(G0, 'turret'))]);
   G.buyWallUpgrade(w0, 'turret');
   log.push(['turrets on both', g.walls.map(w => !!(w.up && w.up.turret)).join(',')]);
-  G.completeTech('steam', true); G.completeTech('electricity', true);
+  G.completeTech('mechanics', true); G.completeTech('steam', true); G.completeTech('railways', true); G.completeTech('electricity', true);
   const max0 = G.wallMax(w0); G.buyWallUpgrade(w0, 'iron'); log.push(['iron wall: max x', (G.wallMax(w0) / max0).toFixed(2)]);
   // iron wall stops a missile that crosses it
   const [ax, ay] = w0.pts[Math.floor(w0.pts.length / 2)];

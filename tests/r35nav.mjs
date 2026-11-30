@@ -23,7 +23,7 @@ const res = await page.evaluate(() => {
   pad.rocket = { fuel: tank }; E(`launchRocket(buildingAt(${pi}))`);
   ok('no computer: no navigation menu', !E('game.flying.nav'));
   E('game.flying.done = true; game.flying = null');
-  E('debugOn()'); const ci = spot('computer'); G.tryBuild(ci, 'computer'); done(ci); G.debugOff();
+  E('debugOn()'); const ci = spot('computer'); G.tryBuild(ci, 'computer'); done(ci); G.debugOff(); g.research.done.delete('orbital');   // Orbital Mechanics doubles the reach
   pad.rocket = { fuel: tank }; E(`launchRocket(buildingAt(${pi}))`);
   E('navHud()');
   const el = document.getElementById('nav-menu');

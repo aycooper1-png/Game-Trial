@@ -32,7 +32,7 @@ const out = await page.evaluate(() => {
   const ok = far >= 0 ? G.carGo(v, far % G.W + 0.5, (far / G.W | 0) + 0.5, 'park') : 'no far land found';
   log.push(['porter told to cross water', ok, 'moving', !!v.pts]);
   // 7) road works: close a road and see it reopen
-  for (const t of ['wheel', 'masonry', 'steam', 'metallurgy', 'horses', 'carriages']) G.completeTech(t, true);
+  for (const t of ['wheel', 'masonry', 'mechanics', 'steam', 'railways', 'metallurgy', 'horses', 'carriages']) G.completeTech(t, true);
   for (let k = 0; k < 14; k++) { A.people = A.cap + 300; G.setPct(100); G.startPush(cx + (k % 2 ? 60 : -60), cy + ((k % 3) - 1) * 6); run(12); }
   A.res.wood = 3000; A.res.stone = 3000; A.res.iron = 900;
   const spotNear = (x, y, type) => { for (let r = 0; r < 15; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const i = G.idx(x + dx, y + dy); if (!G.canBuild(i, type) && G.countryAt(i) === A) return i; } return -1; };

@@ -81,7 +81,7 @@ else {
 }
 // --- couriers
 const c1 = await page.evaluate(() => {
-  const G = window.__game, g = G.game, E = s => (0, eval)(s); G.debugOff();
+  const G = window.__game, g = G.game, E = s => (0, eval)(s); G.debugOff(); g.research.done.delete('radio');   // Radio also sends messages
   const n = g.nations.find(x => x.alive);
   G.openDiplomacy(n);
   E('dipAction')(n, 'peace');

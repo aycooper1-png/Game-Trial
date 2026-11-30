@@ -10,7 +10,7 @@ const out = await page.evaluate(() => {
   G.stopSaving();
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const A = G.activeCountry(), cx = Math.floor(A.lx), cy = Math.floor(A.ly);
-  for (const t of ['warrior', 'wheel', 'masonry', 'metallurgy', 'horses', 'carriages', 'steam']) G.completeTech(t, true);
+  for (const t of ['warrior', 'wheel', 'masonry', 'metallurgy', 'horses', 'carriages', 'mechanics', 'steam', 'railways']) G.completeTech(t, true);
   for (let k = 0; k < 14; k++) { A.people = A.cap + 300; G.setPct(100); G.startPush(cx + (k % 2 ? 60 : -60), cy + ((k % 3) - 1) * 6); run(12); }
   log.push(['tiles', A.tiles]);
   const spotNear = (x, y, type) => { for (let r = 0; r < 15; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const i = G.idx(x + dx, y + dy); if (!G.canBuild(i, type) && G.countryAt(i) === A) return i; } return -1; };
