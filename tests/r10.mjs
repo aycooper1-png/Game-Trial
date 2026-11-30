@@ -19,8 +19,9 @@ const out = await page.evaluate(() => {
   const ci = spotIn(A, 'computer', 4); G.tryBuild(ci, 'computer');
   const pi = spotIn(A, 'pad'); G.tryBuild(pi, 'pad');
   const p2 = spotIn(A, 'pad', 8); G.tryBuild(p2, 'pad');
+  const fi = spotIn(A, 'rocketfab', 5); G.tryBuild(fi, 'rocketfab'); const ni = spotIn(A, 'reactor', 7); G.tryBuild(ni, 'reactor');   // the megaprojects' rockets come from a factory (round 30, part 3)
   const ri = spotIn(A, 'receiver', 6); window.__why = [ri, G.canBuild(G.idx(Math.floor(A.lx) + 7, Math.floor(A.ly)), 'receiver')]; G.tryBuild(ri, 'receiver');
-  for (let k = 0; k < 60 && [ci, pi, p2, ri].some(i => G.buildingAt(i)?.site); k++) { fill(A); for (const i of [ci, pi, p2, ri]) if (G.buildingAt(i)?.site) G.rushSite(G.buildingAt(i)); run(1); }
+  for (let k = 0; k < 60 && [ci, pi, p2, ri, fi, ni].some(i => G.buildingAt(i)?.site); k++) { fill(A); for (const i of [ci, pi, p2, ri, fi, ni]) if (G.buildingAt(i)?.site) G.rushSite(G.buildingAt(i)); run(1); }
   // start both megaprojects
   G.showBuildingCard(G.buildingAt(pi));
   log.push(['pad card', document.getElementById('bc-body').innerText.replace(/\n/g, ' | ').slice(-360)]);
@@ -36,7 +37,7 @@ const out2 = await page.evaluate(() => {
   const G = window.__game, g = G.game, log = [];
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const A = G.activeCountry(), fill = C => { for (const r of ['iron', 'stone', 'oil', 'wood', 'wheat', 'chips', 'silicon', 'cobalt', 'gold', 'uranium']) C.res[r] = 9000; };
-  for (let k = 0; k < 400 && (g.warp.stage !== 'ready' || g.dyson.stage !== 'done'); k++) { fill(A); run(1); }
+  for (let k = 0; k < 1000 && (g.warp.stage !== 'ready' || g.dyson.stage !== 'done'); k++) { fill(A); run(1); }
   log.push(['finished', g.warp.stage, g.dyson.stage, 'power', G.dysonPower()]);
   // a colony ship to Aries goes through the drive
   const pad = g.buildings.find(b => b.type === 'pad' && G.owner[b.i]); pad.rocket = { fuel: 400 }; A.people = 400; fill(A);

@@ -130,7 +130,9 @@ const CFG = {
                desc: '1.5 MW, free, forever. Each panel takes a tile you can\'t use for anything else.' },
     // space: rockets fly from launch pads; ice drills on the polar caps make their fuel (oil does too, slower and dearer)
     pad:     { cat: 'Space', name: 'Launch pad', tech: 'spaceflight', cost: { stone: 80, iron: 60, chips: 4 },
-               desc: 'At home it builds a rocket for 100 iron whenever it has none, then fuels it (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
+               desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
+    rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
+               desc: 'Builds the rockets: one-way rockets (at home) and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
                desc: 'Only on polar ice. Splits ice into rocket fuel, 0.5 a second on full power, straight into the rockets on your launch pads. Uses 6 MW.' },
     receiver: { cat: 'Energy', name: 'Dyson receiver', tech: 'dyson', cost: { stone: 200, iron: 300, silicon: 60, chips: 30 }, gen: 250,
@@ -173,7 +175,7 @@ const CFG = {
   // Space stations: a rocket in orbit becomes one. It houses `cap` people a level (they count toward your research) and
   // keeps a stock; supply rockets (or reusable rockets) bring `people` and `each` of wood, stone and iron per trip.
   station: { cap: 20, people: 10, each: 25, keep: 50, trip: 15, expand: { stone: 60, iron: 60 }, research: 2 },
-  // Reusable rockets: bought at a launch pad. Each run: up to a station that needs supplies, down to a landing pad
+  // Reusable rockets: made at a rocket factory. Each run: up to a station that needs supplies, down to a landing pad
   // (or straight back), then a hop home. Each leg burns fuel; they refuel on their launch pad.
   // Reusable rockets: big freighters between worlds (and station supply on the way). Each leg burns fuel from the tank.
   shuttle: { cost: { iron: 150, stone: 30, oil: 30, cobalt: 15, chips: 12 }, tank: 300, cargo: 400, people: 30, legs: { up: 110, down: 40, orbit: 20, trip: 140 },
@@ -1387,6 +1389,19 @@ Object.assign(SHAPES, {
     <rect x="-13" y="-14" width="5" height="25" rx="0.6" fill="#d24a3a" stroke="#3a120c" stroke-width="1"/>
     <path d="M-12 -8 H-9 M-12 -2 H-9 M-12 4 H-9" stroke="#7a2418" stroke-width="1.2"/>
     <path d="M-8 -9 H-4.5" stroke="#3a120c" stroke-width="1.8"/>`,
+  // a long assembly hall with a rocket standing in its open bay and a gantry crane over it
+  rocketfab: `<rect x="-11" y="-7" width="26" height="21" rx="1" fill="#000" opacity="0.24"/>
+    <rect x="-13" y="-4" width="26" height="16" rx="1" fill="#d7dce1" stroke="#1a1e24" stroke-width="1"/>
+    <path d="M-13 -4 L-9 -9 H13 V-4 Z" fill="#9aa3ab" stroke="#1a1e24" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-9 -9 L-5 -4 M-3 -9 L1 -4 M3 -9 L7 -4" stroke="#6f7880" stroke-width="0.8"/>
+    <rect x="2" y="-2" width="9" height="14" fill="#2b3038" stroke="#1a1e24" stroke-width="0.9"/>
+    <path d="M6.5 -12 C8.3 -10 8.8 -7 8.8 -3 V9 H4.2 V-3 C4.2 -7 4.7 -10 6.5 -12 Z" fill="#eef2f5" stroke="#2b3038" stroke-width="0.8"/>
+    <path d="M6.5 -12 C7.7 -10.8 8.2 -9.6 8.5 -8.5 H4.5 C4.8 -9.6 5.3 -10.8 6.5 -12 Z" fill="#d64045"/>
+    <path d="M4.2 6 L2.6 10 H4.2 Z M8.8 6 L10.4 10 H8.8 Z" fill="#d64045"/>
+    <path d="M1 -14 V12 M12 -14 V12 M1 -13.5 H12" stroke="#f2c14e" stroke-width="1.3"/>
+    <path d="M6.5 -13.5 V-11.5" stroke="#2b3038" stroke-width="0.7"/>
+    <rect x="-11" y="0" width="4" height="4" fill="#7fb4d8" stroke="#1a1e24" stroke-width="0.6"/><rect x="-5" y="0" width="4" height="4" fill="#7fb4d8" stroke="#1a1e24" stroke-width="0.6"/>
+    <path d="M-11 7 H-1" stroke="#3a7fc0" stroke-width="1.6"/>`,
   rocket: `<ellipse cx="1.5" cy="12.5" rx="6.5" ry="2" fill="#000" opacity="0.25"/>
     <path d="M-5 3 L-9.5 11 L-5 9.5 Z M5 3 L9.5 11 L5 9.5 Z" fill="#d64045" stroke="#5a1f18" stroke-width="0.8" stroke-linejoin="round"/>
     <path d="M0 -14 C4 -10 5 -4 5 4 L5 10 L-5 10 L-5 4 C-5 -4 -4 -10 0 -14 Z" fill="#eef2f5" stroke="#2b3038" stroke-width="1"/>
@@ -1627,10 +1642,10 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32 };
+  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33 };
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff' };
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;
 const bldMaps = new WeakMap();                     // each world's building list → its index (so swapping worlds keeps them)
@@ -5926,6 +5941,9 @@ function carNextJob(v, C) {
     v.job = { type: 'tow', sh };
     return carGo(v, ...tileCenter(sh.at), 'hitch');
   }
+  // 1c2) a finished rocket at a rocket factory: out to an empty launch pad
+  const rk = fabHaulJob(v, C, here);
+  if (rk) { v.job = rk; return carGo(v, ...tileCenter(rk.fab), 'loadRk'); }
   // 1d) a reusable rocket being loaded: fetch part of its load from the domain's stock
   for (const sh of game.shuttles) {
     if (sh.w !== WORLD || sh.state !== 'docked' || sh.c !== C.id || shuttleLoadLeft(sh) < 0.5) continue;
@@ -6065,6 +6083,24 @@ function carArrive(v, C) {
     if (!S) { storeIn(C, v.cargo); v.cargo = {}; v.job = null; return; }
     v.job = { type: 'haul' };
     return carGo(v, ...tileCenter(S.i), 'unload');
+  }
+  if (act === 'loadRk') {                          // a rocket on the back from the factory: off to its pad
+    const f = buildingAt(J.fab), p = buildingAt(J.pad);
+    if (!f || !p || p.type !== 'pad' || p.rocket || p.rkIn !== v.id) { rocketBack(J); v.job = null; return; }
+    if (f.fab) f.fab.out = Math.max(0, (f.fab.out || 0) - 1);
+    J.on = true;
+    return carGo(v, ...tileCenter(p.i), 'dropRk');
+  }
+  if (act === 'dropRk') {                          // set up on the pad, ready for fuelling
+    const p = buildingAt(J.pad);
+    if (p && p.type === 'pad' && !p.rocket && owner[p.i]) {
+      p.rocket = { fuel: 0 }; p.rkIn = null;
+      if ((p.rocketQ || 0) > 0 && p.made && !p.supply) p.rocketQ--;
+      p.made = (p.made || 0) + 1;
+      floatText(p.i % W + 0.5, ((p.i / W) | 0) - 1.5, 'Rocket delivered: fuelling', '#f2c14e');
+    } else { const f = buildingAt(J.fab); if (p) p.rkIn = null; if (f && f.fab) f.fab.st++; }   // nowhere to set it down: back to the factory's count
+    v.job = null;
+    return;
   }
   if (act === 'hitch') {                          // hooked up: off to the launch pad with the rocket behind
     const sh = J.sh;
@@ -6355,6 +6391,7 @@ function dropCarJob(v) {
   if (J.type === 'mend') { for (const w of game.walls) if ('w' + wkey(w) === J.key) { w.car = null; w.inbound = 0; } for (const b of game.buildings) if ('f' + b.i === J.key) { b.car = null; b.inbound = 0; } }
   if (J.type === 'yard' && J.h) { J.h.cars = Math.max(0, (J.h.cars || 0) - 1); J.h.claim = Math.max(0, (J.h.claim || 0) - (J.take || 0)); }
   if (J.type === 'tow' && J.sh) J.sh.tower = J.sh.towing = null;
+  if (J.type === 'rocketHaul') { if (J.on) { const f = buildingAt(J.fab), p = buildingAt(J.pad); if (p && p.rkIn != null) p.rkIn = null; if (f && f.fab) f.fab.st++; } else rocketBack(J); }
   if (J.type === 'rocketLoad' && J.sh) J.sh.claimed = Math.max(0, (J.sh.claimed || 0) - J.take);
   if (J.type === 'export' && J.L.oweClaim) J.L.oweClaim[J.e] = Math.max(0, J.L.oweClaim[J.e] - J.claim);
 }
@@ -8110,7 +8147,7 @@ function tick(dt, global = true) {
   stepCars(dt);
   if (global) { stepSpace(dt); stepColonyShips(dt); stepShipments(dt); stepDyson(dt); stepIPBMs(dt); }
   stepBombers(dt);
-  stepPads(dt); stepShuttlesGround(dt);             // launch pads and reusable rockets on every world
+  stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);             // launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
   for (const at of game.attacks) stepAttack(at, dt);
@@ -8346,6 +8383,7 @@ function worldSave() {
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
+        fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, supply: b.supply || null, paused: !!b.paused, only: !!b.shuttleOnly, made: b.made || 0, q: b.rocketQ || 0 } : undefined,
         site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
         field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined })),
@@ -8359,7 +8397,7 @@ function worldSave() {
         counts: [rocketCount, stationCount, shuttleId],
         flights: game.flights.filter(f => !f.done && f.orbit).map(f => ({ ...f, trail: f.trail.slice(-60) })),
         orbitals: game.orbitals,
-        shuttles: game.shuttles.map(sh => ({ id: sh.id, w: sh.state === 'fly' ? sh.launchW ?? sh.w : sh.w, c: sh.c, pad: sh.state === 'fly' ? sh.launchAt ?? sh.pad : sh.pad, fuel: sh.state === 'docked' || sh.state === 'aside' ? sh.fuel : 0, runs: sh.runs, cargo: sh.cargo, ...(sh.mk ? { mk: sh.mk } : {}), ...(sh.state === 'aside' ? { aside: sh.asideSeen ? 2 : 1 } : {}) })),
+        shuttles: game.shuttles.map(sh => ({ id: sh.id, w: sh.state === 'fly' ? sh.launchW ?? sh.w : sh.w, c: sh.c, pad: sh.state === 'fly' ? sh.launchAt ?? sh.pad : sh.pad, fuel: sh.state === 'docked' || sh.state === 'aside' ? sh.fuel : 0, runs: sh.runs, cargo: sh.cargo, ...(sh.mk ? { mk: sh.mk } : {}), ...(sh.state === 'aside' ? { aside: sh.asideSeen ? 2 : 1 } : {}), ...((sh.state === 'landed' || sh.state === 'tow') && sh.w === (sh.launchW ?? sh.w) ? { gr: 1, at: sh.at } : {}) })),
         returning: game.supplyRuns.map(r => r.cargo),
         colonyShips: game.colonyShips, dyson: game.dyson, warp: game.warp ? { ...game.warp, busy: null } : null, troopFlights: game.troopFlights, orders: game.stationOrders, shipIns: game.shipIns.map(o => ({ ...o, sh: null })),
       },
@@ -8435,6 +8473,7 @@ function loadGame(sv) {
     if (sb.lvl) b.lvl = sb.lvl;
     if (sb.gl != null) b.gl = sb.gl;               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
+    if (sb.fab) b.fab = { kind: sb.fab.kind || 'oneway', q: sb.fab.q || [], cur: sb.fab.cur || null, t: sb.fab.t || 0, st: sb.fab.st || 0 };
     if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.supply = sb.sp.supply; b.paused = sb.sp.paused; b.shuttleOnly = sb.sp.only; b.made = sb.sp.made ?? (sb.sp.rocket != null ? 1 : 0); b.rocketQ = sb.sp.q || 0; }
     if (sb.site) b.site = { ...sb.site, cost: sb.site.cost || {} };   // its delivery (if one was on the way) sets out again
     if (sb.raze) b.raze = { ...sb.raze, since: game.time, h: null };
@@ -8478,7 +8517,7 @@ function loadGame(sv) {
     const SP = sv.space || {};
     [rocketCount, stationCount, shuttleId] = SP.counts || [0, 0, 0];
     game.flights = SP.flights || []; game.orbitals = SP.orbitals || []; game.supplyRuns = []; game.flying = null;
-    game.shuttles = (SP.shuttles || []).map(sh => ({ ...sh, w: sh.w || 0, c: sh.c ?? sh.home ?? 0, at: sh.pad, state: sh.aside ? 'aside' : 'docked', asideSeen: sh.aside === 2, cargo: sh.cargo || {}, people: 0, plan: [], since: 0 }));
+    game.shuttles = (SP.shuttles || []).map(sh => ({ ...sh, w: sh.w || 0, c: sh.c ?? sh.home ?? 0, at: sh.gr ? sh.at : sh.pad, state: sh.aside ? 'aside' : sh.gr ? 'landed' : 'docked', asideSeen: sh.aside === 2, cargo: sh.cargo || {}, people: 0, plan: [], since: 0 }));
     for (const cargo of SP.returning || []) { const st = game.orbitals[0]; if (st && st.nation == null) unloadStation(st, cargo, cargo.people); }
     game.colonyShips = SP.colonyShips || []; game.stationOrders = SP.orders || [];
     game.shipIns = SP.shipIns || []; shipInId = game.shipIns.reduce((m, o) => Math.max(m, o.id), 0);
@@ -10485,7 +10524,7 @@ function startMega(k, b) {
   if (M) { M.pad = b.i; M.padW = WORLD; M.short = null; toast(`The ${K.name}'s loads now go up from this launch pad.`); return true; }
   const st = { stage: 'building', pad: b.i, padW: WORLD, w: WORLD, runs: 0, run: null, ang: Math.random() * Math.PI * 2 };
   if (k === 'dyson') game.dyson = st; else game.warp = st;
-  toast(`Work begins on the ${K.name}: ${K.runs} rocketloads of ${costText(megaChunk(k))} each, ${k === 'dyson' ? 'flown to the sun' : `assembled in orbit round ${WORLDS[WORLD].name}`}${megaByShuttle() ? ', carried by your reusable rockets' : `, each on a ${rocketCost(countryAt(b.i))}-iron rocket this pad builds (the pad is busy until it's done)`}.`);
+  toast(`Work begins on the ${K.name}: ${K.runs} rocketloads of ${costText(megaChunk(k))} each, ${k === 'dyson' ? 'flown to the sun' : `assembled in orbit round ${WORLDS[WORLD].name}`}${megaByShuttle() ? ', carried by your reusable rockets' : `, each on a rocket from your rocket factory (the pad is busy until it's done)`}.`);
   return true;
 }
 function stepMega(k, dt) {
@@ -10527,12 +10566,14 @@ function stepMega(k, dt) {
     return;
   }
   if (!worldGenerated(M.padW) && M.padW) return;
-  const res = onWorld(M.padW, () => {              // the next load, from the launch pad's domain, on a rocket the pad builds
+  const res = onWorld(M.padW, () => {              // the next load, from the launch pad's domain, on a rocket the factory made
     const b = buildingAt(M.pad);
     if (!b || b.type !== 'pad' || !owner[b.i] || underway(b)) return 'its launch pad is gone: pick another pad';
-    const C = countryAt(b.i), ch = addCost(megaChunk(k), { iron: rocketCost(C) }), miss = missingFor(ch, C);
+    const C = countryAt(b.i), ch = megaChunk(k), miss = missingFor(ch, C);
+    if (!b.rocket) return fabsOf(C).length ? 'waiting for a rocket from the rocket factory' : `no rocket factory in ${C.short}: build one to make the rockets`;
     if (miss) return `waiting for ${miss}`;
     for (const r in ch) C.res[r] -= ch[r];
+    b.rocket = null;                               // the load goes up on the rocket the factory made
     return 'go';
   });
   if (res !== 'go') { M.short = res; return; }
@@ -11398,7 +11439,7 @@ function colonyReady(b) {
   if (!game.research.done.has('domes')) return 'Research Bubble Habitats first';
   if (padBusy(b)) return 'A reusable rocket is using the pad';
   if (b.shuttleOnly) return 'The pad builds only reusable rockets';
-  if (rocketState(b) !== 'ready') return b.rocket || !b.made ? 'The pad needs a fuelled rocket' : 'Order a rocket on the pad first';
+  if (rocketState(b) !== 'ready') return b.rocket ? 'The pad needs a fuelled rocket' : 'The pad needs a rocket: make one at a rocket factory';
   if (!C || C.people < COLONY.people + 20) return `Needs ${COLONY.people} settlers to spare`;
   const need = addCost(COLONY.kit, COLONY.cost), miss = missingFor(need, C);
   return miss ? `Short of ${miss} (needs ${costText(need)})` : null;
@@ -11609,11 +11650,94 @@ function padJob(b) {
 function padJobText(b, job) {
   if (job === 'supply') return `supplying Station ${b.supply} with one-way rockets`;
   const M = megaOf(job), K = MEGA[job];
-  return `building the ${K.name} (${M.runs} of ${K.runs} loads; it makes its own rockets)`;
+  return `building the ${K.name} (${M.runs} of ${K.runs} loads; its rockets come from the rocket factory)`;
 }
 // order another one-way rocket on this pad (they queue: the pad holds one at a time) / cancel one not yet built
 function orderRocket(i) { const b = buildingAt(i); if (!b || b.type !== 'pad' || !owner[b.i]) return; b.rocketQ = Math.min(20, (b.rocketQ || 0) + 1); }
 function cancelRocket(i) { const b = buildingAt(i); if (b && b.rocketQ > 0) b.rocketQ--; }
+// ---------- rocket factories (round 30, part 3) ----------
+// Rockets are built at a rocket factory, never at a launch pad (owner). The factory makes the kind picked on its card
+// (one at a time: the other kinds are greyed) when you press Make one, and by itself each launch pad's first rocket and
+// the rockets a pad's job needs (station supply, a megaproject, rockets ordered before factories existed). Finished
+// one-way rockets wait at the factory until a hauler carries one out to an empty pad; a finished reusable rocket is
+// towed to a pad, like one that has just landed. (AI's numbers: build times, queue size, price.)
+const FAB = { T: { oneway: 20, reuse: 45 }, maxQ: 20 };
+const FAB_NAME = { oneway: 'One-way rocket', reuse: 'Reusable rocket' };
+const fabsOf = C => byType('rocketfab').filter(b => b.type === 'rocketfab' && !underway(b) && owner[b.i] && countryAt(b.i) === C);
+function fabState(b) { if (!b.fab) b.fab = { kind: 'oneway', q: [], cur: null, t: 0, st: 0 }; return b.fab; }
+// the kinds this factory can make here and now
+const fabKinds = () => [...(!WORLD ? ['oneway'] : []), ...(game.research.done.has('reusable') ? ['reuse'] : [])];
+// a pad with room for a one-way rocket (none on it or on its way, no reusable rocket loading, not paused or freight)
+const padFree = p => p.type === 'pad' && !underway(p) && owner[p.i] && !WORLD && !p.rocket && !p.shuttleOnly && !p.paused && !padBusy(p) && p.rkIn == null;
+// ... and one that should get a rocket without being asked: its first, its job's, or one ordered on it earlier
+const padWants = p => padFree(p) && (!p.made || (p.rocketQ || 0) > 0 || !!padJob(p));
+// what one rocket of that kind costs this territory
+const fabCost = (kind, C) => (kind === 'reuse' ? CFG.shuttle.cost : { iron: rocketCost(C) });
+// why the factory can't make that kind now ('' when it can)
+function fabWhy(kind, C) {
+  if (kind === 'oneway' && WORLD) return 'one-way rockets are made at home';
+  if (kind === 'reuse' && !game.research.done.has('reusable')) return 'needs Reusable Rockets';
+  if (kind === 'reuse' && bestComputer() < 0) return 'needs a central computer to fly itself';
+  return '';
+}
+function setFabKind(i, kind) { const b = buildingAt(i); if (!b || b.type !== 'rocketfab' || !FAB_NAME[kind]) return; fabState(b).kind = kind; }
+function fabMakeOne(i) { const b = buildingAt(i); if (!b || b.type !== 'rocketfab' || !owner[b.i]) return; const F = fabState(b); if (F.q.length < FAB.maxQ) F.q.push(F.kind); }
+function fabCancel(i) { const b = buildingAt(i); if (b && b.fab && b.fab.q.length) b.fab.q.pop(); }
+function stepFabs(dt) {
+  for (const C of game.countries) {
+    if (!C.alive) continue;
+    const fabs = fabsOf(C);
+    if (!fabs.length) continue;
+    // one-way rockets the pads want that aren't already made or on their way
+    let owed = 0;
+    if (!WORLD) for (const p of padsOf(C)) if (padWants(p)) owed++;
+    for (const b of fabs) owed -= fabState(b).st + (b.fab.cur && b.fab.cur.auto ? 1 : 0);
+    for (const b of fabs) {
+      const F = fabState(b);
+      if (!F.cur) {
+        let kind = null, auto = false;
+        if (owed > 0 && !WORLD) { kind = 'oneway'; auto = true; owed--; }
+        else if (F.q.length) kind = F.q[0];
+        if (!kind) { F.wait = null; continue; }
+        const why = fabWhy(kind, C);
+        if (why) { F.wait = why; if (!auto) F.q.shift(); continue; }   // (an order it can't make here is dropped)
+        const cost = fabCost(kind, C), miss = missingFor(cost, C);
+        if (miss || (kind === 'oneway' && C.res.iron - cost.iron < CFG.rocket.ironReserve)) { F.wait = `waiting for ${miss || 'iron'}`; continue; }
+        for (const r in cost) C.res[r] -= cost[r];
+        if (!auto) F.q.shift();
+        F.cur = { kind, auto }; F.t = 0; F.wait = null;
+        floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, `Building a ${FAB_NAME[kind].toLowerCase()}: -${costText(cost)}`, '#f2c14e');
+      }
+      F.t += dt * clamp(C.sat ?? 1, 0.1, 1);       // short of power: slower
+      if (F.t < FAB.T[F.cur.kind]) continue;
+      const kind = F.cur.kind; F.cur = null; F.t = 0;
+      if (kind === 'oneway') { F.st++; floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, 'Rocket ready: a hauler takes it to a pad', '#f2c14e'); continue; }
+      // a reusable rocket: towed to a launch pad like one that has just landed
+      game.shuttles.push({ id: ++shuttleId, w: WORLD, c: C.id, pad: b.i, at: b.i, state: 'landed', fuel: 0, cargo: {}, people: 0, plan: [], runs: 0, since: game.time - 3 });
+      for (const p of padsOf(C)) p.supply = null;  // reusable rockets take over station supply from the one-way rockets
+      floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, 'Reusable rocket ready: off to a launch pad', '#f2c14e');
+    }
+  }
+}
+// a hauler of C free to carry a finished rocket from a factory to a pad: the job, or null
+function fabHaulJob(v, C, here) {
+  if (WORLD) return null;
+  for (const f of fabsOf(C)) {
+    if (!f.fab || f.fab.st < 1 || !here(f.i)) continue;
+    const pads = padsOf(C).filter(p => padFree(p) && sameLand(p.i, f.i));
+    const p = pads.filter(padWants)[0] || pads.sort((a, c) => tileDist(a.i, ...tileCenter(f.i)) - tileDist(c.i, ...tileCenter(f.i)))[0];
+    if (!p) continue;
+    f.fab.st--; f.fab.out = (f.fab.out || 0) + 1; p.rkIn = v.id;
+    return { type: 'rocketHaul', fab: f.i, pad: p.i };
+  }
+  return null;
+}
+// a rocket the hauler won't deliver after all goes back to its factory (or onto the pad it was meant for)
+function rocketBack(J) {
+  const f = buildingAt(J.fab), p = buildingAt(J.pad);
+  if (p && p.rkIn != null) p.rkIn = null;
+  if (f && f.fab) { f.fab.out = Math.max(0, (f.fab.out || 0) - 1); f.fab.st++; }
+}
 function stepPads(dt) {
   const R = CFG.rocket;
   for (const C of game.countries) {
@@ -11628,18 +11752,7 @@ function stepPads(dt) {
       b.useFuel = 0;
       if (b.paused) continue;
       const busy = padBusy(b);
-      const job = padJob(b);
-      // a new rocket: the pad's first one by itself; after that only when you order one (they queue: one on the pad at a
-      // time), or while the pad supplies a station. A pad building a megaproject makes that project's rockets itself.
-      if (!b.rocket && !b.shuttleOnly && !WORLD && !busy && job !== 'dyson' && job !== 'warp' && (!b.made || (b.rocketQ || 0) > 0 || job === 'supply')) {
-        const cost = rocketCost(C);
-        if (C.res.iron - cost >= R.ironReserve) {
-          C.res.iron -= cost; b.rocket = { fuel: 0 };
-          if ((b.rocketQ || 0) > 0 && b.made && job !== 'supply') b.rocketQ--;
-          b.made = (b.made || 0) + 1;
-          floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, `Rocket built: -${cost} iron`, '#f2c14e');
-        }
-      }
+      // (rockets are no longer built here: a rocket factory makes them and haulers bring them: see stepFabs)
       if (b.rocket && b.rocket.fuel < R.tank && !busy) tanks.push({ o: b.rocket, cap: R.tank, pad: b });
       for (const sh of game.shuttles) if (sh.w === WORLD && sh.pad === b.i && sh.state === 'docked' && sh.fuel < CFG.shuttle.tank) tanks.push({ o: sh, cap: CFG.shuttle.tank, pad: b });
     }
@@ -11796,7 +11909,7 @@ const STATION_ORDER = { cost: { iron: 40, stone: 40 }, alt: 40, T: 9 };
 function stationOrder(b, C, lines, btns, busy) {
   if (!game.research.done.has('spaceflight')) return;
   const st = rocketState(b), cost = STATION_ORDER.cost, miss = C && missingFor(cost, C), first = !myStations().length && !game.stationOrders.length;
-  const why = busy ? 'the pad is in use' : b.supply ? 'its rocket is supplying a station' : st === 'none' ? (b.made ? 'order a rocket first' : `it needs ${rocketCost(C)} iron for a rocket first`) : st === 'fuelling' ? `its rocket is still fuelling (${Math.floor(b.rocket.fuel / CFG.rocket.tank * 100)}%)` : miss ? `short of ${miss}` : null;
+  const why = busy ? 'the pad is in use' : b.supply ? 'its rocket is supplying a station' : st === 'none' ? 'it needs a rocket from a rocket factory first' : st === 'fuelling' ? `its rocket is still fuelling (${Math.floor(b.rocket.fuel / CFG.rocket.tank * 100)}%)` : miss ? `short of ${miss}` : null;
   lines.push(`${first ? '<span class="g">★ <b>Next step: build a space station.</b></span> ' : ''}A space station: the pad's fuelled rocket flies itself into orbit with ${costText(cost)} of modules. Its people are all scientists. (Or fly the rocket yourself.)${why ? ` <span class="a">Not yet: ${why}.</span>` : ''}`);
   btns.push({ label: `${first ? '★ ' : ''}Build a space station · ${costText(cost)}`, tip: 'a rocket takes it up to orbit', cls: why ? '' : 'go', act: () => { orderStation(b); refreshCard(true); }, off: !!why });
 }
@@ -12524,9 +12637,27 @@ function drawStation(st, z) {
 // the rocket on its pad (close up): faint while being fuelled, with a fuel bar; reusable rockets parked beside it
 function drawPadRockets(z, x0, y0, x1, y1) {
   for (const b of game.buildings) {
-    if (b.type !== 'pad' && b.type !== 'lpad' || underway(b)) continue;
+    if (b.type !== 'pad' && b.type !== 'lpad' && b.type !== 'rocketfab' || underway(b)) continue;
     const x = b.i % W, y = (b.i / W) | 0;
-    if (x < x0 - 2 || x > x1 + 2 || y < y0 - 3 || y > y1 + 2) continue;
+    if (x < x0 - 2 || x > x1 + 4 || y < y0 - 3 || y > y1 + 2) continue;
+    if (b.type === 'rocketfab') {                    // finished rockets waiting in the yard, and a reusable one to be towed
+      const n = b.fab ? b.fab.st : 0;
+      for (let k = 0; k < Math.min(3, n); k++) drawSprite('rocket', x + 1.4 + k * 0.45, y + 0.3, z * 1.1, 1);
+      game.shuttles.forEach((sh, k) => { if (sh.w === WORLD && sh.at === b.i && (sh.state === 'landed' || sh.state === 'tow' && sh.tower == null)) drawSprite('shuttle', x - 0.6 - k * 0.5, y + 0.3, z * 1.3, 1); });
+      if (z >= CFG.cityZoom && owner[b.i]) {
+        const F = b.fab, txt = n ? `${n} rocket${n > 1 ? 's' : ''} ready` : F && F.cur ? `Building ${Math.min(99, Math.floor(F.t / FAB.T[F.cur.kind] * 100))}%` : '';
+        if (txt) pill(...toScreen(x + 0.5, y + 1.6), txt, { size: 9.5, fg: '#f2c14e' });
+      }
+      continue;
+    }
+    if (b.type === 'pad' && padJob(b) && z >= 2) {     // busy with a long job: OCCUPIED in big letters over the pad
+      const [sx, sy] = toScreen(x + 0.5, y - 0.9), fs = Math.round(clamp(z * 0.7, 11, 22));
+      ctx.font = `900 ${fs}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      const tw = ctx.measureText('OCCUPIED').width;
+      ctx.fillStyle = 'rgba(20,10,4,0.8)'; ctx.fillRect(sx - tw / 2 - fs * 0.35, sy - fs * 1.15, tw + fs * 0.7, fs * 1.25);
+      ctx.strokeStyle = '#ff9b4a'; ctx.lineWidth = Math.max(1.5, fs * 0.1); ctx.strokeRect(sx - tw / 2 - fs * 0.35, sy - fs * 1.15, tw + fs * 0.7, fs * 1.25);
+      ctx.fillStyle = '#ff9b4a'; ctx.fillText('OCCUPIED', sx, sy);
+    }
     if (b.type === 'pad' && b.shuttleOnly) {         // set to reusable rockets only: the pad is painted teal
       const [sx, sy] = toScreen(x, y);
       ctx.fillStyle = 'rgba(64,196,200,0.38)'; ctx.fillRect(sx + z * 0.04, sy + z * 0.04, z * 0.92, z * 0.92);
@@ -12554,7 +12685,7 @@ function drawPadRockets(z, x0, y0, x1, y1) {
     const tank = b.rocket ? b.rocket.fuel / R.tank : docked.length ? docked[0].fuel / CFG.shuttle.tank : -1;
     if (tank < 0 || tank >= 0.999 && !b.paused) {
       if (!b.rocket && !docked.length && z >= CFG.cityZoom && owner[b.i] && !b.shuttleOnly && !WORLD) {
-        const [sx, sy] = toScreen(x + 0.5, y + 1.45), txt = b.paused ? 'Paused' : padJob(b) === 'dyson' || padJob(b) === 'warp' ? 'Occupied' : b.made && !(b.rocketQ > 0) && !b.supply ? 'No rocket' : `Needs ${rocketCost(countryAt(b.i))} iron`;
+        const [sx, sy] = toScreen(x + 0.5, y + 1.45), txt = b.paused ? 'Paused' : b.rkIn != null ? 'Rocket on its way' : padWants(b) ? 'Waiting for a rocket' : 'No rocket';
         ctx.font = `700 ${Math.round(clamp(z * 0.42, 9, 13))}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,12,0.85)'; ctx.strokeText(txt, sx, sy);
         ctx.fillStyle = b.paused ? '#c4cad2' : '#e8a77f'; ctx.fillText(txt, sx, sy);
@@ -15744,22 +15875,18 @@ function showBuildingCard(b) {
   if (b.type === 'computer' && !underway(b) && C) computerLines(b, C, lines, btns);
   if (b.type === 'datacenter' && !underway(b) && C) { const cb = compOf(C); lines.push(cb ? ((cb.lvl || 0) >= 3 ? `Part of the AI's brain in ${C.short}: compute ${aiCompute(C)}.` : `Makes ${C.short}'s ${COMP[cb.lvl || 0].short} 1% more effective.`) : `<span class="a">No central computer in ${C.short} yet: it does nothing until there is one.</span>`); }
   if (b.type === 'chipfab' && !underway(b) && C) chipCard(b, C, lines, btns);
+  if (b.type === 'rocketfab' && !underway(b) && C) fabCard(b, C, lines, btns);
   if (b.type === 'pad' && !underway(b)) {
     const job = padJob(b), b0 = btns.length;
-    if (job) lines.unshift(`<span class="a"><b>Occupied:</b> ${padJobText(b, job)}.</span>`);   // what it is busy with, at the top
+    if (job) lines.unshift(`<div class="occupied">OCCUPIED</div><span class="a">${padJobText(b, job).charAt(0).toUpperCase() + padJobText(b, job).slice(1)}.</span>`);   // what it is busy with, at the top, in big letters
     const st = rocketState(b), R = CFG.rocket, sp = C && C.space || { drills: 0 };
     lines.push(sp.drills ? `Fuel from ${sp.drills} ice drill${sp.drills > 1 ? 's' : ''} (${(sp.drills * R.drillFuel * (C.sat ?? 1)).toFixed(1)}/s, shared)` : `<span class="a">No ice drills in ${C ? C.short : 'this domain'}: fuel comes from burning oil (${R.padOil}/s for ${R.padOil * R.oilFuel} fuel/s). Ice drills on the polar caps are free.</span>`);
     const busy = padBusy(b), only = !!b.shuttleOnly, dy = game.dyson && game.dyson.pad === b.i && ['building', 'ready'].includes(game.dyson.stage);
     if (only) lines.push('<span class="g"><b>Freight pad.</b></span> It ships goods with reusable rockets only: no other rockets, no colonies.');
     if (busy && !b.paused) lines.push(`<span class="a"><b>In use:</b> a reusable rocket is loading and fuelling here. Nothing else can use this pad until it flies${only ? '' : ' (pause the pad for other choices)'}.</span>`);
-    if (!only && !WORLD && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (b.made && !(b.rocketQ > 0) && !b.supply ? 'No rocket on the pad: order one below.' : `<span class="a">Waiting for ${rocketCost(C)} iron to build a rocket</span>`) : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
+    if (!only && !WORLD && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (!(C && fabsOf(C).length) ? `<span class="a">No rocket on the pad, and no rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets.</span>` : b.rkIn != null ? 'A hauler is bringing a rocket from the factory.' : padWants(b) ? '<span class="a">Waiting for a rocket from the rocket factory.</span>' : 'No rocket on the pad: make one at the rocket factory.') : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
     if (!only && st === 'ready' && !b.supply && !WORLD) btns.push({ label: 'Fly the rocket', tip: 'you steer it into space', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
-    if (!only && !WORLD && b.made) {                 // after the pad's first rocket, each new one is ordered (they queue)
-      const q = b.rocketQ || 0, cost = rocketCost(C), cut = Math.round((1 - cost / R.iron) * 100);
-      if (q) lines.push(`${q} rocket${q > 1 ? 's' : ''} ordered: built one at a time, as the pad comes free (${cost} iron each${cut ? `, ${cut}% off thanks to the computer` : ''}).`);
-      btns.push({ label: `Order a rocket · ${cost} iron${q ? ` (${q} queued)` : ''}`, tip: 'a new one-way rocket on this pad', act: () => { orderRocket(b.i); refreshCard(true); } });
-      if (q) btns.push({ label: 'Cancel one', tip: 'one rocket fewer on order', act: () => { cancelRocket(b.i); refreshCard(true); } });
-    }
+    // (rockets are made at a rocket factory now: no ordering here)
     if (!only && !WORLD) stationOrder(b, C, lines, btns, busy);
     if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, tip: 'no more rockets to the station', keep: true, act: () => { stopPadSupply(b); refreshCard(true); } });
     else if (!only && !WORLD && myStations().length && !(C && shuttlesOf(C).length)) btns.push({ label: `Supply Station ${myStations()[0].n} with one-way rockets`, tip: 'people and goods up to it', act: () => { if (needsComputer('A supply rocket')) return; setPadSupply(b, myStations()[0].n); refreshCard(true); } });
@@ -15771,7 +15898,7 @@ function showBuildingCard(b) {
       if (bestComputer() < 0) lines.push('<span class="a">Reusable rockets fly themselves: they need a central computer (Computing) somewhere in your empire.</span>');
       if (game.shuttles.some(x => x.w === WORLD && x.pad === b.i && x.state === 'aside')) lines.push('A reusable rocket waits beside the pad: it goes back on once the one-way rocket has flown.');
       if (out) lines.push(`${out} more of yours away (flying, or at a landing pad).`);
-      btns.push({ label: `Buy a reusable rocket · ${costText(CFG.shuttle.cost)}`, tip: 'flies goods back and forth by itself', cls: mine.length ? '' : 'go', act: () => { buyShuttle(b); refreshCard(true); }, off: C && !!missingFor(CFG.shuttle.cost, C) });
+      if (!mine.length && !out) lines.push('Reusable rockets are made at a rocket factory: pick "Reusable rocket" there and press Make one.');
       if (!WORLD) btns.push({ label: only ? 'Make it a regular pad again' : 'Make it a freight pad', tip: only ? 'one-way rockets and colonies again' : 'only reusable rockets ship goods here', act: () => { setPadOnly(b, !b.shuttleOnly); refreshCard(true); } });
       // round 29: paused with a reusable rocket on it: what you can do with that rocket (nothing extra shows otherwise)
       const sh = b.paused && mine[0];
@@ -15830,6 +15957,26 @@ function showBuildingCard(b) {
     else btns.push({ label: 'Deconstruct', act: () => askRaze(b) });
   }
   fillCard(lines, btns);
+}
+// the rocket factory's card: the kind it makes (one picked, the others greyed), Make one, and what it's doing
+function fabCard(b, C, lines, btns) {
+  const F = fabState(b), kinds = fabKinds();
+  if (kinds.length && !kinds.includes(F.kind)) F.kind = kinds[0];
+  const cur = F.cur ? `<b>Building:</b> a ${FAB_NAME[F.cur.kind].toLowerCase()}${F.cur.auto ? ' for a launch pad that needs one' : ''}, ${Math.min(99, Math.floor(F.t / FAB.T[F.cur.kind] * 100))}%.` : F.wait ? `<span class="a">Next rocket: ${F.wait}.</span>` : 'Idle.';
+  lines.push(cur);
+  if (F.q.length) lines.push(`On order: ${F.q.length} (${['oneway', 'reuse'].map(k => [k, F.q.filter(x => x === k).length]).filter(x => x[1]).map(([k, n]) => `${n} ${FAB_NAME[k].toLowerCase()}${n > 1 ? 's' : ''}`).join(', ')}).`);
+  if (F.st) lines.push(`<span class="g">${F.st} one-way rocket${F.st > 1 ? 's' : ''} ready here:</span> haulers carry ${F.st > 1 ? 'them' : 'it'} to empty launch pads.`);
+  const away = game.shuttles.filter(sh => sh.w === WORLD && sh.at === b.i && (sh.state === 'landed' || sh.state === 'tow'));
+  if (away.length) lines.push(away[0].note ? `<span class="a">A reusable rocket waits here: ${away[0].note.toLowerCase()}.</span>` : 'A reusable rocket is being towed to a launch pad.');
+  lines.push('It also makes each launch pad\'s first rocket, and the rockets a pad\'s job needs, by itself.');
+  for (const k of ['oneway', 'reuse']) {
+    const why = fabWhy(k, C);
+    if (k === 'reuse' && !game.research.done.has('reusable')) continue;   // not shown until it's researched
+    btns.push({ label: (F.kind === k ? '● ' : '') + FAB_NAME[k], tip: why || costText(fabCost(k, C)), cls: F.kind === k ? 'mini sel' : 'mini dim', off: !!why, act: () => { setFabKind(b.i, k); refreshCard(true); } });
+  }
+  const why = fabWhy(F.kind, C);
+  btns.push({ label: 'Make one', tip: why || `a ${FAB_NAME[F.kind].toLowerCase()} · ${costText(fabCost(F.kind, C))}`, cls: why ? '' : 'go', off: !!why || F.q.length >= FAB.maxQ, act: () => { fabMakeOne(b.i); refreshCard(true); } });
+  if (F.q.length) btns.push({ label: 'Cancel one', tip: 'the last one ordered', act: () => { fabCancel(b.i); refreshCard(true); } });
 }
 // the card's text and buttons (left alone when nothing changed, so a refresh never swallows a tap)
 function fillCard(lines, btns) {
@@ -17604,10 +17751,10 @@ const TUT_STEPS = {
       text: `Later on, a <b>central computer</b> speeds up research and saves power. Upgrade it far enough and it becomes an AI that can run things for you: building, trade, war, even reshaping roads. Data centers and power make it smarter. Keep an eye on it.` },
     { title: 'Missiles and walls', pic: ['silo', 'mortar', 'fort'],
       text: `Cannons and machine guns fire by themselves. Missile silos you aim: <b>Command → Fire</b>. With Masonry you can build walls between two fortresses (${say('click', 'tap')} a fortress and choose <b>Build a wall</b>). Walls stop haulers too: they go through the fortresses, so think where your roads run.` },
-    { title: 'Space', pic: ['pad', 'rocket', 'lpad'],
-      text: `Far up the research tree: launch pads, rockets and colonies on the Moon and beyond, each its own territory with its own landing pad. Getting things there takes rockets, patience, and fuel.` },
+    { title: 'Space', pic: ['rocketfab', 'rocket', 'pad'],
+      text: `Far up the research tree: launch pads, rockets and colonies on the Moon and beyond, each its own territory with its own landing pad. Rockets are built at a <b>rocket factory</b> (pick the kind, press <b>Make one</b>) and haulers wheel them out to the launch pads. Getting things there takes rockets, patience, and fuel.` },
     { title: 'Reusable rockets', pic: ['pad', 'shuttle', 'lpad'],
-      text: `Bought at a launch pad, they work like boats between ports: once a world has a launch pad or landing pad of yours, they fly back and forth by themselves, always full, bringing what your territories ask for and what they're short of. Need the pad for something else? <b>Pause</b> it: the menu that appears lets a one-way rocket go first, or sends the reusable rocket to <b>settle</b> a new spot with a big load of your choice (it won't come back). A <b>freight pad</b> keeps a pad for reusable rockets only.` },
+      text: `Made at a rocket factory, they work like boats between ports: once a world has a launch pad or landing pad of yours, they fly back and forth by themselves, always full, bringing what your territories ask for and what they're short of. Need the pad for something else? <b>Pause</b> it: the menu that appears lets a one-way rocket go first, or sends the reusable rocket to <b>settle</b> a new spot with a big load of your choice (it won't come back). A <b>freight pad</b> keeps a pad for reusable rockets only.` },
     { title: 'Playing with a friend', pic: ['person', 'person'],
       text: `<b>New map → Multiplayer</b>: one of you taps <b>Host a game</b> and gets a code; the other taps <b>Join a game</b> and types it. <b>Rivals</b>: you each run your own realm, as neighbours (friendly or not). <b>Co-op</b>: you run one empire together.` },
     { title: 'All done!', pic: ['rocket', 'settle1'], last: true,
@@ -18888,7 +19035,7 @@ function toGuestView(sv, nid) {
 }
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
-const MP_ORDERS = ['orderRocket', 'cancelRocket', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
+const MP_ORDERS = ['orderRocket', 'cancelRocket', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
   'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'marketTrade', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'setPadPaused', 'shuttleAside', 'settleShuttle', 'stopPadSupply', 'setPadSupply', 'setPadOnly', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call

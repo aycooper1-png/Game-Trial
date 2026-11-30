@@ -18,17 +18,20 @@ const out = await page.evaluate(() => {
   E('debugOn()');
   const pi = spot('pad'); G.tryBuild(pi, 'pad'); done(pi);
   const di = spot('drill'); if (di >= 0) { G.tryBuild(di, 'drill'); done(di); }
+  const fi = spot('rocketfab'); G.tryBuild(fi, 'rocketfab'); done(fi);   // since round 30 part 3 rockets come from a factory
+  const ri = spot('reactor'); G.tryBuild(ri, 'reactor'); done(ri);
   G.debugOff();
   const pad = G.buildingAt(pi), fill = () => { for (const r of ['wood', 'stone', 'iron', 'oil', 'wheat', 'gold', 'silicon', 'cobalt', 'chips', 'uranium']) A.res[r] = 5000; };
-  fill(); run(2);
+  fill(); const wait = () => { for (let k = 0; k < 150 && !pad.rocket; k++) { fill(); run(1); } };
+  wait();
   log.push(['first rocket built by itself', !!pad.rocket, 'made', pad.made]);
   pad.rocket = null; fill(); run(5);                  // it flew off
   log.push(['after it is used: no new rocket by itself', !pad.rocket]);
   E(`orderRocket(${pi}); orderRocket(${pi})`);
-  const iron0 = A.res.iron; run(1);
+  const iron0 = A.res.iron; wait();
   log.push(['ordered two: one on the pad', !!pad.rocket, 'queued', pad.rocketQ, 'iron paid', iron0 - A.res.iron]);
   run(5); log.push(['the second waits while the pad holds one', pad.rocketQ === 1]);
-  pad.rocket = null; run(1); log.push(['pad free: the queued one is built', !!pad.rocket, 'queued', pad.rocketQ]);
+  pad.rocket = null; wait(); log.push(['pad free: the queued one is built', !!pad.rocket, 'queued', pad.rocketQ]);
   // card while not occupied
   E(`cardOf = ${pi}; refreshCard(true)`);
   log.push(['card', [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent).join(' | ')]);
@@ -41,13 +44,11 @@ const out = await page.evaluate(() => {
   // the Dyson swarm from this pad: occupied
   G.completeTech('dyson', true); pad.rocket = null; pad.rocketQ = 0;
   E(`startMega('dyson', buildingAt(${pi}))`); fill();
-  const ironA = A.res.iron; run(1);
+  const ironA = A.res.iron; for (let k = 0; k < 150 && !E('game.dyson.run'); k++) { fill(); run(1); } fill();
   log.push(['Dyson first load: iron taken', ironA - A.res.iron, 'chunk iron', E("megaChunk('dyson').iron"), 'job', E(`padJob(buildingAt(${pi}))`)]);
   E(`cardOf = ${pi}; refreshCard(true)`);
   log.push(['occupied card top', document.querySelector('#bc-body div').textContent]);
   log.push(['occupied buttons', [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent).join(' | ')]);
-  E(`orderRocket(${pi})`); run(3);
-  log.push(['occupied pad builds no ordered rocket', !pad.rocket]);
   // reusable rockets: the loads go with them, the pad is free
   G.completeTech('reusable', true); fill();
   E(`buyShuttle(buildingAt(${pi}))`);

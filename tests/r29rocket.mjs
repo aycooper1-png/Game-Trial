@@ -22,6 +22,8 @@ const s1 = await page.evaluate(() => {
   E('debugOn()');
   const pi = spot('pad'); G.tryBuild(pi, 'pad'); done(pi);
   const ci = spot('computer'); G.tryBuild(ci, 'computer'); done(ci);
+  const fi = spot('rocketfab'); G.tryBuild(fi, 'rocketfab'); done(fi);   // rockets come from a factory (round 30, part 3)
+  const ri = spot('reactor'); G.tryBuild(ri, 'reactor'); done(ri);
   G.debugOff();
   for (const t of ['reusable', 'domes']) G.completeTech(t, true);
   window.__fill = () => { for (const r of ['wood', 'stone', 'iron', 'oil', 'wheat', 'gold', 'silicon', 'cobalt', 'chips', 'uranium']) A.res[r] = 5000; A.people = Math.max(A.people, 200); };
@@ -45,7 +47,7 @@ ok(b1.some(t => t === 'Let a one-way rocket use the pad') && b1.some(t => t.star
 await click('Let a one-way rocket use the pad');
 const s4 = await page.evaluate(() => {
   const G = window.__game, g = G.game, pad = G.buildingAt(window.__pi), sh = g.shuttles[0], run = s => { for (let k = 0; k < s * 20; k++) { __fill(); G.tick(0.05); } };
-  const st0 = sh.state; run(2);
+  const st0 = sh.state; for (let k = 0; k < 120 && !pad.rocket; k++) run(1);   // the factory builds it and a hauler brings it
   const busy = (0, eval)(`padBusy(buildingAt(${window.__pi}))`), rocket = !!pad.rocket;
   pad.rocket = null; run(1);                          // the one-way rocket flew
   return { st0, busy, rocket, after: sh.state, paused: pad.paused };

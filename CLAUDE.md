@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-29 (round 30 part 2, v48).
+Last updated: 2026-11-29 (round 30 part 3, v49).
 
 ---
 
@@ -175,7 +175,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 48 on 2026-11-29). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 49 on 2026-11-29). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -492,6 +492,16 @@ lines). The order of sections in the file:
   `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
   on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
   Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **Round 30 part 3 (v49), rocket factories** (just before `stepPads`): `FAB` (times, queue max), `FAB_NAME`, `fabsOf(C)`,
+  `fabState(b)` (`b.fab = { kind, q: [kinds], cur: { kind, auto }, t, st (one-way rockets ready), out, wait }`, saved as
+  `fab` with rockets on haulers counted back into `st`), `fabKinds`, `padFree(p)`, `padWants(p)`, `fabCost`, `fabWhy`, orders
+  `setFabKind(i, kind)` / `fabMakeOne(i)` / `fabCancel(i)` (in `MP_ORDERS`), `stepFabs(dt)` (called before `stepPads` in
+  `tick`), `fabHaulJob` (step 1c2 of `carNextJob`: job `rocketHaul` `{ fab, pad, on }`, acts `loadRk` / `dropRk` in
+  `carArrive`, undone in `dropCarJob` / `rocketBack`), `p.rkIn` (the hauler bringing a pad its rocket; not saved),
+  `fabCard` (card), the factory branch and the OCCUPIED sign in `drawPadRockets`, `.occupied` / `.sel` / `.dim` in
+  `style.css`. Shuttles on the ground waiting for a tow are now saved as such (`gr`, `at`). `stepPads` no longer builds
+  rockets; `stepMega`'s one-way branch takes `b.rocket`. `orderRocket` / `cancelRocket` / `buyShuttle` remain as functions
+  (used by `shuttleAside` and tests) but have no buttons.
 - **Round 30 part 2 (v48):** `asExp` (set by `tilePath`), `landWay` (one 400,000 search), `v.reroute` (handled at the top
   of the moving part of `stepCars`, set by `aiDoRoads` for haulers whose `v.via` holds the relaid road), `onTop` in
   `drawVehicles`, button `tip` in `fillCard` (`.tipped` / `small`). **Give a new card button a `tip` when its words don't
@@ -1071,7 +1081,8 @@ The owner's eight items and answers (close to their words):
 4. **Answers from nations** (trades, asking for goods, demands, joining a war, treaties: all of them) stay on screen
    until tapped: yes / no / counter-offer, why, and what follows. **Keep it simple.** A short list of recent replies on
    each nation's panel: yes.
-5. **Disposable rockets:** the first on **each pad** is built automatically; after that each is ordered with a button
+5. **Disposable rockets** (*since round 30 part 3 they are built at a rocket factory, not on the pad; the rules below
+   still decide which pads get one by themselves*): the first on **each pad** is built automatically; after that each is ordered with a button
    on the pad, **several can be queued**, but **never more than one rocket on a pad** (the rest wait their turn). Same
    cost each time, cut by the territory's computer: **M.C.C.S. 5%, Q.C.A. 10%, C.A.I.S. 15%** (owner's numbers). A pad
    busy with a many-launch job (Dyson swarm, Alcubierre drive) is **occupied**: its card says so at the top, every
@@ -1197,7 +1208,7 @@ The owner's answers (close to their words):
   one of your territories joins it (notice "… joined X"), without the greenhouse farm. Freight pad = the old "reusable
   rockets only" (teal, label "Freight pad"; no one-way rockets, no colonies, no settling from it).
 
-### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48)
+### Round 30 (2026-11-29): a long list; done in parts (part 1 published v47, part 2 v48, part 3 v49)
 The owner sent 11 items. Answers so far (close to their words):
 - **3 Launch pad modes:** "ok" to the AI's view (two modes, each showing only its own buttons; with 5 and 6 one redesign).
 - **4 Space stations:** explained (people count double for research; supplies bring people, wood, stone, iron; the stock
@@ -1268,8 +1279,24 @@ The owner sent 11 items. Answers so far (close to their words):
   0.54 of real time, now 0.81 (zoomed in 0.88 → 0.99, and no 3 s stalls); a zoomed-out frame 187 → 14 ms. `perf_eq`
   identical on `owner-lag` and `friend-freeze`, and on this game without a road relay. Card buttons take `tip` (small
   print under the words, `.tipped` in `style.css`, same height as a one-line button); every launch pad button has one.
-  **Not built yet:** the rocket factory (the owner asked to confirm it was in: it is not), pad modes, OCCUPIED banner, job
-  queue, navigation menu, trade screen, research changes.
+- **Part 3 (v49): the rocket factory and the OCCUPIED banner** (owner: "Great, now let's move onto the next steps", after
+  the AI's plan below was given in the part 2 report). **No launch pad builds rockets any more.** A new building, the
+  **Rocket factory** (Space, Spaceflight; *AI's numbers*: 100 stone, 120 iron, 6 chips, 8 MW; short of power it works
+  slower, down to a tenth), builds the kind picked on its card: **One-way rocket** (home only; same price as before,
+  `rocketCost`, computer discount kept) or **Reusable rocket** (once researched; `CFG.shuttle.cost`; needs a central
+  computer somewhere). The picked kind is lit, the others greyed but tappable to switch (*AI's reading* of "the rest
+  greyed out"). **Make one** queues one of the picked kind (up to 20, *AI's*); **Cancel one** takes the last back. By
+  itself the factory builds one-way rockets for pads that want one: a pad's first, a pad with a job (station supply, a
+  megaproject) and rockets ordered on a pad before factories existed (`rocketQ`). *AI's numbers:* 20 s a one-way rocket,
+  45 s a reusable one. Finished one-way rockets wait at the factory (drawn there, "N rockets ready") until a **hauler**
+  carries one to an empty pad (wanting pads first, then the nearest); a finished reusable rocket is **towed** to a pad
+  like one that has landed. **Megaprojects** now need a factory rocket on their pad for each load (it is used up; the
+  iron for the rocket is paid at the factory), so two megaprojects share one factory's output and take longer than
+  before. A pad busy with a job shows **OCCUPIED** in big letters at the top of its card and over the pad on the map
+  (from zoom 2). The pad card lost **Order a rocket**, **Cancel one** and **Buy a reusable rocket**; its lines say where
+  rockets come from. The tutorial's Space and Reusable rockets steps say so too. The in-game AI and computer nations
+  don't build factories (they never used rockets).
+  **Not built yet:** pad modes and the launch job queue, navigation menu, trade screen, research changes.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1372,6 +1399,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Round 30 part 3: `r32fab` (phone: no factory, no rocket; the factory builds a pad's first rocket and a hauler brings
+    it; Make one; a spare waits at the factory; a reusable one is made and towed; the pad card sells nothing; a Dyson pad
+    is OCCUPIED and its load goes up on a factory rocket). Tests that need rockets now build a factory and a reactor:
+    `r10` (also given 1,000 s to finish both megaprojects), `r26rocket` (waits instead of fixed times), `r29rocket`.
   - Round 30 part 2: `r31friend` (the friend's 4,000-hauler game: a forced C.A.I.S. road relay keeps every step under
     1 s (2.7 s on v47); 501 planes drawn zoomed out quickly). Pass a port to run it against the published code.
   - Round 30 part 1: `r30` (phone: one button per bridge end, the first end lays the deck road, then only the other end is
@@ -1449,6 +1480,9 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- Round 30 part 3: old saves with launch pads and no factory get no new rockets until a factory is built (the pad card
+  says so); a megaproject under way in such a save stalls until then. Rocket haulers aren't saved mid-trip (the rocket
+  counts back at the factory). Not seen on a real iPhone or in co-op between two devices.
 - Round 30 part 2: the friend's game still runs below real time zoomed out (0.8 of real time here; slower on a phone):
   4,000 haulers each cost something every step, and many cross roadless islands, so their long routes over land are
   searched tile by tile (still ~30% of a step). Not proven what the friend meant by "glitch" (no description); the 3 s

@@ -582,6 +582,11 @@ body.cutting #cut { display: block; }
 body.cutting > *:not(#game):not(#cut) { visibility: hidden !important; }
 .ins-name { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; font-size: 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.35); color: #fff; }
 #bc-btns button.mini { font-size: 12px; padding: 4px 9px; min-height: 0; }
+/* the rocket factory's kind of rocket: the picked one lit, the others greyed (still tappable, to switch) */
+#bc-btns button.sel { border-color: #f2c14e; color: #f2c14e; }
+#bc-btns button.dim { opacity: 0.45; }
+/* a launch pad busy with a long job: OCCUPIED in big letters at the top of its card */
+#bc-body .occupied { font-size: 22px; font-weight: 900; letter-spacing: 3px; color: #ff9b4a; text-align: center; border: 2px solid #ff9b4a; border-radius: 8px; padding: 4px 0; margin: 2px 0 6px; }
 .dp-replies { font-size: 12px; line-height: 1.35; margin: 2px 0 8px; }
 .dp-replies > div { padding: 3px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
 .note.stay { border-left: 3px solid #f2c14e; }
