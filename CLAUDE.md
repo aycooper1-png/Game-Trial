@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (plain alien files for other AIs, v58).
+Last updated: 2026-11-30 (aliens redrawn from the owner's reference pictures, v59).
 
 ---
 
@@ -172,13 +172,13 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `tests/` | Playwright test scripts (section 5). Not loaded by the game. |
 | `CLAUDE.md` | This file. `AGENTS.md` points here (other AI tools look for that name). |
 | `save.html` | **Send my game** (round 22): a small page of its own (no game code) that packs the saved game into a link, or a file when it is too big for a message, and opens one someone sent. Reads the save straight from `localStorage`, so it works even when the game won't run. |
-| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences; their texts in `RACES` (in the page), the pictures in `aliens-art.js` (`PIC`: SVG drawn in script, one section per race; since round 3 each picture is `P(() => body, { bloom, vig, grain })`, whose helpers put their gradients and filters in that picture's own `<defs>` (`def`, `once`): gradients `lg`/`rg` (shape box) and `lgu`/`rgu` (picture coordinates); filters `filt`/`filtU`, `bl`/`blU` (blur), `glowF`, `tex(palette, o)` (noise mapped to a palette, clipped to the shape), `cloud`, `cumulus`/`clouds` (lit clouds), `skin(o)` (lit, textured surface) with ready materials `M.flesh`, `M.wet`, `M.soft`, `M.chitin`, `M.metal`, `M.shell`, `M.rock`, `M.scale`, `M.feather`, `M.cloth`; scenery `space`, `stars`, `planet(cx, cy, r, o)` with palettes `PL`, `terrain`, `relief`, `rays`, `motes`, `shd`, `cap` (caption, shrinks to fit); shapes `cr` (smooth curve), `limb` (tapered limb); the in-game views `ground`, `water`, `terr`, `shade`, `vol`, `pill`, `call`, `badge`, `pixels`, `mapRelief`, `blob`, `vn`; per-race helpers such as `shroom`, `zooid`, `armPts`, `smoker`, `plumage`, `probe`, `helix`, `kraal`, `leviathan`, `mawFinger`, `sporeTower`, `bloomFilm`). The page shows each picture as an `<img>` (a data URL), so the browser draws it once. **The lighting filters depend on the drawing scale: tune them by looking at the picture at phone size.** Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
-| `aliens/` | **Plain copy of the alien designs for any AI** (owner, 2026-11-30: other AIs such as free ChatGPT couldn't see the pictures, which `aliens.html` draws with script). Made by `tools/render-aliens.mjs` from `aliens.html` and `aliens-art.js`: `aliens/pics/<picture>.jpg` (every picture, 900 × 600), `aliens/sheets/<race id>.jpg` (one image per race: its pictures and all its text), `aliens/sheets/all-portraits.jpg`, `aliens/index.html` (a page with no scripts) and `aliens/README.md` (all the text, with full links to every image). **Whenever you change the aliens, serve the repo and run `node tools/render-aliens.mjs`, and commit the result**, or this copy goes out of date. Link: https://aycooper1-png.github.io/Game-Trial/aliens/ |
+| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences; their texts in `RACES` (in the page), the pictures in `aliens-art.js` (`PIC`: SVG drawn in script, one section per race; since round 3 each picture is `P(() => body, { bloom, vig, grain })`, whose helpers put their gradients and filters in that picture's own `<defs>` (`def`, `once`): gradients `lg`/`rg` (shape box) and `lgu`/`rgu` (picture coordinates); filters `filt`/`filtU`, `bl`/`blU` (blur), `glowF`, `tex(palette, o)` (noise mapped to a palette, clipped to the shape), `cloud`, `cumulus`/`clouds` (lit clouds), `skin(o)` (lit, textured surface) with ready materials `M.flesh`, `M.wet`, `M.soft`, `M.chitin`, `M.metal`, `M.shell`, `M.rock`, `M.scale`, `M.feather`, `M.cloth`; scenery `space`, `stars`, `planet(cx, cy, r, o)` with palettes `PL`, `terrain`, `relief`, `rays`, `motes`, `shd`, `cap` (caption, shrinks to fit); shapes `cr` (smooth curve), `limb` (tapered limb); the in-game views `ground`, `water`, `terr`, `shade`, `vol`, `pill`, `call`, `badge`, `pixels`, `mapRelief`, `blob`, `vn`; per-race helpers such as `shroom`, `zooid`, `armPts`, `smoker`, `plumage`, `probe`, `helix`, `kraal`, `leviathan`, `mawFinger`, `mawArm` (an eating tentacle: segments, legs, the maw), `sporeTower`, `bulbStalks`, `bloomFilm`). Each race in `RACES` may have `refs` (the owner's reference pictures in `aliens/ref/`, shown on the card above the drawings). The page shows each picture as an `<img>` (a data URL), so the browser draws it once. **The lighting filters depend on the drawing scale: tune them by looking at the picture at phone size.** Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
+| `aliens/` | **Plain copy of the alien designs for any AI** (owner, 2026-11-30: other AIs such as free ChatGPT couldn't see the pictures, which `aliens.html` draws with script). Made by `tools/render-aliens.mjs` from `aliens.html` and `aliens-art.js`: `aliens/pics/<picture>.jpg` (every picture, 900 × 600), `aliens/sheets/<race id>.jpg` (one image per race: its pictures and all its text), `aliens/sheets/all-portraits.jpg`, `aliens/ref/` (the owner's reference pictures, cut from the sheets they made with ChatGPT: `<id>-look.jpg`, `<id>-game.jpg`, `velshari-mockup.jpg`; not made by the tool), `aliens/index.html` (a page with no scripts) and `aliens/README.md` (all the text, with full links to every image). **Whenever you change the aliens, serve the repo and run `node tools/render-aliens.mjs`, and commit the result**, or this copy goes out of date. Link: https://aycooper1-png.github.io/Game-Trial/aliens/ |
 | `tools/` | Scripts for the AI, not loaded by the game: `render-aliens.mjs` (above). |
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 58 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 59 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1488,6 +1488,23 @@ The owner sent 11 items. Answers so far (close to their words):
   tongue round a hauler, fingers from its back and from the ground, grasping limbs with too many fingers. The Vel'Shari now
   stand in a bazaar inside their ring (its floor rising into the sky); the Arbiter is a head-and-shoulders portrait in a hall
   of judgement; the Kraal soldier has spines; the Leviathan has a veined sail and feeding fringe. Texts unchanged.
+- **Aliens, round 4 (owner, 2026-11-30): redrawn from the owner's reference pictures.** The owner sent pictures made with
+  ChatGPT (four versions of a sheet of all 14, sheets of their in-game look, a game-screen mock-up, two late sheets for the
+  Gravemaw and the Leviathan) plus four inspiration pictures (one signed by a real artist, Alex Ries, so only the idea was
+  borrowed; those four are not on the page). Answers: (1) **where the versions differ, the latest wins** (the Leviathan:
+  a galaxy-skinned whale-shark); (2) **the Gravemaw keeps its listening-fingers; the pale, many-legged beast with the huge
+  jaws is its eating tentacle: the maw is one of a few tentacles, in addition to the fingers** (the owner rejected the
+  purple sucker tentacle); (3) in-game views **stay drawn from above** (not the angled view of the references);
+  (4) **the reference pictures go on the cards for now, with the new drawings too**; the AI may adjust designs to fit the
+  original descriptions ("a lot of discretion"). *Done (AI's designs):* Vel'Shari bird-headed with red-gold crest plumes,
+  eyed tail plumes, purple-blue skin, gold-and-blue spires; Lumen float with a golden honeycomb lattice; Stoneborn with
+  blue crystals along the back; Mycelari violet caps veined with light; Thalassi blue-violet with golden lights and a
+  sunken spire city; Skaari gold-bronze hackles, red crest, blued steel, snowy mountains; Arbiters grey, robed, with a staff
+  and blue light (the beam stays green); Remnant black with red eye clusters; Choir a turning vortex of strands above its
+  star; Archive's portrait is now its avatar of light in turning rings (the Matrioshka brain became its home picture);
+  Leviathan the galaxy whale-shark; Gravemaw: body never seen, listening-fingers, and eating tentacles = segmented arms
+  with legs down both sides ending in a maw (armoured head, hooked teeth, two curved mandibles, blind eyes); Bloom with
+  stalks of glowing bulbs. Texts updated to match.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls

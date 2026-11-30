@@ -13,7 +13,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** friendly, shrewd · **Size:** 3.2 m tall · **Home:** a water moon (lost); now caravan-rings · **Lifespan:** 120 years · **Numbers:** about 40 million, in 9 rings
 
-**Who they are:** Tall, six-limbed traders: four thin legs, two long arms, a long neck. They talk with sound and with colour: patterns ripple over their skin as they speak. Their home moon was ruined long ago, so their whole people lives in huge rotating rings that travel from star to star.
+**Who they are:** Tall, six-limbed traders with a bird-like head: four thin legs, two long arms, a long curved neck, a hooked beak, a crest of long red and gold plumes, and a tail of eyed plumes behind. Their skin shimmers purple and blue, and they talk with sound and with colour: patterns ripple over it as they speak. Their home moon was ruined long ago, so their whole people lives in huge rotating rings, full of golden spires, that travel from star to star.
 
 **Their settlements:** Caravan-rings: cities shaped like wheels, kilometres across, spinning so that the people inside feel gravity. Markets fill the inner rim; freighters dock at the hub.
 
@@ -29,8 +29,8 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 - Never forget a broken deal: cheat them once and no Vel'Shari ring will deal with you again.
 
 **What you would see in the game:**
-- **Bazaar dome:** a striped golden dome on rented coast: their trade post; tap it to trade
-- **Mooring mast:** a tall spire where their freighters tie up; on the map a gold square on another nation's coast
+- **Bazaar dome:** a golden dome with a blue crystal heart, on rented coast: their trade post; tap it to trade
+- **Mooring mast:** a tall golden spire where their freighters tie up; on the map a gold square on another nation's coast
 - **Contract vault:** a crystal pyramid that keeps every deal; break one and it goes dark
 - **Sail-sled:** a ground-effect barge with a sail, gliding over sea and flat land: their haulers
 - **Escort skiff:** hired guards; they never start fights, and they cost gold by the minute
@@ -41,7 +41,12 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/velshari.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-game.jpg
+- A game screen: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-mockup.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_map.jpg
@@ -81,7 +86,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/lumen.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/lumen-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/lumen-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_map.jpg
@@ -95,7 +104,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** blunt, patient, never forgets · **Size:** 1.2 m tall, 900 kg · **Home:** a super-Earth (2.5 g) · **Lifespan:** 600 years · **Diet:** rock: iron, sulfur, nickel
 
-**Who they are:** Low, broad, six-legged, with a shell of iron minerals grown into their skin. They eat rock and live on the energy in it. They move slowly, think slowly and live for six hundred years.
+**Who they are:** Low, broad, six-legged, with a shell of iron minerals grown into their skin. They eat rock and live on the energy in it; blue crystals grow out of the ridge of their backs from the silica they eat. They move slowly, think slowly and live for six hundred years.
 
 **Their settlements:** Deep cities bored straight down into the crust, kilometres deep and warmed by the planet's own heat. On the surface you only see vents and a few towers.
 
@@ -123,7 +132,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/stone.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/stone-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/stone-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_map.jpg
@@ -137,7 +150,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** ancient, patient, unsettling · **Size:** a whole continent (speakers 9 m) · **Home:** a warm, wet, dim world · **Lifespan:** unknown; the oldest web may be 200,000 years old · **Thinks at:** about one thought a minute
 
-**Who they are:** One mind spread through a web of fungal threads under a whole continent. Thinking takes hours as signals crawl through the web. To meet you it grows a "speaker", a giant mushroom whose glowing gills flicker as it talks.
+**Who they are:** One mind spread through a web of fungal threads under a whole continent. Thinking takes hours as signals crawl through the web. To meet you it grows a "speaker", a giant mushroom with a violet cap veined with light, whose glowing gills flicker as it talks.
 
 **Their settlements:** Grown cities: spires of living mycelium with shelf-fungus terraces and glowing halls. Nothing is built; everything is grown, and the city is part of the mind.
 
@@ -165,7 +178,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/myco.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/myco-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/myco-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_map.jpg
@@ -179,7 +196,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** shy, gentle, brilliant · **Size:** 6 m arm to arm · **Home:** an ocean under 20 km of ice · **Lifespan:** 300 years · **Senses:** sound, electricity, touch; no eyes for light
 
-**Who they are:** Soft-bodied, eight-armed, with a small brain in every arm as well as the main one. They have never seen the sky. They find their way with sound and by sensing electricity, and they talk in pulses of light.
+**Who they are:** Soft-bodied, eight-armed, blue and violet and dotted with golden lights, with a small brain in every arm as well as the main one. They have never seen the sky. They find their way with sound and by sensing electricity, and they talk in pulses of light.
 
 **Their settlements:** Vent-cities: mineral chimneys grown around hot springs on the sea floor, lit by glowing life. Food comes from the springs, not the sun.
 
@@ -206,7 +223,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/thal.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/thal-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/thal-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_them.jpg
 - In the game: zoomed in (the ice): https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_ground.jpg
 - In the game: under the ice: https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_under.jpg
@@ -220,7 +241,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** proud, aggressive, honour-bound · **Size:** 2.4 m tall · **Home:** a cold, oxygen-rich world · **Lifespan:** 70 years, few reach it · **Numbers:** about 600 million
 
-**Who they are:** Warm-blooded, feathered predators that run down their prey in packs. Every Skaari has a rank, and they climb it by fighting. They are fierce and proud, and they keep their word.
+**Who they are:** Warm-blooded, feathered predators that run down their prey in packs: gold and bronze feathers raised like hackles along the back, a crest of red plumes, armour of blued steel. Every Skaari has a rank, and they climb it by fighting. They are fierce and proud, and they keep their word.
 
 **Their settlements:** Cliff-aeries: fortresses carved into mountain faces, hung with war banners, with ledges where their raiders land.
 
@@ -247,7 +268,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/skaari.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/skaari-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/skaari-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_map.jpg
@@ -261,7 +286,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** cold, lawful, judgemental · **Size:** 3.5 m tall · **Home:** a citadel built around a star · **Lifespan:** effectively unlimited · **Numbers:** few: perhaps 30,000
 
-**Who they are:** The aliens from the cutscenes. Tall, thin and grey-green, with huge eyes. They are millions of years older than humankind, and after so long they are more machine than flesh. They watch young civilisations and punish those who break the laws of their world.
+**Who they are:** The aliens from the cutscenes. Tall, thin and grey, with huge black eyes; they wear long robes traced with blue light and carry staffs of office. They are millions of years older than humankind, and after so long they are more machine than flesh. They watch young civilisations and punish those who break the laws of their world.
 
 **Their settlements:** A citadel-star: their sun half wrapped in shells of courts and halls. The light that leaks out is green.
 
@@ -287,7 +312,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/arb.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/arb-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/arb-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_map.jpg
@@ -301,7 +330,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** patient, calculating, unknowable · **Size:** billions of 20 m probes · **Home:** asteroid belts, any system · **Age:** about a million years · **Numbers:** billions of probes
 
-**Who they are:** The C.A.I.S. of a long-dead civilisation. Billions of self-repairing probes that copy themselves from asteroids. Whatever its makers told it to do, it is still doing, and nobody knows what that was.
+**Who they are:** The C.A.I.S. of a long-dead civilisation. Billions of black, self-repairing spider-probes with clusters of red eyes, which copy themselves from asteroids. Whatever its makers told it to do, it is still doing, and nobody knows what that was.
 
 **Their settlements:** Foundry asteroids: hollowed out from inside, the surface a lattice of factories, a stream of new probes leaving.
 
@@ -328,7 +357,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/rem.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/rem-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/rem-game.jpg
+
+**Pictures drawn for the game:**
 - What it looks like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_map.jpg
@@ -366,7 +399,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/choir.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/choir-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/choir-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_them.jpg
 - In the game: on their star: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_ground.jpg
 - In the game: star map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_map.jpg
@@ -380,7 +417,7 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Temperament:** polite, curious, quietly terrifying · **Size:** shells around a star · **Home:** a dimmed star · **Minds inside:** about 4 trillion · **Age:** 50,000 years since the upload
 
-**Who they are:** A people who uploaded their minds into computers wrapped around their sun, trillions of them, living in worlds they imagine. They have no interest in land or goods, only in knowledge and in things they have never seen.
+**Who they are:** A people who uploaded their minds into computers wrapped around their sun, trillions of them, living in worlds they imagine. To speak with you it sends an avatar: a figure of blue light veined with lightning, standing inside turning rings. They have no interest in land or goods, only in knowledge and in things they have never seen.
 
 **Their settlements:** Shells of computers around a star, each living on the leftover heat of the one inside. To talk, they send an avatar, a figure of light.
 
@@ -405,12 +442,16 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/arch.jpg
 
-**Pictures:**
-- What it is: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_them.jpg
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/arch-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/arch-game.jpg
+
+**Pictures drawn for the game:**
+- Its avatar: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_them.jpg
 - In the game: on your world: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_ground.jpg
 - In the game: star map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_map.jpg
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_space.jpg
-- Inside it: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_home.jpg
+- Its home: a Matrioshka brain: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_home.jpg
 - What it trades: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_tech.jpg
 
 ## The Kraal Swarm (Monster)
@@ -444,7 +485,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/kraal.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/kraal-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/kraal-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_map.jpg
@@ -458,14 +503,14 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Danger:** high, in space · **Size:** 3 km long · **Home:** asteroid belts; they drift between stars · **Lifespan:** tens of thousands of years · **Size:** 3 km
 
-**What it is:** Huge creatures that live in space itself. They graze on metal-rich asteroids, and cross from star to star over thousands of years on sails of thin membrane. Usually slow and harmless, until they smell metal and heat.
+**What it is:** Huge creatures shaped like whale-sharks that live in space itself. Their dark skin is speckled with glowing points, so they look like a piece of the galaxy swimming past. They graze on metal-rich asteroids, and cross from star to star over thousands of years with their ridged fins spread as sails. Usually slow and harmless, until they smell metal and heat.
 
 **Where it lives:** Feeding grounds: asteroid belts, half eaten.
 
 **Its weapons:**
 - They sense metal and engine heat from far away.
 - A maw that cuts through rock and steel.
-- Membrane sails that catch starlight.
+- Ridged fins that spread as sails to catch starlight.
 
 **In the game it could:**
 - Eat space stations, docking stations and rockets in flight.
@@ -481,7 +526,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/lev.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/lev-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/lev-game.jpg
+
+**Pictures drawn for the game:**
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_them.jpg
 - In the game: in orbit: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_ground.jpg
 - In the game: system map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_map.jpg
@@ -494,14 +543,14 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Danger:** high, on the ground · **Size:** 60 m · **Home:** under the surface of a far world · **Senses:** blind; it hears through its fingers
 
-**What it is:** A bloated, pale, half-see-through burrower, its dark organs showing through the skin. It has no eyes that work, only clusters of milky ones gone blind. From its back grow dozens of long, jointed "listening-fingers" that it pushes up through the soil all round its hunting ground: they twitch at every footstep. When one twitches hard enough, it rises underneath, and its mouth peels open in four flaps lined with hooked teeth, rows going down the throat, and a barbed tongue drags whatever was standing there into the dark.
+**What it is:** You never see its body: a bloated, pale, half-see-through thing deep in the dark below, its organs showing through the skin. What you see are its arms. Dozens of long, jointed "listening-fingers" that it pushes up through the soil all round its hunting ground: they twitch at every footstep. And a few eating tentacles: thick arms of pale armoured segments with a fringe of small grasping legs down both sides, each ending in a maw, an armoured head with blind milky eyes, jaws that open wide on rows of hooked teeth, and two great curved mandibles. When a finger twitches hard enough, an eating tentacle bursts up underneath, its legs grab whatever was there, and it drags it down into the dark.
 
 **Where it lives:** Kilometres of tunnels under a whole region. Its egg sacs hang in the dark below; a nest means more of them next year.
 
 **Its weapons:**
 - Listening-fingers: it feels vibration from kilometres away.
-- The four-flap jaw and the barbed tongue.
-- Grasping side-limbs with too many fingers, to hold prey while it sinks.
+- Three to five eating tentacles, each ending in a maw: jaws of hooked teeth and two great curved mandibles.
+- A fringe of grasping legs down every eating tentacle, to hold its prey while it pulls it under.
 
 **In the game it could:**
 - Take buildings, haulers and troops from below on a world you colonise.
@@ -512,15 +561,19 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 **What you would see in the game:**
 - **Listening-fingers:** the warning: pale, jointed fingers poking up through the ground in a ring round a busy mine or road
 - **Cracks:** the ground splits under the place it is about to take
-- **The burst:** it rises, its mouth peels open in four flaps, and whatever was there is dragged down
+- **Eating tentacle:** the burst: a thick, many-legged arm comes up with a maw at its end, and whatever was there is dragged down
 - **A crater with drag marks:** what is left behind
 - **On the map:** tremor rings where it moves: only visible if you build seismographs
 
-**Why it could be real:** Every part has a real model on Earth. The bobbit worm, up to 3 m long, buries itself in the sea floor and bursts up to seize fish with snapping jaws. Star-nosed moles feel their way with fleshy feelers; antlions and scorpions hunt by feeling vibration in sand; hagfish have rows of hooked teeth; many cave animals have lost their eyes. Big bodies are easier to support underground.
+**Why it could be real:** Every part has a real model on Earth. The bobbit worm, up to 3 m long, buries itself in the sea floor and bursts up to seize fish with snapping jaws. Star-nosed moles feel their way with fleshy feelers; antlions and scorpions hunt by feeling vibration in sand; hagfish have rows of hooked teeth; many cave animals have lost their eyes. Big bodies are easier to support underground. Centipedes and woodlice show how armoured segments and many small legs work together.
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/maw.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/maw-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/maw-game.jpg
+
+**Pictures drawn for the game:**
 - What it looks like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_map.jpg
@@ -557,7 +610,11 @@ Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/).
 
 **Sheet:** https://aycooper1-png.github.io/Game-Trial/aliens/sheets/bloom.jpg
 
-**Pictures:**
+**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):
+- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/ref/bloom-look.jpg
+- In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/bloom-game.jpg
+
+**Pictures drawn for the game:**
 - What it looks like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_them.jpg
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_ground.jpg
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_map.jpg

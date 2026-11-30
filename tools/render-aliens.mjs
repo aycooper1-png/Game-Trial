@@ -56,7 +56,7 @@ const sheetCss = `body{margin:0;background:#0b0f18;color:#e8edf5;font:17px/1.45 
   p,ul{margin:2px 0}ul{padding-left:20px}li{margin:2px 0}`;
 for (const r of races) {
   await page.setContent(`<html><head><meta charset="utf-8"><style>${sheetCss}</style></head><body><div class="w">
-    <div class="p">${r.pics.map(([p, c]) => `<figure><img src="${BASE}/aliens/pics/${p}.jpg"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
+    <div class="p">${(r.refs || []).slice(0, 2).map(([f, c]) => `<figure><img src="${BASE}/aliens/${f}"><figcaption>Reference (owner's): ${esc(c)}</figcaption></figure>`).join('')}${r.pics.map(([p, c]) => `<figure><img src="${BASE}/aliens/pics/${p}.jpg"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
     <div class="t">${textHtml(r, false)}</div></div></body></html>`);
   await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
   await page.screenshot({ path: path.join(OUT, 'sheets', r.id + '.jpg'), fullPage: true, type: 'jpeg', quality: 85 });
@@ -91,7 +91,8 @@ the zoomed-out map view, and in space, or the nearest equivalent); their home; t
 they hunt or travel).</p>
 ${order.map(c => races.filter(r => r.cat === c).map(r => `<section id="${r.id}">${textHtml(r, false).replace('</h1>', '</h1>')}
 <p><b>Sheet (everything in one image):</b> <a href="sheets/${r.id}.jpg">sheets/${r.id}.jpg</a></p>
-<div class="pics">${r.pics.map(([p, c]) => `<figure><a href="pics/${p}.jpg"><img src="pics/${p}.jpg" alt="${esc(r.name)}: ${esc(c)}"></a><figcaption>${esc(c)} · pics/${p}.jpg</figcaption></figure>`).join('')}</div></section>`).join('\n')).join('\n')}
+<p><b>Reference pictures (the owner's, made with ChatGPT: the look to aim for):</b></p><div class="pics">${(r.refs || []).map(([f, c]) => `<figure><a href="${f}"><img src="${f}" alt="${esc(r.name)}: reference, ${esc(c)}"></a><figcaption>Reference: ${esc(c)} · ${f}</figcaption></figure>`).join('')}</div>
+<p><b>Drawn for the game:</b></p><div class="pics">${r.pics.map(([p, c]) => `<figure><a href="pics/${p}.jpg"><img src="pics/${p}.jpg" alt="${esc(r.name)}: ${esc(c)}"></a><figcaption>${esc(c)} · pics/${p}.jpg</figcaption></figure>`).join('')}</div></section>`).join('\n')).join('\n')}
 </body></html>
 `);
 
@@ -108,7 +109,7 @@ for (const c of order) for (const r of races.filter(x => x.cat === c)) {
     `**${mon(r) ? 'In the game it could' : 'In the game they could'}:**`, ...r.can.map(t => `- ${t}`), '',
     `**What you would see in the game:**`, ...r.units.map(([n, d]) => `- **${n}:** ${d}`), '',
     `**Why it could be real:** ${r.science}`, '',
-    `**Sheet:** ${SITE}/aliens/sheets/${r.id}.jpg`, '', `**Pictures:**`, ...r.pics.map(([p, cap]) => `- ${cap}: ${SITE}/aliens/pics/${p}.jpg`), '');
+    `**Sheet:** ${SITE}/aliens/sheets/${r.id}.jpg`, '', `**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):`, ...(r.refs || []).map(([f, cap]) => `- ${cap}: ${SITE}/aliens/${f}`), '', `**Pictures drawn for the game:**`, ...r.pics.map(([p, cap]) => `- ${cap}: ${SITE}/aliens/pics/${p}.jpg`), '');
 }
 fs.writeFileSync(path.join(OUT, 'README.md'), md.join('\n'));
 console.log('races', races.length, 'pictures', races.reduce((s, r) => s + r.pics.length, 0), errs.length ? errs : 'no errors');

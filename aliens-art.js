@@ -255,90 +255,54 @@ const terrain = (d, pal, o = {}) => `<path d="${d}" fill="#fff" filter="${tex(pa
 Object.assign(PIC, {
   velshari_them() {
     return P(() => {
-      const sk = '#3fb4a8', skD = '#1d5f66';
-      const skinG = lgu([[0, '#7fe3d4'], [0.45, sk], [1, skD]], 150, 10, 190, 130);
-      const legG = lgu([[0, '#4fc3b4'], [1, '#174c52']], 0, 110, 0, 182);
-      const robe = lgu([[0, '#e2a23c'], [0.5, '#b5521f'], [1, '#5c2111']], 0, 96, 0, 132);
-      const L = (pts, w0, w1, fill, sd) => `<path d="${limb(pts, w0, w1)}" fill="${fill}" filter="${M.flesh(sd)}"/>`;
-      const body = cr([[100, 113], [108, 100], [130, 95], [158, 97], [177, 104], [181, 117], [168, 127], [140, 129], [111, 127]], true);
-      const torso = cr([[161, 106], [159, 90], [158, 74], [162, 60], [168, 53], [177, 52], [184, 58], [185, 68], [181, 80], [180, 92], [179, 105]], true);
-      const head = cr([[178, 23], [180, 13], [189, 7], [203, 7], [215, 12], [219, 16], [212, 20], [199, 24], [186, 26]], true);
-      const robeD = cr([[102, 109], [112, 99], [134, 94], [160, 96], [176, 102], [180, 112], [177, 123]], false) + 'L173 127L166 131L158 128L150 132L142 128L134 132L126 128L118 132L110 128L103 129Z';
-      // the floor of the ring rising into the sky far away
-      const band = 'M96 126 Q240 118 300 18 L300 -4 Q262 108 96 131Z';
-      return `
-      <rect width="300" height="200" fill="${lgu([[0, '#0b1330'], [0.35, '#24345f'], [0.62, '#8a6a7a'], [0.66, '#d9a06a'], [1, '#2a1810']], 0, 0, 0, 200)}"/>
-      <path d="${band}" fill="#fff" filter="${tex(['#1f3a2a', '#3d6a3e', '#8a8a52', '#c9b27a'], { f: [0.08, 0.03], seed: 31, k: 1.8 })}"/>
-      ${(() => { seedAt(12); return rep(60, () => { const t = rnd(), x = 96 + t * 204 + rr(-4, 4), y = 128 - Math.pow(t, 2.2) * 132 + rr(-3, 3); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr(0.3, 0.8))}" fill="#ffd98a" opacity="${f1(rr(0.4, 0.9))}"/>`; }); })()}
-      <path d="${band}" fill="${lgu([[0, '#c9a07a', 0.15], [0.5, '#6a7aa8', 0.55], [1, '#22305a', 0.85]], 0, 130, 0, 0)}"/>
-      <!-- the sun-line: a light strip along the ring's axis -->
-      <path d="M-10 6 Q150 -6 310 14" stroke="#fff6d8" stroke-width="2.2" fill="none" filter="${glowF(3, 2)}"/>
-      <path d="M40 -10 L28 130 M262 -10 L282 130" stroke="#8f9bc0" stroke-width="1.2" opacity="0.25"/>
-      <!-- far stalls, lost in the haze -->
-      <g filter="${bl(1.1)}" opacity="0.85">
-        ${(() => { seedAt(5); let s = ''; for (let x = -10; x < 310; x += rr(14, 26)) { const h = rr(8, 20), w = rr(10, 18); s += rnd() > 0.5 ? `<path d="M${f1(x)} 128 v-${f1(h * 0.5)} a${f1(w / 2)} ${f1(h * 0.55)} 0 0 1 ${f1(w)} 0 v${f1(h * 0.5)}z" fill="#4a3448"/>` : `<path d="M${f1(x)} 128 v-${f1(h * 0.6)} l${f1(w / 2)} -${f1(h * 0.4)} l${f1(w / 2)} ${f1(h * 0.4)} v${f1(h * 0.6)}z" fill="#3f2d40"/><path d="M${f1(x + w / 2)} ${f1(128 - h)} v-8 l6 2 l-6 2" stroke="#3f2d40" fill="#b5521f" stroke-width="0.6"/>`; s += `<circle cx="${f1(x + w / 2)}" cy="${f1(128 - h * 0.4)}" r="1.4" fill="#ffcf7a"/>`; } return s; })()}
-      </g>
-      <rect y="100" width="300" height="32" fill="${lgu([[0, '#d9a06a', 0], [0.7, '#d9a06a', 0.35], [1, '#d9a06a', 0]], 0, 100, 0, 132)}"/>
-      <!-- the plaza: patterned stone, worn, in perspective -->
-      <rect y="128" width="300" height="72" fill="#fff" filter="${tex(['#2a1a14', '#4a3226', '#6a4a34', '#8a6a4a'], { f: [0.06, 0.18], seed: 8, k: 1.7 })}"/>
-      <path d="${rep(17, k => `M150 126 L${-200 + k * 44} 200`)}${[131, 135, 141, 150, 163, 180, 200].map(y => `M0 ${y}H300`).join('')}" stroke="#1a0f0a" stroke-width="0.6" opacity="0.5"/>
-      <rect y="128" width="300" height="72" fill="${rgu([[0, '#ffb35a', 0.45], [1, '#ffb35a', 0]], 70, 150, 130)}"/>
-      <!-- two more traders, far off -->
-      <g filter="${bl(0.9)}" opacity="0.8">${[[38, 131, 0.32], [262, 133, 0.38]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-20 0 l2 -18 M-12 0 l-2 -18 M10 0 l-2 -18 M18 0 l2 -18" stroke="#2a2a3a" stroke-width="4"/><ellipse cx="0" cy="-22" rx="24" ry="8" fill="#2a2a3a"/><path d="M8 -26 q2 -30 10 -46 l6 0 q-2 22 -6 46z" fill="#2a2a3a"/><ellipse cx="24" cy="-74" rx="9" ry="5" fill="#2a2a3a"/><path d="M-24 -20 h48 v6 h-48z" fill="#7a3a1a"/></g>`).join('')}</g>
-      <!-- the lantern that lights the scene -->
-      <path d="M58 0 V30" stroke="#2a1a10" stroke-width="1"/>
-      <circle cx="58" cy="42" r="34" fill="${rgu([[0, '#ffc46a', 0.5], [1, '#ffc46a', 0]], 58, 42, 34)}"/>
-      <path d="M50 32 h16 l3 10 l-3 10 h-16 l-3 -10z" fill="${lgu([[0, '#fff0b0'], [1, '#ff9a3a']], 0, 32, 0, 52)}" filter="${glowF(2.5, 1.6)}"/>
-      <path d="M50 32 h16 M48 42 h20 M50 52 h16 M58 32 v20" stroke="#6a2a10" stroke-width="0.7"/>
-      <!-- bokeh from lanterns far behind -->
-      ${(() => { seedAt(44); return rep(14, () => `<circle cx="${f1(rr(0, 300))}" cy="${f1(rr(60, 124))}" r="${f1(rr(2, 5))}" fill="${['#ffcf7a', '#ff9ad5', '#9ff0ff'][Math.floor(rnd() * 3)]}" opacity="${f1(rr(0.15, 0.35))}" filter="${bl(1.2)}"/>`); })()}
-      <!-- shadows on the floor (the lantern is to the left) -->
-      ${shd(150, 181, 50, 6, 0.55)}${shd(200, 186, 40, 3, 0.25)}
+      const skinG = lgu([[0, '#c8a8ff'], [0.35, '#7a5ad8'], [0.7, '#3a2a8a'], [1, '#160e3a']], 120, 30, 200, 180);
+      const legG = lgu([[0, '#9a7ae8'], [0.5, '#4a3aa8'], [1, '#1a1240']], 0, 110, 0, 182);
+      const L = (pts, w, fill, sd) => `<path d="${limb(pts, w)}" fill="${fill}" filter="${M.flesh(sd)}"/>`;
+      const foot = (x, y, c) => `<path d="M${x} ${y - 2} l-7 3 M${x} ${y - 2} l0 4 M${x} ${y - 2} l7 2.4 M${x} ${y - 2} l-2 -4" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`;
+      const body = cr([[98, 106], [112, 94], [140, 90], [166, 92], [182, 100], [180, 114], [160, 122], [128, 122], [104, 116]], true);
+      const head = cr([[188, 30], [196, 22], [208, 22], [216, 28], [230, 36], [246, 46], [242, 48], [226, 44], [212, 42], [200, 42], [190, 38]], true);
+      // the long tail of plumes, each with an eye-spot
+      const plumes = [[-0.25, 96, '#e8b04a'], [-0.05, 104, '#d8605a'], [0.15, 98, '#9a7ae8'], [0.35, 88, '#e8b04a'], [0.55, 78, '#5ad8e8']].map(([a, l, c], i) => { const x0 = 102, y0 = 108, ang = Math.PI * 0.86 + a; const pts = [[x0, y0], [x0 + Math.cos(ang) * l * 0.4, y0 + Math.sin(ang) * l * 0.4 + 8], [x0 + Math.cos(ang) * l * 0.75, y0 + Math.sin(ang) * l * 0.75 + 18], [x0 + Math.cos(ang) * l, y0 + Math.sin(ang) * l + 30]]; const e = pts[3]; return `<path d="${limb(pts, [3, 7, 9, 2])}" fill="${lgu([[0, '#3a2a8a'], [0.6, c], [1, '#fff0c8']], x0, y0, e[0], e[1])}" filter="${M.feather(40 + i)}"/>${rep(10, k => { const t = (k + 2) / 13, P0 = pts[Math.min(2, Math.floor(t * 3))], P1 = pts[Math.min(3, Math.floor(t * 3) + 1)]; const fx = P0[0] + (P1[0] - P0[0]) * ((t * 3) % 1), fy = P0[1] + (P1[1] - P0[1]) * ((t * 3) % 1); return `<path d="M${f1(fx)} ${f1(fy)} l${f1(-3 - k * 0.3)} ${f1(5 + k * 0.4)} M${f1(fx)} ${f1(fy)} l${f1(4 + k * 0.3)} ${f1(3 + k * 0.4)}" stroke="${c}" stroke-width="0.6" opacity="0.8"/>`; })}<ellipse cx="${f1(e[0])}" cy="${f1(e[1] - 4)}" rx="3.4" ry="4.4" fill="#1a1240"/><ellipse cx="${f1(e[0])}" cy="${f1(e[1] - 4)}" rx="1.8" ry="2.4" fill="#5ad8e8" filter="${glowF(1, 1.6)}"/>`; }).join('');
+      return `<rect width="300" height="200" fill="${lgu([[0, '#1a1a4a'], [0.3, '#5a3a7a'], [0.55, '#d8805a'], [0.7, '#f8c47a'], [1, '#2a1a20']], 0, 0, 0, 200)}"/>
+      ${clouds('#ffd8a0', '#4a2a5a', { f: [0.012, 0.035], seed: 9, k: 2.6, mid: 0.55, az: 200, el: 15 }, [0, 0, 300, 120], 'opacity="0.8"')}
+      <!-- the ring of their caravan-city arching overhead, far away -->
+      <path d="M-20 70 Q150 -40 320 60" stroke="#c8b8e8" stroke-width="5" fill="none" opacity="0.35"/><path d="M-20 70 Q150 -40 320 60" stroke="#ffd98a" stroke-width="1" fill="none" stroke-dasharray="1 3" opacity="0.6"/>
+      <circle cx="70" cy="118" r="40" fill="${rgu([[0, '#fff0c0', 0.9], [0.3, '#ffc070', 0.4], [1, '#ff8a4a', 0]], 70, 118, 40)}"/>
+      <!-- their city: curved golden spires with blue crystal hearts -->
+      <g filter="${bl(0.9)}" opacity="0.85">${[[16, 60, 10], [40, 84, 7], [236, 30, 14], [262, 56, 9], [284, 74, 7], [212, 70, 6], [120, 96, 5]].map(([x, top, w]) => `<path d="M${x - w} 140 L${x - w * 0.5} ${top + 30} Q${x} ${top} ${x + w * 0.2} ${top - 8} Q${x + w * 0.6} ${top + 26} ${x + w} 140Z" fill="${lgu([[0, '#e8c070'], [1, '#5a3a20']], x - w, 0, x + w, 0)}"/><circle cx="${x}" cy="${top + 34}" r="${f1(w * 0.3)}" fill="#7ad8ff"/><path d="M${x - w * 1.4} 120 a${w * 1.4} ${w * 0.4} 0 0 0 ${w * 2.8} 0" stroke="#e8c070" stroke-width="1.2" fill="none"/>`).join('')}</g>
+      <rect y="100" width="300" height="50" fill="${lgu([[0, '#f0a070', 0], [0.6, '#c87a6a', 0.4], [1, '#c87a6a', 0]], 0, 100, 0, 150)}"/>
+      ${terrain('M0 150 Q60 140 120 148 Q200 138 300 150 V200 H0Z', ['#1a1420', '#2e2430', '#4a3a40', '#6a5048'], { seed: 5, f: [0.05, 0.09] })}
+      ${shd(150, 182, 64, 6, 0.6)}
+      ${plumes}
       <!-- far legs -->
-      ${L([[114, 114], [104, 132], [102, 142], [110, 160], [106, 178]], [12, 7, 5.5, 4, 3], 0, '#16484d', 3)}${L([[166, 116], [175, 134], [178, 143], [170, 160], [175, 178]], [12, 7, 5.5, 4, 3], 0, '#16484d', 4)}
-      
-      <!-- the body -->
+      ${L([[114, 112], [104, 132], [100, 142], [110, 160], [104, 178]], [11, 6.5, 5, 3.6, 2.8], '#1e1650', 3)}${L([[164, 114], [174, 134], [178, 143], [170, 160], [176, 178]], [11, 6.5, 5, 3.6, 2.8], '#1e1650', 4)}
+      ${foot(104, 180, '#141030')}${foot(176, 180, '#141030')}
+      <!-- the body: slim, iridescent; gold-cream plates under the belly -->
       <path d="${body}" fill="${skinG}" filter="${M.flesh(5)}"/>
-      <!-- near legs -->
-      ${L([[124, 116], [117, 136], [115, 147], [125, 163], [121, 181]], [14, 8, 6.5, 4.5, 3.4], 0, legG, 6)}${L([[172, 118], [184, 137], [187, 147], [179, 164], [185, 182]], [14, 8, 6.5, 4.5, 3.4], 0, legG, 7)}
-      ${[[121, 182], [185, 183], [106, 179], [175, 179]].map(([x, y], i) => `<path d="M${x} ${y - 2} l-6 3 M${x} ${y - 2} l1 3.6 M${x} ${y - 2} l6 2.6" stroke="${i < 2 ? '#1f5a5c' : '#0e2a2e'}" stroke-width="${i < 2 ? 2.2 : 1.8}" stroke-linecap="round"/>`).join('')}
-      <path d="M115 147 l-3 2 M187 147 l3 2" stroke="#0e2a2e" stroke-width="1"/>
-      <!-- the robe over the body: dyed silk, an embroidered border -->
-      <path d="${robeD}" fill="${robe}" filter="${M.cloth(9)}"/>
-      <path d="${rep(9, k => `M${110 + k * 8} 100 q${-1 + (k % 3)} 14 ${-2 + (k % 2) * 3} 28`)}" stroke="#3a1208" stroke-width="0.8" opacity="0.45" fill="none"/>
-      <path d="M104 122 Q140 126 178 120" stroke="#f2c14e" stroke-width="2.6" fill="none"/><path d="M104 122 Q140 126 178 120" stroke="#7a2a10" stroke-width="2.6" fill="none" stroke-dasharray="1.5 2.5"/>
-      ${rep(8, k => `<path d="M${112 + k * 8} 129 l0 5" stroke="#f2c14e" stroke-width="0.8"/><circle cx="${112 + k * 8}" cy="${135}" r="0.9" fill="#f2c14e"/>`)}
-      <!-- a satchel and scroll-cases on the flank -->
-      <path d="M120 110 h14 l-1 12 h-12z" fill="#5a3418" filter="${M.flesh(11)}"/><path d="M119 110 h16 v3 h-16z" fill="#3a200c"/><circle cx="127" cy="116" r="1.3" fill="#f2c14e"/>
-      <!-- the far arm -->
-      ${L([[167, 60], [159, 72], [157, 79], [168, 92], [194, 100]], [9, 6, 5.5, 4, 3.2], 0, '#22707a', 12)}
-      <!-- torso and neck -->
-      <path d="${torso}" fill="${skinG}" filter="${M.flesh(13)}"/>
-      <path d="${limb([[174, 60], [171, 44], [175, 30], [184, 21]], 11, 7)}" fill="${skinG}" filter="${M.flesh(14)}"/>
-      <path d="M174 62 q8 10 4 30 M168 70 q5 2 10 1 M167 77 q5 2 11 1 M167 84 q5 2 11 1" stroke="#0e3a3e" stroke-width="0.7" fill="none" opacity="0.5"/>
-      <!-- a sash over the shoulder -->
-      <path d="M166 56 L184 62 L182 66 L163 100 L160 96z" fill="${lgu([[0, '#f6d27a'], [1, '#a2681c']], 0, 60, 0, 100)}" filter="${M.cloth(15)}"/>
-      <!-- neck rings -->
-      ${rep(4, k => `<ellipse cx="${174 - k * 0.6}" cy="${54 - k * 3.4}" rx="6.5" ry="1.6" fill="#f2c14e" stroke="#8a5a10" stroke-width="0.5"/>`)}
-      <!-- skin that talks: chromatophores rippling in bands (they speak in colour) -->
-      <g filter="${glowF(1.2, 1.3)}">${(() => { seedAt(70); return rep(70, k => { const band = Math.floor(k / 14), t = rnd(); const x = 160 + t * 22 + Math.sin(band) * 2, y = 58 + band * 8 + rr(-2.5, 2.5) + t * 3; return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr(0.5, 1.3))}" fill="${['#ff6fb0', '#ffd36b', '#7af0ff', '#ff6fb0', '#c08aff'][band]}" opacity="${f1(rr(0.55, 0.95))}"/>`; }); })()}
-      ${(() => { seedAt(71); return rep(26, () => `<circle cx="${f1(rr(170, 182))}" cy="${f1(rr(28, 50))}" r="${f1(rr(0.4, 1))}" fill="#ffd36b" opacity="${f1(rr(0.5, 0.9))}"/>`); })()}</g>
-      <!-- the crest: a fan of skin that flushes with colour as they talk -->
-      <path d="M184 15 L160 2 L163 9 L156 10 L166 16 L158 20 L178 22z" fill="${lgu([[0, '#ff6fb0'], [0.5, '#ffd36b'], [1, '#3fb4a8']], 160, 4, 184, 18)}" opacity="0.92" filter="${M.soft(16)}"/>
-      <path d="M182 16 L161 3 M182 17 L157 10 M181 19 L159 20" stroke="#5a1a3a" stroke-width="0.6" opacity="0.6"/>
-      <!-- the head: long, with wide-set eyes -->
-      <path d="${head}" fill="${skinG}" filter="${M.flesh(17)}"/>
-      <ellipse cx="190" cy="16" rx="3.4" ry="4" fill="#2a7a80" opacity="0.6"/><ellipse cx="190" cy="16" rx="2" ry="2.5" fill="none" stroke="#0e3a3e" stroke-width="0.5"/>
-      <ellipse cx="200" cy="12.5" rx="4.2" ry="3.2" fill="#0a1a22"/><ellipse cx="200" cy="12.5" rx="3.2" ry="2.4" fill="${rgu([[0, '#ffe08a'], [0.5, '#c98a1a'], [1, '#3a2408']], 199, 12, 3.2)}"/><path d="M200 10.6 v3.8" stroke="#05080c" stroke-width="1.1"/><circle cx="198.6" cy="11.4" r="0.8" fill="#fff"/>
-      <path d="M195 9.6 q5 -2.6 10 0.4" stroke="#0e3a3e" stroke-width="0.8" fill="none"/>
-      <path d="M207 19 q6 -0.5 11 -2.6" stroke="#0e3a3e" stroke-width="0.7" fill="none"/><path d="M214 13.2 l2 0.6 M213 14.8 l2 0.5" stroke="#0e3a3e" stroke-width="0.6"/>
-      <!-- the near arm and long three-fingered hands round the contract crystal -->
-      ${L([[181, 60], [189, 72], [193, 80], [196, 88], [205, 97]], [10, 6.5, 6, 4.4, 3.4], 0, skinG, 18)}
-      <circle cx="204" cy="103" r="22" fill="${rgu([[0, '#c9fbff', 0.75], [0.4, '#6fe8ff', 0.25], [1, '#6fe8ff', 0]], 204, 103, 22)}"/>
-      <path d="M204 86 L212 101 L204 120 L196 101Z" fill="${lgu([[0, '#f4ffff'], [0.5, '#8fefff'], [1, '#2aa8c8']], 196, 86, 212, 120)}" filter="${glowF(2, 1.3)}"/>
-      <path d="M204 86 L204 120 M196 101 L212 101 M200 93 L208 110 M208 93 L200 110" stroke="#ffffff" stroke-width="0.4" opacity="0.7"/>
-      <path d="M200 99 q-4 3 -1 6 M206 97 q5 3 3 7 M197 96 q-4 0 -4 4" stroke="#1d5f66" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <path d="M200 99 q-4 3 -1 6 M206 97 q5 3 3 7 M197 96 q-4 0 -4 4" stroke="#5fd1c4" stroke-width="1" fill="none" stroke-linecap="round"/>
+      <path d="M110 116 Q140 126 176 112 L172 118 Q140 128 112 120Z" fill="#f0dca8" filter="${M.chitin(6)}"/>
+      ${rep(6, k => `<path d="M${118 + k * 10} 118 l1 6" stroke="#8a6a3a" stroke-width="0.6"/>`)}
+      <!-- skin that talks: colour patterns ripple along the flank -->
+      <g filter="${glowF(1.2, 1.4)}">${(() => { seedAt(70); return rep(46, k => { const t = rnd(), band = Math.floor(rnd() * 3); return `<circle cx="${f1(112 + t * 64)}" cy="${f1(100 + band * 5 + Math.sin(t * 9) * 2)}" r="${f1(rr(0.5, 1.3))}" fill="${['#5ad8e8', '#ff8ac8', '#ffd36b'][band]}" opacity="${f1(rr(0.5, 0.95))}"/>`; }); })()}</g>
+      <!-- near legs: long, thin, backward knees, clawed feet -->
+      ${L([[124, 116], [116, 136], [114, 147], [124, 163], [119, 181]], [13, 7.5, 6, 4.2, 3.2], legG, 6)}${L([[172, 116], [184, 137], [187, 147], [179, 164], [185, 182]], [13, 7.5, 6, 4.2, 3.2], legG, 7)}
+      ${foot(119, 183, '#2a2060')}${foot(185, 184, '#2a2060')}
+      <!-- a trader's harness of gold, a contract crystal on the breast -->
+      <path d="M146 92 Q160 104 176 98" stroke="#e8c070" stroke-width="2" fill="none"/><path d="M152 93 Q156 106 160 104" stroke="#e8c070" stroke-width="1.2" fill="none"/>
+      <!-- neck: long and curved; gold plates down its front -->
+      <path d="${limb([[168, 98], [176, 80], [180, 62], [186, 46], [194, 34]], [18, 13, 11, 9.5, 9])}" fill="${skinG}" filter="${M.flesh(8)}"/>
+      ${rep(8, k => `<path d="M${f1(181 + k * 1.6)} ${f1(94 - k * 7.5)} q4 -1 6 -4" stroke="#f0dca8" stroke-width="2.4" fill="none" stroke-linecap="round"/>`)}
+      <!-- arms: slender, folded; three long clawed fingers -->
+      ${L([[176, 98], [188, 110], [194, 118], [202, 112]], [6, 4.5, 3.6, 2.6], skinG, 9)}
+      <path d="M202 112 l6 -3 M202 112 l7 1 M202 112 l5 4" stroke="#f0dca8" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="160" cy="112" r="14" fill="${rgu([[0, '#bff7ff', 0.6], [1, '#bff7ff', 0]], 160, 112, 14)}"/><path d="M160 104 l4 7 l-4 9 l-4 -9z" fill="${lgu([[0, '#ffffff'], [1, '#3ab8d8']], 0, 104, 0, 120)}" filter="${glowF(1.5, 1.4)}"/>
+      <!-- the crest: long red and gold plumes that rise and flush as they speak -->
+      ${[[-2.4, 46, '#d83a3a'], [-2.2, 54, '#e8b04a'], [-2.0, 48, '#d83a3a'], [-1.8, 40, '#ff8a4a'], [-2.6, 34, '#e8b04a']].map(([a, l, c], i) => `<path d="${limb([[194, 26], [194 + Math.cos(a) * l * 0.5, 26 + Math.sin(a) * l * 0.5 + 2], [194 + Math.cos(a) * l, 26 + Math.sin(a) * l + 8]], [3.4, 2.6, 0.8])}" fill="${c}" filter="${M.feather(20 + i)}"/>`).join('')}
+      <!-- the head: a hooked beak, a large eye -->
+      <path d="${head}" fill="${lgu([[0, '#b8a0f0'], [0.5, '#6a4ac8'], [1, '#2a1a6a']], 188, 20, 230, 48)}" filter="${M.flesh(10)}"/>
+      <path d="M214 30 Q232 34 246 46 Q236 44 226 42Z" fill="${lgu([[0, '#f8e8b8'], [1, '#a8783a']], 214, 30, 246, 46)}" filter="${M.chitin(11)}"/>
+      <path d="M216 38 Q230 42 242 47" stroke="#4a2a10" stroke-width="0.6" fill="none"/>
+      <circle cx="206" cy="29" r="3.6" fill="#0a0820"/><circle cx="206" cy="29" r="2.6" fill="${rgu([[0, '#fff0a0'], [0.5, '#e8901a'], [1, '#5a2a08']], 205.5, 28.5, 2.6)}"/><path d="M206 27 v4" stroke="#050302" stroke-width="1"/><circle cx="205" cy="28" r="0.7" fill="#fff"/>
+      <path d="M200 25 q6 -3 12 1" stroke="#2a1a6a" stroke-width="0.8" fill="none"/>
       ${motes(40, 3, '#ffe2a8', [0, 40, 300, 120], 0.8)}
       ${cap('about 3.2 m tall · six limbs · they talk with sound and with the colours on their skin')}`;
     }, { bloom: 0.6 });
@@ -404,7 +368,7 @@ Object.assign(PIC, {
   // -------- in the game --------
   velshari_ground() {
     return P(() => {
-      const dome = rgu([[0, '#fff4c8'], [0.55, '#e9b44c'], [1, '#7a4a14']], 62, 70, 34);
+      const dome = rgu([[0, '#fff4c8'], [0.5, '#e8c070'], [1, '#6a4a1a']], 62, 70, 34);
       return `${ground(['#d9c58a', '#d2bd80', '#ddc993', '#cfb97a'], 20, 5, { w: 220, tp: ['#ffffff', '#ece2cc', '#cbbd9e'] })}
       <rect x="220" width="80" height="200" fill="#3a7fb6"/>${water(220, 0, 80, 200, 9)}
       <path d="M220 0 Q214 50 222 100 T218 200" stroke="#f4ecd6" stroke-width="5" fill="none" opacity="0.65" filter="${blU(1.5)}"/>
@@ -416,22 +380,22 @@ Object.assign(PIC, {
       <!-- the bazaar dome: striped silk on a ring of pillars -->
       ${shade(66, 92, 32, 12)}
       <path d="M36 88 a30 27 0 0 1 60 0z" fill="${dome}" filter="${vol(3)}"/>
-      ${rep(7, k => `<path d="M${41 + k * 8} 88 Q${55 + k * 2} 68 66 61" stroke="#b8341f" stroke-width="2.4" fill="none" opacity="0.75"/>`)}
+      ${rep(7, k => `<path d="M${41 + k * 8} 88 Q${55 + k * 2} 68 66 61" stroke="#3a6ad8" stroke-width="2" fill="none" opacity="0.8"/>`)}<circle cx="66" cy="76" r="6" fill="#7ad8ff" filter="${glowF(2, 1.8)}"/>
       <circle cx="66" cy="60" r="2.6" fill="#f2c14e" stroke="#7a4a14" stroke-width="0.6"/><path d="M66 58 v-8 l7 2 l-7 2" fill="#2fb5a8" stroke="#1a5a54" stroke-width="0.5"/>
       <rect x="36" y="86" width="60" height="7" fill="${lgu([[0, '#a26a28'], [1, '#5a3410']], 0, 86, 0, 93)}"/>${rep(8, k => `<rect x="${38 + k * 7.4}" y="87" width="3" height="5" fill="#2a1808"/>`)}
       <!-- market stalls with awnings, crates and jars -->
       ${[[112, 108, '#2fb5a8'], [136, 108, '#e9b44c'], [112, 132, '#c23a6a'], [136, 132, '#7a5ad0']].map(([x, y, c], i) => `${shade(x + 10, y + 16, 12, 4)}<rect x="${x}" y="${y}" width="20" height="14" fill="#7a5a32" filter="${vol(10 + i)}"/><path d="M${x - 2} ${y + 2} h24 l-2 -6 h-20z" fill="${c}" filter="${vol(20 + i)}"/><path d="M${x + 2} ${y - 4} v6 M${x + 8} ${y - 4} v6 M${x + 14} ${y - 4} v6" stroke="#fff" stroke-width="1.2" opacity="0.5"/>${rep(3, k => `<circle cx="${x + 4 + k * 6}" cy="${y + 9}" r="2" fill="${['#e9b44c', '#ffefc0', '#c45a2a'][k]}"/>`)}`).join('')}
       ${rep(5, k => `${shade(170, 112 + k * 9, 4, 1.5)}<rect x="165" y="${105 + k * 9}" width="8" height="7" fill="#a77a42" stroke="#5a3a14" stroke-width="0.5" filter="${vol(30 + k)}"/><path d="M165 ${108.5 + k * 9} h8" stroke="#5a3a14" stroke-width="0.4"/>`)}
       <!-- the mooring mast, with a courier tied up -->
-      ${shade(152, 66, 10)}<rect x="148" y="18" width="8" height="48" fill="${lgu([[0, '#e8edf5'], [1, '#7a8498']], 148, 0, 156, 0)}"/>${rep(6, k => `<path d="M148 ${22 + k * 8} l8 4" stroke="#5a6278" stroke-width="0.6"/>`)}
-      <path d="M142 22 h20 l-10 -10z" fill="#2fb5a8" filter="${vol(40)}"/><circle cx="152" cy="30" r="10" fill="none" stroke="#9fe0ff" stroke-width="1.2" opacity="0.8"/>
+      ${shade(152, 66, 10)}<rect x="148" y="18" width="8" height="48" fill="${lgu([[0, '#f4dc98'], [1, '#8a6a2a']], 148, 0, 156, 0)}"/>${rep(6, k => `<path d="M148 ${22 + k * 8} l8 4" stroke="#5a6278" stroke-width="0.6"/>`)}
+      <path d="M142 22 h20 l-10 -12z" fill="#e8c070" filter="${vol(40)}"/><circle cx="152" cy="17" r="2.4" fill="#7ad8ff" filter="${glowF(1.5, 2)}"/><circle cx="152" cy="30" r="10" fill="none" stroke="#9fe0ff" stroke-width="1.2" opacity="0.8"/>
       <path d="M160 28 l14 -2 l3 2 l-3 2 l-14 -2z" fill="#e3c27a" stroke="#6b3d10" stroke-width="0.5"/>
       <!-- the contract vault: a crystal on a pedestal, under guard -->
       ${shade(92, 150, 14, 5)}<rect x="80" y="140" width="24" height="9" fill="#9a8a6a" filter="${vol(41)}"/>
       <circle cx="92" cy="128" r="14" fill="${rgu([[0, '#bff7ff', 0.6], [1, '#bff7ff', 0]], 92, 128, 14)}"/>
       <path d="M92 114 l8 14 l-8 14 l-8 -14z" fill="${lgu([[0, '#f4ffff'], [1, '#3ab8d8']], 0, 114, 0, 142)}" stroke="#e8ffff" stroke-width="0.6"/>
       <!-- traders: tall, four thin legs, a long neck; crest colours flashing -->
-      ${[[58, 128, '#ff6fb0'], [70, 138, '#ffd36b'], [48, 146, '#7af0ff'], [122, 160, '#ff6fb0']].map(([x, y, c]) => `${shade(x + 2, y + 3, 6, 2)}<path d="M${x - 4} ${y} l1 -6 M${x - 1} ${y} l0 -6 M${x + 2} ${y} l0 -6 M${x + 5} ${y} l-1 -6" stroke="#1d5f66" stroke-width="1"/><ellipse cx="${x + 0.5}" cy="${y - 7}" rx="6" ry="2.6" fill="#c25a1f"/><path d="M${x + 4} ${y - 8} q1 -6 0 -10" stroke="#3fb4a8" stroke-width="2.2" fill="none"/><circle cx="${x + 4.5}" cy="${y - 19}" r="2.2" fill="#5fd1c4"/><circle cx="${x + 3.5}" cy="${y - 20.5}" r="1.3" fill="${c}"/>`).join('')}
+      ${[[58, 128, '#ff6fb0'], [70, 138, '#ffd36b'], [48, 146, '#7af0ff'], [122, 160, '#ff6fb0']].map(([x, y, c]) => `${shade(x + 2, y + 3, 6, 2)}<path d="M${x - 4} ${y} l1 -6 M${x - 1} ${y} l0 -6 M${x + 2} ${y} l0 -6 M${x + 5} ${y} l-1 -6" stroke="#2a1a6a" stroke-width="1"/><ellipse cx="${x + 0.5}" cy="${y - 7}" rx="6" ry="2.6" fill="#5a3ab8"/><path d="M${x + 4} ${y - 8} q1 -6 0 -10" stroke="#6a4ac8" stroke-width="2.2" fill="none"/><circle cx="${x + 4.5}" cy="${y - 19}" r="2.2" fill="#7a5ad8"/><path d="M${x + 3} ${y - 21} l-3 -3 M${x + 4} ${y - 21} l-1 -4" stroke="#d83a3a" stroke-width="0.9"/><circle cx="${x + 3.5}" cy="${y - 20.5}" r="1.3" fill="${c}"/>`).join('')}
       <!-- a sail-sled: a ground-effect barge skimming the water -->
       ${shd(254, 124, 18, 4, 0.35)}<path d="M268 118 q20 2 32 -2" stroke="#fff" stroke-width="1.5" fill="none" opacity="0.6"/><path d="M234 115 h34 l7 5 l-7 5 h-34 l-3 -5z" fill="${lgu([[0, '#f4d898'], [1, '#8a5a24']], 0, 115, 0, 125)}" filter="${vol(42)}"/>${rep(4, k => `<rect x="${238 + k * 7}" y="117" width="5" height="6" fill="#7a4a1a"/>`)}
       <path d="M250 114 v-28 l17 24z" fill="${lgu([[0, '#ffffff'], [1, '#d9cfb8']], 250, 0, 267, 0)}" filter="${vol(43)}"/><path d="M250 86 v28" stroke="#5a3410" stroke-width="1"/>
@@ -490,7 +454,7 @@ Object.assign(PIC, {
   lumen_them() {
     return P(() => {
       const cx = 150, cy = 50;
-      return `<rect width="300" height="200" fill="${lgu([[0, '#1a0c34'], [0.35, '#5a2050'], [0.62, '#d0603a'], [0.8, '#f0a050'], [1, '#6a2a1a']], 0, 0, 0, 200)}"/>
+      return `<rect width="300" height="200" fill="${lgu([[0, '#0a0a2a'], [0.35, '#3a2a6a'], [0.62, '#b8607a'], [0.8, '#f0a060'], [1, '#4a2a3a']], 0, 0, 0, 200)}"/>
       <!-- the far sun, low on the cloud deck -->
       <circle cx="40" cy="132" r="60" fill="${rgu([[0, '#fff2c0', 0.9], [0.2, '#ffc070', 0.5], [1, '#ff7a3a', 0]], 40, 132, 60)}"/>
       <!-- towering cloud banks, lit from the low sun -->
@@ -506,6 +470,10 @@ Object.assign(PIC, {
       <ellipse cx="${cx}" cy="${cy}" rx="42" ry="30" fill="${rgu([[0, '#fff6d8', 0.55], [0.55, '#ffb0dc', 0.42], [0.92, '#c07aff', 0.5], [1, '#ffffff', 0.8]], cx - 10, cy - 12, 46)}"/>
       <path d="${rep(9, k => `M${f1(cx - 40 + k * 10)} ${f1(cy - 25 + Math.abs(4 - k) * 2.5)} Q${f1(cx - 36 + k * 9)} ${cy} ${f1(cx - 34 + k * 8.5)} ${f1(cy + 26 - Math.abs(4 - k) * 2)}`)}" stroke="#ffffff" stroke-width="0.5" fill="none" opacity="0.4"/>
       <path d="M${cx - 30} ${cy - 18} q10 -10 26 -10" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.55" stroke-linecap="round" filter="${bl(0.8)}"/>
+      <!-- a lattice of stiffer tissue holds the float's shape: a honeycomb catching the light, and a golden glow inside -->
+      ${(() => { const id = uid('c'); def(`<clipPath id="${id}"><ellipse cx="${cx}" cy="${cy}" rx="42" ry="30"/></clipPath>`); let h = ''; for (let r = -4; r <= 4; r++) for (let q = -6; q <= 6; q++) { const x = cx + q * 8 + (r % 2) * 4, y = cy + r * 7; h += `<path d="M${x} ${y - 4.6} l4 2.3 v4.6 l-4 2.3 l-4 -2.3 v-4.6z" fill="none" stroke="#ffd36b" stroke-width="0.5"/>`; } return `<g clip-path="url(#${id})" opacity="0.65">${h}</g>`; })()}
+      <ellipse cx="${cx}" cy="${cy + 12}" rx="22" ry="12" fill="#ffd36b" opacity="0.55" filter="${bl(4)}"/>
+      <path d="M${cx} ${cy + 20} ${rep(7, k => `M${cx} ${cy + 18} L${cx - 30 + k * 10} ${cy + 70 + (k % 2) * 16}`)}" stroke="#ffd36b" stroke-width="0.6" opacity="0.75" filter="${glowF(1, 1.6)}"/>
       <!-- the bell rim and a crown of swimming bells around the float's base -->
       <path d="M${cx - 42} ${cy + 6} Q${cx} ${cy + 30} ${cx + 42} ${cy + 6}" stroke="#ffd6ee" stroke-width="1.2" fill="none" opacity="0.8"/>
       ${rep(8, k => zooid(cx - 35 + k * 10, cy + 30 - Math.abs(3.5 - k) * 1.5, 5, ['#ffb3e1', '#ffe7a3', '#9ab8ff'][k % 3], 0.95, k + 3))}
@@ -636,7 +604,7 @@ Object.assign(PIC, {
       <path d="M0 140 Q60 128 120 138 T300 140 V200 H0Z" fill="${lgu([[0, '#ff6a2a', 0.35], [0.3, '#ff6a2a', 0], [1, '#000', 0.4]], 0, 130, 0, 200)}"/>
       ${(() => { seedAt(12); return rep(26, () => { const x = rr(0, 300), y = rr(146, 196), r = rr(2, 7); return `<path d="M${f1(x - r)} ${f1(y)} l${f1(r * 0.6)} ${f1(-r * 0.8)} l${f1(r)} ${f1(-r * 0.2)} l${f1(r * 0.5)} ${f1(r)}z" fill="#1a1210" filter="${M.rock(Math.floor(x))}"/>`; }); })()}
       <!-- steam rising from a vent -->
-      <rect x="20" y="40" width="70" height="110" fill="#fff" filter="${cloud('#d8c8b8', { f: [0.04, 0.015], seed: 5, k: 2.4, mid: 0.55 })}" opacity="0.45"/>
+      <rect x="20" y="40" width="70" height="110" fill="#fff" filter="${cloud('#e8d890', { f: [0.04, 0.015], seed: 5, k: 2.4, mid: 0.55 })}" opacity="0.5"/>
       ${shd(152, 168, 84, 10, 0.75)}
       <!-- six short legs, each a column of armoured rings; built for 2.5 times Earth's gravity -->
       ${[[92, -1], [114, -1], [136, -1], [166, 1], [190, 1], [212, 1]].map(([x, d], i) => `<path d="${limb([[x, 136], [x + d * 5, 152], [x + d * 8, 168]], [16, 14, 12], 0)}" fill="${legG}" filter="${M.chitin(30 + i)}"/>${rep(3, j => `<path d="M${f1(x + d * j * 2.6 - 7)} ${145 + j * 8} q7 3 14 0" stroke="#0a0b0e" stroke-width="0.9" fill="none"/>`)}<path d="M${x + d * 8 - 8} 169 q8 -5 16 0 l-2 3 h-12z" fill="#2a2a2e"/>`).join('')}
@@ -645,6 +613,9 @@ Object.assign(PIC, {
       <g clip-path="url(#${clip})"><g filter="${M.metal(6)}">${plates}</g>
         <path d="${dome}" fill="${rgu([[0, '#000', 0], [0.7, '#000', 0.1], [1, '#000', 0.6]], 130, 84, 120)}"/></g>
       <path d="M72 140 Q80 92 124 80" stroke="#d8d0c0" stroke-width="1.2" fill="none" opacity="0.35" filter="${bl(0.8)}"/>
+      <!-- crystals growing out of its back: silica it eats comes out as blue crystal along the spine -->
+      ${[[96, 104, 9, -0.5], [112, 90, 12, -0.35], [130, 82, 14, -0.15], [150, 78, 16, 0], [170, 80, 14, 0.15], [190, 88, 12, 0.35], [208, 100, 10, 0.5], [122, 96, 7, -0.2], [180, 94, 7, 0.25]].map(([x, y, h, a], i) => `<g transform="translate(${x} ${y + 4}) rotate(${f1(a * 40)})"><path d="M-3.4 0 L-1 ${-h} L1.6 ${-h * 1.1} L3.4 0Z" fill="${lgu([[0, '#e8fbff'], [0.5, '#5ac8f0'], [1, '#1a4a7a']], -3, -h, 3, 0)}" filter="${glowF(1.2, 1.2)}"/><path d="M-1 ${-h} L0.4 0" stroke="#ffffff" stroke-width="0.4" opacity="0.8"/></g>`).join('')}
+      ${[[84, 122], [100, 112], [214, 112], [226, 124]].map(([x, y]) => `<path d="M${x - 4} ${y} L${x} ${y - 9} L${x + 4} ${y}Z" fill="#3a3630" filter="${M.rock(x)}"/>`).join('')}
       <!-- lava light on its flank, rust in the seams -->
       <path d="M150 80 Q218 88 236 148 Q200 152 160 152Z" fill="${lavaGlow()}" style="mix-blend-mode:screen" clip-path="url(#${clip})"/>
       ${(() => { seedAt(14); return rep(22, () => `<circle cx="${f1(rr(86, 220))}" cy="${f1(rr(96, 142))}" r="${f1(rr(0.6, 2))}" fill="#a4501a" opacity="${f1(rr(0.3, 0.7))}"/>`); })()}
@@ -715,7 +686,7 @@ Object.assign(PIC, {
       ${terr('M10 20 h240 v150 h-240z', '#c8763a', 0.15)}
       <!-- bore-shafts: round pits with a headframe; the city is below -->
       ${[[60, 60], [140, 100]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="18" fill="#7a6a5a" filter="${vol(i + 2)}"/><circle cx="${x}" cy="${y}" r="14" fill="${rgu([[0, '#ff9a3a'], [0.35, '#5a2008'], [1, '#0a0402']], x, y, 14)}"/>
-        ${shade(x + 2, y + 2, 16, 6)}<path d="M${x - 15} ${y + 2} L${x} ${y - 22} L${x + 15} ${y + 2} M${x - 9} ${y - 8} h18" stroke="#9aa2ae" stroke-width="2.2" fill="none"/><circle cx="${x}" cy="${y - 22}" r="3" fill="#b8c0cc" filter="${vol(5)}"/><path d="M${x} ${y - 19} v20" stroke="#2a2a2e" stroke-width="0.6"/>`).join('')}
+        ${shade(x + 2, y + 2, 16, 6)}<path d="M${x - 15} ${y + 2} L${x} ${y - 22} L${x + 15} ${y + 2} M${x - 9} ${y - 8} h18" stroke="#9aa2ae" stroke-width="2.2" fill="none"/><circle cx="${x}" cy="${y - 22}" r="3" fill="#b8c0cc" filter="${vol(5)}"/>${[-16, 16].map(d => `<path d="M${x + d - 2.4} ${y + 12} l2 -9 l2.8 9z" fill="#5ac8f0" filter="${glowF(1, 1.4)}"/>`).join('')}<path d="M${x} ${y - 19} v20" stroke="#2a2a2e" stroke-width="0.6"/>`).join('')}
       <!-- heat vent towers, steaming -->
       ${shade(210, 66, 8)}<rect x="204" y="30" width="12" height="36" fill="${lgu([[0, '#8a929e'], [1, '#3a3e46']], 204, 0, 216, 0)}" filter="${vol(7)}"/><ellipse cx="210" cy="30" rx="6" ry="2.4" fill="#1a0a04"/>
       <rect x="190" y="0" width="40" height="32" fill="#fff" filter="${cloud('#e8dcd0', { f: [0.08, 0.05], seed: 4, k: 2.4, mid: 0.5 })}" opacity="0.8"/>
@@ -760,58 +731,59 @@ function lavaGlow() { return lgu([[0, '#ff6a1a', 0], [1, '#ff7a2a', 0.55]], 160,
 // ===================================== THE MYCELARI =====================================
 // a mushroom: cap (cx, top y), width w, stem height h; gl = gill glow colour
 function shroom(x, y, w, h, o = {}) {
-  const capG = lgu([[0, o.c1 || '#e8d2b0'], [0.5, o.c2 || '#a8784e'], [1, o.c3 || '#4a2a1a']], 0, y - w * 0.3, 0, y + w * 0.16);
-  const stemG = lgu([[0, '#8a7a64'], [0.35, '#efe4cc'], [0.7, '#cbbc9e'], [1, '#6a5a44']], x - w * 0.12, 0, x + w * 0.12, 0);
-  const gl = o.gl || '#7dffc8';
+  const capG = lgu([[0, o.c1 || '#e0c0ff'], [0.5, o.c2 || '#7a3ad0'], [1, o.c3 || '#22093e']], 0, y - w * 0.3, 0, y + w * 0.16);
+  const stemG = lgu([[0, '#3a2a5a'], [0.35, '#a898c8'], [0.7, '#6a5a98'], [1, '#22183a']], x - w * 0.12, 0, x + w * 0.12, 0);
+  const gl = o.gl || '#b88aff';
   return `${o.shadow === false ? '' : shd(x + w * 0.05, y + h, w * 0.45, w * 0.06, 0.5)}
     <path d="M${f1(x - w * 0.08)} ${f1(y + h)} Q${f1(x - w * 0.1)} ${f1(y + h * 0.5)} ${f1(x - w * 0.065)} ${f1(y + w * 0.1)} L${f1(x + w * 0.065)} ${f1(y + w * 0.1)} Q${f1(x + w * 0.1)} ${f1(y + h * 0.5)} ${f1(x + w * 0.1)} ${f1(y + h)}Z" fill="${stemG}" filter="${M.flesh(o.s || 1)}"/>
     ${o.ring === false ? '' : `<path d="M${f1(x - w * 0.12)} ${f1(y + h * 0.28)} q${f1(w * 0.12)} ${f1(w * 0.06)} ${f1(w * 0.24)} 0 l${f1(-w * 0.02)} ${f1(w * 0.04)} q${f1(-w * 0.1)} ${f1(w * 0.05)} ${f1(-w * 0.2)} 0z" fill="#d8ccb0" filter="${M.soft(o.s || 1)}"/>`}
     <path d="M${f1(x - w / 2)} ${f1(y + w * 0.12)} Q${x} ${f1(y + w * 0.24)} ${f1(x + w / 2)} ${f1(y + w * 0.12)} Q${x} ${f1(y + w * 0.02)} ${f1(x - w / 2)} ${f1(y + w * 0.12)}Z" fill="${gl}" filter="${glowF(w * 0.03, 1.6)}" opacity="${o.ga || 0.9}"/>
-    <path d="${rep(24, k => { const t = k / 23 - 0.5; return `M${x} ${f1(y + w * 0.1)} L${f1(x + t * w * 0.96)} ${f1(y + w * 0.12 + (0.25 - t * t) * w * 0.12)}`; })}" stroke="#1a4a3a" stroke-width="${f1(Math.max(0.2, w * 0.005))}" opacity="0.7"/>
+    <path d="${rep(24, k => { const t = k / 23 - 0.5; return `M${x} ${f1(y + w * 0.1)} L${f1(x + t * w * 0.96)} ${f1(y + w * 0.12 + (0.25 - t * t) * w * 0.12)}`; })}" stroke="#2a1050" stroke-width="${f1(Math.max(0.2, w * 0.005))}" opacity="0.7"/>
     <path d="M${f1(x - w / 2)} ${f1(y + w * 0.12)} C${f1(x - w * 0.5)} ${f1(y - w * 0.22)} ${f1(x - w * 0.2)} ${f1(y - w * 0.32)} ${x} ${f1(y - w * 0.32)} C${f1(x + w * 0.2)} ${f1(y - w * 0.32)} ${f1(x + w * 0.5)} ${f1(y - w * 0.22)} ${f1(x + w / 2)} ${f1(y + w * 0.12)} Q${x} ${f1(y + w * 0.04)} ${f1(x - w / 2)} ${f1(y + w * 0.12)}Z" fill="${capG}" filter="${skin({ r: Math.max(1.5, w * 0.06), f: 0.8, bump: 0.02, s: 12, spec: 0.25, exp: 10, seed: o.s || 3, pal: ['#ffffff', '#efe2d0', '#d6c2a6'] })}"/>
-    ${o.spots === false ? '' : (() => { seedAt((o.s || 3) * 13); return rep(Math.floor(w / 4), () => { const a = rr(-1.2, 1.2), d = rr(0.1, 0.45); return `<ellipse cx="${f1(x + Math.sin(a) * w * d)}" cy="${f1(y - w * 0.26 + (1 - Math.cos(a)) * w * 0.12 + d * w * 0.1)}" rx="${f1(w * rr(0.01, 0.025))}" ry="${f1(w * 0.01)}" fill="#f4ead6" opacity="0.7"/>`; }); })()}`;
+    ${o.spots === false ? '' : (() => { seedAt((o.s || 3) * 13); return rep(Math.floor(w / 4), () => { const a = rr(-1.2, 1.2), d = rr(0.1, 0.45); return `<ellipse cx="${f1(x + Math.sin(a) * w * d)}" cy="${f1(y - w * 0.26 + (1 - Math.cos(a)) * w * 0.12 + d * w * 0.1)}" rx="${f1(w * rr(0.01, 0.025))}" ry="${f1(w * 0.01)}" fill="#f0e0ff" opacity="0.5"/>`; }); })()}
+    ${o.veins ? `<g filter="${glowF(1.2, 1.8)}">${rep(13, k => { const t = (k / 12 - 0.5) * 2; return `<path d="M${x} ${f1(y - w * 0.3)} Q${f1(x + t * w * 0.3)} ${f1(y - w * 0.28)} ${f1(x + t * w * 0.49)} ${f1(y + w * 0.1)}" stroke="#d8b8ff" stroke-width="0.7" fill="none" opacity="0.8"/>`; })}${rep(4, k => `<path d="M${f1(x - w * (0.12 + k * 0.1))} ${f1(y - w * (0.29 - k * 0.07))} Q${x} ${f1(y - w * (0.33 - k * 0.07))} ${f1(x + w * (0.12 + k * 0.1))} ${f1(y - w * (0.29 - k * 0.07))}" stroke="#d8b8ff" stroke-width="0.5" fill="none" opacity="0.7"/>`)}</g>` : ''}`;
 }
 Object.assign(PIC, {
   myco_them() {
-    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#0a1410'], [0.6, '#16261c'], [1, '#0a0e0a']], 0, 0, 0, 200)}"/>
+    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#06081c'], [0.6, '#141a3a'], [1, '#08060e']], 0, 0, 0, 200)}"/>
       <!-- a dim forest of fungus; light falling through gaps far above -->
-      ${rays(200, -20, 7, 260, '#cfe8c0', 0.16, 0.9, Math.PI / 2 + 0.25, 4)}
-      <rect width="300" height="200" fill="#fff" filter="${cloud('#9ab8a0', { f: [0.012, 0.03], seed: 8, k: 2, mid: 0.55 })}" opacity="0.25"/>
+      ${rays(200, -20, 7, 260, '#c8c0f0', 0.16, 0.9, Math.PI / 2 + 0.25, 4)}
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#7a8ac8', { f: [0.012, 0.03], seed: 8, k: 2, mid: 0.55 })}" opacity="0.25"/>
       <g filter="${bl(1.6)}" opacity="0.7">${shroom(36, 70, 40, 70, { s: 4, gl: '#5ad8a8', ga: 0.5, shadow: false })}${shroom(262, 60, 52, 90, { s: 5, gl: '#5ad8a8', ga: 0.5, shadow: false })}${shroom(100, 96, 26, 50, { s: 6, gl: '#5ad8a8', ga: 0.6, shadow: false })}</g>
       <rect y="80" width="300" height="80" fill="${lgu([[0, '#2a4a3a', 0], [0.5, '#2a4a3a', 0.35], [1, '#2a4a3a', 0]], 0, 80, 0, 160)}"/>
       <!-- the forest floor, laced with the white threads of the mind -->
       ${terrain('M0 150 Q80 138 160 146 T300 144 V200 H0Z', ['#0e0a06', '#1e160e', '#2e2416', '#3a2e1c'], { seed: 7, f: [0.06, 0.1] })}
       <g opacity="0.75">${(() => { seedAt(9); return rep(70, () => { const x = rr(0, 300), y = rr(150, 198); return `<path d="M${f1(x)} ${f1(y)} q${f1(rr(-14, 14))} ${f1(rr(-4, 4))} ${f1(rr(-28, 28))} ${f1(rr(-6, 6))}" stroke="#f0e8d8" stroke-width="${f1(rr(0.2, 0.6))}" fill="none"/>`; }); })()}</g>
-      ${(() => { seedAt(19); return rep(30, () => `<circle cx="${f1(rr(0, 300))}" cy="${f1(rr(150, 198))}" r="${f1(rr(0.4, 1.1))}" fill="#8affd0" opacity="${f1(rr(0.4, 0.9))}" filter="${glowF(1, 1.5)}"/>`); })()}
+      ${(() => { seedAt(19); return rep(30, () => `<circle cx="${f1(rr(0, 300))}" cy="${f1(rr(150, 198))}" r="${f1(rr(0.4, 1.1))}" fill="#c49aff" opacity="${f1(rr(0.4, 0.9))}" filter="${glowF(1, 1.5)}"/>`); })()}
       <!-- the speaker: a fruiting body the mind grows to meet you, 9 m tall; its gills flicker as it speaks -->
-      <circle cx="150" cy="96" r="80" fill="${rgu([[0, '#7dffc8', 0.25], [1, '#7dffc8', 0]], 150, 96, 80)}"/>
-      ${shroom(150, 58, 150, 100, { s: 7, c1: '#f0dcc0', c2: '#b88458', c3: '#4a2614', gl: '#8affd0', ga: 1 })}
+      <circle cx="150" cy="96" r="80" fill="${rgu([[0, '#b88aff', 0.25], [1, '#b88aff', 0]], 150, 96, 80)}"/>
+      ${shroom(150, 58, 150, 100, { s: 7, c1: '#e8ccff', c2: '#7a3ad8', c3: '#1e0838', gl: '#c49aff', ga: 1, veins: 1 })}
       <!-- pulses of light running down the gills: electrical spikes, as real fungi make -->
       <g filter="${glowF(1.5, 1.8)}">${rep(9, k => { const t = (k - 4) / 4.5; return `<path d="M${f1(150 + t * 18)} 74 L${f1(150 + t * 70)} ${f1(78 + (1 - t * t) * 6)}" stroke="#e8fff4" stroke-width="0.8" stroke-dasharray="${2 + k % 3} ${6 + k % 4}" opacity="0.8"/>`; })}</g>
       <!-- the stem's foot: a volva, roots of mycelium fanning out into the soil -->
       <path d="M134 158 q16 -10 32 0 q-16 6 -32 0z" fill="#cbbc9e" filter="${M.soft(9)}"/>
       ${rep(14, k => { seedAt(k + 60); return `<path d="M150 160 q${f1(rr(-40, 40))} ${f1(rr(4, 14))} ${f1(rr(-100, 100))} ${f1(rr(10, 38))}" stroke="#f4ecdc" stroke-width="${f1(rr(0.4, 1.4))}" fill="none" opacity="0.8"/>`; })}
       <!-- smaller speakers around it -->
-      ${shroom(64, 132, 30, 26, { s: 11, gl: '#7dffc8' })}${shroom(232, 128, 38, 30, { s: 12, gl: '#7dffc8' })}${shroom(258, 150, 16, 14, { s: 13, ring: false })}${shroom(42, 158, 14, 10, { s: 14, ring: false })}
-      ${motes(90, 31, '#e8ffe8', [0, 0, 300, 170], 0.7)}
-      ${cap('a speaker, 9 m tall · the mind below it spans a whole continent', '#d9f5e4')}`, { bloom: 0.75 });
+      ${shroom(64, 132, 30, 26, { s: 11, gl: '#b88aff' })}${shroom(232, 128, 38, 30, { s: 12, gl: '#b88aff' })}${shroom(258, 150, 16, 14, { s: 13, ring: false })}${shroom(42, 158, 14, 10, { s: 14, ring: false })}
+      ${motes(90, 31, '#f0e0ff', [0, 0, 300, 170], 0.7)}
+      ${cap('a speaker, 9 m tall · the mind below it spans a whole continent', '#e8dcff')}`, { bloom: 0.75 });
   },
   myco_home() {
-    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#0c1a1a'], [0.5, '#24403a'], [1, '#0e140e']], 0, 0, 0, 200)}"/>
+    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#080a22'], [0.5, '#22224a'], [1, '#0a0812']], 0, 0, 0, 200)}"/>
       ${stars(30, 3, { h: 60 })}
-      <rect width="300" height="200" fill="#fff" filter="${cloud('#a8c8b8', { f: [0.01, 0.03], seed: 18, k: 2, mid: 0.55 })}" opacity="0.3"/>
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#8a8ac8', { f: [0.01, 0.03], seed: 18, k: 2, mid: 0.55 })}" opacity="0.3"/>
       <!-- a grown city: spires of living mycelium, shelf-fungus terraces, glowing gill-halls -->
       ${[[40, 70, 26, 0.6], [252, 56, 30, 0.6], [104, 40, 34, 0.9], [196, 30, 40, 1]].map(([x, top, w, a], i) => `<g opacity="${a}" ${a < 1 ? `filter="${bl(0.6)}"` : ''}>
-        <path d="M${x - w} 190 C${x - w * 0.8} 120 ${x - w * 0.25} ${top + 40} ${x} ${top} C${x + w * 0.25} ${top + 40} ${x + w * 0.8} 120 ${x + w} 190Z" fill="${lgu([[0, '#e8dcc0'], [0.5, '#b8a888'], [1, '#5a4a36']], x - w, 0, x + w, 0)}" filter="${skin({ r: 4, f: [0.6, 0.08], bump: 0.06, s: 8, spec: 0.2, exp: 8, seed: 20 + i, pal: ['#ffffff', '#e0d4c0', '#b8a890'] })}"/>
-        ${rep(5, k => { const y = top + 30 + k * 28, hw = w * (0.3 + k * 0.14); return `<path d="M${f1(x - hw - 10)} ${y} Q${x} ${y - 10} ${f1(x + hw + 10)} ${y} Q${x} ${y + 5} ${f1(x - hw - 10)} ${y}Z" fill="${lgu([[0, '#c88a52'], [1, '#5a3018']], 0, y - 8, 0, y + 4)}" filter="${M.soft(30 + k + i)}"/><path d="M${f1(x - hw - 8)} ${y + 1} Q${x} ${y + 5} ${f1(x + hw + 8)} ${y + 1}" stroke="#8affd0" stroke-width="1.2" fill="none" filter="${glowF(1.5, 1.6)}" opacity="0.85"/>`; })}
+        <path d="M${x - w} 190 C${x - w * 0.8} 120 ${x - w * 0.25} ${top + 40} ${x} ${top} C${x + w * 0.25} ${top + 40} ${x + w * 0.8} 120 ${x + w} 190Z" fill="${lgu([[0, '#c8b0e8'], [0.5, '#7a5aa8'], [1, '#2a1a4a']], x - w, 0, x + w, 0)}" filter="${skin({ r: 4, f: [0.6, 0.08], bump: 0.06, s: 8, spec: 0.2, exp: 8, seed: 20 + i, pal: ['#ffffff', '#e0d4c0', '#b8a890'] })}"/>
+        ${rep(5, k => { const y = top + 30 + k * 28, hw = w * (0.3 + k * 0.14); return `<path d="M${f1(x - hw - 10)} ${y} Q${x} ${y - 10} ${f1(x + hw + 10)} ${y} Q${x} ${y + 5} ${f1(x - hw - 10)} ${y}Z" fill="${lgu([[0, '#a86ae8'], [1, '#3a1070']], 0, y - 8, 0, y + 4)}" filter="${M.soft(30 + k + i)}"/><path d="M${f1(x - hw - 8)} ${y + 1} Q${x} ${y + 5} ${f1(x + hw + 8)} ${y + 1}" stroke="#c49aff" stroke-width="1.2" fill="none" filter="${glowF(1.5, 1.6)}" opacity="0.85"/>`; })}
         ${rep(6, k => `<ellipse cx="${f1(x + (k % 2 ? 1 : -1) * w * 0.22)}" cy="${top + 44 + k * 22}" rx="2.4" ry="3.4" fill="#ffe8a0" filter="${glowF(1.2, 1.5)}"/>`)}</g>`).join('')}
       <!-- living bridges of thread between the spires -->
       <path d="M110 70 Q150 92 192 64 M104 110 Q150 128 200 104 M44 120 Q74 132 98 116" stroke="#efe6d2" stroke-width="1.4" fill="none" opacity="0.8"/>
-      <path d="M110 70 Q150 92 192 64 M104 110 Q150 128 200 104" stroke="#8affd0" stroke-width="0.5" fill="none" stroke-dasharray="2 4" filter="${glowF(1, 2)}"/>
+      <path d="M110 70 Q150 92 192 64 M104 110 Q150 128 200 104" stroke="#c49aff" stroke-width="0.5" fill="none" stroke-dasharray="2 4" filter="${glowF(1, 2)}"/>
       ${terrain('M0 176 Q150 166 300 178 V200 H0Z', ['#0e0a06', '#1e160e', '#2e2416'], { seed: 3 })}
       ${shroom(16, 172, 14, 14, { s: 40 })}${shroom(150, 176, 12, 10, { s: 41 })}${shroom(282, 176, 16, 12, { s: 42 })}
-      ${motes(70, 9, '#d8ffe8', [0, 0, 300, 180], 0.6)}
-      ${cap('a grown city: nothing in it was built, everything grew', '#d9f5e4')}`, { bloom: 0.8 });
+      ${motes(70, 9, '#ecdcff', [0, 0, 300, 180], 0.6)}
+      ${cap('a grown city: nothing in it was built, everything grew', '#e8dcff')}`, { bloom: 0.8 });
   },
   myco_tech() {
     return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#04060a'], [0.5, '#1a1c22'], [1, '#3a3a3e']], 0, 0, 0, 200)}"/>${stars(110, 77, { h: 110 })}
@@ -824,7 +796,7 @@ Object.assign(PIC, {
         ${shd(4, 14, 30, 5, 0.6)}
         <path d="M-24 10 C-30 -10 -14 -30 0 -32 C14 -30 30 -10 24 10 Q0 18 -24 10Z" fill="${lgu([[0, '#d8c8a8'], [0.6, '#8a7458'], [1, '#3a2c1c']], 0, -32, 0, 14)}" filter="${M.chitin(15)}"/>${rep(6, k => `<path d="M${-20 + k * 8} ${-14 + Math.abs(2.5 - k) * 5} q4 10 1 22" stroke="#4a3a24" stroke-width="0.8" fill="none" opacity="0.7"/>`)}
         <path d="M-4 -30 l3 12 l-4 8 l5 10 l-3 12" stroke="#1a1208" stroke-width="1.4" fill="none"/>
-        <path d="M-2 -18 q10 -4 20 2" stroke="#8affd0" stroke-width="1" fill="none" filter="${glowF(1.5, 2)}"/>
+        <path d="M-2 -18 q10 -4 20 2" stroke="#c49aff" stroke-width="1" fill="none" filter="${glowF(1.5, 2)}"/>
         ${rep(10, k => { seedAt(k + 90); return `<path d="M0 -6 q${f1(rr(-30, 30))} ${f1(rr(-10, 10))} ${f1(rr(-70, 70))} ${f1(rr(10, 24))}" stroke="#f0e8d0" stroke-width="0.6" fill="none" opacity="0.8"/>`; })}
       </g>
       <!-- new fungi rising on the dead ground -->
@@ -832,28 +804,28 @@ Object.assign(PIC, {
       <!-- the spore stream leaving the home world -->
       ${planet(258, 34, 22, { pal: PL.green, f: 2, seed: 5, atmo: '#9adf9a', lx: -0.8, ly: 0.3 })}
       ${rep(30, k => { const t = k / 30; return `<circle cx="${f1(240 - t * 200)}" cy="${f1(40 - t * 20 + Math.sin(k) * 3)}" r="${f1(1.6 - t * 1.1)}" fill="#efe6d2" opacity="${f1(0.9 - t * 0.6)}"/>`; })}
-      ${cap('spore pods drift between stars, and turn a dead world green over centuries', '#d9f5e4')}`, { bloom: 0.7 });
+      ${cap('spore pods drift between stars, and turn a dead world green over centuries', '#e8dcff')}`, { bloom: 0.7 });
   },
   // -------- in the game --------
   myco_ground() {
     return P(() => {
-      const cap0 = rgu([[0, '#f4e6c8'], [0.6, '#b8885a'], [1, '#5a3018']], 74, 62, 32);
+      const cap0 = rgu([[0, '#ecd8ff'], [0.6, '#8a4ad8'], [1, '#2a0e4a']], 74, 62, 32);
       return `${ground(['#2e2618', '#342b1c', '#2a2216', '#30281a'], 20, 31, { tp: ['#ffffff', '#d4c8b4', '#a89a84'] })}
       <!-- the mind itself: white threads under every tile of their land -->
       <g opacity="0.5">${(() => { seedAt(77); let o = ''; const grow = (x, y, a, l, w, d) => { if (d > 5 || l < 4) return; const x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; o += `<path d="M${f1(x)} ${f1(y)} Q${f1((x + x2) / 2 + rr(-4, 4))} ${f1((y + y2) / 2 + rr(-4, 4))} ${f1(x2)} ${f1(y2)}" stroke="#efe6d2" stroke-width="${f1(w)}" fill="none"/>`; grow(x2, y2, a + rr(-0.6, 0.6), l * 0.8, w * 0.75, d + 1); if (rnd() > 0.4) grow(x2, y2, a + rr(0.5, 1.2) * (rnd() > 0.5 ? 1 : -1), l * 0.7, w * 0.6, d + 1); }; for (let k = 0; k < 9; k++) { const x = rr(0, 300), y = rr(0, 200); for (let j = 0; j < 4; j++) grow(x, y, j * 1.57 + rr(-0.4, 0.4), 22, 1, 0); } return o; })()}</g>
-      ${terr('M0 0 h300 v200 h-300z', '#9dffd2', 0.06)}
+      ${terr('M0 0 h300 v200 h-300z', '#c8a8ff', 0.06)}
       <!-- a spire seen from above: a big round cap, the gills' glow spilling round its edge -->
-      <circle cx="80" cy="70" r="42" fill="${rgu([[0.5, '#9dffd2', 0.5], [1, '#9dffd2', 0]], 80, 70, 42)}"/>
+      <circle cx="80" cy="70" r="42" fill="${rgu([[0.5, '#c8a8ff', 0.5], [1, '#c8a8ff', 0]], 80, 70, 42)}"/>
       ${shade(86, 78, 32, 30)}<circle cx="80" cy="70" r="30" fill="${cap0}" filter="${vol(3, 3)}"/>
       ${(() => { seedAt(5); return rep(18, () => { const a = rr(0, 6.28), d = rr(4, 26); return `<ellipse cx="${f1(80 + Math.cos(a) * d)}" cy="${f1(70 + Math.sin(a) * d)}" rx="${f1(rr(0.8, 2))}" ry="${f1(rr(0.6, 1.4))}" fill="#f8eedc" opacity="0.8"/>`; }); })()}
       <!-- spore silos: puffballs -->
-      ${[[200, 60, 11], [224, 76, 9], [208, 86, 7]].map(([x, y, r], i) => `${shade(x + 2, y + 4, r + 2, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${rgu([[0, '#ffffff'], [1, '#c8bca0']], x - r * 0.3, y - r * 0.3, r * 1.2)}" filter="${vol(10 + i)}"/>${rep(6, k => `<circle cx="${f1(x - r * 0.4 + (k % 3) * r * 0.35)}" cy="${f1(y - r * 0.2 + Math.floor(k / 3) * r * 0.4)}" r="0.7" fill="#a89a80"/>`)}`).join('')}
+      ${[[200, 60, 11], [224, 76, 9], [208, 86, 7]].map(([x, y, r], i) => `${shade(x + 2, y + 4, r + 2, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${rgu([[0, '#f4ecff'], [1, '#a890c8']], x - r * 0.3, y - r * 0.3, r * 1.2)}" filter="${vol(10 + i)}"/>${rep(6, k => `<circle cx="${f1(x - r * 0.4 + (k % 3) * r * 0.35)}" cy="${f1(y - r * 0.2 + Math.floor(k / 3) * r * 0.4)}" r="0.7" fill="#a89a80"/>`)}`).join('')}
       <!-- a walker: a crawling fruiting body that carries goods (like a slime mould moving) -->
-      ${shade(152, 152, 18, 6)}<path d="M134 150 q18 -20 36 0 q-18 7 -36 0z" fill="${lgu([[0, '#f0e4c8'], [1, '#9a8a6a']], 0, 136, 0, 152)}" filter="${vol(20)}"/>${rep(8, k => `<path d="M${136 + k * 4.4} 150 l${-1 + (k % 2) * 2} 5" stroke="#8a7a5a" stroke-width="1.6" stroke-linecap="round"/>`)}<rect x="144" y="134" width="12" height="6" rx="1" fill="#7a5a32" filter="${vol(21)}"/>
+      ${shade(152, 152, 18, 6)}<path d="M134 150 q18 -20 36 0 q-18 7 -36 0z" fill="${lgu([[0, '#e0c0ff'], [1, '#5a2a9a']], 0, 136, 0, 152)}" filter="${vol(20)}"/>${rep(8, k => `<path d="M${136 + k * 4.4} 150 l${-1 + (k % 2) * 2} 5" stroke="#4a2a7a" stroke-width="1.6" stroke-linecap="round"/>`)}<rect x="144" y="134" width="12" height="6" rx="1" fill="#7a5a32" filter="${vol(21)}"/>
       <path d="M128 150 q-20 2 -40 -6" stroke="#efe6d2" stroke-width="1" fill="none" opacity="0.6" stroke-dasharray="1 2"/>
       <!-- sporeguards: tall caps that cough poison spores -->
-      ${[[250, 140], [268, 154], [240, 162]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="16" fill="${rgu([[0, '#c6ffd8', 0.35], [1, '#c6ffd8', 0]], x, y, 16)}"/>${shade(x + 3, y + 5, 8, 4)}<circle cx="${x}" cy="${y}" r="7.5" fill="${rgu([[0, '#e0a070'], [1, '#5b3a2a']], x - 2, y - 2, 9)}" filter="${vol(30 + i)}"/>${rep(4, k => `<circle cx="${f1(x + Math.cos(k * 1.6) * 3.4)}" cy="${f1(y + Math.sin(k * 1.6) * 3.4)}" r="0.9" fill="#f4e0c0"/>`)}`).join('')}
-      ${motes(30, 4, '#d8ffe0', [226, 120, 70, 60], 1)}
+      ${[[250, 140], [268, 154], [240, 162]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="16" fill="${rgu([[0, '#e0c8ff', 0.35], [1, '#e0c8ff', 0]], x, y, 16)}"/>${shade(x + 3, y + 5, 8, 4)}<circle cx="${x}" cy="${y}" r="7.5" fill="${rgu([[0, '#d0a0ff'], [1, '#3a1a6a']], x - 2, y - 2, 9)}" filter="${vol(30 + i)}"/>${rep(4, k => `<circle cx="${f1(x + Math.cos(k * 1.6) * 3.4)}" cy="${f1(y + Math.sin(k * 1.6) * 3.4)}" r="0.9" fill="#f4e0c0"/>`)}`).join('')}
+      ${motes(30, 4, '#ecdcff', [226, 120, 70, 60], 1)}
       <!-- puffball mines in the ground -->
       ${[[40, 160], [70, 176], [110, 168]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${rgu([[0, '#ffffff'], [1, '#b8ac90']], x - 1, y - 1, 4.5)}" opacity="0.85"/>`).join('')}
       ${call(80, 40, 140, 26, 'Spire (seen from above)')}${call(210, 49, 236, 30, 'Spore silo')}${call(152, 136, 162, 116, 'Walker (carrier)')}${call(254, 132, 262, 112, 'Sporeguard')}${call(70, 172, 40, 182, 'Puffball mines')}
@@ -864,7 +836,7 @@ Object.assign(PIC, {
     return P(() => `${pixels((x, y) => { const v = vn(x, y, 3); return v > 0.75 ? '#4a7a40' : v > 0.4 ? '#3f6a3a' : '#355e32'; })}${mapRelief(3, 0.3)}
       <!-- on the map their land isn't a block of colour: it is a web, spreading out along the threads -->
       ${pixels((x, y) => { const v = Math.abs(Math.sin(x * 0.07 + Math.cos(y * 0.05) * 2) + Math.cos(y * 0.06 + x * 0.01)); return v < 0.2 && blob(x, y, 150, 100, 140, 95, 0.2, 6) ? '#e8dcc0' : v < 0.45 && blob(x, y, 150, 100, 130, 85, 0.2, 6) ? '#5a7a4a' : null; })}
-      ${[[90, 60], [170, 110], [230, 60], [120, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="${rgu([[0, '#9dffd2', 0.5], [1, '#9dffd2', 0]], x, y, 14)}"/><circle cx="${x}" cy="${y}" r="6" fill="#efe6d2" stroke="#5a4a30" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2" fill="#8affd0"/>`).join('')}
+      ${[[90, 60], [170, 110], [230, 60], [120, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="14" fill="${rgu([[0, '#c8a8ff', 0.5], [1, '#c8a8ff', 0]], x, y, 14)}"/><circle cx="${x}" cy="${y}" r="6" fill="#efe6d2" stroke="#5a4a30" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2" fill="#c49aff"/>`).join('')}
       ${pill(170, 94, 'grown city')}${pill(64, 120, 'the web (their land)')}${pill(250, 184, '🍄 spreading slowly')}
       ${badge('MAP VIEW')}`, { bloom: 0.15, vig: 0.15, grain: 0 });
   },
@@ -875,7 +847,7 @@ Object.assign(PIC, {
       <path d="M220 140 Q130 90 20 30" stroke="#efe6d2" stroke-width="8" fill="none" opacity="0.08" filter="${blU(4)}"/>
       ${rep(34, k => { const t = k / 34; return `<circle cx="${f1(220 - t * 200)}" cy="${f1(140 - t * 110 + Math.sin(k) * 6)}" r="${f1(2.6 - t * 1.6)}" fill="${rgu([[0, '#ffffff'], [1, '#c8b890']], 0.4, 0.4, 0.7)}" opacity="${f1(0.95 - t * 0.6)}"/>`; })}
       <!-- a seed-ark: a hardened pod the size of a mountain -->
-      <g transform="translate(80 60)">${shd(2, 2, 24, 16, 0.3)}<ellipse rx="22" ry="14" fill="${lgu([[0, '#e8d8b8'], [1, '#5a4a32']], 0, -14, 0, 14)}" filter="${vol(4, 3)}"/>${rep(7, k => `<path d="M${-15 + k * 5} -11 q2 11 0 22" stroke="#6a5a40" stroke-width="0.7" fill="none"/>`)}<circle cx="-20" cy="2" r="2" fill="#8affd0" filter="${glowF(1.5, 2)}"/></g>
+      <g transform="translate(80 60)">${shd(2, 2, 24, 16, 0.3)}<ellipse rx="22" ry="14" fill="${lgu([[0, '#e8d8b8'], [1, '#5a4a32']], 0, -14, 0, 14)}" filter="${vol(4, 3)}"/>${rep(7, k => `<path d="M${-15 + k * 5} -11 q2 11 0 22" stroke="#6a5a40" stroke-width="0.7" fill="none"/>`)}<circle cx="-20" cy="2" r="2" fill="#c49aff" filter="${glowF(1.5, 2)}"/></g>
       ${pill(140, 112, 'spore stream')}${pill(80, 88, 'seed-ark')}
       ${badge('IN SPACE')}`, { bloom: 0.4, vig: 0.2, grain: 0.02 });
   },
@@ -896,33 +868,34 @@ function smoker(x, y, w, h, s) {
 Object.assign(PIC, {
   thal_them() {
     return P(() => {
-      const skinG = rgu([[0, '#f0a0c0'], [0.45, '#c8456a'], [1, '#4a0e2a']], 140, 70, 70);
+      const skinG = rgu([[0, '#c8b0ff'], [0.45, '#6a4ad8'], [1, '#1a0e4a']], 140, 70, 70);
       const arms = [[-2.6, 1.6], [-2.1, 1.2], [-1.3, -1.4], [-0.5, -1.6], [0.25, 1.5], [0.9, 1.3], [1.6, -1.2], [2.3, -1.5]];
       return `<rect width="300" height="200" fill="${lgu([[0, '#03101e'], [0.5, '#041a2e'], [1, '#020810']], 0, 0, 0, 200)}"/>
       <!-- far below, the glow of the vents; far above, twenty kilometres of ice -->
       <circle cx="240" cy="200" r="110" fill="${rgu([[0, '#ff7a2a', 0.35], [0.5, '#a83a1a', 0.12], [1, '#a83a1a', 0]], 240, 200, 110)}"/>
       <g filter="${bl(1.5)}" opacity="0.7">${smoker(232, 200, 10, 60, 3)}${smoker(272, 200, 7, 40, 4)}${smoker(196, 200, 5, 30, 5)}</g>
       <rect width="300" height="200" fill="#fff" filter="${cloud('#1e5a7a', { f: [0.01, 0.02], seed: 2, k: 2, mid: 0.55 })}" opacity="0.35"/>
+      <g filter="${bl(1.6)}" opacity="0.55">${[[40, 70, 8], [58, 86, 5], [24, 96, 5], [250, 60, 7], [270, 84, 5]].map(([x, top, w]) => `<path d="M${x - w} 200 L${x - w * 0.6} ${top + 20} L${x} ${top} L${x + w * 0.6} ${top + 20} L${x + w} 200Z" fill="#1a3a6a"/>${rep(4, k => `<rect x="${x - 1}" y="${top + 24 + k * 16}" width="2" height="3" fill="#7af0ff"/>`)}`).join('')}</g>
       <!-- marine snow drifting down -->
       ${motes(160, 5, '#a8d8ff', [0, 0, 300, 200], 0.7)}
       <!-- the light it gives off falls on the water round it -->
       <circle cx="140" cy="80" r="100" fill="${rgu([[0, '#ff6aa8', 0.18], [0.5, '#7af0ff', 0.08], [1, '#7af0ff', 0]], 140, 80, 100)}"/>
       <!-- eight arms, each with a small brain of its own; the far ones dim in the water -->
-      ${arms.map(([a, c], i) => { const up = Math.sin(a) < -0.6; const pts = armPts(140 + Math.cos(a) * 18, 84 + Math.sin(a) * 12, up ? a * 0.5 + (a < -1.57 ? -1.2 : -1.9) * 0.5 : a, up ? 70 + (i % 2) * 14 : 118 + (i % 3) * 18, c, 16, i + 3); const far = Math.sin(a) < -0.6; const w = pts.map((_, j) => 14 * Math.pow(1 - j / 16, 1.3) + 0.8); return `<g opacity="${far ? 0.75 : 1}"><path d="${limb(pts, w)}" fill="${lgu([[0, '#d8607e'], [1, '#5a1230']], 0, 0, 1, 1)}" filter="${M.wet(10 + i)}"/>
-        ${pts.slice(2, 14).map(([x, y], j) => { const nx = pts[j + 3][0] - x, ny = pts[j + 3][1] - y, l = Math.hypot(nx, ny) || 1, ww = w[j + 2] * 0.32; return `<circle cx="${f1(x - ny / l * ww)}" cy="${f1(y + nx / l * ww)}" r="${f1(Math.max(0.5, w[j + 2] * 0.13))}" fill="#ffd8e4" stroke="#8a2a4a" stroke-width="0.3"/>`; }).join('')}
+      ${arms.map(([a, c], i) => { const up = Math.sin(a) < -0.6; const pts = armPts(140 + Math.cos(a) * 18, 84 + Math.sin(a) * 12, up ? a * 0.5 + (a < -1.57 ? -1.2 : -1.9) * 0.5 : a, up ? 70 + (i % 2) * 14 : 118 + (i % 3) * 18, c, 16, i + 3); const far = Math.sin(a) < -0.6; const w = pts.map((_, j) => 14 * Math.pow(1 - j / 16, 1.3) + 0.8); return `<g opacity="${far ? 0.75 : 1}"><path d="${limb(pts, w)}" fill="${lgu([[0, '#7a5ae8'], [1, '#1a1050']], 0, 0, 1, 1)}" filter="${M.wet(10 + i)}"/>
+        ${pts.slice(2, 14).map(([x, y], j) => { const nx = pts[j + 3][0] - x, ny = pts[j + 3][1] - y, l = Math.hypot(nx, ny) || 1, ww = w[j + 2] * 0.32; return `<circle cx="${f1(x - ny / l * ww)}" cy="${f1(y + nx / l * ww)}" r="${f1(Math.max(0.5, w[j + 2] * 0.13))}" fill="#f0d8a0" stroke="#5a3a1a" stroke-width="0.3"/>`; }).join('')}
         ${pts.slice(3, 13).filter((_, j) => j % 3 === 0).map(([x, y], j) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(1.6 - j * 0.3)}" fill="${['#7af0ff', '#ff9ad5', '#ffe7a3'][(i + j) % 3]}" filter="${glowF(1.4, 1.8)}"/>`).join('')}</g>`; }).join('')}
       <!-- the web of skin between the arms -->
-      <path d="M118 96 Q140 116 164 96 Q150 104 140 104 Q128 104 118 96Z" fill="#8a1e44" opacity="0.8" filter="${M.wet(30)}"/>
+      <path d="M118 96 Q140 116 164 96 Q150 104 140 104 Q128 104 118 96Z" fill="#2a1a6a" opacity="0.8" filter="${M.wet(30)}"/>
       <!-- the mantle: soft, see-through at the edges; organs dimly inside -->
       <path d="M112 86 C104 54 118 26 142 24 C168 24 178 52 170 86 C160 98 122 98 112 86Z" fill="${skinG}" filter="${M.wet(31)}"/>
-      <ellipse cx="142" cy="56" rx="18" ry="20" fill="#4a0e2a" opacity="0.35" filter="${bl(3)}"/>
-      <path d="M124 40 q16 -14 36 -2" stroke="#ffd0e0" stroke-width="2.6" fill="none" opacity="0.5" stroke-linecap="round" filter="${bl(0.8)}"/>
+      <ellipse cx="142" cy="56" rx="18" ry="20" fill="#1a0e4a" opacity="0.35" filter="${bl(3)}"/>
+      <path d="M124 40 q16 -14 36 -2" stroke="#e0d8ff" stroke-width="2.6" fill="none" opacity="0.5" stroke-linecap="round" filter="${bl(0.8)}"/>
       <!-- folds of the mantle, and light organs in drifting clusters: how they talk -->
-      <path d="M120 70 q8 4 14 -2 M150 72 q8 3 14 -4 M126 34 q6 6 2 14 M160 36 q-4 6 0 12" stroke="#5a1030" stroke-width="0.8" fill="none" opacity="0.5"/>
-      <g filter="${glowF(1.5, 1.8)}">${(() => { seedAt(41); return rep(34, () => { const a = rr(0, 6.28), d = Math.sqrt(rnd()) * 22; return `<circle cx="${f1(141 + Math.cos(a) * d * 0.95)}" cy="${f1(56 + Math.sin(a) * d * 1.1)}" r="${f1(rr(0.5, 1.8))}" fill="${['#7af0ff', '#ff9ad5', '#ffe7a3'][Math.floor(rnd() * 3)]}" opacity="${f1(rr(0.4, 1))}"/>`; }); })()}</g>
+      <path d="M120 70 q8 4 14 -2 M150 72 q8 3 14 -4 M126 34 q6 6 2 14 M160 36 q-4 6 0 12" stroke="#1a1050" stroke-width="0.8" fill="none" opacity="0.5"/>
+      <g filter="${glowF(1.5, 1.8)}">${(() => { seedAt(41); return rep(34, () => { const a = rr(0, 6.28), d = Math.sqrt(rnd()) * 22; return `<circle cx="${f1(141 + Math.cos(a) * d * 0.95)}" cy="${f1(56 + Math.sin(a) * d * 1.1)}" r="${f1(rr(0.5, 1.8))}" fill="${['#7af0ff', '#ffd36b', '#ffb060'][Math.floor(rnd() * 3)]}" opacity="${f1(rr(0.4, 1))}"/>`; }); })()}</g>
       <!-- no eyes to speak of: rows of pits that feel electric fields, and a siphon for jetting -->
       ${rep(7, k => `<circle cx="${f1(122 + k * 6)}" cy="${f1(82 + Math.abs(3 - k) * 0.8)}" r="1" fill="#2a0414"/>`)}
-      <path d="M168 74 q10 2 14 8 q-6 2 -12 -2z" fill="#a83a5a" filter="${M.wet(32)}"/>
+      <path d="M168 74 q10 2 14 8 q-6 2 -12 -2z" fill="#4a3aa8" filter="${M.wet(32)}"/>
       ${(() => { seedAt(4); return rep(10, () => `<circle cx="${f1(rr(176, 200))}" cy="${f1(rr(60, 80))}" r="${f1(rr(0.6, 1.8))}" fill="none" stroke="#bfefff" stroke-width="0.4" opacity="0.6"/>`); })()}
       ${cap('6 m from arm tip to arm tip · it lives under 20 km of ice, in the dark', '#a8e8ff')}`;
     }, { bloom: 0.8 });
@@ -948,14 +921,14 @@ Object.assign(PIC, {
       <!-- sound-maps: they "see" with sound; their mathematics grew from it (no fire, no metal down there) -->
       ${[20, 40, 62, 86, 112].map((r, k) => `<path d="M60 70 m-${r} 0 a${r} ${f1(r * 0.8)} 0 1 0 ${r * 2} 0 a${r} ${f1(r * 0.8)} 0 1 0 -${r * 2} 0" fill="none" stroke="#7af0ff" stroke-width="${1.2 - k * 0.18}" opacity="${0.75 - k * 0.12}" stroke-dasharray="${k ? '3 3' : 'none'}"/>`).join('')}
       <g opacity="0.85">${rep(14, r => `<path d="${(() => { let d = ''; for (let c = 0; c <= 20; c++) { const x = 10 + c * 14, y = 150 + r * 3 + Math.sin(c * 0.6 + r * 0.4) * 6 - Math.exp(-Math.pow((c - 12) / 3, 2)) * 26 * (1 - r / 20); d += (c ? 'L' : 'M') + f1(x) + ' ' + f1(y - (r < 7 ? 0 : 0)); } return d; })()}" stroke="#2ad0ff" stroke-width="0.5" fill="none" opacity="${f1(0.25 + r * 0.04)}"/>`)}</g>
-      ${T(16, 132, 'the sea floor, drawn by echo', '#a8e8ff', 7.5)}<g transform="translate(60 70)"><ellipse rx="6" ry="8" fill="#c8456a" filter="${M.wet(2)}"/>${rep(6, k => `<path d="M0 6 q${-6 + k * 2.4} 6 ${-8 + k * 3.2} 12" stroke="#a83a5a" stroke-width="1.4" fill="none"/>`)}<circle cy="-2" r="1" fill="#7af0ff"/></g>
+      ${T(16, 132, 'the sea floor, drawn by echo', '#a8e8ff', 7.5)}<g transform="translate(60 70)"><ellipse rx="6" ry="8" fill="#6a4ad8" filter="${M.wet(2)}"/>${rep(6, k => `<path d="M0 6 q${-6 + k * 2.4} 6 ${-8 + k * 3.2} 12" stroke="#4a3aa8" stroke-width="1.4" fill="none"/>`)}<circle cy="-2" r="1" fill="#7af0ff"/></g>
       <!-- a walking sea: to leave home they carry their ocean with them -->
       <g transform="translate(218 96)">
         ${shd(0, 62, 40, 6, 0.6)}
         <circle r="50" fill="${rgu([[0, '#6ad8ff', 0.18], [0.85, '#3aa8e8', 0.35], [1, '#bfefff', 0.8]], -10, -14, 60)}" stroke="#d8f6ff" stroke-width="1"/>
         <path d="M-34 -28 q18 -18 42 -16" stroke="#ffffff" stroke-width="3" fill="none" opacity="0.6" stroke-linecap="round" filter="${bl(1)}"/>
-        ${rep(8, k => { const a = k / 8 * 6.28 + 0.3; return `<path d="${limb(armPts(Math.cos(a) * 6, 6 + Math.sin(a) * 4, a, 32, (k % 2 ? 1 : -1) * 1.4, 10, k), [6, 5, 4.5, 4, 3.4, 2.8, 2.2, 1.6, 1.1, 0.6])}" fill="#b8456a" filter="${M.wet(k)}"/>`; })}
-        <ellipse cy="-6" rx="13" ry="15" fill="${rgu([[0, '#f0a0c0'], [1, '#6a1a3a']], -4, -12, 16)}" filter="${M.wet(9)}"/>
+        ${rep(8, k => { const a = k / 8 * 6.28 + 0.3; return `<path d="${limb(armPts(Math.cos(a) * 6, 6 + Math.sin(a) * 4, a, 32, (k % 2 ? 1 : -1) * 1.4, 10, k), [6, 5, 4.5, 4, 3.4, 2.8, 2.2, 1.6, 1.1, 0.6])}" fill="#5a3ac8" filter="${M.wet(k)}"/>`; })}
+        <ellipse cy="-6" rx="13" ry="15" fill="${rgu([[0, '#c8b0ff'], [1, '#1a1050']], -4, -12, 16)}" filter="${M.wet(9)}"/>
         ${rep(5, k => `<circle cx="${-8 + k * 4}" cy="-8" r="1.2" fill="#7af0ff" filter="${glowF(1, 2)}"/>`)}
         <path d="M-30 42 l-10 18 M30 42 l10 18 M0 50 v14" stroke="#9aa8b8" stroke-width="3" stroke-linecap="round"/>
         <rect x="-16" y="44" width="32" height="8" rx="3" fill="#6a7a8a" filter="${M.metal(4)}"/>
@@ -973,7 +946,7 @@ Object.assign(PIC, {
       <path d="M90 150 l0 -30 M82 124 h16" stroke="#7a8496" stroke-width="2.2"/><rect x="86" y="116" width="8" height="5" fill="#c8504a" filter="${vol(4)}"/>
       ${[0, 1, 2, 3].map(k => `<circle cx="230" cy="60" r="${8 + k * 9}" fill="none" stroke="#2a8ac8" stroke-width="${1.4 - k * 0.25}" opacity="${0.75 - k * 0.17}"/>`).join('')}<circle cx="230" cy="60" r="4" fill="#2a8ac8" filter="${glowF(2, 1.6)}"/>
       <!-- after contact: a "walking sea" suit on the surface -->
-      ${shade(200, 162, 12, 4)}<circle cx="200" cy="152" r="11" fill="${rgu([[0, '#bfefff', 0.4], [1, '#3aa8e8', 0.7]], 196, 148, 12)}" stroke="#e8fcff" stroke-width="0.8"/><circle cx="200" cy="151" r="4.4" fill="#c8456a" filter="${vol(5)}"/>${rep(6, k => `<path d="M200 152 l${f1(Math.cos(k) * 7)} ${f1(Math.sin(k) * 7)}" stroke="#c8456a" stroke-width="1.4"/>`)}
+      ${shade(200, 162, 12, 4)}<circle cx="200" cy="152" r="11" fill="${rgu([[0, '#bfefff', 0.4], [1, '#3aa8e8', 0.7]], 196, 148, 12)}" stroke="#e8fcff" stroke-width="0.8"/><circle cx="200" cy="151" r="4.4" fill="#6a4ad8" filter="${vol(5)}"/>${rep(6, k => `<path d="M200 152 l${f1(Math.cos(k) * 7)} ${f1(Math.sin(k) * 7)}" stroke="#6a4ad8" stroke-width="1.4"/>`)}
       ${call(150, 120, 184, 98, 'their city, glowing under the ice')}${call(90, 150, 56, 178, 'your bore hole')}${call(230, 50, 256, 30, 'sound-beacon')}${call(200, 142, 236, 138, 'Thalassi in a water-suit')}
       ${badge('ZOOMED IN (the ice)')}`, { bloom: 0.35, vig: 0.15, grain: 0.03 });
   },
@@ -999,7 +972,7 @@ Object.assign(PIC, {
     return P(() => `${space(241, { nebA: 0.2 })}
       ${planet(150, 280, 150, { pal: PL.ice, f: 3, seed: 14, atmo: '#cfe8ff', lx: -0.6, ly: -1, extra: `<path d="M0 200 Q150 150 300 210 M30 230 Q150 170 290 160" stroke="#7a9ab8" stroke-width="1.2" fill="none" opacity="0.6"/>` })}
       <!-- only after contact: water-ships, spheres of water with the crew swimming inside -->
-      <g transform="translate(90 62)"><circle r="20" fill="${rgu([[0, '#6ad8ff', 0.25], [0.85, '#2a8ac8', 0.5], [1, '#bfefff', 0.9]], -6, -6, 22)}" stroke="#d8f6ff" stroke-width="0.8"/><path d="M-12 -10 q8 -7 18 -6" stroke="#fff" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>${rep(3, k => `<circle cx="${-6 + k * 6}" cy="${2 + (k % 2) * 4}" r="2.4" fill="#c8456a"/>`)}<rect x="-24" y="-3" width="6" height="6" fill="#7a8a9a" filter="${vol(3)}"/><circle cx="-26" cy="0" r="2" fill="#7af0ff" filter="${glowF(2, 2)}"/></g>
+      <g transform="translate(90 62)"><circle r="20" fill="${rgu([[0, '#6ad8ff', 0.25], [0.85, '#2a8ac8', 0.5], [1, '#bfefff', 0.9]], -6, -6, 22)}" stroke="#d8f6ff" stroke-width="0.8"/><path d="M-12 -10 q8 -7 18 -6" stroke="#fff" stroke-width="2" fill="none" opacity="0.6" stroke-linecap="round"/>${rep(3, k => `<circle cx="${-6 + k * 6}" cy="${2 + (k % 2) * 4}" r="2.4" fill="#6a4ad8"/>`)}<rect x="-24" y="-3" width="6" height="6" fill="#7a8a9a" filter="${vol(3)}"/><circle cx="-26" cy="0" r="2" fill="#7af0ff" filter="${glowF(2, 2)}"/></g>
       ${pill(90, 98, 'water-ship (after contact)')}${pill(150, 150, 'their moon: all ice')}
       ${badge('IN SPACE')}`, { bloom: 0.4, vig: 0.2, grain: 0.02 });
   },
@@ -1013,7 +986,7 @@ function plumage(box, n, s, cols, len = 6, ang = 0.2) {
 Object.assign(PIC, {
   skaari_them() {
     return P(() => {
-      const fe = lgu([[0, '#e89a4a'], [0.5, '#a8501e'], [1, '#3a1608']], 0, 60, 0, 140);
+      const fe = lgu([[0, '#e8c070'], [0.5, '#a8702a'], [1, '#3a2408']], 0, 60, 0, 140);
       const body = cr([[118, 98], [130, 86], [158, 84], [186, 90], [210, 92], [250, 92], [292, 90], [292, 98], [250, 104], [206, 112], [184, 126], [154, 132], [128, 124]], true);
       const neck = limb([[128, 96], [118, 80], [112, 64], [104, 52]], [20, 15, 12, 11]);
       const head = cr([[96, 44], [104, 38], [116, 42], [118, 52], [110, 58], [92, 60], [70, 62], [60, 58], [66, 52], [84, 46]], true);
@@ -1021,14 +994,14 @@ Object.assign(PIC, {
         <path d="${limb([[x + 4, y + 44], [x + 14, y + 62]], 5.5, 4.5)}" fill="${c}" filter="${M.scale(sd)}"/>
         <path d="M${x + 14} ${y + 62} l-10 2 M${x + 14} ${y + 62} l2 3 l10 0 M${x + 12} ${y + 61} q-6 -8 -2 -14" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round"/>
         <path d="M${x + 10} ${y + 54} q-8 -6 -4 -14" stroke="#e8e0d0" stroke-width="1.8" fill="none" stroke-linecap="round"/>`; };
-      return `<rect width="300" height="200" fill="${lgu([[0, '#2a3a5a'], [0.45, '#8a7a8a'], [0.7, '#e8a870'], [1, '#6a4a3a']], 0, 0, 0, 200)}"/>
-      ${clouds('#ffe0c0', '#5a5070', { f: [0.012, 0.035], seed: 8, k: 2.6, mid: 0.56, az: 160, el: 20 }, [0, 0, 300, 110], 'opacity="0.85"')}
+      return `<rect width="300" height="200" fill="${lgu([[0, '#3a4a7a'], [0.45, '#9aa8c8'], [0.7, '#dce4f0'], [1, '#8a94a8']], 0, 0, 0, 200)}"/>
+      ${clouds('#ffffff', '#6a7898', { f: [0.012, 0.035], seed: 8, k: 2.6, mid: 0.56, az: 160, el: 20 }, [0, 0, 300, 110], 'opacity="0.85"')}
       <!-- the mountains of their cold world, a fortress on the far cliffs -->
-      ${terrain('M0 130 L30 96 L58 112 L92 80 L120 106 L160 86 L200 110 L240 78 L270 100 L300 90 V150 H0Z', ['#2a2a3a', '#4a4a5a', '#7a7484', '#b8a8a8'], { seed: 13, f: [0.03, 0.05] })}
-      <path d="M0 130 L30 96 L58 112 L92 80 L120 106 L160 86 L200 110 L240 78 L270 100 L300 90 V150 H0Z" fill="${lgu([[0, '#c8a8a0', 0.45], [1, '#c8a8a0', 0]], 0, 80, 0, 150)}"/>
+      ${terrain('M0 130 L30 96 L58 112 L92 80 L120 106 L160 86 L200 110 L240 78 L270 100 L300 90 V150 H0Z', ['#4a5470', '#7a88a8', '#c8d4e4', '#f4f8ff'], { seed: 13, f: [0.03, 0.05] })}
+      <path d="M0 130 L30 96 L58 112 L92 80 L120 106 L160 86 L200 110 L240 78 L270 100 L300 90 V150 H0Z" fill="${lgu([[0, '#ffffff', 0.4], [1, '#ffffff', 0]], 0, 80, 0, 150)}"/>
       <g opacity="0.75" filter="${bl(0.6)}"><path d="M232 82 v-14 l4 -6 l4 6 v14 M244 80 v-10 l3 -4 l3 4 v10" fill="#3a3040"/><path d="M236 62 v-8 l6 2 l-6 2" fill="#c8302a"/></g>
       <!-- the ledge it stands on -->
-      ${terrain('M0 162 Q60 150 140 156 Q220 160 300 150 V200 H0Z', ['#1a1418', '#2e262a', '#4a3e3e', '#6a5a52'], { seed: 15, f: [0.04, 0.07] })}
+      ${terrain('M0 162 Q60 150 140 156 Q220 160 300 150 V200 H0Z', ['#5a6478', '#8a96ac', '#c8d2e0', '#eef2f8'], { seed: 15, f: [0.04, 0.07] })}
       ${shd(150, 184, 70, 7, 0.6)}
       <!-- far leg -->
       ${leg(150, 120, 3, true)}
@@ -1039,6 +1012,9 @@ Object.assign(PIC, {
       <path d="M268 92 L298 78 M270 94 L300 92 M268 97 L298 108" stroke="#1a0804" stroke-width="3" stroke-linecap="round"/><path d="M268 92 L298 78 M270 94 L300 92 M268 97 L298 108" stroke="#e8c080" stroke-width="1" stroke-linecap="round" opacity="0.6"/>
       <!-- cream underside -->
       <path d="M132 120 Q160 134 186 124 Q160 128 132 120Z" fill="#f0dcc0" filter="${M.feather(6)}"/>
+      <!-- big spiky feathers raised along the back, gold and bronze, like hackles -->
+      ${rep(14, k => { const t = k / 13, x = 128 + t * 120, y = 88 - Math.sin(t * Math.PI) * 4 + t * 4, l = 30 - t * 14 + (k % 3) * 4, a = -2.2 + t * 0.5; return `<path d="${limb([[x, y], [x + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.5 + 3], [x + Math.cos(a) * l, y + Math.sin(a) * l + 8]], [6, 4, 0.6])}" fill="${lgu([[0, '#5a3a14'], [0.6, k % 2 ? '#e8c070' : '#c88a3a'], [1, '#fff0c0']], x, y, x + Math.cos(a) * l, y + Math.sin(a) * l)}" filter="${M.feather(70 + k)}"/>`; })}
+      <path d="M132 96 Q140 84 154 86 L156 100 Q144 104 132 100Z" fill="${lgu([[0, '#a8c4e8'], [0.5, '#3a5a8a'], [1, '#14223a']], 0, 84, 0, 104)}" stroke="#e8c070" stroke-width="0.8" filter="${M.metal(61)}"/>
       <!-- the war harness: leather straps, plates of blued steel, rank rings -->
       <path d="M140 88 L148 128 M166 85 L170 130 M128 104 Q160 112 196 106" stroke="#2a1a10" stroke-width="4.2" fill="none"/>
       <path d="M150 92 h16 v14 h-16z" fill="${lgu([[0, '#a8b8d0'], [1, '#2a3448']], 0, 92, 0, 106)}" filter="${M.metal(7)}"/>
@@ -1056,7 +1032,7 @@ Object.assign(PIC, {
       <!-- neck and head: a long toothed snout, forward eyes of a hunter, a crest of quills -->
       <path d="${neck}" fill="${fe}" filter="${M.feather(11)}"/>
       ${plumage([102, 54, 26, 44], 80, 12, ['#3a1608', '#e8a050', '#f0dcc0'], 5, 1.3)}
-      <path d="M118 46 L148 18 M116 42 L140 12 M112 40 L128 10 M120 50 L152 32" stroke="#1a0804" stroke-width="2.6" stroke-linecap="round"/><path d="M118 46 L148 18 M116 42 L140 12 M112 40 L128 10 M120 50 L152 32" stroke="#ff7a3a" stroke-width="1.1" stroke-linecap="round"/>
+      ${[[118, 46, 148, 16, 7], [116, 42, 138, 8, 6], [112, 40, 124, 6, 5], [120, 50, 156, 30, 6], [122, 54, 160, 46, 5]].map(([x0, y0, x1, y1, w], i) => `<path d="${limb([[x0, y0], [(x0 + x1) / 2 + 2, (y0 + y1) / 2 - 2], [x1, y1]], [w, w * 0.7, 0.6])}" fill="${lgu([[0, '#8a2a10'], [0.5, '#e8603a'], [1, '#ffd08a']], x0, y0, x1, y1)}" filter="${M.feather(80 + i)}"/>`).join('')}
       <path d="${head}" fill="${lgu([[0, '#d88a40'], [0.6, '#8a4018'], [1, '#2a0e04']], 0, 38, 0, 62)}" filter="${M.scale(13)}"/>
       <path d="M62 58 Q80 58 104 56" stroke="#1a0804" stroke-width="1" fill="none"/>
       ${rep(9, k => `<path d="M${66 + k * 4} 57.6 l1.2 2.4 l1.2 -2.4" fill="#f4ecdc"/>`)}
@@ -1153,42 +1129,47 @@ Object.assign(PIC, {
 Object.assign(PIC, {
   arb_them() {
     return P(() => {
-      const sk = lgu([[0, '#9aac98'], [0.4, '#5e6e5e'], [1, '#1e2620']], 120, 20, 190, 190);
+      const sk = lgu([[0, '#8a909c'], [0.4, '#4a505c'], [1, '#16191e']], 120, 20, 190, 190);
       const head = cr([[150, 6], [176, 12], [188, 34], [184, 58], [172, 78], [160, 92], [150, 96], [140, 92], [128, 78], [116, 58], [112, 34], [124, 12]], true);
-      return `<rect width="300" height="200" fill="${lgu([[0, '#020806'], [0.6, '#06140e'], [1, '#020403']], 0, 0, 0, 200)}"/>
+      return `<rect width="300" height="200" fill="${lgu([[0, '#020806'], [0.6, '#060a16'], [1, '#020403']], 0, 0, 0, 200)}"/>
       <!-- a hall of judgement: pillars into the dark, green light from above -->
-      ${[20, 60, 240, 280].map((x, i) => `<rect x="${x - 9}" y="0" width="18" height="200" fill="${lgu([[0, '#0a1410'], [0.5, '#1e3228'], [1, '#050a08']], x - 9, 0, x + 9, 0)}" opacity="${i % 3 ? 0.55 : 0.85}" ${i % 3 ? `filter="${bl(1.5)}"` : ''}/>${rep(8, k => `<path d="M${x - 9} ${k * 26} h18" stroke="#3aff9a" stroke-width="0.4" opacity="${0.25 + (k % 2) * 0.2}"/>`)}`).join('')}
-      ${rays(150, -30, 5, 240, '#7affb8', 0.14, 0.5, Math.PI / 2, 9)}
-      <circle cx="150" cy="70" r="120" fill="${rgu([[0, '#3aff9a', 0.14], [1, '#3aff9a', 0]], 150, 70, 120)}"/>
+      ${[20, 60, 240, 280].map((x, i) => `<rect x="${x - 9}" y="0" width="18" height="200" fill="${lgu([[0, '#0a0e18'], [0.5, '#1e2638'], [1, '#050a08']], x - 9, 0, x + 9, 0)}" opacity="${i % 3 ? 0.55 : 0.85}" ${i % 3 ? `filter="${bl(1.5)}"` : ''}/>${rep(8, k => `<path d="M${x - 9} ${k * 26} h18" stroke="#3aa8ff" stroke-width="0.4" opacity="${0.25 + (k % 2) * 0.2}"/>`)}`).join('')}
+      ${rays(150, -30, 5, 240, '#8ad8ff', 0.14, 0.5, Math.PI / 2, 9)}
+      <circle cx="150" cy="70" r="120" fill="${rgu([[0, '#3aa8ff', 0.14], [1, '#3aa8ff', 0]], 150, 70, 120)}"/>
       <!-- a judgement glyph turning behind it -->
       <g transform="translate(150 66)" opacity="0.55" filter="${glowF(2, 1.6)}">
-        <circle r="78" fill="none" stroke="#5aff9a" stroke-width="0.8"/><circle r="70" fill="none" stroke="#5aff9a" stroke-width="0.4" stroke-dasharray="1 3"/>
-        ${rep(12, k => { const a = k / 12 * 6.28; return `<path d="M${f1(Math.cos(a) * 70)} ${f1(Math.sin(a) * 70)} L${f1(Math.cos(a) * 78)} ${f1(Math.sin(a) * 78)}" stroke="#5aff9a" stroke-width="1.2"/>`; })}
-        <path d="M0 -60 L52 30 L-52 30Z M0 60 L-52 -30 L52 -30Z" fill="none" stroke="#5aff9a" stroke-width="0.5" opacity="0.6"/>
+        <circle r="78" fill="none" stroke="#6ac8ff" stroke-width="0.8"/><circle r="70" fill="none" stroke="#6ac8ff" stroke-width="0.4" stroke-dasharray="1 3"/>
+        ${rep(12, k => { const a = k / 12 * 6.28; return `<path d="M${f1(Math.cos(a) * 70)} ${f1(Math.sin(a) * 70)} L${f1(Math.cos(a) * 78)} ${f1(Math.sin(a) * 78)}" stroke="#6ac8ff" stroke-width="1.2"/>`; })}
+        <path d="M0 -60 L52 30 L-52 30Z M0 60 L-52 -30 L52 -30Z" fill="none" stroke="#6ac8ff" stroke-width="0.5" opacity="0.6"/>
       </g>
       <!-- shoulders and a high collar of grown metal -->
-      <path d="M60 200 Q70 120 120 104 L150 108 L180 104 Q230 120 240 200Z" fill="${lgu([[0, '#3a4a40'], [0.5, '#1a2420'], [1, '#0a0e0c']], 0, 104, 0, 200)}" filter="${M.metal(4)}"/>
-      <path d="M96 200 Q100 140 132 118 L150 124 L168 118 Q200 140 204 200" fill="none" stroke="#5aff9a" stroke-width="0.8" opacity="0.6" filter="${glowF(1, 2)}"/>
+      <path d="M60 200 Q70 120 120 104 L150 108 L180 104 Q230 120 240 200Z" fill="${lgu([[0, '#3a4250'], [0.5, '#1a2420'], [1, '#0a0e0c']], 0, 104, 0, 200)}" filter="${M.metal(4)}"/>
+      <path d="M96 200 Q100 140 132 118 L150 124 L168 118 Q200 140 204 200" fill="none" stroke="#6ac8ff" stroke-width="0.8" opacity="0.6" filter="${glowF(1, 2)}"/>
       ${rep(5, k => `<path d="M${120 + k * 15} 118 l-4 82" stroke="#0a0e0c" stroke-width="1.2" opacity="0.7"/>`)}
       <!-- the neck: thin, with bundles of cable where flesh used to be -->
       <path d="M138 90 L136 120 Q150 128 164 120 L162 90Z" fill="${sk}" filter="${M.flesh(5)}"/>
-      ${rep(4, k => `<path d="M${141 + k * 6} 96 q-1 12 0 24" stroke="#1a2a22" stroke-width="1.6"/><path d="M${141 + k * 6} 96 q-1 12 0 24" stroke="#5aff9a" stroke-width="0.4" opacity="0.7"/>`)}
+      ${rep(4, k => `<path d="M${141 + k * 6} 96 q-1 12 0 24" stroke="#1a2232" stroke-width="1.6"/><path d="M${141 + k * 6} 96 q-1 12 0 24" stroke="#6ac8ff" stroke-width="0.4" opacity="0.7"/>`)}
       <!-- the head: tall, smooth, grey-green; plates of metal fused into the skull -->
       <path d="${head}" fill="${sk}" filter="${M.flesh(6)}"/>
       <path d="M124 14 Q150 2 176 14 L172 24 Q150 16 128 24Z" fill="${lgu([[0, '#c8d4cc'], [1, '#4a5a50']], 0, 6, 0, 24)}" filter="${M.metal(7)}"/>
-      <path d="M128 24 Q150 16 172 24" stroke="#5aff9a" stroke-width="0.7" fill="none" filter="${glowF(1, 2)}"/>
-      <path d="M116 44 q-6 10 -2 22 l6 -2 q-4 -10 0 -18z" fill="#4a5a50" filter="${M.metal(8)}"/><circle cx="116" cy="54" r="1.2" fill="#5aff9a" filter="${glowF(1, 2)}"/>
+      <path d="M128 24 Q150 16 172 24" stroke="#6ac8ff" stroke-width="0.7" fill="none" filter="${glowF(1, 2)}"/>
+      <path d="M116 44 q-6 10 -2 22 l6 -2 q-4 -10 0 -18z" fill="#4a5a50" filter="${M.metal(8)}"/><circle cx="116" cy="54" r="1.2" fill="#6ac8ff" filter="${glowF(1, 2)}"/>
+      <!-- a staff of office: black metal, a cage at the top round a blue light -->
+      <path d="M62 200 L70 40" stroke="${lgu([[0, '#3a4250'], [1, '#0a0e14']], 60, 0, 72, 0)}" stroke-width="4" filter="${M.metal(20)}"/>
+      <path d="M70 40 q-12 -8 -6 -24 M70 40 q12 -8 6 -24 M70 40 v-28" stroke="#3a4250" stroke-width="1.6" fill="none"/>
+      <circle cx="70" cy="26" r="5" fill="#bfe8ff" filter="${glowF(3, 2)}"/>
+      <path d="M48 200 Q54 150 96 132" stroke="#6ac8ff" stroke-width="0.8" fill="none" opacity="0.6"/>
       <!-- the eyes: huge, black, a little green light caught in them -->
-      ${[[132, 50, -16], [168, 50, 16]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="18" ry="10.5" fill="${rgu([[0, '#0e1a14'], [0.8, '#020403'], [1, '#000']], -3, -2, 14)}"/><ellipse rx="18" ry="10.5" fill="none" stroke="#1a2a20" stroke-width="1"/><ellipse cx="-6" cy="-4" rx="5" ry="2.2" fill="#bfffd8" opacity="0.8"/><ellipse cx="4" cy="2" rx="6" ry="2" fill="#3aff9a" opacity="0.18"/></g>`).join('')}
-      <path d="M121 40 Q133 34 145 42 M155 42 Q167 34 179 40" stroke="#3a4a40" stroke-width="1.2" fill="none" opacity="0.7"/>
-      <path d="M148 68 l-1 4 M152 68 l1 4" stroke="#2a3a30" stroke-width="0.8"/><path d="M142 82 Q150 85 158 82" stroke="#2a3a30" stroke-width="1" fill="none"/>
+      ${[[132, 50, -16], [168, 50, 16]].map(([x, y, a]) => `<g transform="translate(${x} ${y}) rotate(${a})"><ellipse rx="18" ry="10.5" fill="${rgu([[0, '#0e141e'], [0.8, '#020403'], [1, '#000']], -3, -2, 14)}"/><ellipse rx="18" ry="10.5" fill="none" stroke="#1a2030" stroke-width="1"/><ellipse cx="-6" cy="-4" rx="5" ry="2.2" fill="#c8ecff" opacity="0.8"/><ellipse cx="4" cy="2" rx="6" ry="2" fill="#3aa8ff" opacity="0.18"/></g>`).join('')}
+      <path d="M121 40 Q133 34 145 42 M155 42 Q167 34 179 40" stroke="#3a4250" stroke-width="1.2" fill="none" opacity="0.7"/>
+      <path d="M148 68 l-1 4 M152 68 l1 4" stroke="#2a3240" stroke-width="0.8"/><path d="M142 82 Q150 85 158 82" stroke="#2a3240" stroke-width="1" fill="none"/>
       <!-- a hand raised: four long fingers, joints of metal -->
       <path d="${limb([[230, 200], [232, 160], [240, 128]], [16, 10, 8])}" fill="#1a2420" filter="${M.metal(9)}"/>
-      ${[-9, -3, 3, 9].map((d, k) => `<path d="${limb([[240 + d * 0.4, 128], [240 + d * 0.8, 104 - Math.abs(k - 1.5) * 4], [240 + d * 1.2, 82 - (k === 1 || k === 2 ? 8 : 0)]], [4.4, 3.2, 2.2])}" fill="${sk}" filter="${M.flesh(10 + k)}"/><circle cx="${f1(240 + d * 0.8)}" cy="${104 - Math.abs(k - 1.5) * 4}" r="1.6" fill="#8a9a90" stroke="#3a4a40" stroke-width="0.4"/>`).join('')}
-      <circle cx="240" cy="70" r="12" fill="${rgu([[0, '#bfffd8', 0.8], [1, '#3aff9a', 0]], 240, 70, 12)}"/>
-      <path d="M240 62 l7 12 h-14z" fill="none" stroke="#dfffe8" stroke-width="1" filter="${glowF(1.5, 2)}"/>
-      ${motes(60, 13, '#9affc8', [0, 0, 300, 200], 0.6)}
-      ${cap('3.5 m tall · older than humankind by millions of years · more machine than flesh', '#b8ffcf')}`;
+      ${[-9, -3, 3, 9].map((d, k) => `<path d="${limb([[240 + d * 0.4, 128], [240 + d * 0.8, 104 - Math.abs(k - 1.5) * 4], [240 + d * 1.2, 82 - (k === 1 || k === 2 ? 8 : 0)]], [4.4, 3.2, 2.2])}" fill="${sk}" filter="${M.flesh(10 + k)}"/><circle cx="${f1(240 + d * 0.8)}" cy="${104 - Math.abs(k - 1.5) * 4}" r="1.6" fill="#8a9a90" stroke="#3a4250" stroke-width="0.4"/>`).join('')}
+      <circle cx="240" cy="70" r="12" fill="${rgu([[0, '#c8ecff', 0.8], [1, '#3aa8ff', 0]], 240, 70, 12)}"/>
+      <path d="M240 62 l7 12 h-14z" fill="none" stroke="#e8f6ff" stroke-width="1" filter="${glowF(1.5, 2)}"/>
+      ${motes(60, 13, '#a8dcff', [0, 0, 300, 200], 0.6)}
+      ${cap('3.5 m tall · older than humankind by millions of years · more machine than flesh', '#c8e4ff')}`;
     }, { bloom: 0.7 });
   },
   arb_home() {
@@ -1224,10 +1205,10 @@ Object.assign(PIC, {
       <!-- an outpost they plant on a world under watch: a black obelisk in a ring of scorched ground -->
       <circle cx="120" cy="96" r="44" fill="${rgu([[0, '#1a1410', 0.95], [0.7, '#3a2a1a', 0.7], [1, '#3a2a1a', 0]], 120, 96, 44)}"/>
       <circle cx="120" cy="96" r="30" fill="none" stroke="#3aff9a" stroke-width="1" stroke-dasharray="2 4" opacity="0.8" filter="${glowF(1.5, 2)}"/>
-      ${shd(128, 108, 14, 6, 0.6)}<path d="M112 104 L116 52 L120 46 L124 52 L128 104Z" fill="${lgu([[0, '#3a4a40'], [0.5, '#0e1410'], [1, '#020403']], 112, 0, 128, 0)}" filter="${vol(3)}"/>
+      ${shd(128, 108, 14, 6, 0.6)}<path d="M112 104 L116 52 L120 46 L124 52 L128 104Z" fill="${lgu([[0, '#f4dc98'], [0.5, '#a8803a'], [1, '#3a2a10']], 112, 0, 128, 0)}" filter="${vol(3)}"/><circle cx="120" cy="78" r="3" fill="#6ac8ff" filter="${glowF(2, 2)}"/>
       ${rep(5, k => `<path d="M118 ${60 + k * 9} h4" stroke="#5aff9a" stroke-width="0.8" filter="${glowF(1, 2)}"/>`)}
       <!-- sentinels: tall floating drones (shadow far below them) -->
-      ${[[60, 50], [190, 140]].map(([x, y], i) => `${shd(x + 10, y + 26, 7, 2.5, 0.35)}<path d="M${x} ${y - 10} l6 10 l-6 10 l-6 -10z" fill="${lgu([[0, '#c8d4cc'], [1, '#2a342c']], 0, y - 10, 0, y + 10)}" filter="${vol(5 + i)}"/><circle cx="${x}" cy="${y}" r="2" fill="#5aff9a" filter="${glowF(1.5, 2)}"/><path d="M${x} ${y} L${x + 14} ${y + 18}" stroke="#5aff9a" stroke-width="0.6" opacity="0.5" stroke-dasharray="1 2"/>`).join('')}
+      ${[[60, 50], [190, 140]].map(([x, y], i) => `${shd(x + 10, y + 26, 7, 2.5, 0.35)}<circle cx="${x}" cy="${y}" r="7" fill="${rgu([[0, '#e8ecf0'], [1, '#5a6270']], x - 2, y - 2, 8)}" filter="${vol(5 + i)}"/><path d="M${x - 7} ${y} h14" stroke="#e8c070" stroke-width="1"/><circle cx="${x}" cy="${y}" r="2" fill="#5aff9a" filter="${glowF(1.5, 2)}"/><path d="M${x} ${y} L${x + 14} ${y + 18}" stroke="#5aff9a" stroke-width="0.6" opacity="0.5" stroke-dasharray="1 2"/>`).join('')}
       <!-- an enforcer walker: three legs -->
       ${shd(252, 140, 18, 5, 0.45)}${[[-12, 16], [12, 16], [0, -14]].map(([dx, dy]) => `<path d="M250 124 L${250 + dx} ${124 + dy + 12}" stroke="#2a342c" stroke-width="3" stroke-linecap="round"/>`).join('')}<ellipse cx="250" cy="122" rx="12" ry="8" fill="${lgu([[0, '#9aa8a0'], [1, '#1a2420']], 0, 114, 0, 130)}" filter="${vol(9)}"/><circle cx="250" cy="122" r="3" fill="#5aff9a" filter="${glowF(2, 2)}"/>
       <!-- a green beam from orbit, burning a scar across a field -->
@@ -1266,13 +1247,13 @@ Object.assign(PIC, {
 // ===================================== THE REMNANT =====================================
 // a Remnant probe seen from the side: body, a red eye, six jointed legs (s = scale)
 function probe(x, y, s, sd, o = {}) {
-  const hull = lgu([[0, '#b8b4ac'], [0.4, '#6a6660'], [1, '#1a1816']], 0, y - 18 * s, 0, y + 10 * s);
+  const hull = lgu([[0, '#6a6c74'], [0.35, '#24262c'], [1, '#08080a']], 0, y - 18 * s, 0, y + 10 * s);
   const legs = [[-1, 0.9], [-1, 0.3], [-1, -0.3], [1, -0.3], [1, 0.3], [1, 0.9]];
   return `${o.shadow === false ? '' : shd(x, y + 30 * s, 40 * s, 5 * s, 0.6)}
-    ${legs.map(([d, k], i) => { const far = i % 2 === 0; return `<path d="M${f1(x + d * 10 * s)} ${f1(y)} L${f1(x + d * (26 + k * 8) * s)} ${f1(y - (14 - k * 6) * s)} L${f1(x + d * (36 + k * 10) * s)} ${f1(y + 30 * s)}" stroke="${far ? '#2a2826' : '#5a5650'}" stroke-width="${f1(3 * s)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${f1(x + d * (26 + k * 8) * s)}" cy="${f1(y - (14 - k * 6) * s)}" r="${f1(2.2 * s)}" fill="#3a3632"/>`; }).join('')}
+    ${legs.map(([d, k], i) => { const far = i % 2 === 0; return `<path d="M${f1(x + d * 10 * s)} ${f1(y)} L${f1(x + d * (26 + k * 8) * s)} ${f1(y - (14 - k * 6) * s)} L${f1(x + d * (36 + k * 10) * s)} ${f1(y + 30 * s)}" stroke="${far ? '#121214' : '#2e3036'}" stroke-width="${f1(3 * s)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${f1(x + d * (26 + k * 8) * s)}" cy="${f1(y - (14 - k * 6) * s)}" r="${f1(2.2 * s)}" fill="#3a3c44"/><circle cx="${f1(x + d * (26 + k * 8) * s)}" cy="${f1(y - (14 - k * 6) * s)}" r="${f1(0.7 * s)}" fill="#ff3a2a"/>`; }).join('')}
     <path d="M${f1(x - 24 * s)} ${f1(y)} Q${f1(x - 22 * s)} ${f1(y - 20 * s)} ${x} ${f1(y - 22 * s)} Q${f1(x + 22 * s)} ${f1(y - 20 * s)} ${f1(x + 24 * s)} ${y} Q${x} ${f1(y + 10 * s)} ${f1(x - 24 * s)} ${y}Z" fill="${hull}" filter="${M.metal(sd)}"/>
     <path d="M${f1(x - 20 * s)} ${f1(y - 6 * s)} H${f1(x + 20 * s)} M${f1(x - 14 * s)} ${f1(y - 15 * s)} H${f1(x + 14 * s)} M${f1(x - 6 * s)} ${f1(y - 21 * s)} V${f1(y + 4 * s)}" stroke="#1a1816" stroke-width="${f1(0.6 * s)}"/>
-    ${o.eye === false ? '' : `<circle cx="${f1(x + 14 * s)}" cy="${f1(y - 6 * s)}" r="${f1(4 * s)}" fill="#1a0404"/><circle cx="${f1(x + 14 * s)}" cy="${f1(y - 6 * s)}" r="${f1(2.6 * s)}" fill="#ff2a2a" filter="${glowF(2 * s, 2)}"/>`}
+    ${o.eye === false ? '' : `<circle cx="${f1(x + 14 * s)}" cy="${f1(y - 6 * s)}" r="${f1(4 * s)}" fill="#1a0404"/><circle cx="${f1(x + 14 * s)}" cy="${f1(y - 6 * s)}" r="${f1(2.6 * s)}" fill="#ff2a2a" filter="${glowF(2 * s, 2)}"/>${[[7, -10], [19, -12], [20, -1]].map(([dx, dy]) => `<circle cx="${f1(x + dx * s)}" cy="${f1(y + dy * s)}" r="${f1(1.2 * s)}" fill="#ff3a2a" filter="${glowF(1 * s, 2)}"/>`).join('')}`}
     <path d="M${f1(x - 4 * s)} ${f1(y - 22 * s)} v${f1(-12 * s)} m0 0 l${f1(6 * s)} ${f1(-4 * s)}" stroke="#8a8680" stroke-width="${f1(0.8 * s)}" fill="none"/>`;
 }
 Object.assign(PIC, {
@@ -1329,9 +1310,9 @@ Object.assign(PIC, {
       ${(() => { let o = ''; for (let y = 0; y < 200; y += 10) for (let x = 110; x < 300; x += 10) { seedAt(x * 3 + y * 7); o += `<rect x="${x}" y="${y}" width="9.4" height="9.4" fill="${['#7a7874', '#6e6c68', '#84827e', '#72706c'][Math.floor(rnd() * 4)]}"/>`; } return o; })()}
       <path d="M110 0 V200" stroke="#3a3630" stroke-width="2"/>
       <!-- foundry dome -->
-      ${shd(186, 70, 32, 12, 0.5)}<circle cx="180" cy="60" r="26" fill="${rgu([[0, '#c8c4bc'], [1, '#3a3632']], 172, 52, 30)}" filter="${vol(3, 3)}"/>${rep(6, k => `<path d="M${f1(180 + Math.cos(k * 1.05) * 26)} ${f1(60 + Math.sin(k * 1.05) * 26)} L180 60" stroke="#2a2826" stroke-width="0.6"/>`)}<circle cx="180" cy="60" r="5" fill="#ff3a2a" filter="${glowF(2, 2)}"/>
+      ${shd(186, 70, 32, 12, 0.5)}<rect x="156" y="36" width="48" height="48" fill="${lgu([[0, '#4a4c54'], [1, '#121216']], 156, 36, 204, 84)}" filter="${vol(3, 3)}"/>${rep(4, k => `<rect x="${160 + k * 11}" y="40" width="6" height="40" fill="#1a1a1e"/><rect x="${161.5 + k * 11}" y="44" width="3" height="8" fill="#ff3a2a" opacity="0.85"/>`)}${rep(6, k => `<path d="M${f1(180 + Math.cos(k * 1.05) * 26)} ${f1(60 + Math.sin(k * 1.05) * 26)} L180 60" stroke="#2a2826" stroke-width="0.6"/>`)}<circle cx="180" cy="60" r="5" fill="#ff3a2a" filter="${glowF(2, 2)}"/>
       <!-- relay spire -->
-      ${shd(84, 36, 6, 3, 0.4)}<path d="M80 34 L84 6 L88 34Z" fill="${lgu([[0, '#c8c4bc'], [1, '#3a3632']], 80, 0, 88, 0)}" filter="${vol(4)}"/><circle cx="84" cy="6" r="2" fill="#ff3a2a" filter="${glowF(2, 2)}"/>
+      ${shd(84, 36, 6, 3, 0.4)}<path d="M78 34 L84 4 L90 34Z" fill="${lgu([[0, '#5a5c64'], [1, '#101014']], 78, 0, 90, 0)}" filter="${vol(4)}"/><path d="M84 10 v22" stroke="#ff3a2a" stroke-width="1" opacity="0.8"/><circle cx="84" cy="6" r="2" fill="#ff3a2a" filter="${glowF(2, 2)}"/>
       <!-- spider-probes: six legs, a red eye -->
       ${[[80, 150], [104, 164], [64, 172], [136, 140]].map(([x, y], i) => `<g transform="translate(${x} ${y}) scale(0.22)">${probe(0, 0, 1, 60 + i)}</g>`).join('')}
       <!-- a converter crawler, eating a hill -->
@@ -1375,18 +1356,24 @@ function helix(x0, y0, x1, y1, h, turns, col, w = 1.2) {
 const starSurface = (pal, seed, d) => `<path d="${d}" fill="#fff" filter="${tex(pal, { f: 0.07, seed, k: 1.4, oct: 4 })}"/><path d="${d}" fill="#fff" filter="${cloud('#fff0b0', { f: 0.25, seed: seed + 1, k: 3, mid: 0.6, oct: 2 })}" opacity="0.35"/>`;
 Object.assign(PIC, {
   choir_them() {
-    return P(() => `<rect width="300" height="200" fill="#1a0400"/>
-      <!-- in a star's outer atmosphere: helices of charged dust; they copy themselves, pass on their shape, and "sing" in radio -->
-      <rect width="300" height="200" fill="#fff" filter="${cloud('#ff8a2a', { f: [0.01, 0.03], seed: 3, k: 2, mid: 0.45 })}" opacity="0.6"/>
-      ${starSurface(['#5a0a00', '#a82a04', '#e8600a', '#ffb03a', '#fff0a0'], 4, 'M0 150 Q150 136 300 150 V200 H0Z')}
-      <path d="M0 150 Q150 136 300 150" stroke="#fff4c0" stroke-width="3" fill="none" filter="${glowF(3, 2)}"/>
-      ${[[20, 150, 120, 146, 90], [90, 146, 230, 148, 120], [180, 148, 290, 152, 70]].map(([a, b, c, d, h]) => `<path d="M${a} ${b} Q${(a + c) / 2} ${b - h * 2} ${c} ${d}" stroke="#ff9a3a" stroke-width="10" fill="none" opacity="0.18" filter="${blU(5)}"/>`).join('')}
-      ${helix(20, 150, 120, 146, 90, 6, '#fff0b0')}${helix(90, 146, 230, 148, 120, 9, '#fffbe0', 1.6)}${helix(180, 148, 290, 152, 70, 5, '#ffe0a0')}
-      ${helix(60, 150, 100, 150, 30, 3, '#ffd080', 0.8)}${helix(240, 150, 270, 150, 24, 2, '#ffd080', 0.8)}
-      <!-- the song: patterns running along the strands -->
-      ${rep(30, k => { seedAt(k); const t = rnd(), x = 90 + t * 140, y = 146 - Math.sin(t * Math.PI) * 120 * 1 + rr(-3, 3); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr(0.8, 1.8))}" fill="#ffffff" filter="${glowF(1.5, 2)}"/>`; })}
-      ${motes(80, 11, '#ffe0a0', [0, 0, 300, 150], 0.8)}
-      ${cap('each strand is kilometres long · they live in a star\'s corona', '#ffe8c8')}`, { bloom: 0.9 });
+    return P(() => {
+      const cx = 150, cy = 88;
+      const arm = (k, n, col, w, turns, rot) => { let d = ''; for (let i = 0; i <= 90; i++) { const t = i / 90, r = 4 + t * 150, a = rot + t * turns * 6.28 + Math.sin(t * 9 + k) * 0.05; d += (i ? 'L' : 'M') + f1(cx + Math.cos(a) * r) + ' ' + f1(cy + Math.sin(a) * r * 0.62); } return `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" opacity="${0.85 - k * 0.05}"/>`; };
+      return `${space(121, { neb: '#3a2a8a', neb2: '#2a4aa8', n: 120, nebA: 0.4 })}
+      <!-- the star below: its surface, and the Choir rising out of its corona as a turning vortex of plasma -->
+      ${starSurface(['#3a0a00', '#8a2a04', '#d8600a', '#ffb03a', '#fff0a0'], 4, 'M0 168 Q150 152 300 168 V200 H0Z')}
+      <path d="M0 168 Q150 152 300 168" stroke="#fff4c0" stroke-width="3" fill="none" filter="${glowF(3, 2)}"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="150" ry="90" fill="${rgu([[0, '#ffe8a0', 0.4], [0.3, '#8a6aff', 0.18], [1, '#3a2a8a', 0]], cx, cy, 150)}"/>
+      <!-- a net of fine strands: each strand a helix of charged dust kilometres long -->
+      <g opacity="0.55">${rep(9, k => `<ellipse cx="${cx}" cy="${cy}" rx="${20 + k * 15}" ry="${f1((20 + k * 15) * 0.62)}" fill="none" stroke="${['#6aa8ff', '#b88aff', '#ffd36b'][k % 3]}" stroke-width="0.5" stroke-dasharray="${2 + k} ${3 + k}" transform="rotate(${k * 9} ${cx} ${cy})"/>`)}</g>
+      <g filter="${glowF(2, 1.8)}">${rep(6, k => arm(k, 6, ['#ffe08a', '#6ac8ff', '#c08aff', '#ffb060', '#8ad8ff', '#e0a0ff'][k], 1.6 - k * 0.12, 0.9, k * 1.05))}</g>
+      <g opacity="0.7">${rep(12, k => arm(k, 12, ['#ffffff', '#ffe8b0', '#c8d8ff'][k % 3], 0.4, 1.1, k * 0.52 + 0.3))}</g>
+      <!-- the bright knot at its heart, where the song is loudest -->
+      <circle cx="${cx}" cy="${cy}" r="20" fill="${rgu([[0, '#ffffff'], [0.3, '#fff0b0', 0.9], [1, '#ffb03a', 0]], cx, cy, 20)}"/>
+      ${rays(cx, cy, 12, 60, '#fff4c8', 0.2, 6.28, 0, 4)}
+      ${motes(80, 11, '#ffe0a0', [0, 0, 300, 160], 0.8)}
+      ${cap('a choir: strands of glowing dust turning above a star · it sings in radio', '#ffe8c8')}`;
+    }, { bloom: 0.9 });
   },
   choir_home() {
     return P(() => `${space(111, { neb: '#2a4a8a', n: 120 })}
@@ -1439,6 +1426,29 @@ Object.assign(PIC, {
 // ===================================== THE ARCHIVE =====================================
 Object.assign(PIC, {
   arch_them() {
+    return P(() => {
+      const cx = 150, cy = 92;
+      const ring = (rx, ry, rot, w, sd) => `<g transform="rotate(${rot} ${cx} ${cy})"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${lgu([[0, '#e8d8a8'], [0.5, '#6a5a3a'], [1, '#e8d8a8']], cx - rx, 0, cx + rx, 0)}" stroke-width="${w}" filter="${M.metal(sd)}"/>${rep(24, k => { const a = k / 24 * 6.28; return `<rect x="${f1(cx + Math.cos(a) * rx - 1.2)}" y="${f1(cy + Math.sin(a) * ry - 1.2)}" width="2.4" height="2.4" fill="#8ad8ff" opacity="0.8"/>`; })}</g>`;
+      return `<rect width="300" height="200" fill="${lgu([[0, '#0a1430'], [0.6, '#1a2a5a'], [1, '#3a2a2a']], 0, 0, 0, 200)}"/>${stars(80, 7, { h: 120 })}
+      <circle cx="270" cy="110" r="70" fill="${rgu([[0, '#ffe0a0', 0.6], [1, '#ffb060', 0]], 270, 110, 70)}"/>
+      <!-- a city of thin spires below, lit blue -->
+      <g opacity="0.8" filter="${bl(0.6)}">${(() => { seedAt(31); return rep(26, () => { const x = rr(0, 300), h = rr(10, 44); return `<path d="M${f1(x - 3)} 196 L${f1(x)} ${f1(196 - h)} L${f1(x + 3)} 196Z" fill="#1a2440"/><rect x="${f1(x - 0.6)}" y="${f1(196 - h * 0.6)}" width="1.2" height="1.6" fill="#8ad8ff"/>`; }); })()}</g>
+      <!-- the rings: a cage of turning metal round the figure, the way their shells turn round their star -->
+      ${ring(120, 34, -6, 5, 3)}${ring(96, 26, 8, 3.5, 4)}
+      <!-- the avatar: a figure of light the Archive sends to speak with you; veins of lightning run through it -->
+      <circle cx="${cx}" cy="${cy}" r="70" fill="${rgu([[0, '#bfe8ff', 0.45], [1, '#3a8aff', 0]], cx, cy, 70)}"/>
+      <g filter="${glowF(3, 1.8)}">
+        <ellipse cx="${cx}" cy="44" rx="11" ry="13" fill="${rgu([[0, '#ffffff'], [1, '#6ab8ff', 0.8]], cx, 42, 13)}"/>
+        <path d="M${cx} 58 C${cx - 22} 60 ${cx - 26} 80 ${cx - 22} 110 L${cx - 16} 150 L${cx - 10} 186 L${cx - 2} 186 L${cx} 130 L${cx + 2} 186 L${cx + 10} 186 L${cx + 16} 150 L${cx + 22} 110 C${cx + 26} 80 ${cx + 22} 60 ${cx} 58Z" fill="${lgu([[0, '#e8f6ff', 0.95], [1, '#3a8aff', 0.6]], 0, 58, 0, 186)}"/>
+        <path d="${limb([[cx - 20, 66], [cx - 40, 92], [cx - 58, 118]], [9, 6, 4])} ${limb([[cx + 20, 66], [cx + 40, 92], [cx + 58, 118]], [9, 6, 4])}" fill="${lgu([[0, '#e8f6ff', 0.9], [1, '#4a9aff', 0.6]], 0, 66, 0, 120)}"/>
+      </g>
+      <g stroke="#ffffff" stroke-width="0.6" fill="none" opacity="0.85">${(() => { seedAt(12); let o = ''; for (let k = 0; k < 16; k++) { let x = cx + rr(-14, 14), y = rr(62, 170), d = `M${f1(x)} ${f1(y)}`; for (let j = 0; j < 5; j++) { x += rr(-6, 6); y += rr(4, 10); d += `L${f1(x)} ${f1(y)}`; } o += `<path d="${d}"/>`; } return o; })()}</g>
+      ${rep(4, k => `<circle cx="${cx - 58 + (k % 2) * 116}" cy="${118 + Math.floor(k / 2) * 4}" r="${2 + k % 2}" fill="#ffffff" filter="${glowF(2, 2)}"/>`)}
+      ${motes(60, 9, '#c8e8ff', [0, 0, 300, 200], 0.7)}
+      ${cap('an avatar of light: how the Archive shows itself to you', '#d8ccff')}`;
+    }, { bloom: 0.85 });
+  },
+  arch_home() {
     return P(() => `${space(151, { neb: '#3a2a6a', neb2: '#6a2a4a', n: 200 })}
       <!-- a Matrioshka brain: shells of computers wrapped round a star, each living on the waste heat of the one inside -->
       <circle cx="150" cy="100" r="92" fill="${rgu([[0.7, '#ff4a2a', 0.2], [1, '#ff4a2a', 0]], 150, 100, 110)}" filter="${bl(4)}"/>
@@ -1450,20 +1460,7 @@ Object.assign(PIC, {
         <path d="M146 68 L166 68 L170 82 L152 84Z" fill="#ffffff" filter="${glowF(3, 1.8)}"/>
         <circle cx="150" cy="100" r="86" fill="${rgu([[0, '#000', 0], [0.6, '#000', 0.2], [1, '#000', 0.8]], 130, 80, 110)}"/></g>`; })()}
       ${rep(30, k => { seedAt(k + 4); const a = rr(0, 6.28), r = rr(60, 84); return `<rect x="${f1(150 + Math.cos(a) * r)}" y="${f1(100 + Math.sin(a) * r)}" width="1.2" height="1.2" fill="#ffb08a" opacity="${f1(rr(0.3, 0.9))}"/>`; })}
-      ${cap('trillions of minds of a people now gone, running on one star', '#d8ccff')}`, { bloom: 0.75 });
-  },
-  arch_home() {
-    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#0a0620'], [1, '#1a0e30']], 0, 0, 0, 200)}"/>
-      <!-- inside: endless worlds of their own making, hanging in a bright void -->
-      ${rep(3, r => rep(4, c => `<rect x="0" y="0" width="300" height="200" fill="none"/>`))}
-      ${[[50, 50, 40, PL.earth, 3], [240, 40, 30, PL.desert, 5], [250, 150, 22, PL.ice, 7], [40, 150, 24, PL.green, 9]].map(([x, y, r, pal, s]) => `<g opacity="0.85">${planet(x, y, r, { pal, f: 2.5, seed: s, atmo: '#c8b8ff', lx: 0.3, ly: -0.5, clouds: 0.4 })}</g>`).join('')}
-      ${rep(30, k => { seedAt(k + 30); return `<path d="M150 100 L${f1(rr(0, 300))} ${f1(rr(0, 200))}" stroke="#c8b8ff" stroke-width="0.3" opacity="0.3"/>`; })}
-      <!-- the avatar: a figure of light, made to talk to you -->
-      <circle cx="150" cy="104" r="60" fill="${rgu([[0, '#ffffff', 0.4], [1, '#c8b8ff', 0]], 150, 104, 60)}"/>
-      <g filter="${glowF(3, 1.8)}" fill="#ffffff"><ellipse cx="150" cy="61" rx="8" ry="9.5"/><path d="M150 72 C136 76 132 100 136 140 L144 170 L150 150 L156 170 L164 140 C168 100 164 76 150 72Z" fill="${lgu([[0, '#ffffff'], [1, '#b8a8ff', 0.6]], 0, 52, 0, 170)}"/></g>
-      <path d="M136 84 Q120 100 112 92 M164 84 Q180 100 188 92" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round" filter="${glowF(2, 1.6)}"/>
-      ${motes(80, 13, '#e8e0ff', [0, 0, 300, 200], 0.8)}
-      ${cap('worlds inside it, and an avatar sent to speak', '#d8ccff')}`, { bloom: 0.85 });
+      ${cap('their home: a Matrioshka brain, shells of computers round a star', '#d8ccff')}`, { bloom: 0.75 });
   },
   arch_tech() {
     return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#08061a'], [1, '#160c28']], 0, 0, 0, 200)}"/>${stars(60, 3)}
@@ -1598,32 +1595,47 @@ Object.assign(PIC, {
   },
 });
 // ===================================== VOID LEVIATHANS =====================================
-// a leviathan: a long, plated body curving through space, a jaw at the front, a folded sail
+// a leviathan, side view facing right: a whale-shark kilometres long whose dark skin is full of glowing specks like a
+// galaxy (bioluminescence); ridged fins that double as sails; jaws of glassy teeth
 function leviathan(x, y, s, sd) {
-  const pts = [[0, 0], [30, -6], [70, -2], [110, 10], [150, 14], [190, 6], [220, -4]].map(([a, b]) => [x + a * s, y + b * s]);
-  const w = [34, 38, 34, 28, 20, 12, 3].map(v => v * s);
-  return `<path d="${limb(pts, w)}" fill="${lgu([[0, '#7a86a8'], [0.4, '#2e3450'], [1, '#080a12']], 0, y - 20 * s, 0, y + 30 * s)}" filter="${skin({ r: 6, f: 0.35, bump: 0.05, s: 14, spec: 0.6, exp: 20, seed: sd, pal: ['#ffffff', '#c8c8d8', '#8a8aa0'] })}"/>
-    ${rep(8, k => `<path d="M${f1(x - 6 * s)} ${f1(y + (8 + k) * s)} q${f1(-10 * s - k * s)} ${f1(10 * s)} ${f1(-6 * s - k * 2 * s)} ${f1(24 * s + k * 2 * s)}" stroke="#3a4268" stroke-width="${f1(1.4 * s)}" fill="none" stroke-linecap="round"/>`)}
-    <circle cx="${f1(x + 14 * s)}" cy="${f1(y - 6 * s)}" r="${f1(3 * s)}" fill="#d8e8ff" filter="${glowF(1.5 * s, 1.6)}"/>
-    ${pts.slice(0, 6).map(([px, py], i) => `<path d="M${f1(px + 6 * s)} ${f1(py - w[i] / 2)} q${f1(-6 * s)} ${f1(w[i] / 2)} 0 ${f1(w[i])}" stroke="#05060a" stroke-width="${f1(1.2 * s)}" fill="none"/>`).join('')}
-    ${rep(14, k => `<circle cx="${f1(x + (10 + k * 14) * s)}" cy="${f1(y + (8 + Math.sin(k) * 3) * s)}" r="${f1(1.2 * s)}" fill="#7af0ff" filter="${glowF(1.5 * s, 2)}"/>`)}
-    <path d="M${f1(x + 60 * s)} ${f1(y - 14 * s)} C${f1(x + 90 * s)} ${f1(y - 70 * s)} ${f1(x + 160 * s)} ${f1(y - 70 * s)} ${f1(x + 170 * s)} ${f1(y + 4 * s)}" fill="${lgu([[0, '#e0b8d8', 0.4], [1, '#6a4a7a', 0.12]], 0, y - 70 * s, 0, y)}" stroke="#8a9ac8" stroke-width="${f1(0.6 * s)}"/>
-    ${rep(6, k => `<path d="M${f1(x + (70 + k * 16) * s)} ${f1(y - 10 * s)} Q${f1(x + (80 + k * 14) * s)} ${f1(y - 30 * s)} ${f1(x + (84 + k * 12) * s)} ${f1(y - 54 * s)}" stroke="#c87a9a" stroke-width="${f1(0.6 * s)}" fill="none" opacity="0.7"/>`)}
-    <path d="M${f1(x - 18 * s)} ${f1(y - 14 * s)} Q${f1(x - 30 * s)} ${f1(y)} ${f1(x - 18 * s)} ${f1(y + 14 * s)} L${f1(x)} ${f1(y + 4 * s)} L${f1(x)} ${f1(y - 4 * s)}Z" fill="#0a0408"/>
-    ${rep(7, k => `<path d="M${f1(x - 18 * s + k * 2.6 * s)} ${f1(y - 12 * s + k * 0.6 * s)} l${f1(1.4 * s)} ${f1(4 * s)}" stroke="#d8d0c0" stroke-width="${f1(0.8 * s)}"/>`)}`;
+  const out = cr([[0, 0], [30, -12], [80, -22], [140, -25], [190, -19], [222, -9], [242, -1], [204, 5], [234, 15], [210, 22], [150, 25], [90, 21], [40, 11]], true);
+  const id = uid('c'); def(`<clipPath id="${id}"><path d="${out}"/></clipPath>`);
+  const fin = (fx, fy, h, back, sdk) => `<path d="M${fx} ${fy} Q${fx - back * 0.3} ${fy - h * 0.6} ${fx - back} ${fy - h} Q${fx - back * 0.2} ${fy - h * 0.4} ${fx + 18} ${fy + 2}Z" fill="${lgu([[0, '#3a2a8a'], [1, '#0a0a24']], 0, fy - h, 0, fy)}" filter="${M.chitin(sdk)}"/><path d="M${fx + 4} ${fy} Q${fx - back * 0.3} ${fy - h * 0.5} ${fx - back + 2} ${fy - h + 2}" stroke="#b88aff" stroke-width="0.8" fill="none" opacity="0.8"/>`;
+  seedAt(sd * 13);
+  return `<g transform="translate(${x} ${y}) scale(${s} ${f1(s * 1.55)})">
+    <!-- tail fluke -->
+    <path d="M6 0 Q-14 -10 -34 -30 Q-24 -6 -26 0 Q-24 6 -32 26 Q-14 10 6 2Z" fill="${lgu([[0, '#4a3a9a'], [1, '#0a0a24']], -34, 0, 6, 0)}" filter="${M.chitin(sd)}"/>
+    ${fin(80, -20, 26, 22, sd + 1)}${fin(120, -24, 34, 26, sd + 2)}${fin(158, -22, 26, 20, sd + 3)}${fin(40, -10, 14, 14, sd + 4)}
+    <path d="${out}" fill="#0c0a26" filter="${M.chitin(sd + 5)}"/>
+    <g clip-path="url(#${id})">
+      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#6a3ad8', { f: 0.05, seed: sd, k: 2.4, mid: 0.5 })}" opacity="0.8"/>
+      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#2a6ad8', { f: 0.08, seed: sd + 3, k: 2.6, mid: 0.6 })}" opacity="0.6"/>
+      ${rep(70, () => `<circle cx="${f1(rr(0, 240))}" cy="${f1(rr(-25, 25))}" r="${f1(rr(0.3, 1.3))}" fill="${['#ffffff', '#c8d8ff', '#ffd8a0', '#e0b8ff'][Math.floor(rnd() * 4)]}" opacity="${f1(rr(0.5, 1))}"/>`)}
+      <path d="M0 4 Q120 22 230 12" stroke="#8ab8ff" stroke-width="1.2" fill="none" opacity="0.6" filter="${glowF(1.5, 1.8)}"/>
+      <path d="M20 -6 Q120 -20 220 -8" stroke="#c08aff" stroke-width="0.8" fill="none" opacity="0.5"/>
+      <rect x="-10" y="12" width="260" height="20" fill="${lgu([[0, '#000', 0], [1, '#000', 0.6]], 0, 12, 0, 30)}"/>
+    </g>
+    <!-- pectoral fin -->
+    <path d="M150 20 Q140 40 118 54 Q140 46 168 22Z" fill="${lgu([[0, '#3a2a8a'], [1, '#0a0a24']], 0, 20, 0, 54)}" filter="${M.chitin(sd + 6)}"/>
+    <!-- the mouth: open, glowing inside, glassy teeth -->
+    <path d="M242 -1 L204 5 L234 15Z" fill="${rgu([[0, '#ff8ad8'], [1, '#3a0a3a']], 210, 6, 30)}"/>
+    ${rep(8, k => `<path d="M${f1(240 - k * 4.4)} ${f1(-0.6 + k * 0.7)} l-1.2 ${f1(3.4 - k * 0.15)} l-1.4 ${f1(-3.2 + k * 0.15)}" fill="#e8f0ff"/>`)}
+    ${rep(7, k => `<path d="M${f1(232 - k * 4)} ${f1(14.4 - k * 1.3)} l-1.2 -3 l-1.4 3" fill="#e8f0ff"/>`)}
+    <circle cx="214" cy="-6" r="1.8" fill="#bfe8ff" filter="${glowF(1.5, 2)}"/>
+  </g>`;
 }
 Object.assign(PIC, {
   lev_them() {
     return P(() => `${space(191, { neb: '#2a3a7a', neb2: '#5a2a5a', n: 220 })}
       <!-- a void leviathan: kilometres long, it eats metal asteroids, and drifts between stars for thousands of years on a membrane sail -->
       ${(() => { seedAt(5); return rep(14, () => { const x = rr(170, 300), y = rr(100, 190), r = rr(2, 8); return `<path d="${cr([[x - r, y], [x - r * 0.4, y - r], [x + r, y - r * 0.6], [x + r * 0.8, y + r * 0.7], [x - r * 0.3, y + r]], true)}" fill="#fff" filter="${tex(PL.rock, { f: 0.3, seed: Math.floor(x) })}"/>`; }); })()}
-      ${leviathan(60, 90, 1.1, 4)}
+      ${leviathan(34, 96, 0.95, 4)}
       <!-- an asteroid in its jaws -->
-      <path d="${cr([[22, 84], [32, 76], [46, 80], [44, 96], [30, 100]], true)}" fill="#fff" filter="${tex(['#3a3430', '#6a5e52', '#a89a88'], { f: 0.2, seed: 3 })}"/>
+      <path d="${cr([[258, 90], [268, 82], [282, 86], [280, 102], [266, 106]], true)}" fill="#fff" filter="${tex(['#3a3430', '#6a5e52', '#a89a88'], { f: 0.2, seed: 3 })}"/>
       <!-- a station, for scale, about to be eaten -->
       <g transform="translate(16 150)"><rect x="-6" y="-1" width="12" height="2" fill="#9ab0d0"/><rect x="-1" y="-4" width="2" height="8" fill="#c8d4e4"/><circle r="0.8" fill="#ffd36b"/></g>
       ${T(28, 160, '← a space station, for scale', '#c8d8ff', 7)}
-      ${cap('3 km long · it grazes on asteroids, and can smell an engine\'s heat', '#c8d8ff')}`, { bloom: 0.7 });
+      ${cap('3 km long · its skin glows like a galaxy · it grazes on asteroids', '#c8d8ff')}`, { bloom: 0.7 });
   },
   lev_home() {
     return P(() => `${space(201, { neb: '#3a2a5a' })}
@@ -1676,66 +1688,62 @@ function mawFinger(x, y, h, lean, s, w = 3.2) {
     ${pts.slice(1, 6).map(([jx, jy], i) => `<ellipse cx="${f1(jx)}" cy="${f1(jy)}" rx="${f1(ws[i + 1] * 0.62)}" ry="${f1(ws[i + 1] * 0.42)}" fill="#a89088" stroke="#5a3a34" stroke-width="0.3"/>`).join('')}
     <path d="M${f1(px)} ${f1(py)} q${f1(4 * Math.sign(lean || 1))} -3 ${f1(3 * Math.sign(lean || 1))} 4" stroke="#2a1a14" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
 }
+// an eating tentacle: a thick arm of armoured segments, a fringe of small grasping legs down both sides, and at its end
+// the maw: an armoured head with jaws opened wide, rows of hooked teeth and two great curved mandibles.
+// It grows along a curve from the base p0 (in the ground) to the head p3; w0/w1 = width at the base/near the head.
+function mawArm(p0, p1, p2, p3, w0, w1, sd, o = {}) {
+  const B = (t, i) => (1 - t) ** 3 * p0[i] + 3 * (1 - t) ** 2 * t * p1[i] + 3 * (1 - t) * t * t * p2[i] + t ** 3 * p3[i];
+  const n = o.n || 16, seg = [];
+  for (let k = 0; k <= n; k++) { const t = k / n * 0.93; seg.push([B(t, 0), B(t, 1)]); }
+  const plate = lgu([[0, '#d4c6b0'], [0.45, '#8a7866'], [1, '#2a201a']], 0, 0, 0, 1);
+  let legs = '', plates = '';
+  for (let k = 0; k < n; k++) {
+    const [x, y] = seg[k], [x2, y2] = seg[k + 1], a = Math.atan2(y2 - y, x2 - x), len = Math.hypot(x2 - x, y2 - y), w = w0 + (w1 - w0) * k / n;
+    const nx = -Math.sin(a), ny = Math.cos(a);
+    for (const sgn of [-1, 1]) {
+      const bx = x + nx * w * 0.45 * sgn, by = y + ny * w * 0.45 * sgn, kx = bx + nx * w * 0.5 * sgn + Math.cos(a) * w * 0.2, ky = by + ny * w * 0.5 * sgn + Math.sin(a) * w * 0.2;
+      legs += `<path d="M${f1(bx)} ${f1(by)} L${f1(kx)} ${f1(ky)} L${f1(kx + Math.cos(a) * w * 0.45)} ${f1(ky + Math.sin(a) * w * 0.45)}" stroke="${sgn < 0 ? '#6a5a4c' : '#b8a894'}" stroke-width="${f1(Math.max(0.6, w * 0.09))}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }
+    plates += `<g transform="translate(${f1((x + x2) / 2)} ${f1((y + y2) / 2)}) rotate(${f1(a * 57.3)})"><ellipse rx="${f1(len * 0.78)}" ry="${f1(w / 2)}" fill="${plate}" stroke="#2a201a" stroke-width="${f1(Math.max(0.4, w * 0.04))}"/><path d="M${f1(-len * 0.6)} ${f1(-w * 0.32)} Q0 ${f1(-w * 0.46)} ${f1(len * 0.6)} ${f1(-w * 0.32)}" stroke="#f4ecdc" stroke-width="${f1(Math.max(0.3, w * 0.05))}" fill="none" opacity="0.6"/></g>`;
+  }
+  // the head at the end, facing along the arm
+  const [hx, hy] = [B(1, 0), B(1, 1)], [px, py] = seg[n], ha = Math.atan2(hy - py, hx - px) * 57.3, h = o.head || w1 * 1.9;
+  const teeth = (x0, y0, x1, y1, dir, m) => rep(m, k => { const t = (k + 0.5) / m, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; return `<path d="M${f1(x - h * 0.035)} ${f1(y)} Q${f1(x + h * 0.02)} ${f1(y + dir * h * 0.12)} ${f1(x + h * 0.05)} ${f1(y + dir * h * 0.16)} L${f1(x + h * 0.035)} ${f1(y)}Z" fill="#f4ecdc"/>`; });
+  const head = `<g transform="translate(${f1(hx)} ${f1(hy)}) rotate(${f1(ha)})">
+    <path d="M${f1(-h * 0.1)} ${f1(-h * 0.16)} L${f1(h * 0.82)} ${f1(-h * 0.24)} L${f1(h * 0.8)} ${f1(h * 0.34)} L${f1(-h * 0.1)} ${f1(h * 0.2)}Z" fill="${rgu([[0, '#1a0204'], [0.6, '#6a0a14'], [1, '#c02a3a']], 0, 0, h)}"/>
+    ${teeth(h * 0.1, -h * 0.09, h * 0.62, -h * 0.13, 1, 4)}${teeth(h * 0.1, h * 0.12, h * 0.6, h * 0.2, -1, 4)}
+    <path d="M${f1(-h * 0.5)} ${f1(-h * 0.36)} Q${f1(-h * 0.1)} ${f1(-h * 0.62)} ${f1(h * 0.38)} ${f1(-h * 0.4)} L${f1(h * 0.92)} ${f1(-h * 0.26)} Q${f1(h * 0.5)} ${f1(-h * 0.12)} ${f1(h * 0.1)} ${f1(-h * 0.14)} Q${f1(-h * 0.3)} ${f1(-h * 0.04)} ${f1(-h * 0.5)} ${f1(-h * 0.1)}Z" fill="${plate}" stroke="#2a201a" stroke-width="${f1(h * 0.02)}"/>
+    ${teeth(h * 0.2, -h * 0.17, h * 0.88, -h * 0.27, 1, 7)}
+    <path d="M${f1(-h * 0.45)} ${f1(h * 0.16)} Q${f1(h * 0.1)} ${f1(h * 0.3)} ${f1(h * 0.5)} ${f1(h * 0.5)} L${f1(h * 0.86)} ${f1(h * 0.42)} Q${f1(h * 0.5)} ${f1(h * 0.24)} ${f1(h * 0.1)} ${f1(h * 0.16)}Z" fill="${plate}" stroke="#2a201a" stroke-width="${f1(h * 0.02)}"/>
+    ${teeth(h * 0.2, h * 0.2, h * 0.82, h * 0.4, -1, 6)}
+    <path d="${limb([[-h * 0.25, -h * 0.4], [h * 0.4, -h * 0.75], [h * 1.05, -h * 0.55], [h * 1.22, -h * 0.18]], [h * 0.16, h * 0.13, h * 0.08, h * 0.02])}" fill="${lgu([[0, '#d8c8b0'], [1, '#6a5040']], 0, -h * 0.8, 0, 0)}" stroke="#2a201a" stroke-width="${f1(h * 0.015)}"/>
+    <path d="${limb([[-h * 0.25, h * 0.36], [h * 0.4, h * 0.78], [h * 1.02, h * 0.68], [h * 1.18, h * 0.32]], [h * 0.16, h * 0.13, h * 0.08, h * 0.02])}" fill="${lgu([[0, '#c8b8a0'], [1, '#5a4030']], 0, 0, 0, h * 0.8)}" stroke="#2a201a" stroke-width="${f1(h * 0.015)}"/>
+    ${[[-0.2, -0.44], [-0.08, -0.5], [-0.3, -0.3], [0.04, -0.46]].map(([ex, ey]) => `<circle cx="${f1(ex * h)}" cy="${f1(ey * h)}" r="${f1(h * 0.045)}" fill="${rgu([[0, '#ffffff'], [1, '#a8a89c']], 0.4, 0.4, 0.6)}"/>`).join('')}
+    ${rep(3, k => `<path d="M${f1(h * (0.1 + k * 0.18))} ${f1(h * 0.34 + k * h * 0.05)} l${f1(h * 0.06)} ${f1(h * 0.2)} l${f1(h * 0.1)} ${f1(h * 0.02)}" stroke="#a89480" stroke-width="${f1(h * 0.035)}" fill="none" stroke-linecap="round"/>`)}
+  </g>`;
+  return `<g filter="${M.chitin(sd)}">${legs}${plates}</g>${head}`;
+}
 Object.assign(PIC, {
   maw_them() {
-    return P(() => {
-      // the column of its body, rising out of the ground towards you; the mouth at the top end
-      const spine = [[92, 214], [100, 176], [114, 140], [134, 110], [158, 88], [178, 74]];
-      const ws = [92, 86, 78, 70, 64, 60];
-      const nrm = i => { const a = spine[Math.max(0, i - 1)], b = spine[Math.min(5, i + 1)]; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [-dy / l, dx / l]; };
-      const flesh = lgu([[0, '#f4e8de'], [0.45, '#d6bcae'], [1, '#6a4a44']], 60, 100, 200, 200);
-      // mouth space: (0,0) is the middle of the throat; the ring is seen at a slant
-      const MX = 182, MY = 70, MT = `translate(${MX} ${MY}) rotate(-28) scale(1 0.72)`;
-      const flap = (ang, len, wid, sd) => {
-        const ca = Math.cos(ang), sa = Math.sin(ang), px = -sa, py = ca;
-        const Pp = (t, w) => [ca * (30 + t * len) + px * w, sa * (30 + t * len) + py * w];
-        seedAt(sd * 7);
-        const L = [0, 0.2, 0.4, 0.6, 0.75, 0.9, 1].map((t, i) => Pp(t, wid * [1, 1.2, 0.9, 1.05, 0.6, 0.45, 0.1][i] * rr(0.85, 1.1)));
-        const R = [1, 0.88, 0.7, 0.5, 0.3, 0.12, 0].map((t, i) => Pp(t, -wid * [0.1, 0.35, 0.8, 0.7, 1.15, 1.05, 1][i] * rr(0.85, 1.1)));
-        const d = cr([...L, ...R], true);
-        const teeth = [...L.slice(1, 6), ...R.slice(1, 6)].map(([x, y]) => { const l = Math.hypot(x, y) || 1, ix = -x / l, iy = -y / l; return `<path d="M${f1(x)} ${f1(y)} q${f1(ix * 4 + py * 4)} ${f1(iy * 4 - px * 4)} ${f1(ix * 9 + py * 2)} ${f1(iy * 9 - px * 2)}" stroke="#f4ead6" stroke-width="2.4" fill="none" stroke-linecap="round"/>`; }).join('');
-        return `<path d="${d}" fill="#cdb4a6" transform="translate(${f1(ca * 4)} ${f1(sa * 4)})"/>
-          <path d="${d}" fill="${lgu([[0, '#3a0408'], [0.4, '#9a1a28'], [1, '#d8505a']], 0, 0, ca * (30 + len), sa * (30 + len))}"/>
-          ${rep(5, k => { const [x, y] = Pp(0.15 + k * 0.16, 0); return `<path d="M${f1(x - px * wid * 0.7)} ${f1(y - py * wid * 0.7)} Q${f1(x + ca * 5)} ${f1(y + sa * 5)} ${f1(x + px * wid * 0.7)} ${f1(y + py * wid * 0.7)}" stroke="#4a0610" stroke-width="1" fill="none" opacity="0.7"/>`; })}
-          ${teeth}`;
-      };
-      return `<rect width="300" height="200" fill="${lgu([[0, '#08070a'], [0.55, '#16121a'], [1, '#060504']], 0, 0, 0, 200)}"/>
+    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#08070a'], [0.55, '#16121a'], [1, '#060504']], 0, 0, 0, 200)}"/>
+      <!-- night and drizzle at a mine; one broken lamp -->
       <circle cx="40" cy="26" r="120" fill="${rgu([[0, '#ffd8a0', 0.25], [1, '#ffd8a0', 0]], 40, 26, 120)}"/>
       <path d="M40 0 V20" stroke="#2a2420" stroke-width="2"/><circle cx="40" cy="24" r="4" fill="#fff0c0" filter="${glowF(3, 2)}"/>
-      <!-- a mine's headframe, behind -->
-      <g opacity="0.7" filter="${bl(0.8)}"><path d="M236 150 L256 70 L276 150 M242 124 h28 M248 98 h16" stroke="#3a3430" stroke-width="3" fill="none"/><circle cx="256" cy="70" r="5" fill="#3a3430"/></g>
-      <!-- the body: bloated, pale, half see-through; rings of muscle; dark organs showing -->
-      <path d="${limb(spine, ws)}" fill="${flesh}" filter="${skin({ r: 10, f: 0.9, bump: 0.008, s: 22, spec: 0.5, exp: 14, seed: 12, pal: ['#ffffff', '#f0e2da', '#d8c0b4'] })}"/>
-      <g opacity="0.7" filter="${bl(4)}"><ellipse cx="104" cy="180" rx="24" ry="14" fill="#4a1018"/><ellipse cx="126" cy="134" rx="14" ry="18" fill="#3a0e16" transform="rotate(30 126 134)"/><path d="M98 200 Q112 150 150 110" stroke="#5a1a24" stroke-width="10" fill="none"/></g>
-      ${spine.slice(0, 5).map(([x, y], i) => { const [nx, ny] = nrm(i), w = ws[i] / 2; return `<path d="M${f1(x - nx * w)} ${f1(y - ny * w)} Q${f1(x + (spine[i + 1][0] - x) * 0.3)} ${f1(y + (spine[i + 1][1] - y) * 0.3)} ${f1(x + nx * w)} ${f1(y + ny * w)}" stroke="#7a4a44" stroke-width="1.6" fill="none" opacity="0.55"/>`; }).join('')}
-      ${rep(30, k => { seedAt(k + 140); const t = rr(0, 0.9), i = Math.floor(t * 5), [x, y] = spine[i], [nx, ny] = nrm(i), o = rr(-0.45, 0.45) * ws[i]; return `<path d="M${f1(x + nx * o)} ${f1(y + ny * o)} q${f1(rr(-10, 10))} ${f1(rr(-8, 8))} ${f1(rr(-18, 18))} ${f1(rr(-12, 12))}" stroke="#8a2a3a" stroke-width="${f1(rr(0.3, 0.9))}" fill="none" opacity="0.6"/>`; })}
-      <!-- listening-fingers sprouting from its back, twitching -->
-      ${[[88, 160, 70, -0.6, 61], [96, 130, 64, -0.45, 62], [112, 104, 60, -0.3, 63], [134, 86, 52, -0.15, 64], [150, 132, 44, 0.5, 65]].map(([x, y, h, l, sd]) => mawFinger(x, y, h, l, sd, 3)).join('')}
-      <!-- the mouth: the end of the body opens in four flaps that peel back down its sides -->
-      <g transform="${MT}" filter="${M.wet(20)}">${flap(-2.7, 50, 18, 20)}${flap(-1.3, 46, 17, 21)}${flap(2.3, 56, 20, 23)}${flap(0.3, 58, 20, 22)}</g>
-      <g transform="${MT}">
-        <ellipse rx="40" ry="38" fill="#cdb4a6"/>
-        <ellipse rx="36" ry="34" fill="${rgu([[0, '#000000'], [0.35, '#160206'], [0.75, '#6a0a18'], [1, '#b02838']], 0, 0, 36)}"/>
-        ${[[32, 22, 3.6, '#f4ead6'], [25, 20, 3, '#e0d2bc'], [18, 17, 2.4, '#b8a892'], [12, 13, 1.8, '#8a7a6a'], [7, 10, 1.2, '#5a4a3e']].map(([r, n, ww, c], ring) => rep(n, k => { seedAt(ring * 50 + k); const w = ww * rr(0.6, 1.4), a = k / n * 6.28 + ring * 0.4 + rr(-0.1, 0.1), x = Math.cos(a) * r, y = Math.sin(a) * r, b = a + rr(0.1, 0.45), ix = Math.cos(b) * (r - w * 2.8), iy = Math.sin(b) * (r - w * 2.8); return `<path d="M${f1(x - Math.sin(a) * w * 0.6)} ${f1(y + Math.cos(a) * w * 0.6)} Q${f1((x + ix) / 2)} ${f1((y + iy) / 2)} ${f1(ix)} ${f1(iy)} L${f1(x + Math.sin(a) * w * 0.6)} ${f1(y - Math.cos(a) * w * 0.6)}Z" fill="${c}"/>`; })).join('')}
-        <ellipse rx="5" ry="5" fill="#000"/>
-      </g>
-      <!-- clusters of milky, blind eyes round the rim -->
-      ${[[150, 58], [204, 40], [214, 86], [168, 96]].map(([x, y], j) => { seedAt(j + 300); return rep(5, () => { const ex = x + rr(-6, 6), ey = y + rr(-4, 4), r = rr(1.5, 3.2); return `<circle cx="${f1(ex)}" cy="${f1(ey)}" r="${f1(r + 0.6)}" fill="#7a5a52"/><circle cx="${f1(ex)}" cy="${f1(ey)}" r="${f1(r)}" fill="${rgu([[0, '#ffffff'], [0.55, '#dcdcd2'], [1, '#9a9a8e']], ex - r * 0.3, ey - r * 0.3, r)}"/><circle cx="${f1(ex + r * 0.15)}" cy="${f1(ey + r * 0.1)}" r="${f1(r * 0.45)}" fill="#c0c0b4" opacity="0.8"/>`; }); }).join('')}
-      <!-- the barbed tongue lashing out, wrapped round a hauler -->
-      <path d="${limb([[184, 74], [204, 98], [214, 130], [234, 160], [252, 176]], [13, 11, 9, 7, 4])}" fill="${lgu([[0, '#c8384a'], [1, '#5a0a18']], 184, 74, 252, 176)}" filter="${M.wet(30)}"/>
-      ${rep(8, k => { const t = (k + 1) / 9, x = 186 + t * 64, y = 80 + t * 96; return `<path d="M${f1(x - 3)} ${f1(y + 1)} q-1 -3 -4 -3 M${f1(x + 3)} ${f1(y - 1)} q0 -3 3 -5" stroke="#f4ead6" stroke-width="1" fill="none" stroke-linecap="round"/>`; })}
-      <g transform="translate(262 186) rotate(-24)">${shd(0, 8, 18, 3, 0.5)}<rect x="-16" y="-8" width="30" height="13" rx="2" fill="${lgu([[0, '#a8885a'], [1, '#4a3418']], 0, -8, 0, 5)}" filter="${vol(3)}"/><circle cx="-10" cy="5" r="4.4" fill="#1a1410"/><circle cx="8" cy="5" r="4.4" fill="#1a1410"/></g>
-      <!-- grasping side-limbs, many-jointed, with too many fingers, clawing at the ground -->
-      ${[[-1, 70, 176], [1, 136, 160]].map(([d, x, y], i) => `<path d="${limb([[x, y], [x + d * 22, y - 18], [x + d * 36, y + 2], [x + d * 42, y + 26]], [12, 8, 6.5, 5.5])}" fill="#d0b8aa" filter="${M.flesh(40 + i)}"/>${rep(3, k => `<circle cx="${x + d * [22, 36, 42][k]}" cy="${y + [-18, 2, 26][k]}" r="${[4.2, 3.4, 2.8][k]}" fill="#b89c90"/>`)}${rep(7, k => `<path d="M${x + d * 42} ${y + 26} q${d * (k * 2.4 - 4)} ${6 + k} ${d * (k * 4.2 - 10)} ${14 + Math.abs(3 - k) * 1.6}" stroke="#c4aca0" stroke-width="1.7" fill="none" stroke-linecap="round"/>`)}`).join('')}
-      <!-- more fingers poking up from the ground all round -->
-      ${[[16, 186, 56, -0.25, 1], [36, 196, 40, 0.3, 2], [290, 172, 50, 0.3, 3], [214, 196, 34, -0.4, 4]].map(([x, y, h, l, sd]) => mawFinger(x, y, h, l, sd, 3)).join('')}
-      <!-- torn earth heaped round it, clods falling -->
-      ${terrain('M0 200 L0 182 Q30 172 52 186 Q80 160 120 178 Q150 168 176 188 Q232 176 260 190 Q280 178 300 180 V200Z', ['#0e0a08', '#1e1612', '#2e221a', '#3e3024'], { seed: 31, f: [0.08, 0.12] })}
-      ${(() => { seedAt(11); return rep(22, () => { const x = rr(60, 200), y = rr(60, 180), r = rr(1.4, 3.6); return `<path d="M${f1(x - r)} ${f1(y)} l${f1(r * 0.8)} ${f1(-r)} l${f1(r)} ${f1(r * 0.3)} l${f1(-r * 0.4)} ${f1(r)}z" fill="#2a201a"/>`; }); })()}
+      <g opacity="0.7" filter="${bl(0.8)}"><path d="M226 150 L246 70 L266 150 M232 124 h28 M238 98 h16" stroke="#3a3430" stroke-width="3" fill="none"/><circle cx="246" cy="70" r="5" fill="#3a3430"/></g>
+      <!-- a second eating tentacle further off, rising out of the dark -->
+      <g opacity="0.55" filter="${bl(1)}">${mawArm([212, 190], [206, 140], [176, 112], [178, 90], 12, 9, 7, { n: 12 })}</g>
+      <!-- listening-fingers all round: pale, jointed, pushed up through the soil; they felt the hauler's wheels -->
+      ${[[14, 186, 56, -0.25, 1], [30, 196, 40, 0.3, 2], [286, 190, 50, 0.3, 3], [272, 196, 34, -0.4, 4], [130, 196, 30, -0.1, 5], [196, 194, 44, 0.2, 6], [60, 190, 46, -0.35, 8]].map(([x, y, h, l, sd]) => mawFinger(x, y, h, l, sd, 3)).join('')}
+      <!-- the ground torn open where it burst out -->
+      <ellipse cx="96" cy="184" rx="44" ry="12" fill="#050302"/>
+      <!-- the eating tentacle: it burst up under the road and is coming down on the hauler -->
+      ${mawArm([96, 196], [70, 110], [130, 22], [200, 92], 34, 24, 12, { n: 18, head: 58 })}
+      <!-- what it is reaching for -->
+      <g transform="translate(250 172) rotate(-8)">${shd(0, 8, 20, 3, 0.5)}<rect x="-18" y="-9" width="34" height="14" rx="2" fill="${lgu([[0, '#a8885a'], [1, '#4a3418']], 0, -9, 0, 5)}" filter="${vol(3)}"/><circle cx="-11" cy="5" r="5" fill="#1a1410"/><circle cx="9" cy="5" r="5" fill="#1a1410"/><rect x="-14" y="-15" width="12" height="7" fill="#7a6a52"/></g>
+      ${terrain('M0 200 L0 186 Q30 176 52 190 Q74 174 120 188 Q150 180 176 192 Q232 182 260 194 Q280 184 300 186 V200Z', ['#0e0a08', '#1e1612', '#2e221a', '#3e3024'], { seed: 31, f: [0.08, 0.12] })}
+      ${(() => { seedAt(11); return rep(26, () => { const x = rr(60, 150), y = rr(120, 190), r = rr(1.4, 3.6); return `<path d="M${f1(x - r)} ${f1(y)} l${f1(r * 0.8)} ${f1(-r)} l${f1(r)} ${f1(r * 0.3)} l${f1(-r * 0.4)} ${f1(r)}z" fill="#2a201a"/>`; }); })()}
       ${(() => { seedAt(8); return rep(110, () => { const x = rr(0, 300), y = rr(0, 200); return `<path d="M${f1(x)} ${f1(y)} l-1.5 6" stroke="#c8c0b8" stroke-width="0.4" opacity="0.35"/>`; }); })()}
-      ${[[196, 104], [168, 100]].map(([x, y]) => `<path d="M${x} ${y} q1 8 -1 16" stroke="#f0d8d0" stroke-width="1" fill="none" opacity="0.6"/><circle cx="${x - 1}" cy="${y + 17}" r="1.3" fill="#f0d8d0" opacity="0.7"/>`).join('')}
-      ${cap('60 m long · blind: it hears through its fingers · it waits under busy ground', '#e8d0b0')}`;
-    }, { bloom: 0.45, vig: 0.65 });
+      ${cap('you never see its body · you see the fingers, then a maw on a tentacle', '#e8d0b0')}`, { bloom: 0.45, vig: 0.65 });
   },
   maw_home() {
     return P(() => `<rect width="300" height="200" fill="#0a0806"/>
@@ -1750,9 +1758,11 @@ Object.assign(PIC, {
       <ellipse cx="150" cy="168" rx="70" ry="24" fill="${rgu([[0, '#e8dcd0', 0.9], [1, '#8a6a60', 0.9]], 150, 160, 70)}" filter="${M.wet(4)}"/>
       <g opacity="0.5" filter="${bl(2)}"><ellipse cx="130" cy="170" rx="16" ry="8" fill="#4a1a1a"/><ellipse cx="176" cy="166" rx="12" ry="9" fill="#3a1418"/></g>
       ${[[96, 150, 104, -0.5], [120, 146, 100, -0.25], [150, 144, 100, 0], [180, 146, 100, 0.25], [206, 150, 104, 0.45], [70, 160, 90, -0.7], [236, 160, 90, 0.7]].map(([x, y, h, l], i) => mawFinger(x, y, h, l, i + 10, 2.4)).join('')}
+      <!-- its eating tentacles, coiled up under the ground, ready -->
+      ${mawArm([118, 166], [80, 140], [70, 100], [100, 84], 13, 9, 21, { n: 12, head: 20 })}${mawArm([188, 164], [236, 150], [232, 104], [204, 92], 13, 9, 22, { n: 12, head: 20 })}
       <!-- egg sacs on its flank -->
       ${[[90, 176], [100, 184], [212, 180]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="${rgu([[0, '#fff8e0', 0.9], [1, '#c8b080', 0.7]], x - 1, y - 1, 5)}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#5a3a20" opacity="0.6"/>`).join('')}
-      ${cap('it waits below, listening', '#e8d0b0')}`, { bloom: 0.4, vig: 0.6 });
+      ${cap('below: its body, its listening-fingers, and its eating tentacles, coiled', '#e8d0b0')}`, { bloom: 0.4, vig: 0.6 });
   },
   maw_tech() {
     return P(() => `<rect width="300" height="200" fill="#0a0806"/>
@@ -1763,6 +1773,7 @@ Object.assign(PIC, {
       <g transform="translate(220 50)"><path d="M-8 6 l8 -30 l8 30z" fill="#6a7078" filter="${vol(4)}"/><path d="M0 6 v20" stroke="#9aa2ae" stroke-width="3"/></g>
       ${[[90, 60], [220, 66]].map(([x, y]) => rep(5, k => `<path d="M${x - 20 - k * 16} ${y + 6 + k * 14} Q${x} ${y + 16 + k * 18} ${x + 20 + k * 16} ${y + 6 + k * 14}" stroke="#ffd080" stroke-width="${1.2 - k * 0.18}" fill="none" opacity="${0.8 - k * 0.14}"/>`)).join('')}
       ${mawFinger(150, 150, 70, -0.1, 3, 2.6)}${mawFinger(220, 160, 80, 0.05, 4, 2.6)}
+      ${mawArm([150, 200], [170, 160], [200, 150], [212, 118], 12, 9, 24, { n: 12, head: 19 })}
       <circle cx="220" cy="84" r="10" fill="${rgu([[0, '#ff3a2a', 0.6], [1, '#ff3a2a', 0]], 220, 84, 10)}"/>
       ${T(232, 92, 'twitch', '#ff9a8a', 8)}
       ${cap('quiet places are safe; busy mines are not', '#ffe0a0')}`, { bloom: 0.5, vig: 0.5 });
@@ -1774,10 +1785,12 @@ Object.assign(PIC, {
       ${rep(14, k => { const a = k / 14 * 6.28, x = 150 + Math.cos(a) * 58, y = 92 + Math.sin(a) * 44; return `${shd(x + 3, y + 2, 3, 1.5, 0.4)}<path d="M${f1(x)} ${f1(y)} q${f1(Math.cos(a) * 3)} -6 ${f1(Math.cos(a) * 2)} -10" stroke="#e8dcd0" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${f1(x + Math.cos(a) * 2)} ${f1(y - 10)} q2 -1 2 2" stroke="#3a2a24" stroke-width="0.8" fill="none"/>`; })}
       <!-- cracks spreading under the mine: it is coming up -->
       <path d="M150 104 l-8 18 l6 10 l-10 16 M150 104 l12 14 l-4 12 M150 104 l-20 6 l-10 -6" stroke="#2a1a10" stroke-width="1.4" fill="none"/>
+      <!-- an eating tentacle that came up through a field: a maw on a many-legged arm -->
+      ${mawArm([40, 176], [60, 150], [90, 170], [116, 150], 11, 8, 23, { n: 12, head: 17 })}
       <!-- and where it has been: a crater with drag marks -->
       <ellipse cx="50" cy="150" rx="22" ry="16" fill="${rgu([[0, '#0a0604'], [0.7, '#2a1e14'], [1, '#5a4a36']], 50, 150, 22)}"/>
       <path d="M68 150 Q100 152 130 160 M66 156 Q96 160 126 168" stroke="#4a3a28" stroke-width="2" fill="none"/>
-      ${call(206, 92, 250, 70, 'listening-fingers')}${call(150, 80, 150, 34, 'your mine')}${call(50, 142, 80, 182, 'where a hauler was')}
+      ${call(206, 92, 250, 70, 'listening-fingers')}${call(150, 80, 150, 34, 'your mine')}${call(50, 142, 80, 182, 'where a hauler was')}${call(116, 150, 150, 186, 'eating tentacle')}
       ${badge('ZOOMED IN')}`, { bloom: 0.25, vig: 0.25, grain: 0.03 });
   },
   maw_map() {
@@ -1792,6 +1805,17 @@ Object.assign(PIC, {
 });
 // ===================================== THE BLOOM =====================================
 const bloomFilm = (d, s) => `<path d="${d}" fill="#fff" filter="${tex(['#3a0408', '#6a0a14', '#a8182a', '#d8304a', '#ff6a7a'], { f: [0.06, 0.08], seed: s, k: 1.8 })}"/><path d="${d}" fill="#fff" filter="${cloud('#ffb0b8', { f: 0.4, seed: s + 2, k: 4, mid: 0.65, oct: 2 })}" opacity="0.4"/>`;
+// a clump of fruiting stalks, each topped with a glowing bulb full of spores
+function bulbStalks(x, y, n, h, sd) {
+  seedAt(sd); let o = '';
+  for (let k = 0; k < n; k++) {
+    const dx = rr(-1, 1) * h * 0.4, hh = h * rr(0.6, 1), tx = x + dx + rr(-6, 6), ty = y - hh, r = h * rr(0.08, 0.12);
+    o += `<path d="${limb([[x + rr(-4, 4), y], [x + dx * 0.4, y - hh * 0.5], [tx, ty + r]], [h * 0.09, h * 0.06, h * 0.04])}" fill="${lgu([[0, '#e8404a'], [1, '#5a0814']], x - 5, 0, x + 5, 0)}" filter="${M.wet(sd + k)}"/>
+      <circle cx="${f1(tx)}" cy="${f1(ty)}" r="${f1(r * 2.6)}" fill="${rgu([[0, '#ff6a8a', 0.5], [1, '#ff6a8a', 0]], tx, ty, r * 2.6)}"/>
+      <circle cx="${f1(tx)}" cy="${f1(ty)}" r="${f1(r)}" fill="${rgu([[0, '#ffe0ea'], [0.4, '#ff4a6a'], [1, '#8a0a24']], tx - r * 0.3, ty - r * 0.3, r * 1.1)}" filter="${glowF(r * 0.4, 1.4)}"/>`;
+  }
+  return o;
+}
 function sporeTower(x, y, h, s) {
   return `${shd(x + 4, y, 10, 3, 0.5)}<path d="${limb([[x, y], [x + 2, y - h * 0.5], [x - 2, y - h]], [12, 7, 9])}" fill="${lgu([[0, '#c82a3a'], [1, '#4a0610']], x - 6, 0, x + 6, 0)}" filter="${M.wet(s)}"/>
     <ellipse cx="${x - 2}" cy="${y - h}" rx="8" ry="6" fill="${rgu([[0, '#ff9aa8'], [1, '#8a1020']], x - 4, y - h - 2, 8)}" filter="${M.wet(s + 1)}"/>
@@ -1807,7 +1831,7 @@ Object.assign(PIC, {
       ${bloomFilm('M0 200 L0 130 Q40 120 70 134 Q110 114 150 132 Q200 120 240 138 Q270 128 300 140 V200Z', 5)}
       ${(() => { seedAt(9); return rep(40, () => { const x = rr(0, 300), y = rr(124, 140); return `<path d="M${f1(x)} ${f1(y)} q${f1(rr(-6, 6))} ${f1(-rr(4, 12))} ${f1(rr(-10, 10))} ${f1(-rr(8, 18))}" stroke="#c82a3a" stroke-width="${f1(rr(0.6, 1.6))}" fill="none"/>`; }); })()}
       <!-- fruiting towers that throw spores into the wind -->
-      ${sporeTower(70, 170, 80, 3)}${sporeTower(196, 176, 64, 5)}${sporeTower(260, 160, 44, 7)}
+      ${sporeTower(70, 170, 80, 3)}${sporeTower(260, 160, 44, 7)}${bulbStalks(180, 186, 6, 90, 40)}${bulbStalks(118, 176, 4, 50, 50)}${bulbStalks(30, 190, 3, 40, 60)}
       <!-- what's left of a farm -->
       <g transform="translate(130 110)"><rect x="0" y="-16" width="28" height="18" fill="#8a7a6a" filter="${vol(3)}"/><path d="M-2 -16 l16 -10 l16 10z" fill="#5a2a1a"/><rect x="8" y="-10" width="6" height="12" fill="#1a1010"/></g>
       ${bloomFilm('M126 112 Q140 100 160 112 L160 104 Q148 96 130 104Z', 9)}
@@ -1839,6 +1863,7 @@ Object.assign(PIC, {
       ${(() => { seedAt(4); return rep(50, () => { const y = rr(0, 200), x0 = 170 + Math.sin(y * 0.05) * 14; return `<path d="M${f1(x0)} ${f1(y)} q${f1(rr(4, 10))} ${f1(rr(-4, 4))} ${f1(rr(8, 22))} ${f1(rr(-6, 6))}" stroke="#a8182a" stroke-width="${f1(rr(0.5, 1.4))}" fill="none"/>`; }); })()}
       <!-- fruiting tower -->
       ${shd(80, 84, 12, 5, 0.5)}<circle cx="74" cy="76" r="9" fill="${rgu([[0, '#ff9aa8'], [1, '#6a0a14']], 72, 74, 10)}" filter="${vol(5)}"/><circle cx="74" cy="76" r="20" fill="${rgu([[0, '#ff8a9a', 0.35], [1, '#ff8a9a', 0]], 74, 76, 20)}"/>
+      ${[[110, 40], [124, 54], [100, 62], [130, 30], [36, 120]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="${rgu([[0, '#ff6a8a', 0.4], [1, '#ff6a8a', 0]], x, y, 8)}"/><circle cx="${x}" cy="${y}" r="3.4" fill="${rgu([[0, '#ffe0ea'], [0.4, '#ff4a6a'], [1, '#8a0a24']], x - 1, y - 1, 3.6)}" filter="${glowF(1.4, 1.4)}"/>`).join('')}
       <!-- fire: your firebreak -->
       <path d="M250 100 V200" stroke="#2a1a10" stroke-width="12"/>${rep(8, k => `<path d="M${246 + (k % 3) * 4} ${110 + k * 11} q2 -6 0 -10 q4 4 2 10z" fill="#ffb03a" filter="${glowF(2, 2)}"/>`)}
       ${call(74, 68, 50, 36, 'Fruiting tower')}${call(178, 120, 120, 182, 'the edge: tendrils')}${call(250, 36, 254, 82, 'your field')}${call(256, 140, 240, 182, 'a firebreak holds it')}
