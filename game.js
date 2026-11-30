@@ -11941,12 +11941,15 @@ function stepFabs(dt) {
     // one-way rockets the pads want that aren't already made or on their way
     let owed = 0;
     for (const p of padsOf(C)) if (padWants(p)) owed++;
-    for (const b of fabs) owed -= fabState(b).st + (b.fab.cur && b.fab.cur.auto ? 1 : 0);
+    for (const b of fabs) owed -= fabState(b).st + (b.fab.cur && b.fab.cur.auto && b.fab.cur.kind === 'oneway' ? 1 : 0);
+    let owedR = freightOwed(C);                    // reusable rockets for freight pads standing empty (one rocket a pad, fleet-wide)
+    for (const b of fabs) owedR -= (b.fab && b.fab.cur && b.fab.cur.auto && b.fab.cur.kind === 'reuse' ? 1 : 0);
     for (const b of fabs) {
       const F = fabState(b);
       if (!F.cur) {
         let kind = null, auto = false;
         if (owed > 0) { kind = 'oneway'; auto = true; owed--; }
+        else if (owedR > 0 && !fabWhy('reuse', C) && !missingFor(fabCost('reuse', C), C)) { kind = 'reuse'; auto = true; owedR--; }
         else if (F.q.length) kind = F.q[0];
         if (!kind) { F.wait = null; continue; }
         const why = fabWhy(kind, C);
@@ -11969,6 +11972,30 @@ function stepFabs(dt) {
     }
   }
 }
+// ---------- freight between worlds (owner, 2026-11-30) ----------
+// Every freight pad, on every world, gets a reusable rocket: one at a time on a pad, and that is the only limit. Rockets
+// aren't tied to a pad: one that lands is towed to any free pad there (a freight pad first) and flies on from it when
+// another world needs what this one can spare. So the factory builds one for an empty freight pad only while the whole
+// fleet has fewer rockets than there are freight pads (counting those already flying here to fill it).
+const SH_SITS = ['docked', 'aside'];
+// a pad already holding (or about to hold) a reusable rocket
+const padTaken = (p, but) => game.shuttles.some(o => o !== but && o.w === WORLD && ((o.pad === p.i && SH_SITS.includes(o.state)) || (o.state === 'tow' && o.towTo === p.i)));
+let freightAt = -99, freightN = 0;
+function freightPads() {                           // freight pads on every world (counted every 5 s)
+  if (game.time - freightAt < 5 && game.time >= freightAt) return freightN;
+  freightAt = game.time; let n = 0;
+  forWorlds(() => { for (const p of byType('pad')) if (p.type === 'pad' && p.shuttleOnly && owner[p.i] && !underway(p)) n++; });
+  return (freightN = n);
+}
+function freightOwed(C) {
+  if (!game.research.done.has('reusable')) return 0;
+  const empty = padsOf(C).filter(p => p.shuttleOnly && !p.paused && !padTaken(p)).length;
+  if (!empty) return 0;
+  const coming = game.shuttles.filter(o => (o.state === 'fly' && o.plan.length && (o.plan[o.plan.length - 1].w || 0) === WORLD) || (o.w === WORLD && ['landed', 'tow'].includes(o.state))).length;
+  return Math.max(0, Math.min(empty - coming, freightPads() - game.shuttles.length));
+}
+// can this rocket fly from world a to world b (its range, from where it is; or the Alcubierre drive at a)
+const reachFrom = (sh, a, b) => a !== b && (worldGap(a, b) <= shRange(sh) || !!warpFree(a));
 // a hauler of C free to carry a finished rocket from a factory to a pad: the job, or null
 function fabHaulJob(v, C, here) {
   for (const f of fabsOf(C)) {
@@ -12338,6 +12365,28 @@ function fillScarce(load, room, C, D) {
   }
   return room;
 }
+// the world and territory most short of what this rocket's territory C can spare (any world but its own, home included):
+// { w, i (where it lands), D, lpad, fwd (a territory with no pad of its own, served through another's) }, or null
+function bestDelivery(sh, C) {
+  let col = null, cs = 0;
+  for (const P of WORLDS) {
+    if (P.id === sh.w || !worldGenerated(P.id) || !reachFrom(sh, sh.w, P.id)) continue;   // out of range: upgrade it, or dock with the Alcubierre drive
+    const pads = [...worldBuildings(P.id, 'lpad'), ...worldBuildings(P.id, 'pad')];
+    if (!pads.length) continue;
+    const seen = new Set();
+    for (const { c } of [...pads, ...worldTerritories(P.id)]) {   // round 29: a territory with no pad of its own is served through another pad on that world
+      if (seen.has(c)) continue;
+      seen.add(c);
+      const D = worldCountry(P.id, c);
+      if (!D || !D.alive) continue;
+      const sc = shortages(D).reduce((t, [r, n]) => t + Math.min(n, Math.max(0, C.res[r] - 80)), 0);
+      if (sc <= cs + 20) continue;
+      const own = pads.find(x => x.c === c), at = own || pads[0];
+      cs = sc; col = { w: P.id, i: at.b.i, D, lpad: at.b.type === 'lpad', fwd: own ? null : c };
+    }
+  }
+  return col;
+}
 // decide a docked rocket's next run, and what it should be loaded with
 function planShuttle(sh) {
   const C = worldCountry(sh.w, sh.c), L = CFG.shuttle.legs, cap = shCargo(sh);
@@ -12345,12 +12394,12 @@ function planShuttle(sh) {
   const plan = [], load = {};
   let people = 0, st = null, room = cap;
   // an order for materials from another of your worlds comes first
-  const ord = game.shipIns.find(o => o.from === sh.w && o.src === sh.c && o.sh == null && (canReachWorld(sh, o.to || o.from) || warpFree(sh.w)));
+  const ord = game.shipIns.find(o => o.from === sh.w && o.src === sh.c && o.sh == null && reachFrom(sh, sh.w, o.to || 0));
   if (ord) {
     for (const r in ord.res) { const k = Math.floor(Math.min(ord.res[r], room, Math.max(0, C.res[r]))); if (k >= 1) { load[r] = k; room -= k; } }
     if (boxSum(load) >= 1) {
       ord.sh = sh.id;
-      plan.push({ w: ord.to, i: ord.lpad, leg: 'trip', order: ord.id, ...(sh.w ? { from: sh.w } : {}), ...(ord.to === 0 ? { home: true } : {}), ...(!canReachWorld(sh, ord.to || ord.from) ? { warp: true } : {}) });
+      plan.push({ w: ord.to, i: ord.lpad, leg: 'trip', order: ord.id, ...(sh.w ? { from: sh.w } : {}), ...(ord.to === 0 ? { home: true } : {}), ...(worldGap(sh.w, ord.to || 0) > shRange(sh) ? { warp: true } : {}) });
       fillScarce(load, room, C, worldCountry(ord.to, ord.c));   // the rest of the hold: what that territory is short of
       return { plan, load, people: 0, fuel: L.trip };
     }
@@ -12363,24 +12412,7 @@ function planShuttle(sh) {
       const w2 = stationWants(s2, C, CFG.shuttle.people), score = w2.people * 3 + w2.wood + w2.stone + w2.iron;
       if (score > best) { best = score; st = s2; }
     }
-    // a colony that needs goods: the one shortest of things home has plenty of
-    let col = null, cs = 0;
-    for (const P of WORLDS.slice(1)) {
-      if (!canReachWorld(sh, P.id) && !warpFree(sh.w)) continue;      // out of this rocket's range: upgrade it, or dock with the Alcubierre drive
-      const pads = [...worldBuildings(P.id, 'lpad'), ...worldBuildings(P.id, 'pad')];
-      if (!pads.length) continue;
-      const seen = new Set();
-      for (const { c } of [...pads, ...worldTerritories(P.id)]) {   // round 29: a territory with no pad of its own is served through another pad on that world
-        if (seen.has(c)) continue;
-        seen.add(c);
-        const D = worldCountry(P.id, c);
-        if (!D || !D.alive) continue;
-        const sc = shortages(D).reduce((t, [r, n]) => t + Math.min(n, Math.max(0, C.res[r] - 80)), 0);
-        if (sc <= cs + 20) continue;
-        const own = pads.find(x => x.c === c), at = own || pads[0];
-        cs = sc; col = { w: P.id, i: at.b.i, D, lpad: at.b.type === 'lpad', fwd: own ? null : c };
-      }
-    }
+    const col = bestDelivery(sh, C);
     if (!st && !col) return null;
     if (st) {
       const w2 = stationWants(st, C, CFG.shuttle.people);
@@ -12391,17 +12423,19 @@ function planShuttle(sh) {
     if (col) {
       for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
       room = fillScarce(load, room, C, col.D);       // round 29: it goes full
-      plan.push({ w: col.w, i: col.i, leg: 'trip', ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(!canReachWorld(sh, col.w) ? { warp: true } : {}) });
+      plan.push({ w: col.w, i: col.i, leg: 'trip', ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) });
     } else {                                       // back down at home: a landing pad if there is one, else its own pad
       const lp = worldBuildings(0, 'lpad').map(x => x.b).sort((p, q) => tileDist(p.i, ...tileCenter(sh.pad)) - tileDist(q.i, ...tileCenter(sh.pad)))[0];
       plan.push({ w: 0, i: lp ? lp.i : sh.pad, leg: 'down', home: true });
     }
   } else {
-    // from a colony: home with whatever it has plenty of (or empty, to fetch more)
-    const lp = worldBuildings(0, 'lpad')[0] || worldBuildings(0, 'pad')[0];
-    if (!lp) return null;
-    for (const r of CARGO_RES) { if (!C.store || !C.store[r]) continue; const k = Math.floor(Math.min(room, Math.max(0, C.res[r] - C.store[r] * 0.6))); if (k >= 10) { load[r] = k; room -= k; } }
-    plan.push({ w: 0, i: lp.b.i, leg: 'trip', home: true, from: sh.w, ...(warpFree(sh.w) && WORLDS[sh.w].trip > 40 ? { warp: true } : {}) });
+    // from another world: to whichever world (home included) is short of what this territory can spare; nothing
+    // needed: it waits on its pad until something is (owner: a delivery back when needed)
+    const col = bestDelivery(sh, C);
+    if (!col) return null;
+    for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
+    room = fillScarce(load, room, C, col.D);
+    plan.push({ w: col.w, i: col.i, leg: 'trip', from: sh.w, ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) });
   }
   const fuel = plan.reduce((a, p) => a + L[p.leg], 0);
   return { plan, load, people, fuel };
@@ -12506,8 +12540,9 @@ function stepShuttlesGround(dt) {
     if (sh.state === 'landed') {                   // unloaded into the yard on landing; now it needs towing to a launch pad
       if (buildingAt(sh.at) && buildingAt(sh.at).type === 'pad') { sh.state = 'docked'; sh.pad = sh.at; sh.since = game.time; continue; }
       if (game.time - sh.since < 3) continue;
-      const pad = padsOf(C).sort((p, q) => tileDist(p.i, ...tileCenter(sh.at)) - (p.shuttleOnly ? 1000 : 0) - tileDist(q.i, ...tileCenter(sh.at)) + (q.shuttleOnly ? 1000 : 0))[0];
-      if (!pad) { sh.note = 'No launch pad here to tow it to'; continue; }
+      const all = padsOf(C), free = all.filter(p => !p.paused && !p.rocket && !padTaken(p, sh));   // one rocket a pad (owner)
+      const pad = free.sort((p, q) => tileDist(p.i, ...tileCenter(sh.at)) - (p.shuttleOnly ? 1000 : 0) - tileDist(q.i, ...tileCenter(sh.at)) + (q.shuttleOnly ? 1000 : 0))[0];
+      if (!pad) { sh.note = all.length ? 'Waiting for a free launch pad' : 'No launch pad here to tow it to'; continue; }
       sh.note = null; sh.towTo = pad.i;
       if (!game.cars.some(v => v.country === C.id)) { if (game.time - sh.since > 10) { sh.state = 'docked'; sh.pad = pad.i; sh.at = pad.i; sh.since = game.time; } continue; }
       sh.state = 'tow'; sh.tower = null;
@@ -12634,7 +12669,8 @@ function startLeg(sh, from) {
   const next = sh.plan[0];
   if (!next) { sh.state = 'docked'; return; }
   sh.from = from; sh.t = 0; sh.leg = next.leg;
-  sh.T = next.warp ? WARP.trip : (next.leg === 'trip' ? WORLDS[next.w || next.from || sh.w || 1].trip * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed;   // later marks fly faster; the drive, near instantly
+  const tw = next.w || 0, gap = next.leg === 'trip' ? (worldGap(sh.w, tw) || WORLDS[next.w || next.from || sh.w || 1].trip) : 0;   // (from the world it is leaving: the Moon to Aries isn't the trip from home)
+  sh.T = next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed;   // later marks fly faster; the drive, near instantly
 }
 // where a reusable rocket is, seen from home: up curves bow out from the world, landings drop in from above
 function shuttlePos(sh, lead = 0) {

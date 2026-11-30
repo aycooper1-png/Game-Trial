@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (one-way rockets on every world, v54).
+Last updated: 2026-11-30 (freight between worlds, alien design preview, v55).
 
 ---
 
@@ -172,10 +172,11 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `tests/` | Playwright test scripts (section 5). Not loaded by the game. |
 | `CLAUDE.md` | This file. `AGENTS.md` points here (other AI tools look for that name). |
 | `save.html` | **Send my game** (round 22): a small page of its own (no game code) that packs the saved game into a link, or a file when it is too big for a message, and opens one someone sent. Reads the save straight from `localStorage`, so it works even when the game won't run. |
+| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences: SVG pictures drawn in its script (`PIC`), their texts in `RACES`. Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 54 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 55 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -503,6 +504,10 @@ lines). The order of sections in the file:
   `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
   on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
   Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **Freight between worlds (v55):** `SH_SITS`, `padTaken(p, but)`, `freightPads()` (every world, every 5 s),
+  `freightOwed(C)` (used by `stepFabs`: `owedR`, a `reuse` build with `auto`), `reachFrom(sh, a, b)`, `bestDelivery(sh,
+  C)` (the world and territory most short of what C can spare; used by `planShuttle` from home and from other worlds);
+  the `landed` step tows only to a free pad; `startLeg` times a trip with `worldGap(sh.w, w)`.
 - **One-way rockets on every world (v54):** `!WORLD` checks removed from `fabKinds`, `fabWhy`, `padFree`, `fabHaulJob`,
   `stepFabs`, `runPadJobs`, the pad card (mode switch, status line, Fly the rocket, Let a one-way rocket use the pad, job
   list, colony ships); `padWants` gives a first rocket unasked at home only; `launchColony` uses `worldGap(WORLD, w)`;
@@ -1430,6 +1435,30 @@ The owner sent 11 items. Answers so far (close to their words):
   station" or station supply away from home; a hand-flown rocket in orbit elsewhere can't become a station); a pad away
   from home gets no first rocket unasked (those pads were landing pads for reusable rockets), only rockets ordered with
   Make one or needed by a job; the Dyson swarm still goes up from home only.
+- **Freight between worlds (v55, owner 2026-11-30).** (1) Every **freight pad, everywhere** (home too) gets a reusable
+  rocket built for it automatically **when there are enough resources**; reusable rockets of every mark carry goods
+  **between any worlds**, going where a world is short of what another can spare. (2) A world with no factory: a rocket
+  that comes there with a delivery is put on a pad there and **makes a delivery back when needed**. (3) **One rocket on a
+  pad at a time, and that is the only limit; rockets aren't paired with pads**: they use whichever pads they can.
+  *AI's choices:* the factory builds a rocket for an empty freight pad only while the whole fleet has fewer reusable
+  rockets than there are freight pads on all worlds (counting rockets already flying to or landing on that world), so
+  the fleet doesn't grow without end; a rocket that lands is towed to a free pad of that territory (freight pads first,
+  never one holding a one-way rocket or another reusable one) and waits "for a free launch pad" if none is; a rocket
+  away from home with nothing needed **waits on its pad** (before, it always flew home, with surplus or empty); home's
+  own shortages now count (before, a colony only sent home what it had too much of); trip times are from the world it
+  leaves (`worldGap`), and its range is checked from there too.
+- **Aliens, step 1 (owner, 2026-11-30): design the races first**, then how they show up in the game, then other techs
+  such as the docking station. The owner's answers: keep all six first ideas (Arbiters, Vel'Shari, Kraal, Lumen,
+  Stoneborn, Remnant) and add more, **including a mushroom one**; divide them into **intelligent life forms (5 to 7),
+  monsters (3 to 5) and other intelligences (the Remnant plus at least one more)**; **all scientifically possible in
+  theory**, each **highly distinct**; for the intelligences, show **their settlements, their technologies and what they
+  can do**; tone: **a wide variety: most monsters terrifying, some intelligences very intimidating, the living peoples a
+  wide range**. "We will go further into detail about all of this as we work out the details." *Built:* `aliens.html`
+  (preview only): intelligent life: Vel'Shari, Lumen, Stoneborn, Mycelari (the mushroom), Thalassi, Skaari, Arbiters;
+  other intelligences: the Remnant, the Choir (living plasma in a star), the Archive (a Matrioshka brain); monsters: the
+  Kraal Swarm, Void Leviathans, the Gravemaw, the Bloom. Each has three pictures (them, their settlement or lair, their
+  technology or how they hunt), who they are, settlements, technology, what they could do in the game, and "why it could
+  be real" (the science). All names, looks and abilities are the AI's proposals, open to change.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1532,6 +1561,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - Freight between worlds: `r39freight` (the owner's game: an empty freight pad at home gets a reusable rocket from the
+    factory, no more rockets than freight pads; a Moon rocket waits when nothing is short, flies home with stone when home
+    is short, straight to Aries when Aries is (a landing pad is put on Aries for it), on the Moon-to-Aries trip time).
   - One-way rockets on every world: `r38moon` (the owner's Moon from `owner-lag.txt`: the pad card's switch and colony
     ships, no station button; a factory there makes a one-way rocket and a hauler brings it; fuelled; flown by hand with
     home in its navigation; a colony ship to Aries on the Moon-to-Aries trip).
@@ -1634,6 +1666,10 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- Freight between worlds: not played over a long game; a rocket waits on its pad when no world needs what its world can
+  spare, so rockets may gather on colonies while home builds new ones for its empty freight pads (the fleet stays at most
+  one per freight pad). Rockets already docked two to a pad in old saves stay so until they fly. The alien page was
+  checked at phone and desktop sizes in Chrome, not on a real iPhone.
 - One-way rockets on every world: checked in Chrome at phone size on the owner's Moon, not on a real iPhone. A
   hand-flown rocket from another world flies over that world's map; reaching a body still only gives a toast. A colony
   ship to your home world lands like any colony (domes, a greenhouse farm).
