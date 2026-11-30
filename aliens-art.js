@@ -1885,3 +1885,538 @@ Object.assign(PIC, {
       ${badge('IN SPACE')}`, { bloom: 0.45, vig: 0.2, grain: 0.02 });
   },
 });
+// ===================================== IN-GAME VIEWS, ROUND 5 =====================================
+// Round 5 (2026-11-30): every "zoomed in" view redrawn after the owner's Gemini references: still seen from straight
+// above (owner), but solid: long cast shadows down-right that show height, contact shadows, lit tops with a bright
+// rim, glowing parts that light the ground round them, richer ground. These replace the earlier *_ground pictures.
+
+// the sun is up and to the left: a thing h tall throws its shadow this far down-right
+const SHX = 0.62, SHY = 0.78;
+// the shadow of a shape lifted h above the ground
+const cast = (d, h, a = 0.5, b = 1.1) => `<path d="${d}" fill="#000" opacity="${a}" transform="translate(${f1(h * SHX)} ${f1(h * SHY)})" filter="${bl(b)}"/>`;
+// the long shadow of a tall, thin thing standing at (x, y): a spire, a mast, a pole
+const spireShd = (x, y, w, h, a = 0.5) => { const l = Math.hypot(SHX, SHY), px = -SHY / l * w, py = SHX / l * w; return `<path d="M${f1(x + px)} ${f1(y + py)} L${f1(x + h * SHX)} ${f1(y + h * SHY)} L${f1(x - px)} ${f1(y - py)}z" fill="#000" opacity="${a}" filter="${bl(1)}"/>`; };
+// a dark ring where a thing meets the ground
+const ao = (x, y, rx, ry = rx, a = 0.55) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx * 1.12)}" ry="${f1(ry * 1.12)}" fill="#000" opacity="${a}" filter="${bl(Math.max(1, rx * 0.18))}"/>`;
+// light given off: brightens what is round it
+const glow = (x, y, r, col, a = 0.8) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${rgu([[0, col, a], [0.35, col, a * 0.45], [1, col, 0]], x, y, r)}" style="mix-blend-mode:screen"/>`;
+// a round top seen from above (a dome, a cap, a ball): lit top-left, dark rim, a shine
+const dome = (x, y, r, c, o = {}) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${rgu([[0, c[0]], [0.45, c[1]], [1, c[2]]], x - r * 0.38, y - r * 0.42, r * 1.45)}" ${o.f ? `filter="${o.f}"` : ''}/>
+  <circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r - 0.3)}" fill="none" stroke="${o.rim || '#000'}" stroke-width="${o.rw || 0.8}" opacity="${o.ra || 0.45}"/>
+  ${o.shine === false ? '' : `<ellipse cx="${f1(x - r * 0.38)}" cy="${f1(y - r * 0.42)}" rx="${f1(r * 0.28)}" ry="${f1(r * 0.17)}" fill="#fff" opacity="${o.sh || 0.55}" transform="rotate(-35 ${f1(x - r * 0.38)} ${f1(y - r * 0.42)})" filter="${bl(Math.max(0.6, r * 0.08))}"/>`}`;
+// a box seen from above, a little of its south face showing (so it reads as solid)
+const box = (x, y, w, d, h, top, side, o = {}) => `${cast(`M${x} ${y}h${w}v${d}h${-w}z`, h, o.sa || 0.5)}
+  <rect x="${x}" y="${f1(y + d - 0.2)}" width="${w}" height="${f1(Math.min(3, h * 0.18) + 0.2)}" fill="${side}"/>
+  <rect x="${x}" y="${y}" width="${w}" height="${d}" fill="${top}" ${o.f ? `filter="${o.f}"` : ''}/>
+  <path d="M${x} ${f1(y + d)}V${y}H${x + w}" stroke="#fff" stroke-width="0.6" fill="none" opacity="${o.hl || 0.35}"/>`;
+// a glowing crack in the ground (lava, light, acid)
+const crackGlow = (d, col, core = '#fff6c0', w = 3) => `<path d="${d}" stroke="${col}" stroke-width="${w * 4}" fill="none" opacity="0.35" filter="${bl(w * 1.4)}" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" filter="${glowF(1.5, 1.6)}"/><path d="${d}" stroke="${core}" stroke-width="${w * 0.35}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+// a cluster of crystals seen from above: shards pointing out, a light and a dark face each
+function crystals(x, y, n, s, sd, c = ['#dff6ff', '#5ac8f0', '#155a8a']) {
+  seedAt(sd); let o = glow(x, y, s * 2.2, c[1], 0.45);
+  for (let k = 0; k < n; k++) {
+    const a = rr(0, 6.28), l = s * rr(0.7, 1.4), w = s * rr(0.22, 0.34), bx = x + Math.cos(a) * s * 0.2, by = y + Math.sin(a) * s * 0.2;
+    const tx = bx + Math.cos(a) * l, ty = by + Math.sin(a) * l, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+    o += `<path d="M${f1(bx + nx)} ${f1(by + ny)}L${f1(tx + SHX * l * 0.5)} ${f1(ty + SHY * l * 0.5)}L${f1(bx - nx)} ${f1(by - ny)}z" fill="#000" opacity="0.3" filter="${bl(0.8)}"/>
+      <path d="M${f1(bx + nx)} ${f1(by + ny)}L${f1(tx)} ${f1(ty)}L${f1(bx)} ${f1(by)}z" fill="${c[0]}"/><path d="M${f1(bx - nx)} ${f1(by - ny)}L${f1(tx)} ${f1(ty)}L${f1(bx)} ${f1(by)}z" fill="${c[2]}"/>
+      <path d="M${f1(bx)} ${f1(by)}L${f1(tx)} ${f1(ty)}" stroke="${c[1]}" stroke-width="0.5"/>`;
+  }
+  return o;
+}
+// rings of light spreading out
+const ringsOut = (x, y, r0, n, step, col, a = 0.8, w = 0.9, ry = 1) => rep(n, k => `<ellipse cx="${x}" cy="${y}" rx="${f1(r0 + k * step)}" ry="${f1((r0 + k * step) * ry)}" fill="none" stroke="${col}" stroke-width="${f1(w * (1 - k / (n + 1)))}" opacity="${f1(a * (1 - k / (n + 0.5)))}"/>`);
+// a branching web of threads (mycelium, roots, cracks)
+function web(x, y, a, len, depth, sd, col, w) {
+  seedAt(sd); let o = '';
+  const grow = (x, y, a, len, d, w) => {
+    if (d <= 0 || len < 3) return;
+    const pts = [[x, y]]; let px = x, py = y, aa = a;
+    for (let i = 0; i < 4; i++) { aa += rr(-0.4, 0.4); px += Math.cos(aa) * len / 4; py += Math.sin(aa) * len / 4; pts.push([px, py]); }
+    o += `<path d="${cr(pts)}" stroke="${col}" stroke-width="${f1(w)}" fill="none" stroke-linecap="round"/>`;
+    const nb = rnd() < 0.7 ? 2 : 3;
+    for (let b = 0; b < nb; b++) grow(px, py, aa + rr(-0.9, 0.9), len * rr(0.55, 0.8), d - 1, w * 0.7);
+  };
+  grow(x, y, a, len, depth, w);
+  return o;
+}
+// grass seen from above: tiles, texture, clumps and a few darker bushes
+const grass = (sd, o = {}) => `${ground(o.pal || ['#4f8a3a', '#5a9642', '#4a8236', '#63a048'], 20, sd, { tp: ['#ffffff', '#d4dcc4', '#9fb08a'], ta: 0.55, ra: 0.45, ...o })}
+  <rect width="300" height="200" fill="#fff" filter="${cloud('#2c5a20', { f: 0.05, seed: sd + 3, k: 4, mid: 0.6, oct: 3 })}" opacity="0.45"/>
+  <rect width="300" height="200" fill="#fff" filter="${cloud('#b8dc7a', { f: [0.3, 0.12], seed: sd + 4, k: 5, mid: 0.7, oct: 2 })}" opacity="0.3"/>`;
+// a rock seen from above
+const rock = (x, y, r, sd, c = ['#c8c0b4', '#8a8278', '#4a443e']) => { seedAt(sd); const pts = Array.from({ length: 7 }, (_, k) => { const a = k / 7 * 6.28, rr2 = r * rr(0.75, 1.15); return [x + Math.cos(a) * rr2, y + Math.sin(a) * rr2 * 0.85]; }); const d = cr(pts, true); return `${cast(d, r * 0.8, 0.45)}<path d="${d}" fill="${rgu([[0, c[0]], [0.5, c[1]], [1, c[2]]], x - r * 0.4, y - r * 0.4, r * 1.6)}" filter="${M.rock(sd)}"/>`; };
+// a little figure seen from above, for crowds (a dot with a shadow)
+const dot = (x, y, r, c, a = 0.5) => `<ellipse cx="${f1(x + r * 0.7)}" cy="${f1(y + r * 0.9)}" rx="${f1(r)}" ry="${f1(r * 0.7)}" fill="#000" opacity="${a}"/><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${c}"/>`;
+
+Object.assign(PIC, {
+  // ---------------------------------------------------------------- the Vel'Shari
+  velshari_ground() {
+    return P(() => {
+      const coast = y => 196 + Math.sin(y * 0.045) * 10 + Math.sin(y * 0.13) * 3;
+      const coastD = `M${f1(coast(0))} 0` + rep(20, k => `L${f1(coast(k * 10 + 10))} ${k * 10 + 10}`) + 'L300 200L300 0Z';
+      const sandD = `M${f1(coast(0) - 22)} 0` + rep(20, k => `L${f1(coast(k * 10 + 10) - 22 + Math.sin(k) * 4)} ${k * 10 + 10}`) + 'L300 200L300 0Z';
+      // the bazaar dome: gores of gold silk and royal-blue tiles meeting at a crystal heart
+      const gx = 70, gy = 82, gr = 33;
+      const gores = rep(16, k => { const a0 = k / 16 * 6.283, a1 = (k + 1) / 16 * 6.283; return `<path d="M${gx} ${gy}L${f1(gx + Math.cos(a0) * gr)} ${f1(gy + Math.sin(a0) * gr)}A${gr} ${gr} 0 0 1 ${f1(gx + Math.cos(a1) * gr)} ${f1(gy + Math.sin(a1) * gr)}z" fill="${k % 2 ? '#2a4cb8' : '#e8b84c'}"/>`; });
+      return `${grass(5)}
+      <path d="${sandD}" fill="#fff" filter="${tex(['#f1e2b4', '#e2cc92', '#c9ad72'], { f: 0.12, seed: 4, k: 1.4 })}"/>
+      <path d="${coastD}" fill="#2b6aa0"/>${`<g clip-path="url(#vsSea)">${water(150, 0, 150, 200, 9, ['#0e3a6a', '#1d5f9a', '#3b88c4'])}</g>`}
+      ${(def(`<clipPath id="vsSea"><path d="${coastD}"/></clipPath>`), '')}
+      <path d="M${f1(coast(0))} 0${rep(20, k => `L${f1(coast(k * 10 + 10))} ${k * 10 + 10}`)}" stroke="#eaf6ff" stroke-width="3" fill="none" opacity="0.7" filter="${bl(1.2)}"/>
+      ${rock(176, 168, 7, 3)}${rock(186, 178, 5, 4)}${rock(20, 182, 8, 5)}${rock(180, 20, 6, 6)}
+      <!-- paving round the bazaar -->
+      <circle cx="${gx}" cy="${gy}" r="46" fill="#fff" filter="${tex(['#e8dcc0', '#c8b48e', '#8a7656'], { f: 0.5, seed: 8, k: 1.2 })}" opacity="0.9"/>
+      <circle cx="${gx}" cy="${gy}" r="46" fill="none" stroke="#7a6440" stroke-width="1.2"/>${rep(24, k => { const a = k / 24 * 6.283; return `<path d="M${f1(gx + Math.cos(a) * 34)} ${f1(gy + Math.sin(a) * 34)}L${f1(gx + Math.cos(a) * 46)} ${f1(gy + Math.sin(a) * 46)}" stroke="#8a7656" stroke-width="0.4"/>`; })}
+      <!-- the dome itself: its shadow says how tall it is -->
+      ${cast(`M${gx - gr} ${gy}a${gr} ${gr} 0 1 0 ${gr * 2} 0a${gr} ${gr} 0 1 0 ${-gr * 2} 0`, 20, 0.5, 2.5)}
+      ${rep(8, k => { const a = k / 8 * 6.283 + 0.2; return `${dome(gx + Math.cos(a) * (gr + 3), gy + Math.sin(a) * (gr + 3), 4.2, ['#fff2c0', '#d8a848', '#6a4414'])}`; })}
+      <g>${gores}</g>
+      <circle cx="${gx}" cy="${gy}" r="${gr}" fill="${rgu([[0, '#fff', 0.5], [0.4, '#fff', 0.05], [0.8, '#000', 0.15], [1, '#000', 0.55]], gx - 12, gy - 14, gr * 1.5)}"/>
+      ${rep(16, k => { const a = k / 16 * 6.283; return `<path d="M${f1(gx + Math.cos(a) * 9)} ${f1(gy + Math.sin(a) * 9)}L${f1(gx + Math.cos(a) * gr)} ${f1(gy + Math.sin(a) * gr)}" stroke="#ffe8a0" stroke-width="0.6" opacity="0.8"/>`; })}
+      <circle cx="${gx}" cy="${gy}" r="${gr}" fill="none" stroke="#5a3a10" stroke-width="1.6"/><circle cx="${gx}" cy="${gy}" r="${gr - 2}" fill="none" stroke="#ffe08a" stroke-width="0.7" opacity="0.8"/>
+      <circle cx="${gx}" cy="${gy}" r="10" fill="#d8a848" stroke="#6a4414" stroke-width="0.8"/>
+      ${glow(gx, gy, 30, '#38e8ff', 0.75)}<path d="M${gx} ${gy - 8}l6 8l-6 8l-6 -8z" fill="${lgu([[0, '#f4ffff'], [0.5, '#7aeaff'], [1, '#1a8ab8']], 0, gy - 8, 0, gy + 8)}" stroke="#eaffff" stroke-width="0.5"/><path d="M${gx} ${gy - 8}v16M${gx - 6} ${gy}h12" stroke="#fff" stroke-width="0.4" opacity="0.7"/>
+      <!-- the contract vault: a crystal floating over an obsidian plinth -->
+      ${box(110, 128, 18, 18, 6, lgu([[0, '#3a3448'], [1, '#14101c']], 0, 128, 0, 146), '#08060c', { hl: 0.5 })}
+      ${glow(119, 134, 24, '#38e8ff', 0.8)}${cast('M119 124l7 9l-7 9l-7 -9z', 14, 0.35, 1.2)}
+      <path d="M119 124l7 9l-7 9l-7 -9z" fill="${lgu([[0, '#ffffff'], [0.5, '#7af0ff'], [1, '#0a7aa8']], 112, 124, 126, 142)}" stroke="#e8ffff" stroke-width="0.6"/><path d="M119 124v18M112 133h14" stroke="#fff" stroke-width="0.4" opacity="0.8"/>
+      <!-- a deal someone broke: its crystal has gone dead grey and cracked -->
+      ${box(146, 150, 12, 12, 4, '#2a2630', '#0a080c')}<path d="M152 146l5 6l-5 6l-5 -6z" fill="${lgu([[0, '#9a9a9a'], [1, '#3a3a3a']], 147, 146, 157, 158)}" stroke="#555" stroke-width="0.5"/><path d="M150 148l3 4l-2 3M154 150l-2 3" stroke="#1a1a1a" stroke-width="0.5" fill="none"/>
+      <!-- market stalls with striped awnings, and crates -->
+      ${[[112, 30, '#e8b84c', '#2a4cb8'], [136, 30, '#c23a6a', '#f4e8d0'], [112, 56, '#2fb5a8', '#f4e8d0'], [136, 56, '#7a5ad0', '#e8b84c']].map(([x, y, c1, c2]) => `${cast(`M${x} ${y}h20v16h-20z`, 8, 0.45)}<rect x="${x}" y="${y}" width="20" height="16" fill="${c1}" filter="${M.cloth(x)}"/>${rep(4, k => `<rect x="${x + 2.5 + k * 5}" y="${y}" width="2.5" height="16" fill="${c2}" opacity="0.85"/>`)}<path d="M${x} ${y + 8}h20" stroke="#000" stroke-width="0.5" opacity="0.35"/><rect x="${x}" y="${y}" width="20" height="16" fill="${lgu([[0, '#fff', 0.3], [1, '#000', 0.25]], x, y, x + 20, y + 16)}"/>`).join('')}
+      ${[[162, 34], [170, 40], [162, 46], [166, 66], [174, 60]].map(([x, y], i) => box(x, y, 7, 7, 4, lgu([[0, '#c89a5a'], [1, '#7a5428']], x, y, x + 7, y + 7), '#4a2e10', { f: M.cloth(i + 3) })).join('')}
+      <!-- the mooring mast: a tall gold spire; its long shadow lies across the beach -->
+      ${spireShd(196, 98, 3, 70, 0.45)}${ao(196, 98, 7, 6, 0.5)}${dome(196, 98, 7, ['#fff2c0', '#d8a848', '#5a3a10'])}${dome(196, 98, 3.6, ['#fffbe8', '#f0d070', '#8a5a14'])}
+      ${glow(196, 98, 10, '#38e8ff', 0.7)}<circle cx="196" cy="98" r="1.6" fill="#eaffff"/>
+      <!-- a courier needle moored to it -->
+      ${cast('M204 92l20 -4l3 2l-3 2z', 10, 0.3)}<path d="M204 92l20 -4l3 2l-3 2z" fill="${lgu([[0, '#ffffff'], [1, '#9aa8c0']], 0, 88, 0, 94)}"/><path d="M196 98L206 92" stroke="#e8c870" stroke-width="0.6"/>
+      <!-- traders: six thin legs, purple-blue, red crest; colour spots ripple on their backs -->
+      ${[[40, 148, 0.4], [58, 158, -0.3], [84, 150, 0.9], [100, 168, 0.2], [26, 128, -0.8]].map(([x, y, a], i) => `<g transform="translate(${x} ${y}) rotate(${f1(a * 57)})">${shd(3, 4, 7, 4, 0.45)}${rep(6, k => { const s = k < 3 ? -1 : 1, j = k % 3; return `<path d="M${-3 + j * 3} ${s * 2}l${-1 + j} ${s * 6}" stroke="#1e1450" stroke-width="0.9" stroke-linecap="round"/>`; })}<ellipse rx="6" ry="3.2" fill="${rgu([[0, '#a888ff'], [0.6, '#5a3ab8'], [1, '#22125a']], -2, -1, 7)}"/><circle cx="-1" cy="-0.5" r="0.8" fill="#ffd36b"/><circle cx="2" cy="0.6" r="0.7" fill="#7af0ff"/><circle cx="-3" cy="1" r="0.6" fill="#ff6fb0"/><path d="M5 0q3 -1 5 0" stroke="#5a3ab8" stroke-width="2" fill="none"/><circle cx="10" cy="0" r="1.9" fill="#7a5ad8"/><path d="M10 0l-4 -2.5M10 0l-4.5 0M10 0l-4 2.5" stroke="#e8343a" stroke-width="0.9"/><path d="M11.5 0l2 0.3" stroke="#e8d8b0" stroke-width="0.8"/></g>`).join('')}
+      <!-- a sail-sled skimming the water, and its teal escort -->
+      ${shd(262, 132, 16, 5, 0.35)}<path d="M228 128q-10 6 -26 4" stroke="#fff" stroke-width="1.4" fill="none" opacity="0.6"/>
+      <path d="M244 126h30l7 4l-7 4h-30l-3 -4z" fill="${lgu([[0, '#f4d898'], [1, '#8a5a24']], 0, 126, 0, 134)}" filter="${M.metal(5)}"/>${rep(4, k => `<rect x="${248 + k * 6}" y="128" width="4" height="4" fill="#6a3a12"/>`)}
+      ${cast('M256 130L270 104L276 130z', 16, 0.3, 1.5)}<path d="M256 130L270 104L276 130z" fill="${lgu([[0, '#ffffff'], [1, '#d8cfb8']], 256, 0, 276, 0)}" stroke="#a89a7a" stroke-width="0.4"/><path d="M266 130V108" stroke="#5a3410" stroke-width="0.9"/>
+      ${shd(262, 58, 12, 3, 0.3)}<path d="M276 54q10 1 18 -2" stroke="#fff" stroke-width="1" fill="none" opacity="0.6"/><path d="M246 54l26 -6l-4 6l4 6z" fill="${lgu([[0, '#7af0e0'], [1, '#0e6a62']], 0, 48, 0, 60)}" stroke="#08443e" stroke-width="0.6" filter="${M.metal(6)}"/><circle cx="254" cy="54" r="1.4" fill="#eaffff"/>
+      ${call(gx, gy, 66, 34, 'Bazaar dome')}${call(196, 96, 214, 72, 'Mooring mast')}${call(119, 128, 92, 116, 'Contract vault')}${call(152, 152, 190, 186, 'a broken deal')}${call(266, 118, 256, 92, 'Sail-sled')}${call(260, 52, 262, 30, 'Escort skiff')}${call(136, 46, 150, 20, 'Market')}${call(58, 158, 36, 186, 'Traders')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.4, vig: 0.25, grain: 0.03 });
+  },
+  // ---------------------------------------------------------------- the Lumen
+  lumen_ground() {
+    return P(() => {
+      const reef = (x, y, r, sd) => {
+        seedAt(sd);
+        const hexes = rep(Math.round(r * r / 9), () => { const a = rr(0, 6.28), d = Math.sqrt(rnd()) * r * 0.86, hx = x + Math.cos(a) * d, hy = y + Math.sin(a) * d, s = rr(2.2, 3); return `<path d="M${rep(6, k => `${k ? 'L' : ''}${f1(hx + Math.cos(k * 1.047) * s)} ${f1(hy + Math.sin(k * 1.047) * s)}`)}z" fill="none" stroke="#ffd166" stroke-width="0.45" opacity="${rr(0.4, 0.9).toFixed(2)}"/>`; });
+        return `${ringsOut(x, y + 3, r + 6, 4, 6, '#ffd166', 0.75, 1, 0.55)}
+          ${rep(18, k => { const a = k / 18 * 6.28 + rr(-0.1, 0.1), l = r + rr(10, 24); return `<path d="M${f1(x + Math.cos(a) * r * 0.9)} ${f1(y + Math.sin(a) * r * 0.9)}Q${f1(x + Math.cos(a + 0.2) * l * 0.8)} ${f1(y + Math.sin(a + 0.2) * l * 0.8)} ${f1(x + Math.cos(a) * l)} ${f1(y + Math.sin(a) * l)}" stroke="#ffe8f8" stroke-width="0.7" fill="none" opacity="0.7"/><circle cx="${f1(x + Math.cos(a) * l)}" cy="${f1(y + Math.sin(a) * l)}" r="0.9" fill="#ff9ad8" filter="${glowF(1, 2)}"/>`; })}
+          ${shd(x + 9, y + 12, r * 0.95, r * 0.55, 0.3)}
+          <circle cx="${x}" cy="${y}" r="${r}" fill="${rgu([[0, '#fff8e0', 0.95], [0.35, '#ffd27a', 0.8], [0.75, '#e0a0d8', 0.55], [1, '#c070c8', 0.35]], x - r * 0.25, y - r * 0.3, r * 1.2)}"/>
+          ${hexes}${glow(x, y, r * 1.1, '#ffe090', 0.9)}<circle cx="${x}" cy="${y}" r="${f1(r * 0.25)}" fill="#fffbe8" filter="${glowF(2, 2)}"/>
+          <circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#ffe9a8" stroke-width="1" opacity="0.9"/>
+          <ellipse cx="${f1(x - r * 0.4)}" cy="${f1(y - r * 0.45)}" rx="${f1(r * 0.3)}" ry="${f1(r * 0.15)}" fill="#fff" opacity="0.6" transform="rotate(-35 ${f1(x - r * 0.4)} ${f1(y - r * 0.45)})" filter="${bl(1)}"/>`;
+      };
+      return `<rect width="300" height="200" fill="#c87a32"/>
+      ${clouds(['#5a2a10', '#a85a24', '#e09a4a', '#ffd9a0'], 1, { f: [0.012, 0.04], seed: 3 })}
+      <rect width="300" height="200" fill="#fff" filter="${cumulus(['#7a3a14', '#d08440', '#ffe2b0', '#fff6e0'], 1.2, { f: [0.025, 0.06], seed: 5 })}" opacity="0.75"/>
+      <rect width="300" height="200" fill="${lgu([[0, '#fff0d0', 0.25], [1, '#3a1a08', 0.3]], 0, 0, 300, 200)}"/>
+      ${reef(78, 86, 22, 3)}${reef(196, 62, 18, 4)}${reef(214, 142, 20, 5)}
+      <!-- the lightning mast: a violet spire; a bolt jumps to its tip -->
+      ${spireShd(140, 118, 2.2, 50, 0.4)}${ao(140, 118, 4, 3)}${dome(140, 118, 4, ['#f0d8ff', '#9a6ad8', '#3a1a6a'])}<circle cx="140" cy="118" r="1.6" fill="#ffffff"/>
+      ${glow(140, 116, 26, '#c8b8ff', 0.8)}<path d="M140 116l-6 -14l7 -4l-8 -16l9 -8l-5 -14" stroke="#fff" stroke-width="1.3" fill="none" filter="${glowF(2, 2.2)}"/><path d="M134 102l-8 -2M133 82l-7 -4" stroke="#e8e0ff" stroke-width="0.6" fill="none"/>
+      <!-- a drift-pod: a string of pink bladders towing a crate -->
+      ${rep(5, k => `${shd(64 + k * 9 + 4, 150 + Math.sin(k) * 2 + 5, 4.5, 2.4, 0.3)}`)}<path d="M62 152${rep(5, k => `L${64 + k * 9} ${f1(150 + Math.sin(k) * 2)}`)}" stroke="#ffe0f0" stroke-width="0.6" fill="none"/>
+      ${rep(5, k => dome(64 + k * 9, 150 + Math.sin(k) * 2, 4.5, ['#fff0fa', '#ff9ad8', '#a03a8a']) + glow(64 + k * 9, 150 + Math.sin(k) * 2, 7, '#ff9ad8', 0.5))}
+      <path d="M100 151L118 162" stroke="#ffe0f0" stroke-width="0.6"/>${box(116, 160, 7, 6, 3, '#8a5a32', '#4a2a10', { f: M.cloth(2) })}
+      <!-- a glare-swarm: colonies flaring together to blind a pilot -->
+      ${glow(262, 40, 34, '#fff8d8', 1)}${rep(16, k => { seedAt(k + 40); return dot(250 + rr(0, 24), 30 + rr(0, 20), 2, '#fffbe8', 0.2); })}<path d="M232 40h60M262 14v52" stroke="#fff" stroke-width="0.8" opacity="0.6" filter="${bl(0.8)}"/>
+      ${call(78, 72, 54, 40, 'Reef-node')}${call(140, 84, 120, 58, 'Lightning mast')}${call(82, 150, 70, 182, 'Drift-pod')}${call(250, 46, 214, 26, 'Glare-swarm')}${call(214, 162, 240, 186, 'rings: light-speech')}
+      ${badge('ZOOMED IN (cloud tops)')}`;
+    }, { bloom: 0.55, vig: 0.25, grain: 0.03 });
+  },
+  // ---------------------------------------------------------------- the Stoneborn
+  stone_ground() {
+    return P(() => {
+      const shaft = (x, y, sd) => `${ao(x, y, 19, 19, 0.6)}
+        ${seedAt(sd), rep(14, k => { const a = k / 14 * 6.283 + rr(-0.1, 0.1); return rock(x + Math.cos(a) * 17, y + Math.sin(a) * 17, rr(3.5, 5), sd + k, ['#7a7670', '#4a4642', '#1e1c1a']); })}
+        <circle cx="${x}" cy="${y}" r="14" fill="${rgu([[0, '#fff8d0'], [0.25, '#ffb030'], [0.6, '#e85a10'], [0.85, '#6a1a04'], [1, '#1a0602']], x, y, 14)}"/>
+        ${glow(x, y, 30, '#ff7a1a', 0.75)}
+        <!-- the headframe: a steel A-frame over the shaft, seen from above, with its shadow -->
+        <path d="M${x - 15} ${y - 15}L${x + 15} ${y + 15}M${x + 15} ${y - 15}L${x - 15} ${y + 15}" stroke="#000" stroke-width="3" opacity="0.4" transform="translate(11 14)" filter="${bl(1)}"/>
+        <path d="M${x - 15} ${y - 15}L${x + 15} ${y + 15}M${x + 15} ${y - 15}L${x - 15} ${y + 15}" stroke="${lgu([[0, '#c8ccd4'], [1, '#4a4e58']], x - 15, y - 15, x + 15, y + 15)}" stroke-width="2.4" stroke-linecap="round"/>
+        ${dome(x, y, 3.4, ['#f0f2f6', '#8a909a', '#2a2e36'])}
+        ${crystals(x - 22, y - 8, 6, 6, sd + 50)}${crystals(x + 20, y + 10, 5, 5, sd + 60)}`;
+      const shell = (x, y, a, sd) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(1.35)">${shd(4, 5, 11, 6, 0.55)}
+        <ellipse rx="10" ry="6.5" fill="${rgu([[0, '#d0c8bc'], [0.6, '#7a746c'], [1, '#2e2a26']], -3, -2, 12)}" filter="${M.rock(sd)}"/>
+        ${rep(4, k => `<path d="M${-7 + k * 4} -6q2 6 0 12" stroke="#1a1816" stroke-width="0.7" fill="none"/>`)}
+        ${rep(4, k => `<path d="M${-6 + k * 4} -1l2 -2.5l1.6 2.5z" fill="#7ae0ff"/>`)}${glow(0, -1, 9, '#29b6f6', 0.45)}
+        <path d="M10 -3q5 3 0 6z" fill="#3a3632"/><circle cx="12" cy="-1" r="0.6" fill="#ffb030"/><circle cx="12" cy="1" r="0.6" fill="#ffb030"/></g>`;
+      return `<rect width="300" height="200" fill="#2e2c2a"/>
+      ${ground(['#3a3836', '#33312f', '#403d3a', '#2c2a28'], 16, 21, { tp: ['#ffffff', '#c0bcb6', '#6a6660'], ta: 0.7, ra: 0.55, f: 0.12 })}
+      <path d="${rep(26, k => { seedAt(k + 9); return `M${f1(rr(0, 300))} ${f1(rr(0, 200))}l${f1(rr(-14, 14))} ${f1(rr(-10, 10))}l${f1(rr(-8, 8))} ${f1(rr(-8, 8))}`; })}" stroke="#121110" stroke-width="0.7" fill="none" opacity="0.8"/>
+      <!-- the lava crack -->
+      <path d="M140 200 L162 176 L170 182 L196 150 L214 152 L240 120 L262 118 L300 86 L300 104 L266 132 L246 132 L222 166 L202 164 L178 194 L170 190 L160 200Z" fill="#1a0a04"/>
+      ${crackGlow('M150 200 L166 182 L176 186 L200 158 L218 160 L244 126 L264 124 L300 94', '#ff5a10', '#fff4b0', 3.2)}
+      ${shaft(60, 62, 3)}${shaft(118, 50, 4)}
+      <!-- the heat vent: a tall dark stack pouring steam -->
+      ${spireShd(186, 40, 6, 46, 0.5)}${ao(186, 40, 8)}${dome(186, 40, 7.5, ['#8a8682', '#3a3836', '#121110'], { shine: false })}<circle cx="186" cy="40" r="4.6" fill="#0a0808"/>${glow(186, 40, 7, '#ff7a1a', 0.6)}
+      <path d="M186 40 Q200 26 222 22 Q240 18 262 26" stroke="#e8e4de" stroke-width="12" fill="none" opacity="0.4" filter="${bl(4)}"/><path d="M186 40 Q196 30 212 26" stroke="#fff" stroke-width="6" fill="none" opacity="0.4" filter="${bl(2.5)}"/>
+      <!-- the mass driver: a long rail of magnets, its coils lit in turn, flinging a white-hot capsule -->
+      ${cast('M118 170 L290 40 L296 46 L124 176Z', 7, 0.55, 1.4)}
+      <path d="M118 170 L290 40 L296 46 L124 176Z" fill="${lgu([[0, '#9aa0aa'], [1, '#3a3e46']], 0, 0, 8, 8)}" filter="${M.metal(4)}"/>
+      <path d="M121 173 L293 43" stroke="#14161a" stroke-width="1.4"/>
+      ${rep(16, k => { const t = k / 15, x = 121 + 172 * t, y = 173 - 130 * t, on = k > 9 && k < 13; return `<rect x="${f1(x - 3.5)}" y="${f1(y - 2)}" width="7" height="4" transform="rotate(-37 ${f1(x)} ${f1(y)})" fill="${on ? '#bff4ff' : '#29b6f6'}" opacity="${on ? 1 : 0.75}"/>${on ? glow(x, y, 12, '#29b6f6', 0.8) : glow(x, y, 4, '#29b6f6', 0.5)}`; })}
+      ${glow(262, 66, 16, '#fff6c0', 1)}<ellipse cx="262" cy="66" rx="5" ry="2.6" fill="#fffbe8" transform="rotate(-37 262 66)"/><path d="M262 66L228 92" stroke="#fff4c0" stroke-width="2" opacity="0.6" filter="${bl(1.2)}"/>
+      <!-- shellguards in a slow line, and a crawler-train of ore cars -->
+      ${shell(30, 120, 20, 4)}${shell(58, 132, 20, 5)}${shell(86, 144, 20, 6)}${shell(26, 148, 14, 7)}
+      ${rep(4, k => box(16 + k * 21, 176 - k * 0, 18, 12, 6, lgu([[0, '#8a8680'], [1, '#3e3a36']], 0, 176, 0, 188), '#1a1816', { f: M.metal(k + 2) }) + `<rect x="${19 + k * 21}" y="178" width="12" height="8" fill="#5a3418"/>${rep(3, j => `<circle cx="${22 + k * 21 + j * 4}" cy="182" r="1.6" fill="#ff9a3a" opacity="0.8"/>`)}`)}
+      <!-- the siege-crawler: tracks, an armoured hull and a diamond drill -->
+      <g transform="translate(212 176) rotate(-37)">${shd(4, 6, 22, 10, 0.55)}<rect x="-18" y="-10" width="34" height="5" fill="#1a1a1a"/><rect x="-18" y="5" width="34" height="5" fill="#1a1a1a"/>${rep(8, k => `<path d="M${-17 + k * 4.2} -10v5M${-17 + k * 4.2} 5v5" stroke="#4a4a4a" stroke-width="0.8"/>`)}
+        <rect x="-15" y="-7" width="28" height="14" rx="2" fill="${lgu([[0, '#a8a49c'], [1, '#4a4640']], 0, -7, 0, 7)}" filter="${M.metal(9)}"/><rect x="-8" y="-4" width="10" height="8" fill="#29b6f6" opacity="0.7"/>
+        <path d="M13 -6L28 0L13 6z" fill="${lgu([[0, '#ffffff'], [1, '#a8c8d8']], 13, -6, 13, 6)}"/>${rep(3, k => `<path d="M${15 + k * 4} ${-5 + k * 1.5}L${17 + k * 4} ${5 - k * 1.5}" stroke="#7a8a96" stroke-width="0.5"/>`)}</g>
+      ${call(60, 50, 40, 34, 'Bore-shaft')}${call(186, 34, 168, 14, 'Heat vent')}${call(200, 106, 238, 186, 'Mass driver')}${call(56, 136, 76, 112, 'Shellguards')}${call(48, 176, 70, 164, 'Crawler-train')}${call(214, 172, 268, 152, 'Siege-crawler')}${call(250, 124, 270, 110, 'lava')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.5, vig: 0.3, grain: 0.04 });
+  },
+  // ---------------------------------------------------------------- the Mycelari
+  myco_ground() {
+    return P(() => {
+      const puff = (x, y, r, sd) => `${cast(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`, r * 1.3, 0.45, 1.2)}${dome(x, y, r, ['#ffffff', '#d8c8ec', '#6a5a8a'], { f: M.soft(sd) })}${rep(3, k => `<circle cx="${f1(x + Math.cos(k * 2.1 + sd) * r * 0.45)}" cy="${f1(y + Math.sin(k * 2.1 + sd) * r * 0.45)}" r="${f1(r * 0.12)}" fill="#7a6a9a" opacity="0.7"/>`)}`;
+      return `<rect width="300" height="200" fill="#1c1a24"/>
+      ${ground(['#24222c', '#2a2630', '#201e28', '#2e2a34'], 20, 31, { tp: ['#ffffff', '#b8b0c8', '#5a5468'], ta: 0.65, ra: 0.5 })}
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#3a2a5a', { f: 0.03, seed: 7, k: 3, mid: 0.55 })}" opacity="0.5"/>
+      ${motes(60, 3, '#b07ad8', [0, 0, 300, 200], 1.4)}
+      <!-- the web: the mind itself, white threads everywhere, brighter where thoughts run -->
+      <g opacity="0.85">${web(180, 92, 3.3, 70, 6, 11, '#efe6d6', 1.6)}${web(180, 92, 0.3, 70, 6, 12, '#efe6d6', 1.6)}${web(180, 92, 1.8, 60, 5, 13, '#efe6d6', 1.4)}${web(180, 92, 4.6, 60, 5, 14, '#efe6d6', 1.4)}${web(30, 170, -0.6, 50, 5, 15, '#e8dcc8', 1.1)}</g>
+      <g filter="${glowF(1.5, 1.6)}" opacity="0.7">${web(180, 92, 3.3, 70, 3, 11, '#e0aaff', 0.8)}${web(180, 92, 0.3, 70, 3, 12, '#e0aaff', 0.8)}</g>
+      <!-- your old outpost, being grown over -->
+      ${box(10, 34, 26, 20, 8, lgu([[0, '#6a6670'], [1, '#2a2830']], 0, 22, 0, 42), '#141218')}<rect x="14" y="38" width="5" height="3" fill="#ff4a3a"/><rect x="24" y="38" width="5" height="3" fill="#ff4a3a" opacity="0.5"/>${glow(18, 40, 10, '#ff4a3a', 0.5)}
+      <g opacity="0.8">${web(36, 54, 3.9, 20, 3, 21, '#efe6d6', 0.9)}</g>
+      <!-- the spire: a great violet cap, its rim glowing lilac -->
+      ${cast('M150 92a38 38 0 1 0 76 0a38 38 0 1 0 -76 0', 26, 0.6, 3)}
+      ${glow(188, 92, 58, '#c77dff', 0.55)}
+      <circle cx="188" cy="92" r="38" fill="${rgu([[0, '#b48aff'], [0.45, '#7b2cbf'], [0.85, '#3a0e6a'], [1, '#1e0638']], 176, 78, 52)}" filter="${M.soft(4)}"/>
+      ${rep(22, k => { seedAt(k + 70); const a = rr(0, 6.28), d = rr(6, 32); return `<path d="M${f1(188 + Math.cos(a) * d)} ${f1(92 + Math.sin(a) * d)}l${f1(rr(-6, 6))} ${f1(rr(-6, 6))}l${f1(rr(-5, 5))} ${f1(rr(-5, 5))}" stroke="#e0aaff" stroke-width="0.6" fill="none" opacity="0.7" filter="${glowF(1, 2)}"/>`; })}
+      <circle cx="188" cy="92" r="37" fill="none" stroke="#f0d0ff" stroke-width="2.4" filter="${glowF(2.5, 2.2)}"/>
+      <ellipse cx="172" cy="74" rx="12" ry="6" fill="#fff" opacity="0.28" transform="rotate(-35 172 74)" filter="${bl(2)}"/>
+      <!-- spore silos: pale puffballs breathing -->
+      ${puff(252, 40, 9, 2)}${puff(270, 54, 8, 3)}${puff(244, 60, 7, 4)}${puff(262, 26, 6, 5)}${puff(282, 34, 6, 6)}
+      <!-- a carrier walker: a purple slime-mould on many short legs, a crate on its back -->
+      <g transform="translate(110 132)">${shd(4, 5, 16, 8, 0.55)}${rep(10, k => `<path d="M${-12 + k * 2.7} 6q-1 5 1 7M${-12 + k * 2.7} -6q-1 -5 1 -7" stroke="#4a1a8a" stroke-width="1.2" fill="none" stroke-linecap="round"/>`)}
+        <ellipse rx="15" ry="8" fill="${rgu([[0, '#c89aff'], [0.6, '#7b2cbf'], [1, '#2a0a50']], -4, -3, 18)}" filter="${M.wet(3)}"/>${box(-6, -5, 12, 9, 4, lgu([[0, '#c89a5a'], [1, '#6a4420']], 0, -5, 0, 4), '#3a2410', { f: M.cloth(3) })}</g>
+      <!-- sporeguards in their violet haze -->
+      <rect x="216" y="128" width="80" height="60" fill="#fff" filter="${cloud('#b06ae8', { f: 0.06, seed: 9, k: 3, mid: 0.5 })}" opacity="0.6"/>
+      ${[[236, 150], [256, 162], [274, 146], [248, 176]].map(([x, y], i) => `${cast(`M${x - 6} ${y}a6 6 0 1 0 12 0a6 6 0 1 0 -12 0`, 6, 0.45)}${dome(x, y, 6, ['#f0d0ff', '#9a4ad8', '#3a0e6a'], { f: M.soft(i + 5) })}${glow(x, y, 10, '#e0aaff', 0.5)}`).join('')}
+      <!-- puffball mines, half-buried -->
+      ${[[52, 92], [76, 168], [134, 178], [36, 128]].map(([x, y], i) => `${ao(x, y, 4)}${dome(x, y, 3.6, ['#ffffff', '#e8e2ee', '#8a8298'], { f: M.soft(i + 9) })}`).join('')}
+      ${call(188, 60, 170, 22, 'Spire (city)')}${call(254, 40, 246, 16, 'Spore silos')}${call(110, 126, 92, 106, 'Carrier walker')}${call(256, 156, 250, 116, 'Sporeguard')}${call(52, 92, 56, 66, 'Puffball mine')}${call(96, 160, 70, 186, 'The web (the mind)')}${call(22, 44, 78, 42, 'your outpost, overgrown')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.5, vig: 0.35, grain: 0.04 });
+  },
+});
+Object.assign(PIC, {
+  // ---------------------------------------------------------------- the Thalassi: the ice, and under it
+  thal_ground() {
+    return P(() => {
+      const crk = 'M0 78 L40 84 L62 92 L100 70 L140 86 L180 100 L230 88 L300 84 M118 0 L126 30 L112 58 L100 70 M240 200 L252 160 L264 136 L300 128 M180 100 L192 130 L186 170 L196 200';
+      return `${ground(['#dceaf4', '#d0e2ef', '#e6f2fa', '#d6e8f3'], 20, 41, { tp: ['#ffffff', '#e0ecf6', '#b4c8da'], f: 0.05, ta: 0.6, ra: 0.5 })}
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#ffffff', { f: [0.03, 0.12], seed: 6, k: 4, mid: 0.6 })}" opacity="0.7"/>
+      <!-- the city's light, coming up through the ice -->
+      <ellipse cx="150" cy="124" rx="72" ry="50" fill="${rgu([[0, '#7af0ff', 0.7], [0.5, '#2aa8e8', 0.3], [1, '#2aa8e8', 0]], 150, 124, 72)}" style="mix-blend-mode:multiply"/>
+      ${glow(150, 124, 60, '#00f5d4', 0.45)}
+      ${rep(9, k => { seedAt(k + 3); return `<ellipse cx="${f1(118 + rr(0, 64))}" cy="${f1(104 + rr(0, 40))}" rx="${f1(rr(3, 6))}" ry="${f1(rr(2, 4))}" fill="#c8ffff" opacity="0.55" filter="${bl(2)}"/>`; })}
+      <!-- pressure ridges and cracks, lit cyan from below -->
+      <path d="${crk}" stroke="#5a8ab0" stroke-width="2.6" fill="none" stroke-linejoin="round"/><path d="${crk}" stroke="#fff" stroke-width="0.8" fill="none" transform="translate(-0.8 -0.8)"/>
+      <path d="M140 86 L180 100 L192 130" stroke="#00f5d4" stroke-width="1.6" fill="none" filter="${glowF(2, 2)}" opacity="0.8"/>
+      ${rep(7, k => { seedAt(k + 30); const x = rr(10, 290), y = rr(20, 190); return `${cast(`M${f1(x)} ${f1(y)}l8 -3l6 4l-9 3z`, 3, 0.25)}<path d="M${f1(x)} ${f1(y)}l8 -3l6 4l-9 3z" fill="#f4faff" stroke="#a8c4da" stroke-width="0.4"/>`; })}
+      <!-- the sound-beacon: rings pulsing up through the ice -->
+      ${ringsOut(234, 52, 6, 5, 8, '#00b8d8', 0.85, 1.4)}${glow(234, 52, 10, '#00f5d4', 0.9)}<circle cx="234" cy="52" r="3" fill="#eaffff"/>
+      <!-- your bore hole: a derrick over a hole drilled through 20 km of ice -->
+      ${spireShd(76, 150, 4, 40, 0.4)}${ao(76, 150, 14)}<circle cx="76" cy="150" r="13" fill="${lgu([[0, '#b8c2cc'], [1, '#5a6470']], 63, 137, 89, 163)}" filter="${M.metal(3)}"/>
+      <circle cx="76" cy="150" r="8.5" fill="${rgu([[0, '#00f5d4', 0.6], [0.4, '#0a3a5a'], [1, '#020a14']], 76, 150, 9)}"/>
+      <path d="M64 138L88 162M88 138L64 162" stroke="#8a929c" stroke-width="1.8" stroke-linecap="round"/>${dome(76, 150, 2.6, ['#fff', '#c8504a', '#5a1a14'])}
+      ${box(94, 140, 14, 10, 5, lgu([[0, '#e86a4a'], [1, '#8a2a1a']], 0, 140, 0, 150), '#4a1008', { f: M.metal(4) })}
+      <!-- a Thalassi crossing the surface in its suit of water on three legs -->
+      ${rep(3, k => { const a = k * 2.094 + 0.5; return `${spireShd(208 + Math.cos(a) * 14, 158 + Math.sin(a) * 14, 1, 12, 0.3)}<path d="M208 158L${f1(208 + Math.cos(a) * 14)} ${f1(158 + Math.sin(a) * 14)}" stroke="#8a96a4" stroke-width="1.4"/>`; })}
+      ${cast('M196 158a12 12 0 1 0 24 0a12 12 0 1 0 -24 0', 12, 0.3, 2)}
+      <circle cx="208" cy="158" r="12" fill="${rgu([[0, '#e8fcff', 0.5], [0.7, '#5ac8f0', 0.55], [1, '#1a6aa8', 0.85]], 204, 153, 14)}"/>
+      ${rep(8, k => { const a = k / 8 * 6.28; return `<path d="M208 158q${f1(Math.cos(a + 0.6) * 5)} ${f1(Math.sin(a + 0.6) * 5)} ${f1(Math.cos(a) * 8)} ${f1(Math.sin(a) * 8)}" stroke="#5a3ab8" stroke-width="1.3" fill="none" stroke-linecap="round"/>`; })}
+      <circle cx="208" cy="158" r="4" fill="${rgu([[0, '#9a8aff'], [1, '#2a1a7a']], 207, 157, 4)}"/><circle cx="206" cy="157" r="0.8" fill="#ffd36b"/><circle cx="210" cy="159" r="0.7" fill="#00f5d4"/>
+      <ellipse cx="203" cy="152" rx="4" ry="2" fill="#fff" opacity="0.7" transform="rotate(-35 203 152)"/>
+      ${call(150, 124, 160, 182, 'their city, glowing under the ice')}${call(76, 140, 54, 116, 'your bore hole')}${call(234, 44, 256, 24, 'sound-beacon')}${call(208, 146, 236, 120, 'Thalassi in a water-suit')}
+      ${badge('ZOOMED IN (the ice)')}`;
+    }, { bloom: 0.4, vig: 0.2, grain: 0.03 });
+  },
+  thal_under() {
+    return P(() => {
+      const chimney = (x, y, r, sd) => `${spireShd(x, y, r * 0.8, r * 3.5, 0.5)}${ao(x, y, r + 2)}
+        ${seedAt(sd), rep(6, k => { const a = k / 6 * 6.28 + rr(0, 0.5); return `<circle cx="${f1(x + Math.cos(a) * r * 0.9)}" cy="${f1(y + Math.sin(a) * r * 0.9)}" r="${f1(r * 0.45)}" fill="#1a1412"/>`; })}
+        <circle cx="${x}" cy="${y}" r="${r}" fill="${rgu([[0, '#5a4a42'], [0.6, '#2a2220'], [1, '#0a0808']], x - r * 0.3, y - r * 0.3, r * 1.3)}" filter="${M.rock(sd)}"/>
+        <circle cx="${x}" cy="${y}" r="${f1(r * 0.42)}" fill="${rgu([[0, '#fff4c0'], [0.4, '#ff9f1c'], [1, '#6a1a04']], x, y, r * 0.45)}"/>${glow(x, y, r * 3, '#ff9f1c', 0.7)}
+        <path d="M${x} ${y} Q${x + r * 2} ${y - r * 2} ${x + r * 4} ${y - r * 2.4}" stroke="#2a2420" stroke-width="${f1(r * 1.6)}" fill="none" opacity="0.5" filter="${bl(r * 0.6)}"/>`;
+      return `<rect width="300" height="200" fill="#04101e"/>
+      ${ground(['#14202c', '#101a24', '#182430', '#0e1822'], 20, 51, { tp: ['#ffffff', '#b8c4d0', '#5a6878'], ta: 0.6, ra: 0.55 })}
+      <rect width="300" height="200" fill="#0b192c" opacity="0.45"/>
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#0a4a7a', { f: 0.02, seed: 5, k: 3, mid: 0.5 })}" opacity="0.4"/>
+      ${glow(160, 96, 90, '#ff9f1c', 0.35)}
+      <!-- kelp rows: their farms, swaying -->
+      ${rep(3, row => rep(10, k => { const x = 24 + k * 9, y = 150 + row * 14; return `<path d="M${x} ${y} q4 -3 ${k % 2 ? 6 : -2} -8 q2 -4 6 -5" stroke="#3a9a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M${x} ${y} q4 -3 ${k % 2 ? 6 : -2} -8" stroke="#9af0a8" stroke-width="0.6" fill="none" opacity="0.6"/>`; }))}
+      ${chimney(160, 96, 13, 3)}${chimney(128, 76, 8, 4)}${chimney(196, 118, 9, 5)}${chimney(186, 70, 6, 6)}
+      <!-- their homes: domes grown on the chimneys, glowing cyan -->
+      ${[[140, 104, 6], [176, 92, 7], [150, 124, 5], [118, 96, 5], [204, 96, 5], [170, 132, 6]].map(([x, y, r], i) => `${cast(`M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0`, r, 0.5)}${dome(x, y, r, ['#eaffff', '#00f5d4', '#0a5a6a'], { ra: 0.3 })}${glow(x, y, r * 2.4, '#00f5d4', 0.6)}`).join('')}
+      <!-- jet-pods with their wakes -->
+      ${[[110, 46, -18], [236, 40, 12]].map(([x, y, a], i) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M10 0q14 2 30 -1" stroke="#7ad8ff" stroke-width="2.4" fill="none" opacity="0.5" filter="${bl(1.2)}"/>${shd(5, 10, 10, 3.5, 0.35)}<ellipse rx="11" ry="5" fill="${lgu([[0, '#e8f6fb'], [1, '#3a6a8a']], 0, -5, 0, 5)}" filter="${M.metal(10 + i)}"/><circle cx="-6" r="1.6" fill="#7af0ff" filter="${glowF(1.5, 2)}"/></g>`).join('')}
+      <!-- shock-eels: their guards, sparking -->
+      ${[[36, 70], [52, 86], [30, 100]].map(([x, y], i) => `${shd(x + 18, y + 6, 16, 2.5, 0.35)}<path d="M${x} ${y} q8 -6 16 0 t16 0" stroke="#1a3a5a" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x} ${y} q8 -6 16 0 t16 0" stroke="#bfffff" stroke-width="0.9" fill="none" stroke-dasharray="1.5 2.5" filter="${glowF(1, 2.2)}"/><path d="M${x + 32} ${y}l4 -3l-2 4l4 -1" stroke="#eaffff" stroke-width="0.6" fill="none" filter="${glowF(1, 2)}"/>`).join('')}
+      ${motes(60, 9, '#a8d8ff', [0, 0, 300, 200], 0.7)}
+      ${call(160, 96, 228, 168, 'vent-city')}${call(110, 46, 90, 26, 'jet-pod')}${call(52, 84, 64, 116, 'shock-eels (guards)')}${call(60, 160, 40, 186, 'kelp farm')}${call(176, 92, 230, 70, 'homes')}
+      ${badge('ZOOMED IN (under the ice)')}`;
+    }, { bloom: 0.55, vig: 0.3, grain: 0.03 });
+  },
+  // ---------------------------------------------------------------- the Skaari
+  skaari_ground() {
+    return P(() => {
+      const raptor = (x, y, a, sd) => `<g transform="translate(${x} ${y}) rotate(${a})">${shd(3, 4, 9, 3.5, 0.5)}
+        <path d="M-12 0q4 -1 8 -2" stroke="#7a4a1a" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse rx="6" ry="3.2" fill="${rgu([[0, '#f0c070'], [0.6, '#c88a36'], [1, '#5a3410']], -1, -1, 7)}" filter="${M.feather(sd)}"/>
+        ${rep(4, k => `<path d="M${-4 + k * 2.4} -2.5l-1.5 -2.4M${-4 + k * 2.4} 2.5l-1.5 2.4" stroke="#e8b04a" stroke-width="0.8"/>`)}
+        <path d="M5 0q3 0 6 -0.5" stroke="#c88a36" stroke-width="2" stroke-linecap="round"/><path d="M10 -0.5l-2 -2.5M10 -0.5l-2.6 0.2" stroke="#d92b2b" stroke-width="0.9"/>
+        <path d="M-3 -3.4L13 -4.6" stroke="#4cc9f0" stroke-width="0.9"/><circle cx="13" cy="-4.6" r="0.9" fill="#bff4ff" filter="${glowF(1, 2)}"/></g>`;
+      return `${ground(['#7a7a74', '#86857e', '#6e6e68', '#8e8c84'], 20, 61, { tp: ['#ffffff', '#cfcac2', '#7a766e'], ta: 0.6, ra: 0.6, rs: 5 })}
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#f4f8fc', { f: 0.035, seed: 8, k: 5, mid: 0.62 })}" opacity="0.85"/>
+      ${terr('M18 22 H188 V186 H18Z', '#d92b2b', 0.1)}
+      ${rock(222, 160, 10, 7, ['#d8d4cc', '#8a8680', '#3a3632'])}${rock(250, 176, 7, 8, ['#d8d4cc', '#8a8680', '#3a3632'])}${rock(272, 120, 9, 9, ['#d8d4cc', '#8a8680', '#3a3632'])}
+      <!-- the aerie: a round stone tower ringed with landing ledges; a red beacon burns on top -->
+      ${cast('M24 80a40 40 0 1 0 80 0a40 40 0 1 0 -80 0', 30, 0.55, 3)}
+      ${rep(8, k => { const a = k / 8 * 6.283 + 0.3, x = 64 + Math.cos(a) * 40, y = 80 + Math.sin(a) * 40; return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(a * 57.3)})">${box(-2, -6, 16, 12, 4, lgu([[0, '#a8a49c'], [1, '#5a5650']], 0, -6, 0, 6), '#2a2826', { f: M.rock(k + 3) })}</g>`; })}
+      <circle cx="64" cy="80" r="40" fill="${rgu([[0, '#c8c4bc'], [0.6, '#8a8680'], [1, '#4a4642']], 50, 64, 56)}" filter="${M.rock(4)}"/>
+      ${rep(3, k => `<circle cx="64" cy="80" r="${32 - k * 9}" fill="none" stroke="#2a2826" stroke-width="1.2" opacity="0.7"/>`)}
+      ${rep(12, k => { const a = k / 12 * 6.283; return `<path d="M${f1(64 + Math.cos(a) * 14)} ${f1(80 + Math.sin(a) * 14)}L${f1(64 + Math.cos(a) * 40)} ${f1(80 + Math.sin(a) * 40)}" stroke="#2a2826" stroke-width="0.6" opacity="0.6"/>`; })}
+      ${glow(64, 80, 30, '#ff3a2a', 0.8)}${dome(64, 80, 7, ['#ffd0c0', '#d92b2b', '#4a0806'])}
+      <!-- the war-hall: a long iron roof, red banners along its ridge -->
+      ${box(110, 34, 64, 30, 14, lgu([[0, '#6a7a8e'], [0.5, '#4a5d73'], [1, '#2a3644']], 0, 34, 0, 64), '#141a22', { f: M.metal(5) })}
+      ${rep(10, k => `<path d="M${114 + k * 6} 34v30" stroke="#1e2834" stroke-width="0.6"/>`)}<path d="M110 49h64" stroke="#9aaabe" stroke-width="1"/>
+      ${rep(5, k => `${spireShd(116 + k * 13, 49, 0.6, 14, 0.4)}<path d="M${116 + k * 13} 49l7 -2l-1 3l1 3z" fill="#d92b2b"/>`)}
+      <!-- a raptor pack running in formation -->
+      ${[[78, 150], [92, 142], [92, 160], [106, 134], [106, 152], [106, 170], [122, 146], [122, 162]].map(([x, y], i) => raptor(x, y, -18, i + 2)).join('')}
+      <!-- a rail-lance walker -->
+      <g transform="translate(150 120)">${shd(8, 10, 16, 8, 0.5)}<path d="M-6 6l-8 10M6 6l8 10" stroke="#2a3644" stroke-width="2.4" stroke-linecap="round"/>${box(-10, -8, 20, 14, 10, lgu([[0, '#8a9aae'], [1, '#2a3644']], 0, -8, 0, 6), '#141a22', { f: M.metal(7) })}<rect x="-6" y="-5" width="8" height="4" fill="#4cc9f0" opacity="0.8"/><path d="M8 -2L34 -14" stroke="#3a4656" stroke-width="2.6"/><path d="M12 -4L32 -13" stroke="#4cc9f0" stroke-width="1" filter="${glowF(1.5, 2)}"/></g>
+      <!-- a drop-skiff landing, blowing up dust -->
+      <circle cx="250" cy="66" r="24" fill="#fff" filter="${cloud('#d8d0c0', { f: 0.12, seed: 4, k: 4, mid: 0.4 })}" opacity="0.9"/>
+      ${cast('M232 66l26 -10l14 10l-14 10z', 12, 0.4)}<path d="M232 66l26 -10l14 10l-14 10z" fill="${lgu([[0, '#a8b4c4'], [1, '#3a4656']], 0, 56, 0, 76)}" filter="${M.metal(8)}"/><path d="M244 66h24" stroke="#d92b2b" stroke-width="1.6"/>${glow(236, 66, 10, '#ff9a3a', 0.8)}
+      ${call(64, 80, 40, 36, 'Aerie')}${call(142, 40, 158, 22, 'War-hall')}${call(106, 152, 70, 188, 'Raptor pack')}${call(160, 114, 200, 98, 'Rail-lance walker')}${call(256, 66, 262, 32, 'Drop-skiff')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.35, vig: 0.25, grain: 0.04 });
+  },
+  // ---------------------------------------------------------------- the Arbiters
+  arb_ground() {
+    return P(() => {
+      const scar = 'M184 66 Q214 74 236 94 Q252 108 262 130';
+      return `${grass(71)}
+      <!-- the judgement obelisk in its ring of scorched earth -->
+      <circle cx="104" cy="104" r="46" fill="${rgu([[0, '#1a1410'], [0.6, '#2a2018', 0.9], [1, '#3a2a18', 0]], 104, 104, 46)}"/>
+      <circle cx="104" cy="104" r="46" fill="#fff" filter="${tex(['#3a3028', '#1a1410', '#000000'], { f: 0.2, seed: 5, k: 2 })}" opacity="0.4"/>
+      <circle cx="104" cy="104" r="40" fill="none" stroke="#3ad0c8" stroke-width="1.4" stroke-dasharray="3 4" filter="${glowF(1.5, 1.8)}"/>
+      <circle cx="104" cy="104" r="33" fill="none" stroke="#3a86ff" stroke-width="0.7" stroke-dasharray="1 5" opacity="0.8"/>
+      ${spireShd(104, 104, 6, 80, 0.6)}
+      <path d="M104 88l8 16l-8 16l-8 -16z" fill="${lgu([[0, '#fff2b8'], [0.5, '#d4af37'], [1, '#5a4010']], 96, 88, 112, 120)}" filter="${M.metal(3)}"/>
+      <path d="M104 88v32M96 104h16" stroke="#3a2a08" stroke-width="0.5"/><path d="M104 88l4 8" stroke="#fff" stroke-width="0.8" opacity="0.7"/>
+      ${glow(104, 104, 14, '#3a86ff', 0.8)}<circle cx="104" cy="104" r="2.2" fill="#dff0ff"/>
+      <!-- the green beam: what it touches is cut, and the cut glows for a long time -->
+      <path d="${scar}" stroke="#1a0a04" stroke-width="9" fill="none" stroke-linecap="round"/>
+      ${crackGlow(scar, '#ff7a1a', '#fff0a0', 2.6)}
+      ${glow(262, 130, 40, '#00ff88', 0.9)}<path d="M262 130L300 -10" stroke="#00ff88" stroke-width="10" opacity="0.35" filter="${bl(4)}"/><path d="M262 130L300 -10" stroke="#c8ffe0" stroke-width="3" filter="${glowF(2, 2)}"/>
+      ${rep(14, k => { seedAt(k + 90); const a = rr(0, 6.28), l = rr(6, 18); return `<path d="M262 130l${f1(Math.cos(a) * l)} ${f1(Math.sin(a) * l)}" stroke="#ffd070" stroke-width="0.7" opacity="0.8"/>`; })}
+      <!-- sentinels: black orbs banded with green light, floating (their shadows are far below) -->
+      ${[[40, 40], [176, 152], [196, 34]].map(([x, y], i) => `${shd(x + 9, y + 12, 6, 3, 0.35)}${dome(x, y, 6.5, ['#c8ccd4', '#3a3e46', '#0a0b0e'])}<path d="M${x - 6.4} ${y}h12.8" stroke="#00ff88" stroke-width="1.2" filter="${glowF(1.2, 2)}"/><circle cx="${x + 1}" cy="${y}" r="1.4" fill="#eafff4"/>`).join('')}
+      <!-- an enforcer: a tall tripod walker -->
+      ${rep(3, k => { const a = k * 2.094 + 0.8; return `${spireShd(236 + Math.cos(a) * 18, 168 + Math.sin(a) * 18, 1.4, 22, 0.3)}<path d="M236 168L${f1(236 + Math.cos(a) * 18)} ${f1(168 + Math.sin(a) * 18)}" stroke="#25282e" stroke-width="2.4" stroke-linecap="round"/><path d="M236 168L${f1(236 + Math.cos(a) * 18)} ${f1(168 + Math.sin(a) * 18)}" stroke="#d4af37" stroke-width="0.5"/>`; })}
+      ${cast('M227 168a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 24, 0.45, 1.6)}${dome(236, 168, 9, ['#8a8e96', '#25282e', '#08090b'])}<circle cx="236" cy="168" r="3" fill="#00ff88" filter="${glowF(1.5, 2)}"/>
+      ${call(104, 92, 86, 40, 'Judgement obelisk')}${call(176, 146, 160, 186, 'Sentinel')}${call(262, 126, 268, 96, 'the green beam')}${call(214, 76, 230, 50, 'the scar it leaves')}${call(236, 160, 260, 148, 'Enforcer')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.45, vig: 0.25, grain: 0.03 });
+  },
+});
+Object.assign(PIC, {
+  // ---------------------------------------------------------------- the Remnant
+  rem_ground() {
+    return P(() => {
+      const edge = y => 104 + Math.sin(y * 0.07) * 6;
+      const spider = (x, y, a, sd, laser) => `<g transform="translate(${x} ${y}) rotate(${a})">${shd(4, 5, 9, 6, 0.5)}
+        ${rep(6, k => { const s = k < 3 ? -1 : 1, j = k % 3 - 1; return `<path d="M${j * 3} ${s * 3}l${j * 4} ${s * 5}l${j * 3} ${s * 4}" stroke="#16161a" stroke-width="1.3" fill="none" stroke-linejoin="round"/><circle cx="${j * 7}" cy="${s * 8}" r="0.8" fill="#ff3a2a"/>`; })}
+        ${dome(0, 0, 5, ['#6a6c74', '#22232a', '#050506'], { sh: 0.4 })}<circle cx="4" cy="0" r="1.6" fill="#ff3a2a" filter="${glowF(1.2, 2.2)}"/><circle cx="3" cy="-2" r="0.6" fill="#ff6a5a"/><circle cx="3" cy="2" r="0.6" fill="#ff6a5a"/>
+        ${laser ? `<path d="M5 0L${laser} 0" stroke="#ff3a2a" stroke-width="3" opacity="0.4" filter="${bl(1.5)}"/><path d="M5 0L${laser} 0" stroke="#ffd0c8" stroke-width="0.8"/>` : ''}</g>`;
+      return `${grass(81)}
+      <!-- where it has landed the ground is stripped and laid in neat grey plates -->
+      ${(def(`<clipPath id="remZone"><path d="M${f1(edge(0))} 0${rep(20, k => `L${f1(edge(k * 10 + 10))} ${k * 10 + 10}`)}L300 200L300 0Z"/></clipPath>`), '')}
+      <g clip-path="url(#remZone)"><rect width="300" height="200" fill="#5a5a58"/>
+        ${(() => { let o = ''; for (let y = 0; y < 200; y += 10) for (let x = 90; x < 300; x += 10) { seedAt(x * 3 + y * 7); const v = rnd(); o += `<rect x="${x + 0.3}" y="${y + 0.3}" width="9.4" height="9.4" fill="${v > 0.5 ? '#8a8a86' : v > 0.2 ? '#7a7a76' : '#6a6a66'}"/><path d="M${x + 0.3} ${y + 9.7}V${y + 0.3}H${x + 9.7}" stroke="#a8a8a4" stroke-width="0.4" fill="none"/>`; } return o; })()}
+        <rect width="300" height="200" fill="#fff" filter="${tex(['#ffffff', '#d0d0cc', '#9a9a96'], { f: 0.3, seed: 4, k: 1.3 })}" style="mix-blend-mode:multiply" opacity="0.5"/>
+        <path d="M120 0V200M180 0V200M240 0V200M90 60H300M90 140H300" stroke="#3a3a38" stroke-width="1.6"/></g>
+      <path d="M${f1(edge(0))} 0${rep(20, k => `L${f1(edge(k * 10 + 10))} ${k * 10 + 10}`)}" stroke="#3a2a18" stroke-width="2.4" fill="none" filter="${bl(1)}"/>
+      <!-- a strip-mining arm reaching out across the grass -->
+      <rect x="30" y="74" width="${f1(edge(78) - 30)}" height="10" fill="#7a7a76"/><path d="M30 74h80M30 84h80" stroke="#3a3a38" stroke-width="0.8"/>
+      <!-- the foundry: a black block, red light strips down its sides -->
+      ${box(150, 34, 50, 40, 24, lgu([[0, '#3a3c44'], [0.6, '#1a1b20'], [1, '#08080a']], 150, 34, 200, 74), '#000', { f: M.metal(3), hl: 0.25 })}
+      ${rep(4, k => `<rect x="${156 + k * 11}" y="38" width="1.6" height="32" fill="#ff2a1a" filter="${glowF(1.2, 2)}"/>`)}${glow(175, 54, 34, '#ff2a1a', 0.22)}
+      ${box(160, 42, 14, 10, 4, '#2a2b30', '#000')}${box(180, 56, 12, 10, 4, '#2a2b30', '#000')}
+      <!-- the relay spire: a black needle, a red beacon at its tip -->
+      ${spireShd(262, 34, 5, 70, 0.55)}<path d="M262 24l7 10l-7 10l-7 -10z" fill="${lgu([[0, '#5a5c64'], [1, '#050506']], 255, 24, 269, 44)}" filter="${M.metal(5)}"/><path d="M262 24v20" stroke="#ff2a1a" stroke-width="0.8"/>
+      ${glow(262, 34, 26, '#ff2a1a', 0.9)}<circle cx="262" cy="34" r="2.2" fill="#ffd8d0"/>${ringsOut(262, 34, 10, 2, 6, '#ff6a5a', 0.4, 0.6)}
+      <!-- spider-probes: one sweeps the grass with its red scanner -->
+      ${spider(40, 140, -20, 2, 52)}${spider(70, 120, 10, 3)}${spider(58, 170, -50, 4)}${spider(222, 118, 160, 5)}${spider(150, 172, 90, 6)}
+      <!-- a converter eating a hill and leaving plates behind -->
+      ${terrain('M186 168 Q200 140 222 152 Q236 164 226 182 Q204 190 186 168Z', ['#6a9a4a', '#4a7a34', '#2a4a1a'], { seed: 3 })}
+      ${box(222, 156, 40, 22, 10, lgu([[0, '#c8c8c4'], [0.5, '#8a8a86'], [1, '#3a3a38']], 0, 156, 0, 178), '#1a1a18', { f: M.metal(7) })}<rect x="226" y="160" width="12" height="14" fill="#2a2a28"/><circle cx="232" cy="167" r="2" fill="#ff2a1a" filter="${glowF(1, 2)}"/>
+      <path d="M222 160l-8 3v9l8 3z" fill="#5a5a58"/>${rep(3, k => `<path d="M${215 + k * 2} 164v7" stroke="#2a2a28" stroke-width="0.6"/>`)}
+      <!-- a drone swarm -->
+      ${rep(46, k => { seedAt(k + 200); return dot(24 + rr(0, 56), 18 + rr(0, 30), 0.9, '#1a1a1e', 0.35); })}
+      ${call(56, 32, 64, 54, 'Drone swarm')}${call(175, 36, 150, 20, 'Foundry')}${call(262, 30, 236, 16, 'Relay spire')}${call(40, 140, 34, 108, 'Spider-probe')}${call(240, 160, 264, 142, 'Converter')}${call(150, 100, 140, 186, 'stripped ground')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.45, vig: 0.3, grain: 0.04 });
+  },
+  // ---------------------------------------------------------------- the Choir
+  choir_ground() {
+    return P(() => {
+      const loop = (x0, y0, x1, y1, h, sd) => { const mx = (x0 + x1) / 2, my = (y0 + y1) / 2 - h; return `<path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}" stroke="#000" stroke-width="5" fill="none" opacity="0.35" transform="translate(${f1(h * 0.3)} ${f1(h * 0.4)})" filter="${bl(3)}"/>
+        <path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}" stroke="#ffd070" stroke-width="10" fill="none" opacity="0.3" filter="${bl(4)}"/>${helix(x0, y0, x1, y1, h * 0.5, 6, '#fff6e0', 1.4)}${glow(x0, y0, 14, '#fff0a0', 0.9)}${glow(x1, y1, 14, '#fff0a0', 0.9)}`; };
+      return `<rect width="300" height="200" fill="#e86a10"/>
+      ${starSurface(['#5a1004', '#c83a08', '#ff8a1a', '#ffd060', '#fff4c0'], 5, 'M0 0H300V200H0Z')}
+      ${(() => { let o = ''; seedAt(77); for (let k = 0; k < 70; k++) { const x = rr(0, 300), y = rr(0, 200), r = rr(5, 12); o += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" fill="${rgu([[0, '#fff0a0', 0.35], [0.8, '#ff8a1a', 0], [1, '#5a1004', 0.45]], x, y, r)}"/>`; } return o; })()}
+      <!-- a dark spot, and the field lines it throws up -->
+      <ellipse cx="90" cy="150" rx="16" ry="12" fill="${rgu([[0, '#1a0402'], [0.5, '#5a1404'], [1, '#c83a08', 0]], 90, 150, 18)}"/>
+      ${loop(40, 140, 140, 136, 90, 1)}${loop(150, 178, 250, 168, 70, 2)}${loop(214, 112, 286, 118, 44, 3)}
+      <!-- a strand dividing in two -->
+      ${helix(180, 60, 220, 30, 10, 3, '#fff', 1)}${helix(180, 60, 230, 54, 6, 3, '#fff', 1)}${glow(180, 60, 12, '#fff', 0.8)}
+      ${motes(50, 4, '#fff6c0', [0, 0, 300, 200], 0.9)}
+      ${call(200, 46, 232, 22, 'a strand dividing')}${call(90, 94, 70, 60, 'a choir-loop: thinking')}${call(90, 150, 60, 186, 'a cool spot')}
+      ${badge('ZOOMED IN (on their star)')}`;
+    }, { bloom: 0.6, vig: 0.3, grain: 0.03 });
+  },
+  // ---------------------------------------------------------------- the Archive
+  arch_ground() {
+    return P(() => `${grass(91)}
+      <!-- the gate of light: an arch of light over a bright floor; the grass round it is bleached -->
+      <ellipse cx="128" cy="92" rx="54" ry="40" fill="#fff" opacity="0.25" filter="${bl(8)}"/>
+      ${glow(128, 92, 70, '#e8e0ff', 0.75)}
+      <ellipse cx="128" cy="96" rx="32" ry="20" fill="${rgu([[0, '#ffffff'], [0.6, '#e8e0ff', 0.9], [1, '#b8a8ff', 0.2]], 128, 96, 32)}"/>
+      ${ringsOut(128, 96, 34, 3, 7, '#d8ccff', 0.6, 0.9, 0.62)}
+      <path d="M98 96 A30 30 0 0 1 158 96" stroke="#fff" stroke-width="5" fill="none" filter="${glowF(3, 2.4)}"/>
+      <path d="M98 96 A30 30 0 0 1 158 96" stroke="#000" stroke-width="5" fill="none" opacity="0.12" transform="translate(18 23)" filter="${bl(4)}"/>
+      <!-- the data obelisk: dark violet, lavender bands of light, a long shadow -->
+      ${spireShd(232, 64, 6, 80, 0.55)}${ao(232, 64, 8)}
+      <path d="M232 52l8 12l-8 12l-8 -12z" fill="${lgu([[0, '#6a4ab8'], [0.5, '#2a1a5a'], [1, '#08041a']], 224, 52, 240, 76)}" filter="${M.metal(3)}"/>
+      ${[0, 1, 2].map(k => `<path d="M${226 + k * 2} ${58 + k * 6}h${12 - k * 4}" stroke="#e0d0ff" stroke-width="1" filter="${glowF(1.2, 2.2)}"/>`).join('')}${glow(232, 64, 22, '#b8a8ff', 0.6)}
+      ${rep(10, k => { seedAt(k + 40); return `<circle cx="${f1(220 + rr(0, 24))}" cy="${f1(50 + rr(0, 28))}" r="0.7" fill="#e8e0ff" filter="${glowF(1, 2)}"/>`; })}
+      <!-- the avatar: a figure of light, veined with lightning; it throws no shadow -->
+      ${glow(84, 150, 26, '#c8d8ff', 0.8)}
+      <circle cx="84" cy="146" r="4" fill="#ffffff" filter="${glowF(2, 2.4)}"/><path d="M84 150q-6 3 -5 12h10q1 -9 -5 -12z" fill="#ffffff" filter="${glowF(2, 2.4)}"/>
+      <path d="M78 156l-8 4M90 156l8 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" filter="${glowF(1.5, 2)}"/><path d="M84 150l-1 4l2 3l-2 4" stroke="#6aa8ff" stroke-width="0.6" fill="none"/>
+      ${rock(30, 40, 7, 4)}${rock(270, 160, 8, 5)}${rock(250, 180, 5, 6)}
+      ${call(128, 66, 110, 24, 'Gate of light')}${call(232, 52, 258, 30, 'Data obelisk')}${call(84, 142, 50, 120, 'Avatar')}
+      ${badge('ZOOMED IN')}`, { bloom: 0.5, vig: 0.25, grain: 0.03 });
+  },
+  // ---------------------------------------------------------------- the Kraal Swarm
+  kraal_ground() {
+    return P(() => {
+      const front = y => 120 + Math.sin(y * 0.06) * 18 + Math.sin(y * 0.17) * 6;
+      const frontD = `M0 0L${f1(front(0))} 0${rep(20, k => `L${f1(front(k * 10 + 10))} ${k * 10 + 10}`)}L0 200Z`;
+      const soldier = (x, y, a, sd) => `<g transform="translate(${x} ${y}) rotate(${a})">${shd(4, 5, 13, 6, 0.5)}
+        ${rep(6, k => { const s = k < 3 ? -1 : 1, j = k % 3 - 1; return `<path d="M${j * 4} ${s * 2.5}l${j * 3 - 1} ${s * 6}l${j * 2} ${s * 4}" stroke="#2b1d14" stroke-width="1.1" fill="none"/>`; })}
+        <ellipse cx="-8" rx="7" ry="4.2" fill="${rgu([[0, '#d8a060'], [0.6, '#8a5a24'], [1, '#2b1d14']], -10, -2, 8)}" filter="${M.chitin(sd)}"/>${rep(4, k => `<path d="M${-13 + k * 3} -3.6q1 3.6 0 7.2" stroke="#2b1d14" stroke-width="0.5" fill="none"/>`)}
+        <ellipse cx="1" rx="3" ry="2.2" fill="#6a4418" filter="${M.chitin(sd + 1)}"/>
+        <ellipse cx="6" rx="3.4" ry="3" fill="${rgu([[0, '#e8b070'], [1, '#3a2410']], 5, -1, 4)}" filter="${M.chitin(sd + 2)}"/>
+        <path d="M9 -2q4 -1 5 2M9 2q4 1 5 -2" stroke="#efe0c0" stroke-width="0.9" fill="none"/><path d="M8 -2l6 -6M8 2l6 6" stroke="#2b1d14" stroke-width="0.5"/></g>`;
+      return `${grass(101)}
+      <!-- behind the front the land is stripped to cracked dirt -->
+      <path d="${frontD}" fill="#fff" filter="${tex(['#8a6a44', '#5a4228', '#2e2014'], { f: 0.12, seed: 6, k: 1.5 })}"/>
+      ${(def(`<clipPath id="krStrip"><path d="${frontD}"/></clipPath>`), '')}<g clip-path="url(#krStrip)"><path d="${rep(30, k => { seedAt(k + 7); return `M${f1(rr(0, 140))} ${f1(rr(0, 200))}l${f1(rr(-10, 10))} ${f1(rr(-8, 8))}l${f1(rr(-6, 6))} ${f1(rr(-6, 6))}`; })}" stroke="#1a1008" stroke-width="0.7" fill="none"/></g>
+      <!-- the workers: thousands of small black bodies along the front -->
+      ${(() => { seedAt(5); return rep(420, () => { const y = rr(0, 200), x = front(y) + rr(-26, 12) * Math.abs(rr(0.2, 1)); const a = rr(-40, 40); return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="1.3" ry="0.7" fill="#120a04" transform="rotate(${f1(a)} ${f1(x)} ${f1(y)})"/>`; }); })()}
+      <!-- the spawning mound: a steaming cone of mud, soldiers pouring out -->
+      ${cast('M24 76a26 22 0 1 0 52 0a26 22 0 1 0 -52 0', 16, 0.5, 2)}
+      <ellipse cx="50" cy="76" rx="26" ry="22" fill="${rgu([[0, '#a8804a'], [0.5, '#6a4a28'], [1, '#2a1a0c']], 42, 66, 32)}" filter="${M.rock(4)}"/>
+      <ellipse cx="52" cy="76" rx="7" ry="5.5" fill="#080402"/>${glow(52, 76, 10, '#70e000', 0.3)}
+      <path d="M52 72Q64 56 84 52 Q100 48 116 54" stroke="#e8e2d8" stroke-width="8" fill="none" opacity="0.35" filter="${bl(3)}"/>
+      ${soldier(78, 90, 20, 3)}${soldier(98, 70, -10, 4)}${soldier(110, 110, 10, 5)}${soldier(140, 140, 0, 6)}${soldier(132, 64, -20, 7)}
+      <!-- acid on your wall: the stone foams and sinks -->
+      ${box(204, 10, 10, 180, 8, lgu([[0, '#c8c0b4'], [1, '#7a746c']], 204, 0, 214, 0), '#3a3632', { f: M.rock(8) })}
+      ${rep(18, k => `<path d="M204 ${10 + k * 10}h10" stroke="#5a544e" stroke-width="0.5"/>`)}
+      <ellipse cx="208" cy="132" rx="12" ry="16" fill="#1a2a04"/>${glow(208, 132, 22, '#70e000', 0.9)}
+      <path d="M196 120q8 4 6 12q-4 8 4 16M214 118q-4 10 2 16" stroke="#c8ff6a" stroke-width="1.2" fill="none" filter="${glowF(1.5, 2)}"/>${rep(8, k => { seedAt(k + 60); return `<circle cx="${f1(200 + rr(0, 18))}" cy="${f1(120 + rr(0, 26))}" r="${f1(rr(0.8, 2))}" fill="#eaffa0" opacity="0.8"/>`; })}
+      ${soldier(186, 128, 0, 9)}${soldier(180, 150, 10, 10)}
+      <!-- your house, the swarm already on it -->
+      ${box(250, 60, 28, 22, 12, lgu([[0, '#d8c4a8'], [1, '#8a7258']], 0, 60, 0, 82), '#4a3a28', { f: M.cloth(4) })}<path d="M250 71h28" stroke="#8a3a2a" stroke-width="12" opacity="0.85"/><path d="M250 71h28" stroke="#c8604a" stroke-width="1"/>
+      ${rep(14, k => { seedAt(k + 120); return `<ellipse cx="${f1(250 + rr(0, 28))}" cy="${f1(60 + rr(0, 22))}" rx="1.3" ry="0.7" fill="#120a04"/>`; })}
+      ${pill(214, 186, '☣ 48,000 Kraal', '#c8ff6a', 'rgba(20,14,6,0.9)')}
+      ${call(50, 70, 64, 34, 'Spawning mound')}${call(110, 110, 132, 92, 'Soldiers')}${call(118, 160, 70, 186, 'Workers: they strip the land')}${call(208, 132, 248, 120, 'acid eating your wall')}${call(264, 64, 264, 44, 'your house')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.4, vig: 0.25, grain: 0.04 });
+  },
+});
+Object.assign(PIC, {
+  // ---------------------------------------------------------------- Void Leviathans (in orbit: they never touch ground)
+  lev_ground() {
+    return P(() => `${space(321, { nebA: 0.25 })}
+      ${planet(150, 330, 172, { pal: PL.earth, f: 3, seed: 27, atmo: '#8fd0ff', lx: -0.3, ly: -1, clouds: 0.55, night: '#ffcf7a' })}
+      <!-- the asteroid belt it came through -->
+      ${(() => { seedAt(12); return rep(16, () => { const x = rr(244, 300), y = rr(30, 120), r = rr(2, 7); return `<path d="${cr([[x - r, y], [x - r * 0.4, y - r], [x + r, y - r * 0.6], [x + r * 0.8, y + r * 0.7], [x - r * 0.3, y + r]], true)}" fill="#fff" filter="${tex(PL.rock, { f: 0.3, seed: Math.floor(x + y) })}"/>${rnd() > 0.6 ? `<circle cx="${f1(x + r * 0.5)}" cy="${f1(y - r * 0.3)}" r="${f1(r * 0.55)}" fill="#04050a"/>` : ''}`; }); })()}
+      <!-- your station: it smells the metal; rings show the leviathan sensing it -->
+      ${ringsOut(206, 92, 10, 4, 8, '#8ab8ff', 0.6, 0.9)}
+      <g transform="translate(206 92)">${shd(6, 8, 24, 8, 0.2)}
+        ${[-1, 1].map(s => `<rect x="${s > 0 ? 6 : -30}" y="-5" width="24" height="10" fill="${lgu([[0, '#6a9ae0'], [1, '#1a3a7a']], 0, -5, 0, 5)}" filter="${M.metal(3)}"/>${rep(4, k => `<path d="M${(s > 0 ? 6 : -30) + k * 6} -5v10" stroke="#0a1a3a" stroke-width="0.5"/>`)}`).join('')}
+        <rect x="-6" y="-14" width="12" height="28" rx="2" fill="${lgu([[0, '#f0f4fa'], [1, '#7a8aa0']], -6, 0, 6, 0)}" filter="${M.metal(4)}"/>${dome(0, 0, 4, ['#fff', '#c8d4e4', '#4a5a70'])}<circle cx="0" cy="-10" r="1" fill="#ff4a3a"/><circle cx="0" cy="10" r="1" fill="#4aff8a"/></g>
+      <!-- the leviathan: a galaxy for a skin, spines along its back, its mouth opening -->
+      ${glow(170, 96, 30, '#ff8ad8', 0.5)}
+      ${leviathan(-6, 96, 0.72, 11)}
+      ${pill(206, 124, 'your station')}${pill(96, 140, 'Void Leviathan, 3 km')}${pill(258, 140, 'asteroid belt')}
+      ${badge('ZOOMED IN (orbit)')}`, { bloom: 0.5, vig: 0.25, grain: 0.02 });
+  },
+  // ---------------------------------------------------------------- the Gravemaw
+  maw_ground() {
+    return P(() => `${ground(['#6e5c44', '#64523c', '#7a684e', '#5a4a36'], 20, 111, { tp: ['#ffffff', '#d0c4b0', '#7a6a54'], ta: 0.6, ra: 0.55 })}
+      <rect width="300" height="200" fill="#fff" filter="${cloud('#2a2018', { f: 0.04, seed: 3, k: 3, mid: 0.55 })}" opacity="0.5"/>
+      <!-- your mine: busy, loud, and so a meal -->
+      ${box(132, 74, 36, 26, 14, lgu([[0, '#a8b0bc'], [1, '#4a505a']], 0, 74, 0, 100), '#22262c', { f: M.metal(3) })}
+      <circle cx="150" cy="87" r="7" fill="${rgu([[0, '#000'], [1, '#2a2018']], 150, 87, 7)}"/><path d="M140 76L160 98M160 76L140 98" stroke="#7a828e" stroke-width="1.6"/>
+      ${glow(160, 80, 8, '#ffd070', 0.7)}<circle cx="160" cy="80" r="1.2" fill="#fff4c0"/>
+      <!-- the ground cracking up under it: something is coming -->
+      ${crackGlow('M150 100 L142 118 L148 128 L138 146 M150 100 L162 116 L158 130 M150 100 L128 108 L118 102', '#3a1808', '#6a3a20', 1.6)}
+      <path d="M150 100 L142 118 L148 128 L138 146 M150 100 L162 116 L158 130 M150 100 L128 108 L118 102" stroke="#0a0604" stroke-width="1.6" fill="none"/>
+      <!-- the listening-fingers: pale, jointed, pushed up in a ring round the mine; their shadows are long -->
+      ${rep(14, k => { const a = k / 14 * 6.283, x = 150 + Math.cos(a) * 60, y = 90 + Math.sin(a) * 46; return `${spireShd(x, y, 2.4, 30, 0.5)}${ao(x, y, 4.5)}<path d="M${f1(x - Math.cos(a) * 3)} ${f1(y - Math.sin(a) * 3)}L${f1(x + Math.cos(a) * 4)} ${f1(y + Math.sin(a) * 4)}" stroke="#d8ccc0" stroke-width="5" stroke-linecap="round"/>${dome(x, y, 3.6, ['#fff', '#e8dcd0', '#7a6458'], { sh: 0.4 })}<path d="M${f1(x + Math.cos(a) * 3)} ${f1(y + Math.sin(a) * 3)}q${f1(Math.cos(a + 1.2) * 3)} ${f1(Math.sin(a + 1.2) * 3)} ${f1(Math.cos(a) * 5)} ${f1(Math.sin(a) * 5)}" stroke="#2a1a14" stroke-width="1.2" fill="none" stroke-linecap="round"/>`; })}
+      <!-- where a hauler was: a crater with drag marks -->
+      <ellipse cx="52" cy="152" rx="24" ry="18" fill="${rgu([[0, '#040202'], [0.6, '#1e1610'], [1, '#5a4a36', 0]], 52, 152, 26)}"/>
+      ${rep(10, k => { seedAt(k + 5); const a = rr(0, 6.28); return rock(52 + Math.cos(a) * 26, 152 + Math.sin(a) * 20, rr(2, 3.5), k + 30, ['#9a8a72', '#5a4a38', '#2a2018']); })}
+      <path d="M74 150 Q100 148 126 158 M72 158 Q98 160 122 170" stroke="#3a2a1a" stroke-width="2.2" fill="none"/>
+      <!-- an eating tentacle lying out of the ground: a maw on a many-legged arm -->
+      ${cast('M30 182 Q70 150 120 156', 10, 0.5, 4)}
+      ${mawArm([30, 182], [56, 150], [92, 168], [122, 150], 12, 9, 23, { n: 12, head: 18 })}
+      ${call(206, 90, 252, 66, 'listening-fingers')}${call(150, 78, 150, 34, 'your mine')}${call(52, 148, 58, 116, 'where a hauler was')}${call(116, 152, 150, 186, 'eating tentacle')}${call(158, 128, 206, 140, 'the ground cracking')}
+      ${badge('ZOOMED IN')}`, { bloom: 0.3, vig: 0.35, grain: 0.04 });
+  },
+  // ---------------------------------------------------------------- the Bloom
+  bloom_ground() {
+    return P(() => {
+      const edgeD = 'M0 0 H150 Q176 30 164 64 Q190 96 172 130 Q192 168 160 200 H0Z';
+      return `${grass(121)}
+      <!-- your wheat field, half eaten -->
+      ${box(196, 12, 92, 58, 2, lgu([[0, '#e8d070'], [1, '#b8962a']], 0, 12, 0, 70), '#6a5418', { f: M.cloth(3) })}${rep(18, k => `<path d="M${200 + k * 5} 14v54" stroke="#9a7a24" stroke-width="0.7"/>`)}
+      ${bloomFilm('M196 12 H234 Q224 34 232 52 Q214 62 196 70Z', 23)}
+      <!-- the film: raw red, wet, veined; it creeps on with tendrils -->
+      ${bloomFilm(edgeD, 21)}
+      <path d="${edgeD}" fill="none" stroke="#ff4a6a" stroke-width="2" opacity="0.5" filter="${bl(2)}"/>
+      ${(() => { seedAt(4); return rep(60, () => { const y = rr(0, 200), x0 = 166 + Math.sin(y * 0.05) * 12; return `<path d="M${f1(x0)} ${f1(y)} q${f1(rr(4, 10))} ${f1(rr(-4, 4))} ${f1(rr(10, 26))} ${f1(rr(-6, 6))}" stroke="#a8182a" stroke-width="${f1(rr(0.5, 1.5))}" fill="none"/>`; }); })()}
+      <!-- glowing bulbs on their stalks (each throws a little shadow; they are full of spores) -->
+      ${[[110, 40], [124, 56], [96, 64], [132, 28], [40, 130], [58, 150], [130, 120], [24, 40], [80, 180]].map(([x, y], i) => `${spireShd(x, y, 1, 14, 0.4)}${glow(x, y, 12, '#ff4a6a', 0.7)}${dome(x, y, 3.6, ['#ffe8ee', '#ff4a6a', '#6a0a1a'])}`).join('')}
+      <!-- a fruiting tower: a thick round stalk, puffing spores downwind -->
+      ${spireShd(72, 88, 8, 46, 0.55)}${ao(72, 88, 12)}${dome(72, 88, 11, ['#ffb0c0', '#c8203a', '#3a0410'], { f: M.wet(5) })}<circle cx="72" cy="88" r="4" fill="#3a0410"/>
+      <path d="M72 88 Q96 70 128 72 Q150 74 176 64" stroke="#ff9ab0" stroke-width="14" fill="none" opacity="0.28" filter="${bl(6)}"/>
+      <!-- your firebreak: a burnt strip, and fire holding the edge -->
+      <path d="M230 96 V200" stroke="#1a100a" stroke-width="16"/><path d="M230 96 V200" stroke="#fff" stroke-width="16" filter="${tex(['#3a2a1a', '#1a100a', '#000'], { f: 0.3, seed: 6 })}" opacity="0.6"/>
+      ${rep(9, k => `${glow(226 + (k % 3) * 4, 104 + k * 11, 10, '#ff9a2a', 0.6)}<path d="M${226 + (k % 3) * 4} ${104 + k * 11} q2 -6 0 -10 q4 4 2 10z" fill="#ffd060" filter="${glowF(2, 2)}"/>`)}
+      ${call(72, 78, 50, 34, 'Fruiting tower')}${call(124, 56, 140, 92, 'spore bulbs')}${call(176, 118, 120, 186, 'the edge: tendrils')}${call(254, 40, 262, 86, 'your field')}${call(232, 150, 262, 186, 'a firebreak holds it')}
+      ${badge('ZOOMED IN')}`;
+    }, { bloom: 0.45, vig: 0.25, grain: 0.03 });
+  },
+});

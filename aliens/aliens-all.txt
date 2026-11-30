@@ -34,7 +34,7 @@ In the game they could:
 What you would see in the game:
 - Bazaar dome: a golden dome with a blue crystal heart, on rented coast: their trade post; tap it to trade
 - Mooring mast: a tall golden spire where their freighters tie up; on the map a gold square on another nation's coast
-- Contract vault: a crystal pyramid that keeps every deal; break one and it goes dark
+- Contract vault: a crystal floating over an obsidian plinth that keeps every deal; break the deal and its crystal turns dead grey and cracks
 - Sail-sled: a ground-effect barge with a sail, gliding over sea and flat land: their haulers
 - Escort skiff: hired guards; they never start fights, and they cost gold by the minute
 - Caravan-ring: in space: a wheel a hundred times bigger than a station, parked in orbit while they trade
@@ -49,6 +49,8 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's, made with ChatGPT): a painted Vel'Shari like a phoenix-centaur on a rock at sunset: tall, slim, iridescent purple and blue body on long thin legs with clawed feet, a long neck, a bird head with a hooked beak and a crest of long red plumes, a long trailing tail of plumes; a city of tall pointed spires and flying ships behind.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-game.jpg
   - What it shows: Reference (owner's): Vel'Shari in-game pieces on green grass, seen at an angle: gold buildings with curved blue-glowing spires and ring platforms, a gold and blue starship, slim blue humanoid units.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini; drawn at an angle, the owner wants the game seen from above): a Vel'Shari coastal trade post: a ribbed gold-and-blue striped dome with a glowing cyan crystal heart, a floating cyan crystal over a dark plinth, market stalls with crates, a tall gold spire, purple six-legged traders with red crests, a gold sail-sled with a white sail and a teal skiff on the sea.
 - A game screen: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-mockup.jpg
   - What it shows: Reference (owner's): a mock-up of a strategy-game screen for the Vel'Shari: gold-and-blue spired buildings with ring platforms on green land by the sea, many purple insect-like walker units and gold starships, resource counters at the top, a minimap at lower left, a selected 'Communications Spire' card ('Extends your network and increases maximum population') and unit icons.
 
@@ -56,7 +58,7 @@ Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_them.jpg
   - What it shows: Portrait at sunset. A tall alien in side view facing right: a slim, iridescent purple-blue body on four long thin legs with backward-bending knees and clawed feet, a long curved neck with gold-cream plates down its front, a bird-like head with a large amber eye and a hooked cream beak, and a crest of long red and gold plumes sweeping back. A tail of long eyed plumes (gold, red, purple, teal) trails behind. Two slender arms with three clawed fingers; a gold harness with a glowing blue contract crystal on the chest; small glowing colour spots ripple along its flank. Behind it: curved golden spires with blue crystal hearts, sunset clouds, and the arc of their ring-habitat across the sky.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_ground.jpg
-  - What it shows: Top-down game view of a Vel'Shari trade post on a sandy coast next to blue sea. A golden dome with blue stripes and a glowing blue crystal centre (Bazaar dome); market stalls with coloured awnings and stacked crates; a golden mooring spire with a small courier ship tied up; a crystal on a pedestal (Contract vault); small purple four-legged traders with red crests; on the water a golden sail-sled barge with a white sail and a teal escort skiff. Every item is labelled.
+  - What it shows: Top-down game view, solid and lit from the top left: green grass, a sandy beach and blue sea on the right. A large round bazaar dome seen from above: gores of gold silk and royal-blue tiles meeting at a glowing cyan crystal, a ring of small gold turrets round it and a circle of paving; its shadow falls down-right. A contract vault: a cyan crystal floating over a dark obsidian plinth, glowing; beside it a smaller vault whose crystal has gone dead grey and cracked (a broken deal). Four market stalls with striped awnings and crates; a gold mooring spire on the beach with a long shadow and a white courier needle tied to it; five purple-blue six-legged traders with red crests; on the sea a sail-sled barge with a white triangular sail and a teal escort skiff with wakes. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: green land with relief shading on the left, blue sea on the right. A red nation's territory with a darker border and white town squares; two small gold squares with teal borders on its coast (Vel'Shari trade posts) joined by dashed teal sea lanes; a small round sail-sled icon on the sea. Labels: Vel'Shari post, sail-sled, a nation (red), sea lane.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_space.jpg
@@ -103,12 +105,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's): huge translucent jellyfish-like domes glowing gold inside, with golden lattice and long hanging golden tendrils, floating over a spired landscape with a planet in the sky.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/lumen-game.jpg
   - What it shows: Reference (owner's): Lumen in-game pieces on grass: blue glass domes with gold lattice on golden stems, smaller glowing jellyfish units, a gold egg-shaped ship.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/lumen-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): three translucent golden honeycomb domes on orange cloud tops with rings of light round them, a violet lightning mast struck by a bolt, a string of pink bladders towing a crate, and a white-gold glare cluster.
 
 Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_them.jpg
   - What it shows: Portrait in the clouds of a gas giant at sunset (purple sky fading to orange). A floating colony organism like a giant jellyfish: a translucent pink-violet gas bladder with a golden honeycomb lattice and a golden glow inside, a crown of small glowing bells round its base, a long hanging chain of translucent bell-shaped bodies, and long fine fishing threads beaded with glowing lures. Rings of coloured light pulse outward from it (how it talks). Other colonies float far off in the haze.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_ground.jpg
-  - What it shows: Top-down game view of orange cloud tops (the 'ground' of a gas giant). Three Lumen reef-nodes: radiating pale tendrils, clusters of white bladders and a glowing golden core; a lightning mast catching a bolt; a drift-pod (a string of pink bladders carrying a crate); a glare-swarm (a cluster of very bright dots). All labelled.
+  - What it shows: Top-down game view of orange and cream cloud tops of a gas giant. Three reef-nodes: translucent golden domes with a honeycomb lattice and a bright core, pink-tipped tendrils fanning out, and rings of gold light spreading round them (light-speech). A violet lightning mast with a long shadow and a white bolt striking its tip; a drift-pod (a string of five glowing pink bladders towing a crate); a glare-swarm (a blinding white-gold cluster with a lens flare). All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_map.jpg
   - What it shows: Zoomed-out map of a gas giant in chunky pixels: wavy horizontal orange and brown bands. Small glowing white squares with pink halos (reefs) with dashed arrows showing they drift; a spiral storm drawn in dark brown. Labels: reef (drifting), reef, storm.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_space.jpg
@@ -157,12 +161,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's): a huge armoured beast like a stony pangolin or ankylosaur, covered in overlapping rough rock plates with blue crystal spikes along its back, walking on a rocky landscape with a large moon behind.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/stone-game.jpg
   - What it shows: Reference (owner's): Stoneborn in-game pieces on grass: a blocky rock fortress with blue crystal windows, tracked rock vehicles, stocky armoured rock creatures.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/stone-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): dark basalt tiles; two round pits glowing orange with steel A-frame headframes and blue crystals; a steam stack; a long blue-lit mass-driver rail; armoured rock creatures with blue crystal spines; a train of ore cars; a tracked siege-crawler; a glowing lava crack.
 
 Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_them.jpg
   - What it shows: Portrait in a hot volcanic cavern with yellow-orange lava glow and yellow steam. A low, broad, heavy six-legged creature seen from the side: a high dome of overlapping dark iron-sulfide plates like a pangolin's scales, a row of glowing blue crystals along its spine, short thick armoured legs, and a heavy wedge-shaped head with diamond-hard grinding jaws and three small glowing amber heat-pits for eyes. A river of lava behind; broken black rock in front.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_ground.jpg
-  - What it shows: Top-down game view on dark basalt tiles with a glowing lava crack: two round bore-shafts (pits glowing orange inside, with a metal headframe and blue crystals beside them), a steaming heat-vent tower, a long magnetic mass-driver rail with blue lights, a crawler-train of grey tracked segments, a siege-crawler with a white drill nose, and armoured Shellguard soldiers. All labelled.
+  - What it shows: Top-down game view on dark basalt flagstones with fine cracks. Two bore-shafts: round pits ringed with dark rocks, glowing orange-white inside and lighting the ground, a steel X-shaped headframe over each, clusters of blue crystals beside them. A dark steam stack pouring a long white plume; a long diagonal magnetic mass-driver rail with blue coils (some lit bright) flinging a white-hot capsule; a glowing orange lava crack across the ground. Armoured grey shellguards with blue crystal ridges, a crawler-train of four ore cars, and a tracked siege-crawler with a white diamond drill. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: dark brown-grey rocky land with a few orange vent pixels, an orange-bordered territory, four dark city squares with orange centres joined by straight dashed grey crawler lines. Labels: deep city, crawler line, '340 shellguard'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/stone_space.jpg
@@ -211,12 +217,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's): a forest of giant glowing purple mushrooms with lattice-veined caps and blue-violet glowing gills over a glowing city.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/myco-game.jpg
   - What it shows: Reference (owner's): Mycelari in-game pieces on grass: big purple mushroom buildings and small purple mushroom-capped spider walkers.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/myco-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): dark ground covered in a white web of threads; a huge violet cap with a glowing lilac rim; pale puffball spore silos; a purple carrier walker with a crate; violet sporeguards in a haze; white puffball mines; ruined buildings with red lights at the edges.
 
 Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_them.jpg
   - What it shows: Portrait in a dark blue-violet fungal forest with shafts of light and drifting spores. A giant mushroom 9 m tall: a deep violet cap veined with glowing lilac lines, glowing violet gills underneath with flickering light pulses, a pale lavender stem with a ring, and white mycelium threads fanning out over the dark soil. Smaller violet mushrooms around it; tiny glowing dots in the soil; blurred mushrooms in the misty background.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_ground.jpg
-  - What it shows: Top-down game view on dark soil laced with a branching web of pale threads (the mind). A large violet mushroom cap seen from above with a lilac glow round its edge (Spire); pale lavender puffballs (Spore silo); a purple slime-mould crawler with many short legs carrying a crate (Walker); small purple caps with drifting spores (Sporeguard); pale round puffballs in the ground (Puffball mines). All labelled.
+  - What it shows: Top-down game view on dark violet-grey soil with floating spores: a dense white web of branching threads (the mind) spreading across the ground, some threads glowing lilac. A giant violet mushroom cap seen from above with a brightly glowing lilac rim and glowing veins, casting a big shadow (the Spire). Pale lavender puffball spore silos; a purple slime-mould carrier walker on many short legs with a crate; violet sporeguards in a haze; half-buried white puffball mines; your old grey outpost with red lights being overgrown by threads. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: green land overlaid with a pale cream web of lines (their land is a web, not a block), with four round city markers glowing lilac. Labels: grown city, the web (their land), 'spreading slowly'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/myco_space.jpg
@@ -269,9 +277,9 @@ Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_them.jpg
   - What it shows: Portrait in the dark ocean under the ice, marine snow drifting. An eight-armed soft-bodied creature like an octopus, blue-violet, its arms curling out in every direction, with gold-cream suckers and small glowing blue and gold lights along them; a soft bulbous mantle dotted with clusters of glowing blue, gold and orange light organs; no real eyes, only a row of small pits; a short siphon. Faint orange vent glow and blurred chimneys and a sunken spire city in the background.
 - In the game: zoomed in (the ice): https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_ground.jpg
-  - What it shows: Top-down game view of white-blue ice with long cracks. A blue glow under the ice where their city is; your bore hole (a grey ring with a derrick); expanding blue rings from a sound-beacon; a Thalassi inside a clear sphere of water on the surface (water-suit). All labelled.
+  - What it shows: Top-down game view of white-blue ice with cracks and pressure ridges, some lit cyan from below, small ice blocks with shadows. A broad cyan glow under the ice where their city is; a sound-beacon sending cyan rings up through the ice; your bore hole: a steel ring with a dark shaft glowing faint cyan, a steel X frame and a red hut; a Thalassi in a clear sphere of water on three thin legs, purple arms curled inside. All labelled.
 - In the game: under the ice: https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_under.jpg
-  - What it shows: Top-down game view of the dark sea floor under the ice (a second layer of the same world): an orange-glowing vent-city of rocky chimneys with glowing blue domes; rows of swaying green kelp; two pale jet-pod submarines leaving blue trails; three shock-eels with sparking blue stripes. All labelled.
+  - What it shows: Top-down game view of the dark sea floor under the ice: rows of green kelp; black rocky chimneys with glowing orange vents lighting the water and dark plumes drifting; small domes glowing cyan grown on the chimneys (homes); two pale jet-pods with blue wakes; three shock-eels sparking blue; drifting specks. All labelled.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_space.jpg
   - What it shows: Space view: a pale icy moon with cracks fills the bottom; above it a sphere of water with three Thalassi swimming inside and a small engine (water-ship, only after contact). Labels: water-ship (after contact), their moon: all ice.
 - A vent-city: https://aycooper1-png.github.io/Game-Trial/aliens/pics/thal_home.jpg
@@ -322,7 +330,7 @@ Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_them.jpg
   - What it shows: Portrait on a snowy mountain ledge under a cold blue sky with white clouds. A tall feathered predator like a raptor-dinosaur in side view facing left: gold and bronze feathers with dark bars, a long stiff tail ending in a feather fan, big golden-bronze feathers raised like spiky hackles along the back, a blued-steel shoulder plate edged in gold, leather harness straps with gold rank rings, strong legs with scaled feet and sickle claws. A long toothed snout, a fierce amber eye, a crest of red-orange plumes. It holds a long railgun lance with glowing blue coils across its body; its breath steams in the cold.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_ground.jpg
-  - What it shows: Top-down game view on grey-green tiles in red-tinted territory: a round stone fortress tower with ledges (Aerie); a long war-hall with a red roof and red banners; a pack of orange-feathered raptors running; a two-legged grey war machine with a railgun (Rail-lance walker); a small grey drop-skiff landing. All labelled.
+  - What it shows: Top-down game view of grey mountain rock with snow, inside a red territory border. A big round stone aerie tower with eight landing ledges round it, rings of masonry and a red beacon glowing on top; a long war-hall with a ribbed blue-steel roof and red banners along its ridge, both with shadows. A pack of eight bronze-feathered raptors running in formation with blue-lit rail-lances; a two-legged rail-lance walker with a glowing railgun; a grey drop-skiff landing in a cloud of dust, engines glowing. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: grey-green land, a large red territory dotted with white fort triangles, two curved red dashed arrows (raids) heading into a blue square of 'your land'. Labels: raid!, '1,240 raptors'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/skaari_space.jpg
@@ -357,7 +365,7 @@ What you would see in the game:
 - Judgement obelisk: planted on a world under watch, in a ring of scorched ground; on the map a dashed green ring round your land and a count of warnings left
 - Sentinel: tall floating drones that watch and record
 - Enforcer: a three-legged walker, sent when warnings are ignored
-- The green beam: from orbit: it burns a scar across the land
+- The green beam: from orbit: it cuts a scar across the land that glows like lava for a long time afterwards
 - Dreadnought / Herald / caged black hole: in space: the warship over your world, the smaller ships that come first, and the weapon of last resort
 
 Why it could be real: Living for millions of years is only imaginable for beings who have merged with machines. Tiny black holes are allowed by physics, though making one would take an enormous amount of energy. Building around a star is the idea of the Dyson sphere, already in this game.
@@ -374,7 +382,7 @@ Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_them.jpg
   - What it shows: Head-and-shoulders portrait in a dark hall of judgement with tall pillars and shafts of light. A tall grey alien with a long smooth head, metal plates fused into its skull, and huge black almond eyes reflecting light; thin cables run down its neck with blue lines of light; a high dark collar of grown metal edged with blue light. It raises one long four-fingered hand under a glowing triangular glyph, and holds a black staff topped with a cage round a blue light. A large turning circle of blue glyphs glows behind its head.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_ground.jpg
-  - What it shows: Top-down game view on green tiles: a ring of scorched black ground with a tall golden spire at its centre glowing blue (Judgement obelisk) and a dashed glowing ring round it; two silver orb drones with gold bands (Sentinel); a three-legged walker with a glowing eye (Enforcer); a long burnt scar across a field with a bright green beam striking from the sky (the green beam). All labelled.
+  - What it shows: Top-down game view on green grass. A golden obelisk (seen from the top, a diamond) with a very long shadow, in a ring of scorched black earth circled by a dashed glowing teal ring and a blue one. A bright green beam striking from the top right, sparks flying, and the long scar it has cut across the field glowing orange like lava. Black sentinel orbs banded with green light floating (shadows below them); a tall three-legged enforcer walker with a green eye. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: green land, a blue territory (yours), surrounded by a thick dashed glowing green ring, with a dark obelisk square inside. Labels: 'Under judgement: 3 warnings left', obelisk.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arb_space.jpg
@@ -422,12 +430,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's): a black spider-like robot with long jointed legs and several glowing red eyes on a rocky moon, with a ring structure and a planet behind.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/rem-game.jpg
   - What it shows: Reference (owner's): Remnant in-game pieces on grass: black block buildings with red light strips and a spire, black spider robots with red eyes, a black tracked vehicle.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/rem-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): green land being converted into a grey checkerboard; a black foundry block with red light strips; a black spire with a red beacon; black spider-probes with red eyes, one firing a red laser; a grey converter crawler eating a hill; a swarm of drones.
 
 Pictures drawn for the game:
 - What it looks like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_them.jpg
   - What it shows: Portrait on a grey asteroid in harsh sunlight with black shadows and craters. A black machine about 20 m across: a low domed hull with seams and an antenna, six long jointed legs with red-lit joints, one big glowing red eye and several smaller red eyes, scratches on its hull, a red beam of light from its eye sweeping the dust. Behind it a half-built copy inside a wire frame, surrounded by a cloud of tiny red-lit builders.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_ground.jpg
-  - What it shows: Top-down game view: green tiles on the left, and to the right the land stripped into neat grey squares. A black block-shaped factory with vertical red light strips (Foundry dome); a black spike with a red light (Relay spire); several small black six-legged robots with red eyes (Spider-probes); a grey crawler eating a hill (Converter); a swarm of tiny dark drones. All labelled.
+  - What it shows: Top-down game view: green grass on the left, and to the right the land cut into neat grey square plates with darker seams; a straight grey strip-mining arm reaching into the grass. A black block foundry with thin glowing red light strips and roof units, casting a shadow; a black needle relay spire with a red beacon and a long shadow; black six-legged spider-probes with red eyes, one sweeping a red laser over the grass; a grey converter crawler eating a green hill; a swarm of tiny dark drones. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: green land with a perfect grey checkered rectangle and straight grey strips spreading out from it. Labels: 'Remnant zone: growing', strip-mining line, '3,400 probes'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/rem_space.jpg
@@ -472,12 +482,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's): a swirling vortex of glowing strands in blue, violet and gold, with a bright golden centre and a web-like mesh, over a dark landscape.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/choir-game.jpg
   - What it shows: Reference (owner's): Choir in-game pieces on grass: ring structures with glowing violet-blue cores, glowing spiky orb creatures, a silver ship.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/choir-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): close over a boiling orange star surface, glowing white double-helix loops arching up from it, one strand dividing; circles of granulation.
 
 Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_them.jpg
   - What it shows: Portrait: above the glowing orange surface of a star, a huge turning vortex of glowing strands in gold, blue and violet spirals out from a brilliant white-gold centre, crossed by a fine net of dashed rings, with light rays and drifting sparks: the Choir, strands of charged dust that sing in radio.
 - In the game: on their star: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_ground.jpg
-  - What it shows: Top-down view of a star's surface (orange and yellow, mottled in cells with dark rings): three glowing double-helix loops of pale light arch over it, casting soft shadows. Labels: a choir-loop: thinking, a strand dividing.
+  - What it shows: Top-down view of a star's surface: boiling orange and yellow granulation with bright cells and a dark cool spot. Three great arches of light (glowing double-helix plasma loops) standing on the surface with soft shadows, and one strand dividing in two near the top. All labelled.
 - In the game: star map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_map.jpg
   - What it shows: Star-map view: a dark starfield, one star in the middle pulsing with concentric golden rings, and a small golden sound-wave line below it. Label: 'a star that sings: research its song'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/choir_space.jpg
@@ -523,12 +535,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's): a glowing blue humanoid figure veined with lightning, standing inside huge gyroscopic metal rings over a city of spires, with a sun behind.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/arch-game.jpg
   - What it shows: Reference (owner's): Archive in-game pieces on grass: a tall spire with orbiting rings, smaller spires, sleek silver ships, blue humanoid figures.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/arch-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): on green grass, a glowing white arch over a bright floor (gate of light), a dark violet obelisk with glowing bands, and a small white figure of light.
 
 Pictures drawn for the game:
 - Its avatar: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_them.jpg
   - What it shows: Portrait: a tall human-like figure made of pale blue light, veined with white lightning, arms slightly raised with glowing hands, standing inside two large tilted golden metal rings dotted with small blue lights; a warm glow of a star on the right, a city of thin dark spires with blue lights below, a dark blue sky with stars.
 - In the game: on your world: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_ground.jpg
-  - What it shows: Top-down game view on green tiles: a glowing white arch over a bright ellipse (Gate of light); a tall dark violet obelisk with glowing lavender bands (Data obelisk); a small figure of white light (Avatar). All labelled.
+  - What it shows: Top-down game view on green grass: a gate of light (a bright white arch over a glowing floor, rings of pale violet light round it, the grass bleached); a dark violet obelisk (a diamond from above) with three glowing lavender bands, sparks round it and a long shadow; a small figure of white light veined with blue lightning (the avatar), with no shadow. All labelled.
 - In the game: star map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_map.jpg
   - What it shows: Star-map view: a starfield with a dim dark-red disc where a star should be, faintly glowing at its edge. Label: 'a dark star (warm, but no light)'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/arch_space.jpg
@@ -562,7 +576,7 @@ What you would see in the game:
 - Workers: tiny dark bodies by the thousand: they strip the land bare behind the army
 - Soldiers: armoured, acid-spraying; acid eats through walls
 - Spawning mound: pops up in land they hold and pours out more
-- On the map: a dark stain spreading fast, with fingers reaching into your land, and a counter of how many
+- On the map: a dark stain spreading fast, with fingers reaching into your land, and a ☣ warning badge counting how many
 - Hive-asteroid: in space: falling towards your world, burning fuel; a warning with a countdown comes before it lands
 
 Why it could be real: Ant and termite colonies behave as one superorganism, and termites cool their mounds with chimneys. Insects grew huge when Earth's air held more oxygen (dragonflies with 70 cm wings). Bombardier beetles really spray hot chemicals made from hydrogen peroxide, which is also a rocket fuel.
@@ -579,7 +593,7 @@ Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_them.jpg
   - What it shows: Portrait in an orange dust storm with a hazy sun. A huge insect soldier 4 m long like an ant, side view facing left: a glossy amber-brown armoured head with three small black eyes, long antennae, big pale curved serrated mandibles, a narrow thorax, and a long segmented abdomen with a row of dark spines along its back; jointed legs with spikes. Glowing green acid sprays from the tip of its abdomen. Behind it, blurred in the dust, a swarm of others; a broken fence in front.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_ground.jpg
-  - What it shows: Top-down game view: the left half of a green field is covered with hundreds of small dark insects (workers stripping the land), the right half is bare brown; several soldiers advancing; a stone wall with a bright green acid splash eating it; a brown earth mound with a hole (Spawning mound); one of your houses being overrun. All labelled.
+  - What it shows: Top-down game view: the left part stripped to cracked brown dirt, the right still green; along the wavy front hundreds of tiny black workers. A round mud spawning mound with a dark hole and steam; amber-brown armoured soldier insects (six legs, mandibles) advancing; your stone wall with a bright neon-green acid splash foaming on it; your house covered in insects. A '☣ 48,000 Kraal' badge. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: green land, a blue territory (yours) on the right, and a huge dark brown stain spreading from the left with long fingers reaching into your land. Labels: hive, '48,000 Kraal', your land.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/kraal_space.jpg
@@ -623,12 +637,14 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's, the latest version): a gigantic whale-shark swimming through space, its dark skin full of stars, purple and blue nebula colours and glowing specks, with fins, a toothed open mouth, and smaller ones of its kind beside it.
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/lev-game.jpg
   - What it shows: Reference (owner's): the galaxy-skinned leviathan and smaller ones shown on grass at an angle, beside two purple-crystal alien buildings.
+- In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/lev-gemini.jpg
+  - What it shows: Reference (owner's, made with Gemini): a dark navy whale-shark full of stars and purple nebula, tall spines on its back, glowing pink toothed mouth, heading for a space station circled by rings, an asteroid belt and a blue planet below.
 
 Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_them.jpg
   - What it shows: Portrait in deep space among asteroids: a colossal creature shaped like a whale-shark, 3 km long, side view facing right. Its dark navy skin is speckled with glowing white, blue, gold and violet points and purple-blue nebula clouds, so it looks like a piece of the galaxy; tall ridged dorsal fins edged in violet, a forked tail, a pectoral fin, a glowing line along its flank, a small glowing eye, and open jaws with glassy white teeth and a pink glow inside, biting into an asteroid. A tiny space station at lower left is labelled for scale.
 - In the game: in orbit: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_ground.jpg
-  - What it shows: Orbit view: a blue planet at the bottom; above it a galaxy-skinned whale-shark leviathan with open toothed jaws heading towards your small blue and white space station. Labels: Void Leviathan, 3 km; your station.
+  - What it shows: Orbit view: a blue-green planet at the bottom; on the left a huge whale-shark leviathan, its dark body full of stars and purple-blue nebula, tall spines along its back, open jaws with glassy teeth and a pink glow, heading for your space station (blue solar panels, white hull) which is ringed by faint blue rings; an asteroid belt on the right with bites taken out of some rocks. Labelled.
 - In the game: system map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_map.jpg
   - What it shows: System map: a sun at the centre, orbit circles, your world as a blue dot, a ring of asteroids, and a small leviathan silhouette inside a dashed orange circle showing how far it can smell metal. Labels: your world, 'Leviathan: it smells metal'.
 - Where they feed: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_home.jpg
@@ -678,7 +694,7 @@ Pictures drawn for the game:
 - What it looks like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_them.jpg
   - What it shows: Portrait at night at a mine, in drizzle, under one broken lamp. A huge eating tentacle has burst up out of torn ground: a thick arch of pale bony armoured segments with a fringe of many small jointed legs down both sides, ending in a maw: an armoured head with four blind milky eyes, wide-open jaws lined with hooked white teeth over a red throat, two great curved mandibles, and small clawed legs under its chin. It is coming down on a hauler cart in the lower right. Pale jointed 'listening-fingers' poke up from the ground all around; a mine headframe and a second tentacle loom in the dark behind. The creature's body is never seen.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_ground.jpg
-  - What it shows: Top-down game view on brown tiles: your grey mine in the middle, ringed by small pale curved fingers sticking up out of the ground (listening-fingers), with cracks spreading under the mine; to the lower left a dark crater with drag marks where a hauler was, and an eating tentacle (a segmented arm with legs and a toothed maw) lying out of the ground. All labelled.
+  - What it shows: Top-down game view on brown soil: your grey mine building in the middle with cracks spreading out under it; a ring of pale jointed listening-fingers poking up out of the ground all round it, each with a long shadow; a dark crater ringed with rocks and drag marks where a hauler was taken; an eating tentacle lying out of the ground: a segmented pale arm with legs down both sides and a toothed maw at its end. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: brown land, your mine as a small grey square, red tremor rings where it is moving, and a dotted line back to a dark spot where it was. Labels: your mine, 'tremor: it is moving', it was here.
 - Below the ground: https://aycooper1-png.github.io/Game-Trial/aliens/pics/maw_home.jpg
@@ -726,7 +742,7 @@ Pictures drawn for the game:
 - What it looks like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_them.jpg
   - What it shows: Portrait under a hazy pink sky: a field covered by a living red film like raw flesh, with red tendrils reaching ahead into the remaining green grass. Fruiting stalks rise from it: tall red stalks topped with glowing pink-red bulbs full of spores, and thicker towers puffing pink spore clouds. An abandoned farmhouse half swallowed by the red film; spores drifting in the air.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_ground.jpg
-  - What it shows: Top-down game view: the left part of the map is covered by mottled red film with red tendrils at its edge creeping into green land; glowing red bulbs dotted across it; a round fruiting tower; your yellow wheat field at top right half eaten; a burning firebreak strip holding the edge. All labelled.
+  - What it shows: Top-down game view: the left part covered by a raw red, wet, veined living film, red tendrils creeping into the green grass ahead of it; glowing red spore bulbs on stalks with shadows; a thick round fruiting tower puffing a pink spore cloud downwind; your yellow wheat field half eaten by red film; a burnt firebreak strip with fire along it holding the edge. All labelled.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_map.jpg
   - What it shows: Zoomed-out map in chunky pixels: green land with a large red blob and a small separate red patch. Labels: the Bloom, 'a new patch (spores)'.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/bloom_space.jpg
