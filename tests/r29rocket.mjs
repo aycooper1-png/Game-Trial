@@ -37,7 +37,7 @@ const s1 = await page.evaluate(() => {
 });
 const b0 = await btns();
 ok(!b0.some(t => /one-way rocket use|Settle on/.test(t)), 'no extra buttons before pausing: ' + b0.join(' | '));
-ok(b0.includes('Make it a freight pad'), 'the freight pad button is there');
+ok(b0.includes('Freight') && b0.includes('● Launch'), 'the Launch / Freight switch is there');
 const s2 = await page.evaluate(() => { const A = window.__game.activeCountry(); window.__iron = A.res.iron; return true; });
 await click('Pause');
 const b1 = await btns();

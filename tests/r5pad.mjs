@@ -43,7 +43,8 @@ const out = await page.evaluate(() => {
   G.refreshCard(true);
   log.push(['card busy', btns().join(' | ')]);
   // reusable-only mode
-  const tog = [...document.querySelectorAll('#bc-btns button')].find(b => (b.firstChild || b).textContent.includes('freight pad')); tog.click();
+  const tog = [...document.querySelectorAll('#bc-btns button')].find(b => (b.firstChild || b).textContent === 'Freight'); tog.click();   // the Launch / Freight switch (round 30 part 4)
+  const yes = [...document.querySelectorAll('#modal.show #md-btns button')].find(b => b.textContent === 'Yes, freight'); if (yes) yes.click();
   log.push(['card only', btns().join(' | ')]);
   window.__pad = pi;
   return log;
