@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (alien in-game views redrawn after the owner's Gemini references, v61).
+Last updated: 2026-11-30 (alien designs parked for later, pointed to from README.md, v62).
 
 ---
 
@@ -178,7 +178,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 61 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 62 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1516,6 +1516,10 @@ The owner sent 11 items. Answers so far (close to their words):
   Vel'Shari contract crystal turns dead grey and cracks when its deal is broken (drawn too), the Arbiters' green beam
   leaves a scar that glows like lava, the Kraal get a ☣ warning badge on the map. The other pictures (portraits, map,
   space, home, technology) are unchanged.
+- **Aliens parked (owner, 2026-11-30):** "This is very good. I'd like to save this and put this to the side for now",
+  added to README.md (section "Alien designs") so any AI refining the game can refer back to it. **Treat the designs as
+  approved; don't change them unasked.** Next, when the owner returns to it: how each race shows up in the game, then
+  other space techs (the orbital docking station).
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls

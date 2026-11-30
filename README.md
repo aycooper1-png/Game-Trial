@@ -8,6 +8,31 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
 
+## Alien designs (saved for later, not in the game yet)
+Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
+are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI
+refining the game should read them first whenever aliens, deep space or late-game invasions come up, and keep to them
+unless the owner asks for a change.
+
+- **The design page:** https://aycooper1-png.github.io/Game-Trial/aliens.html (pictures drawn live; best for people)
+- **For any AI:** https://aycooper1-png.github.io/Game-Trial/aliens/ (no scripts), all of it as one text file:
+  https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt , or as one PDF with every picture:
+  https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf . Every picture is also described in words, so AIs
+  that can't open images can still follow it.
+- **The races:** intelligent life: the Vel'Shari (star merchants), Lumen (living lanterns in a gas giant's clouds),
+  Stoneborn (heavy-gravity miners), Mycelari (a thinking fungus), Thalassi (thinkers in an ocean under the ice),
+  Skaari (feathered raiders), Arbiters (the keepers of galactic law, from the creative-mode cutscenes); other
+  intelligences: the Remnant (a machine mind), the Choir (living plasma in a star), the Archive (minds uploaded into a
+  Matrioshka brain); monsters: the Kraal Swarm, Void Leviathans, the Gravemaw, the Bloom.
+- **Each race has:** what they look like, how they'd look in the game zoomed in, on the map and in space, their home,
+  their technology, what they could do in the game, and why they could be real (the science).
+- **Rules already decided:** no aliens inside the solar system (they're found in deep space and on far planets; a
+  generated galaxy is planned); late-game invasions as special events; all scientifically possible in theory; in-game
+  views drawn from straight above. The owner's reference pictures (made with ChatGPT and Gemini) are on each card.
+- **The full design history and decisions** are in CLAUDE.md (section 4, "Aliens, step 1" to "round 5").
+- **Still to decide later:** how and when each race shows up in the game, then other space techs such as the orbital
+  docking station.
+
 ## Game modes
 Pick one when you start a new map, and change it any time from the Command menu (Mode):
 - **Peaceful:** no wars at all, for anyone. The nations still race you for land, trade and tech.
