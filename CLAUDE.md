@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (freight between worlds, alien design preview, v55).
+Last updated: 2026-11-30 (alien designs round 2, v56).
 
 ---
 
@@ -172,11 +172,11 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `tests/` | Playwright test scripts (section 5). Not loaded by the game. |
 | `CLAUDE.md` | This file. `AGENTS.md` points here (other AI tools look for that name). |
 | `save.html` | **Send my game** (round 22): a small page of its own (no game code) that packs the saved game into a link, or a file when it is too big for a message, and opens one someone sent. Reads the save straight from `localStorage`, so it works even when the game won't run. |
-| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences: SVG pictures drawn in its script (`PIC`), their texts in `RACES`. Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
+| `aliens.html` | **Alien design preview** (2026-11-30): a page of its own (no game code) with the 14 proposed alien races, monsters and intelligences; their texts in `RACES` (in the page), the pictures in `aliens-art.js` (`PIC`: SVG drawn in script; helpers `G`, `R`, `blur`, `svg`, `seedAt`/`rnd`, `stars`, and for the in-game views `tiles`, `terr`, `pill`, `call`, `badge`, `pixels`, `blob`, `vn`, `planetArc`). Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/aliens.html |
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 55 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 56 on 2026-11-30). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1459,6 +1459,20 @@ The owner sent 11 items. Answers so far (close to their words):
   Kraal Swarm, Void Leviathans, the Gravemaw, the Bloom. Each has three pictures (them, their settlement or lair, their
   technology or how they hunt), who they are, settlements, technology, what they could do in the game, and "why it could
   be real" (the science). All names, looks and abilities are the AI's proposals, open to change.
+- **Aliens, round 2 (owner, 2026-11-30):** "Generally very good, I like all the designs besides for the gravemaw. It is
+  very very generic": make it **much more grotesque and frightening**, same function, **creepier things like weird
+  appendages**. **Refine all of them** (looks, facts) and show **how their tech would look in the game, from the surface
+  and from space: their transport, military and other units and buildings, from every viewpoint (zoomed in, zoomed out,
+  in space)**. *Done (AI's designs):* each card now has: what they look like; **In the game: zoomed in** (top-down tiles
+  in the game's style, their buildings, haulers and fighters, labelled); **map view** (chunky pixels, how their land and
+  units show zoomed out); **in space** (ships and stations); then their home and technology. Lumen: cloud tops; Thalassi:
+  the ice from above and a second layer under it; Choir and Archive: their star and the star map; the Leviathan: orbit
+  and the system map (no ground); the Gravemaw: no space view. Each card also lists "what you would see in the game"
+  (named units and buildings) and two more facts (lifespan, numbers, senses...). **The Gravemaw was redrawn**: bloated,
+  pale and see-through with organs showing, blind milky eyes, a mouth that peels open in four flaps lined with hooked
+  teeth, a barbed tongue, grasping limbs with too many fingers, and long jointed "listening-fingers" it pushes up through
+  the ground round its hunting grounds (in the game they show up in a ring round a busy mine a day before it strikes).
+  The other portraits were kept as they were.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1669,7 +1683,7 @@ End commit messages with whatever attribution lines your own environment require
 - Freight between worlds: not played over a long game; a rocket waits on its pad when no world needs what its world can
   spare, so rockets may gather on colonies while home builds new ones for its empty freight pads (the fleet stays at most
   one per freight pad). Rockets already docked two to a pad in old saves stay so until they fly. The alien page was
-  checked at phone and desktop sizes in Chrome, not on a real iPhone.
+  checked at phone and desktop sizes in Chrome, not on a real iPhone. The other portraits (all but the Gravemaw) weren't redrawn in round 2.
 - One-way rockets on every world: checked in Chrome at phone size on the owner's Moon, not on a real iPhone. A
   hand-flown rocket from another world flies over that world's map; reaching a body still only gives a toast. A colony
   ship to your home world lands like any colony (domes, a greenhouse farm).
