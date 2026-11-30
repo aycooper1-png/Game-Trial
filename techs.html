@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Trial · Technologies for the stars (design preview)</title>
+<meta name="description" content="Design preview for the game Game Trial: proposed technologies for living on other worlds, travelling between stars, and those learned from aliens. Not in the game yet; plain HTML, readable by any AI.">
+<style>
+  :root { --bg: #0b0f17; --card: #141b27; --line: #263247; --ink: #e8edf6; --dim: #9fb0c8; --gold: #f2c14e; --green: #7ee0a0; --blue: #8ec5ff; --red: #ff8a7a; --violet: #c9a8ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 22px 18px 10px; max-width: 1100px; margin: 0 auto; }
+  h1 { margin: 0 0 6px; font-size: 26px; }
+  h2 { margin: 34px 0 6px; font-size: 21px; color: var(--gold); }
+  h3 { margin: 0 0 4px; font-size: 17px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 0 18px 60px; }
+  p { margin: 6px 0; }
+  .lead { color: var(--dim); }
+  .note { background: #1b2433; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 10px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .card .tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; margin: 0 4px 6px 0; border: 1px solid var(--line); color: var(--dim); }
+  .tag.player { color: var(--green); border-color: #2f5a42; }
+  .tag.alien { color: var(--violet); border-color: #4a3a6a; }
+  .tag.both { color: var(--blue); border-color: #2f4a6a; }
+  .tag.new { color: var(--gold); border-color: #5a4a20; }
+  .tag.have { color: var(--dim); }
+  dl { margin: 6px 0 0; display: grid; grid-template-columns: 92px 1fr; gap: 3px 8px; font-size: 13.5px; }
+  dt { color: var(--dim); }
+  dd { margin: 0; }
+  .real { margin-top: 8px; font-size: 13px; background: #12261b; border: 1px solid #234a32; border-radius: 8px; padding: 6px 9px; color: #bfe8cc; }
+  .real b { color: var(--green); }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 8px; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: #1b2433; color: var(--dim); font-weight: 600; }
+  ol li { margin: 6px 0; }
+  a { color: var(--blue); }
+  .toc a { margin-right: 12px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Technologies for the stars</h1>
+  <p class="lead">A design preview for <a href="./">Game Trial</a>. <b>None of this is in the game yet.</b> These technologies come out
+  together with the aliens (<a href="aliens.html">alien designs</a>) and the galaxy, once we have refined them here together.
+  Every name, number and rule below is a proposal: change anything.</p>
+  <p class="toc">
+    <a href="#how">How they work</a>
+    <a href="#travel">Travel</a>
+    <a href="#survive">Living on other worlds</a>
+    <a href="#extra">More ideas</a>
+    <a href="#alien">From the aliens</a>
+    <a href="#monster">Against the monsters</a>
+    <a href="#water">Water</a>
+    <a href="#galaxy">Aliens in the galaxy</a>
+    <a href="#questions">Questions</a>
+  </p>
+</header>
+<main>
+
+<section id="how">
+<h2>How these technologies work</h2>
+<div class="note">
+  <p><b>Each one is its own research</b> (owner, 2026-11-30), placed after the space age (Spaceflight, Bubble Habitats,
+  Terraforming). A world's card in the galaxy says which of them you need before you can settle it, and greys out
+  "Settle" with the reason until you have them.</p>
+  <p><b>Three kinds of source</b>, shown on every card:
+  <span class="tag player">Player research</span> you can research it yourself;
+  <span class="tag alien">Alien only</span> you can only get it from an alien people (by trade, alliance, a gift, or by
+  studying wreckage you capture), and it is credited to them;
+  <span class="tag both">Both</span> you can research a human version, but learning it from the aliens is faster or better.</p>
+  <p><span class="tag have">In the game</span> marks the two that already exist; <span class="tag new">New</span> marks proposals.
+  Every technology is based on real science or a serious scientific proposal (the green boxes).</p>
+</div>
+</section>
+
+<section id="travel">
+<h2>Travel between the stars</h2>
+<div class="grid">
+  <div class="card">
+    <span class="tag have">In the game</span><span class="tag player">Player research</span>
+    <h3>Alcubierre drive</h3>
+    <dl><dt>Does</dt><dd>The megaproject that already exists. In the galaxy it becomes the way to reach other stars: a trip takes minutes, by distance.</dd>
+    <dt>Needs</dt><dd>The Casimir Effect (as now)</dd></dl>
+    <div class="real"><b>Real basis:</b> Miguel Alcubierre's 1994 solution of Einstein's equations: space contracts ahead of the ship and expands behind it.</div>
+  </div>
+  <div class="card">
+    <span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Light-sail probes</h3>
+    <dl><dt>Does</dt><dd>Cheap scouts: a laser on the ground pushes gram-sized probes to nearby stars. A probe reveals a system's worlds (their cards) before anyone goes there, so you know what technologies you will need.</dd>
+    <dt>Needs</dt><dd>Orbital Mechanics, Electricity</dd>
+    <dt>Idea</dt><dd>Probes are fast but take a while: a few minutes to the nearest stars. Unscouted systems show only their star.</dd></dl>
+    <div class="real"><b>Real basis:</b> Breakthrough Starshot (2016): laser-pushed light sails to Alpha Centauri at a fifth of the speed of light.</div>
+  </div>
+  <div class="card">
+    <span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Pulsar navigation</h3>
+    <dl><dt>Does</dt><dd>Ships fix their position from the steady ticks of pulsars, so Alcubierre trips can go further between stops.</dd>
+    <dt>Needs</dt><dd>Radio, Quantum Computation</dd></dl>
+    <div class="real"><b>Real basis:</b> NASA's SEXTANT experiment (2017) navigated in orbit using X-ray pulsars as clocks.</div>
+  </div>
+  <div class="card">
+    <span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Traversable wormholes</h3>
+    <dl><dt>Does</dt><dd>The step after the Alcubierre drive (owner approved). An Alcubierre ship reaches a star first and builds a wormhole gate there; once two gates are paired, ships, goods and troops pass between them almost at once. Gates are very expensive, so you link only the systems that matter most.</dd>
+    <dt>Needs</dt><dd>Alcubierre drive built, the Casimir Effect, Artificial Intelligence</dd>
+    <dt>Idea</dt><dd>A gate costs about as much as the Alcubierre drive; it uses power (a lot) while open; a gate can be closed, or destroyed in war, cutting the link.</dd></dl>
+    <div class="real"><b>Real basis:</b> Morris and Thorne (1988) showed a wormhole could be held open for travellers by "negative energy", the same kind the Casimir effect produces.</div>
+  </div>
+</div>
+</section>
+
+<section id="survive">
+<h2>Living on other worlds</h2>
+<p class="lead">One or two technologies for each kind of world. A world can need several: a hot, poisonous, heavy world needs all three.</p>
+<table>
+  <tr><th>Kind of world</th><th>Needs</th></tr>
+  <tr><td>Airless (like the Moon), thin cold air (like Aries)</td><td>Bubble Habitats (in the game), then Terraforming</td></tr>
+  <tr><td>Hot desert</td><td>Closed-loop water recycling</td></tr>
+  <tr><td>Ocean world</td><td>Seasteading</td></tr>
+  <tr><td>Tundra, frozen world</td><td>Geothermal heating</td></tr>
+  <tr><td>Ice world</td><td>Sub-ice habitats, nuclear melt drills</td></tr>
+  <tr><td>Lava world, scorching world, iron world</td><td>Heat-proof ceramics, heat-pipe radiators</td></tr>
+  <tr><td>Volcanic moon, high radiation</td><td>Magnetic shielding</td></tr>
+  <tr><td>Super-Earth (heavy gravity)</td><td>Powered exoskeletons (a space elevator to leave cheaply)</td></tr>
+  <tr><td>Crushing air (like Venus)</td><td>Aerostat cities</td></tr>
+  <tr><td>Poisonous air</td><td>Atmospheric scrubbers</td></tr>
+  <tr><td>Earth-like</td><td>Xenobiology</td></tr>
+  <tr><td>Eyeball world (red dwarf)</td><td>Flare shelters (terminator cities to live well there)</td></tr>
+  <tr><td>Hycean world</td><td>Pressure habitats</td></tr>
+  <tr><td>Carbon world</td><td>Oxygen extraction, heat-proof ceramics</td></tr>
+  <tr><td>Rogue planet</td><td>Fusion power, grow-light farms</td></tr>
+  <tr><td>Two-sun world</td><td>nothing extra (double days, harsher seasons)</td></tr>
+  <tr><td>Stripped core</td><td>Heat-proof ceramics, deep-core mining</td></tr>
+  <tr><td>Gas giant, ice giant</td><td>Humans can't land. Floating in their clouds is an alien technology (see below)</td></tr>
+</table>
+
+<div class="grid">
+  <div class="card"><span class="tag have">In the game</span><span class="tag player">Player research</span>
+    <h3>Bubble Habitats</h3>
+    <dl><dt>For</dt><dd>Airless and thin-air worlds</dd><dt>Does</dt><dd>Towns live in clusters of sealed, inflated bubbles joined by tunnels (redrawn this way 2026-11-30). As now.</dd></dl>
+    <div class="real"><b>Real basis:</b> inflatable habitats such as Bigelow's BEAM module, tested on the International Space Station since 2016.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Closed-loop water recycling</h3>
+    <dl><dt>For</dt><dd>Hot deserts (and any dry world)</dd><dt>Does</dt><dd>Settlements reuse almost all their water, so a dry world can hold people. Without it, towns there stay tiny.</dd><dt>Needs</dt><dd>Bubble Habitats, Refrigeration</dd></dl>
+    <div class="real"><b>Real basis:</b> the space station's water system recovers about 98% of its water, urine included (NASA, 2023).</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Seasteading</h3>
+    <dl><dt>For</dt><dd>Ocean worlds</dd><dt>Does</dt><dd>Settlements and buildings stand on anchored floating platforms, so you can build on open sea tiles.</dd><dt>Needs</dt><dd>Container ships, Bubble Habitats</dd></dl>
+    <div class="real"><b>Real basis:</b> oil platforms and floating city designs such as Oceanix (with UN-Habitat, 2019).</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Geothermal heating</h3>
+    <dl><dt>For</dt><dd>Tundra and frozen worlds</dd><dt>Does</dt><dd>Heat drawn from deep underground keeps towns and greenhouses warm; a geothermal plant also gives power.</dd><dt>Needs</dt><dd>Bubble Habitats, Electricity</dd></dl>
+    <div class="real"><b>Real basis:</b> Iceland heats about 90% of its homes from the ground.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Sub-ice habitats</h3>
+    <dl><dt>For</dt><dd>Ice worlds and icy moons</dd><dt>Does</dt><dd>Towns are carved inside the ice, which blocks radiation and holds the warmth in.</dd><dt>Needs</dt><dd>Bubble Habitats, Geothermal heating</dd></dl>
+    <div class="real"><b>Real basis:</b> a few metres of ice or water stop most space radiation; ice-tunnel bases have been studied for Mars and Europa.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Nuclear melt drills</h3>
+    <dl><dt>For</dt><dd>Ice worlds with oceans below</dd><dt>Does</dt><dd>A reactor-heated probe melts down through kilometres of ice, opening the ocean underneath (where the Thalassi live) and its resources.</dd><dt>Needs</dt><dd>Nuclear Fission, Sub-ice habitats</dd></dl>
+    <div class="real"><b>Real basis:</b> "cryobot" probes designed by NASA's Jet Propulsion Laboratory to melt through Europa's ice.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Heat-proof ceramics</h3>
+    <dl><dt>For</dt><dd>Lava, scorching, iron and carbon worlds, stripped cores</dd><dt>Does</dt><dd>Buildings get shells that shrug off hundreds of degrees.</dd><dt>Needs</dt><dd>Reusable Rockets</dd></dl>
+    <div class="real"><b>Real basis:</b> the space shuttle's heat tiles and today's ceramic matrix composites, which survive over 1,500 °C.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Heat-pipe radiators</h3>
+    <dl><dt>For</dt><dd>Lava and scorching worlds</dd><dt>Does</dt><dd>Pump heat out of buildings into big radiators. Lets you settle the cooler night side; without it, only the night side's edge is safe.</dd><dt>Needs</dt><dd>Heat-proof ceramics</dd></dl>
+    <div class="real"><b>Real basis:</b> heat pipes cool satellites and spacecraft; NASA has studied them for Venus landers.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Magnetic shielding</h3>
+    <dl><dt>For</dt><dd>Volcanic moons near giants, worlds near neutron stars, any high-radiation world</dd><dt>Does</dt><dd>A small magnetic field round each habitat turns charged radiation aside. Also protects stations.</dd><dt>Needs</dt><dd>Electronics, Nuclear Fission</dd></dl>
+    <div class="real"><b>Real basis:</b> active magnetic shielding studied by NASA's Innovative Advanced Concepts programme and the European Space Agency.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Powered exoskeletons</h3>
+    <dl><dt>For</dt><dd>Super-Earths (heavy gravity)</dd><dt>Does</dt><dd>Workers and troops wear powered frames, so heavy gravity doesn't slow work. Leaving the world needs a later rocket model.</dd><dt>Needs</dt><dd>Batteries, Electronics</dd></dl>
+    <div class="real"><b>Real basis:</b> industrial and military exoskeletons in use today (for example Sarcos and Ekso Bionics).</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Aerostat cities</h3>
+    <dl><dt>For</dt><dd>Crushing-air worlds (like Venus)</dd><dt>Does</dt><dd>Towns float about 50 km up, where the air is at Earth's pressure and warmth and ordinary breathing air is a lifting gas. Mines hang cables down to the surface.</dd><dt>Needs</dt><dd>Atmospheric scrubbers, Heat-proof ceramics, Flight</dd></dl>
+    <div class="real"><b>Real basis:</b> NASA's HAVOC study (2014) of crewed airships in Venus's clouds.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Atmospheric scrubbers</h3>
+    <dl><dt>For</dt><dd>Poisonous air</dd><dt>Does</dt><dd>Sealed buildings with filtered air; workers wear masks outside.</dd><dt>Needs</dt><dd>Bubble Habitats, Electronics</dd></dl>
+    <div class="real"><b>Real basis:</b> submarine and space-station air scrubbers that remove carbon dioxide and other gases.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Xenobiology</h3>
+    <dl><dt>For</dt><dd>Earth-like worlds with life of their own</dd><dt>Does</dt><dd>Vaccines and crop breeding against native microbes. Without it settlers fall ill (fewer people) and farms yield less.</dd><dt>Needs</dt><dd>Bubble Habitats, Mechanized Farming</dd></dl>
+    <div class="real"><b>Real basis:</b> planetary protection rules (NASA, COSPAR) exist because alien microbes are a real risk to both sides.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Flare shelters</h3>
+    <dl><dt>For</dt><dd>Eyeball worlds and other red-dwarf worlds</dd><dt>Does</dt><dd>Red dwarfs throw out radiation flares; towns get shelters and warning, so a flare costs a little work instead of lives.</dd><dt>Needs</dt><dd>Magnetic shielding</dd></dl>
+    <div class="real"><b>Real basis:</b> red dwarfs such as Proxima Centauri flare often and violently (seen by many telescopes).</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Pressure habitats</h3>
+    <dl><dt>For</dt><dd>Hycean worlds (deep oceans under hydrogen air)</dd><dt>Does</dt><dd>Domes on the sea floor built like submarine hulls.</dd><dt>Needs</dt><dd>Seasteading, Heat-proof ceramics</dd></dl>
+    <div class="real"><b>Real basis:</b> deep-sea submersibles and underwater habitats such as Aquarius.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Oxygen extraction</h3>
+    <dl><dt>For</dt><dd>Carbon worlds, carbon-dioxide air</dd><dt>Does</dt><dd>Makes breathing oxygen from the air or rock, so towns can grow where there is no free oxygen.</dd><dt>Needs</dt><dd>Bubble Habitats, Electricity</dd></dl>
+    <div class="real"><b>Real basis:</b> NASA's MOXIE made oxygen from Mars's air aboard the Perseverance rover (2021–2023).</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Fusion power</h3>
+    <dl><dt>For</dt><dd>Rogue planets (no sunlight), and useful everywhere</dd><dt>Does</dt><dd>A new power plant: huge output from a little fuel, no sunlight needed.</dd><dt>Needs</dt><dd>Nuclear Fission, Quantum Computation</dd></dl>
+    <div class="real"><b>Real basis:</b> the National Ignition Facility reached fusion ignition in 2022; the ITER reactor is being built in France.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Grow-light farms</h3>
+    <dl><dt>For</dt><dd>Rogue planets, the night side of eyeball worlds, dark ice worlds</dd><dt>Does</dt><dd>Indoor farms under lamps: wheat without sunlight, at a cost in power.</dd><dt>Needs</dt><dd>Electricity, Mechanized Farming</dd></dl>
+    <div class="real"><b>Real basis:</b> vertical farms on Earth, and the Veggie plant chamber on the space station.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Deep-core mining</h3>
+    <dl><dt>For</dt><dd>Stripped cores and iron worlds</dd><dt>Does</dt><dd>Mines that reach the exposed metal core: very rich iron, cobalt, gold and uranium.</dd><dt>Needs</dt><dd>Heat-proof ceramics, Powered exoskeletons</dd></dl>
+    <div class="real"><b>Real basis:</b> planets stripped to their cores by their stars ("chthonian planets") are predicted; TOI-849b may be one.</div></div>
+</div>
+</section>
+
+<section id="extra">
+<h2>More ideas (creative, still real science)</h2>
+<div class="grid">
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Terminator cities</h3>
+    <dl><dt>For</dt><dd>Eyeball worlds, and slow-turning hot worlds</dd><dt>Does</dt><dd>Whole towns on rails that creep along the line between day and night, staying in the mild twilight. Lets towns grow large there.</dd><dt>Needs</dt><dd>Railways, Flare shelters</dd></dl>
+    <div class="real"><b>Real basis:</b> a rail city that follows the dusk round Mercury was proposed by Kim Stanley Robinson; the physics is sound.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Space elevator</h3>
+    <dl><dt>For</dt><dd>Super-Earths, and any world you ship a lot from</dd><dt>Does</dt><dd>A cable to orbit: goods go up and down cheaply, no rockets. On heavy worlds it's the only cheap way off. Needs carbon nanotubes, which carbon worlds can supply.</dd><dt>Needs</dt><dd>Orbital Mechanics, Powered exoskeletons</dd></dl>
+    <div class="real"><b>Real basis:</b> Yuri Artsutanov (1960) and NASA studies; carbon nanotubes are strong enough in theory.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Adapted colonists</h3>
+    <dl><dt>For</dt><dd>Very late game: any harsh world</dd><dt>Does</dt><dd>Settlers bred and gene-treated for heavy gravity, dim light or thin air: each harsh world's penalty is halved.</dd><dt>Needs</dt><dd>Xenobiology, Artificial Intelligence</dd></dl>
+    <div class="real"><b>Real basis:</b> gene editing (CRISPR) and studies of human adaptation, such as Tibetans' adaptation to thin air.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Orbital docking station</h3>
+    <dl><dt>For</dt><dd>Every world you ship a lot from (the owner's idea)</dd><dt>Does</dt><dd>Ships launch and dock in orbit for a fraction of the fuel; rockets ferry goods up to it, and cargo pods drop down to landing pads.</dd><dt>Needs</dt><dd>Reusable Rockets, Orbital Mechanics</dd></dl>
+    <div class="real"><b>Real basis:</b> orbital depots and tugs are planned by NASA and private companies to refuel ships in orbit.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Comet-ice tugs</h3>
+    <dl><dt>For</dt><dd>Dry worlds; a source of water</dd><dt>Does</dt><dd>Tugs push icy comets and asteroids to dry worlds, for water (see Water below) and to speed up terraforming.</dd><dt>Needs</dt><dd>Orbital docking station, Nuclear Fission</dd></dl>
+    <div class="real"><b>Real basis:</b> asteroid redirect missions (NASA's DART moved an asteroid's orbit in 2022).</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Statites and sunshades</h3>
+    <dl><dt>For</dt><dd>Scorching worlds; terraforming hot worlds</dd><dt>Does</dt><dd>Giant shades between a world and its star cool it; part of terraforming hot worlds. Built like a small Dyson swarm.</dd><dt>Needs</dt><dd>Dyson Swarm</dd></dl>
+    <div class="real"><b>Real basis:</b> sunshade proposals for cooling Venus (Paul Birch) and Earth (Roger Angel, 2006).</div></div>
+</div>
+</section>
+
+<section id="alien">
+<h2>From the aliens</h2>
+<p class="lead">Some technologies belong to alien peoples. You can't simply research them: you get them by trade, alliance, a gift
+earned by good relations, or by studying wreckage you capture. They are credited to their makers.</p>
+<div class="grid">
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Lumen</span>
+    <h3>Hot-hydrogen floatships (cloud cities on giants)</h3>
+    <dl><dt>For</dt><dd>Gas giants and ice giants</dd><dt>Does</dt><dd>Habitats that float in a giant's clouds, held up by heated hydrogen; the only way for humans to live on a giant. Lets you mine the clouds for fuel.</dd><dt>How</dt><dd>Taught by the Lumen to a close ally, or traded for help building their laser.</dd></dl>
+    <div class="real"><b>Real basis:</b> in a giant's hydrogen air, only heated hydrogen gives lift; Geoffrey Landis worked out such balloons for Jupiter and Saturn.</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Vel'Shari</span>
+    <h3>Magsail freighters</h3>
+    <dl><dt>Does</dt><dd>Cargo ships with sails of magnetic field that ride a star's wind: slow, but they carry goods between stars with no fuel.</dd><dt>How</dt><dd>Bought from the Vel'Shari, at a steep price.</dd></dl>
+    <div class="real"><b>Real basis:</b> the magnetic sail (Zubrin and Andrews, 1991).</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Stoneborn</span>
+    <h3>Mass drivers</h3>
+    <dl><dt>Does</dt><dd>A magnetic rail that flings cargo to orbit without rockets. Makes heavy worlds easy to ship from.</dd><dt>How</dt><dd>Traded by the Stoneborn for rare ores.</dd></dl>
+    <div class="real"><b>Real basis:</b> Gerard O'Neill's mass driver (1974); electromagnetic launchers exist today.</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Thalassi</span>
+    <h3>Water-suits</h3>
+    <dl><dt>Does</dt><dd>Spheres of water on legs: the reverse of a space suit. Lets your troops and haulers work under the sea of ocean and hycean worlds without platforms.</dd><dt>How</dt><dd>A gift from the Thalassi once you are friends.</dd></dl>
+    <div class="real"><b>Real basis:</b> liquid-filled diving suits and liquid breathing (studied since the 1960s).</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Mycelari</span>
+    <h3>Grown buildings</h3>
+    <dl><dt>Does</dt><dd>Buildings grown from fungus instead of built: they cost wheat and a little stone instead of iron, and repair themselves.</dd><dt>How</dt><dd>The Mycelari share it with a world that doesn't burn its forests.</dd></dl>
+    <div class="real"><b>Real basis:</b> mycelium bricks are made today; NASA's "myco-architecture" project studied growing habitats on Mars.</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Skaari</span>
+    <h3>Rail-lances</h3>
+    <dl><dt>Does</dt><dd>Hand-held railguns for troops: a big jump in attack.</dd><dt>How</dt><dd>Taken from Skaari raiders you defeat (wreckage), or earned in an honour duel.</dd></dl>
+    <div class="real"><b>Real basis:</b> railguns tested by the US Navy (2010s); shrinking them is the hard part.</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Remnant</span>
+    <h3>Atom-by-atom assembly</h3>
+    <dl><dt>Does</dt><dd>Factories that build things from raw matter: every building costs less and goes up much faster.</dd><dt>How</dt><dd>Studied from captured Remnant probes, at the risk of the code trying to take over your C.A.I.S.</dd></dl>
+    <div class="real"><b>Real basis:</b> molecular nanotechnology (Eric Drexler) and today's atom-precise assembly in labs.</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Choir</span>
+    <h3>Flare channelling</h3>
+    <dl><dt>Does</dt><dd>The Choir steer their star's flares into your Dyson swarm instead of burning it: a large boost in power.</dd><dt>How</dt><dd>Only while you have their goodwill (learning their song first).</dd></dl>
+    <div class="real"><b>Real basis:</b> solar flares are driven by magnetic fields; plasma life in stars was imagined by Tsytovich and colleagues (2007).</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Archive</span>
+    <h3>Mind upload</h3>
+    <dl><dt>Does</dt><dd>Very late game: your scientists' minds join a computer, so research runs far faster, but those people stop working the land.</dd><dt>How</dt><dd>Offered by the Archive in exchange for your history and music.</dd></dl>
+    <div class="real"><b>Real basis:</b> whole-brain emulation is a serious research question (Sandberg and Bostrom, 2008).</div></div>
+  <div class="card"><span class="tag alien">Alien only</span><span class="tag new">Arbiters</span>
+    <h3>Caged black holes</h3>
+    <dl><dt>Does</dt><dd>The ultimate power source. Very likely never given to the player: possibly only as a final reward for a spotless record.</dd><dt>How</dt><dd>Only from the Arbiters, if ever.</dd></dl>
+    <div class="real"><b>Real basis:</b> a small black hole gives off Hawking radiation; Crane and Westmoreland (2009) studied black-hole engines.</div></div>
+</div>
+</section>
+
+<section id="monster">
+<h2>Against the monsters</h2>
+<div class="grid">
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Seismographs and quiet mining</h3>
+    <dl><dt>Against</dt><dd>The Gravemaw</dd><dt>Does</dt><dd>Seismographs show its tremors on the map; quiet mining (slower) keeps its fingers from twitching.</dd></dl>
+    <div class="real"><b>Real basis:</b> seismic networks locate underground movement; mines already limit vibration.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Sterile ground and spore filters</h3>
+    <dl><dt>Against</dt><dd>The Bloom</dd><dt>Does</dt><dd>Firebreaks it can't cross, and filters on rockets so it can't stow away.</dd></dl>
+    <div class="real"><b>Real basis:</b> spacecraft sterilisation for planetary protection.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Heat masking and decoys</h3>
+    <dl><dt>Against</dt><dd>Void Leviathans</dd><dt>Does</dt><dd>Stations and rockets hide their heat; metal-rich decoy asteroids lure leviathans away.</dd></dl>
+    <div class="real"><b>Real basis:</b> stealth cooling and decoys used against heat-seeking missiles.</div></div>
+  <div class="card"><span class="tag new">New</span><span class="tag player">Player research</span>
+    <h3>Chitin armour</h3>
+    <dl><dt>From</dt><dd>The Kraal</dd><dt>Does</dt><dd>Armour made from dead Kraal shells: troops take less damage, especially from acid.</dd></dl>
+    <div class="real"><b>Real basis:</b> chitin composites are being studied as light, strong materials.</div></div>
+</div>
+</section>
+
+<section id="water">
+<h2>Water as a resource (proposal)</h2>
+<div class="note">
+  <p>The owner allowed water to become a resource. My proposal, to keep it simple:</p>
+  <ul>
+    <li><b>Only off your home world.</b> At home water is everywhere and never counted, so nothing changes there.</li>
+    <li><b>Who uses it:</b> people in habitats (a little each), and greenhouse farms off home (wheat needs water).</li>
+    <li><b>Where it comes from:</b> ice mines on ice worlds and polar ice, wells on wet worlds, closed-loop recycling (cuts use),
+      and comet-ice tugs. It's carried by haulers and rockets like any other resource.</li>
+    <li><b>Why it's fun:</b> dry worlds become hard to hold and icy moons become valuable, like oil on Earth.</li>
+  </ul>
+</div>
+</section>
+
+<section id="galaxy">
+<h2>The aliens in the galaxy</h2>
+<p class="lead">No alien appears until the owner approves them. The galaxy only keeps their places. I re-checked my alien notes:
+my first list was wrong about the Kraal and the Gravemaw, which do have a world they came from.</p>
+<table>
+  <tr><th>Race</th><th>Home</th><th>How they spread from world to world</th></tr>
+  <tr><td>Vel'Shari</td><td><b>No home star.</b> Their water moon is lost; they live on caravan-rings that travel</td><td>Their rings move from star to star along trade routes</td></tr>
+  <tr><td>Lumen</td><td>A gas giant's clouds (one star)</td><td>They don't: they can't leave their giant without help</td></tr>
+  <tr><td>Stoneborn</td><td>A super-Earth (one star)</td><td>Slowly, to nearby heavy worlds, by mass driver and ore barge</td></tr>
+  <tr><td>Mycelari</td><td>A warm, wet, dim world (one star)</td><td>Seed-arks drift to barren worlds and grow there</td></tr>
+  <tr><td>Thalassi</td><td>An ocean under ice (one star)</td><td>They don't, until someone builds them water-ships</td></tr>
+  <tr><td>Skaari</td><td>A cold, oxygen-rich world (one star)</td><td>Raider carriers; they hold the worlds they take</td></tr>
+  <tr><td>Arbiters</td><td>Their citadel-star</td><td>They don't spread: they visit, and judge</td></tr>
+  <tr><td>Remnant</td><td><b>No home star.</b> Asteroid belts in any system</td><td>Each foundry asteroid builds probes that fly to the next system and start again</td></tr>
+  <tr><td>Choir</td><td>The corona of one blue giant</td><td>They can't leave their star</td></tr>
+  <tr><td>Archive</td><td>Their dimmed star</td><td>They don't leave; only their avatars visit</td></tr>
+  <tr><td>Kraal Swarm (monster)</td><td>A hot, oxygen-rich world they came from</td><td>Hive-asteroids: they hollow out an asteroid, fill it with brood and fuel, and fall on the next world</td></tr>
+  <tr><td>Void Leviathans (monster)</td><td><b>No home star.</b> Asteroid belts; they drift between stars</td><td>They swim between stars with fins spread as sails, over thousands of years; their calves are born in belts that are rich in metal</td></tr>
+  <tr><td>Gravemaw (monster)</td><td>Under a far world it came from</td><td>Its egg sacs ride off-world inside mined ore: a rocket carrying rock from an infested world can carry a Gravemaw with it. Big impacts can throw eggs into space too.</td></tr>
+  <tr><td>Bloom (monster)</td><td><b>No home star.</b> The worlds it has finished with</td><td>Spores ride meteorites between worlds, or stow away on rockets</td></tr>
+</table>
+</section>
+
+<section id="questions">
+<h2>Questions to settle here</h2>
+<ol>
+  <li>Are the survival technologies right for each kind of world, and are their prerequisites in a good place in the tree?</li>
+  <li>Water: do you like the proposal (only off your home world)?</li>
+  <li>The alien technologies: is the way you get each one right (trade, gift, alliance, wreckage)? Should any be researchable by the player after studying the aliens for long enough?</li>
+  <li>Caged black holes: never for the player, or a final reward?</li>
+  <li>Light-sail probes and pulsar navigation: keep them, or skip straight from the Alcubierre drive to wormholes?</li>
+  <li>The monsters spreading: are the ways above right? In particular the Gravemaw riding in your own ore shipments.</li>
+  <li>Would you like pictures for each technology, like the alien page has, once the list is settled?</li>
+</ol>
+<p class="lead">Related pages: <a href="aliens.html">alien designs</a> · <a href="aliens/">alien designs, plain version for any AI</a> ·
+<a href="CLAUDE.md">notes for AIs working on the game</a></p>
+</section>
+</main>
+</body>
+</html>

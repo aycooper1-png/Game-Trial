@@ -8,6 +8,12 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
 
+## Technologies for the stars (being designed, not in the game yet)
+Proposed technologies for living on other kinds of worlds, travelling between stars (the Alcubierre drive, then
+traversable wormholes), techs learned from the aliens, defences against the monsters, and water as a resource. They
+will come out **together with the aliens**, once refined with the owner. Design page (plain HTML, readable by any AI):
+https://aycooper1-png.github.io/Game-Trial/techs.html
+
 ## Alien designs (saved for later, not in the game yet)
 Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
 are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI
