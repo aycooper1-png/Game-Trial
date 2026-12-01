@@ -182,7 +182,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 69 on 2026-12-01). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 70 on 2026-12-01). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1945,6 +1945,7 @@ End commit messages with whatever attribution lines your own environment require
 - A side that can fly sends traded goods by plane directly, not via airports.
 - Envoys are not saved: reloading the game drops proposals still on the way.
 - Computer nations trading with each other have no counter-offers (out of sight).
+- People bar (v70): the note under the bar (`.bar-note`) is always two lines tall and `#people-rate` at most two, so the bottom panel no longer jumps up and down as "stores last…" / hunger notes come and go (owner, 2026-12-01).
 - Top bar: at about 1500 px width a few items overflow slightly (old, minor).
 - Sound was never heard by an AI (they can't listen): it was checked by volumes, timings and which clip plays. Sound
   on a real iPhone was not tested (Safari needs the first tap, which the mute button provides).
