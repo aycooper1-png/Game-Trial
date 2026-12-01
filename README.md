@@ -9,10 +9,12 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
 
 ## Technologies for the stars (being designed, not in the game yet)
-Proposed technologies for living on other kinds of worlds, travelling between stars (the Alcubierre drive, then
-traversable wormholes), techs learned from the aliens, defences against the monsters, and water as a resource. They
+Proposed technologies for living on other kinds of worlds, travelling between stars (the Alcubierre drive as a starship,
+then wormhole gates), techs learned from the aliens, defences against the monsters, and water as a resource. Each has
+pictures (the technology at work, and how it would look in the game) with a written description of every picture. They
 will come out **together with the aliens**, once refined with the owner. Design page (plain HTML, readable by any AI):
-https://aycooper1-png.github.io/Game-Trial/techs.html
+https://aycooper1-png.github.io/Game-Trial/techs.html · as plain text: https://aycooper1-png.github.io/Game-Trial/techs/README.md
+· as one PDF: https://aycooper1-png.github.io/Game-Trial/techs/techs-all.pdf
 
 ## The galaxy
 Zoom out past the Sun and keep going: the whole galaxy is there, about 1,000 stars, our solar system a third of the way
