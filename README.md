@@ -8,13 +8,24 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
 
-## Technologies for the stars (being designed, not in the game yet)
-Proposed technologies for living on other kinds of worlds, travelling between stars (the Alcubierre drive as a starship,
-then wormhole gates), techs learned from the aliens, defences against the monsters, and water as a resource. Each has
-pictures (the technology at work, and how it would look in the game) with a written description of every picture. They
-will come out **together with the aliens**, once refined with the owner. Design page (plain HTML, readable by any AI):
-https://aycooper1-png.github.io/Game-Trial/techs.html · as plain text: https://aycooper1-png.github.io/Game-Trial/techs/README.md
-· as one PDF: https://aycooper1-png.github.io/Game-Trial/techs/techs-all.pdf
+## Design pages (all the plans, in one place)
+| What | Page (for people) | Plain copy (for any AI) |
+|---|---|---|
+| **Tech tree**: every technology, green = in the game, yellow = designed and refined, red = brainstormed; each alien people's own tree | https://aycooper1-png.github.io/Game-Trial/techs.html | https://aycooper1-png.github.io/Game-Trial/techs/README.md (also `techs/techs-all.txt`, `techs/techs-all.pdf`) |
+| **Alien designs** (approved, parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html | https://aycooper1-png.github.io/Game-Trial/aliens/ (and `aliens/aliens-all.txt`, `aliens/aliens-all.pdf`) |
+| **Brainstorm** of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html | the same page (plain HTML, no script) |
+| **Galaxy preview** (its rules in the About panel) | https://aycooper1-png.github.io/Game-Trial/galaxy.html | the About panel of the same page |
+
+**These pages are kept up to date with the game**: when something from them is built, its page says so (on the tech tree
+it turns green).
+
+## The tech tree (design page)
+Every technology on one page, by era (Ancient to Galactic) and branch (society, economy, transport, military, science,
+space, other worlds, aliens), with lines showing what each needs. **Green** = in the game now (read from the game itself),
+**yellow** = designed and refined but not in the game yet (pictures, numbers, real science), **red** = brainstormed, not
+refined yet. Tap one to see everything about it; tap outside or ✕ to close. Each alien people has its own tree (buttons
+above the tree); the alien technologies humans can get also stand on the human tree, apart from its lines.
+https://aycooper1-png.github.io/Game-Trial/techs.html
 
 ## The galaxy
 Zoom out past the Sun and keep going: the whole galaxy is there, about 1,000 stars, our solar system a third of the way

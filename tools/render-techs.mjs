@@ -1,4 +1,4 @@
-// Builds the technology design page from techs/data.js and the pictures in techs/art*.js:
+// Builds the tech tree page (techs.html: the human tree and each alien people's) and the technology design copies from techs/data.js and the pictures in techs/art*.js:
 //   techs/pics/<picture>.jpg (every picture, 900 × 600), techs.html (plain HTML, no script: any AI can read it, each
 //   picture with its written description as alt text and caption), techs/README.md and techs/techs-all.txt (all the
 //   words, every picture described, with links), techs/techs-all.pdf (everything, pictures included).
@@ -6,6 +6,7 @@
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
 import fs from 'fs';
 import path from 'path';
+import { createRequire } from 'module';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const OUT = path.join(ROOT, 'techs');
@@ -33,45 +34,152 @@ for (const t of TECHS) for (const [p] of t.pics) {
   fs.writeFileSync(path.join(OUT, 'pics', p + '.jpg'), Buffer.from(b64, 'base64')); n++;
 }
 
-// 2. the page: the parts written by hand (the table of worlds, water, aliens in the galaxy) are kept from the old page
+// 2. the page: the tech tree (owner, 2026-12-01). Green = in the game (read live from game.js), yellow = designed and
+//    refined (techs/data.js), red = brainstormed (techs/tree.js). Each alien people has a tree of its own; alien
+//    technologies humans can get also stand on the human tree, unconnected. The parts written by hand (the table of
+//    worlds, water, aliens in the galaxy, questions) are kept from the old page.
 const old = fs.readFileSync(path.join(ROOT, 'techs.html'), 'utf8');
 const keep = (re) => { const m = old.match(re); if (!m) throw new Error('missing part ' + re); return m[1]; };
-const worlds = keep(/<!--worlds-->([\s\S]*?)<!--\/worlds-->/) ;
+const worlds = keep(/<!--worlds-->([\s\S]*?)<!--\/worlds-->/);
 const water = keep(/<section id="water">([\s\S]*?)<\/section>/);
 const galaxy = keep(/<section id="galaxy">([\s\S]*?)<\/section>/);
 const questions = keep(/<section id="questions">([\s\S]*?)<\/section>/);
-
 const balance = fs.readFileSync(path.join(OUT, 'balance.html'), 'utf8');
-const SRC = { player: ['player', 'Player research'], alien: ['alien', 'Alien only'], both: ['both', 'Both'] };
-const card = t => `
-  <div class="card" id="t-${t.id}">
-    <span class="tag ${t.have ? 'have' : 'new'}">${t.have ? 'In the game' : 'New'}</span><span class="tag ${SRC[t.src][0]}">${SRC[t.src][1]}</span>${t.race ? `<span class="tag alien">${esc(t.race)}</span>` : ''}<span class="tag tier">Tier ${t.tier}</span>
-    <h3>${esc(t.name)}</h3>
+const require = createRequire(import.meta.url);
+delete require.cache[require.resolve(path.join(OUT, 'tree.js'))];
+const TR = require(path.join(OUT, 'tree.js'));
+
+// the game's own technologies, read from the game itself so the tree always matches it
+await page.goto(BASE + '/?seed=42&x=' + Date.now());
+await page.waitForSelector('#loading', { state: 'detached', timeout: 90000 });
+const GAME = await page.evaluate(() => {
+  const C = (0, eval)('CFG');
+  const blds = Object.entries(C.buildings).map(([k, b]) => ({ k, name: b.name, tech: b.tech, desc: b.desc || '', cost: b.cost || {} }));
+  const veh = [];
+  for (const [kind, F] of Object.entries(C.fleet)) for (const t of F.tiers || []) veh.push({ kind, name: t.name, tech: t.tech, cargo: t.cargo });
+  return { techs: C.techs.map(t => ({ id: t.id, name: t.name, era: t.era, req: t.req || [], costMult: t.costMult || 1 })),
+    fx: C.techFx, blds, units: C.units.map(u => ({ name: u.name, tech: u.tech })), veh };
+});
+
+// names → ids, so the designs' "Needs" text becomes lines in the tree
+const byName = new Map();
+const nameKey = s => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+for (const t of GAME.techs) byName.set(nameKey(t.name), t.id);
+for (const t of TECHS) byName.set(nameKey(t.name), TR.DESIGN_IS_GAME[t.id] || t.id);
+for (const v of GAME.veh) if (v.tech) byName.set(nameKey(v.name), v.tech);
+for (const u of GAME.units) if (u.tech) byName.set(nameKey(u.name), u.tech);
+const unknown = [];
+const reqOf = (text) => {
+  const out = [];
+  for (const part of String(text || '').split(/[,;]/)) {
+    const k = nameKey(part.replace(/\(.*?\)/g, ''));
+    if (!k || /^as now/.test(k)) continue;
+    let hit = null;
+    for (const [n, id] of byName) if (k === n || k.startsWith(n + ' ')) { if (!hit || n.length > hit[0].length) hit = [n, id]; }
+    if (hit) out.push(hit[1]); else unknown.push(part.trim());
+  }
+  return [...new Set(out)];
+};
+
+// every node of the human tree
+const N = new Map();
+const BRN = Object.fromEntries(TR.BRANCHES);
+for (const t of GAME.techs) N.set(t.id, { id: t.id, name: t.name, st: 'green', br: TR.GAME_BRANCH[t.id] || 'econ', era: t.era, req: t.req, game: t });
+for (const t of TECHS) {
+  if (TR.DESIGN_IS_GAME[t.id]) { N.get(TR.DESIGN_IS_GAME[t.id]).design = t; continue; }
+  const alien = t.src === 'alien';
+  const req = alien ? [] : reqOf(t.needs);
+  N.set(t.id, { id: t.id, name: t.name, st: t.have ? 'green' : 'yellow', br: alien ? 'alien' : (TR.DESIGN_BRANCH_OF[t.id] || TR.DESIGN_BRANCH[t.sec]),
+    era: alien ? TR.ALIEN_ERA[t.tier] : (t.have ? 0 : TR.TIER_ERA[t.tier]), req, design: t, loose: alien, race: t.race });
+}
+for (const t of TR.IDEAS) N.set(t.id, { id: t.id, name: t.name, st: 'red', br: t.br, era: t.era, req: t.req, idea: t });
+for (const n of N.values()) for (const r of n.req) if (!N.has(r)) throw new Error(n.id + ' needs unknown ' + r);
+// a designed or brainstormed technology comes after everything it needs (in-game ones keep their own era)
+const eraOf = (n, seen = new Set()) => {
+  if (n.st === 'green' && n.game) return n.era;
+  if (seen.has(n.id)) return n.era; seen.add(n.id);
+  const after = n.req.map(r => eraOf(N.get(r), seen) + (n.st === 'green' ? 0 : 1));
+  return Math.min(TR.ERAS.length - 1, Math.max(n.era, ...after));
+};
+for (const n of N.values()) n.era = eraOf(n);
+const leads = id => [...N.values()].filter(n => n.req.includes(id));
+
+// the alien trees
+const AT = TR.ALIEN_TREES.map(T => ({ ...T, nodes: T.techs.map(t => {
+  if (t.human) { const d = TECHS.find(x => x.id === t.human); return { id: t.human, name: d.name, st: 'yellow', stg: t.st, req: t.req, design: d, human: true }; }
+  return { ...t, stg: t.st, st: 'red', alienOnly: true };
+}) }));
+const ALIEN_NODE = {};
+for (const T of AT) for (const n of T.nodes) ALIEN_NODE[n.id] = { T, n };
+
+const ST = { green: 'In the game', yellow: 'Designed and refined (not in the game)', red: 'Brainstormed (not refined yet)' };
+const resTxt = c => Object.entries(c || {}).map(([r, v]) => `${v} ${r}`).join(', ');
+const link = id => { const n = N.get(id) || (ALIEN_NODE[id] && ALIEN_NODE[id].n); return n ? `<a href="#t-${id}" class="tl ${n.st}">${esc(n.name)}</a>` : esc(id); };
+const designBody = t => `
     <div class="pics">${t.pics.map(([p, c, d]) => `<figure><img src="techs/pics/${p}.jpg" alt="${esc(d)}" loading="lazy" width="900" height="600"><figcaption><b>${esc(c)}.</b> <span class="desc">${esc(d)}</span></figcaption></figure>`).join('')}</div>
-    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}<dt>Where</dt><dd>${esc(TIER[t.tier])}</dd>${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}</dl>
-    <p class="ig"><b>In the game</b></p><ul>${t.game.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}</dl>
+    <p class="ig"><b>In the game (proposal)</b></p><ul>${t.game.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
     ${t.trade ? `<div class="trade"><b>Trade-off:</b> ${esc(t.trade)}</div>` : ''}
-    <div class="real"><b>Real basis:</b> ${esc(t.real)}</div>
-  </div>`;
-const secHtml = ([id, title]) => `
-<section id="${id}">
-<h2>${esc(title)}</h2>
-${id === 'survive' ? `<!--worlds-->${worlds}<!--/worlds-->` : ''}${id === 'alien' ? '<p class="lead">Some technologies belong to alien peoples. You can\'t simply research them: you get them by trade, alliance, a gift earned by good relations, or by studying wreckage you capture. They are credited to their makers.</p>' : ''}
-<div class="grid">${TECHS.filter(t => t.sec === id).map(card).join('')}
-</div>
-</section>`;
+    <div class="real"><b>Real basis:</b> ${esc(t.real)}</div>`;
+const gameBody = (g) => {
+  const fx = GAME.fx[g.id] || {};
+  const b = GAME.blds.filter(x => x.tech === g.id), u = GAME.units.filter(x => x.tech === g.id), v = GAME.veh.filter(x => x.tech === g.id);
+  return `<dl>${fx.note ? `<dt>Does</dt><dd>${esc(fx.note)}${fx.vnote ? ' · ' + esc(fx.vnote) : ''}</dd>` : ''}${g.costMult > 1 ? `<dt>Research</dt><dd>costs ${g.costMult}× a normal technology at that point</dd>` : ''}</dl>
+    ${b.length ? `<p class="ig"><b>Buildings</b></p><ul>${b.map(x => `<li><b>${esc(x.name)}</b>${resTxt(x.cost) ? ` (${esc(resTxt(x.cost))})` : ''}${x.desc ? ': ' + esc(x.desc) : ''}</li>`).join('')}</ul>` : ''}
+    ${u.length ? `<p class="ig"><b>Troops</b></p><ul>${u.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>` : ''}
+    ${v.length ? `<p class="ig"><b>Vehicles</b></p><ul>${v.map(x => `<li>${esc(x.name)} (carry ${x.cargo})</li>`).join('')}</ul>` : ''}`;
+};
+const info = (n, where) => {
+  const nx = where ? null : leads(n.id);
+  const tags = `<span class="tag st-${n.st}">${ST[n.st]}</span>` + (where ? `<span class="tag alien">${esc(where.name)} · ${TR.ALIEN_STAGES[n.stg]}</span>` + (n.human ? '<span class="tag player">Humans can get it</span>' : '<span class="tag">Theirs alone</span>')
+    : `<span class="tag">${TR.ERAS[n.era]} era</span><span class="tag">${esc(BRN[n.br])}</span>` + (n.race ? `<span class="tag alien">From the ${esc(n.race)}</span>` : ''));
+  const reqs = n.req.length ? `<p class="rq"><b>Needs:</b> ${n.req.map(link).join(', ')}</p>` : (n.loose ? `<p class="rq"><b>Needs:</b> meeting the ${esc(n.race)} (it stands apart from the human tree; see <a href="#tree-${ALIEN_NODE[n.id].T.race}" class="tt">their tree</a>)</p>` : '');
+  const ld = nx && nx.length ? `<p class="rq"><b>Leads to:</b> ${nx.map(m => link(m.id)).join(', ')}</p>` : '';
+  let body = '';
+  if (n.game) body = gameBody(n.game) + (n.design ? `<p class="ig"><b>Proposed additions</b></p>${designBody(n.design)}` : '');
+  else if (n.design) body = designBody(n.design);
+  else if (n.idea) body = `<dl><dt>Does</dt><dd>${esc(n.idea.does)}</dd><dt>From</dt><dd>the brainstorm, <a href="future.html">${esc(n.idea.from)}</a></dd></dl>`;
+  else body = `<dl><dt>Does</dt><dd>${esc(n.does)}</dd><dt>From</dt><dd>the <a href="aliens.html">alien designs</a></dd></dl>`;
+  return `<div class="info" id="i-${n.id}"><h3>${esc(n.name)}</h3>${tags}${reqs}${ld}${body}</div>`;
+};
+
+// one tree: sections (eras or stages) × branches (columns), nodes in each cell; the lines are drawn by the page's script
+const nodeHtml = (n, loose) => `<a class="node ${n.st}${loose ? ' loose' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}">${esc(n.name)}</a>`;
+const orderCell = list => { const out = [], ids = new Set(list.map(n => n.id)); const visit = n => { if (out.includes(n)) return; for (const r of n.req) { const m = list.find(x => x.id === r); if (m) visit(m); } out.push(n); }; list.forEach(visit); return out; };
+const humanTree = () => {
+  const cols = TR.BRANCHES;
+  let h = `<div class="tree on" id="tree-human"><div class="cols">${cols.map(([b, t]) => `<div class="colh">${esc(t)}</div>`).join('')}</div>`;
+  TR.ERAS.forEach((era, e) => {
+    const here = [...N.values()].filter(n => n.era === e);
+    if (!here.length) return;
+    h += `<section class="era"><h3 class="era-h"><span>Era ${e + 1} · ${era}</span></h3><div class="row">${cols.map(([b]) => `<div class="cell">${orderCell(here.filter(n => n.br === b)).map(n => nodeHtml(n, n.loose)).join('')}</div>`).join('')}</div></section>`;
+  });
+  return h + '<svg class="lines"></svg></div>';
+};
+const alienTree = T => {
+  let h = `<div class="tree alien-t" id="tree-${T.race}"><p class="lead">The ${esc(T.name)}'s own technology, by their stages. Yellow ones humans can get from them (they also stand on the human tree); red ones are theirs alone.</p>`;
+  TR.ALIEN_STAGES.forEach((s, k) => {
+    const here = T.nodes.filter(n => n.stg === k);
+    h += `<section class="era"><h3 class="era-h"><span>${esc(s)}</span></h3><div class="row one"><div class="cell wide">${orderCell(here).map(n => nodeHtml(n)).join('')}</div></div></section>`;
+  });
+  return h + '<svg class="lines"></svg></div>';
+};
+const allInfo = [...N.values()].sort((a, b) => a.era - b.era).map(n => info(n)).join('\n')
+  + AT.map(T => T.nodes.filter(n => !n.human).map(n => info(n, T)).join('\n')).join('\n');
+
 const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Trial · Technologies for the stars (design preview)</title>
-<meta name="description" content="Design preview for the game Game Trial: proposed technologies for living on other worlds, travelling between stars, and those learned from aliens, each with pictures and a written description of every picture. Not in the game yet; plain HTML, readable by any AI.">
+<title>Game Trial · Tech tree (design preview)</title>
+<meta name="description" content="The full technology tree for the game Game Trial: what is in the game (green), designed technologies not in it yet (yellow), brainstormed ones (red), and each alien people's own tree. Plain HTML: every technology's details are in the page text, readable by any AI.">
 <style>
-  :root { --bg: #0b0f17; --card: #141b27; --line: #263247; --ink: #e8edf6; --dim: #9fb0c8; --gold: #f2c14e; --green: #7ee0a0; --blue: #8ec5ff; --red: #ff8a7a; --violet: #c9a8ff; }
+  :root { --bg: #0b0f17; --card: #141b27; --line: #263247; --ink: #e8edf6; --dim: #9fb0c8; --gold: #f2c14e; --green: #7ee0a0; --blue: #8ec5ff; --red: #ff8a7a; --violet: #c9a8ff; --yel: #f5d76e; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  header { padding: 22px 18px 10px; max-width: 1200px; margin: 0 auto; }
+  body.modal { overflow: hidden; }
+  header { padding: 22px 18px 6px; max-width: 1200px; margin: 0 auto; }
   h1 { margin: 0 0 6px; font-size: 26px; }
   h2 { margin: 34px 0 6px; font-size: 21px; color: var(--gold); }
   h3 { margin: 2px 0 6px; font-size: 18px; }
@@ -79,27 +187,67 @@ const html = `<!DOCTYPE html>
   p { margin: 6px 0; }
   .lead { color: var(--dim); }
   .note { background: #1b2433; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 14px; margin-top: 10px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .card .tag, .note .tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; margin: 0 4px 6px 0; border: 1px solid var(--line); color: var(--dim); }
+  .tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; margin: 0 4px 6px 0; border: 1px solid var(--line); color: var(--dim); }
   .tag.player { color: var(--green); border-color: #2f5a42; }
   .tag.alien { color: var(--violet); border-color: #4a3a6a; }
   .tag.both { color: var(--blue); border-color: #2f4a6a; }
-  .tag.new { color: var(--gold); border-color: #5a4a20; }
   .tag.tier { color: #ffd0a0; border-color: #5a3a20; }
-  .pics { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 4px 0 8px; }
+  .tag.st-green { color: #0b1a10; background: var(--green); border-color: var(--green); }
+  .tag.st-yellow { color: #1a1505; background: var(--yel); border-color: var(--yel); }
+  .tag.st-red { color: #1f0b08; background: var(--red); border-color: var(--red); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 13.5px; margin: 8px 0; }
+  .legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
+  /* tabs: the human tree and each alien people's */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 10px; }
+  .tabs button { font: inherit; font-size: 13.5px; color: var(--ink); background: #1b2433; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; cursor: pointer; }
+  .tabs button.on { background: var(--gold); color: #1a1505; border-color: var(--gold); font-weight: 700; }
+  .tabs .sep { color: var(--dim); font-size: 12px; align-self: center; margin: 0 2px 0 6px; }
+  /* the tree */
+  .wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: #0e1420; }
+  .tree { display: none; position: relative; width: max-content; min-width: 100%; padding: 0 0 14px; }
+  .tree.on { display: block; }
+  .tree .lead { padding: 10px 14px 0; margin: 0; max-width: 640px; }
+  .cols, .row { display: grid; grid-template-columns: repeat(${TR.BRANCHES.length}, 136px); gap: 0 10px; padding: 0 14px; }
+  .row.one { grid-template-columns: 1fr; }
+  .colh { font-size: 11.5px; color: var(--dim); text-align: center; padding: 10px 2px 2px; line-height: 1.25; font-weight: 600; }
+  .era { position: relative; z-index: 1; }
+  .era-h { margin: 14px 0 6px; font-size: 13px; color: var(--gold); border-top: 1px solid var(--line); padding-top: 8px; }
+  .era-h span { position: sticky; left: 14px; padding: 0 14px; }
+  .cell { display: flex; flex-direction: column; gap: 14px; align-items: center; padding: 4px 0; }
+  .cell.wide { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 14px 40px; }
+  .node { display: block; width: 126px; padding: 6px 7px; border-radius: 9px; font-size: 12.5px; line-height: 1.25; text-align: center; text-decoration: none; font-weight: 600; border: 2px solid; position: relative; z-index: 2; }
+  .node.green { color: #0b1a10; background: #7ee0a0; border-color: #a9f0c2; }
+  .node.yellow { color: #1a1505; background: #f5d76e; border-color: #ffe9a0; }
+  .node.red { color: #fff1ee; background: #b8443a; border-color: #ff8a7a; }
+  .node.loose { border-style: dashed; }
+  .node:hover, .node.sel { outline: 3px solid #fff; outline-offset: 1px; }
+  .lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+  .lines path { fill: none; stroke: #5f7290; stroke-width: 1.6; opacity: 0.45; }
+  .lines path.hi { stroke: #fff; opacity: 1; stroke-width: 2.4; }
+  .tree.focus .lines path:not(.hi) { opacity: 0.12; }
+  /* the card that opens on a tap */
+  .back { position: fixed; inset: 0; background: rgba(3, 6, 12, 0.72); z-index: 50; display: none; align-items: center; justify-content: center; padding: 12px; }
+  .back.on { display: flex; }
+  .pop { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 14px; width: min(720px, 100%); max-height: 90vh; max-height: 90dvh; overflow: auto; padding: 14px 16px 16px; box-shadow: 0 20px 60px #000a; }
+  .pop .x { position: sticky; top: 0; float: right; margin: -4px -6px 0 8px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #222c3d; color: var(--ink); font-size: 20px; cursor: pointer; z-index: 3; }
+  .pop h3 { font-size: 21px; margin-right: 40px; }
+  .info .rq { font-size: 13.5px; }
+  .info a.tl { font-weight: 600; text-decoration: none; border-bottom: 2px solid; }
+  .info a.tl.green { color: var(--green); } .info a.tl.yellow { color: var(--yel); } .info a.tl.red { color: var(--red); }
+  .details { position: absolute; left: -10000px; top: 0; width: 700px; }  /* every card's text, for readers; shown in the pop-up */
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
   .pics figure { margin: 0; }
   .pics img { width: 100%; height: auto; display: block; border-radius: 8px; }
-  .pics figcaption { font-size: 12.5px; color: var(--dim); margin-top: 3px; }
+  .pics figcaption { font-size: 12px; color: var(--dim); margin-top: 3px; }
   .pics figcaption .desc { display: none; }
   .pics figcaption b { color: #c8d2e3; font-weight: 600; }
-  details.alt summary { cursor: pointer; color: var(--blue); }
-  dl { margin: 6px 0 0; display: grid; grid-template-columns: 70px 1fr; gap: 3px 8px; font-size: 13.5px; }
+  @media (max-width: 560px) { .pics { grid-template-columns: 1fr; } .pop { padding: 12px; } }
+  dl { margin: 6px 0 0; display: grid; grid-template-columns: 78px 1fr; gap: 3px 8px; font-size: 13.5px; }
   dt { color: var(--dim); }
   dd { margin: 0; }
-  .ig { margin: 8px 0 0; font-size: 13.5px; color: var(--gold); }
-  .card ul { margin: 2px 0 0; padding-left: 18px; font-size: 13.5px; }
-  .card li { margin: 2px 0; }
+  .ig { margin: 10px 0 0; font-size: 13.5px; color: var(--gold); }
+  .info ul { margin: 2px 0 0; padding-left: 18px; font-size: 13.5px; }
+  .info li { margin: 2px 0; }
   .real { margin-top: 8px; font-size: 13px; background: #12261b; border: 1px solid #234a32; border-radius: 8px; padding: 6px 9px; color: #bfe8cc; }
   .real b { color: var(--green); }
   .trade { margin-top: 8px; font-size: 13px; background: #2a1e12; border: 1px solid #5a3a20; border-radius: 8px; padding: 6px 9px; color: #f0d8b8; }
@@ -110,48 +258,50 @@ const html = `<!DOCTYPE html>
   ol li { margin: 6px 0; }
   a { color: var(--blue); }
   .toc a { margin-right: 12px; white-space: nowrap; }
-  @media print { .pics figcaption .desc { display: inline; } .card { break-inside: avoid; } }
+  @media (min-width: 1240px) { .swipe { display: none; } }
+  @media print {
+    .wrap, .tabs, .back { display: none !important; }
+    .details { position: static; width: auto; }
+    .details .info { break-inside: avoid; border-top: 1px solid #999; padding-top: 8px; margin-top: 10px; }
+    .pics figcaption .desc { display: inline; }
+  }
 </style>
 </head>
 <body>
 <header>
-  <h1>Technologies for the stars</h1>
-  <p class="lead">A design preview for <a href="./">Game Trial</a>. <b>None of this is in the game yet.</b> These technologies come out
-  together with the aliens (<a href="aliens.html">alien designs</a>) and the galaxy, once we have refined them here together.
-  Every name, number and rule below is a proposal: change anything. Every technology has pictures: the technology at work,
-  and how it would look in the game (from above, as the map is drawn; from space or on the galaxy map where that's where
-  it lives). Each picture also has a written description (in its alt text, and in <a href="techs/README.md">the plain text
-  version</a>), so an AI that can't see images can still read it.</p>
-  <p class="toc">
-    <a href="#how">How they work</a>
-    <a href="#balance">Balance</a>
-    ${SECS.map(([id, t]) => `<a href="#${id}">${esc(t.replace(/ \(.*\)/, ''))}</a>`).join('\n    ')}
-    <a href="#water">Water</a>
-    <a href="#galaxy">Aliens in the galaxy</a>
-    <a href="#questions">Questions</a>
-  </p>
+  <h1>Tech tree</h1>
+  <p class="lead">Every technology of <a href="./">Game Trial</a>: what is in the game now, what has been designed for later,
+  and ideas still being brainstormed. <b>Tap any technology</b> to see everything about it; tap outside the card or ✕ to close.
+  Lines show what each one needs first. Each alien people has its own tree (the buttons below); the alien technologies humans
+  can get also stand on the human tree, apart from the lines (dashed edge).</p>
+  <div class="legend"><span><i style="background:#7ee0a0"></i>In the game</span><span><i style="background:#f5d76e"></i>Designed and refined, not in the game yet</span><span><i style="background:#b8443a"></i>Brainstormed, not refined yet</span></div>
+  <p class="toc"><a href="#tree">The tree</a> <a href="#how">How they work</a> <a href="#balance">Balance</a> <a href="#worlds">Worlds</a> <a href="#water">Water</a> <a href="#galaxy">Aliens in the galaxy</a> <a href="#questions">Questions</a></p>
 </header>
 <main>
+<section id="tree">
+<div class="tabs" role="tablist"><button data-t="human" class="on">🧑 Humans</button><span class="sep">Aliens:</span>${AT.map(T => `<button data-t="${T.race}">${T.icon} ${esc(T.name)}</button>`).join('')}</div>
+<div class="wrap">
+${humanTree()}
+${AT.map(alienTree).join('\n')}
+</div>
+<p class="lead swipe" style="font-size:13px">On a phone, swipe the tree sideways to see every branch.</p>
+<p class="lead" style="font-size:13px">Monsters (the Kraal swarm, Void Leviathans, the Gravemaw, the Bloom) have no technology; the human defences against them are on the human tree (Military).</p>
+</section>
 
 <section id="how">
-<h2>How these technologies work</h2>
+<h2>How the new technologies work</h2>
 <div class="note">
-  <p><b>Each one is its own research</b> (owner, 2026-11-30), placed after the space age (Spaceflight, Bubble Habitats,
-  Terraforming). A world's card in the galaxy says which of them you need before you can settle it, and greys out
-  "Settle" with the reason until you have them.</p>
-  <p><b>Four tiers</b> (proposal), so they unlock in a sensible order: ${Object.entries(TIER).map(([k, v]) => `<span class="tag tier">${esc(v)}</span>`).join(' ')}</p>
-  <p><b>Three kinds of source</b>, shown on every card:
-  <span class="tag player">Player research</span> you can research it yourself;
-  <span class="tag alien">Alien only</span> you can only get it from an alien people (by trade, alliance, a gift, or by
-  studying wreckage you capture), and it is credited to them;
-  <span class="tag both">Both</span> you can research a human version, but learning it from the aliens is faster or better.</p>
-  <p><span class="tag">In the game</span> marks the two that already exist; <span class="tag new">New</span> marks proposals.
-  Every technology is based on real science or a serious scientific proposal (the green boxes). Numbers marked
-  "proposal" are my suggestions, to be tuned.</p>
+  <p><b>Each one is its own research</b> (owner, 2026-11-30). A world's card in the galaxy says which of them you need before
+  you can settle it, and greys out "Settle" with the reason until you have them.</p>
+  <p><b>Eras.</b> The game's own technologies keep the eras they have in the game (Ancient to Stellar). Designed and brainstormed
+  ones are placed at least one era after everything they need, and no earlier than their tier: ${Object.entries(TIER).map(([k, v]) => `<span class="tag tier">${esc(v)}</span>`).join(' ')}</p>
+  <p><b>Sources:</b> most you research yourself; alien technologies you get only from their people (by trade, alliance, a gift,
+  or by studying wreckage you capture), and they are credited to them. Every designed technology is based on real science
+  or a serious scientific proposal. Numbers marked "proposal" are suggestions, to be tuned.</p>
 </div>
 </section>
 <section id="balance">${balance}</section>
-${SECS.map(secHtml).join('\n')}
+<section id="worlds"><h2>Which worlds need what</h2><!--worlds-->${worlds}<!--/worlds--></section>
 
 <section id="water">${water}</section>
 
@@ -159,25 +309,116 @@ ${SECS.map(secHtml).join('\n')}
 
 <section id="questions">${questions}</section>
 
+<section class="details" id="details" aria-label="Every technology in full">
+<h2>Every technology in full</h2>
+${allInfo}
+</section>
+
 <p class="lead">Related pages: <a href="aliens.html">alien designs</a> · <a href="aliens/">alien designs, plain version for any AI</a> ·
-<a href="techs/README.md">these technologies as plain text</a> · <a href="techs/techs-all.pdf">as one PDF</a> · <a href="galaxy.html">the galaxy preview</a> ·
+<a href="techs/README.md">this tree and every technology as plain text</a> · <a href="techs/techs-all.pdf">as one PDF</a> · <a href="future.html">brainstorm</a> · <a href="galaxy.html">the galaxy preview</a> ·
 <a href="CLAUDE.md">notes for AIs working on the game</a></p>
 </main>
+<div class="back" id="back"><div class="pop" role="dialog" aria-modal="true"><button class="x" aria-label="Close">✕</button><div id="popbody"></div></div></div>
+<script>
+// Only for showing: the tabs, the lines between technologies, and the card that opens on a tap.
+(function () {
+  const back = document.getElementById('back'), body = document.getElementById('popbody');
+  let cur = null;
+  function draw(tree) {
+    const svg = tree.querySelector('.lines'), box = tree.getBoundingClientRect();
+    svg.setAttribute('width', tree.scrollWidth); svg.setAttribute('height', tree.scrollHeight);
+    const at = {}; tree.querySelectorAll('.node').forEach(n => { at[n.dataset.id] = n; });
+    let d = '';
+    tree.querySelectorAll('.node').forEach(n => {
+      const b = n.getBoundingClientRect();
+      for (const r of (n.dataset.req || '').split(' ').filter(Boolean)) {
+        const m = at[r]; if (!m) continue;
+        const a = m.getBoundingClientRect();
+        const x1 = a.left + a.width / 2 - box.left, y1 = a.bottom - box.top, x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top;
+        let p;
+        if (y2 > y1 + 4) { const k = Math.max(24, (y2 - y1) * 0.45); p = 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + k) + ' ' + x2 + ' ' + (y2 - k) + ' ' + x2 + ' ' + y2; }
+        else {   // side by side in one section: from the side of one to the side of the other
+          const right = b.left > a.left, sx = (right ? a.right : a.left) - box.left, ex = (right ? b.left : b.right) - box.left;
+          const sy = a.top + a.height / 2 - box.top, ey = b.top + b.height / 2 - box.top, m = (sx + ex) / 2;
+          p = 'M' + sx + ' ' + sy + ' C' + m + ' ' + sy + ' ' + m + ' ' + ey + ' ' + ex + ' ' + ey;
+        }
+        d += '<path data-a="' + r + '" data-b="' + n.dataset.id + '" d="' + p + '"/>';
+      }
+    });
+    svg.innerHTML = d;
+  }
+  function shown() { return document.querySelector('.tree.on'); }
+  function focus(id) {
+    const t = shown(); if (!t) return;
+    t.classList.toggle('focus', !!id);
+    t.querySelectorAll('.lines path').forEach(p => p.classList.toggle('hi', !!id && (p.dataset.a === id || p.dataset.b === id)));
+    t.querySelectorAll('.node').forEach(n => n.classList.toggle('sel', n.dataset.id === id));
+  }
+  function tab(name) {
+    document.querySelectorAll('.tree').forEach(t => t.classList.toggle('on', t.id === 'tree-' + name));
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === name));
+    draw(shown()); focus(null);
+  }
+  function open(id) {
+    const src = document.getElementById('i-' + id); if (!src) return;
+    body.innerHTML = src.innerHTML; cur = id;
+    back.classList.add('on'); document.body.classList.add('modal');
+    back.querySelector('.pop').scrollTop = 0; focus(id);
+  }
+  function close() { back.classList.remove('on'); document.body.classList.remove('modal'); cur = null; focus(null); if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => tab(b.dataset.t)));
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a.node, a.tl'); if (a) { e.preventDefault(); open(a.getAttribute('href').slice(3)); return; }
+    const tt = e.target.closest('a.tt'); if (tt) { e.preventDefault(); close(); tab(tt.getAttribute('href').slice(6)); document.getElementById('tree').scrollIntoView(); return; }
+    if (e.target === back || e.target.closest('.x')) close();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && cur) close(); });
+  document.querySelectorAll('.node').forEach(n => {
+    n.addEventListener('mouseenter', () => { if (!cur) focus(n.dataset.id); });
+    n.addEventListener('mouseleave', () => { if (!cur) focus(null); });
+  });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => draw(shown()), 120); });
+  draw(shown());
+  if (document.fonts) document.fonts.ready.then(() => draw(shown()));
+  const h = location.hash.match(/^#t-(.+)/); if (h) open(decodeURIComponent(h[1]));
+})();
+</script>
 </body>
 </html>
 `;
 fs.writeFileSync(path.join(ROOT, 'techs.html'), html);
+if (unknown.length) console.log('Needs not matched to a technology (left as text):', [...new Set(unknown)].join(' | '));
 
-// 3. plain text for any AI
+// 3. plain text for any AI: the tree, then every technology in full
 const strip = h => h.replace(/<tr>/g, '\n').replace(/<\/t[dh]>/g, ' | ').replace(/<li>/g, '\n- ').replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h\d|div|table)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\n\s*\n+/g, '\n\n').trim();
-let md = `# Technologies for the stars (Game Trial design preview)\n\nNone of this is in the game yet. The page: ${SITE}/techs.html . Every picture is linked and described in words.\n\n`;
-md += `## Balance\n\n${strip(balance)}\n\n`;
-md += `Tiers (proposal):\n${Object.values(TIER).map(v => '- ' + v).join('\n')}\n\n`;
-for (const [id, title] of SECS) {
-  md += `\n## ${title}\n\n`;
-  if (id === 'survive') md += strip(worlds) + '\n\n';
-  for (const t of TECHS.filter(x => x.sec === id)) {
-    md += `### ${t.name}\n${t.have ? 'In the game' : 'New'} · ${t.src === 'alien' ? 'Alien only' : t.src === 'both' ? 'Both' : 'Player research'}${t.race ? ' · ' + t.race : ''} · Tier ${t.tier}\n\n`;
+const nm = id => (N.get(id) || ALIEN_NODE[id].n).name;
+let md = `# Game Trial · Tech tree (text version)\n\nThe page: ${SITE}/techs.html (tap a technology to see it in full). Made by tools/render-techs.mjs from the game's own technologies (game.js), techs/data.js and techs/tree.js.\n\nStatus: [IN GAME] = in the game now (green on the page); [DESIGNED] = designed and refined, not in the game yet (yellow); [BRAINSTORM] = brainstormed, not refined (red). Every picture is linked and described in words.\n\n## The human tree\n\nBranches: ${TR.BRANCHES.map(b => b[1]).join(' · ')}.\n`;
+const SM = { green: 'IN GAME', yellow: 'DESIGNED', red: 'BRAINSTORM' };
+TR.ERAS.forEach((era, e) => {
+  const here = [...N.values()].filter(n => n.era === e); if (!here.length) return;
+  md += `\n### Era ${e + 1} · ${era}\n`;
+  for (const [b, bt] of TR.BRANCHES) for (const n of orderCell(here.filter(n => n.br === b)))
+    md += `- ${n.name} [${SM[n.st]}] (${bt})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}${n.loose ? ` · from the ${n.race}, not connected to the human tree` : ''}\n`;
+});
+md += `\n## The aliens' own trees\n\nStages: ${TR.ALIEN_STAGES.join(', ')}. [DESIGNED] ones humans can get from them; [BRAINSTORM] ones are theirs alone. Monsters have no technology.\n`;
+for (const T of AT) {
+  md += `\n### ${T.name}\n`;
+  for (const n of T.nodes) md += `- ${n.name} [${SM[n.st]}] (${TR.ALIEN_STAGES[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}${n.human ? ' · humans can get it' : ''}${n.does ? ': ' + n.does : ''}\n`;
+}
+md += `\n## Balance\n\n${strip(balance)}\n\n`;
+md += `\n## Every technology in full\n`;
+for (const n of [...N.values()].sort((a, b) => a.era - b.era)) {
+  md += `\n### ${n.name} [${SM[n.st]}]\n${TR.ERAS[n.era]} era · ${BRN[n.br]}${n.race ? ' · from the ' + n.race : ''}${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}\n\n`;
+  if (n.game) {
+    const g = n.game, fx = GAME.fx[g.id] || {};
+    if (fx.note) md += `Does: ${fx.note}${fx.vnote ? ' · ' + fx.vnote : ''}\n`;
+    for (const x of GAME.blds.filter(x => x.tech === g.id)) md += `- Building: ${x.name}${resTxt(x.cost) ? ' (' + resTxt(x.cost) + ')' : ''}${x.desc ? ': ' + x.desc : ''}\n`;
+    for (const x of GAME.units.filter(x => x.tech === g.id)) md += `- Troops: ${x.name}\n`;
+    for (const x of GAME.veh.filter(x => x.tech === g.id)) md += `- Vehicles: ${x.name} (carry ${x.cargo})\n`;
+  }
+  const t = n.design;
+  if (t) {
+    if (n.game) md += `\nProposed additions:\n`;
     if (t.for) md += `For: ${t.for}\n\n`;
     md += `Does: ${t.does}\n\n`;
     if (t.needs) md += `Needs: ${t.needs}\n\n`;
@@ -185,12 +426,12 @@ for (const [id, title] of SECS) {
     if (t.rcost) md += `Research: ${t.rcost}\n\n`;
     if (t.build) md += `Costs: ${t.build}\n\n`;
     if (t.trade) md += `Trade-off: ${t.trade}\n\n`;
-    md += `In the game:\n${t.game.map(g => '- ' + g).join('\n')}\n\nReal basis: ${t.real}\n\nPictures:\n`;
+    md += `In the game (proposal):\n${t.game.map(g => '- ' + g).join('\n')}\n\nReal basis: ${t.real}\n\nPictures:\n`;
     for (const [p, c, d] of t.pics) md += `- ${c} (${SITE}/techs/pics/${p}.jpg): ${d}\n`;
-    md += '\n';
   }
+  if (n.idea) md += `Does: ${n.idea.does}\nFrom the brainstorm: ${n.idea.from} (${SITE}/future.html)\n`;
 }
-md += `\n## Water as a resource (proposal)\n\n${strip(water).replace(/^Water as a resource \(proposal\)\s*/, '')}\n\n## Aliens in the galaxy\n\n${strip(galaxy).replace(/^The aliens in the galaxy\s*/, '')}\n\n## Questions\n\n${strip(questions).replace(/^Questions to settle here\s*/, '')}\n`;
+md += `\n## Which worlds need what\n\n${strip(worlds)}\n\n## Water as a resource (proposal)\n\n${strip(water).replace(/^Water as a resource \(proposal\)\s*/, '')}\n\n## Aliens in the galaxy\n\n${strip(galaxy).replace(/^The aliens in the galaxy\s*/, '')}\n\n## Questions\n\n${strip(questions).replace(/^Questions to settle here\s*/, '')}\n`;
 fs.writeFileSync(path.join(OUT, 'README.md'), md);
 fs.writeFileSync(path.join(OUT, 'techs-all.txt'), md);
 
