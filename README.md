@@ -14,6 +14,12 @@ traversable wormholes), techs learned from the aliens, defences against the mons
 will come out **together with the aliens**, once refined with the owner. Design page (plain HTML, readable by any AI):
 https://aycooper1-png.github.io/Game-Trial/techs.html
 
+## The galaxy (being designed, not in the game yet)
+A preview of the procedurally generated galaxy: about 1,000 stars, our solar system a third of the way out in a spiral
+arm, every other system with realistic planets and moons on elliptical orbits, and a card for every world (what it is
+like and what you need to settle it). One smooth zoom from your world out to the whole galaxy.
+https://aycooper1-png.github.io/Game-Trial/galaxy.html
+
 ## Alien designs (saved for later, not in the game yet)
 Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
 are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI

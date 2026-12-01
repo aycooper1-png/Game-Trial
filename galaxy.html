@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Game Trial · The galaxy (design preview)</title>
+<meta name="description" content="Design preview for the game Game Trial: a procedurally generated galaxy of about 1,000 stars with realistic planets and moons on elliptical orbits. Not in the game yet. The rules are written out in plain text in the About section of this page.">
+<style>
+  html, body { margin: 0; height: 100%; background: #03050b; color: #e8edf6; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; touch-action: none; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #bar { position: fixed; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: calc(8px + env(safe-area-inset-top)) 10px 8px; background: linear-gradient(#03050bee, #03050b00); z-index: 3; align-items: center; }
+  #bar b { font-size: 15px; margin-right: 4px; white-space: nowrap; }
+  @media (max-width: 759px) { #bar { gap: 5px; padding: calc(6px + env(safe-area-inset-top)) 6px 6px; } #bar b { display: none; } #bar button, #bar select { font-size: 13px; padding: 5px 8px; } #bar select { max-width: 120px; } }
+  button, select { font: inherit; color: #e8edf6; background: #18212fdd; border: 1px solid #2c3a52; border-radius: 9px; padding: 6px 10px; cursor: pointer; }
+  button:active { background: #24324a; }
+  button.on { border-color: #b48cff; color: #d9c6ff; }
+  select { max-width: 170px; }
+  #card { position: fixed; z-index: 4; background: #0e1420f2; border: 1px solid #26324a; border-radius: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; touch-action: pan-y; }
+  @media (min-width: 760px) { #card { right: 12px; top: 64px; bottom: 12px; width: 350px; } }
+  @media (max-width: 759px) { #card { left: 6px; right: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); max-height: 46vh; } }
+  #card .in { padding: 12px 14px 16px; }
+  #card h2 { margin: 0 0 2px; font-size: 19px; }
+  #card .sub { color: #9fb0c8; margin-bottom: 8px; }
+  #card .x { position: sticky; top: 0; float: right; margin: 8px 8px 0 0; padding: 2px 9px; }
+  .chips span { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 99px; border: 1px solid #2c3a52; margin: 0 4px 4px 0; color: #c9d4e6; }
+  .chips .bad { border-color: #6a3030; color: #ffb4a8; }
+  .chips .good { border-color: #2f5a42; color: #a6e8bf; }
+  .chips .alien { border-color: #5a3f86; color: #d9c6ff; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 6px 0; }
+  td { padding: 3px 4px; vertical-align: top; border-bottom: 1px solid #1d2738; }
+  td:first-child { color: #8ea0bb; width: 34%; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #1d2738; cursor: pointer; }
+  .row:active { background: #1a2436; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset -3px -3px 4px #0008; }
+  .row small { color: #8ea0bb; display: block; }
+  .row .tag { margin-left: auto; font-size: 11px; color: #8ea0bb; text-align: right; }
+  .settle { background: #12261b; border: 1px solid #234a32; border-radius: 9px; padding: 7px 9px; margin: 8px 0; }
+  .settle.no { background: #2a1616; border-color: #5a2a2a; }
+  .real { color: #a6e8bf; font-size: 12.5px; margin-top: 6px; }
+  .note { color: #9fb0c8; font-size: 12.5px; }
+  a { color: #8ec5ff; }
+  #hint { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 2; color: #cfd8e8; background: #0e1420cc; border: 1px solid #26324a; border-radius: 99px; padding: 6px 14px; font-size: 13px; pointer-events: none; transition: opacity .6s; white-space: nowrap; }
+  #intro { position: fixed; left: 0; right: 0; top: 30%; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: .5px; text-shadow: 0 2px 10px #000; pointer-events: none; z-index: 2; transition: opacity .8s; }
+  #about { position: fixed; inset: 0; z-index: 6; background: #070b13f5; overflow-y: auto; -webkit-overflow-scrolling: touch; display: none; touch-action: pan-y; }
+  #about .in { max-width: 820px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 18px 60px; }
+  #about h2 { color: #f2c14e; margin: 26px 0 6px; font-size: 19px; }
+  #about h1 { margin: 6px 0; }
+  #about li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="bar">
+  <b>The galaxy</b>
+  <button id="bHome" title="Fly to your home world">🌍 Home</button>
+  <button id="bSol" title="Fly to your solar system">☉ Our system</button>
+  <button id="bGal" title="See the whole galaxy">🌌 Galaxy</button>
+  <select id="bShow"><option value="">Show me a…</option></select>
+  <button id="bTime" title="How fast the planets go round">⏵ 1 yr = 2 min</button>
+  <button id="bAlien" title="Show where the aliens' places are kept (nothing appears in the game until you approve them)">👽</button>
+  <button id="bAbout">ⓘ About</button>
+</div>
+<div id="intro"></div>
+<div id="hint">Pinch or scroll to zoom · drag to move · tap a star or a world</div>
+<div id="card"><button class="x" id="cardX">✕</button><div class="in" id="cardIn"></div></div>
+
+<!-- Everything below is plain text, so any AI (and you) can read the rules without running the page. -->
+<div id="about"><div class="in">
+  <button id="aboutX" style="float:right">✕ Close</button>
+  <h1>The galaxy: design preview</h1>
+  <p><b>Not in the game yet.</b> This page shows how the galaxy for <a href="./">Game Trial</a> could be made. Everything is generated
+  from the map's seed (this page uses seed <span id="seedNo"></span>; add <code>?seed=7</code> to the address for another galaxy), so the same seed
+  always gives the same galaxy, and nothing has to be stored except what the player changes. Related pages:
+  <a href="techs.html">technologies for the stars</a>, <a href="aliens.html">alien designs</a>.</p>
+
+  <h2>What you decided (2026-11-30)</h2>
+  <ul>
+    <li>About 1,000 stars; one fixed galaxy per map seed.</li>
+    <li>Our solar system stays exactly as it is in the game, in a spiral arm about a third of the way out from the centre.</li>
+    <li>Rocky planets and moons can be settled when conditions allow; harsher worlds need technologies (see the
+      <a href="techs.html">technology page</a>). Humans can't land on gas or ice giants; later some aliens will, and you may learn it from them.</li>
+    <li>As many kinds of world as possible: every sensible mix of type, temperature, air, water, gravity and hazards, plus the rare ones
+      (eyeball, carbon, iron, hycean, two-sun, rogue, stripped core).</li>
+    <li>Realistic orbits (ellipses, following Kepler's laws), on fixed paths, so they cost almost nothing to work out.</li>
+    <li>One smooth zoom from your world out to the whole galaxy; tap a star to see its system and a card for each world.</li>
+    <li>No alien appears until you approve it. The 👽 button only shows where their places are kept.</li>
+  </ul>
+
+  <h2>How the galaxy is made</h2>
+  <ul>
+    <li><b>Shape:</b> a barred spiral 100,000 light-years across with four arms (a logarithmic spiral, 14° pitch), a bulge of old red and
+      orange stars in the middle, and a supermassive black hole at the centre. About 16% of the stars are in the bulge, 64% along the arms
+      and 20% scattered through the disc. With only 1,000 stars, neighbours are a few hundred to a few thousand light-years apart: a
+      shrunk-down galaxy, so every star can be a place worth visiting.</li>
+    <li><b>Stars, by how common they are:</b> red dwarfs (about 44%), orange dwarfs (20%), yellow Sun-like stars (13%), yellow-white (8%),
+      white (4%), white dwarfs (4%), red giants (2.5%), blue-white (1.5%), blue giants (0.3%), neutron stars (pulsars, 0.7%), black holes
+      (0.4%), and about a dozen rogue planets drifting with no star at all. The arms hold more young blue stars; the bulge more old red ones.
+      About 30% of ordinary stars have a companion: a close one (the planets circle both stars: <b>two-sun worlds</b>) or a far one.</li>
+    <li><b>Planets:</b> red dwarfs get 1 to 7 tightly packed planets (like TRAPPIST-1); Sun-like stars 2 to 9; blue stars 0 to 3, far out;
+      white dwarfs, neutron stars and red giants a few survivors; black holes none. Each planet is a little further out than the last
+      (×1.4 to ×2.1). Most orbits are nearly round; a few, mostly the outermost, are stretched ellipses. Asteroid belts sit in wide gaps
+      and beyond the last planet.</li>
+    <li><b>Temperature</b> comes from the star's brightness and the distance (the "equilibrium temperature"), plus the warming of the air
+      (a thick carbon-dioxide sky like Venus adds hundreds of degrees). Worlds close to dim stars are turned with one face always to the
+      star (tidally locked): a hot day side and a frozen night side.</li>
+    <li><b>Giants</b> form mostly beyond the "frost line", where ice can exist; gas giants nearer, ice giants further out. A few hot Jupiters
+      hug their stars. Giants have 1 to 6 moons: the innermost may be volcanic from tides (like Io), cold ones may hide oceans under ice
+      (like Europa), cold moons with air may be hazy methane worlds (like Titan), and rarely a big moon of a giant in the warm zone is
+      a living world of its own.</li>
+    <li><b>Air:</b> small worlds and hot small worlds lose their air; bigger ones keep more. Its make-up follows the world: carbon dioxide
+      or nitrogen on most; sulfur and acid clouds on hot thick-aired ones; hydrogen on hycean worlds; nitrogen and methane on cold moons;
+      breathable oxygen only where there is life.</li>
+    <li><b>Water:</b> liquid only between freezing and boiling (boiling higher under thick air); ice below; none or steam above. About 1 in 7
+      wet worlds is an ocean world. Cold worlds big enough, or heated by tides, may hide an ocean under the ice.</li>
+    <li><b>Life:</b> only on temperate worlds with liquid water, air and land or sea, around steady stars (not blue giants, white dwarfs,
+      neutron stars or red giants): roughly a third of them. Most living worlds have breathable air.</li>
+    <li><b>Rare worlds:</b> eyeball worlds (locked worlds round red dwarfs, open sea at the sunny centre ringed by land, ice everywhere else);
+      carbon worlds (round carbon-rich stars: graphite, tar and diamond); iron worlds (mostly metal); hycean worlds (deep warm oceans under
+      hydrogen air); stripped cores (giants burnt down to their metal hearts by their star); two-sun worlds; rogue planets.</li>
+    <li><b>Our solar system</b> is not generated: it is the game's own (Vulcan, Home and the Moon, Aries, Zeus with Hephaestus, Athena and
+      Hermes, Poseidon with Triton and Amphitrite, and the far world, which differs in every game).</li>
+  </ul>
+
+  <h2>What each world's card tells you</h2>
+  <p>Its kind, temperature (day and night where it matters), size and gravity, air and how thick it is, water, life, hazards, how long its
+  year is, the likely resources (only today's resources: stone, iron, gold, uranium, silicon, cobalt, oil, wood, farmland; water marked as
+  proposed), the proposed map size (it follows the world's size: your world is 1,000 × 1,000 tiles), and what you need to settle it.</p>
+
+  <h2>Keeping the game fast (for when it goes into the game)</h2>
+  <ul>
+    <li>Each star is only a seed number until someone looks at it; its system is made in a fraction of a millisecond when needed and
+      can be thrown away again (the same seed makes it again).</li>
+    <li>Orbits are formulas of time, not a physics simulation: working out where every planet is costs nothing more for a large galaxy.</li>
+    <li>A world gets a full map only when it is settled. Worlds you aren't watching run as summaries (production, growth, and wars, as you
+      decided), and only the world on screen runs in full.</li>
+    <li>The galaxy picture is drawn once and reused; only the stars near the screen are drawn each frame.</li>
+  </ul>
+
+  <h2>This galaxy in numbers</h2>
+  <div id="stats">Counting…</div>
+
+  <h2>Questions for you</h2>
+  <ol>
+    <li>Does it look right, and is the variety of worlds what you hoped for? Is any kind of world missing?</li>
+    <li>Size: 1,000 stars across 100,000 light-years puts stars far apart. Keep the real size (long trips, the Alcubierre drive and wormholes
+      matter a lot), or shrink the galaxy so neighbours are closer?</li>
+    <li>Planets in the game move round their stars. Is 1 year = 12 minutes (the game's current year for your world) right for every system?
+      (This page can run faster to show the orbits.)</li>
+    <li>Map sizes: a world's map follows its size (the Moon about 270 tiles across, a super-Earth up to 2,000). Is that right, or should
+      small worlds have bigger maps so they are still fun to play?</li>
+    <li>Should the galaxy be the same for both players in multiplayer (yes, I'd say: it comes from the shared map seed)?</li>
+  </ol>
+</div></div>
+
+<script>
+'use strict';
+// =====================================================================================================
+// Galaxy preview for Game Trial. Plain script, no libraries. Everything comes from SEED.
+// Units: star positions in light-years (ly); orbits in astronomical units (AU); the camera works in AU.
+// =====================================================================================================
+const SEED = (+new URLSearchParams(location.search).get('seed')) || 42;
+const LY = 63241.1, RE = 4.2635e-5, RSUN = 0.00465, RG = 50000;   // AU per ly, Earth radius in AU, Sun radius in AU, galaxy radius (ly)
+const TAU = Math.PI * 2;
+
+// ---------- random numbers ----------
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function RNG(...k) {
+  const f = mulberry32(hashStr(SEED + ':' + k.join(':')));
+  for (let i = 0; i < 3; i++) f();
+  const o = () => f();
+  o.range = (a, b) => a + f() * (b - a);
+  o.int = (a, b) => a + Math.floor(f() * (b - a + 1));
+  o.chance = q => f() < q;
+  o.pick = a => a[Math.floor(f() * a.length)];
+  o.gauss = () => { let u = 0; while (!u) u = f(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * f()); };
+  o.logr = (a, b) => Math.exp(Math.log(a) + f() * (Math.log(b) - Math.log(a)));
+  return o;
+}
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+// ---------- names (the game's own syllables) ----------
+const SYL = ['ka', 've', 'lor', 'zan', 'tor', 'mi', 'rah', 'eth', 'os', 'qua', 'dri', 'sel', 'nor', 'vy', 'tha', 'ix', 'um', 'pe', 'gor', 'lia', 'ser', 'an', 'kel', 'oth', 'yr', 'bel'];
+const usedNames = new Set(['Sun']);
+function makeName(r) {
+  for (let tries = 0; tries < 20; tries++) {
+    let w = ''; const n = 2 + (r() < 0.35 ? 1 : 0);
+    for (let k = 0; k < n; k++) w += SYL[(r() * SYL.length) | 0];
+    w += ['', '', 'on', 'ar', 'is', 'us', 'a', 'ia'][(r() * 8) | 0];
+    w = w[0].toUpperCase() + w.slice(1);
+    if (!usedNames.has(w)) { usedNames.add(w); return w; }
+  }
+  return 'GT-' + ((r() * 9000) | 0 + 1000);
+}
+
+// ---------- star kinds ----------
+const CLS = {
+  O:  { n: 'Blue giant (O)',              m: [18, 50],    L: [3e4, 5e5],     r: [8, 15],      col: '#9db4ff', px: 3.4 },
+  B:  { n: 'Blue-white star (B)',         m: [3, 15],     L: [100, 2e4],     r: [2.5, 7],     col: '#aec2ff', px: 2.8 },
+  A:  { n: 'White star (A)',              m: [1.6, 2.4],  L: [8, 40],        r: [1.6, 2.2],   col: '#d8e2ff', px: 2.2 },
+  F:  { n: 'Yellow-white star (F)',       m: [1.05, 1.5], L: [1.6, 5],       r: [1.1, 1.5],   col: '#f8f6ff', px: 1.9 },
+  G:  { n: 'Yellow star (G), like the Sun', m: [0.85, 1.1], L: [0.6, 1.4],   r: [0.9, 1.1],   col: '#fff1d2', px: 1.8 },
+  K:  { n: 'Orange dwarf (K)',            m: [0.55, 0.85], L: [0.08, 0.5],   r: [0.6, 0.9],   col: '#ffcd92', px: 1.6 },
+  M:  { n: 'Red dwarf (M)',               m: [0.08, 0.5], L: [0.0008, 0.05], r: [0.1, 0.5],   col: '#ff9466', px: 1.25 },
+  WD: { n: 'White dwarf',                 m: [0.5, 1.1],  L: [0.0005, 0.01], r: [0.008, 0.014], col: '#eef4ff', px: 1.15 },
+  RG: { n: 'Red giant',                   m: [0.9, 3],    L: [100, 1500],    r: [20, 120],    col: '#ff8a50', px: 2.8 },
+  NS: { n: 'Neutron star (a pulsar)',     m: [1.3, 2],    L: [0.00001, 0.0001], r: [0.000016, 0.000016], col: '#bfe6ff', px: 1.4 },
+  BH: { n: 'Black hole',                  m: [5, 25],     L: [0, 0],         r: [0.00004, 0.00012], col: '#ffb070', px: 2 },
+  RP: { n: 'Rogue planet (no star)',      m: [0, 0],      L: [0, 0],         r: [0, 0],       col: '#7d8fa6', px: 1.1 },
+  SMBH: { n: 'Supermassive black hole',   m: [4e6, 4e6],  L: [0, 0],         r: [17, 17], col: '#ffb070', px: 4 },
+};
+const WEIGHTS = {
+  arm:   { O: 0.6, B: 2.6, A: 5, F: 9, G: 13, K: 19, M: 41, WD: 3.5, RG: 2.2, NS: 0.9, BH: 0.4, RP: 1.2 },
+  bulge: { O: 0, B: 0.2, A: 1, F: 4, G: 9, K: 24, M: 46, WD: 6, RG: 8, NS: 0.6, BH: 0.5, RP: 0.7 },
+  disk:  { O: 0.1, B: 0.8, A: 3.5, F: 8, G: 14, K: 21, M: 45, WD: 4.5, RG: 2, NS: 0.6, BH: 0.4, RP: 1.4 },
+};
+function pickW(r, w) { let t = 0; for (const k in w) t += w[k]; let u = r() * t; for (const k in w) { u -= w[k]; if (u <= 0) return k; } return 'M'; }
+function hexRgb(h) { return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]; }
+
+// ---------- the galaxy's shape ----------
+const ARMS = 4, PITCH = 14 * Math.PI / 180, R0 = 2200;
+function armAngle(r, k) { return k * TAU / ARMS + Math.log(r / R0) / Math.tan(PITCH); }
+
+// ---------- making the stars ----------
+const stars = [];
+function makeStar(id, x, y, cls, r) {
+  const C = CLS[cls];
+  const st = { id, x, y, cls, name: '', sys: null, alien: [] };
+  const t = r();
+  st.mass = lerp(C.m[0], C.m[1], t);
+  st.L = C.L[0] ? Math.exp(lerp(Math.log(C.L[0]), Math.log(C.L[1]), t)) : 0;
+  st.rad = lerp(C.r[0], C.r[1], t);
+  st.col = C.col;
+  st.carbonRich = r() < 0.07;
+  if ('FGKM'.includes(cls) && r() < 0.3) {          // a companion star
+    const c2 = r() < 0.7 ? 'M' : r() < 0.5 ? 'K' : cls;
+    const close = r() < 0.4;
+    const C2 = CLS[c2], t2 = r() * 0.8;
+    st.bin = { cls: c2, close, sep: close ? lerp(0.04, 0.3, r()) : lerp(40, 600, r()), mass: lerp(C2.m[0], C2.m[1], t2),
+               L: Math.exp(lerp(Math.log(C2.L[0]), Math.log(C2.L[1]), t2)), rad: lerp(C2.r[0], C2.r[1], t2), col: C2.col, ph: r() * TAU };
+    if (st.bin.mass > st.mass) { st.bin.mass = st.mass * 0.8; st.bin.L = Math.min(st.bin.L, st.L * 0.7); }
+  }
+  return st;
+}
+function buildStars() {
+  const r = RNG('stars');
+  // the Sun: a third of the way out, on arm 0
+  const sr = RG / 3, sa = armAngle(sr, 0);
+  const sun = makeStar(0, Math.cos(sa) * sr, Math.sin(sa) * sr, 'G', () => 0.5);
+  Object.assign(sun, { name: 'Sun', mass: 1, L: 1, rad: 1, bin: null, sol: true, col: '#fff1d2', carbonRich: false });
+  stars.push(sun);
+  // the heart of the galaxy
+  const hole = makeStar(1, 0, 0, 'SMBH', r); hole.name = 'The Heart'; hole.bin = null; stars.push(hole);
+  let id = 2;
+  while (stars.length < 1000) {
+    const u = r(); let x, y, region;
+    if (u < 0.16) {                       // the bulge, a little stretched into a bar
+      region = 'bulge';
+      const rr = Math.abs(r.gauss()) * 3200 + 300, a = r() * TAU;
+      x = Math.cos(a) * rr * 1.45; y = Math.sin(a) * rr * 0.8;
+      const ba = 0.5; [x, y] = [x * Math.cos(ba) - y * Math.sin(ba), x * Math.sin(ba) + y * Math.cos(ba)];
+    } else if (u < 0.8) {                 // the spiral arms
+      region = 'arm';
+      const rr = clamp(3000 - Math.log(1 - r() * (1 - Math.exp(-(RG - 3000) / 15000))) * 15000, 3000, RG);
+      const a = armAngle(rr, r.int(0, ARMS - 1)) + r.gauss() * 0.2;
+      const j = rr + r.gauss() * 700;
+      x = Math.cos(a) * j; y = Math.sin(a) * j;
+    } else {                              // scattered through the disc
+      region = 'disk';
+      const rr = Math.sqrt(r()) * RG * 0.98 + 1500, a = r() * TAU;
+      x = Math.cos(a) * rr; y = Math.sin(a) * rr;
+    }
+    if (Math.hypot(x - sun.x, y - sun.y) < 450) continue;
+    const st = makeStar(id, x, y, pickW(r, WEIGHTS[region]), r);
+    st.region = region;
+    st.name = makeName(r);
+    stars.push(st); id++;
+  }
+  stars.forEach(s => s.dist = Math.hypot(s.x - sun.x, s.y - sun.y));
+}
+
+// =====================================================================================================
+// Worlds: types, and the rules that make them
+// =====================================================================================================
+const TYPES = {
+  terran:   { n: 'Earth-like world',      c: '#4f8fd0', blurb: 'Seas, continents and native life. The air is breathable.', real: 'Earth; Kepler-452b is a candidate "Earth cousin".' },
+  seas:     { n: 'Lifeless sea world',    c: '#4f7fb8', blurb: 'Seas and bare continents, but nothing lives here and the air can\'t be breathed.', real: 'Early Earth, before life made oxygen.' },
+  ocean:    { n: 'Ocean world',           c: '#2d6cc0', blurb: 'Water covers almost everything; a few islands at most.', real: 'TOI-1452b and Kepler-138d are candidates.' },
+  desert:   { n: 'Desert world',          c: '#d2a564', blurb: 'Sand, rock and dry salt flats under warm skies.', real: 'Venus may have been one before it overheated; many worlds near their stars\' warm edge.' },
+  colddes:  { n: 'Cold desert',           c: '#c06d45', blurb: 'Thin air, rusty dust, old canyons and frozen poles.', real: 'Mars (Aries in the game).' },
+  tundra:   { n: 'Tundra world',          c: '#a9bcc2', blurb: 'Frozen plains, glaciers and short cold summers.', real: 'Earth\'s ice ages; Kepler-186f may be like this.' },
+  ice:      { n: 'Ice world',             c: '#d7e6f2', blurb: 'Frozen solid: nitrogen, water and methane ice.', real: 'Pluto, Eris.' },
+  iceocean: { n: 'Ice shell over an ocean', c: '#bcd8ee', blurb: 'A cracked crust of ice over a hidden ocean of liquid water.', real: 'Europa and Enceladus.' },
+  barren:   { n: 'Barren rock',           c: '#9a9590', blurb: 'No air, no water: dust, craters and rock.', real: 'Mercury, the Moon.' },
+  lava:     { n: 'Lava world',            c: '#e0571f', blurb: 'So hot the surface is molten: seas of glowing lava.', real: '55 Cancri e, CoRoT-7b.' },
+  scorch:   { n: 'Scorched world',        c: '#9c5a3c', blurb: 'Baked rock under a fierce star. Metals soften in the day.', real: 'Mercury\'s day side; GJ 1132b.' },
+  venus:    { n: 'Greenhouse world',      c: '#e3c77a', blurb: 'Crushing hot air and acid clouds trap the heat.', real: 'Venus.' },
+  iron:     { n: 'Iron world',            c: '#8a8d93', blurb: 'Mostly metal: a huge iron core with a thin crust.', real: 'Mercury is two-thirds iron; KOI-1843.03 is denser still.' },
+  carbon:   { n: 'Carbon world',          c: '#3f3a37', blurb: 'Graphite plains, tar seas and diamond under the crust, round a carbon-rich star.', real: 'Predicted round carbon-rich stars; 55 Cancri e was once thought to be one.' },
+  hycean:   { n: 'Hycean world',          c: '#3fa5a8', blurb: 'A deep, warm ocean under a thick hydrogen sky.', real: 'K2-18b (signs seen by the James Webb telescope, 2023).' },
+  eyeball:  { n: 'Eyeball world',         c: '#6db0c8', blurb: 'One face always to its red star: open sea at the sunny centre, a ring of land, ice everywhere else.', real: 'Proxima Centauri b and TRAPPIST-1e may be like this.' },
+  stripped: { n: 'Stripped core',         c: '#9b8d7f', blurb: 'What is left of a giant planet burnt down to its metal heart by its star.', real: 'TOI-849b.' },
+  volcanic: { n: 'Volcanic moon',         c: '#e4c84a', blurb: 'Squeezed by its giant\'s tides into constant eruptions.', real: 'Io.' },
+  titan:    { n: 'Hazy methane world',    c: '#d79a4a', blurb: 'Thick orange haze, methane rain and lakes, ice as hard as rock.', real: 'Titan.' },
+  rogue:    { n: 'Rogue planet',          c: '#4b5a6e', blurb: 'Drifting through the dark with no star. Frozen on top, perhaps warm deep down.', real: 'Billions are thought to drift free; OTS 44 is one.' },
+  gas:      { n: 'Gas giant',             c: '#c9a678', blurb: 'A giant of hydrogen and helium with no surface to stand on.', real: 'Jupiter, Saturn.' },
+  hotjup:   { n: 'Hot Jupiter',           c: '#c9763e', blurb: 'A gas giant so close to its star that its clouds glow and its air streams away.', real: '51 Pegasi b, the first planet found round a Sun-like star.' },
+  icegiant: { n: 'Ice giant',             c: '#7cc4d6', blurb: 'A giant of water, ammonia and methane ices under hydrogen air.', real: 'Uranus, Neptune.' },
+  home:     { n: 'Your home world',       c: '#4f8fd0', blurb: 'Where it all began.', real: '' },
+};
+
+// survival technologies (the technology design page)
+const TECH = {
+  bubble: 'Bubble Habitats', recycle: 'Closed-loop water recycling', sea: 'Seasteading', geo: 'Geothermal heating',
+  subice: 'Sub-ice habitats', drill: 'Nuclear melt drills', ceramics: 'Heat-proof ceramics', radiator: 'Heat-pipe radiators',
+  magnet: 'Magnetic shielding', exo: 'Powered exoskeletons', aerostat: 'Aerostat cities', scrub: 'Atmospheric scrubbers',
+  xeno: 'Xenobiology', flare: 'Flare shelters', pressure: 'Pressure habitats', oxygen: 'Oxygen extraction', fusion: 'Fusion power',
+  grow: 'Grow-light farms', deep: 'Deep-core mining', terminator: 'Terminator cities',
+};
+
+function radiusOf(b) {
+  if (b.kind === 'gas' || b.kind === 'ice') return b.R;
+  let R = Math.pow(b.mass, 0.27);
+  if (b.iron) R *= 0.8; else if (b.carbon) R *= 1.05; else if (b.hycean) R = 1.6 * Math.pow(b.mass, 0.3); else if (b.stripped) R *= 0.85;
+  return R;
+}
+const tempWord = T => T > 600 ? 'scorching' : T > 330 ? 'hot' : T > 295 ? 'warm' : T > 262 ? 'temperate' : T > 210 ? 'cold' : 'frozen';
+const presWord = p => p <= 0.0005 ? 'no air' : p < 0.1 ? 'very thin air' : p < 0.5 ? 'thin air' : p < 2 ? 'Earth-like air' : p < 20 ? 'thick air' : 'crushing air';
+
+// Works out everything about a world from its orbit, size and a few flags (the rules on the About page).
+function derive(b) {
+  const r = b.r;
+  const st = b.star, host = b.parent || b;
+  const Ltot = st.L + (st.bin && st.bin.close ? st.bin.L : 0);
+  const a = host.a;
+  const isRogue = st.cls === 'RP';
+  b.Teq = isRogue ? 0 : 255 * Math.pow(Math.max(Ltot, 1e-9), 0.25) / Math.sqrt(a);
+  if (b.kind === 'gas' || b.kind === 'ice') {
+    b.T = Math.max(b.Teq, b.kind === 'gas' ? 110 : 60);
+    b.type = b.kind === 'ice' ? 'icegiant' : b.Teq > 900 ? 'hotjup' : 'gas';
+    b.g = b.mass / (b.R * b.R);
+    b.p = Infinity; b.air = b.kind === 'ice' ? 'hydrogen, helium and methane' : 'hydrogen and helium';
+    b.water = b.kind === 'ice' ? 'deep water and ammonia ices inside' : b.Teq < 300 ? 'water clouds deep down' : 'none';
+    b.hazards = ['no surface', 'crushing depths', 'radiation belts'];
+    if (b.type === 'hotjup') b.hazards.push('extreme heat');
+    b.life = false;
+    finish(b); return;
+  }
+  b.R = radiusOf(b);
+  b.g = b.mass / (b.R * b.R);
+  // the air
+  if (b.forceP !== undefined) b.p = b.forceP;
+  else if (b.rogueWorld) b.p = r.chance(0.35) ? r.logr(5, 80) : 0;            // a thick hydrogen blanket keeps some rogues warm below
+  else if (b.mass < 0.12 || (b.Teq > 800 && b.mass < 2.5) || b.stripped) b.p = (b.Teq < 120 && b.mass > 0.015 && r.chance(0.3)) ? r.range(1, 2) : 0;
+  else b.p = clamp(Math.pow(10, Math.log10(b.mass) * 0.9 + r.gauss() * 1.0), 0.003, 180);
+  if (b.hycean) b.p = Math.max(b.p, r.range(10, 60));
+  // what the air is made of (before life)
+  let comp, gh;
+  if (b.p <= 0.0005) { comp = 'none'; gh = 0; }
+  else if (b.rogueWorld) { comp = 'hydrogen'; gh = 60 * Math.sqrt(b.p); }
+  else if (b.hycean) { comp = 'hydrogen'; gh = 60 * Math.sqrt(b.p); }
+  else if (b.carbon) { comp = 'carbon monoxide and methane haze'; gh = 20 * Math.sqrt(b.p); }
+  else if (b.tidal && b.p > 0) { comp = 'sulfur dioxide'; gh = 10 * Math.sqrt(b.p); }
+  else if (b.Teq < 130) { comp = 'nitrogen and methane'; gh = 12 * Math.sqrt(b.p); }
+  else if (b.p >= 20 || (b.Teq > 300 && b.p > 3)) { comp = 'carbon dioxide with sulfuric acid clouds'; gh = 33 * Math.pow(b.p, 0.6); }
+  else { comp = r.pick(['carbon dioxide', 'nitrogen', 'nitrogen and carbon dioxide']); gh = (comp === 'nitrogen' ? 22 : 33) * Math.pow(b.p, 0.55); }
+  b.T = b.rogueWorld ? (b.p > 0 ? 40 + gh * 3 : r.range(30, 50)) : Math.max(b.Teq + gh, isRogue ? 30 : 0);
+  if (b.tidal) b.T += 20;
+  // tidally locked worlds: a hot day side and a cold night side (thick air evens it out)
+  b.locked = !b.parent && !b.rogueWorld && ((st.mass < 0.6 && a < 0.25) || a < 0.06);
+  // water
+  const boil = 373 + 45 * Math.log10(Math.max(b.p, 1));
+  b.wf = 0;
+  if (b.forceWater !== undefined) { b.wf = b.forceWater; }
+  else if (b.p > 0.006 && b.T > 273 && b.T < boil && !b.carbon) {
+    b.wf = r.chance(0.15) ? r.range(0.93, 1) : r.chance(0.3) ? r.range(0, 0.04) : r.range(0.05, 0.85);
+  }
+  if (b.hycean) b.wf = 1;
+  b.subOcean = !b.wf && b.T < 273 && !b.carbon && ((b.mass > 0.4 && r.chance(0.25)) || (b.parent && b.mass > 0.004 && r.chance(b.tidalWarm ? 0.6 : 0.3)) || (b.rogueWorld && b.p > 0) || b.forceSub);
+  // life
+  const steady = !['O', 'B', 'WD', 'NS', 'RG', 'BH', 'RP'].includes(st.cls);
+  b.life = b.forceLife !== undefined ? b.forceLife : (b.wf > 0.05 && b.T > 262 && b.T < 330 && b.p > 0.3 && b.p < 6 && steady && !b.hycean && r.chance(0.35));
+  b.o2 = b.life && (b.forceO2 || r.chance(0.7));
+  if (b.o2) comp = 'nitrogen and oxygen (breathable)';
+  b.air = comp;
+  // water words
+  if (b.hycean) b.water = 'a planet-wide ocean hundreds of km deep';
+  else if (b.wf >= 0.93) b.water = 'ocean everywhere (' + Math.round(b.wf * 100) + '%)';
+  else if (b.wf > 0.05) b.water = 'seas cover ' + Math.round(b.wf * 100) + '%';
+  else if (b.wf > 0) b.water = 'a few lakes';
+  else if (b.subOcean) b.water = 'an ocean under the ice';
+  else if (b.T < 273 && !b.carbon && (b.T < 200 || b.p > 0.005)) b.water = b.T < 160 ? 'ice everywhere' : 'ice caps';
+  else if (b.T < 273 && !b.carbon) b.water = 'ice in shadowed craters';
+  else if (b.T > boil && b.p > 1) b.water = 'only steam';
+  else b.water = 'none';
+  // the kind of world
+  b.type = classify(b);
+  // hazards
+  const H = [];
+  if (b.type === 'lava' || b.type === 'volcanic' || b.tidal) H.push('volcanoes');
+  if (b.T > 330) H.push('extreme heat'); else if (b.T < 220) H.push('extreme cold');
+  if (b.p >= 20) H.push('crushing air');
+  if (/sulfur|carbon monoxide/.test(b.air) || (b.air === 'carbon dioxide' && b.p > 0.5) || (b.air.indexOf('carbon dioxide') >= 0 && b.p > 2)) H.push('toxic air');
+  if (b.g > 1.5) H.push('heavy gravity');
+  if (st.cls === 'NS') H.push('pulsar radiation');
+  if (st.cls === 'M' && !b.parent && a < 0.3) H.push('stellar flares');
+  if (b.parent && b.parent.kind !== 'rocky' && b.ma < 12 * b.parent.R * RE) H.push('radiation belts');
+  if (b.p < 0.01 && !H.includes('pulsar radiation')) H.push('cosmic radiation');
+  if (b.locked && b.p < 2) H.push('day–night extremes');
+  if (b.p > 2 && b.T > 280 && b.T < 600) H.push('storms');
+  if (b.life) H.push('native life (germs too)');
+  if (b.rogueWorld) H.push('eternal night');
+  b.hazards = H;
+  finish(b);
+}
+
+function classify(b) {
+  if (b.rogueWorld) return 'rogue';
+  if (b.stripped) return 'stripped';
+  if (b.iron) return 'iron';
+  if (b.carbon) return 'carbon';
+  if (b.hycean) return 'hycean';
+  if (b.T > 1000) return 'lava';
+  if (b.tidal && b.mass > 0.003) return 'volcanic';
+  if (b.p >= 15 && b.T > 450) return 'venus';
+  if (b.T > 450) return 'scorch';
+  if (b.locked && b.star.cls === 'M' && b.Teq > 180 && b.Teq < 330 && b.p > 0.1) return 'eyeball';
+  if (b.air === 'nitrogen and methane' && b.p > 0.5) return 'titan';
+  if (b.wf >= 0.93) return 'ocean';
+  if (b.wf > 0.05) return b.life ? 'terran' : 'seas';
+  if (b.life) return 'terran';
+  if (b.p < 0.006) return b.subOcean ? 'iceocean' : b.T < 160 ? 'ice' : 'barren';
+  if (b.subOcean) return 'iceocean';
+  if (b.T < 160) return 'ice';
+  if (b.T < 262) return (b.p > 0.2 && b.T > 215) ? 'tundra' : b.p < 0.2 ? 'colddes' : 'ice';
+  return 'desert';
+}
+
+// what you need to settle a world, its resources, and its map size
+function finish(b) {
+  const T = [], st = b.star, t = b.type;
+  if (b.kind !== 'rocky') {
+    b.land = false;
+    b.landWhy = 'Humans can\'t land on a giant. Only with hot-hydrogen floatships, an alien technology (the Lumen).';
+  } else {
+    b.land = true;
+    if (t === 'rogue') { T.push('fusion', 'grow', 'bubble'); if (b.subOcean) T.push('drill'); }
+    if (t === 'stripped' || t === 'iron') T.push('ceramics', 'deep');
+    if (t === 'carbon') T.push('oxygen', 'ceramics');
+    if (t === 'hycean') T.push('pressure', 'sea');
+    if (b.p >= 20 && !b.hycean) T.push('aerostat');
+    if (!b.o2 && !T.includes('aerostat') && !b.hycean) T.push('bubble');
+    if (/sulfur|acid|carbon monoxide/.test(b.air) && !T.includes('aerostat')) T.push('scrub');
+    if (b.T > 450 && !T.includes('ceramics')) T.push('ceramics');
+    if (b.T > 700 && !b.locked) T.push('radiator');
+    if (b.locked && b.T > 400) T.push('radiator');
+    if ((t === 'desert' || (b.T > 320 && b.wf < 0.05)) && !T.includes('recycle')) T.push('recycle');
+    if (t === 'ocean') T.push('sea');
+    if (b.T < 240 && t !== 'rogue') T.push('geo');
+    if (t === 'ice' || t === 'iceocean') T.push('subice');
+    if (t === 'iceocean') T.push('drill');
+    if (b.hazards.includes('pulsar radiation') || b.hazards.includes('radiation belts') || t === 'volcanic') T.push('magnet');
+    if (b.hazards.includes('stellar flares')) T.push('flare');
+    if (t === 'eyeball') T.push('terminator');
+    if (b.g > 1.5) T.push('exo');
+    if (b.life) T.push('xeno');
+    b.techs = [...new Set(T)];
+  }
+  // resources (only today's resources; water as proposed)
+  const res = [];
+  if (b.kind !== 'rocky') res.push('nothing you can mine (clouds of hydrogen; later, perhaps fuel)');
+  else {
+    res.push('stone');
+    if (['iron', 'stripped'].includes(t)) res.push('iron (rich)', 'cobalt (rich)', 'gold', 'uranium');
+    else res.push('iron');
+    if (['volcanic', 'lava', 'scorch'].includes(t)) res.push('cobalt', 'uranium');
+    if (['desert', 'colddes', 'carbon', 'lava', 'scorch'].includes(t)) res.push('silicon');
+    if (b.mass > 1.5 && !res.includes('gold')) res.push('gold');
+    if (b.life) res.push('wood', 'oil', 'farmland');
+    if (t === 'carbon') res.push('oil (tar seas)');
+    if (t === 'titan') res.push('oil (methane lakes)');
+    if (b.wf > 0 || b.subOcean || /ice/.test(b.water)) res.push('water (proposed)');
+  }
+  b.res = res;
+  b.map = b.kind === 'rocky' ? clamp(Math.round(b.R * 1000 / 10) * 10, 150, 2000) : 0;
+}
+
+// ---------- making a system ----------
+function bodyName(st, i) { return st.name + ' ' + 'bcdefghijklmnop'[i]; }
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+function newBody(st, r, o) {
+  return Object.assign({ star: st, r, kind: 'rocky', e: 0, w: r() * TAU, M0: r() * TAU, moons: [], spin: r() * TAU }, o);
+}
+function period(a, M) { return Math.sqrt(a * a * a / Math.max(M, 1e-9)); }   // years
+
+function makeMoons(st, p, r) {
+  if (p.kind === 'rocky') {
+    if (p.rogueWorld || !r.chance(0.35) || p.a < 0.05) return;
+    const n = r.chance(0.7) ? 1 : 2;
+    let ma = p.R * RE * r.range(14, 30);
+    for (let k = 0; k < n; k++) {
+      const m = newBody(st, RNG('moon', st.id, p.i, k), { parent: p, mass: r.logr(0.0008, 0.015), ma, e: r.range(0, 0.05), i: k });
+      m.name = p.name + ' ' + ROMAN[k];
+      m.P = period(ma, (p.mass + m.mass) * 3.003e-6);
+      p.moons.push(m); ma *= r.range(1.6, 2.4);
+    }
+  } else {
+    const n = p.kind === 'gas' ? r.int(1, 6) : r.int(1, 4);
+    let ma = p.R * RE * r.range(4, 6.5);
+    for (let k = 0; k < n; k++) {
+      const big = r.chance(0.07);
+      const m = newBody(st, RNG('moon', st.id, p.i, k), { parent: p, mass: big ? r.range(0.1, 0.5) : r.logr(0.0004, 0.03), ma, e: r.range(0, 0.03), i: k });
+      m.name = p.name + ' ' + ROMAN[k];
+      m.tidal = k === 0 && ma < 8 * p.R * RE && r.chance(0.55);
+      m.tidalWarm = k <= 1;
+      m.P = period(ma, (p.mass + m.mass) * 3.003e-6);
+      p.moons.push(m); ma *= r.range(1.4, 1.9);
+    }
+  }
+}
+
+function genSys(st) {
+  if (st.sys) return st.sys;
+  const r = RNG('sys', st.id);
+  const S = { bodies: [], belts: [] };
+  st.sys = S;
+  if (st.sol) { solSystem(st, S); return S; }
+  if (st.cls === 'BH' || st.cls === 'SMBH') return S;
+  if (st.cls === 'RP') {
+    const b = newBody(st, RNG('w', st.id, 0), { a: 0, i: 0, rogueWorld: true, mass: r.logr(0.3, 8) });
+    b.name = st.name; S.bodies.push(b);
+    makeMoons(st, Object.assign(b, { R: radiusOf(b) }), r);
+    if (r.chance(0.4)) { const m = newBody(st, RNG('moon', st.id, 0, 0), { parent: b, mass: r.logr(0.001, 0.02), ma: b.R * RE * 20, e: 0.02, i: 0, name: st.name + ' I' }); m.P = period(m.ma, b.mass * 3.003e-6); b.moons = [m]; }
+    deriveAll(S); applyAliens(st, S, r); return S;
+  }
+  const C = st.cls, Ltot = st.L + (st.bin && st.bin.close ? st.bin.L : 0), Mtot = st.mass + (st.bin && st.bin.close ? st.bin.mass : 0);
+  const N = C === 'O' || C === 'B' ? r.int(0, 3) : C === 'A' ? r.int(1, 6) : C === 'M' ? r.int(1, 7) : C === 'WD' ? r.int(0, 2) : C === 'RG' ? r.int(1, 5) : C === 'NS' ? r.int(0, 3) : r.int(2, 9);
+  let a = C === 'M' ? r.range(0.012, 0.05) : C === 'K' ? r.range(0.03, 0.2) : C === 'G' || C === 'F' ? r.range(0.05, 0.4) : C === 'A' ? r.range(0.1, 0.6)
+    : C === 'O' || C === 'B' ? r.range(2, 8) : C === 'RG' ? r.range(1.6, 4) : C === 'WD' ? r.range(0.01, 2) : r.range(0.2, 1);
+  a = Math.max(a, st.rad * RSUN * 4);
+  if (st.bin && st.bin.close) a = Math.max(a, st.bin.sep * 3.5);
+  const amax = st.bin && !st.bin.close ? st.bin.sep / 3 : 200;
+  const frost = 2.7 * Math.sqrt(Math.max(Ltot, 0.0005));
+  let prev = 0;
+  for (let i = 0; i < N && a < amax; i++) {
+    const br = RNG('w', st.id, i);
+    const last = i === N - 1;
+    const u = r();
+    const e = u < 0.75 ? r.range(0, 0.07) : u < 0.94 || !last ? r.range(0.07, 0.2) : r.range(0.22, 0.55);
+    const b = newBody(st, br, { a, e, i, name: bodyName(st, i) });
+    const Teq = 255 * Math.pow(Math.max(Ltot, 1e-9), 0.25) / Math.sqrt(a);
+    const giantP = C === 'M' ? 0.3 : C === 'WD' || C === 'NS' ? 0.1 : 0.6;
+    if ((a > frost * 0.9 && r.chance(giantP)) || (a < 0.08 && C !== 'M' && r.chance(0.05))) {
+      if (a > frost * 3 ? r.chance(0.6) : r.chance(0.22)) { b.kind = 'ice'; b.mass = r.range(10, 25); b.R = r.range(3.5, 4.4); }
+      else { b.kind = 'gas'; b.mass = r.logr(30, 1500); b.R = Teq > 900 ? r.range(12, 20) : r.range(9, 12); }
+      b.rings = r.chance(b.kind === 'gas' ? 0.35 : 0.25) && Teq < 400;
+      b.hue = r.range(0, 360);
+    } else {
+      b.mass = Math.pow(10, r.range(-1.4, 1.0));
+      if (Teq > 1100 && (r.chance(0.3) || C === 'WD' || C === 'RG')) { b.stripped = true; b.mass = r.range(2, 9); }
+      else if (r.chance(Teq > 500 ? 0.1 : 0.035)) { b.iron = true; b.mass = r.range(0.1, 2); }
+      else if (st.carbonRich && a < frost && r.chance(0.6)) b.carbon = true;
+      else if (Teq > 220 && Teq < 380 && C !== 'O' && C !== 'B' && r.chance(0.12)) { b.hycean = true; b.mass = r.range(2.5, 9); }
+      b.hue = r.range(0, 360);
+    }
+    b.P = period(a, Mtot);
+    b.R = b.R || radiusOf(b);
+    makeMoons(st, b, r);
+    S.bodies.push(b);
+    // a belt in a wide gap, or beyond the last planet
+    if (prev && a / prev > 2.7 && r.chance(0.5)) S.belts.push({ a0: prev * 1.25, a1: a * 0.78 });
+    prev = a;
+    a *= r.range(1.4, 2.1);
+  }
+  if (prev && r.chance(0.35)) S.belts.push({ a0: prev * r.range(1.5, 2), a1: prev * r.range(2.3, 3.2) });
+  deriveAll(S);
+  applyAliens(st, S, r);
+  return S;
+}
+function deriveAll(S) { for (const b of S.bodies) { derive(b); for (const m of b.moons) derive(m); } }
+function sysExtent(st) {
+  const S = genSys(st); let m = 0.02;
+  for (const b of S.bodies) m = Math.max(m, b.a * (1 + b.e));
+  for (const L of S.belts) m = Math.max(m, L.a1);
+  if (st.bin) m = Math.max(m, st.bin.close ? st.bin.sep : st.bin.sep * 1.05);
+  return m;
+}
+
+// ---------- our own solar system: the game's, not generated ----------
+function solSystem(st, S) {
+  const r = RNG('sol');
+  const mk = (o, kids) => { const b = newBody(st, RNG('solw', o.name), Object.assign({ e: 0, sol: true }, o)); b.P = period(b.a || 1, 1); b.moons = (kids || []).map((k, j) => { const m = newBody(st, RNG('solm', k.name), Object.assign({ parent: b, e: 0.01, sol: true, i: j }, k)); m.P = period(m.ma, (b.mass + m.mass) * 3.003e-6); return m; }); return b; };
+  const vul = mk({ name: 'Vulcan', a: 0.45, mass: 0.34, R: 0.7, i: 0 });
+  const home = mk({ name: 'Home', a: 1, mass: 1, R: 1, i: 1, isHome: true }, [{ name: 'The Moon', mass: 0.0123, R: 0.273, ma: 0.00257 }]);
+  const aries = mk({ name: 'Aries', a: 1.5, mass: 0.107, R: 0.53, i: 2, forceP: 0.006 });
+  const zeus = mk({ name: 'Zeus', a: 3.2, kind: 'gas', mass: 318, R: 5.0, i: 3, hue: 30, sol: true }, [
+    { name: 'Hephaestus', mass: 0.015, R: 0.286, ma: 5.9 * 5 * RE, tidal: true },
+    { name: 'Athena', mass: 0.008, R: 0.245, ma: 9.4 * 5 * RE, forceSub: true, tidalWarm: true },
+    { name: 'Hermes', mass: 0.018, R: 0.378, ma: 26 * 5 * RE }]);
+  const pos = mk({ name: 'Poseidon', a: 5.0, kind: 'ice', mass: 17, R: 3.8, i: 4, rings: true, hue: 200 }, [
+    { name: 'Triton', mass: 0.0036, R: 0.212, ma: 14 * 3.8 * RE },
+    { name: 'Amphitrite', mass: 0.006, R: 0.25, ma: 22 * 3.8 * RE, forceSub: true }]);
+  zeus.rings = false;
+  const far = mk({ name: 'The far world', a: 7.5, i: 5, mass: r.logr(0.3, 3), farWorld: true });
+  S.bodies.push(vul, home, aries, zeus, pos, far);
+  for (const b of S.bodies) { if (b.kind === 'rocky' && !b.R) b.R = radiusOf(b); }
+  deriveAll(S);
+  // fix the game's own worlds to what they are in the game
+  Object.assign(vul, { type: 'lava' });
+  Object.assign(home, { type: 'home', T: 288, p: 1, air: 'nitrogen and oxygen (breathable)', water: 'seas cover 71%', life: true, o2: true, hazards: [], techs: [], res: ['wood', 'stone', 'iron', 'gold', 'oil', 'uranium', 'silicon', 'cobalt', 'farmland'], map: 1000, g: 1 });
+  Object.assign(home.moons[0], { type: 'barren', hazards: ['cosmic radiation', 'extreme cold'], water: 'ice at the poles' });
+  Object.assign(aries, { type: 'colddes', water: 'frozen poles' });
+  Object.assign(zeus.moons[0], { type: 'volcanic' }); Object.assign(zeus.moons[1], { type: 'iceocean' }); Object.assign(zeus.moons[2], { type: 'barren' });
+  Object.assign(pos.moons[0], { type: 'ice' }); Object.assign(pos.moons[1], { type: 'iceocean' });
+  for (const b of [vul, aries, ...zeus.moons, ...pos.moons, home.moons[0]]) finish(b);
+  home.techs = [];
+  home.moons[0].game = aries.game = 'Settled in the game now, with Bubble Habitats.';
+  for (const b of [vul, zeus, pos, far, ...zeus.moons, ...pos.moons]) b.game = 'Not open in the game yet.';
+  far.game = 'Different in every game (it comes from the map\'s seed). Not open in the game yet.';
+  home.game = 'Your world: exactly as in the game.';
+}
+
+// =====================================================================================================
+// Alien places (kept, not shown in the game until the owner approves each race)
+// =====================================================================================================
+const RACES = {
+  velshari: { n: "Vel'Shari", c: '#d9a8ff', home: false, what: 'a caravan-ring on its trade route (they have no home star)' },
+  lumen:    { n: 'Lumen', c: '#ffd36b', home: true, what: 'the cloud bands of this gas giant' },
+  stone:    { n: 'Stoneborn', c: '#8fd0ff', home: true, what: 'this heavy super-Earth' },
+  myco:     { n: 'Mycelari', c: '#b88cff', home: true, what: 'this warm, wet, dim world' },
+  thal:     { n: 'Thalassi', c: '#6fb6ff', home: true, what: 'the ocean under this world\'s ice' },
+  skaari:   { n: 'Skaari', c: '#ffb35c', home: true, what: 'this cold, oxygen-rich world' },
+  arb:      { n: 'Arbiters', c: '#9dffb0', home: true, what: 'a citadel built round this star' },
+  rem:      { n: 'Remnant', c: '#ff5a5a', home: false, what: 'a foundry in this system\'s asteroid belt (no home star)' },
+  choir:    { n: 'Choir', c: '#a8d8ff', home: true, what: 'the corona of this blue giant' },
+  arch:     { n: 'Archive', c: '#ffe2a8', home: true, what: 'this dimmed star, wrapped in shells of computers' },
+  kraal:    { n: 'Kraal Swarm', c: '#c8ff5a', home: true, what: 'this hot, oxygen-rich world, where they came from' },
+  lev:      { n: 'Void Leviathans', c: '#7fe0ff', home: false, what: 'a calving ground in this belt (they drift between stars)' },
+  maw:      { n: 'Gravemaw', c: '#e0e0c0', home: true, what: 'deep under this far world' },
+  bloom:    { n: 'Bloom', c: '#ff7ad9', home: false, what: 'a world it has finished with (it has no home star)' },
+};
+let showAliens = false;
+const drifters = [];      // Vel'Shari caravan-rings and drifting leviathans: places between the stars
+function placeAliens() {
+  const r = RNG('aliens');
+  const far = stars.filter(s => s.dist > 6000 && !s.sol && s.cls !== 'SMBH');
+  const take = (pred, race, role) => { const c = far.filter(s => pred(s) && !s.alien.length); if (!c.length) return; const s = r.pick(c); s.alien.push({ race, role }); };
+  take(s => s.cls === 'O' || s.cls === 'B', 'choir');
+  take(s => s.cls === 'A', 'arb');
+  take(s => 'GK'.includes(s.cls) && !s.bin, 'lumen');
+  take(s => 'GK'.includes(s.cls), 'stone');
+  take(s => 'KM'.includes(s.cls) && !s.bin, 'myco');
+  take(s => 'GKM'.includes(s.cls), 'thal');
+  take(s => 'GK'.includes(s.cls) && !s.bin, 'skaari');
+  take(s => 'FG'.includes(s.cls) && !s.bin, 'kraal');
+  take(s => s.cls === 'G', 'arch');
+  take(s => 'GKM'.includes(s.cls) && s.dist > 25000, 'maw');
+  for (let k = 0; k < 5; k++) take(s => 'FGKM'.includes(s.cls), 'rem');
+  for (let k = 0; k < 2; k++) take(s => 'FGK'.includes(s.cls), 'lev');
+  for (let k = 0; k < 2; k++) take(s => 'GKM'.includes(s.cls), 'bloom');
+  for (const s of stars) if (s.alien.some(x => x.race === 'arch')) s.dimmed = true;
+  // caravan-rings and drifting leviathans sit between stars
+  for (let k = 0; k < 3; k++) { let A, B; do { A = r.pick(far); B = r.pick(far); } while (Math.hypot((A.x + B.x) / 2 - stars[0].x, (A.y + B.y) / 2 - stars[0].y) < 8000); drifters.push({ race: 'velshari', x: lerp(A.x, B.x, 0.5), y: lerp(A.y, B.y, 0.5), name: 'Caravan-ring ' + (k + 1) }); }
+  for (let k = 0; k < 2; k++) { const A = r.pick(far); drifters.push({ race: 'lev', x: A.x + r.gauss() * 900, y: A.y + r.gauss() * 900, name: 'Drifting leviathans' }); }
+}
+// changes a system so the race's home really is there
+function applyAliens(st, S, r) {
+  for (const al of st.alien) {
+    const Ltot = st.L + (st.bin && st.bin.close ? st.bin.L : 0);
+    const aFor = T => Math.pow(255 * Math.pow(Ltot, 0.25) / T, 2);
+    const slot = a => { let b = S.bodies.find(x => x.kind === 'rocky' && !x.marked && x.a > a * 0.5 && x.a < a * 2); if (!b) { b = newBody(st, RNG('al', st.id, al.race), { a, e: 0.03, i: S.bodies.length, name: bodyName(st, S.bodies.length) }); S.bodies.push(b); S.bodies.sort((p, q) => p.a - q.a); S.bodies.forEach((x, j) => { if (!x.sol && !x.rogueWorld) { x.name = bodyName(st, j); x.moons.forEach(m => m.name = x.name + ' ' + ROMAN[m.i]); } }); } b.marked = true; b.a = a; b.P = period(a, st.mass); for (const k of ['iron', 'carbon', 'hycean', 'stripped']) b[k] = false; b.kind = 'rocky'; b.moons.forEach(m => m.name = b.name + ' ' + ROMAN[m.i]); return b; };
+    let b = null;
+    if (al.race === 'lumen') { b = S.bodies.find(x => x.kind === 'gas'); if (!b) { b = newBody(st, RNG('al', st.id), { a: 2.7 * Math.sqrt(Ltot) * 1.4, e: 0.04, kind: 'gas', mass: 300, R: 10.5, hue: 35, i: S.bodies.length, name: bodyName(st, S.bodies.length) }); b.P = period(b.a, st.mass); makeMoons(st, b, r); S.bodies.push(b); } }
+    if (al.race === 'stone') { b = slot(aFor(280)); Object.assign(b, { mass: 6.5, forceP: 3, forceWater: 0.02, forceLife: false }); }
+    if (al.race === 'myco') { b = slot(aFor(270)); Object.assign(b, { mass: 1.3, forceP: 2.2, forceWater: 0.6, forceLife: true, forceO2: true }); }
+    if (al.race === 'thal') { b = slot(aFor(140)); Object.assign(b, { mass: 0.8, forceP: 0, forceSub: true, forceWater: 0 }); }
+    if (al.race === 'skaari') { b = slot(aFor(235)); Object.assign(b, { mass: 1.1, forceP: 1.2, forceWater: 0.3, forceLife: true, forceO2: true }); }
+    if (al.race === 'kraal') { b = slot(aFor(290)); Object.assign(b, { mass: 1.2, forceP: 1.4, forceWater: 0.12, forceLife: true, forceO2: true }); }
+    if (al.race === 'maw') { b = slot(aFor(250)); Object.assign(b, { mass: 0.9, forceP: 0.4 }); }
+    if (al.race === 'bloom') { b = slot(aFor(250)); Object.assign(b, { mass: 0.8, forceP: 0.2, forceWater: 0, forceLife: false }); }
+    if (al.race === 'rem' || al.race === 'lev') { const last = S.bodies[S.bodies.length - 1]; const a0 = last ? last.a * 1.6 : 2; S.belts.push({ a0, a1: a0 * 1.6, race: al.race }); }
+    if (b) { b.R = radiusOf(b); derive(b); for (const m of b.moons) derive(m); b.alien = al.race; }
+  }
+}
+
+// =====================================================================================================
+// Positions over time (Kepler's laws; nothing is simulated)
+// =====================================================================================================
+let simT = 0;               // years since the page opened
+let yearSec = 120;          // seconds of real time for one year
+function kepler(a, e, w, M0, P, t) {
+  if (!a) return [0, 0];
+  const M = M0 + TAU * t / P;
+  let E = M;
+  for (let k = 0; k < 6; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const x = a * (Math.cos(E) - e), y = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const c = Math.cos(w), s = Math.sin(w);
+  return [x * c - y * s, x * s + y * c];
+}
+function starPos(st) { return [st.x * LY, st.y * LY]; }
+function binPos(st) {         // the two stars of a close pair circle their middle; a wide companion circles far out
+  const [x, y] = starPos(st); const B = st.bin;
+  if (!B) return [[x, y], null];
+  const P = period(B.sep, st.mass + B.mass), ang = B.ph + TAU * simT / P;
+  const f1 = B.mass / (st.mass + B.mass), f2 = 1 - f1;
+  const c = Math.cos(ang), s = Math.sin(ang);
+  return [[x - c * B.sep * f1, y - s * B.sep * f1], [x + c * B.sep * f2, y + s * B.sep * f2]];
+}
+function bodyPos(b) {
+  if (b.parent) { const [px, py] = bodyPos(b.parent); const [dx, dy] = kepler(b.ma, b.e, b.w, b.M0, b.P, simT); return [px + dx, py + dy]; }
+  const [sx, sy] = starPos(b.star); const [dx, dy] = kepler(b.a, b.e, b.w, b.M0, b.P, simT); return [sx + dx, sy + dy];
+}
+
+// =====================================================================================================
+// Drawing
+// =====================================================================================================
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; galFit = Math.min(W, H) / (2.25 * RG * LY); }
+let galFit = 1;
+const cam = { x: 0, y: 0, s: 1, follow: null };
+// with a card open on a phone, the middle of the view moves up into the part of the screen left free
+const CY = () => (W < 760 && card.style.display === 'block') ? H * 0.3 : H / 2;
+const SX = x => (x - cam.x) * cam.s + W / 2, SY = y => (y - cam.y) * cam.s + CY();
+
+// a soft round light of one colour, made once and reused
+const puffs = {};
+function puff(col) {
+  if (puffs[col]) return puffs[col];
+  const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d');
+  const gr = q.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, `rgba(${col},1)`); gr.addColorStop(0.4, `rgba(${col},0.45)`); gr.addColorStop(1, `rgba(${col},0)`);
+  q.fillStyle = gr; q.fillRect(0, 0, 64, 64); return (puffs[col] = c);
+}
+// the galaxy's glow, drawn once
+let glow = null;
+function buildGlow() {
+  const N = 1024, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d');
+  const k = N / (2.3 * RG), r = RNG('glow');
+  q.fillStyle = '#000'; q.fillRect(0, 0, N, N);
+  q.globalCompositeOperation = 'lighter';
+  const dot = (x, y, rad, col, al) => { const X = N / 2 + x * k, Y = N / 2 + y * k; q.globalAlpha = al; q.drawImage(puff(col), X - rad, Y - rad, rad * 2, rad * 2); q.globalAlpha = 1; };
+  // the bulge
+  dot(0, 0, N * 0.16, '255,214,160', 0.55); dot(0, 0, N * 0.07, '255,236,200', 0.6);
+  // unresolved starlight along the arms and disc
+  for (let i = 0; i < 26000; i++) {
+    let x, y, col, al = 0.05, rad = 5;
+    const u = r();
+    if (u < 0.7) {
+      const rr = clamp(2500 - Math.log(1 - r() * 0.97) * 15000, 2000, RG * 1.05);
+      const a = armAngle(rr, r.int(0, ARMS - 1)) + r.gauss() * 0.16; const j = rr + r.gauss() * 500;
+      x = Math.cos(a) * j; y = Math.sin(a) * j;
+      col = r.chance(0.3) ? '150,180,255' : r.chance(0.5) ? '255,226,190' : '210,220,255'; al = 0.07; rad = r.range(3, 9);
+      if (r.chance(0.015)) { col = '255,120,170'; al = 0.25; rad = r.range(3, 6); }   // glowing star-forming clouds
+    } else {
+      const rr = Math.sqrt(r()) * RG; const a = r() * TAU; x = Math.cos(a) * rr; y = Math.sin(a) * rr; col = '230,225,255'; al = 0.03; rad = r.range(4, 10);
+    }
+    dot(x, y, rad, col, al);
+  }
+  // dark dust lanes on the inner edge of each arm
+  q.globalCompositeOperation = 'source-over';
+  for (let k2 = 0; k2 < ARMS; k2++) for (let rr = 3000; rr < RG; rr += 180) {
+    const a = armAngle(rr, k2) - 0.12; const X = N / 2 + Math.cos(a) * rr * k, Y = N / 2 + Math.sin(a) * rr * k;
+    q.fillStyle = 'rgba(4,3,8,0.10)'; q.beginPath(); q.arc(X, Y, 4 + rr / RG * 6, 0, TAU); q.fill();
+  }
+  glow = c;
+}
+
+// sky dots far behind, for depth when zoomed in
+const sky = []; { const r = RNG('sky'); for (let i = 0; i < 260; i++) sky.push([r(), r(), r.range(0.3, 1.1), r()]); }
+
+let hits = [];
+function addHit(x, y, rad, obj, pri) { hits.push({ x, y, r: rad, obj, pri }); }
+
+function frame(dt) {
+  simT += dt / yearSec;
+  stepFly(dt);
+  if (cam.follow && !fly) { const [x, y] = posOf(cam.follow); cam.x = x; cam.y = y; }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = '#03050b'; g.fillRect(0, 0, W, H);
+  hits = [];
+  const vwLy = W / cam.s / LY;            // how wide the view is, in light-years
+  // background sky
+  const skyA = clamp((5000 - vwLy) / 4000, 0, 1);
+  if (skyA > 0) { for (const [u, v, s, t] of sky) { g.globalAlpha = skyA * (0.35 + 0.4 * t); g.fillStyle = t > 0.8 ? '#cfe0ff' : '#fff'; g.fillRect(u * W, v * H, s, s); } g.globalAlpha = 1; }
+  // the galaxy's glow
+  const gA = clamp((vwLy - 600) / 6000, 0, 1);
+  if (gA > 0) {
+    const half = 1.15 * RG * LY;
+    g.globalAlpha = gA; g.globalCompositeOperation = 'lighter';
+    g.drawImage(glow, SX(-half), SY(-half), 2 * half * cam.s, 2 * half * cam.s);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+  drawStars(vwLy);
+  drawAlienDrifters();
+  drawLabels(vwLy);
+}
+
+function drawStars(vwLy) {
+  const zoomBoost = clamp(1 + (20000 - vwLy) / 20000, 1, 2.2);
+  const margin = 60;
+  for (const st of stars) {
+    const [wx, wy] = starPos(st);
+    const x = SX(wx), y = SY(wy);
+    const ext = cam.s * (st.sysExt || 0);
+    if (x < -margin - ext || x > W + margin + ext || y < -margin - ext || y > H + margin + ext) continue;
+    const C = CLS[st.cls];
+    // the system, when we are close enough to see orbits
+    const close = vwLy < 3;
+    if (close) { if (!st.sys) { genSys(st); st.sysExt = sysExtent(st); } drawSystem(st); continue; }
+    let px = C.px * zoomBoost;
+    if (st.cls === 'SMBH') { drawHole(x, y, 9, 1); addHit(x, y, 10, st, 1); continue; }
+    if (st.cls === 'BH') { g.strokeStyle = '#ffb070'; g.lineWidth = 1; g.beginPath(); g.arc(x, y, px * 1.2, 0, TAU); g.stroke(); addHit(x, y, px + 3, st, 1); continue; }
+    if (st.cls === 'RP') { g.fillStyle = '#56657a'; g.fillRect(x - 0.7, y - 0.7, 1.4, 1.4); addHit(x, y, 3, st, 1); continue; }
+    const col = st.dimmed ? '#a0603c' : st.col;
+    if (px > 2.2 && !st.dimmed) { g.globalAlpha = 0.6; g.drawImage(puff(hexRgb(col).join(',')), x - px * 3, y - px * 3, px * 6, px * 6); g.globalAlpha = 1; }
+    g.fillStyle = col;
+    if (px < 1.6) g.fillRect(x - px / 2, y - px / 2, px, px); else { g.beginPath(); g.arc(x, y, px / 2, 0, TAU); g.fill(); }
+    if (st.sol) { g.strokeStyle = '#7fe0a0'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 7 + px, 0, TAU); g.stroke(); }
+    if (sel && (sel === st || sel.star === st)) { g.strokeStyle = '#f2c14e'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 9 + px, 0, TAU); g.stroke(); }
+    if (showAliens && st.alien.length) { g.strokeStyle = RACES[st.alien[0].race].c; g.setLineDash([3, 3]); g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 6 + px, 0, TAU); g.stroke(); g.setLineDash([]); }
+    addHit(x, y, Math.max(px, 4), st, 1);
+  }
+}
+
+function drawHole(x, y, rad, a) {
+  g.save(); g.globalAlpha = a;
+  for (let k = 3; k >= 1; k--) { g.strokeStyle = `rgba(255,${150 + k * 20},${80 + k * 30},${0.25 * k})`; g.lineWidth = rad * 0.35 * k; g.beginPath(); g.ellipse(x, y, rad * 2.2, rad * 0.75, -0.3, 0, TAU); g.stroke(); }
+  g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(255,220,180,0.8)'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, rad * 1.05, 0, TAU); g.stroke();
+  g.restore();
+}
+
+function drawStarBody(x, y, rad, col, cls, st) {
+  if (cls === 'BH' || cls === 'SMBH') { drawHole(x, y, Math.max(rad, 5), 1); return; }
+  const R = Math.min(Math.max(rad, cls === 'NS' || cls === 'WD' ? 2 : 3.5), 4e5);
+  if (x + R * 3 + 14 < 0 || x - R * 3 - 14 > W || y + R * 3 + 14 < 0 || y - R * 3 - 14 > H) return;
+  const glowR = R * 3 + 14;
+  const gr = g.createRadialGradient(x, y, R * 0.6, x, y, glowR); gr.addColorStop(0, col + 'cc'); gr.addColorStop(1, col + '00');
+  g.fillStyle = gr; g.fillRect(x - glowR, y - glowR, glowR * 2, glowR * 2);
+  const gr2 = g.createRadialGradient(x - R * 0.25, y - R * 0.25, 0, x, y, R); gr2.addColorStop(0, '#ffffff'); gr2.addColorStop(0.55, col); gr2.addColorStop(1, col);
+  g.fillStyle = gr2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  if (cls === 'NS') {   // the pulsar's sweeping beams
+    const ang = simT * 400; g.strokeStyle = 'rgba(190,230,255,0.5)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x - Math.cos(ang) * 60, y - Math.sin(ang) * 60); g.lineTo(x + Math.cos(ang) * 60, y + Math.sin(ang) * 60); g.stroke();
+  }
+}
+
+function drawSystem(st) {
+  const S = st.sys;
+  const [cx, cy] = starPos(st);
+  const X = SX(cx), Y = SY(cy);
+  // belts
+  for (const L of S.belts) {
+    const r0 = L.a0 * cam.s, r1 = L.a1 * cam.s; if (r1 < 6) continue;
+    const r = RNG('belt', st.id, L.a0.toFixed(3)); g.fillStyle = 'rgba(190,175,150,0.55)';
+    for (let k = 0; k < 420; k++) { const rr = lerp(r0, r1, r()), a = r() * TAU + simT * TAU / period((L.a0 + L.a1) / 2, st.mass); g.fillRect(X + Math.cos(a) * rr, Y + Math.sin(a) * rr, 1.1, 1.1); }
+    if (showAliens && L.race) { g.strokeStyle = RACES[L.race].c; g.setLineDash([4, 4]); g.beginPath(); g.arc(X, Y, (r0 + r1) / 2, 0, TAU); g.stroke(); g.setLineDash([]); label(RACES[L.race].n + ' (kept)', X + (r0 + r1) / 2 * 0.7, Y - (r0 + r1) / 2 * 0.7, RACES[L.race].c); }
+  }
+  // orbits
+  for (const b of S.bodies) {
+    if (!b.a) continue;
+    const ra = b.a * cam.s; if (ra < 5 || ra > 2e4) continue;
+    const al = clamp((ra - 5) / 40, 0, 1) * (sel === b ? 0.8 : 0.35);
+    g.strokeStyle = sel === b ? `rgba(242,193,78,${al})` : `rgba(140,170,220,${al})`; g.lineWidth = 1;
+    const bb = b.a * Math.sqrt(1 - b.e * b.e) * cam.s;
+    const ox = -b.a * b.e * Math.cos(b.w) * cam.s, oy = -b.a * b.e * Math.sin(b.w) * cam.s;
+    g.beginPath(); g.ellipse(X + ox, Y + oy, ra, bb, b.w, 0, TAU); g.stroke();
+  }
+  // the star (or two)
+  const [p1, p2] = binPos(st);
+  if (p2 && (st.bin.close || st.bin.sep * cam.s > 4)) {
+    if (!st.bin.close) { g.strokeStyle = 'rgba(255,200,150,0.2)'; g.beginPath(); g.arc(X, Y, st.bin.sep * cam.s * (st.mass / (st.mass + st.bin.mass)), 0, TAU); g.stroke(); }
+    drawStarBody(SX(p2[0]), SY(p2[1]), st.bin.rad * RSUN * cam.s, st.bin.col, st.bin.cls, st);
+  }
+  const sp = p2 ? p1 : [cx, cy];
+  drawStarBody(SX(sp[0]), SY(sp[1]), st.rad * RSUN * cam.s, st.dimmed ? '#a0603c' : CLS[st.cls].col === '#000' ? '#ffb070' : (st.sol ? '#fff1d2' : st.col), st.cls, st);
+  addHit(X, Y, Math.max(st.rad * RSUN * cam.s, 10), st, 1);
+  if (showAliens && st.alien.some(a => a.race === 'arb' || a.race === 'choir' || a.race === 'arch')) {
+    const al = st.alien.find(a => a.race === 'arb' || a.race === 'choir' || a.race === 'arch');
+    const rr = Math.max(st.rad * RSUN * cam.s * 2.2, 16); g.strokeStyle = RACES[al.race].c; g.setLineDash([3, 4]); g.beginPath(); g.arc(X, Y, rr, 0, TAU); g.stroke(); g.setLineDash([]);
+    label(RACES[al.race].n + ' (kept)', X, Y - rr - 8, RACES[al.race].c);
+  }
+  // the worlds
+  for (const b of S.bodies) {
+    const ra = b.a * cam.s;
+    if (b.a && ra < 5) continue;
+    const [bx, by] = bodyPos(b); const x = SX(bx), y = SY(by);
+    if (x < -400 || x > W + 400 || y < -400 || y > H + 400) continue;
+    const realR = b.R * RE * cam.s;
+    const minR = b.kind === 'rocky' ? 2.6 : 4;
+    const rad = Math.max(realR, minR * clamp(ra / 40, 0.4, 1));
+    const lx = cx - bx, ly = cy - by, ll = Math.hypot(lx, ly) || 1;
+    drawWorld(b, x, y, rad, lx / ll, ly / ll);
+    addHit(x, y, Math.max(rad, 8), b, 2);
+    if (sel === b) { g.strokeStyle = '#f2c14e'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, rad + 6, 0, TAU); g.stroke(); }
+    if (showAliens && b.alien) { g.strokeStyle = RACES[b.alien].c; g.setLineDash([3, 3]); g.beginPath(); g.arc(x, y, rad + 10, 0, TAU); g.stroke(); g.setLineDash([]); }
+    if ((ra > 34 || !b.a) && (rad < 60)) label(b.name, x, y + rad + 11, b.isHome ? '#9fe6b5' : '#c9d4e6', true);
+    // moons
+    for (const m of b.moons) {
+      const mr = m.ma * cam.s; if (mr < 6) continue;
+      if (mr < 2e4) { g.strokeStyle = `rgba(140,170,220,${clamp((mr - 6) / 40, 0, 1) * (sel === m ? 0.8 : 0.3)})`; g.beginPath(); g.arc(x, y, mr, 0, TAU); g.stroke(); }
+      const [mx, my] = bodyPos(m); const X2 = SX(mx), Y2 = SY(my);
+      const r2 = Math.max(m.R * RE * cam.s, 2.2);
+      drawWorld(m, X2, Y2, r2, lx / ll, ly / ll);
+      addHit(X2, Y2, Math.max(r2, 7), m, 3);
+      if (sel === m) { g.strokeStyle = '#f2c14e'; g.beginPath(); g.arc(X2, Y2, r2 + 5, 0, TAU); g.stroke(); }
+      if (mr > 40) label(m.name, X2, Y2 + r2 + 10, '#aab7cc', true);
+    }
+  }
+  if (!sel || sel.star !== st) label(st.sol ? 'The Sun' : st.name, X, Y + Math.max(st.rad * RSUN * cam.s, 4) + 16, '#ffe9b8');
+}
+
+function label(t, x, y, col, small) {
+  if (x < -50 || x > W + 50 || y < -20 || y > H + 20) return;
+  g.font = (small ? '11px' : '12px') + ' -apple-system, Segoe UI, sans-serif'; g.textAlign = 'center';
+  g.fillStyle = 'rgba(3,5,11,0.65)'; const w = g.measureText(t).width; g.fillRect(x - w / 2 - 4, y - 10, w + 8, 14);
+  g.fillStyle = col; g.fillText(t, x, y);
+}
+
+function drawLabels(vwLy) {
+  if (vwLy < 3) return;
+  const grid = new Set(); const cell = 70;
+  const tryL = (st, t, col) => { const [wx, wy] = starPos(st); const x = SX(wx), y = SY(wy) + 16; if (x < 0 || x > W || y < 0 || y > H) return; const k = Math.round(x / cell) + ',' + Math.round(y / 24); if (grid.has(k)) return; grid.add(k); label(t, x, y, col); };
+  tryL(stars[0], 'Sun · you are here', '#9fe6b5');
+  if (sel) { const s = sel.star || sel; if (!s.sol) tryL(s, s.name, '#f2c14e'); }
+  if (vwLy < 30000) {
+    const bright = stars.filter(s => !s.sol).sort((a, b) => (CLS[b.cls].px - CLS[a.cls].px) || (a.dist - b.dist));
+    let n = 0; for (const s of bright) { if (n > 26) break; const [wx, wy] = starPos(s); const x = SX(wx), y = SY(wy); if (x < 0 || x > W || y < 0 || y > H) continue; tryL(s, s.name, '#b9c6da'); n++; }
+  } else tryL(stars[1], 'The Heart (black hole)', '#ffcf9a');
+  if (showAliens) for (const s of stars) for (const a of s.alien) tryL(s, RACES[a.race].n, RACES[a.race].c);
+}
+
+function drawAlienDrifters() {
+  if (!showAliens) return;
+  for (const d of drifters) {
+    const x = SX(d.x * LY), y = SY(d.y * LY);
+    if (x < -20 || x > W + 20 || y < -20 || y > H + 20) continue;
+    g.strokeStyle = RACES[d.race].c; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 5, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(x, y, 9, 0, TAU); g.setLineDash([2, 3]); g.stroke(); g.setLineDash([]);
+    label(RACES[d.race].n, x, y + 20, RACES[d.race].c, true);
+    addHit(x, y, 10, d, 1);
+  }
+}
+
+// ---------- worlds up close: a picture made once per world ----------
+function h3(x, y, z, s) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1274126177) ^ Math.imul(s, 2246822519); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function vnoise(x, y, z, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), w = zf * zf * (3 - 2 * zf);
+  const c = (a, b, d) => h3(xi + a, yi + b, zi + d, s);
+  const x00 = lerp(c(0, 0, 0), c(1, 0, 0), u), x10 = lerp(c(0, 1, 0), c(1, 1, 0), u), x01 = lerp(c(0, 0, 1), c(1, 0, 1), u), x11 = lerp(c(0, 1, 1), c(1, 1, 1), u);
+  return lerp(lerp(x00, x10, v), lerp(x01, x11, v), w);
+}
+function fbm(x, y, z, s, o) { let t = 0, a = 0.5, f = 1, n = 0; for (let k = 0; k < o; k++) { t += a * vnoise(x * f, y * f, z * f, s + k); n += a; a *= 0.5; f *= 2.03; } return t / n; }
+const mix = (A, B, t) => [lerp(A[0], B[0], t), lerp(A[1], B[1], t), lerp(A[2], B[2], t)];
+function hsl(h, s, l) { h = ((h % 360) + 360) % 360 / 360; const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; const f = t => { t = (t + 1) % 1; return 255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p); }; return [f(h + 1 / 3), f(h), f(h - 1 / 3)]; }
+
+const texCache = new Map();
+function worldTex(b) {
+  if (texCache.has(b)) return texCache.get(b);
+  const N = 200, c = document.createElement('canvas'); c.width = c.height = N; const q = c.getContext('2d');
+  const img = q.createImageData(N, N), d = img.data;
+  const s = hashStr(b.name + ':' + SEED) % 100000, t = b.type, hue = b.hue || 0;
+  const cloudy = b.kind === 'rocky' && b.p > 0.3 && !['venus', 'titan', 'hycean', 'carbon'].includes(t);
+  for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) {
+    const nx = (px + 0.5) / N * 2 - 1, ny = (py + 0.5) / N * 2 - 1, rr = nx * nx + ny * ny;
+    const o = (py * N + px) * 4;
+    if (rr > 1) { d[o + 3] = 0; continue; }
+    const nz = Math.sqrt(1 - rr);
+    const lat = Math.asin(ny);
+    const X = nx * 2.2, Y = ny * 2.2, Z = nz * 2.2;
+    const n = fbm(X, Y, Z, s, 5);
+    let col;
+    if (t === 'gas' || t === 'hotjup' || t === 'icegiant') {
+      const tw = fbm(X * 0.8, Y * 0.5, Z * 0.8, s + 9, 3);
+      const band = Math.sin((ny + (tw - 0.5) * (t === 'icegiant' ? 0.1 : 0.35)) * (t === 'icegiant' ? 7 : 16) + s);
+      const base = t === 'icegiant' ? hsl(hue, 0.45, 0.62) : t === 'hotjup' ? hsl(18, 0.6, 0.38) : hsl(hue, 0.4, 0.62);
+      const alt = t === 'icegiant' ? hsl(hue + 10, 0.4, 0.7) : t === 'hotjup' ? hsl(30, 0.5, 0.22) : hsl(hue + 18, 0.45, 0.4);
+      col = mix(base, alt, band * 0.5 + 0.5);
+      if (t === 'gas') { const sx = nx - 0.3, sy = ny - 0.32; const st = Math.exp(-(sx * sx / 0.02 + sy * sy / 0.006)); col = mix(col, hsl(hue - 20, 0.55, 0.45), st * 0.9); }
+      if (t === 'hotjup') col = mix(col, [255, 120, 40], Math.max(0, n - 0.55) * 1.2);
+    } else if (t === 'terran' || t === 'home' || t === 'seas' || t === 'ocean' || t === 'tundra' || t === 'eyeball' || t === 'hycean') {
+      const wf = t === 'home' ? 0.71 : t === 'hycean' ? 1 : t === 'tundra' ? 0.35 : b.wf || 0.3;
+      const sea = 0.38 + wf * 0.28 + (t === 'ocean' ? 0.1 : 0);
+      const ice = Math.abs(lat) > (t === 'tundra' ? 0.65 : 1.2) - n * 0.25;
+      if (t === 'eyeball') {
+        const ang = Math.acos(clamp(nx * 0.62 + nz * 0.78, -1, 1));   // angle from the point facing the star (turned a little towards you, so the eye shows)
+        const e = ang + (n - 0.5) * 0.6;
+        col = e < 0.55 ? mix([30, 80, 140], [60, 130, 180], n) : e < 0.95 ? mix([120, 120, 70], [70, 110, 60], n) : mix([228, 238, 245], [190, 205, 220], n);
+      } else if (t === 'hycean') col = mix([20, 90, 105], [50, 140, 150], n);
+      else if (n < sea) col = mix([18, 50, 110], [40, 100, 170], n / sea);
+      else {
+        const h2 = (n - sea) / (1 - sea);
+        col = b.life || t === 'home' ? mix(mix([60, 120, 60], [140, 130, 80], h2), [120, 110, 100], Math.max(0, h2 - 0.6) * 2)
+          : t === 'tundra' ? mix([150, 150, 140], [210, 215, 220], h2) : mix([150, 130, 105], [110, 95, 80], h2);
+      }
+      if (ice && t !== 'eyeball' && t !== 'hycean') col = mix(col, [235, 242, 250], 0.85);
+    } else if (t === 'desert') col = mix(hsl(36 + (hue % 20), 0.45, 0.62), hsl(24, 0.4, 0.4), n);
+    else if (t === 'colddes') { col = mix([200, 115, 70], [130, 70, 46], n); if (Math.abs(lat) > 1.25 - n * 0.2) col = [236, 228, 224]; }
+    else if (t === 'ice' || t === 'iceocean') {
+      const ridge = 1 - Math.abs(fbm(X * 1.6, Y * 1.6, Z * 1.6, s + 3, 4) * 2 - 1);
+      col = mix([228, 236, 244], b.name === 'Triton' ? [215, 180, 170] : [200, 215, 232], n);
+      if (t === 'iceocean' && ridge > 0.86) col = mix(col, [150, 95, 70], (ridge - 0.86) * 6);
+    } else if (t === 'barren') {
+      col = mix([90, 88, 86], [175, 172, 166], n);
+      const cr = fbm(X * 3, Y * 3, Z * 3, s + 5, 2); if (cr > 0.62) col = mix(col, [70, 68, 66], (cr - 0.62) * 3);
+    } else if (t === 'lava' || t === 'stripped') {
+      const ridge = 1 - Math.abs(fbm(X * 1.3, Y * 1.3, Z * 1.3, s + 2, 4) * 2 - 1);
+      col = t === 'lava' ? mix([30, 22, 20], [70, 50, 40], n) : mix([90, 85, 80], [150, 140, 128], n);
+      if (ridge > 0.8) col = mix(col, [255, 140, 40], (ridge - 0.8) * (t === 'lava' ? 5 : 2.5));
+    } else if (t === 'scorch') col = mix([90, 50, 35], [160, 100, 70], n);
+    else if (t === 'venus') { const sw = fbm(X + ny * 2, Y * 0.6, Z, s + 4, 4); col = mix([225, 200, 120], [185, 150, 80], sw); }
+    else if (t === 'iron') col = mix([95, 98, 104], [165, 168, 175], n);
+    else if (t === 'carbon') { col = mix([30, 28, 27], [70, 62, 55], n); if (n > 0.66) col = mix(col, [180, 190, 200], (n - 0.66) * 1.6); }
+    else if (t === 'volcanic') { col = mix([230, 205, 80], [200, 140, 50], n); const sp = fbm(X * 3, Y * 3, Z * 3, s + 6, 2); if (sp > 0.66) col = mix(col, [60, 30, 20], (sp - 0.66) * 3); }
+    else if (t === 'titan') col = mix([210, 150, 70], [180, 120, 50], n);
+    else if (t === 'rogue') { const ridge = 1 - Math.abs(fbm(X * 1.5, Y * 1.5, Z * 1.5, s + 2, 4) * 2 - 1); col = mix([30, 38, 52], [70, 84, 104], n); if (ridge > 0.9 && b.subOcean) col = mix(col, [90, 170, 200], (ridge - 0.9) * 4); }
+    else col = mix([120, 120, 120], [180, 180, 180], n);
+    if (cloudy) { const cl = fbm(X * 1.3 + 7, Y * 2.1, Z * 1.3, s + 11, 4); if (cl > 0.56) col = mix(col, [250, 250, 252], Math.min(1, (cl - 0.56) * 3.2) * clamp(b.p, 0.3, 1)); }
+    d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = 255;
+  }
+  q.putImageData(img, 0, 0);
+  texCache.set(b, c);
+  if (texCache.size > 80) texCache.delete(texCache.keys().next().value);
+  return c;
+}
+const AIRCOL = { terran: '120,170,255', home: '120,170,255', seas: '150,180,230', ocean: '120,170,255', tundra: '170,200,240', eyeball: '150,190,240', hycean: '160,230,230',
+  venus: '255,230,160', titan: '255,170,80', desert: '230,200,160', colddes: '230,160,130', gas: '220,200,170', hotjup: '255,150,90', icegiant: '160,230,240', carbon: '150,120,100' };
+function drawWorld(b, x, y, R, lx, ly) {
+  const T = TYPES[b.type] || TYPES.barren;
+  if (R < 1.6) { g.fillStyle = T.c; g.fillRect(x - 1, y - 1, 2, 2); return; }
+  // rings behind
+  if (b.rings && R > 3) { g.strokeStyle = 'rgba(210,195,170,0.45)'; g.lineWidth = R * 0.35; g.beginPath(); g.ellipse(x, y, R * 1.9, R * 0.55, -0.35, Math.PI, TAU); g.stroke(); }
+  if (R < 13) {
+    const gr = g.createRadialGradient(x + lx * R * 0.5, y + ly * R * 0.5, R * 0.1, x, y, R * 1.05);
+    gr.addColorStop(0, '#fff'); gr.addColorStop(0.18, T.c); gr.addColorStop(1, '#05070c');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+  } else {
+    const air = b.kind !== 'rocky' ? 0.5 : b.p > 0.05 ? clamp(Math.log10(b.p * 10 + 1) / 2, 0.15, 0.7) : 0;
+    const ac = AIRCOL[b.type];
+    if (air && ac) { const gr0 = g.createRadialGradient(x, y, R * 0.98, x, y, R * 1.12); gr0.addColorStop(0, `rgba(${ac},${air})`); gr0.addColorStop(1, `rgba(${ac},0)`); g.fillStyle = gr0; g.beginPath(); g.arc(x, y, R * 1.12, 0, TAU); g.fill(); }
+    g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
+    g.translate(x, y);
+    if (b.type === 'eyeball') g.rotate(Math.atan2(ly, lx)); else g.rotate(b.kind === 'rocky' ? b.spin : (b.spin % 1) * 0.3 - 0.15);
+    g.drawImage(worldTex(b), -R, -R, R * 2, R * 2);
+    g.restore();
+    // light and shadow: the side facing the star is lit
+    const gr = g.createRadialGradient(x + lx * R * 0.55, y + ly * R * 0.55, R * 0.15, x - lx * R * 0.2, y - ly * R * 0.2, R * 1.25);
+    gr.addColorStop(0, 'rgba(255,255,255,0.12)'); gr.addColorStop(0.45, 'rgba(0,0,0,0)'); gr.addColorStop(0.8, 'rgba(0,0,6,0.78)'); gr.addColorStop(1, 'rgba(0,0,6,0.96)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+    if (b.type === 'lava' || b.type === 'hotjup') { g.fillStyle = 'rgba(255,90,20,0.12)'; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); }
+  }
+  if (b.rings && R > 3) { g.strokeStyle = 'rgba(225,210,185,0.6)'; g.lineWidth = R * 0.35; g.beginPath(); g.ellipse(x, y, R * 1.9, R * 0.55, -0.35, 0, Math.PI); g.stroke(); }
+}
+
+// =====================================================================================================
+// The camera: a smooth zoom from a world to the whole galaxy (van Wijk & Nuij's "smooth and efficient zooming")
+// =====================================================================================================
+let fly = null;
+function posOf(o) { if (o.star) return bodyPos(o); if (o.race) return [o.x * LY, o.y * LY]; return starPos(o); }
+function flyTo(target, s1, ms) {
+  const w0 = W / cam.s, w1 = W / s1, [tx, ty] = posOf(target);
+  const dx = tx - cam.x, dy = ty - cam.y, d = Math.hypot(dx, dy);
+  const rho = Math.SQRT2;
+  let S, fn;
+  if (d < w0 * 1e-6 && d < w1 * 1e-6) { S = Math.abs(Math.log(w1 / w0)) / rho; fn = t => [t, w0 * Math.exp(Math.log(w1 / w0) * t)]; }
+  else {
+    const b0 = (w1 * w1 - w0 * w0 + 4 * d * d) / (2 * w0 * 2 * d), b1 = (w1 * w1 - w0 * w0 - 4 * d * d) / (2 * w1 * 2 * d);
+    const r0 = -Math.asinh(b0), r1 = -Math.asinh(b1);
+    S = (r1 - r0) / rho;
+    fn = t => { const s = t * S; const u = w0 / (2 * d) * (Math.cosh(r0) * Math.tanh(rho * s + r0) - Math.sinh(r0)); return [u, w0 * Math.cosh(r0) / Math.cosh(rho * s + r0)]; };
+  }
+  fly = { target, x0: cam.x, y0: cam.y, fn, t: 0, T: ms || clamp(S * 230, 900, 5200), s1 };
+  cam.follow = target.race ? null : target;
+}
+function stepFly(dt) {
+  if (!fly) return;
+  fly.t += dt * 1000;
+  const k = clamp(fly.t / fly.T, 0, 1), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+  const [u, w] = fly.fn(e);
+  const [tx, ty] = posOf(fly.target);
+  cam.x = fly.x0 + (tx - fly.x0) * u; cam.y = fly.y0 + (ty - fly.y0) * u; cam.s = W / w;
+  if (k >= 1) { cam.s = fly.s1; fly = null; if (introOn) endIntro(); }
+}
+const S_MIN = () => galFit * 0.5, S_MAX = 4e8;
+function fitSystem(st) { genSys(st); st.sysExt = sysExtent(st); return Math.min(W, H) * 0.42 / st.sysExt; }
+function fitBody(b) { const R = (b.R || 1) * RE; return Math.min(W, H) * (W < 760 ? 0.5 : 0.55) / (R * (b.kind === 'rocky' ? 3.4 : 4.5)); }
+
+// =====================================================================================================
+// Cards
+// =====================================================================================================
+let sel = null;
+const card = document.getElementById('card'), cardIn = document.getElementById('cardIn');
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+const fmtLy = d => d < 1 ? '—' : Math.round(d).toLocaleString('en') + ' light-years';
+const fmtNum = (v, k = 2) => v >= 100 ? Math.round(v).toLocaleString('en') : v >= 10 ? v.toFixed(1) : v >= 0.01 ? v.toFixed(k) : v.toExponential(1);
+function yearText(P) { return P < 0.1 ? (P * 365.25).toFixed(P * 365.25 < 10 ? 1 : 0) + ' days' : P < 2 ? (P * 365.25).toFixed(0) + ' days' : P.toFixed(1) + ' years'; }
+const C2 = T => Math.round(T - 273) + ' °C';
+
+function showStar(st) {
+  sel = st; genSys(st); rowsMap = {};
+  const C = CLS[st.cls], S = st.sys;
+  let h = `<h2>${esc(st.sol ? 'The Sun' : st.name)}</h2><div class="sub">${esc(st.dimmed && showAliens ? 'A star that has gone strangely dim' : C.n)}</div>`;
+  h += '<table>';
+  if (st.cls === 'SMBH') h += `<tr><td>What</td><td>The supermassive black hole at the centre of the galaxy, about 4 million times the Sun's mass.</td></tr>`;
+  else if (st.cls === 'RP') h += `<tr><td>What</td><td>A planet thrown out of its system long ago, drifting with no star.</td></tr>`;
+  else {
+    if (st.cls !== 'BH') h += `<tr><td>Mass</td><td>${fmtNum(st.mass)} × the Sun</td></tr><tr><td>Brightness</td><td>${st.L ? fmtNum(st.L, 3) + ' × the Sun' : 'none (it shines in radio pulses)'}</td></tr><tr><td>Size</td><td>${fmtNum(st.rad, 3)} × the Sun</td></tr>`;
+    else h += `<tr><td>Mass</td><td>${fmtNum(st.mass)} × the Sun</td></tr>`;
+  }
+  if (st.bin) h += `<tr><td>Companion</td><td>${st.bin.close ? `A second star (${CLS[st.bin.cls].n.toLowerCase()}) circles it closely: the planets go round both, so they have <b>two suns</b>.` : `A ${CLS[st.bin.cls].n.toLowerCase()} circles far out, ${Math.round(st.bin.sep)} AU away.`}</td></tr>`;
+  h += `<tr><td>Distance</td><td>${st.sol ? 'You are here' : fmtLy(st.dist) + ' from the Sun'}</td></tr>`;
+  h += `<tr><td>Where</td><td>${st.sol ? 'A spiral arm, a third of the way out' : st.cls === 'SMBH' ? 'The centre' : st.region === 'bulge' ? 'The crowded bulge at the centre' : st.region === 'arm' ? 'A spiral arm' : 'Between the arms'}</td></tr>`;
+  h += '</table>';
+  const real = { M: 'Most stars are red dwarfs; TRAPPIST-1 has seven planets packed this close.', NS: 'The first planets ever found circle a pulsar: PSR B1257+12 (1992).', WD: 'Planets have been found circling white dwarfs, such as WD 1856+534 b.', RG: 'This is what the Sun will become in about 5 billion years.', O: 'The brightest and shortest-lived stars; their light makes nearby clouds glow.', BH: 'Black holes like Cygnus X-1 are left when giant stars collapse.', SMBH: 'Sagittarius A*, photographed in 2022, sits at the centre of our own galaxy.' }[st.cls];
+  if (real) h += `<div class="real">Real: ${real}</div>`;
+  if (showAliens) { for (const a of st.alien) h += `<div class="chips" style="margin-top:6px"><span class="alien">👽 Kept for the ${esc(RACES[a.race].n)}: ${esc(RACES[a.race].what)}. Not in the game until you approve.</span></div>`; }
+  if (S.bodies.length) {
+    h += `<h3 style="margin:12px 0 4px">${S.bodies.length} world${S.bodies.length > 1 ? 's' : ''}${S.belts.length ? ' · ' + S.belts.length + ' asteroid belt' + (S.belts.length > 1 ? 's' : '') : ''}</h3>`;
+    for (const b of S.bodies) {
+      h += rowHtml(b, '');
+      for (const m of b.moons) h += rowHtml(m, '　↳ ');
+    }
+  } else if (st.cls !== 'SMBH') h += `<p class="note">No planets.</p>`;
+  open(h);
+  cardIn.querySelectorAll('.row').forEach(el => el.onclick = () => { const b = rowsMap[el.dataset.k]; showBody(b); flyTo(b, fitBody(b)); });
+}
+let rowsMap = {};
+function rowHtml(b, pre) {
+  const k = 'k' + Object.keys(rowsMap).length; rowsMap[k] = b;
+  const T = TYPES[b.type];
+  return `<div class="row" data-k="${k}"><span class="dot" style="background:${T.c}"></span><div>${pre}${esc(b.name)}<small>${esc(T.n)}${b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped ? ' · super-Earth' : ''}</small></div><span class="tag">${b.isHome ? 'home' : b.land ? (b.techs.length ? b.techs.length + ' tech' + (b.techs.length > 1 ? 's' : '') : 'open') : 'no landing'}${showAliens && b.alien ? ' 👽' : ''}</span></div>`;
+}
+function showBody(b) {
+  sel = b; rowsMap = {};
+  const T = TYPES[b.type], st = b.star;
+  const two = st.bin && st.bin.close && !b.parent;
+  let h = `<h2>${esc(b.name)}</h2><div class="sub">${two ? 'Two-sun ' + T.n.toLowerCase() : T.n}${b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped ? ' · super-Earth' : ''}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.sol ? 'the Sun' : st.name)}</div>`;
+  const chips = [];
+  if (b.kind === 'rocky') {
+    chips.push([tempWord(b.T), b.T > 330 || b.T < 220 ? 'bad' : '']);
+    chips.push([presWord(b.p), b.p >= 20 ? 'bad' : b.o2 ? 'good' : '']);
+    if (b.wf > 0.05 || b.hycean) chips.push(['water', 'good']); else if (b.subOcean) chips.push(['hidden ocean', 'good']); else if (/ice/.test(b.water)) chips.push(['ice', '']); else chips.push(['dry', '']);
+    chips.push([b.g > 1.5 ? 'heavy gravity' : b.g < 0.4 ? 'light gravity' : 'Earth-like gravity', b.g > 1.5 ? 'bad' : '']);
+    if (b.life) chips.push(['life', 'good']);
+  } else chips.push(['no surface', 'bad']);
+  for (const z of b.hazards) if (!['extreme heat', 'extreme cold', 'crushing air', 'heavy gravity', 'no surface'].includes(z)) chips.push([z, z.startsWith('native') ? '' : 'bad']);
+  if (showAliens && b.alien) chips.push(['👽 kept for the ' + RACES[b.alien].n + ': ' + RACES[b.alien].what, 'alien']);
+  h += '<div class="chips">' + chips.map(([t, c]) => `<span class="${c}">${esc(t)}</span>`).join('') + '</div>';
+  h += `<p class="note" style="margin:6px 0">${esc(b.isHome ? T.blurb : T.blurb)}</p>`;
+  if (b.game) h += `<div class="note" style="color:#f2c14e">${esc(b.game)}</div>`;
+  // settling
+  if (b.isHome) h += `<div class="settle">🏠 Your home world.</div>`;
+  else if (!b.land) h += `<div class="settle no">🚫 ${esc(b.landWhy)}</div>`;
+  else if (!b.techs.length) h += `<div class="settle">✅ Can be settled with no special technology.</div>`;
+  else h += `<div class="settle">🧰 To settle it you need: <b>${b.techs.map(k => esc(TECH[k])).join(', ')}</b>.<br><span class="note">From the <a href="techs.html" target="_blank">technology page</a>, still being refined. ${b.techs.includes('terminator') ? 'Terminator cities let towns grow big here; the rest are needed to live at all.' : ''}</span></div>`;
+  h += '<table>';
+  if (b.parent) h += `<tr><td>Orbit</td><td>${Math.round(b.ma / (b.parent.R * RE))} × ${esc(b.parent.name)}'s radius · a month of ${yearText(b.P)}</td></tr>`;
+  else if (!b.rogueWorld) h += `<tr><td>Orbit</td><td>${fmtNum(b.a, 3)} AU from its star${b.e > 0.1 ? ` · stretched (eccentricity ${b.e.toFixed(2)})` : ''}</td></tr><tr><td>Year</td><td>${yearText(b.P)}</td></tr>`;
+  else h += `<tr><td>Orbit</td><td>none: it drifts between the stars</td></tr>`;
+  h += `<tr><td>Size</td><td>${fmtNum(b.R)} × Earth${b.kind === 'rocky' ? ` · mass ${fmtNum(b.mass)} × Earth` : ` · mass ${fmtNum(b.mass)} × Earth`}</td></tr>`;
+  h += `<tr><td>Gravity</td><td>${fmtNum(b.g)} g</td></tr>`;
+  if (b.kind === 'rocky') {
+    h += `<tr><td>Temperature</td><td>${b.locked && b.p < 2 && !b.isHome ? `day side ${C2(b.T * 1.25)}, night side ${C2(Math.max(b.T * 0.5, 40))}` : 'about ' + C2(b.T)}</td></tr>`;
+    h += `<tr><td>Air</td><td>${b.p <= 0.0005 ? 'none' : esc(b.air) + ' · ' + (b.p < 0.1 ? b.p.toFixed(3) : fmtNum(b.p)) + ' × Earth\'s pressure'}</td></tr>`;
+  } else h += `<tr><td>Cloud tops</td><td>about ${C2(b.T)}</td></tr><tr><td>Air</td><td>${esc(b.air)}</td></tr>`;
+  h += `<tr><td>Water</td><td>${esc(b.water)}</td></tr>`;
+  h += `<tr><td>Life</td><td>${b.life ? 'yes: plants, animals and germs of its own' : 'none found'}</td></tr>`;
+  h += `<tr><td>Hazards</td><td>${b.hazards.length ? esc(b.hazards.join(', ')) : 'none'}</td></tr>`;
+  h += `<tr><td>Resources</td><td>${esc(b.res.join(', '))}</td></tr>`;
+  if (b.map) h += `<tr><td>Map (proposed)</td><td>${b.map.toLocaleString('en')} × ${b.map.toLocaleString('en')} tiles</td></tr>`;
+  if (b.moons.length) h += `<tr><td>Moons</td><td>${b.moons.length}</td></tr>`;
+  h += '</table>';
+  if (T.real) h += `<div class="real">Real: ${esc(T.real)}${two ? ' Two suns: Kepler-16b circles a pair of stars.' : ''}</div>`;
+  if (b.moons.length) { h += '<h3 style="margin:12px 0 4px">Moons</h3>'; for (const m of b.moons) h += rowHtml(m, ''); }
+  h += `<p style="margin-top:12px"><a href="#" id="backSys">← ${esc(b.rogueWorld ? 'Back out' : (st.sol ? 'The solar system' : st.name + ' system'))}</a>${b.parent ? ` · <a href="#" id="backPar">← ${esc(b.parent.name)}</a>` : ''}</p>`;
+  open(h);
+  cardIn.querySelectorAll('.row').forEach(el => el.onclick = () => { const m = rowsMap[el.dataset.k]; showBody(m); flyTo(m, fitBody(m)); });
+  const bs = document.getElementById('backSys'); if (bs) bs.onclick = e => { e.preventDefault(); rowsMap = {}; showStar(st); flyTo(st, fitSystem(st)); };
+  const bp = document.getElementById('backPar'); if (bp) bp.onclick = e => { e.preventDefault(); showBody(b.parent); flyTo(b.parent, fitBody(b.parent)); };
+}
+function showDrifter(d) {
+  sel = d; const R = RACES[d.race];
+  open(`<h2>${esc(d.name)}</h2><div class="sub">Kept for the ${esc(R.n)} · between the stars</div><p class="note">${d.race === 'velshari' ? 'The Vel\'Shari have no home star: they live on caravan-rings that travel the trade routes between stars.' : 'Void Leviathans drift from star to star over thousands of years with their fins spread as sails.'}</p><div class="chips"><span class="alien">👽 Not in the game until you approve.</span></div>`);
+}
+function open(h) { rowsMap = rowsMap || {}; cardIn.innerHTML = h; card.style.display = 'block'; card.scrollTop = 0; }
+function closeCard() { card.style.display = 'none'; sel = null; }
+document.getElementById('cardX').onclick = closeCard;
+
+// =====================================================================================================
+// Touch, mouse and buttons
+// =====================================================================================================
+const ptrs = new Map(); let pinch0 = null, downAt = null, moved = 0;
+function zoomAt(f, sx, sy) {
+  const ns = clamp(cam.s * f, S_MIN(), S_MAX);
+  if (cam.follow) { cam.s = ns; return; }
+  const wx = cam.x + (sx - W / 2) / cam.s, wy = cam.y + (sy - CY()) / cam.s;
+  cam.s = ns; cam.x = wx - (sx - W / 2) / cam.s; cam.y = wy - (sy - CY()) / cam.s;
+}
+function userTouch() { if (introOn) endIntro(); fly = null; hideHint(); }
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (ptrs.size === 1) { downAt = [e.clientX, e.clientY, performance.now()]; moved = 0; } if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), s: cam.s }; } userTouch(); });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const old = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2 && pinch0) {
+    const [a, b] = [...ptrs.values()]; const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    const want = pinch0.s * d / pinch0.d; zoomAt(want / cam.s, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); moved += 10;
+  } else if (ptrs.size === 1) {
+    const dx = e.clientX - old[0], dy = e.clientY - old[1]; moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 6) { if (cam.follow) cam.follow = null; cam.x -= dx / cam.s; cam.y -= dy / cam.s; }
+  }
+});
+function up(e) {
+  if (ptrs.size === 1 && downAt && moved < 8 && performance.now() - downAt[2] < 600) tap(e.clientX, e.clientY);
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = null;
+}
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { ptrs.delete(e.pointerId); pinch0 = null; });
+cv.addEventListener('wheel', e => { e.preventDefault(); userTouch(); zoomAt(Math.exp(-e.deltaY * 0.0016), e.clientX, e.clientY); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+function tap(x, y) {
+  let best = null, bd = 1e9;
+  for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y) - (h.pri * 2); const lim = Math.max(h.r, 16) + 6; if (d < lim && d < bd) { bd = d; best = h; } }
+  if (!best) { closeCard(); return; }
+  const o = best.obj;
+  if (o.race) { showDrifter(o); flyTo(o, W / (60 * LY)); return; }
+  if (o.star) { showBody(o); flyTo(o, fitBody(o)); return; }
+  rowsMap = {}; showStar(o);
+  if (o.cls === 'SMBH') flyTo(o, W / (3000 * LY)); else flyTo(o, fitSystem(o));
+}
+function goHome() { const S = genSys(stars[0]); const h = S.bodies[1]; showBody(h); flyTo(h, fitBody(h)); }
+document.getElementById('bHome').onclick = () => { userTouch(); goHome(); };
+document.getElementById('bSol').onclick = () => { userTouch(); rowsMap = {}; showStar(stars[0]); flyTo(stars[0], fitSystem(stars[0])); };
+document.getElementById('bGal').onclick = () => { userTouch(); closeCard(); flyTo(stars[1], galFit); };
+const SPEEDS = [[120, '⏵ 1 yr = 2 min'], [720, '⏵ 1 yr = 12 min (game)'], [20, '⏩ 1 yr = 20 s'], [Infinity, '⏸ paused']];
+let spd = 0;
+document.getElementById('bTime').onclick = e => { spd = (spd + 1) % SPEEDS.length; yearSec = SPEEDS[spd][0]; e.target.textContent = SPEEDS[spd][1]; };
+document.getElementById('bAlien').onclick = e => { showAliens = !showAliens; e.target.classList.toggle('on', showAliens); if (sel) { if (sel.race) showDrifter(sel); else if (sel.star) showBody(sel); else { rowsMap = {}; showStar(sel); } } };
+document.getElementById('bAbout').onclick = () => { document.getElementById('about').style.display = 'block'; stats(); };
+document.getElementById('aboutX').onclick = () => { document.getElementById('about').style.display = 'none'; };
+
+// "Show me a…": jump to a world of a chosen kind
+const byType = {}; let allDone = false;
+function genAll() { if (allDone) return; for (const s of stars) { genSys(s); s.sysExt = sysExtent(s); for (const b of s.sys.bodies) { (byType[b.type] = byType[b.type] || []).push(b); for (const m of b.moons) (byType[m.type] = byType[m.type] || []).push(m); } } allDone = true; }
+const showSel = document.getElementById('bShow');
+const SPECIAL = { two: 'Two-sun world', super: 'Super-Earth', pulsar: 'Pulsar planet', life: 'Any living world' };
+function fillShow() {
+  genAll();
+  const two = [], sup = [], pul = [], liv = [];
+  for (const s of stars) for (const b of (s.sys ? s.sys.bodies : [])) { if (s.bin && s.bin.close && !s.sol) two.push(b); if (b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped) sup.push(b); if (s.cls === 'NS') pul.push(b); if (b.life && !b.isHome) liv.push(b); for (const m of b.moons) if (m.life) liv.push(m); }
+  byType.two = two; byType.super = sup; byType.pulsar = pul; byType.life = liv;
+  const keys = Object.keys(TYPES).filter(k => k !== 'home' && byType[k] && byType[k].length).sort((a, b) => byType[a].length - byType[b].length);
+  for (const k of keys) { const o = document.createElement('option'); o.value = k; o.textContent = `${TYPES[k].n} (${byType[k].length})`; showSel.appendChild(o); }
+  for (const k in SPECIAL) if (byType[k].length) { const o = document.createElement('option'); o.value = k; o.textContent = `${SPECIAL[k]} (${byType[k].length})`; showSel.appendChild(o); }
+}
+const showIdx = {};
+showSel.onchange = () => {
+  const k = showSel.value; showSel.value = ''; if (!k) return; userTouch();
+  const L = byType[k]; const i = (showIdx[k] = ((showIdx[k] === undefined ? Math.floor(RNG('show', k)() * L.length) : showIdx[k] + 1)) % L.length);
+  const b = L[i]; showBody(b); flyTo(b, fitBody(b));
+};
+function stats() {
+  genAll();
+  const cls = {}; for (const s of stars) cls[s.cls] = (cls[s.cls] || 0) + 1;
+  let worlds = 0, moons = 0, land = 0; for (const s of stars) for (const b of s.sys.bodies) { worlds++; moons += b.moons.length; if (b.land) land++; for (const m of b.moons) if (m.land) land++; }
+  let h = `<p>${stars.length} stars and objects · ${worlds} planets · ${moons} moons · ${land} worlds that can be settled with the right technology.</p><table>`;
+  for (const k in CLS) if (cls[k]) h += `<tr><td>${CLS[k].n}</td><td>${cls[k]}</td></tr>`;
+  h += '</table><table>';
+  const keys = Object.keys(TYPES).filter(k => byType[k] && byType[k].length).sort((a, b) => byType[b].length - byType[a].length);
+  for (const k of keys) h += `<tr><td>${TYPES[k].n}</td><td>${byType[k].length}</td></tr>`;
+  for (const k in SPECIAL) h += `<tr><td>${SPECIAL[k]}</td><td>${byType[k] ? byType[k].length : 0}</td></tr>`;
+  h += '</table>';
+  document.getElementById('stats').innerHTML = h;
+}
+
+// =====================================================================================================
+// The opening: from your world out to the galaxy
+// =====================================================================================================
+let introOn = true;
+const intro = document.getElementById('intro'), hint = document.getElementById('hint');
+function endIntro() { introOn = false; intro.style.opacity = 0; }
+let hintT = null; function hideHint() { if (hintT) return; hintT = setTimeout(() => hint.style.opacity = 0, 4000); }
+
+function start() {
+  resize(); buildStars(); placeAliens(); buildGlow();
+  document.getElementById('seedNo').textContent = SEED;
+  const S = genSys(stars[0]); stars[0].sysExt = sysExtent(stars[0]);
+  const home = S.bodies[1];
+  const [hx, hy] = bodyPos(home); cam.x = hx; cam.y = hy; cam.s = fitBody(home) * 0.8; cam.follow = home;
+  intro.textContent = 'Your world';
+  const params = new URLSearchParams(location.search);
+  if (params.has('nointro')) { endIntro(); cam.follow = null; cam.x = 0; cam.y = 0; cam.s = galFit; }
+  else setTimeout(() => {
+    if (!introOn) return;
+    intro.textContent = '';
+    flyTo(stars[1], galFit, 9000);
+    setTimeout(() => { if (introOn) intro.textContent = 'your solar system'; }, 1600);
+    setTimeout(() => { if (introOn) intro.textContent = ''; }, 3400);
+    setTimeout(() => { if (introOn) intro.textContent = 'your galaxy'; }, 7000);
+    setTimeout(() => { intro.style.opacity = 0; }, 9800);
+  }, 1400);
+  setTimeout(fillShow, 50);
+  let last = performance.now();
+  const loop = now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; frame(dt); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', () => { const f = cam.s / galFit; resize(); });
+window.__gal = { stars, genSys, genAll, byType, cam, flyTo, fitBody, fitSystem, showBody, showStar, get simT() { return simT; }, set simT(v) { simT = v; } };
+start();
+</script>
+</body>
+</html>
