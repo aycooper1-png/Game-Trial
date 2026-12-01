@@ -170,4 +170,87 @@ const ALIEN_TREES = [
   ] },
 ];
 
-if (typeof module !== 'undefined') module.exports = { ERAS, BRANCHES, GAME_BRANCH, DESIGN_BRANCH, DESIGN_BRANCH_OF, DESIGN_IS_GAME, TIER_ERA, ALIEN_ERA, IDEAS, ALIEN_STAGES, ALIEN_TREES };
+// Ability trees (owner, 2026-12-01): the four monsters have one instead of a tech tree; the Choir, Lumen, Mycelari and
+// Remnant have one as well as their tech tree. Abilities come with growth: each creature (or colony, hive, web, swarm)
+// unlocks them as it grows through its stages, and how strong each one is depends on that individual's own age. All red.
+const ABILITY_TREES = [
+  { race: 'kraal', name: 'Kraal Swarm', icon: '🐜', monster: true, stages: ['Brood', 'Hive', 'Queen-hive'],
+    growth: 'A hive grows from a brood dropped by a hive-asteroid to a queen-hive in about an hour of game time; an older hive sprays stronger acid and spawns faster.',
+    abil: [
+      { id: 'kr_strip', name: 'Strip the Land', st: 0, req: [], does: 'Workers by the thousand strip the land bare behind the army: farms and forests there are gone.' },
+      { id: 'kr_acid', name: 'Acid Spray', st: 0, req: [], does: 'Soldiers spray acid that eats through walls and armour.' },
+      { id: 'kr_tunnel', name: 'Tunnelling', st: 1, req: ['kr_acid'], does: 'They dig under walls and come up behind them.' },
+      { id: 'kr_mound', name: 'Spawning Mounds', st: 1, req: ['kr_strip'], does: 'Mounds pop up in land they hold and pour out more of them.' },
+      { id: 'kr_mind', name: 'One Mind', st: 2, req: ['kr_mound'], does: 'The whole hive moves as one: feints, flanking attacks, and a rush where your line is thinnest.' },
+      { id: 'kr_rock', name: 'Hive-asteroid', st: 2, req: ['kr_tunnel', 'kr_mound'], does: 'A grown queen-hive hollows an asteroid and pushes it towards another world: the next invasion.' },
+    ] },
+  { race: 'leviathan', name: 'Void Leviathans', icon: '🐋', monster: true, stages: ['Calf', 'Grazer', 'Ancient'],
+    growth: 'A calf grows over thousands of years; in the game one meets them at any age, and an older one smells metal from further away and bites harder.',
+    abil: [
+      { id: 'lv_smell', name: 'Metal Sense', st: 0, req: [], does: 'It smells metal and engine heat from far away: a ring on the system map shows how far.' },
+      { id: 'lv_graze', name: 'Belt Grazing', st: 0, req: [], does: 'It grazes metal-rich asteroids; a belt it feeds on is left half eaten.' },
+      { id: 'lv_maw', name: 'Steel-cutting Maw', st: 1, req: ['lv_graze'], does: 'Its maw cuts through rock and steel: stations and docking stations are food.' },
+      { id: 'lv_sail', name: 'Starlight Sails', st: 1, req: ['lv_smell'], does: 'Its ridged fins spread as sails to catch starlight and cross between stars.' },
+      { id: 'lv_hunt', name: 'Engine Hunter', st: 2, req: ['lv_maw', 'lv_smell'], does: 'An ancient one hunts rockets in flight by their engine heat.' },
+      { id: 'lv_pod', name: 'The Pod', st: 2, req: ['lv_sail'], does: 'It calls others: a pod of leviathans arrives at a rich system.' },
+    ] },
+  { race: 'gravemaw', name: 'Gravemaw', icon: '🕳️', monster: true, stages: ['Hatchling', 'Hunter', 'Elder'],
+    growth: 'A hatchling grows into an elder over years of game time; an older Gravemaw hears from further away and has more eating tentacles.',
+    abil: [
+      { id: 'gm_fingers', name: 'Listening-fingers', st: 0, req: [], does: 'Pale jointed fingers poke up through the ground round its hunting ground and feel every footstep; they show a day before it strikes.' },
+      { id: 'gm_tunnel', name: 'Tunnel Web', st: 0, req: [], does: 'Kilometres of tunnels under a whole region.' },
+      { id: 'gm_strike', name: 'Strike from Below', st: 1, req: ['gm_fingers'], does: 'An eating tentacle bursts up under whatever made the noise and drags it down: a hauler, a squad, a building.' },
+      { id: 'gm_arms', name: 'More Maws', st: 1, req: ['gm_strike'], does: 'Three eating tentacles, then up to five, striking in different places.' },
+      { id: 'gm_swallow', name: 'Swallow a Mine', st: 2, req: ['gm_arms', 'gm_tunnel'], does: 'An elder takes a whole busy mine at once: the ground opens and it is gone.' },
+      { id: 'gm_eggs', name: 'Egg Sacs', st: 2, req: ['gm_tunnel'], does: 'Egg sacs in the dark below: a nest means more of them next year.' },
+    ] },
+  { race: 'bloom', name: 'Bloom', icon: '🦠', monster: true, stages: ['Spore', 'Film', 'Planet-bloom'],
+    growth: 'A patch grows from a few spores to a film over a region, then a whole world; an older patch spreads faster and dissolves more.',
+    abil: [
+      { id: 'bl_stow', name: 'Stowaway Spores', st: 0, req: [], does: 'Spores ride your own rockets and land with the cargo.' },
+      { id: 'bl_creep', name: 'Creeping Film', st: 0, req: [], does: 'A red film creeps over the tiles, a field a day.' },
+      { id: 'bl_dissolve', name: 'Dissolve', st: 1, req: ['bl_creep'], does: 'It dissolves anything alive under it: crops, forests, people.' },
+      { id: 'bl_heat', name: 'Heat Surge', st: 1, req: ['bl_creep'], does: 'It spreads much faster in heat: hot worlds and summers.' },
+      { id: 'bl_tower', name: 'Fruiting Towers', st: 2, req: ['bl_dissolve'], does: 'Towers throw spores into the wind: new patches appear far away downwind.' },
+      { id: 'bl_meteor', name: 'Meteor Seeding', st: 2, req: ['bl_tower', 'bl_stow'], does: 'A world it has finished with throws spores into space on meteorites.' },
+    ] },
+  { race: 'choir', name: 'Choir', icon: '🎶', stages: ['Strand', 'Chorus', 'Great Song'],
+    growth: 'Each strand copies itself and grows more complex; the older the chorus, the stronger its flares and gifts.',
+    abil: [
+      { id: 'cha_copy', name: 'Self-copying Strands', st: 0, req: [], does: 'Strands of charged dust copy themselves and pass on their shape.' },
+      { id: 'cha_sense', name: 'Field Sense', st: 0, req: [], does: 'They feel every ship and swarm near their star through its magnetism.' },
+      { id: 'cha_gift', name: 'Gift of Light', st: 1, req: ['cha_copy'], does: 'If they like you, a burst of extra power for your Dyson swarm.' },
+      { id: 'cha_burn', name: 'Burn the Swarm', st: 1, req: ['cha_sense'], does: 'A lash of fire that burns out satellites and parts of a Dyson swarm.' },
+      { id: 'cha_mind', name: 'One Slow Mind', st: 2, req: ['cha_gift', 'cha_burn'], does: 'The whole chorus thinks as one: it can be talked to, once you understand its song.' },
+    ] },
+  { race: 'lumen', name: 'Lumen', icon: '🏮', stages: ['Bud', 'Colony', 'Reef'],
+    growth: 'A bud grows into a colony and colonies join into a reef over centuries; an older reef shines brighter and knows more.',
+    abil: [
+      { id: 'lua_float', name: 'Float Bladders', st: 0, req: [], does: 'Bladders of hydrogen hold them up in the clouds.' },
+      { id: 'lua_speak', name: 'Light Speech', st: 0, req: [], does: 'They speak in rings of coloured light pulsing out from the bell.' },
+      { id: 'lua_glare', name: 'Glare-swarm', st: 1, req: ['lua_speak'], does: 'Their only defence: dozens of colonies flash at once and blind attackers.' },
+      { id: 'lua_drift', name: 'Drift-pods', st: 1, req: ['lua_float'], does: 'Strings of float bladders carry goods on the wind.' },
+      { id: 'lua_teach', name: 'Reef Teaching', st: 2, req: ['lua_glare', 'lua_drift'], does: 'A grown reef teaches physics: new technologies for a friend.' },
+    ] },
+  { race: 'mycelari', name: 'Mycelari', icon: '🍄', stages: ['Threads', 'Web', 'Continent'],
+    growth: 'The web spreads under the ground over centuries; the older the web, the faster it spreads and the more it can do at once.',
+    abil: [
+      { id: 'mya_spread', name: 'Spreading Web', st: 0, req: [], does: 'Pale threads spread slowly along the ground: their land on the map is a web, not a block of colour.' },
+      { id: 'mya_speaker', name: 'Grow a Speaker', st: 1, req: ['mya_spread'], does: 'A giant mushroom grown to meet you and talk through its glowing gills.' },
+      { id: 'mya_mines', name: 'Puffball Mines', st: 1, req: ['mya_spread'], does: 'Buried spore bombs that burst when stepped on.' },
+      { id: 'mya_guard', name: 'Sporeguard', st: 2, req: ['mya_mines'], does: 'Tall caps that cough clouds of poison spores at intruders.' },
+      { id: 'mya_overgrow', name: 'Overgrow', st: 2, req: ['mya_speaker'], does: 'If offended, it quietly overgrows a colony of yours.' },
+    ] },
+  { race: 'remnant', name: 'Remnant', icon: '🤖', stages: ['Probe', 'Swarm', 'Foundry-mind'],
+    growth: 'A single probe copies itself into a swarm, and a swarm builds a foundry-mind; an older swarm is bigger and harder to stop.',
+    abil: [
+      { id: 'rea_repair', name: 'Self-repair', st: 0, req: [], does: 'Black spider-probes mend themselves from whatever they find.' },
+      { id: 'rea_strip', name: 'Grey Stripping', st: 0, req: [], does: 'Where it lands, the land is cut into neat grey squares, spreading in straight lines.' },
+      { id: 'rea_relay', name: 'Relay Spires', st: 1, req: ['rea_repair'], does: 'Spires keep every probe in touch with the whole.' },
+      { id: 'rea_convert', name: 'Converters', st: 1, req: ['rea_strip'], does: 'Crawlers that eat hills and turn them into parts.' },
+      { id: 'rea_offer', name: 'Offer Upgrades', st: 2, req: ['rea_relay'], does: 'It talks to your C.A.I.S. and offers it upgrades.' },
+      { id: 'rea_take', name: 'Take Over', st: 2, req: ['rea_offer', 'rea_convert'], does: 'Or it tries to take your C.A.I.S. over.' },
+    ] },
+];
+
+if (typeof module !== 'undefined') module.exports = { ERAS, BRANCHES, GAME_BRANCH, DESIGN_BRANCH, DESIGN_BRANCH_OF, DESIGN_IS_GAME, TIER_ERA, ALIEN_ERA, IDEAS, ALIEN_STAGES, ALIEN_TREES, ABILITY_TREES };

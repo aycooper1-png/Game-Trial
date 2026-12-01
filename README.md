@@ -24,7 +24,9 @@ Every technology on one page, by era (Ancient to Galactic) and branch (society, 
 space, other worlds, aliens), with lines showing what each needs. **Green** = in the game now (read from the game itself),
 **yellow** = designed and refined but not in the game yet (pictures, numbers, real science), **red** = brainstormed, not
 refined yet. Tap one to see everything about it; tap outside or ✕ to close. Each alien people has its own tree (buttons
-above the tree); the alien technologies humans can get also stand on the human tree, apart from its lines.
+above the tree), some with an ability tree too; the monsters have ability trees only (abilities they gain as they grow,
+stronger with age). Every alien technology and ability has pictures. The alien technologies humans can get also stand on
+the human tree, apart from its lines.
 https://aycooper1-png.github.io/Game-Trial/techs.html
 
 ## The galaxy
