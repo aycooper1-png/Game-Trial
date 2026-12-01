@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-11-30 (galaxy preview page, v65).
+Last updated: 2026-12-01 (the galaxy in the game, a smaller Moon, v66).
 
 ---
 
@@ -180,7 +180,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 65 on 2026-11-30). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 66 on 2026-12-01). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -572,6 +572,20 @@ lines). The order of sections in the file:
   r, z)` (the big bubble and 2–4 small ones by `b.base`, joined by tunnels, the same for the same town from `b.i`), used by
   `drawDome` (close up) and `drawDomes` (zoomed out). The tech was already called Bubble Habitats (`domes`); texts that
   said "domes" now say bubble habitats (field names `dome`, `drawDome` kept).
+- **The galaxy (2026-12-01, v66)** (just before the cutscenes): `GAL` (one module) = the preview page's galaxy made from
+  `SEED` with its own random numbers (`build`, `CLS`, `TYPES`, `genSys`, `derive` / `classify` / `finish`), placed so the
+  Sun's star sits on `sunPos()` + `skyShift()` (`solXY`, `starXY`, `bodyXY`, `kep`). Scale: 1 AU = `SUN.dist` tiles.
+  `GAL.draw(z)` (from `render0` after the backdrop; returns at once when the view is under 1e-4 light years wide and near
+  home), `GAL.tap(x, y)` (top of `clickAt`), `GAL.step(dt)` (from `frame`: the smooth flight `flyTo` (van Wijk & Nuij) and
+  following; `lift()` puts the picked thing in the upper screen on a phone while the card shows), `GAL.stop` / `halt` /
+  `nudged` (panning, pinching, the wheel), `GAL.close` (from `goHome`, `returnToMap`, `toggleMapView`), the card `#galcard`
+  (made by the module; styles at the end of `style.css`), `showStar`, `showBody`, `fitSystem`, `fitBody`, `cutImage()`
+  (the cutscene's galaxy picture; `cutGalaxy` returns it) and `solFrac()`. `CFG.zoomMin` is `1e-13` and `clampCam`'s
+  reach is galaxy-sized. `skyFar` (set in `render0`): far out, `pill` labels of our own system aren't drawn.
+- **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
+  `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
+  `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
+  world saved before; the save's world carries `sk` = the shrink it was saved with).
 - **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
   browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
   - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
@@ -1571,6 +1585,30 @@ doesn't apply here). Owner's answers so far:
   with **no home star** are the Vel'Shari (caravan-rings), the Remnant (belts anywhere), the Void Leviathans (drift between
   stars) and the Bloom. Water proposed as a resource **off the home world only**. Next: the galaxy preview page.
 - **The galaxy preview page** (`galaxy.html`, 2026-11-30, v65; owner: "Yes, please show it to me"): everything on it is the AI's proposal, waiting for the owner's answers to the five questions in its About panel (real galaxy size or shrunk, year length per system, map sizes, same galaxy for both players, missing world kinds). *AI's numbers:* 16% bulge / 64% arms / 20% disc; star kinds by real frequency; 30% companions (40% of them close); planet counts and spacing ×1.4–2.1; map size = 1,000 tiles × the world's radius (150 to 2,000).
+- **Answers on the preview (owner, 2026-11-30):** (1) "looks pretty good"; **put this galaxy into every cutscene that shows
+  a galaxy**; (2) **keep the immense scale** (real size, stars far apart); (3) the 12-minute year for every system: "a good
+  idea, but not at the moment"; (4) map size by world size: good, **but the Moon must stay fairly large**, clearly smaller
+  than Earth and the planets yet still large and fun; (5) **same galaxy for both players**. **Next: the galaxy in the
+  game:** players can move round the galaxy and tap stars and planets as in the preview; a card shows the basic facts,
+  **with nothing about technologies or aliens** (not in the game yet); **none of them can be reached for now.**
+- **Follow-up answers (owner, 2026-11-30):** **no Galaxy button** in the Command panel (you zoom out to it); keep the
+  existing Home / Map / Return to map ways back. **Don't put technologies or aliens in the game** (still being drafted).
+  No "out of reach" line. The Moon: **shrink it halfway to the planned size now, moving everything on it closer together
+  so nothing falls off the edge**; the full shrink (and Aries) waits until galaxy worlds can be reached. "The earth moon
+  should also be a very large moon in comparison to most moons." Other systems' worlds **move**. Cards show the basic
+  facts **and** resources.
+- **Built (2026-12-01, v66), AI's choices:** zooming out past the solar system shows the galaxy (the same stars as
+  `galaxy.html?seed=<map seed>`, so both multiplayer players see the same one); tap a star → its card and a smooth flight
+  into its system; tap a world → its card (kind, orbit, year, size, gravity, temperature, air, water, life, hazards,
+  resources, moons) and a flight to it; tap the Sun → back to our own system (drawn by the game as before). No card
+  says anything about technologies, aliens, reaching it or map sizes. Worlds of other systems move on the game clock
+  (years = game time ÷ `SUN.year`, Kepler). Panning, pinching or the wheel stop a flight. The galaxy cutscene now uses
+  this galaxy's picture, starting on the Sun. **The Moon:** 0.83 of home's width (diameter about 825 tiles instead of
+  996; the planned size was about 0.66; *AI's numbers*), so still far bigger than most moons in the galaxy. An older save's
+  Moon is moved in on loading (every building, field, road, rail line, hauler and rocket target scaled towards the middle;
+  a building whose new tile is taken goes to the nearest free land tile; land owned shrinks with the map; walls,
+  roads out to buildings and bridges on the Moon are redrawn from their ends, bridges dropped; goods waiting on Moon quays
+  go into their territory's stock). A new game's Moon is generated at full size and then shrunk the same way.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1673,6 +1711,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     from Lortha to Rahquais; `node r28imp.mjs 8765` walks it (the trains there have no fuel), `node r28imp.mjs 8765 fuel`
     gives the territories wood so the trains run, and it goes by train: 25.8 s against 32.4 s walking with the published
     code on port 8766).
+  - The galaxy and the smaller Moon: `r41galaxy` (`node r41galaxy.mjs` and `desk`: 1,000 stars, the whole galaxy reachable,
+    star and world cards with facts and resources and no techs or aliens, worlds moving, Home closes the card), `r41moon`
+    (the owner's game: every Moon building comes back on land inside the smaller rim, none sharing a tile, land shrinks in
+    proportion, routes and haulers kept, a minute of play, a second load moves nothing).
   - Freight between worlds: `r39freight` (the owner's game: an empty freight pad at home gets a reusable rocket from the
     factory, no more rockets than freight pads; a Moon rocket waits when nothing is short, flies home with stone when home
     is short, straight to Aries when Aries is (a landing pad is put on Aries for it), on the Moon-to-Aries trip time).
@@ -1780,6 +1822,10 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- The galaxy (v66): checked in Chrome at phone and desktop sizes, not on a real iPhone. Very far out the whole galaxy is
+  one picture plus ~1,000 dots, cheap; nothing of it is drawn while you're near home. Galaxy worlds can't be reached.
+  The Moon's move on loading an old save: troops waiting on a Moon quay are not kept (goods are, in stock); walls on the
+  Moon keep their ends (moved in) and are redrawn between them. Aries is unchanged for now.
 - Freight between worlds: not played over a long game; a rocket waits on its pad when no world needs what its world can
   spare, so rockets may gather on colonies while home builds new ones for its empty freight pads (the fleet stays at most
   one per freight pad). Rockets already docked two to a pad in old saves stay so until they fly. The alien page was

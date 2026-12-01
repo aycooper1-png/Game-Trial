@@ -645,3 +645,26 @@ body.cutting > *:not(#game):not(#cut) { visibility: hidden !important; }
 .tr-q > span:not(.d) { flex: 1; }
 .tr-q button { flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; border: 1px solid #2c6a3a; background: #7bd389; color: #0e2414; font-weight: 800; cursor: pointer; }
 .tr-q button[data-cancel] { background: #1d2633; color: #ff9c8f; border-color: #3a4658; }
+
+/* the galaxy's card (2026-12-01): a star or a world of another system */
+#galcard { position: fixed; z-index: 40; display: none; background: rgb(14, 20, 32); border: 1px solid #26324a; border-radius: 14px; color: #e8edf6;
+  overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; font-size: 13px; line-height: 1.45; }
+@media (min-width: 760px) { #galcard { right: 12px; top: 70px; width: 340px; max-height: calc(100dvh - 160px); } }
+@media (max-width: 759px) { #galcard { left: 6px; right: 6px; bottom: calc(64px + env(safe-area-inset-bottom)); max-height: 44dvh; } }
+#galcard .gx { position: sticky; top: 6px; float: right; margin: 6px 6px 0 0; padding: 2px 9px; background: #18212f; color: #e8edf6; border: 1px solid #2c3a52; border-radius: 8px; cursor: pointer; }
+#galcard .gin { padding: 10px 13px 14px; }
+#galcard h2 { margin: 0 0 2px; font-size: 18px; }
+#galcard h3 { margin: 12px 0 4px; font-size: 14px; }
+#galcard .gsub { color: #9fb0c8; margin-bottom: 8px; }
+#galcard .gnote { color: #9fb0c8; margin: 6px 0; }
+#galcard .greal { color: #a6e8bf; font-size: 12px; margin-top: 6px; }
+#galcard table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+#galcard td { padding: 3px 4px; vertical-align: top; border-bottom: 1px solid #1d2738; }
+#galcard td:first-child { color: #8ea0bb; width: 34%; }
+#galcard .gchips span { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; border: 1px solid #2c3a52; margin: 0 4px 4px 0; color: #c9d4e6; }
+#galcard .gchips .bad { border-color: #6a3030; color: #ffb4a8; }
+#galcard .gchips .good { border-color: #2f5a42; color: #a6e8bf; }
+#galcard .grow { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #1d2738; cursor: pointer; }
+#galcard .grow small { color: #8ea0bb; display: block; }
+#galcard .gdot { width: 12px; height: 12px; border-radius: 50%; flex: none; box-shadow: inset -3px -3px 4px #0008; }
+#galcard a { color: #8ec5ff; }

@@ -14,11 +14,14 @@ traversable wormholes), techs learned from the aliens, defences against the mons
 will come out **together with the aliens**, once refined with the owner. Design page (plain HTML, readable by any AI):
 https://aycooper1-png.github.io/Game-Trial/techs.html
 
-## The galaxy (being designed, not in the game yet)
-A preview of the procedurally generated galaxy: about 1,000 stars, our solar system a third of the way out in a spiral
-arm, every other system with realistic planets and moons on elliptical orbits, and a card for every world (what it is
-like and what you need to settle it). One smooth zoom from your world out to the whole galaxy.
-https://aycooper1-png.github.io/Game-Trial/galaxy.html
+## The galaxy
+Zoom out past the Sun and keep going: the whole galaxy is there, about 1,000 stars, our solar system a third of the way
+out in a spiral arm. Tap a star to fly into its system and see its card; tap a world for its facts and resources. Their
+worlds move round their stars on the game's clock. None of them can be reached yet. Home, Map or Return to map bring you
+back. The same galaxy (same map) is shared by both players in multiplayer, and the galaxy cutscene shows it.
+The Moon is now a bit smaller than before (0.83 of your home world's width), still a very large moon; older games' Moon
+colonies are moved in to fit.
+Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
 
 ## Alien designs (saved for later, not in the game yet)
 Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
