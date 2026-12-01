@@ -25,7 +25,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-01 (the galaxy in the game, a smaller Moon, v66).
+Last updated: 2026-12-01 (the opening: out to the galaxy and back, v67).
 
 ---
 
@@ -180,7 +180,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 66 on 2026-12-01). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 67 on 2026-12-01). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -582,6 +582,15 @@ lines). The order of sections in the file:
   (made by the module; styles at the end of `style.css`), `showStar`, `showBody`, `fitSystem`, `fitBody`, `cutImage()`
   (the cutscene's galaxy picture; `cutGalaxy` returns it) and `solFrac()`. `CFG.zoomMin` is `1e-13` and `clampCam`'s
   reach is galaxy-sized. `skyFar` (set in `render0`): far out, `pill` labels of our own system aren't drawn.
+- **The opening (v67)** (right after `CUT_SCENES`): `INTRO_KEY` (`localStorage` `gt-intro-seen`, set by the scene's
+  `done`), `INTRO` (seconds), `INTRO_QUOTE` (`[from, to, text]`), `introView(a, b, f)` (zoom by scale, the middle moving in
+  step with the view's width), `introEnds(S)` (`S.earth` = `cutPlanet(1)`, `S.galaxy` = round the black hole `SMBH`),
+  `introEase`, `introQuote(g, t)`, `CUT_SCENES.intro`, `introWanted()` (not for a shared copy; not in a Playwright browser
+  unless `?introtest=1`), `introPlay()` (from `start`, right after `checkFresh` is booked). `cutQueue` / `cutLater(fn)`: what
+  would start while a scene plays waits for `cutEnd` (used by `tutStart`, `cutFromHost`, and `cutOnOpen` at start, which
+  now decides from `wasCreative`, the creative mode the game was opened in). `checkFresh` waits while a scene plays.
+  `GAL.draw` draws during the opening only (other scenes draw their own pictures), without star names; `pill` draws
+  nothing during it.
 - **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
   `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
   `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
@@ -1609,6 +1618,19 @@ doesn't apply here). Owner's answers so far:
   a building whose new tile is taken goes to the nearest free land tile; land owned shrinks with the map; walls,
   roads out to buildings and bridges on the Moon are redrawn from their ends, bridges dropped; goods waiting on Moon quays
   go into their territory's stock). A new game's Moon is generated at full size and then shrunk the same way.
+- **The opening (owner, 2026-12-01, v67):** a one-time scene **the first time the game is opened on each device** (old
+  players and new players alike): the view zooms out **all the way to the whole galaxy**, then back in to **a view of the
+  whole Earth**, then the game resumes (or starts). **Unskippable.** **Slower and grander** than the 12 s first proposed,
+  with **a dramatic quote about the vastness of space** fading in and out **across the bottom of the screen** as it zooms
+  out and in, **its last part concluding and fading as the zoom back in on Earth finishes** (owner suggested Carl Sagan
+  or another famous thinker, "select your own quote"; one quote for the whole thing preferred, several allowed).
+  *AI's choices:* Blaise Pascal, *Pensées* fragment 72 in W. F. Trotter's 1910 translation (public domain; Sagan's own
+  words are still under copyright), shown in seven parts in order with the passages between left out, ending "What is a
+  man in the Infinite? — Blaise Pascal, Pensées"; timings 17 s out, 7 s on the galaxy, 17 s in, 3.5 s for the last words
+  (about 45 s); the game waits (as for all cutscenes); only "The Sun · you are here" is named on the way; in multiplayer
+  each player sees it on their own screen; the tutorial's offer and any owed creative-mode scene come after it; it starts
+  from wherever the saved camera was and ends on the whole Earth (home world). It is marked seen only when it has played
+  to the end (closing the page mid-way plays it again next time).
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1715,6 +1737,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     star and world cards with facts and resources and no techs or aliens, worlds moving, Home closes the card), `r41moon`
     (the owner's game: every Moon building comes back on land inside the smaller rim, none sharing a tile, land shrinks in
     proportion, routes and haulers kept, a minute of play, a second load moves nothing).
+  - The opening: `r42intro` (`node r42intro.mjs` and `desk`, ~3 min: plays on a first visit, the tutorial waits, out at
+    the whole galaxy, the game paused, over: the tutorial's offer and the seen mark; a saved game gets it once and ends on
+    the whole Earth; the next opening has none; a creative world: the opening first, then the kings).
   - Freight between worlds: `r39freight` (the owner's game: an empty freight pad at home gets a reusable rocket from the
     factory, no more rockets than freight pads; a Moon rocket waits when nothing is short, flies home with stone when home
     is short, straight to Aries when Aries is (a landing pad is put on Aries for it), on the Moon-to-Aries trip time).
@@ -1822,6 +1847,8 @@ End commit messages with whatever attribution lines your own environment require
   longer stop. Not tried on his phone yet.
 - One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- The opening (v67): checked in Chrome at phone and desktop sizes, not on a real iPhone (the Palatino italic falls back to
+  Georgia or Times there). In co-op the host's world waits while the host watches it (about 45 s), as for other scenes.
 - The galaxy (v66): checked in Chrome at phone and desktop sizes, not on a real iPhone. Very far out the whole galaxy is
   one picture plus ~1,000 dots, cheap; nothing of it is drawn while you're near home. Galaxy worlds can't be reached.
   The Moon's move on loading an old save: troops waiting on a Moon quay are not kept (goods are, in stock); walls on the

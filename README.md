@@ -21,6 +21,8 @@ worlds move round their stars on the game's clock. None of them can be reached y
 back. The same galaxy (same map) is shared by both players in multiplayer, and the galaxy cutscene shows it.
 The Moon is now a bit smaller than before (0.83 of your home world's width), still a very large moon; older games' Moon
 colonies are moved in to fit.
+The first time you open the game on a device, it shows you where you are: out to the whole galaxy and back to the
+Earth, with words from Blaise Pascal across the bottom of the screen.
 Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
 
 ## Alien designs (saved for later, not in the game yet)

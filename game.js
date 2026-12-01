@@ -9026,7 +9026,7 @@ function ptsBox(pts) {                             // a line of [x, y] points (r
 const lineSeen = (L, z) => !L.pts || !L.pts.length || inView(ptsBox(L.pts), 3 + 30 / z);
 let skyFar = false;                                // zoomed out so far the solar system is a speck (labels would pile up)
 function pill(x, y, text, { bg = 'rgba(20,26,37,0.9)', fg = '#eef2f8', border = null, dot = null, size = 12, bold = 700 } = {}) {
-  if (skyFar && !CUT.on) return 0;
+  if ((skyFar && !CUT.on) || (CUT.on && CUT.id === 'intro')) return 0;
   if (y + size < -4 || y - size > ch + 4) return String(text).length * size * 0.6 + (dot ? 30 : 20);   // well above or below the screen: nothing to draw (a rough width)
   ctx.font = `${bold} ${size}px 'Segoe UI', Inter, Arial, sans-serif`;
   const tw = ctx.measureText(text).width;
@@ -18150,7 +18150,7 @@ const GAL = (() => {
   }
   // the whole galaxy layer, under the sun and planets (nothing at all while you're zoomed in at home)
   function draw(z) {
-    if (CUT.on) return;
+    if (CUT.on && CUT.id !== 'intro') return;     // (the opening shows it; the other scenes draw their own)
     const vwLy = cw / z / (LY * AU());
     if (vwLy < 1e-4 && !far()) { hits = []; return; }     // the usual case: close to home, nothing out there on screen
     build();
@@ -18192,8 +18192,10 @@ const GAL = (() => {
       const grid = new Set();
       const tryL = (st, t, col) => { const [wx, wy] = starXY(st), [x, y] = toScreen(wx, wy); const yy = y + 18; if (x < 0 || x > cw || yy < 0 || yy > ch) return; const k = Math.round(x / 70) + ',' + Math.round(yy / 24); if (grid.has(k)) return; grid.add(k); label(t, x, yy, col); };
       if (z * AU() * 8 <= 30) tryL(stars[0], 'The Sun · you are here', '#9fe6b5');
-      if (sel) { const s = sel.star || sel; if (!s.sol) tryL(s, s.name, '#f2c14e'); }
-      if (vwLy < 30000) {
+      if (CUT.on) { /* the opening: only where we are */ }
+      else if (sel) { const s = sel.star || sel; if (!s.sol) tryL(s, s.name, '#f2c14e'); }
+      if (CUT.on) { /* no other names */ }
+      else if (vwLy < 30000) {
         let n = 0;
         for (const s of bright()) { if (n > 26) break; const [wx, wy] = starXY(s), [x, y] = toScreen(wx, wy); if (x < 0 || x > cw || y < 0 || y > ch) continue; tryL(s, s.name, '#b9c6da'); n++; }
       } else tryL(stars[1], 'The Heart (black hole)', '#ffcf9a');
@@ -18400,7 +18402,8 @@ function cutPlay(id, opt = {}) {
 }
 // the friend's side: the host's scene (an alien scene ends this multiplayer game for both: a fresh world each)
 function cutFromHost(m) {
-  if (!CUT_SCENES[m.id] || CUT.on) return;
+  if (!CUT_SCENES[m.id] || (CUT.on && CUT.id === m.id)) return;
+  if (cutLater(() => cutFromHost(m))) return;
   const wipe = m.id === 'aliens' || m.id === 'galaxy';
   cutStart(m.id, { level: m.level, one: m.one, rivals: m.rivals || [], main: m.main, done: wipe ? () => newGame(game.gmode) : null });
 }
@@ -18476,6 +18479,7 @@ function cutEnd() {
   document.body.classList.remove('cutting');
   const d = CUT.done; CUT.done = null;
   if (d) d();
+  while (!CUT.on && cutQueue.length) { const f = cutQueue.shift(); try { f(); } catch (e) { console.error(e); } }
 }
 // before the game draws: move the camera for this moment of the scene
 function cutBefore(dt) {
@@ -19205,6 +19209,73 @@ const CUT_SCENES = {
       } },
   ],
 };
+// ---------- the opening (2026-12-01): once per device, out to the whole galaxy and back to the Earth ----------
+// The quote is W. F. Trotter's 1910 translation of Blaise Pascal's Pensées (fragment 72), in the public domain; its parts
+// are shown in order, with the passages between them left out.
+const INTRO_KEY = 'gt-intro-seen';
+const INTRO = { out: 17, hold: 7, back: 17, tail: 3.5 };     // seconds: zooming out, on the whole galaxy, zooming in, the quote's last words
+const INTRO_QUOTE = [                                         // [from, to] in seconds from the start
+  [1.0, 6.2, 'Let man then contemplate the whole of nature in her full and grand majesty,'],
+  [6.6, 11.6, 'let the earth appear to him a point in comparison with the vast circle described by the sun;'],
+  [12.0, 18.6, 'and let him wonder at the fact that this vast circle is itself but a very fine point in comparison with that described by the stars in their revolution round the firmament.'],
+  [19.0, 24.4, 'It is an infinite sphere, the centre of which is everywhere, the circumference nowhere.'],
+  [24.8, 30.0, 'Returning to himself, let man consider what he is in comparison with all existence;'],
+  [30.4, 35.6, 'let him regard himself as lost in this remote corner of nature.'],
+  [36.0, 44.5, 'What is a man in the Infinite?\n— Blaise Pascal, Pensées'],
+];
+// the view between the Earth and the whole galaxy at f (0 = the Earth view a, 1 = the galaxy b): the zoom changes evenly in
+// steps of scale, and the middle of the screen moves in step with how wide the view is, so the Earth stays in sight until
+// the view is far wider than the gap
+function introView(a, b, f) {
+  const z = a.zoom * Math.pow(b.zoom / a.zoom, f);
+  const k = (1 / z - 1 / a.zoom) / (1 / b.zoom - 1 / a.zoom);
+  cam.zoom = z; cam.x = cLerp(a.x, b.x, k); cam.y = cLerp(a.y, b.y, k);
+}
+function introEnds(S) {
+  if (!S.earth) {
+    const hole = GAL.stars.find(s => s.cls === 'SMBH'), [gx, gy] = GAL.starXY(hole), sun = GAL.stars.find(s => s.sol), [sx, sy] = GAL.starXY(sun);
+    const R = Math.hypot(gx - sx, gy - sy) * 1.5;               // the Sun is a third of the way out: the disc's radius
+    S.earth = cutPlanet(1);
+    const z = Math.min(cw, ch * 0.8) / (2.25 * R);
+    S.galaxy = { x: gx, y: gy + ch * 0.08 / z, zoom: z };       // a little above the middle, clear of the words
+  }
+  return S;
+}
+const introEase = e => (1 - Math.cos(Math.PI * c01(e))) / 2;   // slow away, slow arriving
+function introQuote(g, t) {
+  for (const [a, b, txt] of INTRO_QUOTE) {
+    if (t < a || t > b) continue;
+    const al = Math.min(1, (t - a) / 1.6, (b - t) / 1.6);
+    g.save(); g.globalAlpha = c01(al);
+    cutText(g, txt, 1e9, { y: 0.85, size: Math.min(24, cw / 18), weight: 'italic 400', band: 0.55, color: '#efe6cf', glow: 'rgba(255,240,200,0.25)' });
+    g.restore();
+  }
+}
+CUT_SCENES.intro = [
+  { d: INTRO.out, cam: (e, t, S) => { introEnds(S); introView(S.from, S.galaxy, introEase(e)); }, draw: (g, e, t) => introQuote(g, t) },
+  { d: INTRO.hold, cam: (e, t, S) => { introEnds(S); cutCam(S.galaxy, { ...S.galaxy, zoom: S.galaxy.zoom * 1.06 }, e); }, draw: (g, e, t) => introQuote(g, INTRO.out + t) },
+  { d: INTRO.back, cam: (e, t, S) => { introEnds(S); introView(S.earth, { ...S.galaxy, zoom: S.galaxy.zoom * 1.06 }, 1 - introEase(e)); }, draw: (g, e, t) => introQuote(g, INTRO.out + INTRO.hold + t) },
+  { d: INTRO.tail, cam: (e, t, S) => { introEnds(S); cutCam(S.earth, S.earth, 0); }, draw: (g, e, t) => introQuote(g, INTRO.out + INTRO.hold + INTRO.back + t) },
+];
+// played once per device (any player, new or old, the first time they open the game after this was added); never on a
+// copy someone sent; the game waits while it plays. `then` runs afterwards (the tutorial's offer, an owed cutscene)
+function introWanted() {
+  if (params.has('shared')) return false;
+  if (navigator.webdriver && !params.has('introtest')) return false;   // the tests' browsers (except the one that tests this)
+  try { return localStorage.getItem(INTRO_KEY) !== '1'; } catch (e) { return false; }
+}
+function introPlay() {
+  if (WORLD !== 0) viewWorld(0);
+  const from = { x: cam.x, y: cam.y, zoom: cam.zoom };
+  cutStart('intro', { done: () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode: it may play again */ } } });
+  CUT.S.from = from;
+  introEnds(CUT.S);
+  CUT.v0 = { x: CUT.S.earth.x, y: CUT.S.earth.y, zoom: CUT.S.earth.zoom, rot: cam.rot };   // it ends on the whole Earth
+}
+// anything that would start while a scene plays waits for its end
+const cutQueue = [];
+function cutLater(fn) { if (CUT.on) { cutQueue.push(fn); return true; } return false; }
+
 // the kings: zoom out, the words, then the hall and the kings drawing their swords (level 3 ends looking out at the
 // alien warship, silently)
 function cutKingScene(level) {
@@ -19351,6 +19422,7 @@ const TUT_STEPS = {
   ],
 };
 function tutStart(part = 'core', i = 0) {
+  if (cutLater(() => tutStart(part, i))) return;
   TUT.on = true; TUT.part = part; TUT.i = i; TUT.asking = false;
   toggleBuildMenu(false); toggleCmdMenu(false, true); showBuildingCard(null);
   tutShow();
@@ -20697,6 +20769,7 @@ function sendMyGame() {
   location.href = location.pathname.replace(/[^/]*$/, '') + 'save.html';
 }
 function checkFresh() {
+  if (CUT.on) { setTimeout(checkFresh, 3000); return; }   // never reload in the middle of a scene
   try {
     if (!/^https?:$/.test(location.protocol) || !window.fetch) return;
     const tag = document.querySelector('script[src*="game.js"]'), mine = ((tag && tag.getAttribute('src')) || '').match(/v=(\d+)/);
@@ -20757,6 +20830,7 @@ function start() {
   if (ld) ld.remove();
   try { saneCamera(); } catch (e) { console.error(e); }   // a saved camera looking at empty space: back over your land
   setTimeout(checkFresh, 3000);                    // a phone still running an older copy of the game picks up the new one
+  if (introWanted()) introPlay();                 // the opening: once per device (the tutorial's offer and any owed scene wait for it)
   if (params.has('shared')) sharedHint();
   if (MP.role) { /* the waiting room or the join screen says hello */ }
   else if (params.has('shared')) { /* the banner says it all */ }
@@ -20764,8 +20838,9 @@ function start() {
   else tutStart();                                 // a new world: the tutorial offers itself (one tap to say no thanks)
   // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy
   // someone sent, not the friend's side of a multiplayer game: the host's scene comes to them)
+  const wasCreative = !!game.debug;               // opened in creative mode (switching it on later is another matter)
   let freshReload = false; try { freshReload = sessionStorage.getItem('gt-fresh-now') === '1'; sessionStorage.removeItem('gt-fresh-now'); } catch (e) { /* private mode */ }
-  if (RESUME && !noSave && !params.has('shared') && MP.role !== 'guest' && !freshReload && (!navigator.webdriver || params.has('cuttest'))) setTimeout(() => { try { cutOnOpen(); } catch (e) { console.error(e); } }, 1200);
+  if (RESUME && !noSave && !params.has('shared') && MP.role !== 'guest' && !freshReload && (!navigator.webdriver || params.has('cuttest'))) setTimeout(() => { try { if (wasCreative && !cutLater(cutOnOpen)) cutOnOpen(); } catch (e) { console.error(e); } }, 1200);
 
   const step = 1 / CFG.tickHz;
   let last = performance.now(), acc = 0, hudT = 0;
