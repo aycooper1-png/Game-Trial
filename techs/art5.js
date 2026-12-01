@@ -104,7 +104,7 @@ Object.assign(TPIC, {
       ${tTroops(90, 120, '160', '#c8503a')}<rect x="98" y="128" width="9" height="9" rx="2" fill="rgba(8,12,20,0.85)"/><path d="M103 129 l-2 4 h2 l-1 3 l3 -4 h-2 l1 -3z" fill="#7fd8ff"/>
       ${tTroops(220, 80, '210', '#4a6ab8')}
       ${rep(3, k => tBeam(98, 114 + k * 4, 214, 78 + k * 4, '#ffffff', 0.6))}
-      ${call(90, 110, 60, 50, 'rail-lances · +40%')}${badge(IN)}`, { bloom: 0.4, vig: 0.25, grain: 0.03 });
+      ${call(90, 110, 60, 50, 'rail-lances · +25%')}${badge(IN)}`, { bloom: 0.4, vig: 0.25, grain: 0.03 });
   },
   assembly_ground() {
     return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#0a0a0e'], [1, '#1a1a22']], 0, 0, 0, 200)}"/>
@@ -121,7 +121,7 @@ Object.assign(TPIC, {
       <circle cx="140" cy="100" r="24" fill="#fff" filter="${cloud('#8a8a92', { f: 0.12, seed: 6, k: 2.5, mid: 0.35 })}"/>
       ${box(128, 88, 24, 22, 8, '#c8ccd2', '#6a7280', { f: vol(4) })}
       ${box(196, 92, 20, 18, 6, '#2a2a32', '#0a0a0e', { f: vol(5) })}${glow(206, 101, 8, '#ff2a2a', 0.9)}
-      ${pill(140, 138, '×2 speed')}${call(140, 80, 100, 36, 'dust instead of scaffolding')}${call(206, 92, 250, 60, 'assembler (Remnant tech)')}${badge(IN)}`, { bloom: 0.35, vig: 0.25, grain: 0.03 });
+      ${pill(140, 138, '×1.5 speed')}${call(140, 80, 100, 36, 'dust instead of scaffolding')}${call(206, 92, 250, 60, 'assembler (Remnant tech)')}${badge(IN)}`, { bloom: 0.35, vig: 0.25, grain: 0.03 });
   },
   flarechannel_space() {
     return P(() => `${space(81, { neb: '#2a4a9a' })}
@@ -154,7 +154,7 @@ Object.assign(TPIC, {
       ${box(110, 76, 50, 46, 10, '#1a1e2a', '#0a0c12', { f: vol(3) })}
       ${rep(20, k => `<rect x="${114 + (k % 5) * 9}" y="${80 + Math.floor(k / 5) * 10}" width="5" height="5" fill="#7fd8ff" filter="${glowF(1, 1.8)}"/>`)}
       ${box(178, 86, 30, 26, 8, '#5a626c', '#2a2c32', { f: vol(4) })}
-      ${pill(135, 140, 'Mind vault · 40 minds · research ×4')}${call(193, 86, 240, 50, 'data center')}${badge(IN)}`, { bloom: 0.45, vig: 0.25, grain: 0.03 });
+      ${pill(135, 140, 'Mind vault · 40 minds · research +200 people')}${call(193, 86, 240, 50, 'data center')}${badge(IN)}`, { bloom: 0.45, vig: 0.25, grain: 0.03 });
   },
   blackhole_space() {
     return P(() => `${space(91)}
@@ -170,6 +170,6 @@ Object.assign(TPIC, {
       ${rep(8, k => `<line x1="150" y1="100" x2="${f1(150 + Math.cos(k * 0.785) * 150)}" y2="${f1(100 + Math.sin(k * 0.785) * 150)}" stroke="#2a2c32" stroke-width="1.6"/>`)}
       ${cast('M118 100a32 32 0 1 0 64 0a32 32 0 1 0 -64 0', 8, 0.5)}<circle cx="150" cy="100" r="32" fill="#3a3a44" filter="${M.metal(5)}"/>
       <circle cx="150" cy="100" r="22" fill="none" stroke="#5aff9a" stroke-width="1.2" filter="${glowF(1.5, 1.6)}"/><circle cx="150" cy="100" r="14" fill="none" stroke="#fff0d0" stroke-width="4" filter="${glowF(3, 2)}"/><circle cx="150" cy="100" r="8" fill="#000"/>
-      ${pill(150, 150, 'Caged black hole · ∞')}${badge(IN)}`, { bloom: 0.5, vig: 0.25, grain: 0.03 });
+      ${pill(150, 150, 'Caged black hole · 500 MW')}${badge(IN)}`, { bloom: 0.5, vig: 0.25, grain: 0.03 });
   },
 });

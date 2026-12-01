@@ -14,6 +14,7 @@ const TECHS = [
 { id: 'alcubierre', name: 'Alcubierre drive', sec: 'travel', src: 'player', have: true, tier: 3,
   does: 'The megaproject that already exists becomes your first starship: the way to reach other stars.',
   needs: 'The Casimir Effect (as now)',
+  rcost: 'As now (the megaproject)', build: 'Further starships: 40% of the drive each', trade: 'One trip at a time per ship, then 2 minutes recharging at 100 MW: a starship is a rare, precious thing.',
   game: [
     'When the drive megaproject is finished, a starship waits in orbit over your home world (drawn there, tappable).',
     'In the galaxy, tap a star, then "Send the starship". It carries a colony (people and goods, like a big colony ship), troops, or a wormhole gate kit.',
@@ -30,6 +31,7 @@ const TECHS = [
 { id: 'lightsail', name: 'Light-sail probes', sec: 'travel', src: 'player', tier: 2,
   does: 'Cheap scouts: a ground laser pushes gram-sized sails to nearby stars. A probe reveals a system\'s worlds (their cards) before anyone goes there.',
   needs: 'Orbital Mechanics, Electricity',
+  rcost: '×1.5', build: 'Laser array: 120 stone, 80 iron, 20 silicon. Each probe: 5 silicon and 50 MW for 10 s', trade: "Probes only look: they can't stop, carry anything or claim a world.",
   game: [
     'A new building, the Laser array (a field of emitters round a big lens), on any world. Its card has "Launch a probe" and a list of stars in range.',
     'A probe flies at a fifth of the speed of light: in game minutes, about 1 minute per 5 light years (proposal). It can\'t stop: it reveals the system as it passes.',
@@ -48,6 +50,7 @@ const TECHS = [
 { id: 'pulsar', name: 'Pulsar navigation', sec: 'travel', src: 'player', tier: 3,
   does: 'Ships fix their position from the steady ticks of pulsars, so starship jumps can be five times longer, and wormhole gates can be paired across the galaxy.',
   needs: 'Radio, Quantum Computation',
+  rcost: '×2', build: 'Pulsar observatory: 150 stone, 100 iron, 10 chips; 10 MW', trade: 'One per realm; it does nothing by itself, it only extends the starship and the gates.',
   game: [
     'A new building, the Pulsar observatory (a big radio dish), on your home world. One is enough for the whole realm.',
     'Starship range per jump: 100 → 500 light years. Wormhole gates can only be paired when both ends are within reach of a fix.',
@@ -65,6 +68,7 @@ const TECHS = [
 { id: 'wormhole', name: 'Traversable wormholes', sec: 'travel', src: 'player', tier: 4,
   does: 'The step after the Alcubierre drive (owner approved). A starship carries a gate to a star and builds it there; once two gates are paired, ships, goods and troops pass between them at once.',
   needs: 'Alcubierre drive built, the Casimir Effect, Artificial Intelligence, Pulsar navigation (to pair across far distances)',
+  rcost: '×4 (like the Casimir Effect)', build: 'Each gate: about as much as the Alcubierre drive (a megaproject); the far one needs a starship trip with its kit', trade: '200 MW per gate while open; a war target; no gate without a starship to carry its kit there first.',
   game: [
     'A Wormhole gate is a megaproject built in orbit round a world, like the Dyson swarm: one at home, one carried by a starship to the other end.',
     'Once both are finished, the pair is a link like a sea route or rail line: rockets, goods, settlers and troops cross in seconds. Gates are drawn in orbit, a ring with the other system\'s stars inside.',
@@ -84,6 +88,7 @@ const TECHS = [
 { id: 'bubbles', name: 'Bubble Habitats', sec: 'survive', src: 'player', have: true, tier: 1,
   for: 'Airless and thin-air worlds', does: 'Towns live in clusters of sealed, inflated bubbles joined by tunnels. As now.',
   needs: 'As now',
+  rcost: 'As now', build: 'As now', trade: 'None new.',
   game: ['Every settlement off the home world is drawn as a cluster of bubbles (since 2026-11-30).', 'In the galaxy: needed for any world without breathable air.'],
   real: "Inflatable habitats such as Bigelow's BEAM module, tested on the International Space Station since 2016.",
   pics: [
@@ -95,8 +100,9 @@ const TECHS = [
 { id: 'water', name: 'Closed-loop water recycling', sec: 'survive', src: 'player', tier: 1,
   for: 'Hot deserts and any dry world', does: 'Settlements reuse almost all their water, so a dry world can hold people.',
   needs: 'Bubble Habitats, Refrigeration',
+  rcost: '×1', build: 'Water reclaimer (automatic): 20 iron per settlement; 2 MW each', trade: 'Every settlement on a dry world costs 2 MW forever.',
   game: [
-    'Without it, settlements on a dry world stay small (at most a fifth of their usual people).',
+    'Without it, settlements on a dry world get the standard penalty: capped at a quarter of their usual people.',
     'With it, each settlement gets a Water reclaimer beside it (built automatically, a little iron and power); they grow normally.',
     'If water becomes a resource (see Water below), it cuts a settlement\'s water use by 90%.',
   ],
@@ -110,6 +116,7 @@ const TECHS = [
 { id: 'seastead', name: 'Seasteading', sec: 'survive', src: 'player', tier: 2,
   for: 'Ocean worlds (and any sea)', does: 'Settlements and buildings stand on anchored floating platforms, so you can build on open sea.',
   needs: 'Container ships, Bubble Habitats',
+  rcost: '×1.5', build: 'Anything on sea tiles: half again its usual price', trade: 'Sea building is dearer; storms (if weather comes later) would hit platforms first.',
   game: [
     'You can place settlements, farms (fish farms) and most buildings on sea tiles; each costs half again as much as on land.',
     'Platforms are joined by floating causeways, which haulers use like roads.',
@@ -125,10 +132,11 @@ const TECHS = [
 { id: 'geothermal', name: 'Geothermal heating', sec: 'survive', src: 'player', tier: 1,
   for: 'Tundra and frozen worlds', does: 'Heat drawn from deep underground keeps towns and greenhouses warm; a geothermal plant also gives power.',
   needs: 'Bubble Habitats, Electricity',
+  rcost: '×1', build: 'Geothermal plant: 60 stone, 40 iron; gives 15 MW, no fuel', trade: "Only 15 MW; at home only on volcanic or mountain ground (so it doesn't replace oil and coal plants everywhere).",
   game: [
     'A new building, the Geothermal plant: 15 MW (proposal), anywhere on a frozen world, more on volcanic ground.',
-    'Settlements within its reach can grow and farm on frozen worlds (greenhouses); without one they stay small.',
-    'On the home world it is simply a modest power plant.',
+    'Settlements within its reach can grow and farm on frozen worlds (greenhouses); without one they get the standard penalty: capped at a quarter of their usual people.',
+    'On the home world it can only be built on volcanic or mountain ground, as a modest power plant.',
   ],
   real: 'Iceland heats about 90% of its homes with heat from the ground.',
   pics: [
@@ -140,6 +148,7 @@ const TECHS = [
 { id: 'subice', name: 'Sub-ice habitats', sec: 'survive', src: 'player', tier: 2,
   for: 'Ice worlds and icy moons', does: 'Towns are carved inside the ice, which blocks radiation and holds the warmth in.',
   needs: 'Bubble Habitats, Geothermal heating',
+  rcost: '×1.5', build: 'Settlements on ice: +20% stone', trade: 'Towns are dearer and grow a little slower (digging).',
   game: [
     'Settlements on ice are drawn as warm glows under the ice surface, with a hatch and a lift on top.',
     'Radiation (round giant planets) does no harm to towns under the ice.',
@@ -154,6 +163,7 @@ const TECHS = [
 { id: 'meltdrill', name: 'Nuclear melt drills', sec: 'survive', src: 'player', tier: 3,
   for: 'Ice worlds with oceans below', does: 'A reactor-heated probe melts down through kilometres of ice, opening the ocean underneath (where the Thalassi live) and its resources.',
   needs: 'Nuclear Fission, Sub-ice habitats',
+  rcost: '×2', build: 'Melt drill: 100 iron, 20 uranium; 15 MW while drilling (about 4 minutes)', trade: 'Uranium and power for each shaft; one shaft reaches deposits within 20 tiles.',
   game: [
     'A new building, the Melt drill. Once it breaks through (a few minutes), its tile becomes an "ocean below" shaft: underwater deposits nearby can be mined from it.',
     'This is also how you first meet the Thalassi, if they live there.',
@@ -168,6 +178,7 @@ const TECHS = [
 { id: 'ceramics', name: 'Heat-proof ceramics', sec: 'survive', src: 'player', tier: 2,
   for: 'Lava, scorching, iron and carbon worlds, stripped cores', does: 'Buildings get shells that shrug off hundreds of degrees.',
   needs: 'Reusable Rockets',
+  rcost: '×1.5', build: 'Every building on a hot world: +10 silicon', trade: 'Hot worlds cost silicon for everything.',
   game: [
     'Lets you build on hot worlds at all. Buildings there are drawn white, tiled, with a faint glow at their feet.',
     'Every building costs a little silicon on top (proposal: 10).',
@@ -182,6 +193,7 @@ const TECHS = [
 { id: 'heatpipe', name: 'Heat-pipe radiators', sec: 'survive', src: 'player', tier: 3,
   for: 'Lava and scorching worlds', does: 'Pump heat out of buildings into big radiators, so you can settle more than the edge of the night side.',
   needs: 'Heat-proof ceramics',
+  rcost: '×2', build: 'Fins come with each building on hot tiles', trade: '+1 MW per building on hot tiles.',
   game: [
     'Without it, only the cooler tiles (night side, dusk line) of a hot world take buildings. With it, the hot side too.',
     'Each building on hot tiles gets radiator fins (drawn) and uses 1 MW more power.',
@@ -196,8 +208,9 @@ const TECHS = [
 { id: 'magshield', name: 'Magnetic shielding', sec: 'survive', src: 'player', tier: 3,
   for: 'Volcanic moons near giants, worlds near neutron stars, any high-radiation world', does: 'A small magnetic field round each habitat turns charged radiation aside. Also protects stations.',
   needs: 'Electronics, Nuclear Fission',
+  rcost: '×2', build: 'Field coil: 60 iron, 10 chips; 5 MW', trade: 'Coils have to cover every settlement; a power cut drops the shield.',
   game: [
-    'On a high-radiation world, settlements without it lose people slowly; with it, nothing happens.',
+    'On a high-radiation world, settlements without it get the standard penalty: capped at a quarter of their usual people; with it, no penalty.',
     'A Field coil building covers everything within its reach (drawn as a faint blue dome), 5 MW each (proposal).',
   ],
   real: 'Active magnetic shielding studied by NASA\'s Innovative Advanced Concepts programme and the European Space Agency.',
@@ -210,9 +223,10 @@ const TECHS = [
 { id: 'exo', name: 'Powered exoskeletons', sec: 'survive', src: 'player', tier: 2,
   for: 'Super-Earths (heavy gravity)', does: 'Workers and troops wear powered frames, so heavy gravity doesn\'t slow work.',
   needs: 'Batteries, Electronics',
+  rcost: '×1.5', build: 'Refitting each hauler and troop square on a heavy world: 2 cobalt', trade: 'Cobalt for every worker; without power (batteries) the frames are dead weight.',
   game: [
     'On a heavy world, haulers and builders work at half speed without it, full speed with it.',
-    'Troops on any world get +15% attack (proposal): a heavy world\'s troops are strong.',
+    'Troops trained on a heavy world fight +15% harder anywhere (proposal): a heavy world breeds strong soldiers.',
     'Haulers and troops on heavy worlds are drawn with their frames.',
     'Leaving a heavy world by rocket needs a Mk III rocket or better, or a space elevator.',
   ],
@@ -226,6 +240,7 @@ const TECHS = [
 { id: 'aerostat', name: 'Aerostat cities', sec: 'survive', src: 'player', tier: 3,
   for: 'Crushing-air worlds (like Venus)', does: 'Towns float about 50 km up, where the air is at Earth\'s pressure and warmth and ordinary breathing air is a lifting gas.',
   needs: 'Atmospheric scrubbers, Heat-proof ceramics, Flight',
+  rcost: '×2', build: 'A floating city: twice a settlement; a cable mine: twice a mining rig', trade: 'Everything costs double; a city that loses power slowly sinks (it must keep its heaters running: 3 MW).',
   game: [
     'On such a world the map is the cloud tops: settlements are floating cities, drawn with their shadows on the clouds.',
     'Mines hang cables down to the surface: a Cable mine reaches the deposits below.',
@@ -241,8 +256,9 @@ const TECHS = [
 { id: 'scrubbers', name: 'Atmospheric scrubbers', sec: 'survive', src: 'player', tier: 2,
   for: 'Poisonous air', does: 'Sealed buildings with filtered air; workers wear masks outside.',
   needs: 'Bubble Habitats, Electronics',
+  rcost: '×1.5', build: 'Built with each settlement on a poisonous world; 2 MW each', trade: '2 MW per settlement, for ever.',
   game: [
-    'Without it, settlements on a poisonous world lose people; with it they grow normally.',
+    'Without it, settlements on a poisonous world get the standard penalty: capped at a quarter of their usual people; with it they grow normally.',
     'Each settlement gets scrubber towers beside it (drawn), using 2 MW (proposal).',
     'Also speeds up terraforming of poisonous worlds by half.',
   ],
@@ -256,6 +272,7 @@ const TECHS = [
 { id: 'xeno', name: 'Xenobiology', sec: 'survive', src: 'player', tier: 2,
   for: 'Earth-like worlds with life of their own', does: 'Vaccines and crop breeding against native microbes and plants.',
   needs: 'Bubble Habitats, Mechanized Farming',
+  rcost: '×1.5', build: 'Xenobiology lab: 60 stone, 40 iron, 5 chips (one per world)', trade: 'One lab per living world, or the penalties stay.',
   game: [
     'Without it, settlers on a living world fall ill (a quarter fewer people) and farms yield half.',
     'With it: both normal, and native crops can be farmed (a farm on alien green tiles).',
@@ -271,6 +288,7 @@ const TECHS = [
 { id: 'flare', name: 'Flare shelters', sec: 'survive', src: 'player', tier: 3,
   for: 'Eyeball worlds and other red-dwarf worlds', does: 'Red dwarfs throw out radiation flares; towns get shelters and warning, so a flare costs a little work instead of lives.',
   needs: 'Magnetic shielding',
+  rcost: '×2', build: 'A shelter beside each settlement: 40 stone', trade: 'Work still stops for 20 s at each flare.',
   game: [
     'On red-dwarf worlds, flares come every few minutes (a notice and a red flash). Without shelters each flare kills a few people per settlement; with them work stops for 20 s instead.',
   ],
@@ -284,6 +302,7 @@ const TECHS = [
 { id: 'pressure', name: 'Pressure habitats', sec: 'survive', src: 'player', tier: 3,
   for: 'Hycean worlds (deep oceans under hydrogen air)', does: 'Domes on the sea floor built like submarine hulls.',
   needs: 'Seasteading, Heat-proof ceramics',
+  rcost: '×2', build: 'Each dome: twice a settlement', trade: 'Everything costs double; sea-floor haulers are slower than road ones (70%).',
   game: [
     'On a hycean world the map is the sea floor; settlements are pressure domes, haulers are small submarines.',
     'Shallow tiles can take seasteads on the surface; the deep tiles only pressure domes.',
@@ -298,8 +317,9 @@ const TECHS = [
 { id: 'oxygen', name: 'Oxygen extraction', sec: 'survive', src: 'player', tier: 2,
   for: 'Carbon worlds, carbon-dioxide air', does: 'Makes breathing oxygen from the air or rock, so towns can grow where there is no free oxygen.',
   needs: 'Bubble Habitats, Electricity',
+  rcost: '×1.5', build: 'Oxygen plant (automatic): 40 iron per settlement; 3 MW', trade: '3 MW per settlement.',
   game: [
-    'An Oxygen plant beside each settlement on such a world (built with it, 3 MW, proposal). Without it, settlements there stay tiny.',
+    'An Oxygen plant beside each settlement on such a world (built with it, 3 MW, proposal). Without it, settlements there get the standard penalty: capped at a quarter of their usual people.',
   ],
   real: "NASA's MOXIE made oxygen from Mars's air aboard the Perseverance rover (2021–2023).",
   pics: [
@@ -311,8 +331,9 @@ const TECHS = [
 { id: 'fusion', name: 'Fusion power', sec: 'survive', src: 'player', tier: 3,
   for: 'Rogue planets (no sunlight), and useful everywhere', does: 'A new power plant: huge output from a little fuel, no sunlight needed.',
   needs: 'Nuclear Fission, Quantum Computation',
+  rcost: '×2', build: 'Fusion plant: 200 stone, 150 iron, 20 chips', trade: '120 MW for a dear building (a reactor gives 45 for 140 stone and iron); off the home world it burns a little water.',
   game: [
-    'A Fusion plant gives 150 MW (proposal) for a little uranium-free fuel (water off home, if water becomes a resource; nothing at home).',
+    'A Fusion plant gives 120 MW (proposal; a fission reactor gives 45) and burns a little water off the home world (if water becomes a resource; nothing at home).',
     'On a rogue planet it is the only real source of power.',
   ],
   real: 'The National Ignition Facility reached fusion ignition in 2022; the ITER reactor is being built in France.',
@@ -320,11 +341,12 @@ const TECHS = [
     ['fusion_ground', 'A fusion plant on a dark rogue planet',
       'Pitch-black frozen ground under a sky full of stars and no sun. A big round reactor hall glows from inside with a violet-pink plasma light through a ring of windows; power lines lead away to a small lit town. Frost glitters in the glow.'],
     ['fusion_game', 'In the game: the fusion plant',
-      'The zoomed-in map from above on very dark ice tiles: a large round building with a glowing pink-violet ring in its middle (the plasma), power lines to a settlement. Labels "Fusion plant · 150 MW".'],
+      'The zoomed-in map from above on very dark ice tiles: a large round building with a glowing pink-violet ring in its middle (the plasma), power lines to a settlement. Labels "Fusion plant · 120 MW".'],
   ] },
 { id: 'growlight', name: 'Grow-light farms', sec: 'survive', src: 'player', tier: 2,
   for: 'Rogue planets, the night side of eyeball worlds, dark ice worlds', does: 'Indoor farms under lamps: wheat without sunlight, at a cost in power.',
   needs: 'Electricity, Mechanized Farming',
+  rcost: '×1.5', build: 'Grow-light farm: 40 stone, 20 iron, 10 silicon; 4 MW', trade: "Half a farm's yield for 4 MW: fine where nothing else grows, poor where fields work.",
   game: [
     'A new farm, the Grow-light farm: works anywhere, no fields needed, 4 MW (proposal), yields like a farm with half its fields.',
   ],
@@ -338,6 +360,7 @@ const TECHS = [
 { id: 'deepcore', name: 'Deep-core mining', sec: 'survive', src: 'player', tier: 3,
   for: 'Stripped cores and iron worlds', does: 'Mines that reach the exposed metal core: very rich iron, cobalt, gold and uranium.',
   needs: 'Heat-proof ceramics, Powered exoskeletons',
+  rcost: '×2', build: 'Core mine: 50 stone, 150 iron, 10 chips; 10 MW', trade: 'Only on stripped cores and iron worlds, which also need ceramics and exoskeletons first.',
   game: [
     'A Core mine yields three times a mining rig, of iron and one other metal from the deposit (cobalt, gold or uranium).',
   ],
@@ -353,6 +376,7 @@ const TECHS = [
 { id: 'terminator', name: 'Terminator cities', sec: 'ideas', src: 'player', tier: 3,
   for: 'Eyeball worlds and slow-turning hot worlds', does: 'Whole towns on rails that creep along the line between day and night, staying in the mild twilight.',
   needs: 'Railways, Flare shelters',
+  rcost: '×2', build: 'A rail city: three times a settlement, plus 2 iron a tile of rail', trade: "Very dear; the rail must loop all the way round the world's dusk line.",
   game: [
     'On such a world, a Rail city is a settlement that moves slowly along a rail loop, keeping to the dusk line; it can grow as large as on the home world.',
     'Other buildings stay in place; the city picks up their goods as it passes.',
@@ -367,6 +391,7 @@ const TECHS = [
 { id: 'elevator', name: 'Space elevator', sec: 'ideas', src: 'player', tier: 4,
   for: 'Super-Earths, and any world you ship a lot from', does: 'A cable to orbit: goods go up and down cheaply, without rockets.',
   needs: 'Orbital Mechanics, Powered exoskeletons; carbon nanotubes (from carbon worlds, or made with silicon and chips)',
+  rcost: '×3', build: 'A megaproject: about half a Dyson swarm', trade: 'Huge cost; one per world; a target in war (a cut cable falls).',
   game: [
     'A megaproject: an Anchor on the equator of a world and a counterweight in orbit. When finished, it works like a launch pad that never runs out of rockets: loads go up and down to your docking station.',
     'On a heavy world it is the only cheap way off.',
@@ -383,6 +408,7 @@ const TECHS = [
 { id: 'adapted', name: 'Adapted colonists', sec: 'ideas', src: 'player', tier: 4,
   for: 'Very late game: any harsh world', does: 'Settlers bred and gene-treated for heavy gravity, dim light or thin air: each harsh world\'s penalty is halved.',
   needs: 'Xenobiology, Artificial Intelligence',
+  rcost: '×3', build: 'None', trade: "Only halves penalties; the world's own technologies are still needed. Settlers of adapted worlds do slightly worse on the home world (−10% work).",
   game: [
     'Halves the penalties of harsh worlds (slow work, fewer people, sickness), not the need for their technologies.',
     'Settlements founded after it show a small leaf badge.',
@@ -397,6 +423,7 @@ const TECHS = [
 { id: 'docking', name: 'Orbital docking station', sec: 'ideas', src: 'player', tier: 2,
   for: 'Every world you ship a lot from (the owner\'s idea)', does: 'Ships launch and dock in orbit for a fraction of the fuel; rockets ferry goods up to it, and cargo pods drop down to landing pads.',
   needs: 'Reusable Rockets, Orbital Mechanics',
+  rcost: '×1.5', build: 'Upgrading a space station: 300 iron, 40 chips; holds 5,000 goods', trade: 'Goods must still be ferried up by reusable rockets; the station draws 10 MW from the world below.',
   game: [
     'An upgrade of the space station (proposal): one per world, in orbit over it.',
     'Reusable rockets ferry goods up to it; ships between worlds leave from it and dock at it, using a quarter of the fuel of a launch from the ground (proposal).',
@@ -415,6 +442,7 @@ const TECHS = [
 { id: 'comet', name: 'Comet-ice tugs', sec: 'ideas', src: 'player', tier: 3,
   for: 'Dry worlds; a source of water', does: 'Tugs push icy comets to dry worlds, for water and to speed up terraforming.',
   needs: 'Orbital docking station, Nuclear Fission',
+  rcost: '×2', build: 'Each tug trip: 60 uranium; about 3 minutes', trade: 'A comet that lands near your own buildings destroys them, like a missile.',
   game: [
     'A space project from a docking station: a tug brings a comet to a world over a few minutes and drops it on a spot you pick (a crater lake forms).',
     'Gives a lake of water tiles and 5,000 water (if water is a resource), and pushes terraforming forward.',
@@ -429,6 +457,7 @@ const TECHS = [
 { id: 'sunshade', name: 'Statites and sunshades', sec: 'ideas', src: 'player', tier: 4,
   for: 'Scorching worlds; terraforming hot worlds', does: 'Giant shades between a world and its star cool it, as part of terraforming hot worlds. Built like a small Dyson swarm.',
   needs: 'Dyson Swarm',
+  rcost: '×3', build: 'A megaproject: about a third of a Dyson swarm per world', trade: 'Per world; dimming a world also cuts its solar panels by half.',
   game: [
     'A megaproject for one world: when finished, a hot world counts as temperate for building and terraforming can go ahead.',
   ],
@@ -444,6 +473,7 @@ const TECHS = [
 { id: 'floatships', name: 'Hot-hydrogen floatships', sec: 'alien', src: 'alien', race: 'Lumen', tier: 3,
   for: 'Gas giants and ice giants', does: 'Habitats that float in a giant\'s clouds, held up by heated hydrogen: the only way for humans to live on a giant. Lets you mine the clouds for fuel.',
   how: 'Taught by the Lumen to a close ally, or traded for help building their laser.',
+  rcost: 'Not researched: learned from the Lumen (a few minutes of study once given)', build: 'Floatship: twice a settlement; cloud scoop: like a mining rig', trade: "A floatship's heaters need 4 MW; giants offer no land, so no farms except grow-light farms.",
   game: [
     'Giants get a playable map: the cloud tops. Settlements are floatships; Cloud scoops mine hydrogen and helium-3 (fuel for fusion and rockets).',
     'Credited to the Lumen on the research screen ("learned from the Lumen").',
@@ -458,6 +488,7 @@ const TECHS = [
 { id: 'magsail', name: 'Magsail freighters', sec: 'alien', src: 'alien', race: "Vel'Shari", tier: 3,
   does: 'Cargo ships with sails of magnetic field that ride a star\'s wind: slow, but they carry goods between stars with no fuel.',
   how: "Bought from the Vel'Shari, at a steep price.",
+  rcost: "Not researched: bought from the Vel'Shari (a large gold price)", build: 'Each magsail: 300 iron, 40 chips', trade: 'Three times slower than a starship.',
   game: [
     'A trade route between two of your systems: magsails carry big loads without fuel, about three times slower than a starship (proposal).',
   ],
@@ -471,6 +502,7 @@ const TECHS = [
 { id: 'massdriver', name: 'Mass drivers', sec: 'alien', src: 'alien', race: 'Stoneborn', tier: 3,
   does: 'A magnetic rail that flings cargo to orbit without rockets. Makes heavy worlds easy to ship from.',
   how: 'Traded by the Stoneborn for rare ores.',
+  rcost: 'Not researched: traded by the Stoneborn', build: 'Mass driver: 400 iron, 100 stone, 30 chips; 20 MW', trade: 'Only on a mountain slope; 20 MW.',
   game: [
     'A long building (a rail up a mountain side) that sends goods up to your docking station, one capsule every few seconds, for power only.',
   ],
@@ -484,6 +516,7 @@ const TECHS = [
 { id: 'watersuit', name: 'Water-suits', sec: 'alien', src: 'alien', race: 'Thalassi', tier: 3,
   does: 'Spheres of water on legs, the reverse of a space suit: your troops and haulers can work under the sea of ocean and hycean worlds without platforms.',
   how: 'A gift from the Thalassi once you are friends.',
+  rcost: 'Not researched: a gift from the Thalassi', build: 'Refitting each troop square: 5 silicon', trade: 'Troops in water-suits are 30% slower and weaker on land.',
   game: ['Troops and haulers can cross and work on sea-floor tiles directly (drawn as blue bubbles).'],
   real: 'Liquid-filled diving suits and liquid breathing, studied since the 1960s.',
   pics: [
@@ -495,6 +528,7 @@ const TECHS = [
 { id: 'grown', name: 'Grown buildings', sec: 'alien', src: 'alien', race: 'Mycelari', tier: 3,
   does: 'Buildings grown from fungus instead of built: they cost wheat and a little stone instead of iron, and repair themselves.',
   how: "The Mycelari share it with a realm that doesn't burn its forests.",
+  rcost: 'Not researched: shared by the Mycelari', build: 'Wheat and stone instead of iron', trade: 'A third slower to build; the Mycelari take it back if you burn forests.',
   game: [
     'Most buildings can be grown instead: wheat and stone instead of iron, a third slower to finish, and they heal damage by themselves.',
     'Grown buildings are drawn with soft mushroom-like caps and violet veins.',
@@ -509,19 +543,21 @@ const TECHS = [
 { id: 'raillance', name: 'Rail-lances', sec: 'alien', src: 'alien', race: 'Skaari', tier: 3,
   does: 'Hand-held railguns for troops: a big jump in attack.',
   how: 'Taken from Skaari raiders you defeat (wreckage), or earned in an honour duel.',
-  game: ['Troops get +40% attack (proposal), shown with a lightning mark on their badge.'],
+  rcost: 'Not researched: taken from Skaari wreckage, or won in a duel', build: 'Refitting each troop square: 2 chips', trade: '+25% attack (not more, so troops stay balanced against walls and forts).',
+  game: ['Troops get +25% attack (proposal), shown with a lightning mark on their badge.'],
   real: 'Railguns tested by the US Navy in the 2010s; shrinking them is the hard part.',
   pics: [
     ['raillance_ground', 'A soldier with a rail-lance',
       'A snowy mountain pass under a grey sky. A soldier in dark armour stands and fires a long rail-lance: two parallel rails with blue sparks crackling between them, a bright white streak shooting from the end towards a ridge.'],
     ['raillance_game', 'In the game: troops with rail-lances',
-      'The zoomed-in map from above on snow tiles: a square of troops in your colour with a blue lightning mark on their count badge, firing thin bright lines at an enemy square. Labels "rail-lances · +40%".'],
+      'The zoomed-in map from above on snow tiles: a square of troops in your colour with a blue lightning mark on their count badge, firing thin bright lines at an enemy square. Labels "rail-lances · +25%".'],
   ] },
 { id: 'assembly', name: 'Atom-by-atom assembly', sec: 'alien', src: 'alien', race: 'Remnant', tier: 4,
   does: 'Factories that build things from raw matter: every building costs less and goes up much faster.',
   how: 'Studied from captured Remnant probes, at the risk of the code trying to take over your C.A.I.S.',
+  rcost: 'Not researched: studied from captured Remnant probes', build: 'Assembler: 200 iron, 40 chips; 25 MW (needed in each territory that uses it)', trade: 'A 10% chance per probe studied that the code fights your C.A.I.S.; assemblers use a lot of power.',
   game: [
-    'Buildings cost 30% less and build twice as fast (proposal).',
+    'Buildings cost 20% less and go up 1.5 times as fast in territories with an assembler (proposal).',
     'Each time you capture a probe to study, a small chance (proposal 10%) that the code fights your C.A.I.S. (a warning, a struggle for a minute, and a choice to wipe it).',
   ],
   real: "Molecular nanotechnology (Eric Drexler) and today's atom-precise assembly in laboratories.",
@@ -529,11 +565,12 @@ const TECHS = [
     ['assembly_ground', 'An assembler building a part from grey dust',
       'A dark factory hall. In a glass vat, a cloud of grey dust swirls and a metal machine part takes shape in the middle, its finished edges glinting, its unfinished edges still dissolving into dust. Thin red lines of light scan over it.'],
     ['assembly_game', 'In the game: a building going up fast',
-      'The zoomed-in map from above on grass: a building site where the building rises from a ring of grey dust instead of scaffolding, a label "×2 speed", and an assembler building next to it with a red light.'],
+      'The zoomed-in map from above on grass: a building site where the building rises from a ring of grey dust instead of scaffolding, a label "×1.5 speed", and an assembler building next to it with a red light.'],
   ] },
 { id: 'flarechannel', name: 'Flare channelling', sec: 'alien', src: 'alien', race: 'Choir', tier: 4,
   does: 'The Choir steer their star\'s flares into your Dyson swarm instead of burning it: a large boost in power.',
   how: 'Only while you have their goodwill (learning their song first).',
+  rcost: "Not researched: the Choir's goodwill", build: 'None', trade: 'Only at a Choir star; lost the moment they turn against you.',
   game: ['A Dyson swarm round a Choir star gives +50% power (proposal), and flares never damage it.'],
   real: 'Solar flares are driven by magnetic fields; plasma life in stars was imagined by Tsytovich and colleagues (2007).',
   pics: [
@@ -545,32 +582,35 @@ const TECHS = [
 { id: 'mindupload', name: 'Mind upload', sec: 'alien', src: 'alien', race: 'Archive', tier: 4,
   does: 'Very late game: your scientists\' minds join a computer, so research runs far faster, but those people stop working the land.',
   how: 'Offered by the Archive in exchange for your history and music.',
+  rcost: 'Not researched: offered by the Archive', build: 'Mind vault: 300 stone, 200 iron, 60 chips; 30 MW', trade: 'Each mind researches like 5 people but no longer works or eats; at most 100 minds.',
   game: [
-    'A new building, the Mind vault: each person moved into it adds research like 10 people, but no longer works or eats (proposal).',
+    'A new building, the Mind vault: each person moved into it researches like 5 people, but no longer works or eats; at most 100 minds (proposal).',
   ],
   real: 'Whole-brain emulation is a serious research question (Sandberg and Bostrom, 2008).',
   pics: [
     ['mindupload_ground', 'Inside a mind vault',
       'A tall dark hall lined with racks of glowing blue crystal columns. Points of light like stars drift between the columns along thin threads, forming the faint shape of a human face in the middle of the hall.'],
     ['mindupload_game', 'In the game: the Mind vault',
-      'The zoomed-in map from above on grass: a square dark building with a grid of glowing blue lights on its roof beside a data center, labelled "Mind vault · 40 minds · research ×4".'],
+      'The zoomed-in map from above on grass: a square dark building with a grid of glowing blue lights on its roof beside a data center, labelled "Mind vault · 40 minds · research +200 people".'],
   ] },
 { id: 'blackhole', name: 'Caged black holes', sec: 'alien', src: 'alien', race: 'Arbiters', tier: 4,
   does: 'The ultimate power source. Very likely never given to the player: possibly only as a final reward for a spotless record.',
   how: 'Only from the Arbiters, if ever.',
-  game: ['If ever given: one Caged black hole gives as much power as a whole Dyson swarm, in one building (proposal).'],
+  rcost: 'Not researched: only from the Arbiters, if ever', build: 'A Caged black hole: a megaproject', trade: 'If it ever fails, it destroys everything within 40 tiles.',
+  game: ['If ever given: one Caged black hole gives 500 MW (two Dyson receivers) from one building, on any world (proposal).'],
   real: 'A small black hole gives off Hawking radiation; Crane and Westmoreland (2009) studied black-hole engines.',
   pics: [
     ['blackhole_space', 'In space: a tiny black hole in its cage',
       'Deep space. In the centre, a spherical cage of thin glowing green rings and struts. Inside, a tiny black dot with a bright swirling disc of light round it, bending the light of the stars behind into a ring. Beams of energy are drawn off along the cage struts.'],
     ['blackhole_game', 'In the game: the cage as a building',
-      'The zoomed-in map from above on dark metal tiles: a round building with a black centre surrounded by a bright ring of light and green rings, power lines leaving it in every direction, labelled "Caged black hole · ∞".'],
+      'The zoomed-in map from above on dark metal tiles: a round building with a black centre surrounded by a bright ring of light and green rings, power lines leaving it in every direction, labelled "Caged black hole · 500 MW".'],
   ] },
 
 // =========================== AGAINST THE MONSTERS ===========================
 { id: 'seismo', name: 'Seismographs and quiet mining', sec: 'monster', src: 'player', tier: 2,
   for: 'The Gravemaw', does: 'Seismographs show its tremors on the map; quiet mining (slower) keeps its fingers from twitching.',
   needs: 'Electronics',
+  rcost: '×1', build: 'Seismograph: 40 stone, 20 iron; 3 MW', trade: 'Quiet mining is 30% slower.',
   game: [
     'A Seismograph building shows tremor rings on the map within its reach, so you see where the Gravemaw is moving before its fingers appear.',
     'A "Quiet mining" switch on each mine: 30% slower, and it no longer draws the Gravemaw.',
@@ -585,6 +625,7 @@ const TECHS = [
 { id: 'sterile', name: 'Sterile ground and spore filters', sec: 'monster', src: 'player', tier: 2,
   for: 'The Bloom', does: 'Firebreaks it can\'t cross, and filters on rockets so it can\'t stow away.',
   needs: 'Atmospheric scrubbers',
+  rcost: '×1.5', build: 'A firebreak: 1 oil a tile; spore filters on each pad: 5 silicon', trade: 'Firebreaks scorch the land: nothing grows there for a long while.',
   game: [
     'Burn a firebreak (a line of tiles, like a wall but cheap): the Bloom can\'t cross it.',
     'Rocket pads get filters: no Bloom spores ride your rockets to other worlds.',
@@ -599,6 +640,7 @@ const TECHS = [
 { id: 'heatmask', name: 'Heat masking and decoys', sec: 'monster', src: 'player', tier: 3,
   for: 'Void Leviathans', does: 'Stations and rockets hide their heat; metal-rich decoy asteroids lure leviathans away.',
   needs: 'Orbital docking station',
+  rcost: '×2', build: 'Cooling: +2 MW per station; a decoy: 50 iron and a rocket trip', trade: 'Decoys only work for a while (about 10 minutes each).',
   game: [
     'Stations and docking stations get cooled hulls: leviathans no longer home in on them.',
     'Decoys: a space project that turns a small asteroid into a bait, drawing leviathans away for a while.',
@@ -613,6 +655,7 @@ const TECHS = [
 { id: 'chitin', name: 'Chitin armour', sec: 'monster', src: 'player', tier: 2,
   for: 'The Kraal', does: 'Armour made from dead Kraal shells: troops take less damage, especially from acid.',
   needs: 'Defeating a Kraal swarm, Mechanized Infantry',
+  rcost: '×1.5 (after defeating a Kraal swarm)', build: 'Refitting each troop square: 10 Kraal shell (dropped by beaten swarms)', trade: 'Needs Kraal shell, which only comes from fighting them.',
   game: ['Troops take 20% less damage, 50% less from Kraal acid (proposal); drawn with dark shell plates.'],
   real: 'Chitin composites are being studied as light, strong materials.',
   pics: [

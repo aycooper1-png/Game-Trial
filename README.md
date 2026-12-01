@@ -27,6 +27,11 @@ The first time you open the game on a device, it shows you where you are: out to
 Earth, with words from Blaise Pascal across the bottom of the screen.
 Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
 
+## What could come next (brainstorm)
+Ideas for further layers of content once the current projects are done (life in your towns, weather and disasters, named
+leaders and spies, governments, deeper war, exploring the galaxy, new megastructures, more ways to win). Nothing decided:
+https://aycooper1-png.github.io/Game-Trial/future.html
+
 ## Alien designs (saved for later, not in the game yet)
 Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
 are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI

@@ -39,22 +39,37 @@ const tTank = (x, y, w, h, col = ['#e8ecf0', '#8f98a2', '#3a424c'], cap = true) 
 // a block building from the side, lit from the left
 const tBlock = (x, y, w, h, col = ['#d8dde2', '#9aa3ad'], win = '#ffd88a', sd = 1) => { seedAt(sd); return `${shd(x + w * 0.6, y, w * 0.6, 2, 0.45)}<rect x="${x}" y="${f1(y - h)}" width="${w}" height="${h}" fill="${lgu([[0, col[0]], [1, col[1]]], x, 0, x + w, 0)}"/>
   ${rep(Math.floor(h / 6), j => rep(Math.floor(w / 5), i => rnd() < 0.55 ? `<rect x="${f1(x + 1.5 + i * 5)}" y="${f1(y - h + 2 + j * 6)}" width="2" height="2.6" fill="${win}" opacity="${rr(0.5, 1).toFixed(2)}"/>` : ''))}`; };
-// a person from the side (h tall, feet at y): suit colour, helmet, an optional frame (exoskeleton) or tool
+// a person from the side (h tall, feet at y), in proportion, lit from the left: suit colour, helmet, pack, an optional
+// powered frame (exoskeleton) or a tool (a function of the person's own X, Y, s)
 function tFig(x, y, h, o = {}) {
-  const s = h / 20, suit = o.suit || '#d8d2c4', dk = o.dark || '#6a6458', f = o.face == null ? -1 : o.face;
-  const g = (d, fill, extra = '') => `<path d="${d}" fill="${fill}" ${extra}/>`;
-  const X = v => f1(x + v * s * f * -1), Y = v => f1(y - v * s);
-  let out = shd(x + 2 * s, y, 4 * s, 0.9 * s, 0.5);
-  out += g(`M${X(-2)} ${Y(0)}L${X(-1.5)} ${Y(8)}L${X(0.5)} ${Y(8)}L${X(0)} ${Y(0)}Z`, dk);                     // back leg
-  out += g(`M${X(0.5)} ${Y(0)}L${X(1)} ${Y(8)}L${X(3)} ${Y(8)}L${X(2.6)} ${Y(0)}Z`, suit, `filter="${M.cloth(3)}"`); // front leg
-  out += g(`M${X(-2)} ${Y(8)}L${X(-2.4)} ${Y(15)}Q${X(0.5)} ${Y(16.5)} ${X(3)} ${Y(15)}L${X(3)} ${Y(8)}Z`, suit, `filter="${M.cloth(4)}"`); // body
-  if (o.pack) out += g(`M${X(-2.4)} ${Y(9)}h${f1(-2.4 * s * -f)}v${f1(-6 * s)}h${f1(2.4 * s * -f)}Z`, o.pack);
-  out += g(`M${X(2)} ${Y(14.5)}L${X(4.6)} ${Y(10.5)}L${X(3.6)} ${Y(9.8)}L${X(1.2)} ${Y(13)}Z`, suit);              // arm
-  if (o.frame) out += `<path d="M${X(-2.8)} ${Y(1)}L${X(-2.8)} ${Y(15.5)}M${X(-2.8)} ${Y(8)}L${X(1.8)} ${Y(8)}M${X(-2.8)} ${Y(15.5)}L${X(4.8)} ${Y(11)}M${X(2.8)} ${Y(1)}L${X(1.6)} ${Y(8)}" stroke="${o.frame}" stroke-width="${f1(1.1 * s)}" fill="none" stroke-linecap="round"/><circle cx="${X(-2.8)}" cy="${Y(8)}" r="${f1(1.2 * s)}" fill="${o.frame}"/>`;
-  out += `<circle cx="${X(0.6)}" cy="${Y(17.6)}" r="${f1((o.helmet === false ? 1.9 : 2.6) * s)}" fill="${o.skin || '#c89a78'}"/>`;
-  if (o.helmet !== false) out += `<circle cx="${X(0.6)}" cy="${Y(18)}" r="${f1(3.4 * s)}" fill="${rgu([[0, '#ffffff', 0.5], [0.6, '#bfe6ff', 0.18], [1, '#e8f6ff', 0.5]], +X(1.4), +Y(19.5), 3.6 * s)}" stroke="#e8f6ff" stroke-width="${f1(0.3 * s)}"/>`;
+  const s = h / 20, suit = o.suit || '#d8d2c4', dk = o.dark || shadeHex(suit, -0.35), f = o.face == null ? -1 : o.face;
+  const X = v => f1(x - v * s * f), Y = v => f1(y - v * s), P2 = (u, v) => [x - u * s * f, y - v * s];
+  const lit = lgu([[0, shadeHex(suit, 0.18)], [0.55, suit], [1, dk]], x - 2 * s, 0, x + 3 * s, 0);
+  const L = (pts, w0, w1, fill, extra = '') => `<path d="${limb(pts.map(([u, v]) => P2(u, v)), w0 * s, w1 * s)}" fill="${fill}" ${extra}/>`;
+  let out = shd(x + 1.5 * s, y, 3.4 * s, 0.7 * s, 0.55);
+  out += L([[0.2, 9.4], [-0.5, 5], [-0.8, 0.6]], 1.6, 1.1, dk);                              // back leg
+  out += `<ellipse cx="${X(-0.4)}" cy="${Y(0.35)}" rx="${f1(1.1 * s)}" ry="${f1(0.45 * s)}" fill="${shadeHex(dk, -0.3)}"/>`;
+  if (o.pack) out += `<rect x="${f1(Math.min(+X(-1), +X(-2.9)))}" y="${Y(15.3)}" width="${f1(1.9 * s)}" height="${f1(5.2 * s)}" rx="${f1(0.5 * s)}" fill="${o.pack}" filter="${M.metal(3)}"/>`;
+  out += L([[-0.4, 15], [-0.9, 12.2], [-0.5, 9.8]], 1.1, 0.8, dk);                            // back arm
+  out += `<path d="M${X(-1.1)} ${Y(9.4)}C${X(-1.4)} ${Y(12)} ${X(-1.5)} ${Y(14.6)} ${X(-0.9)} ${Y(15.6)}Q${X(0.4)} ${Y(16.3)} ${X(1.8)} ${Y(15.6)}C${X(2.3)} ${Y(14)} ${X(2)} ${Y(11.5)} ${X(1.6)} ${Y(9.4)}Z" fill="${lit}" filter="${M.cloth(4)}"/>`; // torso
+  out += `<path d="M${X(-1.1)} ${Y(10)}Q${X(0.3)} ${Y(10.6)} ${X(1.6)} ${Y(10)}" stroke="${dk}" stroke-width="${f1(0.5 * s)}" fill="none"/>`;                 // belt
+  out += L([[1, 9.4], [1.5, 5], [1.2, 0.6]], 1.7, 1.15, lit, `filter="${M.cloth(3)}"`);        // front leg
+  out += `<ellipse cx="${X(1.6)}" cy="${Y(0.35)}" rx="${f1(1.15 * s)}" ry="${f1(0.48 * s)}" fill="${shadeHex(dk, -0.25)}"/>`;
+  out += L([[1.2, 15.1], [2.1, 12.4], [3.3, 10.8]], 1.15, 0.85, lit);                         // front arm
+  out += `<circle cx="${X(3.4)}" cy="${Y(10.7)}" r="${f1(0.5 * s)}" fill="${o.helmet === false ? (o.skin || '#c89a78') : dk}"/>`;
+  if (o.frame) out += `<path d="M${X(-1.2)} ${Y(1)}L${X(-1.4)} ${Y(9)}L${X(-1.3)} ${Y(15.5)}M${X(-1.4)} ${Y(9)}L${X(1.9)} ${Y(9)}M${X(-1.3)} ${Y(15.5)}L${X(2.2)} ${Y(12.4)}L${X(3.3)} ${Y(10.8)}M${X(1.9)} ${Y(9)}L${X(1.7)} ${Y(5)}L${X(1.4)} ${Y(0.8)}" stroke="${o.frame}" stroke-width="${f1(0.55 * s)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${[[-1.4, 9], [1.7, 5], [2.2, 12.4]].map(([u, v]) => `<circle cx="${X(u)}" cy="${Y(v)}" r="${f1(0.6 * s)}" fill="${o.frame}" stroke="#8f98a2" stroke-width="${f1(0.15 * s)}"/>`).join('')}`;
+  out += `<rect x="${f1(Math.min(+X(0.1), +X(1)))}" y="${Y(16.9)}" width="${f1(0.9 * s)}" height="${f1(1 * s)}" fill="${o.skin || '#c89a78'}"/>`; // neck
+  out += `<ellipse cx="${X(0.55)}" cy="${Y(17.9)}" rx="${f1(1.2 * s)}" ry="${f1(1.45 * s)}" fill="${lgu([[0, shadeHex(o.skin || '#c89a78', 0.15)], [1, shadeHex(o.skin || '#c89a78', -0.25)]], x - 1.5 * s, 0, x + 1.5 * s, 0)}"/>`;
+  out += `<path d="M${X(-0.65)} ${Y(18.2)}Q${X(0.4)} ${Y(20)} ${X(1.7)} ${Y(18.6)}Q${X(0.6)} ${Y(19.2)} ${X(-0.65)} ${Y(18.2)}Z" fill="${o.hair || '#3a2a1e'}"/>`;          // hair
+  out += `<circle cx="${X(1.35)}" cy="${Y(18)}" r="${f1(0.14 * s)}" fill="#2a1a12"/>`;
+  if (o.helmet !== false) out += `<circle cx="${X(0.55)}" cy="${Y(17.95)}" r="${f1(2.1 * s)}" fill="${rgu([[0, '#ffffff', 0.45], [0.6, '#bfe6ff', 0.14], [1, '#e8f6ff', 0.5]], +X(1.2), +Y(19), 2.3 * s)}" stroke="#e8f6ff" stroke-width="${f1(0.18 * s)}"/><path d="M${X(-0.8)} ${Y(19)}A${f1(1.7 * s)} ${f1(1.7 * s)} 0 0 1 ${X(0.6)} ${Y(19.8)}" stroke="#fff" stroke-width="${f1(0.25 * s)}" fill="none" opacity="0.7"/><rect x="${f1(Math.min(+X(-1.3), +X(2.4)))}" y="${Y(16.1)}" width="${f1(3.7 * s)}" height="${f1(0.45 * s)}" rx="${f1(0.2 * s)}" fill="#8f98a2"/>`;
   if (o.tool) out += o.tool(X, Y, s);
   return out;
+}
+// a colour made lighter (k > 0) or darker (k < 0)
+function shadeHex(c, k) {
+  const n = parseInt(c.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)));
+  return '#' + ch.map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
 }
 // a rocket or ship in flight, nose pointing ang (radians), s = length
 function tRocket(x, y, s, ang = -Math.PI / 2, o = {}) {

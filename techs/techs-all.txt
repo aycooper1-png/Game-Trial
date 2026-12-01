@@ -2,6 +2,50 @@
 
 None of this is in the game yet. The page: https://aycooper1-png.github.io/Game-Trial/techs.html . Every picture is linked and described in words.
 
+## Balance
+
+Balance: the rules every technology follows
+
+Written 2026-12-01 to make the proposals consistent with each other and with the game as it is now. All numbers are proposals, measured against the game's own numbers so nothing new is obviously better than what you already have.
+
+  1. Two kinds of need. A world's needs are either hard (you can't settle there at all without the technology) or soft (you can, but with the standard penalty).
+
+- Hard: airless or thin air → Bubble Habitats; lava, scorching, iron, carbon worlds and stripped cores → Heat-proof ceramics; crushing air → Aerostat cities; hycean deep sea → Pressure habitats (seasteads on its shallows); gas and ice giants → Floatships (alien); ice worlds → Sub-ice habitats.
+
+- Soft, the standard penalty: settlements are capped at a quarter of their usual people. Dry worlds → Water recycling; frozen worlds → Geothermal heating; high radiation → Magnetic shielding; poisonous air → Scrubbers; carbon worlds' air → Oxygen extraction.
+
+- Soft, a penalty of its own (because it fits that world): heavy gravity → work at half speed (Exoskeletons); living worlds → a quarter fewer people and half the harvest (Xenobiology); red-dwarf flares → people lost at each flare (Flare shelters); rogue planets → no sunlight, so no solar power and no fields (Fusion, Grow-light farms).
+
+- Penalties add up, but the cap never goes below a tenth, so even a hostile world can hold an outpost.
+
+  2. Research cost. Every technology costs what the next technology would cost you anyway (the game's cost grows with every technology you have), times a multiple by tier: Tier 1 ×1, Tier 2 ×1.5, Tier 3 ×2, Tier 4 ×3; wormholes ×4, like the Casimir Effect. For comparison, the game already has Mechanics ×2 and the Casimir Effect ×4. Alien technologies are never researched: they are given, bought or studied, and come with a drawback.
+
+  3. Power against what exists. New power sources sit between the game's own, never above them for less:
+
+Source | Power | Built from | Catch | 
+
+Steam plant (in the game) | 8 MW | 10 wood, 20 stone | burns wood | 
+
+Oil power plant (in the game) | 14 MW | 30 stone, 20 iron | burns oil | 
+
+Geothermal plant (new) | 15 MW | 60 stone, 40 iron | no fuel, but only on frozen worlds, or volcanic and mountain ground at home | 
+
+Nuclear reactor (in the game) | 45 MW | 80 stone, 60 iron | burns uranium | 
+
+Fusion plant (new) | 120 MW | 200 stone, 150 iron, 20 chips | Tier 3; burns a little water off home | 
+
+Dyson receiver (in the game) | 250 MW | 200 stone, 300 iron, 60 silicon, 30 chips | needs the whole Dyson swarm first | 
+
+Caged black hole (Arbiters only) | 500 MW | a megaproject | if it fails, it destroys everything within 40 tiles | 
+
+  4. Upkeep is the main price of living somewhere hard. Most survival technologies cost little up front but a steady 2 to 5 MW per settlement (reclaimers, scrubbers, oxygen plants, field coils, radiators). A realm spread over many harsh worlds needs real power at home and in each colony, so settling the galaxy grows with your economy instead of racing ahead of it.
+
+  5. Bonuses are capped. No single technology gives troops more than +25% (walls and forts must still matter), or building more than 1.5 times as fast. Bonuses from aliens can be taken away again if relations sour (Choir, Mycelari).
+
+  6. Every alien technology has a drawback, shown on its card: slower (magsails), dearer (floatships, aerostats), risky (Remnant assemblers, caged black holes), conditional (Choir flares), or a trade of workers for research (Mind vault).
+
+  7. Changes made for balance on 2026-12-01: Fusion 150 → 120 MW; rail-lances +40% → +25%; atom-by-atom assembly −30% cost and ×2 speed → −20% and ×1.5, and only where an assembler stands; a mind 10 people → 5 people, at most 100; a caged black hole "a whole Dyson swarm" → 500 MW; geothermal at home only on volcanic or mountain ground; exoskeleton troops' +15% only for troops trained on heavy worlds; every soft penalty brought to the same standard.
+
 Tiers (proposal):
 - Tier 1 · early space age (after Spaceflight)
 - Tier 2 · middle space age (after Reusable Rockets / Electronics)
@@ -17,6 +61,12 @@ In the game · Player research · Tier 3
 Does: The megaproject that already exists becomes your first starship: the way to reach other stars.
 
 Needs: The Casimir Effect (as now)
+
+Research: As now (the megaproject)
+
+Costs: Further starships: 40% of the drive each
+
+Trade-off: One trip at a time per ship, then 2 minutes recharging at 100 MW: a starship is a rare, precious thing.
 
 In the game:
 - When the drive megaproject is finished, a starship waits in orbit over your home world (drawn there, tappable).
@@ -36,6 +86,12 @@ New · Player research · Tier 2
 Does: Cheap scouts: a ground laser pushes gram-sized sails to nearby stars. A probe reveals a system's worlds (their cards) before anyone goes there.
 
 Needs: Orbital Mechanics, Electricity
+
+Research: ×1.5
+
+Costs: Laser array: 120 stone, 80 iron, 20 silicon. Each probe: 5 silicon and 50 MW for 10 s
+
+Trade-off: Probes only look: they can't stop, carry anything or claim a world.
 
 In the game:
 - A new building, the Laser array (a field of emitters round a big lens), on any world. Its card has "Launch a probe" and a list of stars in range.
@@ -57,6 +113,12 @@ Does: Ships fix their position from the steady ticks of pulsars, so starship jum
 
 Needs: Radio, Quantum Computation
 
+Research: ×2
+
+Costs: Pulsar observatory: 150 stone, 100 iron, 10 chips; 10 MW
+
+Trade-off: One per realm; it does nothing by itself, it only extends the starship and the gates.
+
 In the game:
 - A new building, the Pulsar observatory (a big radio dish), on your home world. One is enough for the whole realm.
 - Starship range per jump: 100 → 500 light years. Wormhole gates can only be paired when both ends are within reach of a fix.
@@ -75,6 +137,12 @@ New · Player research · Tier 4
 Does: The step after the Alcubierre drive (owner approved). A starship carries a gate to a star and builds it there; once two gates are paired, ships, goods and troops pass between them at once.
 
 Needs: Alcubierre drive built, the Casimir Effect, Artificial Intelligence, Pulsar navigation (to pair across far distances)
+
+Research: ×4 (like the Casimir Effect)
+
+Costs: Each gate: about as much as the Alcubierre drive (a megaproject); the far one needs a starship trip with its kit
+
+Trade-off: 200 MW per gate while open; a war target; no gate without a starship to carry its kit there first.
 
 In the game:
 - A Wormhole gate is a megaproject built in orbit round a world, like the Dyson swarm: one at home, one carried by a starship to the other end.
@@ -141,6 +209,12 @@ Does: Towns live in clusters of sealed, inflated bubbles joined by tunnels. As n
 
 Needs: As now
 
+Research: As now
+
+Costs: As now
+
+Trade-off: None new.
+
 In the game:
 - Every settlement off the home world is drawn as a cluster of bubbles (since 2026-11-30).
 - In the galaxy: needed for any world without breathable air.
@@ -160,8 +234,14 @@ Does: Settlements reuse almost all their water, so a dry world can hold people.
 
 Needs: Bubble Habitats, Refrigeration
 
+Research: ×1
+
+Costs: Water reclaimer (automatic): 20 iron per settlement; 2 MW each
+
+Trade-off: Every settlement on a dry world costs 2 MW forever.
+
 In the game:
-- Without it, settlements on a dry world stay small (at most a fifth of their usual people).
+- Without it, settlements on a dry world get the standard penalty: capped at a quarter of their usual people.
 - With it, each settlement gets a Water reclaimer beside it (built automatically, a little iron and power); they grow normally.
 - If water becomes a resource (see Water below), it cuts a settlement's water use by 90%.
 
@@ -179,6 +259,12 @@ For: Ocean worlds (and any sea)
 Does: Settlements and buildings stand on anchored floating platforms, so you can build on open sea.
 
 Needs: Container ships, Bubble Habitats
+
+Research: ×1.5
+
+Costs: Anything on sea tiles: half again its usual price
+
+Trade-off: Sea building is dearer; storms (if weather comes later) would hit platforms first.
 
 In the game:
 - You can place settlements, farms (fish farms) and most buildings on sea tiles; each costs half again as much as on land.
@@ -200,10 +286,16 @@ Does: Heat drawn from deep underground keeps towns and greenhouses warm; a geoth
 
 Needs: Bubble Habitats, Electricity
 
+Research: ×1
+
+Costs: Geothermal plant: 60 stone, 40 iron; gives 15 MW, no fuel
+
+Trade-off: Only 15 MW; at home only on volcanic or mountain ground (so it doesn't replace oil and coal plants everywhere).
+
 In the game:
 - A new building, the Geothermal plant: 15 MW (proposal), anywhere on a frozen world, more on volcanic ground.
-- Settlements within its reach can grow and farm on frozen worlds (greenhouses); without one they stay small.
-- On the home world it is simply a modest power plant.
+- Settlements within its reach can grow and farm on frozen worlds (greenhouses); without one they get the standard penalty: capped at a quarter of their usual people.
+- On the home world it can only be built on volcanic or mountain ground, as a modest power plant.
 
 Real basis: Iceland heats about 90% of its homes with heat from the ground.
 
@@ -219,6 +311,12 @@ For: Ice worlds and icy moons
 Does: Towns are carved inside the ice, which blocks radiation and holds the warmth in.
 
 Needs: Bubble Habitats, Geothermal heating
+
+Research: ×1.5
+
+Costs: Settlements on ice: +20% stone
+
+Trade-off: Towns are dearer and grow a little slower (digging).
 
 In the game:
 - Settlements on ice are drawn as warm glows under the ice surface, with a hatch and a lift on top.
@@ -239,6 +337,12 @@ Does: A reactor-heated probe melts down through kilometres of ice, opening the o
 
 Needs: Nuclear Fission, Sub-ice habitats
 
+Research: ×2
+
+Costs: Melt drill: 100 iron, 20 uranium; 15 MW while drilling (about 4 minutes)
+
+Trade-off: Uranium and power for each shaft; one shaft reaches deposits within 20 tiles.
+
 In the game:
 - A new building, the Melt drill. Once it breaks through (a few minutes), its tile becomes an "ocean below" shaft: underwater deposits nearby can be mined from it.
 - This is also how you first meet the Thalassi, if they live there.
@@ -257,6 +361,12 @@ For: Lava, scorching, iron and carbon worlds, stripped cores
 Does: Buildings get shells that shrug off hundreds of degrees.
 
 Needs: Reusable Rockets
+
+Research: ×1.5
+
+Costs: Every building on a hot world: +10 silicon
+
+Trade-off: Hot worlds cost silicon for everything.
 
 In the game:
 - Lets you build on hot worlds at all. Buildings there are drawn white, tiled, with a faint glow at their feet.
@@ -277,6 +387,12 @@ Does: Pump heat out of buildings into big radiators, so you can settle more than
 
 Needs: Heat-proof ceramics
 
+Research: ×2
+
+Costs: Fins come with each building on hot tiles
+
+Trade-off: +1 MW per building on hot tiles.
+
 In the game:
 - Without it, only the cooler tiles (night side, dusk line) of a hot world take buildings. With it, the hot side too.
 - Each building on hot tiles gets radiator fins (drawn) and uses 1 MW more power.
@@ -296,8 +412,14 @@ Does: A small magnetic field round each habitat turns charged radiation aside. A
 
 Needs: Electronics, Nuclear Fission
 
+Research: ×2
+
+Costs: Field coil: 60 iron, 10 chips; 5 MW
+
+Trade-off: Coils have to cover every settlement; a power cut drops the shield.
+
 In the game:
-- On a high-radiation world, settlements without it lose people slowly; with it, nothing happens.
+- On a high-radiation world, settlements without it get the standard penalty: capped at a quarter of their usual people; with it, no penalty.
 - A Field coil building covers everything within its reach (drawn as a faint blue dome), 5 MW each (proposal).
 
 Real basis: Active magnetic shielding studied by NASA's Innovative Advanced Concepts programme and the European Space Agency.
@@ -315,9 +437,15 @@ Does: Workers and troops wear powered frames, so heavy gravity doesn't slow work
 
 Needs: Batteries, Electronics
 
+Research: ×1.5
+
+Costs: Refitting each hauler and troop square on a heavy world: 2 cobalt
+
+Trade-off: Cobalt for every worker; without power (batteries) the frames are dead weight.
+
 In the game:
 - On a heavy world, haulers and builders work at half speed without it, full speed with it.
-- Troops on any world get +15% attack (proposal): a heavy world's troops are strong.
+- Troops trained on a heavy world fight +15% harder anywhere (proposal): a heavy world breeds strong soldiers.
 - Haulers and troops on heavy worlds are drawn with their frames.
 - Leaving a heavy world by rocket needs a Mk III rocket or better, or a space elevator.
 
@@ -335,6 +463,12 @@ For: Crushing-air worlds (like Venus)
 Does: Towns float about 50 km up, where the air is at Earth's pressure and warmth and ordinary breathing air is a lifting gas.
 
 Needs: Atmospheric scrubbers, Heat-proof ceramics, Flight
+
+Research: ×2
+
+Costs: A floating city: twice a settlement; a cable mine: twice a mining rig
+
+Trade-off: Everything costs double; a city that loses power slowly sinks (it must keep its heaters running: 3 MW).
 
 In the game:
 - On such a world the map is the cloud tops: settlements are floating cities, drawn with their shadows on the clouds.
@@ -356,8 +490,14 @@ Does: Sealed buildings with filtered air; workers wear masks outside.
 
 Needs: Bubble Habitats, Electronics
 
+Research: ×1.5
+
+Costs: Built with each settlement on a poisonous world; 2 MW each
+
+Trade-off: 2 MW per settlement, for ever.
+
 In the game:
-- Without it, settlements on a poisonous world lose people; with it they grow normally.
+- Without it, settlements on a poisonous world get the standard penalty: capped at a quarter of their usual people; with it they grow normally.
 - Each settlement gets scrubber towers beside it (drawn), using 2 MW (proposal).
 - Also speeds up terraforming of poisonous worlds by half.
 
@@ -375,6 +515,12 @@ For: Earth-like worlds with life of their own
 Does: Vaccines and crop breeding against native microbes and plants.
 
 Needs: Bubble Habitats, Mechanized Farming
+
+Research: ×1.5
+
+Costs: Xenobiology lab: 60 stone, 40 iron, 5 chips (one per world)
+
+Trade-off: One lab per living world, or the penalties stay.
 
 In the game:
 - Without it, settlers on a living world fall ill (a quarter fewer people) and farms yield half.
@@ -396,6 +542,12 @@ Does: Red dwarfs throw out radiation flares; towns get shelters and warning, so 
 
 Needs: Magnetic shielding
 
+Research: ×2
+
+Costs: A shelter beside each settlement: 40 stone
+
+Trade-off: Work still stops for 20 s at each flare.
+
 In the game:
 - On red-dwarf worlds, flares come every few minutes (a notice and a red flash). Without shelters each flare kills a few people per settlement; with them work stops for 20 s instead.
 
@@ -413,6 +565,12 @@ For: Hycean worlds (deep oceans under hydrogen air)
 Does: Domes on the sea floor built like submarine hulls.
 
 Needs: Seasteading, Heat-proof ceramics
+
+Research: ×2
+
+Costs: Each dome: twice a settlement
+
+Trade-off: Everything costs double; sea-floor haulers are slower than road ones (70%).
 
 In the game:
 - On a hycean world the map is the sea floor; settlements are pressure domes, haulers are small submarines.
@@ -433,8 +591,14 @@ Does: Makes breathing oxygen from the air or rock, so towns can grow where there
 
 Needs: Bubble Habitats, Electricity
 
+Research: ×1.5
+
+Costs: Oxygen plant (automatic): 40 iron per settlement; 3 MW
+
+Trade-off: 3 MW per settlement.
+
 In the game:
-- An Oxygen plant beside each settlement on such a world (built with it, 3 MW, proposal). Without it, settlements there stay tiny.
+- An Oxygen plant beside each settlement on such a world (built with it, 3 MW, proposal). Without it, settlements there get the standard penalty: capped at a quarter of their usual people.
 
 Real basis: NASA's MOXIE made oxygen from Mars's air aboard the Perseverance rover (2021–2023).
 
@@ -451,15 +615,21 @@ Does: A new power plant: huge output from a little fuel, no sunlight needed.
 
 Needs: Nuclear Fission, Quantum Computation
 
+Research: ×2
+
+Costs: Fusion plant: 200 stone, 150 iron, 20 chips
+
+Trade-off: 120 MW for a dear building (a reactor gives 45 for 140 stone and iron); off the home world it burns a little water.
+
 In the game:
-- A Fusion plant gives 150 MW (proposal) for a little uranium-free fuel (water off home, if water becomes a resource; nothing at home).
+- A Fusion plant gives 120 MW (proposal; a fission reactor gives 45) and burns a little water off the home world (if water becomes a resource; nothing at home).
 - On a rogue planet it is the only real source of power.
 
 Real basis: The National Ignition Facility reached fusion ignition in 2022; the ITER reactor is being built in France.
 
 Pictures:
 - A fusion plant on a dark rogue planet (https://aycooper1-png.github.io/Game-Trial/techs/pics/fusion_ground.jpg): Pitch-black frozen ground under a sky full of stars and no sun. A big round reactor hall glows from inside with a violet-pink plasma light through a ring of windows; power lines lead away to a small lit town. Frost glitters in the glow.
-- In the game: the fusion plant (https://aycooper1-png.github.io/Game-Trial/techs/pics/fusion_game.jpg): The zoomed-in map from above on very dark ice tiles: a large round building with a glowing pink-violet ring in its middle (the plasma), power lines to a settlement. Labels "Fusion plant · 150 MW".
+- In the game: the fusion plant (https://aycooper1-png.github.io/Game-Trial/techs/pics/fusion_game.jpg): The zoomed-in map from above on very dark ice tiles: a large round building with a glowing pink-violet ring in its middle (the plasma), power lines to a settlement. Labels "Fusion plant · 120 MW".
 
 ### Grow-light farms
 New · Player research · Tier 2
@@ -469,6 +639,12 @@ For: Rogue planets, the night side of eyeball worlds, dark ice worlds
 Does: Indoor farms under lamps: wheat without sunlight, at a cost in power.
 
 Needs: Electricity, Mechanized Farming
+
+Research: ×1.5
+
+Costs: Grow-light farm: 40 stone, 20 iron, 10 silicon; 4 MW
+
+Trade-off: Half a farm's yield for 4 MW: fine where nothing else grows, poor where fields work.
 
 In the game:
 - A new farm, the Grow-light farm: works anywhere, no fields needed, 4 MW (proposal), yields like a farm with half its fields.
@@ -487,6 +663,12 @@ For: Stripped cores and iron worlds
 Does: Mines that reach the exposed metal core: very rich iron, cobalt, gold and uranium.
 
 Needs: Heat-proof ceramics, Powered exoskeletons
+
+Research: ×2
+
+Costs: Core mine: 50 stone, 150 iron, 10 chips; 10 MW
+
+Trade-off: Only on stripped cores and iron worlds, which also need ceramics and exoskeletons first.
 
 In the game:
 - A Core mine yields three times a mining rig, of iron and one other metal from the deposit (cobalt, gold or uranium).
@@ -509,6 +691,12 @@ Does: Whole towns on rails that creep along the line between day and night, stay
 
 Needs: Railways, Flare shelters
 
+Research: ×2
+
+Costs: A rail city: three times a settlement, plus 2 iron a tile of rail
+
+Trade-off: Very dear; the rail must loop all the way round the world's dusk line.
+
 In the game:
 - On such a world, a Rail city is a settlement that moves slowly along a rail loop, keeping to the dusk line; it can grow as large as on the home world.
 - Other buildings stay in place; the city picks up their goods as it passes.
@@ -527,6 +715,12 @@ For: Super-Earths, and any world you ship a lot from
 Does: A cable to orbit: goods go up and down cheaply, without rockets.
 
 Needs: Orbital Mechanics, Powered exoskeletons; carbon nanotubes (from carbon worlds, or made with silicon and chips)
+
+Research: ×3
+
+Costs: A megaproject: about half a Dyson swarm
+
+Trade-off: Huge cost; one per world; a target in war (a cut cable falls).
 
 In the game:
 - A megaproject: an Anchor on the equator of a world and a counterweight in orbit. When finished, it works like a launch pad that never runs out of rockets: loads go up and down to your docking station.
@@ -548,6 +742,12 @@ Does: Settlers bred and gene-treated for heavy gravity, dim light or thin air: e
 
 Needs: Xenobiology, Artificial Intelligence
 
+Research: ×3
+
+Costs: None
+
+Trade-off: Only halves penalties; the world's own technologies are still needed. Settlers of adapted worlds do slightly worse on the home world (−10% work).
+
 In the game:
 - Halves the penalties of harsh worlds (slow work, fewer people, sickness), not the need for their technologies.
 - Settlements founded after it show a small leaf badge.
@@ -566,6 +766,12 @@ For: Every world you ship a lot from (the owner's idea)
 Does: Ships launch and dock in orbit for a fraction of the fuel; rockets ferry goods up to it, and cargo pods drop down to landing pads.
 
 Needs: Reusable Rockets, Orbital Mechanics
+
+Research: ×1.5
+
+Costs: Upgrading a space station: 300 iron, 40 chips; holds 5,000 goods
+
+Trade-off: Goods must still be ferried up by reusable rockets; the station draws 10 MW from the world below.
 
 In the game:
 - An upgrade of the space station (proposal): one per world, in orbit over it.
@@ -589,6 +795,12 @@ Does: Tugs push icy comets to dry worlds, for water and to speed up terraforming
 
 Needs: Orbital docking station, Nuclear Fission
 
+Research: ×2
+
+Costs: Each tug trip: 60 uranium; about 3 minutes
+
+Trade-off: A comet that lands near your own buildings destroys them, like a missile.
+
 In the game:
 - A space project from a docking station: a tug brings a comet to a world over a few minutes and drops it on a spot you pick (a crater lake forms).
 - Gives a lake of water tiles and 5,000 water (if water is a resource), and pushes terraforming forward.
@@ -607,6 +819,12 @@ For: Scorching worlds; terraforming hot worlds
 Does: Giant shades between a world and its star cool it, as part of terraforming hot worlds. Built like a small Dyson swarm.
 
 Needs: Dyson Swarm
+
+Research: ×3
+
+Costs: A megaproject: about a third of a Dyson swarm per world
+
+Trade-off: Per world; dimming a world also cuts its solar panels by half.
 
 In the game:
 - A megaproject for one world: when finished, a hot world counts as temperate for building and terraforming can go ahead.
@@ -629,6 +847,12 @@ Does: Habitats that float in a giant's clouds, held up by heated hydrogen: the o
 
 How you get it: Taught by the Lumen to a close ally, or traded for help building their laser.
 
+Research: Not researched: learned from the Lumen (a few minutes of study once given)
+
+Costs: Floatship: twice a settlement; cloud scoop: like a mining rig
+
+Trade-off: A floatship's heaters need 4 MW; giants offer no land, so no farms except grow-light farms.
+
 In the game:
 - Giants get a playable map: the cloud tops. Settlements are floatships; Cloud scoops mine hydrogen and helium-3 (fuel for fusion and rockets).
 - Credited to the Lumen on the research screen ("learned from the Lumen").
@@ -646,6 +870,12 @@ Does: Cargo ships with sails of magnetic field that ride a star's wind: slow, bu
 
 How you get it: Bought from the Vel'Shari, at a steep price.
 
+Research: Not researched: bought from the Vel'Shari (a large gold price)
+
+Costs: Each magsail: 300 iron, 40 chips
+
+Trade-off: Three times slower than a starship.
+
 In the game:
 - A trade route between two of your systems: magsails carry big loads without fuel, about three times slower than a starship (proposal).
 
@@ -661,6 +891,12 @@ New · Alien only · Stoneborn · Tier 3
 Does: A magnetic rail that flings cargo to orbit without rockets. Makes heavy worlds easy to ship from.
 
 How you get it: Traded by the Stoneborn for rare ores.
+
+Research: Not researched: traded by the Stoneborn
+
+Costs: Mass driver: 400 iron, 100 stone, 30 chips; 20 MW
+
+Trade-off: Only on a mountain slope; 20 MW.
 
 In the game:
 - A long building (a rail up a mountain side) that sends goods up to your docking station, one capsule every few seconds, for power only.
@@ -678,6 +914,12 @@ Does: Spheres of water on legs, the reverse of a space suit: your troops and hau
 
 How you get it: A gift from the Thalassi once you are friends.
 
+Research: Not researched: a gift from the Thalassi
+
+Costs: Refitting each troop square: 5 silicon
+
+Trade-off: Troops in water-suits are 30% slower and weaker on land.
+
 In the game:
 - Troops and haulers can cross and work on sea-floor tiles directly (drawn as blue bubbles).
 
@@ -693,6 +935,12 @@ New · Alien only · Mycelari · Tier 3
 Does: Buildings grown from fungus instead of built: they cost wheat and a little stone instead of iron, and repair themselves.
 
 How you get it: The Mycelari share it with a realm that doesn't burn its forests.
+
+Research: Not researched: shared by the Mycelari
+
+Costs: Wheat and stone instead of iron
+
+Trade-off: A third slower to build; the Mycelari take it back if you burn forests.
 
 In the game:
 - Most buildings can be grown instead: wheat and stone instead of iron, a third slower to finish, and they heal damage by themselves.
@@ -711,14 +959,20 @@ Does: Hand-held railguns for troops: a big jump in attack.
 
 How you get it: Taken from Skaari raiders you defeat (wreckage), or earned in an honour duel.
 
+Research: Not researched: taken from Skaari wreckage, or won in a duel
+
+Costs: Refitting each troop square: 2 chips
+
+Trade-off: +25% attack (not more, so troops stay balanced against walls and forts).
+
 In the game:
-- Troops get +40% attack (proposal), shown with a lightning mark on their badge.
+- Troops get +25% attack (proposal), shown with a lightning mark on their badge.
 
 Real basis: Railguns tested by the US Navy in the 2010s; shrinking them is the hard part.
 
 Pictures:
 - A soldier with a rail-lance (https://aycooper1-png.github.io/Game-Trial/techs/pics/raillance_ground.jpg): A snowy mountain pass under a grey sky. A soldier in dark armour stands and fires a long rail-lance: two parallel rails with blue sparks crackling between them, a bright white streak shooting from the end towards a ridge.
-- In the game: troops with rail-lances (https://aycooper1-png.github.io/Game-Trial/techs/pics/raillance_game.jpg): The zoomed-in map from above on snow tiles: a square of troops in your colour with a blue lightning mark on their count badge, firing thin bright lines at an enemy square. Labels "rail-lances · +40%".
+- In the game: troops with rail-lances (https://aycooper1-png.github.io/Game-Trial/techs/pics/raillance_game.jpg): The zoomed-in map from above on snow tiles: a square of troops in your colour with a blue lightning mark on their count badge, firing thin bright lines at an enemy square. Labels "rail-lances · +25%".
 
 ### Atom-by-atom assembly
 New · Alien only · Remnant · Tier 4
@@ -727,15 +981,21 @@ Does: Factories that build things from raw matter: every building costs less and
 
 How you get it: Studied from captured Remnant probes, at the risk of the code trying to take over your C.A.I.S.
 
+Research: Not researched: studied from captured Remnant probes
+
+Costs: Assembler: 200 iron, 40 chips; 25 MW (needed in each territory that uses it)
+
+Trade-off: A 10% chance per probe studied that the code fights your C.A.I.S.; assemblers use a lot of power.
+
 In the game:
-- Buildings cost 30% less and build twice as fast (proposal).
+- Buildings cost 20% less and go up 1.5 times as fast in territories with an assembler (proposal).
 - Each time you capture a probe to study, a small chance (proposal 10%) that the code fights your C.A.I.S. (a warning, a struggle for a minute, and a choice to wipe it).
 
 Real basis: Molecular nanotechnology (Eric Drexler) and today's atom-precise assembly in laboratories.
 
 Pictures:
 - An assembler building a part from grey dust (https://aycooper1-png.github.io/Game-Trial/techs/pics/assembly_ground.jpg): A dark factory hall. In a glass vat, a cloud of grey dust swirls and a metal machine part takes shape in the middle, its finished edges glinting, its unfinished edges still dissolving into dust. Thin red lines of light scan over it.
-- In the game: a building going up fast (https://aycooper1-png.github.io/Game-Trial/techs/pics/assembly_game.jpg): The zoomed-in map from above on grass: a building site where the building rises from a ring of grey dust instead of scaffolding, a label "×2 speed", and an assembler building next to it with a red light.
+- In the game: a building going up fast (https://aycooper1-png.github.io/Game-Trial/techs/pics/assembly_game.jpg): The zoomed-in map from above on grass: a building site where the building rises from a ring of grey dust instead of scaffolding, a label "×1.5 speed", and an assembler building next to it with a red light.
 
 ### Flare channelling
 New · Alien only · Choir · Tier 4
@@ -743,6 +1003,12 @@ New · Alien only · Choir · Tier 4
 Does: The Choir steer their star's flares into your Dyson swarm instead of burning it: a large boost in power.
 
 How you get it: Only while you have their goodwill (learning their song first).
+
+Research: Not researched: the Choir's goodwill
+
+Costs: None
+
+Trade-off: Only at a Choir star; lost the moment they turn against you.
 
 In the game:
 - A Dyson swarm round a Choir star gives +50% power (proposal), and flares never damage it.
@@ -760,14 +1026,20 @@ Does: Very late game: your scientists' minds join a computer, so research runs f
 
 How you get it: Offered by the Archive in exchange for your history and music.
 
+Research: Not researched: offered by the Archive
+
+Costs: Mind vault: 300 stone, 200 iron, 60 chips; 30 MW
+
+Trade-off: Each mind researches like 5 people but no longer works or eats; at most 100 minds.
+
 In the game:
-- A new building, the Mind vault: each person moved into it adds research like 10 people, but no longer works or eats (proposal).
+- A new building, the Mind vault: each person moved into it researches like 5 people, but no longer works or eats; at most 100 minds (proposal).
 
 Real basis: Whole-brain emulation is a serious research question (Sandberg and Bostrom, 2008).
 
 Pictures:
 - Inside a mind vault (https://aycooper1-png.github.io/Game-Trial/techs/pics/mindupload_ground.jpg): A tall dark hall lined with racks of glowing blue crystal columns. Points of light like stars drift between the columns along thin threads, forming the faint shape of a human face in the middle of the hall.
-- In the game: the Mind vault (https://aycooper1-png.github.io/Game-Trial/techs/pics/mindupload_game.jpg): The zoomed-in map from above on grass: a square dark building with a grid of glowing blue lights on its roof beside a data center, labelled "Mind vault · 40 minds · research ×4".
+- In the game: the Mind vault (https://aycooper1-png.github.io/Game-Trial/techs/pics/mindupload_game.jpg): The zoomed-in map from above on grass: a square dark building with a grid of glowing blue lights on its roof beside a data center, labelled "Mind vault · 40 minds · research +200 people".
 
 ### Caged black holes
 New · Alien only · Arbiters · Tier 4
@@ -776,14 +1048,20 @@ Does: The ultimate power source. Very likely never given to the player: possibly
 
 How you get it: Only from the Arbiters, if ever.
 
+Research: Not researched: only from the Arbiters, if ever
+
+Costs: A Caged black hole: a megaproject
+
+Trade-off: If it ever fails, it destroys everything within 40 tiles.
+
 In the game:
-- If ever given: one Caged black hole gives as much power as a whole Dyson swarm, in one building (proposal).
+- If ever given: one Caged black hole gives 500 MW (two Dyson receivers) from one building, on any world (proposal).
 
 Real basis: A small black hole gives off Hawking radiation; Crane and Westmoreland (2009) studied black-hole engines.
 
 Pictures:
 - In space: a tiny black hole in its cage (https://aycooper1-png.github.io/Game-Trial/techs/pics/blackhole_space.jpg): Deep space. In the centre, a spherical cage of thin glowing green rings and struts. Inside, a tiny black dot with a bright swirling disc of light round it, bending the light of the stars behind into a ring. Beams of energy are drawn off along the cage struts.
-- In the game: the cage as a building (https://aycooper1-png.github.io/Game-Trial/techs/pics/blackhole_game.jpg): The zoomed-in map from above on dark metal tiles: a round building with a black centre surrounded by a bright ring of light and green rings, power lines leaving it in every direction, labelled "Caged black hole · ∞".
+- In the game: the cage as a building (https://aycooper1-png.github.io/Game-Trial/techs/pics/blackhole_game.jpg): The zoomed-in map from above on dark metal tiles: a round building with a black centre surrounded by a bright ring of light and green rings, power lines leaving it in every direction, labelled "Caged black hole · 500 MW".
 
 
 ## Against the monsters
@@ -796,6 +1074,12 @@ For: The Gravemaw
 Does: Seismographs show its tremors on the map; quiet mining (slower) keeps its fingers from twitching.
 
 Needs: Electronics
+
+Research: ×1
+
+Costs: Seismograph: 40 stone, 20 iron; 3 MW
+
+Trade-off: Quiet mining is 30% slower.
 
 In the game:
 - A Seismograph building shows tremor rings on the map within its reach, so you see where the Gravemaw is moving before its fingers appear.
@@ -816,6 +1100,12 @@ Does: Firebreaks it can't cross, and filters on rockets so it can't stow away.
 
 Needs: Atmospheric scrubbers
 
+Research: ×1.5
+
+Costs: A firebreak: 1 oil a tile; spore filters on each pad: 5 silicon
+
+Trade-off: Firebreaks scorch the land: nothing grows there for a long while.
+
 In the game:
 - Burn a firebreak (a line of tiles, like a wall but cheap): the Bloom can't cross it.
 - Rocket pads get filters: no Bloom spores ride your rockets to other worlds.
@@ -835,6 +1125,12 @@ Does: Stations and rockets hide their heat; metal-rich decoy asteroids lure levi
 
 Needs: Orbital docking station
 
+Research: ×2
+
+Costs: Cooling: +2 MW per station; a decoy: 50 iron and a rocket trip
+
+Trade-off: Decoys only work for a while (about 10 minutes each).
+
 In the game:
 - Stations and docking stations get cooled hulls: leviathans no longer home in on them.
 - Decoys: a space project that turns a small asteroid into a bait, drawing leviathans away for a while.
@@ -853,6 +1149,12 @@ For: The Kraal
 Does: Armour made from dead Kraal shells: troops take less damage, especially from acid.
 
 Needs: Defeating a Kraal swarm, Mechanized Infantry
+
+Research: ×1.5 (after defeating a Kraal swarm)
+
+Costs: Refitting each troop square: 10 Kraal shell (dropped by beaten swarms)
+
+Trade-off: Needs Kraal shell, which only comes from fighting them.
 
 In the game:
 - Troops take 20% less damage, 50% less from Kraal acid (proposal); drawn with dark shell plates.

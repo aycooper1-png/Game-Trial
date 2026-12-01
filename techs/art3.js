@@ -122,7 +122,7 @@ Object.assign(TPIC, {
       ${cast('M118 100a32 32 0 1 0 64 0a32 32 0 1 0 -64 0', 10, 0.5)}<circle cx="150" cy="100" r="32" fill="#3a3a46" filter="${M.metal(5)}"/>
       <circle cx="150" cy="100" r="18" fill="none" stroke="#ff8af0" stroke-width="5" filter="${glowF(3, 2)}"/><circle cx="150" cy="100" r="18" fill="none" stroke="#fff" stroke-width="1"/>
       <path d="M182 100 Q220 110 240 140" stroke="#8f98a2" stroke-width="0.8" fill="none"/>${tTown(246, 148, 3)}
-      ${call(150, 70, 100, 30, 'Fusion plant · 150 MW')}${call(166, 100, 220, 60, 'plasma ring')}${badge(IN)}`, { bloom: 0.55, vig: 0.3, grain: 0.03 });
+      ${call(150, 70, 100, 30, 'Fusion plant · 120 MW')}${call(166, 100, 220, 60, 'plasma ring')}${badge(IN)}`, { bloom: 0.55, vig: 0.3, grain: 0.03 });
   },
   growlight_ground() {
     return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#020308'], [1, '#0a0e1a']], 0, 0, 0, 140)}"/>${stars(200, 21, { h: 130 })}

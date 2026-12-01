@@ -41,14 +41,16 @@ const water = keep(/<section id="water">([\s\S]*?)<\/section>/);
 const galaxy = keep(/<section id="galaxy">([\s\S]*?)<\/section>/);
 const questions = keep(/<section id="questions">([\s\S]*?)<\/section>/);
 
+const balance = fs.readFileSync(path.join(OUT, 'balance.html'), 'utf8');
 const SRC = { player: ['player', 'Player research'], alien: ['alien', 'Alien only'], both: ['both', 'Both'] };
 const card = t => `
   <div class="card" id="t-${t.id}">
     <span class="tag ${t.have ? 'have' : 'new'}">${t.have ? 'In the game' : 'New'}</span><span class="tag ${SRC[t.src][0]}">${SRC[t.src][1]}</span>${t.race ? `<span class="tag alien">${esc(t.race)}</span>` : ''}<span class="tag tier">Tier ${t.tier}</span>
     <h3>${esc(t.name)}</h3>
     <div class="pics">${t.pics.map(([p, c, d]) => `<figure><img src="techs/pics/${p}.jpg" alt="${esc(d)}" loading="lazy" width="900" height="600"><figcaption><b>${esc(c)}.</b> <span class="desc">${esc(d)}</span></figcaption></figure>`).join('')}</div>
-    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}<dt>Where</dt><dd>${esc(TIER[t.tier])}</dd></dl>
+    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}<dt>Where</dt><dd>${esc(TIER[t.tier])}</dd>${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}</dl>
     <p class="ig"><b>In the game</b></p><ul>${t.game.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+    ${t.trade ? `<div class="trade"><b>Trade-off:</b> ${esc(t.trade)}</div>` : ''}
     <div class="real"><b>Real basis:</b> ${esc(t.real)}</div>
   </div>`;
 const secHtml = ([id, title]) => `
@@ -100,6 +102,8 @@ const html = `<!DOCTYPE html>
   .card li { margin: 2px 0; }
   .real { margin-top: 8px; font-size: 13px; background: #12261b; border: 1px solid #234a32; border-radius: 8px; padding: 6px 9px; color: #bfe8cc; }
   .real b { color: var(--green); }
+  .trade { margin-top: 8px; font-size: 13px; background: #2a1e12; border: 1px solid #5a3a20; border-radius: 8px; padding: 6px 9px; color: #f0d8b8; }
+  .trade b { color: #ffb070; }
   table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin-top: 8px; }
   th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
   th { background: #1b2433; color: var(--dim); font-weight: 600; }
@@ -120,6 +124,7 @@ const html = `<!DOCTYPE html>
   version</a>), so an AI that can't see images can still read it.</p>
   <p class="toc">
     <a href="#how">How they work</a>
+    <a href="#balance">Balance</a>
     ${SECS.map(([id, t]) => `<a href="#${id}">${esc(t.replace(/ \(.*\)/, ''))}</a>`).join('\n    ')}
     <a href="#water">Water</a>
     <a href="#galaxy">Aliens in the galaxy</a>
@@ -145,6 +150,7 @@ const html = `<!DOCTYPE html>
   "proposal" are my suggestions, to be tuned.</p>
 </div>
 </section>
+<section id="balance">${balance}</section>
 ${SECS.map(secHtml).join('\n')}
 
 <section id="water">${water}</section>
@@ -165,6 +171,7 @@ fs.writeFileSync(path.join(ROOT, 'techs.html'), html);
 // 3. plain text for any AI
 const strip = h => h.replace(/<tr>/g, '\n').replace(/<\/t[dh]>/g, ' | ').replace(/<li>/g, '\n- ').replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h\d|div|table)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\n\s*\n+/g, '\n\n').trim();
 let md = `# Technologies for the stars (Game Trial design preview)\n\nNone of this is in the game yet. The page: ${SITE}/techs.html . Every picture is linked and described in words.\n\n`;
+md += `## Balance\n\n${strip(balance)}\n\n`;
 md += `Tiers (proposal):\n${Object.values(TIER).map(v => '- ' + v).join('\n')}\n\n`;
 for (const [id, title] of SECS) {
   md += `\n## ${title}\n\n`;
@@ -175,6 +182,9 @@ for (const [id, title] of SECS) {
     md += `Does: ${t.does}\n\n`;
     if (t.needs) md += `Needs: ${t.needs}\n\n`;
     if (t.how) md += `How you get it: ${t.how}\n\n`;
+    if (t.rcost) md += `Research: ${t.rcost}\n\n`;
+    if (t.build) md += `Costs: ${t.build}\n\n`;
+    if (t.trade) md += `Trade-off: ${t.trade}\n\n`;
     md += `In the game:\n${t.game.map(g => '- ' + g).join('\n')}\n\nReal basis: ${t.real}\n\nPictures:\n`;
     for (const [p, c, d] of t.pics) md += `- ${c} (${SITE}/techs/pics/${p}.jpg): ${d}\n`;
     md += '\n';
