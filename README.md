@@ -14,6 +14,7 @@ The game works on phones as well as on desktops. It autosaves in your browser ev
 | **Tech tree**: every technology, green = in the game, yellow = designed and refined, red = brainstormed; each alien people's own tree | https://aycooper1-png.github.io/Game-Trial/techs.html | https://aycooper1-png.github.io/Game-Trial/techs/README.md (also `techs/techs-all.txt`, `techs/techs-all.pdf`) |
 | **Alien designs** (approved, parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html | https://aycooper1-png.github.io/Game-Trial/aliens/ (and `aliens/aliens-all.txt`, `aliens/aliens-all.pdf`) |
 | **Brainstorm** of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html | the same page (plain HTML, no script) |
+| **Climate, weather, seasons, disasters and events** (the design, with the science; built) | https://aycooper1-png.github.io/Game-Trial/weather.html | the same page (plain HTML, no script) |
 | **Galaxy preview** (its rules in the About panel) | https://aycooper1-png.github.io/Game-Trial/galaxy.html | the About panel of the same page |
 
 **These pages are kept up to date with the game**: when something from them is built, its page says so (on the tech tree
@@ -57,6 +58,40 @@ Preview page with the rules written out: https://aycooper1-png.github.io/Game-Tr
 Ideas for further layers of content once the current projects are done (life in your towns, weather and disasters, named
 leaders and spies, governments, deeper war, exploring the galaxy, new megastructures, more ways to win). Nothing decided:
 https://aycooper1-png.github.io/Game-Trial/future.html
+
+## Climate, seasons, weather, disasters and events
+Each world has its own climate, worked out as real climate is: from how it spins, how far it tilts, its air and its seas
+(design and science: [weather.html](https://aycooper1-png.github.io/Game-Trial/weather.html)).
+- **Climate bands.** On your home world the equator runs across the middle of the map and the poles are at the top and
+  bottom: equatorial, tropical, the dry belt, temperate, subarctic, polar. **Maps made from now on** get biomes inside the
+  grassland (rainforest, savanna, temperate forest, taiga, tundra, dry scrub) and deserts where real ones form (the dry
+  belts round 20–35°, deep inside continents, behind mountains, with a few left to chance). Games saved before keep their
+  map as it was; their seasons and weather start in spring. Tundra is too cold for wheat; taiga and scrub grow less;
+  rainforest a little more, but it is slow to clear and to cross.
+- **Seasons** last **8 minutes** (a 32-minute year); the top and bottom halves have opposite seasons, the tropics have wet
+  and dry seasons instead, and Aries' year is nearly twice as long. The badge in the top bar shows the season where you
+  are looking; tap it for the forecast and the climate map. Wheat follows the season (temperate: +15% summer, +25% at
+  harvest, −40% in winter; the subarctic −80%); snow spreads from the poles in winter and slows haulers off the road; spring
+  mud too; sowing is quicker in spring; attacking in snow costs a fifth more; northern ports freeze in winter (steamships
+  and later break the ice); nations wait for spring before starting a war in the snow. A **Granary** (Build → Housing,
+  wood 30, stone 20) stores 150 more wheat.
+- **Weather** forms where it would: rain and snow in the temperate bands, thunderstorms over warm land, hurricanes over warm
+  tropical seas (they curve towards the poles and come ashore), tornadoes on spring grassland, blizzards, coastal fog,
+  heatwaves, desert sandstorms, monsoons; on Aries dust devils, dust storms and carbon-dioxide frost (rain once it is
+  terraformed far enough); none on the Moon. Rain helps fields, heat hurts them, storms slow boats and propeller planes,
+  blizzards ground planes, sand and snow slow haulers and troops. It's the same weather for both players in multiplayer.
+- **Disasters** (never on **Peaceful**, none in a new game's first 20 minutes, about one every 15–20 minutes): volcanoes
+  (smoke first; lava destroys what's on its slopes; ash halves the harvest downwind, then the soil is rich for years),
+  earthquakes (moonquakes and marsquakes too; a big one under the sea sends a tsunami), floods on low coasts, wildfires
+  (rain and roads stop them; send troops from the notice), droughts, hurricanes and tornadoes, **meteors** (on every world,
+  far more often on the Moon; they destroy what they hit and leave a crater, sometimes with metal in it), solar storms
+  (computers, the C.A.I.S. and self-driving and electric haulers stop for a minute or two) and Aries' planet-wide dust
+  storms. **Damaged buildings** stop until your haulers bring a tenth of their price in stone and wood to mend them;
+  settlements are hurt and mend; volcanoes and meteors destroy outright. Computer nations suffer them too.
+- **Events** every 8–12 minutes: a bumper harvest, pests, a comet (research +10%), migrants, a strike, a shipwreck,
+  bandits, a gold rush, a nation asking for help after a disaster, and a strange signal (with a great telescope).
+- **New technologies:** Meteorology (forecasts, hurricane paths), Seismology (quake warnings), Quake-proof Building,
+  Weather Satellites and Radiation Shielding. The C.A.I.S. fills granaries before winter, and seeds the clouds in a drought.
 
 ## Alien encounters: the Vel'Shari and the Kraal Swarm
 Two of the alien designs below now turn up in the game, rarely, and only when your game has gone a certain way. Once the

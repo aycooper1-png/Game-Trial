@@ -17,7 +17,7 @@ subject comes up):
 | **Tech tree**: every technology, green = in the game, yellow = designed and refined, red = brainstormed; each alien people's own tree | https://aycooper1-png.github.io/Game-Trial/techs.html | https://aycooper1-png.github.io/Game-Trial/techs/README.md (also `techs/techs-all.txt`, `techs/techs-all.pdf`) |
 | **Alien designs** (approved, parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html | https://aycooper1-png.github.io/Game-Trial/aliens/ (and `aliens/aliens-all.txt`, `aliens/aliens-all.pdf`) |
 | **Brainstorm** of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html | the same page (plain HTML, no script) |
-| **Weather, seasons, disasters and events** (draft, nothing decided) | https://aycooper1-png.github.io/Game-Trial/weather.html | the same page (plain HTML, no script) |
+| **Climate, weather, seasons, disasters and events** (the design with its science; **built in the game since v79**) | https://aycooper1-png.github.io/Game-Trial/weather.html | the same page (plain HTML, no script) |
 | **Galaxy preview** (its rules in the About panel) | https://aycooper1-png.github.io/Game-Trial/galaxy.html | the About panel of the same page |
 
 **Keep them up to date with the game:** whenever you add, change or remove a technology in `game.js`, re-run
@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-02 (weather draft, second version, v78).
+Last updated: 2026-12-02 (climate, seasons, weather, disasters and events built, v79).
 
 ---
 
@@ -194,13 +194,13 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `techs.html` | **The tech tree** (2026-12-01, v71; was the technology design page): **generated** by `tools/render-techs.mjs` (don't edit it by hand: edit `techs/data.js` / `techs/tree.js` and re-run; the parts kept by hand are the table of worlds between `<!--worlds-->` and `<!--/worlds-->`, and the sections `water`, `galaxy` and `questions`, which the tool copies from the page as it is). The human tree: eras (sections) × branches (columns), lines = what each needs; **green** = the game's own technologies, read live from `game.js` (`CFG.techs`, `techFx`, buildings, units, vehicles); **yellow** = designed and refined (`techs/data.js`, 43; nothing of them in the game except the Alcubierre drive and Bubble Habitats); **red** = brainstormed (`IDEAS` in `techs/tree.js`, from `future.html`). Tabs: each alien people's own tree (`ALIEN_TREES`) and, for the Choir, Lumen, Mycelari and Remnant, an ability tree under it (`ABILITY_TREES`); the four monsters (Kraal, Leviathans, Gravemaw, Bloom) have tabs of their own with only an ability tree (round-ended ✦ nodes). Their technologies humans can get are yellow and also stand on the human tree with a dashed edge and no lines. Every alien technology and ability has two pictures (`techs/alienpics.js`). Tapping a node opens its card (copied from the off-screen `#details` section, which holds every card's text for readers and prints in the PDF); ✕, a tap outside or Esc closes; `#t-<id>` in the address opens one. The small script only draws the lines and opens cards. Link: https://aycooper1-png.github.io/Game-Trial/techs.html |
 | `techs/` | The technology pictures, the tree's data and the plain copies: `tree.js` (`ERAS` (12 names: the game's 10 eras 0–9, then Interstellar, Galactic), `BRANCHES`, `GAME_BRANCH` (branch of each game technology: **give a new game technology one here**), `DESIGN_BRANCH` / `DESIGN_BRANCH_OF`, `DESIGN_IS_GAME`, `TIER_ERA` (a design's earliest era by tier), `ALIEN_ERA`, `IDEAS` (red), `ALIEN_STAGES` (Roots, Rise, Height), `ALIEN_TREES`, `ABILITY_TREES` (`race`, `name`, `icon`, `monster`, `stages` (the creature's own growth stages), `growth` (how age changes strength), `abil`)); `alienpics.js` (`ALIEN_PICS`: for every alien-only technology and every ability, `[picture, caption, description]`; the description is for AIs that can't see images: keep it true to the drawing); a design's or idea's era = at least one after everything it needs (its "Needs" text is matched to technology, vehicle and troop names; the tool prints what it couldn't match), `data.js` (`TECHS`: every technology's words (`does`, `needs`, `how`, `game`, `real`, and since the balance pass `rcost` (research multiple), `build` (costs), `trade` (its drawback)) and its pictures `[id, caption, desc]`; **`desc` is the written description of the picture for AIs that can't see images: keep it true to the drawing**; `SECS`, `TIER`), `art0.js` (helpers, all named `t…`, on top of `../aliens-art.js`: `tSky`, `tSun`, `tRidge`, `tHills`, `tHaze`, `tBubble`, `tTank`, `tBlock`, `tFig` (a person in proportion, lit from the left, with `frame`, `helmet`, `pack`, `tool`), `shadeHex`, `tRocket`, `tTruss`, `tBeam`, `tLimb`; game views `TG` / `tG`, `tTown`, `tBubblesTop`, `tRoad`, `tHauler`, `tTroops`; badges `IN`, `SPACEV`, `MAPV`), `art1.js` … `art5.js` (the pictures in `TPIC`, by section; `art6.js` / `art7.js` the aliens' own technologies (`<id>_at`, `<id>_game`; helpers `tVel`, `tStone`, `tCap`, `tGiant`, `tThal`, `tSkaari`, `tArb`, `tDread`, `tStarFace`), `art8.js` / `art9.js` the abilities (`kSwarm`, `kDots`, `kStain`); `tStarMap`, `tMapLabel`, `tStarship`, `tBuggy`, `tSteam`, `tStation`, `tPod`, `tHoney`), `balance.html` (the Balance section, written by hand, put into the page by the tool), `draw.html` (draws them live; `?only=id,id`), `pics/<id>.jpg` (900 × 600, made by the tool), `README.md` and `techs-all.txt` (all the words, each picture linked and described), `techs-all.pdf`. **Whenever you change a technology or a picture, serve the repo and run `node tools/render-techs.mjs`, and commit the result.** |
 | `future.html` | **Brainstorm of later content** (2026-12-01, at the owner's request): plain HTML, no script. Eight layers (life in your towns, a living world, people with names, how you govern, war with more depth, exploring the galaxy, bigger than a star, ways to win and to play), each idea with what it adds, why it's fun, what it builds on, and a size; then a suggested order. **Nothing in it is decided.** Link: https://aycooper1-png.github.io/Game-Trial/future.html |
-| `weather.html` | **Weather, seasons, disasters and events: design draft** (2026-12-02, at the owner's request "draft up how you would add weather, seasons and natural disasters and events"): plain HTML, no script. Second version (owner's answers worked in, see section 4): climate in bands by latitude (poles top and bottom, equator across the middle) with new biomes, each world's own climate (rings on tidally locked worlds), 8-minute seasons opposite in each half, weather systems per world read through a coarse 16×16-tile map, disasters per world (none on Peaceful; meteors leave craters, Moon included), events, answering techs, stages, 3 open questions. **Not built.** Link: https://aycooper1-png.github.io/Game-Trial/weather.html |
+| `weather.html` | **Climate, weather, seasons, disasters and events: the design** (2026-12-02): plain HTML, no script. Its second version (the owner's answers worked in) was then **built (v79)**; the page's note at the top says what was built and how it differs. Climate in bands by latitude (poles at the top and bottom of the map, the equator across the middle), new-map biomes, each world's own climate (rings on tidally locked worlds, for later), 8-minute seasons opposite in each half, weather systems per world, disasters per world, events, the answering techs. **When the climate changes in the game, update this page.** Link: https://aycooper1-png.github.io/Game-Trial/weather.html |
 | `galaxy.html` | **Galaxy preview** (2026-11-30): a page of its own, plain script on a canvas, no game code. ~1,000 stars from the seed (`?seed=N`, default 42; `?nointro` skips the opening zoom), the Sun a third of the way out on arm 0, the game's own solar system (`solSystem`), every other system made on demand (`genSys`, rules in `derive` / `classify` / `finish`; `TYPES`, `TECH` (names from `techs.html`), `CLS`), orbits by Kepler (`kepler`, `bodyPos`), the smooth zoom (`flyTo`, van Wijk & Nuij), world pictures made once (`worldTex`), alien places kept but shown only with 👽 (`RACES`, `placeAliens`, `applyAliens`). The rules are also written out in plain HTML in its About panel (for AIs that can't run script). Not in the game. Link: https://aycooper1-png.github.io/Game-Trial/galaxy.html |
 | `tools/` | Scripts for the AI, not loaded by the game: `render-aliens.mjs` and `render-techs.mjs` (above). |
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 78 on 2026-12-02). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 79 on 2026-12-02). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -659,6 +659,55 @@ lines). The order of sections in the file:
     `krHelpEnd`, `krFocus`, `krCount`, `krBadge` (`#kr-badge` in the top bar), `drawKraal` (bodies from zoom 5, mounds,
     queen-hive with its strength, the Vel'Shari's legions), `krTap(t)` (from `commandClick`: the card with Strike at the
     queen-hive / Send troops here). Queen: `hp` 400 growing 0.4/s to 3,000; `K.boost` = Ravenous Consumption (creative).
+- **Climate, seasons, weather, disasters and events (2026-12-02, v79)** (one section just before the tutorial section,
+  banner "climate, seasons, weather, natural disasters and events"; design and science in `weather.html`):
+  - *Map rules:* `CLIM_NEW` (top, beside `elev`: home maps made from now on use the climate rules; a save's `climMap` flag
+    keeps an older map's rules; a multiplayer guest takes the host's via `hello` and localStorage `gt-clim-<room>`, reloading
+    once), `VEG` (home only, new maps: biome inside grassland; `VEG_NAME` 0 grass, 1 rainforest, 2 savanna, 3 temperate forest,
+    4 taiga, 5 tundra, 6 dry scrub; `VEG_FOREST`, `VEG_HARSH`, `VEG_WHEAT`, `VEG_SPEED`, `VEG_SOW`, `VEG_COL`, `vegAt`,
+    `vegColor`, `vegSowable`), `climDryness(inside, polar)` (dry belts, distance inland, rain shadow along the band's wind,
+    moisture noise; the driest `CFG.desertShare` of land is desert) and `climVegetation(D, cut)`, both from `generateTerrain`
+    (home only, `!WORLD && CLIM_NEW`; no `rng` calls, so older maps come out exactly as before). The forest deposit spec
+    takes `(b, i)` (`sp.ok(biome[i], i)`); `chooseSpawn` avoids `VEG_HARSH`.
+  - *Climate:* `CLIM` (numbers), `CLIMW` / `climOf(w)` (tilt, year against Earth's, air), `CL` (state, saved with home:
+    `t0` clock start, `dis`, `next`, `evNext`, `landEd` [w, tile, biome, scar, until], `craters` [w, x, y, R], `deps`
+    [w, type, tiles], `fx` (ash, rich soil, bumper, pests: `{ w, x, y, r | c, farm, until }`), `seq`, `comet`, `strike`,
+    `solar`, `bolts`, `gdustOn`), `climT()`, `latOf(y)`, `isNorth(y)`, `BANDS` / `bandOf(lat)`, `seasonPhase(w, t)`,
+    `seasonAt(y, w, t)`, `warmthAt`, `seasonLeft`, `snowLat`, `SNOW_BAND`, `SEASON_WHEAT` / `seasonWheat(y, w)`,
+    `climFxAt`, `climFarm(b, C)` → `b.climK` (each farm, every second; used in the wheat rate in `tick`), `droughtK`,
+    `nationWheat(n)` (nations' harvest), `winterWar(n)` (in the nations' war roll), `winterK(x, y)` (in `stepAttack`),
+    `sowSeason(b)` (in `stepSowing`). `SCAR` (home: 1 lava rock, 2 burnt forest, 3 crater floor; `scarN`, `SCAR_COL`,
+    `climScarRaw`, `climScar`, `climLand`), `climEdits(w)` (re-applies craters, land changes and deposits: from
+    `climLoadObj` for home and the end of `genWorld` for others), `stampCrater` / `stampCraterQuiet`.
+  - *Weather:* `WX` (kinds and effects), `WX_SPAWN`, `WX_MAXLIFE`, `wxMake(w, k)` (from the seed, the slot and the land:
+    the same for both players and after a reload), `wxNow(s, t)`, `WXS[w]` (systems), `WXG[w]` (coarse map, 16×16 tiles:
+    `off`, `on`, `farm`, `air`, `airJ`, `sea`, `rain`, `any`), `wxStepWorld(w)`, `envK(px, py, i, onRoad)` (in `moveAlong`:
+    haulers and troops), `wxCell`, `wxVessel(L, V)` and `L.frozen` / `portFrozen(L)` (in the vessels' speed in `tick`),
+    `terraFrac(w)`, `oceanNear`.
+  - *The step:* `climTickAll(dt)` (from `tickAll`, once a second): every world's weather, farms' `climK`, frozen ports,
+    lightning-struck plants back on (`b.zapped`, counted out in `recomputeBuildings`); then (not on a co-op guest)
+    `disStep`, `wxSevere`, `evStep`; `climFxExpire`, `updateSeason`.
+  - *Disasters:* `DIS_NAME`, `DIS_ICON`, `NO_DMG`, `disOn()` (not Peaceful), `solarDown()` (in `compOf`), `shielded()`,
+    `climHit(b, how)` (damage: a repair site `b.site = { type: b.type, repair: true, cost }` of `CLIM.repair` of its price in
+    stone and wood, carried by haulers and built by the crew like any site; `cancelSite` keeps a repair's building; a
+    settlement gets `b.dmg` and loses people, and mends as before), `climWreck(b)`, `climHurtNations`, `climNear`,
+    `climSpot(w, pred, spread)`, `disChoices`, `disStep`, `disGap`, `scopeWarn`, `disStart(k, w, at)`, `disTell`,
+    `disFocus`, `disRun`, `disStrike`, `placeName`, `windDir`, `volcanoes()` (`VOLC`), `volcStart` / `volcFlow` / `lavaTile`,
+    `coastD` (`COAST`), `floodStrike`, `wallShield`, `flam`, `fireStep`, `burnOut`, `fireTroops(id)`, `droughtCreep`,
+    `meteorHit`, `quakeSpot`, `faults()` (`FAULTS`), `distToSeg`, `wxSevere` (hurricanes, tornadoes, storm surge, lightning).
+  - *Events:* `evStep`, `evRun(k, C, X)`, `climResearchK()` (in `researchTick`), `struck(cid)` / `carHalt(v)` (in
+    `stepCars`: strikes, and self-driving and electric haulers in a solar storm).
+  - *Drawing and screens:* `CLMASK` / `climMasks(w)` (snow, autumn forests, the bands), `drawWorldRows`, `drawWorldCap`,
+    `drawImgPart` (only what's on screen), `drawClimateLayer` (right after the terrain in `render0`), `CLIMV` /
+    `toggleClimateMap`, `drawClimateLabels`, `WX_COL`, `drawWeather`, `drawRain`, `drawSnow`, `drawHurricane`,
+    `drawTwister`, `drawBolt`, `drawDisasters`, `drawAurora` (after `drawKraal` in `render0`); the badge `#season`
+    (`updateSeason`, made in the top bar; styles at the end of `style.css`) opens `showForecast()` (`.wx-body`);
+    `dirWord`, `portFrozenHere`. Saving: `climSaveObj` / `climLoadObj` (home save `clim`, map flag `climMap`), a repair
+    site's `repair` flag in the building's saved site; co-op: `climRemote(o)` from `mpApply`.
+  - *Building and techs:* `granary` (`BLD_CODE` 40, sprite in `SVG`, `store` 150, counted as `c.pw.granaries`, added to
+    wheat storage); techs `meteorology`, `seismology` (after Radio), `quakeproof` (Electronics + Seismology), `weathersat`
+    (Spaceflight + Meteorology), `shielding` (M.C.C.S.), with `techFx` notes and `GAME_BRANCH` entries in `techs/tree.js`
+    (the red Meteorology idea was taken out of `IDEAS`). The C.A.I.S. builds a granary in autumn (in `aiDoBuild`).
 - **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
   `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
   `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
@@ -866,7 +915,7 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   own sprites). **Next** and **Back** on every step.
 - **Skip tutorial** is on every step and **asks first** ("Skip the tutorial?" Keep going / Yes, skip).
 - **Pausing:** single player pauses while the tutorial is open; **multiplayer keeps running**.
-- **Content:** a **core** tour of the early game (17 steps since round 19), then an optional **Advanced** part (11 steps since round 29) offered at
+- **Content:** a **core** tour of the early game (17 steps since round 19), then an optional **Advanced** part (12 steps since 2026-12-02: round 29's 11 and "Seasons, weather and disasters") offered at
   the end of the core. Written **simply and humorously** (owner). **Creative mode and sound/mute are not in it**
   (owner excluded them).
 - **The 📖 book button** sits next to the speaker and "Do not touch" in the Command panel and always **starts again
@@ -1818,21 +1867,47 @@ doesn't apply here). Owner's answers so far:
   0.02; up to ×4, halving every 30 s); Group Predation (creative): troops facing 1.5× their number of swarm tiles lose 3% a
   second more. Co-op: the second player sees everything and can use every button (orders); offers only the host's game makes.
 
-### Weather, seasons, disasters and events (2026-12-02, draft only; nothing built)
-The owner asked for a draft of how weather, seasons, natural disasters and events would be added: `weather.html`
-(linked from the matching cards on `future.html`). **Owner's decisions on it (2026-12-02):** climate **scientifically
-accurate** and in **bands by latitude**: Earth keeps its **poles at the top and bottom of the map** (as the game already
-draws them: `CFG.poles`, caps by |dy|), with an **equator across the middle**; biomes may be added; **every world has its
-own climate, weather and disasters, true to it**; some worlds (some super-Earths and others) have climate **in rings**,
+### Climate, seasons, weather, disasters and events (2026-12-02; built, v79)
+The owner asked for a draft of how weather, seasons, natural disasters and events would be added (`weather.html`), then
+answered it and asked for everything to be built and published at once. **Owner's decisions (2026-12-02):** climate
+**scientifically accurate** and in **bands by latitude**: Earth keeps its **poles at the top and bottom of the map** (as the
+game already drew them: `CFG.poles`, caps by |dy|), with an **equator across the middle**; biomes may be added; **every world
+has its own climate, weather and disasters, true to it**; some worlds (some super-Earths and others) have climate **in rings**,
 depending on the world. Weather "good". Disasters as described; **meteors hit the Moon too and leave a new crater**.
-Answers: (1b) **8-minute seasons**; (2b) seasons are **a real force to plan for**; (3) **volcanoes and meteors may destroy**
-buildings, the rest only damage; (4) **Peaceful has no disasters**; (5) **plague → brainstorm** (`future.html` card);
-(6) **winter heating with wood → brainstorm** (owner "not super into the idea"). The AI's own reading in the draft:
-opposite seasons in the top and bottom halves (tilt), wet/dry seasons in the tropics, band count from spin and size, rings
-for tidally locked (eyeball) worlds, Venus-like worlds uniform; the Moon: no weather, meteors with craters, moonquakes,
-solar storms; Aries: dust devils and global dust storms, CO₂ frost and caps, marsquakes, seasons ~2× Earth's; all numbers
-on the page are the AI's. **Still open (the page's 3 questions):** repaint existing games with the new biomes or not;
-deserts fully by the real rules (dry belts, rain shadows) or partly random; publish stage by stage or all at once.
+(1b) **8-minute seasons**; (2b) seasons are **a real force to plan for**; (3) **volcanoes and meteors may destroy** buildings,
+the rest only damage; (4) **Peaceful has no disasters**; (5) **plague → brainstorm**; (6) **winter heating with wood →
+brainstorm** (owner "not super into the idea"). Follow-ups: (1b) **only new maps get the new biomes** (existing games still
+get bands, seasons and weather); (2b) deserts **mostly by the real rules, a few left to chance**; (3) **build everything,
+then publish once**.
+*AI's choices (all numbers are the AI's):* the bands at 10/23/35/55/66° (latitude = distance from the middle row ÷ the
+disk's radius × 90, so the ice caps start near 75°); one season clock per world, opposite in the two halves, Aries' year
+1.88× (seasons ~15 min), none on the Moon; an old game's clock starts at its first load with this version (spring in the
+north); wheat by season (`SEASON_WHEAT`: temperate 1 / 1.15 / 1.25 / 0.6, subarctic 0.8 / 1.1 / 1 / 0.2, dry belt 1 / 1.05 /
+1 / 0.9, tropics ±20% wet/dry, equator 1); biomes' wheat (rainforest 1.1, temperate forest 0.9, taiga 0.75, scrub 0.8,
+tundra none) and off-road speed (rainforest 0.8, taiga and tundra 0.9); snow to 38° at the depth of winter, off-road 0.7;
+spring mud 0.85; sowing ×1.5 in spring, ×0.5 in winter; attacks in snow lose ×1.2 and gain ground ÷1.2; nations hold off a war
+when winter is at their border (70%, 40% on Hard/Murder); ports at 55°+ frozen in winter for sailboats and galleons; the
+Granary (wood 30, stone 20, +150 wheat stored, any number). Weather: a slot every 12 s per world (home 60% chance, Aries
+40%), each kind's size, life, speed and effects in `WX` (e.g. rain fields +20%, off-road −10%; storm propeller planes −40%,
+boats −30%; hurricane boats and planes −70%; blizzard everything −50%, planes grounded; sandstorm −40%); Aries gets Earth's
+weather once 40% terraformed. Disasters: one every ~17.5 min on average (Easy ×1.5 the gap, Hard ×0.8, Murder ×0.7), none
+before 20 min of the climate clock; weights by world and season (`disChoices`); volcanoes on the highest mountain of 70×70
+blocks within 40 tiles of the sea (about half of them, up to 9), 2–5 min of smoke, 70–180 lava tiles, ash 55 tiles (½ wheat
+for a season) then rich soil (+30% for two years); quakes magnitude 5.5–8 at home (4–6 Moon, 4.5–6.5 Aries) along 6 faults,
+radius 6×1.6^(mag−5), quake-proofing −70%, roads cracked closed 45 s, a tsunami from magnitude 6.8 under the sea; floods on
+land within 3 tiles of the sea, 90 s, farms lose the season, settlements a tenth of wheat, wood, stone, walls hold the sea;
+wildfire spreads with the wind (forest 1, grass 0.55, rainforest 0.3), up to 1,200 tiles, burnt forest gives no wood for two
+years, up to 40 troops sent from the notice; drought 70–110 tiles for a season, ½ wheat (irrigation ¾, a C.A.I.S. 0.85), 30
+tiles of desert creep; meteors R 2.5–6 (Moon showers of 3–5), a 35% chance of iron, cobalt or uranium in the crater, a warning
+with chance 15% + 17% per telescope level; solar storms 1–2 min with 30 s+ warning from a telescope; Aries' global dust storm
+3–5 min (everything ×0.6). Severe weather over your land damages buildings (tornadoes 25%/s near the funnel, hurricanes
+1.2%/s, coasts ×2), a hurricane coming ashore floods the coast, lightning knocks a power plant out for 30 s (not within 8
+tiles of your buildings once Electricity gives lightning rods) or starts a fire in summer. Repairs cost 10% of the price
+(60% stone, 40% wood, at least 2 each). Events every 8–12 min after the first ~10 (comet research +10% for 4 min, bumper ×2 or
+pests ×0.7 for a season, migrants 20–60, strike 50 gold or 60 s, shipwreck 40–120 goods, bandits, gold rush, aid +15 / −3
+opinion, signal from telescope level 4). The climate map is in the forecast (no Command button, to keep the panel short).
+Not built from the draft: lava channels, evacuation, fire stations, sound, the galaxy worlds' climates (they can't be reached
+yet), rockets waiting out dust storms.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1939,6 +2014,13 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     star and world cards with facts and resources and no techs or aliens, worlds moving, Home closes the card), `r41moon`
     (the owner's game: every Moon building comes back on land inside the smaller rim, none sharing a tile, land shrinks in
     proportion, routes and haulers kept, a minute of play, a second load moves nothing).
+  - The climate: `r46climate` (the owner's game, ~6 min: an old game keeps its map and starts in spring; the badge; weather
+    on home and Aries, none on the Moon, the same after a reload; winter in the north, wheat by band, farms' factors, snow
+    slowing haulers, frozen ports, attacks in snow, nations' harvest; a quake makes repair sites, roads close, haulers and the
+    crew mend it, a repair given up keeps its building; a volcano's lava, rock and ash; a flood; a wildfire and troops; a
+    drought; a meteor's crater on the Moon; a solar storm and shielding; Aries' dust storm; none on Peaceful; every event;
+    the granary; the techs; saved and loaded: lava, crater and season back; the forecast; then a new map: deserts in the dry
+    belts, rainforest to tundra, a start outside rainforest, taiga and tundra).
   - The alien encounters: `r45aliens` (the owner's game: the Vel'Shari's conditions and the hour; arrival scene, the envoy on
     your land, his panel by a tap; cheap rare goods; hover-porters at work; star charts; timber delivered; haggling
     remembered; information; the Whatchamacallit only at full trust without haggling; a nuke after the promise sends them
@@ -2061,6 +2143,13 @@ End commit messages with whatever attribution lines your own environment require
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
 - The opening (v67): checked in Chrome at phone and desktop sizes, not on a real iPhone (the Palatino italic falls back to
   Georgia or Times there). In co-op the host's world waits while the host watches it (about 45 s), as for other scenes.
+- The climate (v79): checked in Chrome at phone size, not on a real iPhone, not played over a long game: the numbers (how
+  harsh winter is, how often disasters come, how hard they hit) are first guesses. Old games keep their biomes (owner); a
+  multiplayer guest whose map rules differ from the host's reloads once on joining (not tested between two devices).
+  Events and disaster notices go to the host only in multiplayer (as nations' offers do); the friend sees the weather, the
+  season and the disasters on the map. Nations' buildings aren't damaged by most disasters (they lose people and stock);
+  lava and meteors destroy anything. A long game keeps every burnt tile in its save until it grows back (two years).
+  The snow and autumn pictures cost a few ms a frame on the desktop (measured 1–2 ms); not measured on a phone.
 - The alien encounters (v75): checked in Chrome at phone size, not on a real iPhone, not played in a long real game; the
   numbers (prices, the swarm's speed and strength) are first guesses: watch for a swarm that is too easy or impossible.
   Co-op tested only for no breakage (r7mp), not with the encounters between two devices. Rivals: each player's own game

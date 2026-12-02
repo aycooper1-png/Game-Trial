@@ -31,6 +31,7 @@ const GAME_BRANCH = {
   cais: 'sci',
   spaceflight: 'space', orbital: 'space', reusable: 'space', casimir: 'space', dyson: 'space',
   domes: 'live', terraform: 'live',
+  meteorology: 'sci', seismology: 'sci', weathersat: 'space', quakeproof: 'live', shielding: 'live',   // 2026-12-02: the climate's answers
 };
 
 // Where the designed (yellow) technologies sit: by their section, with a few exceptions.
@@ -66,8 +67,6 @@ const IDEAS = [
     does: 'Warships you command: guard your sea routes, blockade an enemy port, carry an invasion.' },
   { id: 'logistics', name: 'Military Logistics', br: 'mil', era: 4, req: ['railways', 'firearms'], from: 'Supply lines and terrain',
     does: 'Armies far from home need food and ammunition hauled to them; supply depots, and a bonus for well-supplied troops.' },
-  { id: 'meteorology', name: 'Meteorology', br: 'sci', era: 5, req: ['radio'], from: 'Weather and seasons',
-    does: 'Weather forecasts: warnings of storms, droughts and hard winters a season ahead, so you can store wheat and keep boats in port.' },
   { id: 'ecology', name: 'Ecology', br: 'econ', era: 5, req: ['mechfarm'], from: 'Wildlife and ecology',
     does: 'Nature reserves and fishing quotas: wildlife stops vanishing; terraformed worlds get living things you can see.' },
   { id: 'espionage', name: 'Espionage', br: 'soc', era: 5, req: ['radio', 'republic'], from: 'Spies',

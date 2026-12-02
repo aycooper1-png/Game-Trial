@@ -49,6 +49,8 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Military Logistics [BRAINSTORM] (Military) · needs Railways, Firearms
 - Electricity [IN GAME] (Science and computing) · needs Steam Power
 - Radio [IN GAME] (Science and computing) · needs Electricity
+- Meteorology [IN GAME] (Science and computing) · needs Radio
+- Seismology [IN GAME] (Science and computing) · needs Radio
 
 ### Era 6 · Modern
 - Espionage [BRAINSTORM] (Society and government) · needs Radio, Republic
@@ -60,7 +62,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Rocketry [IN GAME] (Military) · needs Flight
 - Submarines [BRAINSTORM] (Military) · needs Naval Warfare, Electricity
 - Electronics [IN GAME] (Science and computing) · needs Electricity
-- Meteorology [BRAINSTORM] (Science and computing) · needs Radio
+- Quake-proof Building [IN GAME] (Living on other worlds) · needs Electronics, Seismology
 
 ### Era 7 · Atomic
 - Nuclear Weapons [IN GAME] (Military) · needs Nuclear Fission, Rocketry
@@ -72,6 +74,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Technocracy [BRAINSTORM] (Society and government) · needs Computing, Republic
 - Strategic Bombers [IN GAME] (Military) · needs Nuclear Weapons, Flight
 - Mass Central Computation [IN GAME] (Science and computing) · needs Computing, Spaceflight
+- Weather Satellites [IN GAME] (Space and the stars) · needs Spaceflight, Meteorology
 - Orbital Mechanics [IN GAME] (Space and the stars) · needs Spaceflight
 - Reusable Rockets [IN GAME] (Space and the stars) · needs Orbital Mechanics, Computing
 - Bubble Habitats [IN GAME] (Living on other worlds) · needs Spaceflight
@@ -86,6 +89,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Space Telescope [BRAINSTORM] (Science and computing) · needs Reusable Rockets, Computing
 - Light-sail probes [DESIGNED] (Space and the stars) · needs Orbital Mechanics, Electricity
 - Orbital docking station [DESIGNED] (Space and the stars) · needs Reusable Rockets, Orbital Mechanics
+- Radiation Shielding [IN GAME] (Living on other worlds) · needs Mass Central Computation
 - Terraforming [IN GAME] (Living on other worlds) · needs Bubble Habitats, Nuclear Fission, Reusable Rockets
 - Closed-loop water recycling [DESIGNED] (Living on other worlds) · needs Bubble Habitats, Refrigeration
 - Seasteading [DESIGNED] (Living on other worlds) · needs Computing, Bubble Habitats
@@ -643,6 +647,16 @@ Industrial era · Science and computing · needs Electricity
 Does: Your proposals reach other nations at once (no courier), and their answers come back in a few seconds
 - Building: Radio telescope (60 stone, 60 iron, 20 gold): Tap your telescope to upgrade it: a great dish. Zoom out to the whole galaxy and see ~700 of the brighter and nearer stars, and planets round a few of the nearest, with what can be measured from here.
 
+### Meteorology [IN GAME]
+Industrial era · Science and computing · needs Radio
+
+Does: Forecasts: what the next season brings, where weather is heading, hurricane paths on the map, and warnings of floods and droughts
+
+### Seismology [IN GAME]
+Industrial era · Science and computing · needs Radio
+
+Does: Seismographs: 10 to 30 s warning before an earthquake
+
 ### Mechanized Farming [IN GAME]
 Industrial era · Economy and industry · needs Irrigation, Petroleum
 
@@ -724,6 +738,11 @@ Does: Silicon and cobalt deposits appear on the map · silicon refineries, chip 
 - Building: Chip factory (40 stone, 40 iron, 10 silicon): Turns silicon (2 each) and a little gold (0.5 each) into computer chips, about one every 12 seconds on full power. Uses 6 MW.
 - Troops: Mechanized infantry
 
+### Quake-proof Building [IN GAME]
+Modern era · Living on other worlds · needs Electronics, Seismology
+
+Does: Earthquakes do 70% less damage on your home world
+
 ### Batteries [IN GAME]
 Modern era · Economy and industry · needs Electronics
 
@@ -735,12 +754,6 @@ Modern era · Economy and industry · needs Electricity
 
 Does: Uranium deposits appear on the map
 - Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power.
-
-### Meteorology [BRAINSTORM]
-Modern era · Science and computing · needs Radio
-
-Does: Weather forecasts: warnings of storms, droughts and hard winters a season ahead, so you can store wheat and keep boats in port.
-From the brainstorm: Weather and seasons (https://aycooper1-png.github.io/Game-Trial/future.html)
 
 ### Ecology [BRAINSTORM]
 Modern era · Economy and industry · needs Mechanized Farming
@@ -794,6 +807,11 @@ From the brainstorm: Navies and air forces (https://aycooper1-png.github.io/Game
 Space Age era · Science and computing · needs Computing, Spaceflight
 
 Does: Upgrade a central computer to the M.C.C.S.: stronger bonuses, research +40%, rocket range x6 · Route planning: every vehicle 8% faster
+
+### Weather Satellites [IN GAME]
+Space Age era · Space and the stars · needs Spaceflight, Meteorology
+
+Does: Weather satellites: exact forecasts, how long each storm will last
 
 ### Orbital Mechanics [IN GAME]
 Space Age era · Space and the stars · needs Spaceflight
@@ -850,6 +868,11 @@ Interplanetary era · Science and computing · needs Mass Central Computation
 
 Does: Upgrade an M.C.C.S. to the Q.C.A.: research +50% more
 - Building: Observatory (150 stone, 150 iron, 40 chips, 30 silicon, 60 gold): Tap your great telescope to upgrade it: every instrument at once, read by a quantum computer. Every star and full detail on every planet in the galaxy.
+
+### Radiation Shielding [IN GAME]
+Interplanetary era · Living on other worlds · needs Mass Central Computation
+
+Does: Solar storms no longer stop your computers, the C.A.I.S. or your self-driving and electric haulers
 
 ### Terraforming [IN GAME]
 Interplanetary era · Living on other worlds · needs Bubble Habitats, Nuclear Fission, Reusable Rockets

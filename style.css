@@ -688,3 +688,12 @@ body.cutting #kr-badge { display: none; }
 .vs-btn.mini { border-style: dashed; opacity: 0.8; }
 .vs-hint { font-size: 12px; opacity: 0.75; margin-top: 8px; font-style: italic; }
 .vs-info { font-style: italic; line-height: 1.45; }
+
+/* the climate (2026-12-02): the season badge in the top bar, the forecast */
+#season { flex: 0 0 auto; align-self: center; margin: 0 4px; padding: 3px 8px; border-radius: 10px; border: 1px solid rgba(160, 200, 255, 0.35); background: rgba(14, 22, 36, 0.9); color: #dfe9f6; font: 700 12px 'Segoe UI', Inter, Arial, sans-serif; cursor: pointer; white-space: nowrap; }
+#season.alert { border-color: #ffb040; color: #ffd27a; }
+body.cutting #season { display: none; }
+.wx-body p { margin: 6px 0; }
+.wx-body ul { margin: 4px 0 6px; padding-left: 18px; }
+.wx-body .muted { opacity: 0.75; }
+@media (max-width: 700px) { #season { font-size: 11px; padding: 2px 6px; margin: 0 2px; } }

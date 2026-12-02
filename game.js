@@ -133,6 +133,9 @@ const CFG = {
                desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
     university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
                desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
+    // the granary (2026-12-02): the first answer to winter
+    granary: { cat: 'Housing', name: 'Granary', tech: null, cost: { wood: 30, stone: 20 }, store: 150,
+               desc: 'Stores 150 more wheat in its territory, for the winter (and for droughts and floods). Any number.' },
     // the telescope (2026-12-01): one building on your home world, upgraded in place; each step lets you see further out
     telescope:   { cat: 'Space', name: 'Telescope', tech: 'optics', cost: { wood: 30, stone: 40, gold: 20 }, scope: 1,
                desc: 'Only one, on your home world. Lets you zoom out past the solar system to the ~500 nearest stars (too far to make out their planets). Tap it to upgrade as you research.' },
@@ -217,12 +220,15 @@ const CFG = {
     { id: 'electricity', name: 'Electricity',       era: 4, uses: ['iron', 'stone'], tags: ['econ'],  req: ['steam'] },
     { id: 'refrigeration', name: 'Refrigeration',   era: 4, uses: ['wheat', 'iron'], tags: ['econ'],  req: ['electricity'] },
     { id: 'radio',       name: 'Radio',             era: 4, uses: ['iron', 'silicon'], tags: ['econ', 'mil'], req: ['electricity'] },
+    { id: 'meteorology', name: 'Meteorology',       era: 4, uses: ['iron', 'wood'], tags: ['econ'],  req: ['radio'] },   // 2026-12-02: the climate's answers
+    { id: 'seismology',  name: 'Seismology',        era: 4, uses: ['iron', 'stone'], tags: ['econ'], req: ['radio'] },
     { id: 'mechfarm',    name: 'Mechanized Farming',era: 4, uses: ['wheat', 'oil'],  tags: ['econ'],  req: ['irrigation', 'petroleum'] },
     { id: 'automobile',  name: 'Automobiles',       era: 4, uses: ['oil', 'iron'],   tags: ['mil', 'trans'], req: ['petroleum'] },
     { id: 'flight',      name: 'Flight',            era: 5, uses: ['oil', 'iron'],   tags: ['trans', 'mil'], req: ['automobile', 'electricity'] },
     { id: 'armor',       name: 'Armored Warfare',   era: 5, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['automobile', 'firearms'] },
     { id: 'rocketry',    name: 'Rocketry',          era: 5, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['flight'] },
     { id: 'electronics', name: 'Electronics',       era: 5, uses: ['silicon', 'iron'], tags: ['econ'], req: ['electricity'] },
+    { id: 'quakeproof',  name: 'Quake-proof Building', era: 5, uses: ['iron', 'stone'], tags: ['econ'], req: ['electronics', 'seismology'] },
     { id: 'batteries',   name: 'Batteries',         era: 5, uses: ['cobalt', 'iron'], tags: ['econ'], req: ['electronics'] },
     { id: 'computing',   name: 'Computing',         era: 6, uses: ['chips', 'silicon'], tags: ['econ'], req: ['electronics'] },
     { id: 'mccs',        name: 'Mass Central Computation', era: 7, uses: ['chips'], tags: ['econ'], req: ['computing', 'spaceflight'] },
@@ -231,6 +237,8 @@ const CFG = {
     { id: 'fission',     name: 'Nuclear Fission',   era: 5, uses: ['iron', 'stone'], tags: ['econ'],  req: ['electricity'] },
     { id: 'nukes',       name: 'Nuclear Weapons',   era: 6, uses: ['uranium', 'oil'], tags: ['mil'],  req: ['fission', 'rocketry'] },
     { id: 'spaceflight', name: 'Spaceflight',       era: 6, uses: ['iron', 'oil'],   tags: ['trans'], req: ['rocketry', 'electricity'] },
+    { id: 'weathersat',  name: 'Weather Satellites', era: 7, uses: ['iron', 'chips'], tags: ['econ'], req: ['spaceflight', 'meteorology'] },
+    { id: 'shielding',   name: 'Radiation Shielding', era: 8, uses: ['iron', 'cobalt'], tags: ['econ'], req: ['mccs'] },
     { id: 'orbital',     name: 'Orbital Mechanics', era: 7, uses: ['iron', 'oil'],   tags: ['trans'], req: ['spaceflight'] },
     { id: 'reusable',    name: 'Reusable Rockets',  era: 7, uses: ['iron', 'cobalt'], tags: ['trans'], req: ['orbital', 'computing'] },
     { id: 'domes',       name: 'Bubble Habitats',   era: 7, uses: ['stone', 'iron'], tags: ['econ'],  req: ['spaceflight'] },
@@ -247,6 +255,11 @@ const CFG = {
     optics:       { note: 'Ground lenses: build a telescope on your home world and see the nearest stars' },
     railways:     { note: 'Rail stations and steam trains' },
     refrigeration:{ note: 'Cold stores: every territory holds 50% more wheat' },
+    meteorology:  { note: 'Forecasts: what the next season brings, where weather is heading, hurricane paths on the map, and warnings of floods and droughts' },
+    seismology:   { note: 'Seismographs: 10 to 30 s warning before an earthquake' },
+    quakeproof:   { note: 'Earthquakes do 70% less damage on your home world' },
+    weathersat:   { note: 'Weather satellites: exact forecasts, how long each storm will last' },
+    shielding:    { note: 'Solar storms no longer stop your computers, the C.A.I.S. or your self-driving and electric haulers' },
     radio:        { note: 'Your proposals reach other nations at once (no courier), and their answers come back in a few seconds' },
     orbital:      { note: 'Better flight paths: rockets you fly yourself reach twice as far' },
     wheel:        { note: 'Handcarts: upgrade your cars at any settlement' },
@@ -1445,6 +1458,13 @@ Object.assign(SHAPES, {
     <circle cx="0" cy="-2" r="11" fill="#f4f6f8" stroke="#1a1e24" stroke-width="1"/>
     <path d="M-3 -13 L3 -13 L3 9 L-3 9 Z" fill="#1a2030" stroke="#1a1e24" stroke-width="0.8"/><path d="M-3 -13 L3 -13 L3 -8 L-3 -8 Z" fill="#7fc8ff"/>
     <path d="M-11 -2 A11 11 0 0 1 -6 -11.5" stroke="#b8c0c8" stroke-width="1.6" fill="none"/>`,
+  granary: `<ellipse cx="1.5" cy="5" rx="12" ry="9" fill="#000" opacity="0.22"/>
+    <rect x="-9" y="-4" width="18" height="14" rx="2" fill="#d9b277" stroke="#4a3216" stroke-width="1"/>
+    <path d="M-9 0 H9 M-9 4 H9" stroke="#a8824c" stroke-width="0.8"/>
+    <path d="M-11 -3 L0 -12 L11 -3 Z" fill="#c4803a" stroke="#4a3216" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M-6 -6 L0 -10.5 L6 -6" fill="none" stroke="#e2a860" stroke-width="0.8"/>
+    <rect x="-2.5" y="3" width="5" height="7" fill="#6a4a26" stroke="#4a3216" stroke-width="0.7"/>
+    <circle cx="5.5" cy="-1" r="1.2" fill="#f2cf6a"/><circle cx="-5.5" cy="-1" r="1.2" fill="#f2cf6a"/>`,
   observatory: `<rect x="-12" y="-8" width="26" height="22" rx="1" fill="#000" opacity="0.24"/>
     <rect x="-13" y="0" width="16" height="12" fill="#e8e4d8" stroke="#1a1e24" stroke-width="1"/>
     <circle cx="-5" cy="0" r="8" fill="#f4f6f8" stroke="#1a1e24" stroke-width="1"/><path d="M-7 -8 L-3 -8 L-3 6 L-7 6 Z" fill="#1a2030"/><path d="M-7 -8 L-3 -8 L-3 -4 L-7 -4 Z" fill="#c8a0ff"/>
@@ -1703,10 +1723,10 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39 };
+  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40 };
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea' };
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;
 const bldMaps = new WeakMap();                     // each world's building list → its index (so swapping worlds keeps them)
@@ -1809,6 +1829,10 @@ const idx = (x, y) => y * W + x;
 const inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
 
 let elev = new Float32Array(N), moist = new Float32Array(N), detail = new Float32Array(N);
+// climate (2026-12-02): home maps made from now on (CLIM_NEW) lay out deserts and biomes by the climate bands; a game
+// saved before keeps its map exactly as it was (owner, answer 1b). A friend joining is told the host's (mpOnMsg, 'hello').
+const CLIM_NEW = (() => { try { const j = params.get('join'), v = j && localStorage.getItem('gt-clim-' + j); if (j && v != null) return v === '1'; } catch (e) { /* storage blocked */ } return RESUME ? !!RESUME.climMap : true; })();
+let VEG = null;                                    // home's biome inside grassland, new maps only (VEG_NAME); null on older maps
 let oceanDist = new Uint8Array(N);
 let iceT = new Float32Array(N);          // 0 = inner face of the ice wall, 1 = outer edge
 let biome = new Uint8Array(N);
@@ -1916,16 +1940,19 @@ function generateTerrain() {
   mtnLevel = landE[Math.floor(landE.length * (1 - CFG.mountainShare))];
   maxElev = landE[landE.length - 1];
   const dryLevel = landM[Math.min(landM.length - 1, Math.floor(landM.length * CFG.desertShare))];
+  const newClim = !WORLD && CLIM_NEW;              // (2026-12-02) home maps made from now on: deserts and biomes by the climate bands
+  const dry = newClim ? climDryness(inside, polar) : null, dryCut = dry ? dry.cut : 0;
 
   for (let i = 0; i < N; i++) {
     if (!inside[i]) continue;
     if (polar[i]) biome[i] = POLAR;
     else if (elev[i] <= seaLevel) biome[i] = OCEAN;
     else if (elev[i] >= mtnLevel) biome[i] = MOUNTAIN;
-    else if (moist[i] <= dryLevel) biome[i] = DESERT;
+    else if (dry ? dry.D[i] >= dryCut : moist[i] <= dryLevel) biome[i] = DESERT;
     else biome[i] = GRASS;
     if (isLand(i)) game.landTiles++;
   }
+  if (newClim) climVegetation(dry.D, dryCut); else if (!WORLD) VEG = null;
 
   terrainFinish();
 }
@@ -1980,7 +2007,7 @@ function chooseSpawn() {
         tot++; if (biome[idx(x + dx, y + dy)] === GRASS) grass++;
       }
       // mostly "how much grass around", with a small nudge toward the exact centre
-      const score = grass / tot - (r / DISK.R) * 0.05;
+      const score = grass / tot - (r / DISK.R) * 0.05 - (VEG && VEG_HARSH[VEG[idx(x, y)]] ? 0.3 : 0);   // (new maps: a temperate or savanna start)
       if (score > bestScore) { bestScore = score; best = { x, y }; }
     }
     if (bestScore > 0.85) break;
@@ -2034,7 +2061,7 @@ function sowFields(i, now = false) {
   const b = buildingAt(i), side = sideOf(i), tiles = [];
   if (!b || b.field != null) return;
   eachInReach(i, t => {
-    if (t === i || depositOf[t] >= 0 || building[t] || !isLand(t) || biome[t] === MOUNTAIN || biome[t] === POLAR || sideOf(t) !== side) return;
+    if (t === i || depositOf[t] >= 0 || building[t] || !isLand(t) || biome[t] === MOUNTAIN || biome[t] === POLAR || sideOf(t) !== side || !vegSowable(t)) return;   // (tundra: too cold for wheat)
     if (WORLD && biome[t] !== GRASS) return;       // off home, wheat grows only on land the terraformers have turned green
     tiles.push(t);
   }, CFG.wheat.radius);
@@ -2055,7 +2082,7 @@ function stepSowing(dt) {
   for (const b of game.buildings) {
     if (!b.toSow || !b.toSow.length || b.field == null || !deposits[b.field]) continue;
     const nx = b.toSow[b.toSow.length - 1];
-    if ((b.sowT = (b.sowT || 0) + dt) < SOW_EVERY * (biome[nx] === DESERT ? DESERT_WHEAT.sow : 1)) continue;   // desert takes far longer to sow
+    if ((b.sowT = (b.sowT || 0) + dt) < SOW_EVERY * (biome[nx] === DESERT ? DESERT_WHEAT.sow : 1) * (VEG && !WORLD ? VEG_SOW[VEG[nx]] : 1) / sowSeason(b)) continue;   // desert takes far longer to sow (forest to clear, too); spring is quicker, winter slow
     b.sowT = 0;
     const side = sideOf(b.i);
     while (b.toSow.length) {
@@ -2099,7 +2126,7 @@ function generateWorld() {
 
   // scattered deposits; iron only in mountains/desert and never near the start
   const specs = [
-    { type: 'forest', ok: b => b === GRASS, count: game.landTiles / 650, min: 14, max: 34, minDist: R + 4 },
+    { type: 'forest', ok: (b, i) => b === GRASS && (!VEG || i == null || VEG_FOREST[VEG[i]] || hash2(i, 7, SEED) < 0.3), count: game.landTiles / 650 * (VEG ? 1.2 : 1), min: 14, max: 34, minDist: R + 4 },   // (new maps: mostly in the forests)
     { type: 'stone', ok: b => b === GRASS || b === MOUNTAIN, count: game.landTiles / 1700, min: 8, max: 16, minDist: R + 4 },
     { type: 'iron', ok: b => b === MOUNTAIN || b === DESERT, count: game.landTiles / 1400, min: 8, max: 16, minDist: 40 },
     { type: 'gold', ok: b => b === MOUNTAIN || b === DESERT, count: game.landTiles * CFG.gold.count, min: 5, max: 10, minDist: 30 },
@@ -2116,9 +2143,9 @@ function generateWorld() {
     let made = 0, tries = 0;
     while (made < sp.count && tries++ < sp.count * 30) {
       const i = (rng() * N) | 0;
-      if (!sp.ok(biome[i]) || depositOf[i] >= 0 || d2(i) < sp.minDist ** 2) continue;
+      if (!sp.ok(biome[i], i) || depositOf[i] >= 0 || d2(i) < sp.minDist ** 2) continue;
       const size = sp.min + ((rng() * (sp.max - sp.min)) | 0);
-      const ok = j => sp.ok(biome[j]) && depositOf[j] < 0 && d2(j) > (R + 3) ** 2;
+      const ok = j => sp.ok(biome[j], j) && depositOf[j] < 0 && d2(j) > (R + 3) ** 2;
       const before = deposits.length;
       addDeposit(sp.type, growBlob(i % W, (i / W) | 0, size, ok));
       if (deposits.length > before) made++;
@@ -3122,6 +3149,7 @@ function aiThink(n) {
     else if (Math.random() < P.aggression * 0.5 * M.aggr * busy * (getOp('P', n.id) > 40 ? 0.1 : getOp('P', n.id) > 10 ? 0.4 : getOp('P', n.id) < -40 ? 1.6 : 1)) why = P.id === 'raider' ? 'is raiding your border!' : busy > 1 ? 'sees you busy elsewhere and has declared war on you!' : 'has turned on you: its troops are massing at your border.';
     else if ((P.strikesWeak || M.smart) && M.aggr >= 1 && n.units * unitStats(n.R).power > yourStrength() * (M.smart ? 1.3 : 1.6) + 10 && Math.random() < 0.15) why = 'smells weakness and has declared war on you!';
     else if (P.id === 'scholar' && n.R.size >= game.research.done.size + 3 && Math.random() < 0.1) why = 'is sure its science gives it the edge, and has declared war!';
+    if (why && winterWar(n)) why = null;           // winter has set in at their border: they wait for spring
     if (why) { setWar('P', n.id, true); n.warSince = game.time; addOp('P', n.id, -25); toast(`${n.full} (${P.name}) ${why}`); callAllies('P', n.id); }
   }
   // at war: send a wave of troops into your land, aimed at your nearest settlement
@@ -4235,7 +4263,7 @@ let stampWorld = 0;
 function marksHere() { if (stampWorld !== WORLD) recomputeBuildings(); }   // call before reading them for the world in hand
 const isHarvested = i => harvStamp[i] === harvN;
 // can a collector of this type work tile t? `side` is whose land it stands on (see sideOf): yours or a nation's
-const harvestable = (t, side, kinds) => hasDep(t) && sideOf(t) === side && kinds.includes(deposits[depositOf[t]].type);
+const harvestable = (t, side, kinds) => hasDep(t) && sideOf(t) === side && kinds.includes(deposits[depositOf[t]].type) && (!scarN || WORLD || SCAR[t] !== 2 || deposits[depositOf[t]].type !== 'forest');   // (a burnt forest gives no wood until it grows back)
 // Every deposit tile goes to the nearest collector that can work it. For your countries the counts land in the
 // country's totals (people-run and rig-run separately) and on the collector itself (b.work, for the hover text).
 // Nations mine the same way; all that matters for them is how many iron tiles they work.
@@ -4308,11 +4336,13 @@ function recomputeBuildings() {
     }
     if (def.use && !(b.type === 'chipfab' && b.halt)) c.pw.need += def.use;   // a chip factory switched off or paused draws nothing
     if (b.type === 'computer') c.pw.compMW += COMP[b.lvl || 0].mw;   // the computer itself is exempt from its own saving
-    if (b.type === 'burner') c.pw.burners++;
-    if (b.type === 'solar') c.pw.solar++;
-    if (b.type === 'receiver') c.pw.receivers++;
-    if (b.type === 'oilplant') c.pw.oilplants++;
-    if (b.type === 'reactor') c.pw.reactors++;
+    const zap = b.zapped > game.time;             // struck by lightning: out for half a minute
+    if (b.type === 'granary' && !underway(b)) c.pw.granaries = (c.pw.granaries || 0) + 1;
+    if (b.type === 'burner' && !zap) c.pw.burners++;
+    if (b.type === 'solar' && !zap) c.pw.solar++;
+    if (b.type === 'receiver' && !zap) c.pw.receivers++;
+    if (b.type === 'oilplant' && !zap) c.pw.oilplants++;
+    if (b.type === 'reactor' && !zap) c.pw.reactors++;
     if (def.workers) c.pw.workers += def.workers;
     if (b.type === 'port') c.geo.port++;
   }
@@ -4731,7 +4761,7 @@ function finishSite(b) {
   recomputeBuildings();
 }
 function cancelSite(b) {
-  if (b.site.type === b.type) removeBuilding(b.i); else b.site = null;
+  if (b.site.type === b.type && !b.site.repair) removeBuilding(b.i); else b.site = null;   // (a repair given up: the building stays)
 }
 // which of your countries is closest to a spot (measured to its border)
 function nearestCountryTo(tx, ty) {
@@ -4927,6 +4957,7 @@ function researchTick(dt, gold) {
   if (!RS.cur) { RS.cur = pickTech(RS.done, playerTechScore(), uni); if (!RS.cur) { RS.rate = 0; RS.blocked = !uni && CFG.techs.some(t => !RS.done.has(t.id) && t.req.every(q => RS.done.has(q))); if (RS.blocked && !(game.time < (RS.uniCheck || 0))) { RS.uniCheck = game.time + 2; RS.hasUni = anyUni(); } return; } }
   RS.blocked = false;
   RS.rate = (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? CFG.research.uni : 1) * (RS.done.has('printing') ? CFG.research.printing : 1);   // people in space are all scientists; research pacts, the university and printing help
+  RS.rate *= climResearchK();                     // a comet in the sky
   RS.gold = goldBoost(gold).research;
   RS.pts += (RS.rate + RS.gold) * dt;
   const cost = techCost(RS.done, RS.cur);
@@ -6472,6 +6503,7 @@ function stepCars(dt) {
     const C = liveCountry(v.country);
     if (!C) { v.gone = true; continue; }
     if (v.wait > 0) { v.wait -= dt; v.moving = false; continue; }   // loading, unloading or being refitted: standing still
+    if (carHalt(v)) { v.moving = false; continue; }   // a solar storm has stopped it (self-driving, electric), or its territory's haulers are on strike
     // fuel: a truck in a domain with no oil works as a carriage until it calls in where there's oil
     const T = FLEET.car.tiers[v.tier];
     if (T.fuel && C.noOil) v.down = true;
@@ -7219,12 +7251,12 @@ function harvestWhy(i, type, have) {
     eachInReach(i, t => {
       if (t === i || sideOf(t) !== side || building[t]) return;
       const field = hasDep(t) && deposits[depositOf[t]].type === 'wheat';
-      const sow = !field && depositOf[t] < 0 && (biome[t] === GRASS || (biome[t] === DESERT && !WORLD));
+      const sow = !field && depositOf[t] < 0 && (biome[t] === GRASS || (biome[t] === DESERT && !WORLD)) && vegSowable(t);
       if (!field && !sow) return;
       plain++;
       if (!claimedTile(t, i, 'wheat', R)) free++;
     }, R);
-    if (!plain) return `Nothing to farm here: no green land or desert within ${R} tiles inside your border`;
+    if (!plain) return VEG && !WORLD && VEG[i] === 5 ? 'Nothing to farm here: tundra is too cold for wheat' : `Nothing to farm here: no green land or desert within ${R} tiles inside your border`;
     if (!free) return 'All the land in reach is already farmed by another farm';
     return null;
   }
@@ -7538,7 +7570,7 @@ function moveAlong(a, dt, gate) {
     const [x0, y0] = a.pts[a.k], [x1, y1] = a.pts[a.k + 1], seg = Math.hypot(x1 - x0, y1 - y0);
     if (gate && game.bridges.length && !bridgeGate(gate, lerp(x0, x1, seg ? a.f / seg : 0), lerp(y0, y1, seg ? a.f / seg : 0), x1, y1)) break;   // a bridge it must take its turn on
     const px = Math.floor(lerp(x0, x1, seg ? a.f / seg : 0)), py = Math.floor(lerp(y0, y1, seg ? a.f / seg : 0));
-    const sp = (a.spd[a.k] || 1) * (a.ride && a.ride[a.k] ? 1 : inb(px, py) ? (gate === 'road' ? hSpeed : terrSpeed)(idx(px, py)) : 1);   // slower over mountains, off the road (haulers: quicker beside a wall)
+    const sp = (a.spd[a.k] || 1) * (a.ride && a.ride[a.k] ? 1 : inb(px, py) ? (gate === 'road' ? hSpeed : terrSpeed)(idx(px, py)) * envK(px, py, idx(px, py), NET[idx(px, py)] > 0 || bridgeAt[idx(px, py)] > 0) : 1);   // (and the weather and the season: snow, mud, storms)   // slower over mountains, off the road (haulers: quicker beside a wall)
     const left = seg - a.f, step = sp * Math.min(move, 0.25);
     if (step < left) { a.f += step; move -= Math.min(move, 0.25); } else { move -= left / sp; a.f = 0; a.k++; }
   }
@@ -7799,7 +7831,7 @@ function stepAttack(at, dt) {
     const k = M.kill * dt * eng, home = at.defend ? 1.15 : 1;  // defenders fight on home ground
     const edge = rangeEdge(us.range, them.range), kite = at.kite ? FALLBACK : null;   // longer guns hit first; falling back, they keep their distance
     const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1));
-    const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1));
+    const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)));   // attacking in snow costs more
     if (raid) { raid.budget -= ourKill; raid.killed = (raid.killed || 0) + ourKill; } else n.units -= ourKill;
     n.lost = (n.lost || 0) + ourKill;
     at.units -= theirKill; at.killed = (at.killed || 0) + ourKill; at.lost = (at.lost || 0) + theirKill;
@@ -7807,7 +7839,7 @@ function stepAttack(at, dt) {
   if (at.kite) return fallBack(at, dt);            // the fighting withdrawal: no ground taken, they back away while shooting
   if (at.defend && raid) return;                   // first beat the wave; then take back what it took
   const odds = at.units / (at.units + (!at.defend && n.units >= 0.5 ? eng * them.def : 0) + 1e-6);
-  at.work += (1.5 + 1.2 * Math.sqrt(at.units)) * odds * dt * Math.sqrt(us.speed / M.speed);
+  at.work += (1.5 + 1.2 * Math.sqrt(at.units)) * odds * dt * Math.sqrt(us.speed / M.speed) / (at.defend ? 1 : winterK(at.lx, at.ly));   // and gains ground more slowly
   if (at.work < 1) return;
   if (at.far && !at.landed) {                      // troops that crossed open country first take a foothold
     let b = at.beach;
@@ -8091,7 +8123,7 @@ function tickAll(dt) {
   for (let w = 1; w < WORLDS.length; w++) if (worldData[w]) { useWorld(w); tick(dt, false); }
   if (MP.role === 'host') { useWorld(0); mpHostTick(dt); }
   if (MP.role) { useWorld(0); rivTick(dt); }
-  useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt);
+  useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt); climTickAll(dt);
   let g = 0;                                       // the treasury: every domain's gold, on every world
   for (const P of WORLDS) { const cs = P.id === WORLD ? game.countries : worldData[P.id] ? worldData[P.id].g.countries : []; for (const c of cs) if (c.alive) g += Math.max(0, c.res.gold || 0); }
   game.goldStock = g;
@@ -8157,7 +8189,7 @@ function tick(dt, global = true) {
       if (!n) continue;
       // cobalt is hard rock: a miner's camp only scratches at it (a quarter speed); a mining rig cuts it properly (double)
       const hard = k === 'cobalt' ? (rig ? CFG.cobaltRig : CFG.cobaltCamp) : 1;
-      const rate = k === 'wheat' ? n * WH.perTile * farm * C.staff * worldFarm() * (1 + ((C.fx && C.fx.wheat) || 0)) : n * CFG.prodPerTile[k] * hard * (rig ? CFG.power.rigMult * (C.sat ?? 1) : b.type === 'refinery' ? C.staff * (C.sat ?? 1) : C.staff);
+      const rate = k === 'wheat' ? n * WH.perTile * farm * C.staff * worldFarm() * (1 + ((C.fx && C.fx.wheat) || 0)) * (b.climK ?? 1) : n * CFG.prodPerTile[k] * hard * (rig ? CFG.power.rigMult * (C.sat ?? 1) : b.type === 'refinery' ? C.staff * (C.sat ?? 1) : C.staff);
       if (k === 'gold') { gold += rate; C.goldRate += rate; }
       const r = DEP_RES[k];
       b.buf[r] = (b.buf[r] || 0) + rate * dt; C.prod[r] += rate;
@@ -8199,7 +8231,7 @@ function tick(dt, global = true) {
     c.mw = { gen: made, max: P.solar * B.solar.gen + beamed + rx.max + op.max + bn.max, need, burn: bn.use };
     c.housing = c.capBase + P.capPow * c.sat;
     c.store = {};                                  // how much of each resource this domain can hold
-    for (const r in CFG.storage) c.store[r] = (CFG.storage[r].base + CFG.storage[r].perCap * c.housing) * (r === 'wheat' && game.research.done.has('refrigeration') ? 1.5 : 1);
+    for (const r in CFG.storage) c.store[r] = (CFG.storage[r].base + CFG.storage[r].perCap * c.housing) * (r === 'wheat' && game.research.done.has('refrigeration') ? 1.5 : 1) + (r === 'wheat' ? (c.pw.granaries || 0) * CFG.buildings.granary.store : 0);   // granaries hold wheat for the winter
     // fuel: oil burned by trucks, planes, ships, motorized troops and oil plants; wood by early steamships
     c.res.oil -= c.fuel * dt; c.res.wood -= c.fuelWood * dt;
     c.noOil = c.res.oil <= 0 && c.fuel > 0; c.noWood = c.res.wood <= 0 && c.fuelWood > 0;
@@ -8299,7 +8331,7 @@ function tick(dt, global = true) {
     // their other goods (what they can trade): a little a second for each tile they own, up to what they can store
     const S = n.stock || (n.stock = resBox()), scap = 200 + n.tiles * 0.5;
     S.wood = Math.min(scap, S.wood + n.tiles * 0.0012 * dt); S.stone = Math.min(scap, S.stone + n.tiles * 0.001 * dt);
-    S.wheat = Math.min(scap, S.wheat + n.tiles * 0.0012 * dt);
+    S.wheat = Math.min(scap, S.wheat + n.tiles * 0.0012 * dt * (WORLD ? 1 : nationWheat(n)));   // (the seasons reap for them too)
     if (n.R.has("petroleum")) S.oil = Math.min(scap * 0.5, S.oil + n.tiles * 0.0003 * dt);
     if (n.R.has('fission')) S.uranium = Math.min(60, S.uranium + n.tiles * 0.00004 * dt);
     S.gold = Math.min(scap * 0.6, (S.gold || 0) + n.tiles * 0.0002 * dt);   // their treasury
@@ -8358,7 +8390,7 @@ function tick(dt, global = true) {
         if (V.stalled) continue;
       } else if (T.fuel && from && (V.kind === 'boat' && !game.research.done.has('petroleum') ? from.noWood : from.noOil)) V.down = true;
       V.grounded = V.kind === 'plane' && V.down && V.tier === 0;   // a propeller plane with no oil can't fly at all
-      const speed = V.grounded ? 0 : tierOf(V).speed * loadSpeed(linkLoad(V));   // laden: slower; running light: faster
+      const speed = V.grounded || (L.frozen && V.kind === 'boat' && V.tier < 2) ? 0 : tierOf(V).speed * loadSpeed(linkLoad(V)) * wxVessel(L, V);   // laden: slower; running light: faster; storms and fog slow them; a frozen port holds boats older than steamships
       if (V.cargo === undefined) { loadAt(L, V, V.dir > 0 ? A : B, V.dir > 0 ? B : A, V.dir > 0 ? 'a' : 'b'); V.dwell = 0; }   // a new one loads at its first stop
       // in port: it keeps to its timetable, but holds on a little for goods a hauler is bringing, if it has room
       if (V.dwell > 0 || V.held > 0) {
@@ -8486,6 +8518,7 @@ function worldSave() {
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
       research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts }, style: game.style || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [],
+      clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0,
       countries: game.countries.map(c => {
         const res = {};
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
@@ -8498,7 +8531,7 @@ function worldSave() {
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, supply: b.supply || null, paused: !!b.paused, only: !!b.shuttleOnly, made: b.made || 0, q: b.rocketQ || 0, jobs: (b.jobs || []).filter(j => j.k === 'station' || j.k === 'colony') } : undefined,
-        site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
+        site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp, ...(b.site.repair ? { repair: true } : {}) } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
         field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined })),
       shipments: game.shipments.map(S => ({ res: S.res, to: S.to, w: S.w, troops: S.troops, on: S.on })),
       // (a load in a hauler's hands is saved as goods waiting with no yard: on loading it goes straight on to where it was headed)
@@ -8620,6 +8653,7 @@ function loadGame(sv) {
     Object.assign(game, { debugSnap: sv.debugSnap || null, murderSet: true, gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50, recruit: sv.recruit !== false, warhead: sv.warhead || 'conventional' });
     game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.standSeq = sv.standSeq || 0;
     game.alliances = sv.alliances || []; game.autoDefend = sv.autoDefend !== false; game.fallback = !!sv.fallback; game.mpNid = sv.mpNid ?? null;
+    climLoadObj(sv.clim);                          // the climate: its clock, disasters under way, the land it changed (2026-12-02)
     game.fleetTarget = { car: 0, boat: 0, plane: 0, rail: 0, ...(sv.fleetTarget || {}) };
     if (!sv.tv) { if (game.fleetTarget.car >= 4) game.fleetTarget.car++; game.fleetTarget.rail = 9; }   // Caravans slot in before Trucks; old trains keep running as they did
   }
@@ -8922,6 +8956,7 @@ function tileColor(i) {
     const h = clamp((elev[i] - seaLevel) / (mtnLevel - seaLevel), 0, 1);
     c = mix(GR_LO, GR_HI, h);
     if (detail[i] > 0.58 && h > 0.3) c = mix(c, HILL, clamp((detail[i] - 0.58) * 3.5, 0, 0.75));
+    if (VEG && !WORLD && VEG[i]) c = mix(vegColor(VEG[i], i, h), c, detail[i] > 0.58 && h > 0.3 ? 0.35 : 0.12);   // new maps: the biome's own colour
   } else if (b === DESERT) {
     const P = worldPal();
     c = P ? mix(P.desert[0], P.desert[1], clamp((0.75 - detail[i]) * 1.6, 0, 1)) : mix(DS_A, DS_B, clamp((detail[i] - 0.3) * 1.6, 0, 1));
@@ -8940,10 +8975,11 @@ function tileColor(i) {
     const h = clamp((elev[i] - mtnLevel) / (maxElev - mtnLevel + 1e-6), 0, 1), P = worldPal();
     c = P ? mix(P.mtn[0], P.mtn[1], clamp(h * 1.2 + (detail[i] - 0.5) * 0.5, 0, 1)) : mix(MT_LO, MT_HI, clamp(h * 1.2 + (detail[i] - 0.5) * 0.5, 0, 1));
   }
+  if (SCAR && !WORLD && SCAR[i] && SCAR_COL[SCAR[i]]) { const P2 = SCAR_COL[SCAR[i]]; c = mix(P2[0], P2[1], clamp(detail[i] * 1.4 - 0.2, 0, 1)); }   // cooled lava, burnt forest
   const dep = depositOf[i];
   if (depVisible(dep)) {
     const t = deposits[dep].type;
-    if (t === 'forest') c = hash2(x, y, SEED + 1) > 0.5 ? FOREST_A : FOREST_B;
+    if (t === 'forest') { if (!(SCAR && !WORLD && SCAR[i] === 2)) c = hash2(x, y, SEED + 1) > 0.5 ? FOREST_A : FOREST_B; }   // (burnt: bare until it grows back)
     else if (t === 'stone') c = mix(STONE_C, [120, 124, 128], hash2(x, y, SEED + 2) * 0.5);
     else if (t === 'iron') c = mix(IRON_C, [110, 66, 50], hash2(x, y, SEED + 3) * 0.5);
     else if (t === 'gold') c = mix([226, 190, 70], [176, 140, 40], hash2(x, y, SEED + 4) * 0.6);
@@ -11589,6 +11625,7 @@ function genWorld(w) {
   if (shrinkOf(w) < 1) shrinkTerrain(shrinkOf(w));
   paintTerrain();
   rng = rngWas;
+  if (CL.craters.length || CL.landEd.length || CL.deps.length) { stashWorld(); climEdits(w); }   // craters and metal the climate left there
   stashWorld();
   useWorld(was);
 }
@@ -13539,6 +13576,7 @@ function render0() {
   // crisp pixels up close; smooth scaling when zoomed far out (less shimmer)
   ctx.imageSmoothingEnabled = z < 1.5;
   drawWorldImage(terrainCanvas);
+  drawClimateLayer(z);                             // snow, autumn colours, the climate map
   flushLayer(fillLayer); flushLayer(borderLayer);
   drawWorldImage(fillLayer.c);
   if (z < PIXEL_BORDER_BELOW) drawWorldImage(borderLayer.c);
@@ -13645,7 +13683,8 @@ function render0() {
   drawSites(z);
   drawPuffs(z);
   drawEnvoys(z);
-  drawKraal(z); drawHover(z); drawVelshari(z); drawVsRing(z);   // the alien encounters
+  drawKraal(z); drawHover(z); drawVelshari(z); drawVsRing(z);
+  drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); }
   drawBombers(z); drawIPBMs(z);
@@ -14578,6 +14617,7 @@ function initUI() {
     else if (act === 'debug') toggleDebug();
     else if (act === 'mute') toggleMute();
     else if (act === 'tutorial') { tutStart(); return; }
+    else if (act === 'climate') { showForecast(); return; }
     else if (act === 'sendsave') { sendMyGame(); return; }
     else if (act === 'bomber') { toggleCmdMenu(false, true); setBombing(!bombing); }
     updateCmdMenu();
@@ -15078,7 +15118,7 @@ const COMP = [
   { name: 'Central Artificial Intelligence System (C.A.I.S.)', short: 'C.A.I.S.', tech: 'cais', mw: 100, power: 0.30, wheat: 0.15, train: 0.35, research: 1.20, range: 6,
     cost: { iron: 200, silicon: 200, chips: 400, cobalt: 100, gold: 250 } },
 ];
-const compOf = C => C && byType('computer').find(b => b.type === 'computer' && !underway(b) && owner[b.i] && countryAt(b.i) === C);
+const compOf = C => C && !solarDown() && byType('computer').find(b => b.type === 'computer' && !underway(b) && owner[b.i] && countryAt(b.i) === C);
 const dcCount = C => byType('datacenter').filter(b => b.type === 'datacenter' && !underway(b) && owner[b.i] && countryAt(b.i) === C).length;
 // what a domain's computer does for it right now (all zero without one)
 function compFx(C) {
@@ -15355,6 +15395,8 @@ function aiDoBuild(b, C) {
   if ((C.sat ?? 1) < 0.95) {
     for (const t of ['solar', 'oilplant', 'burner']) if (isUnlocked(t) && (t !== 'solar' || C.res.silicon > 20) && (t !== 'oilplant' || C.res.oil > 60)) { if (aiBuild(b, C, aiSpotNear(C, near, t, 12), t)) return; }
   }
+  // a winter reserve (2026-12-02): in autumn, where winters bite, a granary when the wheat stores are nearly full
+  { const y = (near / W) | 0, sn = seasonAt(y); if (sn === 2 && bandOf(latOf(y)) >= 3 && (C.res.wheat || 0) > 0.85 * ((C.store && C.store.wheat) || 1e9) && ((C.pw && C.pw.granaries) || 0) < 4 && aiBuild(b, C, aiSpotNear(C, near, 'granary', 8), 'granary')) return; }
   // collectors: one for each cluster nobody works yet, placed to reach as much of it as it can; a big cluster gets
   // another only where a good part of it is still out of every collector's reach
   marksHere();
@@ -20876,6 +20918,1330 @@ function alLoadObj(a) {
 }
 
 // =====================================================================================================
+// ---------- climate, seasons, weather, natural disasters and events (2026-12-02) ----------
+// The owner: climate scientifically accurate and in bands by latitude (the poles at the top and bottom of the map, the
+// equator across the middle; biomes may be added); every world its own climate, weather and disasters, true to it;
+// seasons of 8 minutes that are a real force to plan for; volcanoes and meteors may destroy buildings, the rest only
+// damage them; meteors hit the Moon too and leave a crater; no disasters on Peaceful; plague and winter heating left
+// for later. Only maps made from now on get the new biomes (answer 1b); deserts follow the real rules, with some left
+// to chance (2b). The design, with the science: weather.html. Numbers are the AI's unless said.
+// - Climate: each world's latitude (0 at the middle row, 90 at the top and bottom), seasons from its tilt (the top and
+//   bottom halves have opposite seasons), a year as long as its orbit's (Aries' nearly twice Earth's), its air.
+// - Weather: a few weather systems per world at a time, made from the map's seed and the clock (so both players of a
+//   multiplayer game see the same ones, and a reload brings back the same skies), read through a coarse map.
+// - Disasters: rolled by the game (the host's in multiplayer), saved; each with a warning, a counter and a picture.
+// - Damage: a damaged building stops working and becomes a small construction site (10% of its price in stone and wood,
+//   carried by your haulers); settlements are hurt as by shelling and mend. Destroyed buildings are gone.
+// =====================================================================================================
+const CLIM = {
+  season: 480,                     // seconds a season lasts on your home world (owner: 8 minutes)
+  slot: 12,                        // each world may form a weather system every 12 s
+  cell: 16,                        // the weather's effects are read from a coarse map, one value per 16 x 16 tiles
+  grace: 1200,                     // no disasters in a new game's first 20 minutes
+  every: 1050,                     // a disaster somewhere on your worlds on average every 15 to 20 minutes
+  evEvery: [480, 720],             // an event every 8 to 12 minutes
+  repair: 0.1,                     // a repair costs a tenth of the building's price, in stone and wood
+  year2: 3840,                     // two years (volcanic soil, a forest burnt down) = 8 seasons
+};
+// every world's climate: its tilt (seasons), its year against Earth's, its air
+const CLIMW = {
+  home: { tilt: 23.4, year: 1, air: 'earth' },
+  moon: { tilt: 1.5, year: 0, air: 'none' },      // no seasons to speak of, no weather
+  aries: { tilt: 25, year: 1.88, air: 'thin' },   // like Mars: thin, dry, cold, a long year
+};
+const climOf = (w = WORLD) => CLIMW[(WORLDS[w] || WORLDS[0]).key] || CLIMW.home;
+// the climate's own state, saved with your home world: when its clock started, disasters, changes to the land, events
+let CL = { t0: 0, dis: [], next: 0, evNext: 0, landEd: [], craters: [], deps: [], fx: [], seq: 0, warned: {} };
+const climT = () => game.time - (CL.t0 || 0);
+// latitude of row y (0 at the middle row, 90 at the top and bottom), north = the top half
+const latOf = y => Math.min(90, Math.abs(y + 0.5 - DISK.cy) / DISK.R * 90);
+const isNorth = y => y + 0.5 < DISK.cy;
+// the bands of a world that spins (Earth, Aries)
+const BANDS = ['Equatorial', 'Tropical', 'Dry belt', 'Temperate', 'Subarctic', 'Polar'];
+const bandOf = lat => (lat < 10 ? 0 : lat < 23 ? 1 : lat < 35 ? 2 : lat < 55 ? 3 : lat < 66 ? 4 : 5);
+const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'], SEASON_ICON = ['🌱', '☀', '🍂', '❄'];
+// where the year stands on world w for the top half (0..1: spring from 0, summer from 0.25...); null: no seasons
+function seasonPhase(w = WORLD, t = climT()) {
+  const P = climOf(w);
+  if (!P.year) return null;
+  const ph = t / (CLIM.season * 4 * P.year);
+  return ph - Math.floor(ph);
+}
+// the season in the half of world w that row y lies in: 0 spring, 1 summer, 2 autumn, 3 winter (null: none)
+function seasonAt(y, w = WORLD, t) {
+  const ph = seasonPhase(w, t);
+  if (ph == null) return null;
+  const p = isNorth(y) ? ph : (ph + 0.5) % 1;
+  return Math.floor(p * 4) % 4;
+}
+// how warm that half is: +1 the height of summer, -1 the depth of winter
+function warmthAt(y, w = WORLD, t) {
+  const ph = seasonPhase(w, t);
+  if (ph == null) return 0;
+  const p = isNorth(y) ? ph : (ph + 0.5) % 1;
+  return Math.cos((p - 0.375) * Math.PI * 2);
+}
+// seconds left in the season that row y is in
+function seasonLeft(y, w = WORLD) {
+  const P = climOf(w), ph = seasonPhase(w);
+  if (ph == null) return 0;
+  const p = isNorth(y) ? ph : (ph + 0.5) % 1, len = CLIM.season * P.year;
+  return (0.25 - (p % 0.25)) * 4 * len;
+}
+// the snow line (latitude snow reaches down to) in that half: down to about 38° in the depth of an Earth winter;
+// Aries' carbon-dioxide frost reaches about 50°; no snow on the Moon
+function snowLat(y, w = WORLD) {
+  const P = climOf(w);
+  if (!P.year) return 99;
+  const c = Math.max(0, -warmthAt(y, w));
+  return P.air === 'thin' ? 70 - 20 * c : 70 - 32 * Math.pow(c, 0.8);
+}
+const SNOW_BAND = 6;                               // the soft edge of the snow, in degrees
+
+// ---------- biomes (home, maps made from now on) ----------
+// inside grassland: 0 plain grass, 1 rainforest, 2 savanna, 3 temperate forest, 4 taiga, 5 tundra, 6 dry scrub
+const VEG_NAME = ['Grassland', 'Rainforest', 'Savanna', 'Temperate forest', 'Taiga', 'Tundra', 'Dry scrub'];
+const VEG_FOREST = [false, true, false, true, true, false, false];
+const VEG_HARSH = [false, true, false, false, true, true, false];   // not a good place to start
+const VEG_WHEAT = [1, 1.1, 1, 0.9, 0.75, 0, 0.8];   // wheat grown there (tundra: none)
+const VEG_SPEED = [1, 0.8, 1, 0.95, 0.9, 0.9, 1];   // off the road, through it
+const VEG_SOW = [1, 1.5, 1, 1.2, 1.2, 1, 1];        // clearing it for fields takes longer
+const VEG_COL = [null, [[58, 118, 54], [76, 138, 62]], [[198, 190, 112], [178, 176, 98]], [[96, 146, 76], [112, 160, 86]], [[78, 112, 86], [96, 128, 98]],
+  [[178, 184, 162], [156, 168, 150]], [[192, 182, 124], [174, 168, 112]]];
+const vegAt = i => (VEG && !WORLD ? VEG[i] : 0);
+// where deserts form, as on Earth: in the dry belts round 20–35° (where the air that rose at the equator comes down
+// dry), deep inside continents, and in the rain shadow behind mountains (on the side away from the wind); the moisture
+// noise keeps a part of it to chance (owner, 2b). The driest share of the land (as many deserts as before) is desert.
+function climDryness(inside, polar) {
+  const D = new Float32Array(N), dist = new Uint16Array(N).fill(65535), q = [];
+  for (let i = 0; i < N; i++) if (inside[i] && elev[i] <= seaLevel && !polar[i]) { dist[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) {             // how far inland each tile lies (up to 80 tiles)
+    const i = q[h], x = i % W, y = (i / W) | 0, d = dist[i];
+    if (d >= 80) continue;
+    for (const [dx, dy] of DIRS4) {
+      const nx = x + dx, ny = y + dy;
+      if (!inb(nx, ny)) continue;
+      const n = idx(nx, ny);
+      if (inside[n] && dist[n] > d + 1) { dist[n] = d + 1; q.push(n); }
+    }
+  }
+  const shadow = new Float32Array(N);
+  for (let y = 0; y < H; y++) {                    // the rain shadow: along the wind, mountains wring the air dry
+    const lat = latOf(y), fromEast = lat < 30 || lat > 60;   // trade winds and polar winds from the east, westerlies from the west
+    let s = 0;
+    for (let k = 0; k < W; k++) {
+      const x = fromEast ? W - 1 - k : k, i = idx(x, y);
+      if (!inside[i]) { s = 0; continue; }
+      if (elev[i] <= seaLevel) s *= 0.9;           // over the sea the air takes up water again
+      else if (elev[i] >= mtnLevel) s = Math.min(1, s + 0.08);
+      else s *= 0.985;
+      shadow[i] = s;
+    }
+  }
+  const vals = [];
+  for (let i = 0; i < N; i++) {
+    if (!inside[i] || polar[i] || elev[i] <= seaLevel || elev[i] >= mtnLevel) continue;
+    const lat = latOf((i / W) | 0);
+    const belt = Math.exp(-(((lat - 27) / 9) ** 2)) - (lat < 12 ? 0.6 * (1 - lat / 12) : 0) - (lat > 48 ? Math.min(0.6, (lat - 48) / 20) : 0);
+    D[i] = belt + 0.35 * Math.min(1, (dist[i] === 65535 ? 80 : dist[i]) / 60) + 0.45 * shadow[i] + 0.9 * (0.5 - moist[i]);
+    vals.push(D[i]);
+  }
+  vals.sort((a, b) => a - b);
+  return { D, cut: vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * (1 - CFG.desertShare)))] : 9 };
+}
+// the biome inside each stretch of grassland, by latitude (wandering a few degrees), moisture and how dry it lies
+function climVegetation(D, cut) {
+  VEG = new Uint8Array(N);
+  for (let i = 0; i < N; i++) {
+    if (biome[i] !== GRASS) continue;
+    const x = i % W, y = (i / W) | 0, lat = latOf(y) + (fbm(x / 60, y / 60, SEED + 313, 3) - 0.5) * 9, dry = D[i] > cut - 0.25;
+    VEG[i] = lat < 10 ? (dry ? 2 : 1) : lat < 23 ? (dry ? 6 : moist[i] > 0.62 ? 1 : 2) : lat < 35 ? (dry ? 6 : 2) : lat < 55 ? (moist[i] > 0.56 ? 3 : dry ? 6 : 0) : lat < 66 ? 4 : 5;
+  }
+}
+// the colour of grassland of a biome
+function vegColor(v, i, h) {
+  const P = VEG_COL[v];
+  return P ? mix(P[0], P[1], clamp(h + (detail[i] - 0.5) * 0.6, 0, 1)) : null;
+}
+// land the climate has changed (home only): 1 cooled lava, 2 burnt forest, 3 crater floor
+let SCAR = null, scarN = 0;
+const SCAR_COL = [null, [[52, 48, 48], [80, 72, 70]], [[58, 52, 40], [88, 78, 58]], null];
+// wheat lost or gained on a tile of a biome, the lie of the land: fields are sown only where wheat can grow
+const vegSowable = t => !VEG || WORLD || VEG[t] !== 5;
+
+// ---------- weather ----------
+// Each kind: where and when it forms (as in reality), its size (tiles across), how long it lasts (s), its speed (tiles/s)
+// and what it does where it lies (multipliers): off = haulers and troops off the road, on = on the road, farm = wheat,
+// air = planes (jets fly above thunderstorms and fog: airJ), sea = boats. sev: it can do damage (a disaster: never on
+// Peaceful, never in a new game's first 20 minutes).
+const WX = {
+  rain:     { name: 'Rain', icon: '🌧', r: [45, 100], life: [150, 280], v: 0.9, off: 0.9, farm: 1.2, sea: 0.9 },
+  storm:    { name: 'Thunderstorm', icon: '⛈', r: [22, 40], life: [70, 140], v: 0.7, off: 0.85, farm: 1.1, air: 0.6, airJ: 1, sea: 0.7 },
+  hurricane:{ name: 'Hurricane', icon: '🌀', r: [55, 85], life: [260, 380], v: 0.75, off: 0.6, on: 0.8, farm: 0.9, air: 0.3, airJ: 0.3, sea: 0.3, sev: true },
+  tornado:  { name: 'Tornado', icon: '🌪', r: [7, 11], life: [45, 80], v: 2, off: 0.7, on: 0.8, sev: true },
+  snow:     { name: 'Snow', icon: '🌨', r: [45, 90], life: [150, 260], v: 0.8, off: 0.75, on: 0.92 },
+  blizzard: { name: 'Blizzard', icon: '❄', r: [35, 65], life: [90, 160], v: 1, off: 0.5, on: 0.5, air: 0.05, airJ: 0.05, sev: true },
+  fog:      { name: 'Fog', icon: '🌫', r: [28, 55], life: [90, 170], v: 0.25, air: 0.8, airJ: 0.9, sea: 0.85 },
+  heat:     { name: 'Heatwave', icon: '🔥', r: [70, 120], life: [200, 320], v: 0.3, farm: 0.8 },
+  sand:     { name: 'Sandstorm', icon: '🏜', r: [30, 60], life: [90, 160], v: 1.1, off: 0.6, on: 0.6, air: 0.7, airJ: 0.85 },
+  monsoon:  { name: 'Monsoon rains', icon: '🌧', r: [80, 130], life: [220, 340], v: 0.4, off: 0.85, farm: 1.2, sea: 0.85 },
+  devil:    { name: 'Dust devil', icon: '🌪', r: [4, 8], life: [30, 60], v: 1.6, off: 0.9 },
+  dust:     { name: 'Dust storm', icon: '🟤', r: [60, 120], life: [180, 300], v: 0.8, off: 0.6, on: 0.7, farm: 0.85 },
+  frost:    { name: 'Carbon-dioxide frost', icon: '❄', r: [40, 70], life: [150, 240], v: 0.3, off: 0.9 },
+};
+const WX_MAXLIFE = 380;
+// how likely a system is to form each slot, by world (the Moon has no weather)
+const WX_SPAWN = { home: 0.6, aries: 0.4, moon: 0 };
+// the weather system formed on world w in slot k, or none: the same for everyone, worked out from the seed alone
+// (where it forms, and what forms there, depends on the land, the band and the season it forms in)
+function wxMake(w, k) {
+  const P = climOf(w), h = n => hash2(k, w * 7919 + n * 104729, SEED + 4242);
+  if (!(h(0) < (WX_SPAWN[(WORLDS[w] || {}).key] || 0))) return null;
+  const a = h(1) * Math.PI * 2, d = Math.sqrt(h(2)) * DISK.R * 0.92, x = DISK.cx + Math.cos(a) * d, y = DISK.cy + Math.sin(a) * d;
+  const i = idx(Math.floor(x), Math.floor(y)), bi = biome[i];
+  if (bi === VOID || bi === ICE) return null;
+  const t0 = k * CLIM.slot, lat = latOf(y), s = seasonAt(y, w, t0), warm = warmthAt(y, w, t0), land = isLand(i) && bi !== POLAR, sea = bi === OCEAN;
+  const C = [];                                    // [kind, weight]
+  if (P.air === 'earth' || (P.air === 'thin' && terraFrac(w) > 0.4)) {   // Earth, or Aries once terraformed far enough
+    if (lat >= 33 && lat < 70) C.push([warm < -0.3 && lat > 42 ? 'snow' : 'rain', s === 2 || s === 3 ? 4.5 : 3]);
+    if (land && ((lat < 10) || (lat < 55 && warm > 0.2))) C.push(['storm', lat < 10 ? 2.5 : 2]);
+    if (sea && lat >= 8 && lat < 22 && warm > 0.3 && (s === 1 || s === 2)) C.push(['hurricane', 1.4]);
+    if (land && bi === GRASS && lat >= 33 && lat < 50 && s === 0) C.push(['tornado', 0.7]);
+    if (land && lat > 48 && warm < -0.4) C.push(['blizzard', 1.4]);
+    if (lat > 28 && lat < 62 && (s === 2 || s === 3) && (sea || oceanNear(i))) C.push(['fog', 1]);
+    if (land && lat > 15 && lat < 50 && warm > 0.55) C.push(['heat', 0.9]);
+    if (land && bi === DESERT) C.push(['sand', s === 0 ? 2.5 : 1.2]);
+    if (lat >= 8 && lat < 26 && warm > 0.2) C.push(['monsoon', 1.6]);
+  } else if (P.air === 'thin') {                   // Aries: dust and frost, no rain
+    if (land) C.push(['devil', warm > 0 ? 3 : 1]);
+    C.push(['dust', !isNorth(y) && warm > 0.3 ? 2 : 0.8]);
+    if (lat > 48 && warm < -0.2) C.push(['frost', 1.3]);
+  }
+  if (!C.length) return null;
+  let tot = 0; for (const c of C) tot += c[1];
+  let r = h(3) * tot, type = C[0][0];
+  for (const c of C) { r -= c[1]; if (r <= 0) { type = c[0]; break; } }
+  const T = WX[type], fromEast = lat < 30 || lat > 60, sp = T.v * (0.7 + h(6) * 0.6);
+  return { k, w, type, x0: x, y0: y, t0, life: T.life[0] + h(4) * (T.life[1] - T.life[0]), r: T.r[0] + h(5) * (T.r[1] - T.r[0]),
+    vx: (fromEast ? -1 : 1) * sp, vy: (h(7) - 0.5) * sp * 0.5, north: isNorth(y), seed: h(9) };
+}
+const oceanNear = i => { const x = i % W, y = (i / W) | 0; for (const [dx, dy] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) if (inb(x + dx, y + dy) && biome[idx(x + dx, y + dy)] === OCEAN) return true; return false; };
+const terraFrac = w => { if (!w) return 1; const P = planetTerra[w]; return P && P.done ? 1 : P && P.start ? clamp(1 - (P.desert || P.start) / P.start, 0, 1) : 0; };
+// where a system is now, and how strong (it builds up, then dies away; a hurricane curves away from the equator and
+// weakens over land)
+function wxNow(s, t) {
+  const age = t - s.t0, T = WX[s.type];
+  let x = s.x0 + s.vx * age, y = s.y0 + s.vy * age;
+  if (s.type === 'hurricane') { x = s.x0 + s.vx * age * Math.max(0.2, 1 - age / s.life); y = s.y0 + (s.north ? -1 : 1) * 0.0022 * age * age; }   // west, then curving poleward
+  let str = Math.min(1, age / (s.life * 0.2), (s.life - age) / (s.life * 0.25));
+  const i = inb(Math.floor(x), Math.floor(y)) ? idx(Math.floor(x), Math.floor(y)) : -1;
+  if (s.type === 'hurricane' && i >= 0 && biome[i] !== OCEAN) str *= 0.6;
+  if (i < 0 || biome[i] === VOID) str = 0;
+  return { x, y, str: Math.max(0, str), r: s.r * (T.sev ? 1 : 0.7 + 0.3 * Math.min(1, age / (s.life * 0.3))) };
+}
+// the weather of each world: its systems (made as their slots come round) and the coarse map of what they do
+const WXS = {};                                    // world -> { last slot looked at, systems }
+const WXG = {};                                    // world -> the coarse map: { gw, gh, off, on, farm, air, airJ, sea, rain }
+function wxStepWorld(w) {
+  const S = WXS[w] || (WXS[w] = { k: -1, list: [] }), t = climT(), kNow = Math.floor(t / CLIM.slot);
+  let k0 = S.k < 0 ? kNow - Math.ceil(WX_MAXLIFE / CLIM.slot) : Math.max(S.k + 1, kNow - Math.ceil(WX_MAXLIFE / CLIM.slot));   // (the first look: the skies as they already are)
+  if (kNow - k0 > 80) k0 = kNow - 80;
+  for (let k = k0; k <= kNow; k++) { const s = wxMake(w, k); if (s) S.list.push(s); }
+  S.k = kNow;
+  S.list = S.list.filter(s => t - s.t0 < s.life && t >= s.t0);
+  // the coarse map: the season's snow and mud first, then every system
+  const cs = CLIM.cell, gw = Math.ceil(W / cs), gh = Math.ceil(H / cs), n = gw * gh;
+  let G = WXG[w];
+  if (!G || G.gw !== gw) G = WXG[w] = { gw, gh, off: new Float32Array(n), on: new Float32Array(n), farm: new Float32Array(n), air: new Float32Array(n), airJ: new Float32Array(n), sea: new Float32Array(n), rain: new Uint8Array(n), any: false };
+  G.off.fill(1); G.on.fill(1); G.farm.fill(1); G.air.fill(1); G.airJ.fill(1); G.sea.fill(1); G.rain.fill(0);
+  const P = climOf(w);
+  if (P.year) for (let gy = 0; gy < gh; gy++) {
+    const y = gy * cs + cs / 2, lat = latOf(y), sl = snowLat(y, w), s = seasonAt(y, w), b = bandOf(lat);
+    const off = lat > sl ? (P.air === 'thin' ? 0.9 : 0.7) : s === 0 && b >= 3 && b <= 4 && P.air === 'earth' ? 0.85 : 1;   // snow underfoot; the spring thaw's mud
+    const on = lat > sl && P.air === 'earth' ? 0.95 : 1;
+    if (off < 1 || on < 1) for (let gx = 0; gx < gw; gx++) { G.off[gy * gw + gx] = off; G.on[gy * gw + gx] = on; }
+  }
+  for (const d of CL.dis) if (d.k === 'gdust' && d.w === w && d.st === 'on') { for (let c = 0; c < n; c++) { G.off[c] *= 0.6; G.on[c] *= 0.6; G.air[c] *= 0.5; G.airJ[c] *= 0.6; G.farm[c] *= 0.8; } }
+  G.any = false;
+  for (const s of S.list) {
+    const T = WX[s.type], p = wxNow(s, t);
+    s.p = p;
+    if (p.str <= 0.02) continue;
+    G.any = true;
+    const R = p.r * 0.5, c0 = Math.max(0, Math.floor((p.x - R) / cs)), c1 = Math.min(gw - 1, Math.floor((p.x + R) / cs));
+    const r0 = Math.max(0, Math.floor((p.y - R) / cs)), r1 = Math.min(gh - 1, Math.floor((p.y + R) / cs));
+    for (let gy = r0; gy <= r1; gy++) for (let gx = c0; gx <= c1; gx++) {
+      const dd = Math.hypot(gx * cs + cs / 2 - p.x, gy * cs + cs / 2 - p.y) / R;
+      if (dd > 1) continue;
+      const f = p.str * (1 - dd * dd * 0.6), c = gy * gw + gx, mixK = (k, v) => k * (1 - f + f * v);
+      if (T.off) G.off[c] = mixK(G.off[c], T.off);
+      if (T.on) G.on[c] = mixK(G.on[c], T.on);
+      if (T.farm) G.farm[c] = mixK(G.farm[c], T.farm);
+      if (T.air) G.air[c] = mixK(G.air[c], T.air);
+      if (T.airJ) G.airJ[c] = mixK(G.airJ[c], T.airJ);
+      if (T.sea) G.sea[c] = mixK(G.sea[c], T.sea);
+      if (s.type === 'rain' || s.type === 'storm' || s.type === 'monsoon' || s.type === 'hurricane' || s.type === 'snow') G.rain[c] = 1;
+    }
+  }
+}
+// what the weather and the season do where (x, y) lies on the world in hand, for something moving on or off a road
+function envK(px, py, i, onRoad) {
+  const G = WXG[WORLD];
+  let k = 1;
+  if (G) { const c = (py >> 4) * G.gw + (px >> 4); k = onRoad ? G.on[c] : G.off[c]; if (!(k > 0)) k = 1; }
+  if (!onRoad && VEG && !WORLD) k *= VEG_SPEED[VEG[i]];
+  return k;
+}
+// the cell under a point of the world in hand
+const wxCell = (x, y) => { const G = WXG[WORLD]; return G ? clamp(Math.floor(y) >> 4, 0, G.gh - 1) * G.gw + clamp(Math.floor(x) >> 4, 0, G.gw - 1) : -1; };
+// a boat, train or plane on its route: the weather where it is (boats in a storm, planes in fog or a blizzard)
+function wxVessel(L, V) {
+  const G = WXG[WORLD];
+  if (!G || (!G.any && !CL.gdustOn) || V.kind === 'rail') return 1;
+  const [x, y] = vehiclePos(L, V), c = wxCell(x, y);
+  if (c < 0) return 1;
+  return V.kind === 'boat' ? G.sea[c] : V.kind === 'plane' ? (V.tier === 0 ? G.air[c] : G.airJ[c]) : 1;
+}
+// ports frozen in: a sea route from a port in the subarctic or colder, in that half's winter, without an icebreaker
+// (steamships and later break the ice; trains and planes keep running)
+function portFrozen(L) {
+  if (L.kind !== 'sea' || WORLD) return false;
+  for (const t of [L.a, L.b]) { const y = (t / W) | 0; if (latOf(y) >= 55 && seasonAt(y) === 3) return true; }
+  return false;
+}
+
+// ---------- what the climate does to your farms (worked out every second for each farm) ----------
+// wheat by season and band (temperate: spring, summer, harvest-time autumn, winter): the tropics have wet and dry seasons
+// instead; the equator is wet all year
+const SEASON_WHEAT = [null, null, [1, 1.05, 1, 0.9], [1, 1.15, 1.25, 0.6], [0.8, 1.1, 1, 0.2], [0, 0.6, 0.2, 0]];
+function seasonWheat(y, w = WORLD) {
+  const s = seasonAt(y, w);
+  if (s == null) return 1;
+  const b = bandOf(latOf(y));
+  if (b === 0) return 1;
+  if (b === 1) return warmthAt(y, w) > 0 ? 1.2 : 0.8;   // the rain belt follows the sun: wet in that half's summer
+  return SEASON_WHEAT[b][s];
+}
+// the regions a disaster or an event has touched (ash, rich volcanic soil, drought, floods, a bumper harvest, pests)
+function climFxAt(w, x, y, C) {
+  let k = 1;
+  for (const f of CL.fx) {
+    if (f.w !== w || game.time > f.until) continue;
+    if (f.c != null ? C && f.c === C.id : Math.hypot(x - f.x, y - f.y) <= f.r) k *= f.farm || 1;
+  }
+  return k;
+}
+function climFarm(b, C) {
+  const x = b.i % W + 0.5, y = ((b.i / W) | 0) + 0.5;
+  let k = seasonWheat(y) * climFxAt(WORLD, x, y, C);
+  const c = wxCell(x, y), G = WXG[WORLD];
+  if (G && c >= 0) k *= G.farm[c];
+  if (b.floodTill && game.time < b.floodTill) k = 0;  // its fields are under water: nothing this season
+  if (VEG && !WORLD && b.field != null && deposits[b.field]) {   // the biome its fields lie in
+    if (b._vegN !== deposits[b.field].tiles.length) {
+      let s = 0; const T = deposits[b.field].tiles;
+      for (const t of T) s += VEG_WHEAT[VEG[t]];
+      b._vegK = T.length ? s / T.length : 1; b._vegN = T.length;
+    }
+    k *= b._vegK;
+  }
+  for (const d of CL.dis) if (d.k === 'drought' && d.w === WORLD && d.st === 'on' && Math.hypot(x - d.x, y - d.y) <= d.r) k *= droughtK(C);
+  return k;
+}
+// a drought halves the harvest; irrigation halves the loss; a C.A.I.S. seeds the clouds and keeps most of it
+const droughtK = C => (C && aiOfDomain(C) ? 0.85 : game.research.done.has('irrigation') ? 0.75 : 0.5);
+
+// ---------- the climate's step: every world, once a second ----------
+let climTimer = 0;
+function climTickAll(dt) {
+  if (CUT.on) return;
+  climTimer += dt;
+  if (climTimer < 1) return;
+  const step = climTimer; climTimer = 0;
+  const was = WORLD;
+  try {
+    for (const P of WORLDS) if (!P.id || worldData[P.id]) {
+      useWorld(P.id);
+      wxStepWorld(P.id);
+      for (const b of game.buildings) if (owner[b.i] && CFG.buildings[b.type] && CFG.buildings[b.type].farm) b.climK = climFarm(b, countryAt(b.i));
+      for (const L of game.links) L.frozen = portFrozen(L);
+      for (const b of game.buildings) if (b.zapped && b.zapped < game.time) { b.zapped = 0; game.bldDirty = true; }   // back on after the lightning
+    }
+    useWorld(0);
+    CL.gdustOn = CL.dis.some(d => d.k === 'gdust' && d.st === 'on');
+    if (!mpGuest() || mpRival()) { disStep(step); wxSevere(step); evStep(); }
+    climFxExpire();
+    updateSeason();
+  } finally { useWorld(was); }
+}
+// what the people of a nation reap this season (the same climate for everyone: the owner's equal playing field)
+const nationWheat = n => (n.ly != null ? seasonWheat(n.ly, 0) : 1);
+// a nation thinking of starting a war waits for spring if winter has set in at its border (less so on harder modes)
+const winterWar = n => n.ly != null && seasonAt(n.ly, 0) === 3 && latOf(n.ly) > 30 && Math.random() < (MODE().smart ? 0.4 : 0.7);
+// fighting in snow: an attack in winter loses a fifth more and gains ground more slowly (the defenders have the edge)
+const winterK = (x, y) => (!WORLD && latOf(y) > snowLat(y) - SNOW_BAND ? 1.2 : 1);
+
+// ---------- natural disasters ----------
+// d = { id, k (kind), w (world), x, y, r, at (when it strikes), st ('warn' | 'on' | 'done'), end, ...its own }
+// Kinds: volcano (home), quake (every world: earthquake, moonquake, marsquake), tsunami (after a quake under the sea),
+// flood (home), fire (home), drought (home), meteor (every world, most often where the air is thin or gone; on the
+// Moon sometimes a shower), solar (every world at once), gdust (Aries: a dust storm that covers the planet).
+const DIS_NAME = { volcano: 'Volcanic eruption', quake: 'Earthquake', tsunami: 'Tsunami', flood: 'Flood', fire: 'Wildfire', drought: 'Drought',
+  meteor: 'Meteor strike', solar: 'Solar storm', gdust: 'Global dust storm' };
+const DIS_ICON = { volcano: '🌋', quake: '🌐', tsunami: '🌊', flood: '🌊', fire: '🔥', drought: '🏜', meteor: '☄', solar: '☀', gdust: '🟤' };
+// what a disaster can't damage: your hubs and their vessels, settlements (hurt and mended instead), walls, forts and
+// bases (their garrisons), computers (the C.A.I.S. runs your territory), the telescope
+const NO_DMG = new Set(['settlement', 'port', 'station', 'airport', 'pad', 'lpad', 'fort', 'base', 'computer', 'university', 'rocketfab']);
+const quakeName = w => (w === 1 ? 'Moonquake' : w === 2 ? 'Marsquake' : 'Earthquake');
+const disOn = () => MODE().war !== false && game.gmode !== 'peaceful';   // owner: no disasters on Peaceful
+const shielded = () => game.research.done.has('shielding');
+const solarDown = () => !!(CL.solar && game.time < CL.solar.until && !shielded());
+// a building hit: damaged (it stops until your haulers bring a tenth of its price in stone and wood and the builders
+// mend it), a settlement hurt (it holds fewer people until it mends, and some of its people are lost)
+function climHit(b, how = 0.4) {
+  if (!b || b.raze) return null;
+  if (b.type === 'settlement') {
+    const hp = hpOf(b);
+    if (owner[b.i]) loseSettlement(b.i, how * 0.25);
+    b.dmg = Math.min(hp - 0.5, (b.dmg || 0) + hp * how);
+    return 'hurt';
+  }
+  if (b.site || NO_DMG.has(b.type) || SCOPES.includes(b.type) || !owner[b.i]) return null;
+  const C = countryAt(b.i);
+  if (!C) return null;
+  const price = CFG.buildings[b.type].cost || {}, tot = Object.values(price).reduce((a, v) => a + v, 0);
+  const cost = { stone: Math.max(2, Math.ceil(tot * CLIM.repair * 0.6)), wood: Math.max(2, Math.ceil(tot * CLIM.repair * 0.4)) };
+  const short = shortfall(cost, C);
+  for (const [r, n] of Object.entries(cost)) C.res[r] -= Math.min(n, Math.max(0, C.res[r]));
+  b.site = { type: b.type, need: short, country: C.id, plan: null, cost, repair: true };
+  if (!Object.keys(short).length) startDelivery(b);
+  game.bldDirty = true;
+  return 'damaged';
+}
+// a building destroyed outright (lava, a meteor): gone, nothing back; a settlement takes its people with it
+function climWreck(b) {
+  if (!b) return;
+  if (b.type === 'settlement') loseSettlement(b.i, 1);
+  if (b.units) b.units = 0;
+  if (b.type === 'fort' || b.type === 'base') { removeBuilding(b.i); return; }
+  removeBuilding(b.i);
+}
+// a nation's land hit: it loses a share of its people and stock (nations mend by themselves)
+function climHurtNations(x, y, r, share) {
+  if (WORLD) return [];
+  const hit = new Map();
+  for (let k = 0; k < 120; k++) {
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * r, i = idx(clamp(Math.floor(x + Math.cos(a) * d), 0, W - 1), clamp(Math.floor(y + Math.sin(a) * d), 0, H - 1));
+    if (aiOf[i]) { const n = game.nations[aiOf[i] - 1]; hit.set(n, (hit.get(n) || 0) + 1); }
+  }
+  for (const [n, t] of hit) {
+    const f = share * t / 120;
+    n.people *= 1 - f;
+    if (n.stock) for (const rr in n.stock) n.stock[rr] *= 1 - f * 0.5;
+    n.climHit = { t: game.time, k: share };
+  }
+  return [...hit.keys()];
+}
+// the buildings of yours within r of (x, y), nearest first
+function climNear(x, y, r, all = false) {
+  const out = [];
+  for (const b of game.buildings) { const [bx, by] = tileCenter(b.i), d = Math.hypot(bx - x, by - y); if (d <= r && (all || owner[b.i])) out.push({ b, d }); }
+  return out.sort((p, q) => p.d - q.d);
+}
+// where a disaster should strike on world w: near your land most of the time (a random one of your buildings, a little
+// way off), sometimes anywhere
+function climSpot(w, pred, spread = 30) {
+  return onWorld(w, () => {
+    const mine = game.buildings.filter(b => owner[b.i]);
+    for (let k = 0; k < 60; k++) {
+      let x, y;
+      if (mine.length && Math.random() < 0.75) { const [bx, by] = tileCenter(mine[(Math.random() * mine.length) | 0].i); x = bx + (Math.random() * 2 - 1) * spread; y = by + (Math.random() * 2 - 1) * spread; }
+      else { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * DISK.R * 0.9; x = DISK.cx + Math.cos(a) * d; y = DISK.cy + Math.sin(a) * d; }
+      if (!inb(Math.floor(x), Math.floor(y))) continue;
+      const i = idx(Math.floor(x), Math.floor(y));
+      if (biome[i] === VOID || biome[i] === ICE) continue;
+      if (!pred || pred(i, x, y)) return { x, y, i };
+    }
+    return null;
+  });
+}
+// which disasters could come now, and where (weights): only on worlds where you have land
+function disChoices() {
+  const out = [], mine = w => worldGenerated(w) && onWorld(w, () => game.countries.some(c => c.alive && c.tiles));
+  if (mine(0)) {
+    const C = onWorld(0, () => activeCountry()), y = C && Number.isFinite(C.ly) ? C.ly : DISK.cy, s = seasonAt(y, 0), warm = warmthAt(y, 0), lat = latOf(y);
+    if (volcanoes().length) out.push(['volcano', 0, 0.8]);
+    out.push(['quake', 0, 1.2]);
+    out.push(['flood', 0, s === 0 || (lat < 26 && warm > 0.2) ? 1.3 : 0.5]);
+    out.push(['fire', 0, warm > 0.3 || (lat < 30 && warm < 0) ? 1.4 : 0.3]);
+    out.push(['drought', 0, warm > 0.1 ? 0.9 : 0.3]);
+    out.push(['meteor', 0, 0.25]);
+    out.push(['solar', 0, 0.4]);
+  }
+  if (mine(1)) { out.push(['meteor', 1, 2.4]); out.push(['quake', 1, 0.5]); if (!mine(0)) out.push(['solar', 1, 0.4]); }
+  if (mine(2)) { out.push(['meteor', 2, 1.1]); out.push(['quake', 2, 0.5]); out.push(['gdust', 2, onWorld(2, () => warmthAt(DISK.cy + 10, 2)) > 0.3 ? 1.8 : 0.8]); }
+  return out;
+}
+// the disasters' step (your game, or the host's in multiplayer)
+function disStep(dt) {
+  const t = game.time;
+  if (!CL.next) CL.next = Math.max(t, (CL.t0 || 0) + CLIM.grace) + disGap() * (0.4 + Math.random() * 0.6);
+  if (disOn() && climT() >= CLIM.grace && t >= CL.next && !CL.dis.some(d => d.st === 'warn')) {
+    CL.next = t + disGap() * (0.6 + Math.random() * 0.8);
+    const C = disChoices();
+    let tot = 0; for (const c of C) tot += c[2];
+    let r = Math.random() * tot;
+    for (const [k, w] of C) { r -= C.find(c => c[0] === k && c[1] === w)[2]; if (r <= 0) { disStart(k, w); break; } }
+  }
+  for (const d of CL.dis) if (d.st !== 'done') onWorld(d.w, () => disRun(d, dt));
+  if (CL.dis.length > 40) CL.dis = CL.dis.filter(d => d.st !== 'done' || t - d.at < 600);
+}
+const disGap = () => CLIM.every * ({ easy: 1.5, normal: 1, hard: 0.8, murder: 0.7 }[game.gmode] || 1);
+// telescope level → a warning? (for meteors and solar storms: better telescopes see them sooner)
+const scopeWarn = () => { let L = 0; try { L = scopeLevel(); } catch (e) { /* none */ } return L; };
+// a disaster begins (with its warning, if anyone could see it coming)
+function disStart(k, w, at) {
+  const d = { id: ++CL.seq, k, w, st: 'warn', t0: game.time };
+  const wn = WORLDS[w].name, Wn = wn[0].toUpperCase() + wn.slice(1);
+  if (k === 'volcano') {
+    const V = volcanoes().sort((a, b) => volcDist(a) - volcDist(b))[Math.random() < 0.7 ? 0 : (Math.random() * volcanoes().length) | 0];
+    if (!V) return;
+    Object.assign(d, { x: V.x, y: V.y, r: 45, name: V.name, at: game.time + 120 + Math.random() * 180 });
+    disTell(d, `🌋 ${V.name} is smoking`, `Smoke and small tremors round <b>${V.name}</b>. It may erupt within minutes: lava will run down its slopes and ash will fall downwind. Don't build on its slopes.`);
+  } else if (k === 'quake') {
+    const p = quakeSpot(w);
+    if (!p) return;
+    const mag = w === 0 ? 5.5 + Math.random() * 2.5 : w === 1 ? 4 + Math.random() * 2 : 4.5 + Math.random() * 2;
+    Object.assign(d, { x: p.x, y: p.y, mag, r: 6 * Math.pow(1.6, mag - 5), at: game.time + (game.research.done.has('seismology') ? 10 + Math.random() * 20 : 0) });
+    if (d.at > game.time + 1) disTell(d, `🌐 Seismographs: a ${quakeName(w).toLowerCase()} is coming`, `Your seismographs feel the first tremors near ${placeName(w, d.x, d.y)}. It strikes in about ${Math.round(d.at - game.time)} s.`);
+  } else if (k === 'flood') {
+    const p = climSpot(0, i => isLand(i) && coastD(i) <= 3, 40);
+    if (!p) return;
+    Object.assign(d, { x: p.x, y: p.y, r: 30 + Math.random() * 25, at: game.time + (game.research.done.has('meteorology') ? 40 : 3) });
+    if (d.at > game.time + 5) disTell(d, '🌊 Flood warning', `Your forecasters expect the sea to rise over the low coast near ${placeName(0, d.x, d.y)}.`);
+  } else if (k === 'fire') {
+    const p = climSpot(0, i => flam(i) > 0.5, 35);
+    if (!p) return;
+    Object.assign(d, { x: p.x, y: p.y, r: 0, at: game.time, burn: [[p.i, game.time]], burnt: [] });
+  } else if (k === 'drought') {
+    const p = climSpot(0, (i, x, y) => isLand(i) && latOf(y) > 10 && latOf(y) < 42, 30);
+    if (!p) return;
+    Object.assign(d, { x: p.x, y: p.y, r: 70 + Math.random() * 40, at: game.time + (game.research.done.has('meteorology') ? 60 : 0), dur: CLIM.season });
+    if (d.at > game.time + 5) disTell(d, '🏜 Drought ahead', `Your forecasters see the rains failing round ${placeName(0, d.x, d.y)}: store wheat.`);
+  } else if (k === 'meteor') {
+    const p = climSpot(w, i => isLand(i) && biome[i] !== POLAR, 30);
+    if (!p) return;
+    const L = scopeWarn(), seen = Math.random() < 0.15 + 0.17 * L, lead = seen ? 20 + Math.random() * 40 + 20 * L : 4;
+    Object.assign(d, { x: p.x, y: p.y, R: 2.5 + Math.random() * 3.5, at: game.time + lead, shower: w === 1 && Math.random() < 0.4 ? 3 + ((Math.random() * 3) | 0) : 0 });
+    if (seen) disTell(d, '☄ Astronomers spot a meteor', `Your astronomers see a meteor heading for ${wn}, near ${placeName(w, d.x, d.y)}. It strikes in about ${Math.round(lead)} s.`);
+  } else if (k === 'solar') {
+    const L = scopeWarn(), lead = L ? 30 + Math.random() * 30 * Math.min(4, L) : 3;
+    Object.assign(d, { x: 0, y: 0, at: game.time + lead, dur: 60 + Math.random() * 60 });
+    if (L) disTell(d, '☀ A flare on the Sun', `Your astronomers see a great flare on the Sun. In about ${Math.round(lead)} s its storm reaches us: computers${shielded() ? ' (shielded: safe)' : ', the C.A.I.S. and self-driving and electric haulers'} will stop for a minute or two.`);
+  } else if (k === 'gdust') {
+    Object.assign(d, { x: DISK.cx, y: DISK.cy, at: game.time + 30, dur: 180 + Math.random() * 120 });
+    disTell(d, '🟤 A dust storm is spreading on Aries', 'A regional dust storm on Aries is growing: soon it will cover the whole planet, slowing everything and dimming the sun for a few minutes.');
+  } else if (k === 'tsunami') {
+    Object.assign(d, { x: at.x, y: at.y, r: 70, at: game.time + 25 });
+    disTell(d, '🌊 Tsunami!', `The quake under the sea sent a wave towards the coasts near ${placeName(0, d.x, d.y)}. It reaches them in about 25 s.`);
+  }
+  if (d.at == null) return;
+  CL.dis.push(d);
+}
+function disTell(d, title, body) { d.told = true; notify(title, body, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true); }
+function disFocus(d) {
+  if (d.w !== WORLD) viewWorld(d.w);
+  if (d.k === 'solar') return;
+  cam.anim = null; cam.x = d.x; cam.y = d.y; cam.zoom = Math.max(cam.zoom, d.k === 'meteor' ? 8 : 4);
+}
+// a disaster's own step
+function disRun(d, dt) {
+  const t = game.time;
+  if (d.st === 'warn' && t >= d.at) { d.st = 'on'; disStrike(d); return; }
+  if (d.st !== 'on') return;
+  if (d.k === 'volcano') volcFlow(d);
+  else if (d.k === 'fire') fireStep(d, dt);
+  else if (d.k === 'flood' && t > d.end) { d.st = 'done'; for (const R of roads) if (R.floodBy === d.id) R.floodBy = null; }
+  else if ((d.k === 'drought' || d.k === 'solar' || d.k === 'gdust') && t > d.end) { d.st = 'done'; if (d.k === 'solar') CL.solar = null; if (d.k === 'drought') droughtCreep(d); if (d.k !== 'solar') toast(`${DIS_ICON[d.k]} The ${DIS_NAME[d.k].toLowerCase()} is over`); else toast('☀ The solar storm has passed: computers are back on'); }
+  else if (d.k === 'meteor' && d.shower && t >= d.next) meteorHit(d, d.x + (Math.random() * 2 - 1) * 18, d.y + (Math.random() * 2 - 1) * 18, 1.5 + Math.random() * 2);
+  else if ((d.k === 'quake' || d.k === 'meteor' || d.k === 'tsunami') && t > d.at + 25) d.st = 'done';
+}
+// the moment it strikes
+function disStrike(d) {
+  const t = game.time, wn = WORLDS[d.w].name;
+  if (d.k === 'volcano') {
+    d.flow = volcStart(d); d.end = t + 50; d.lava = [];
+    CL.fx.push({ k: 'ash', w: 0, x: d.x + windDir(d.y) * 30, y: d.y, r: 55, farm: 0.5, until: t + CLIM.season, then: 'rich' });
+    climHurtNations(d.x, d.y, 30, 0.15);
+    notify(`🌋 ${d.name} erupts!`, 'Lava runs down its slopes, destroying whatever stands in its way. Ash falls downwind: the harvest there is halved this season, but the soil will be rich for years after.', [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+  } else if (d.k === 'quake') {
+    let dmg = 0, hurt = 0;
+    const proof = d.w === 0 && game.research.done.has('quakeproof') ? 0.3 : 1;
+    for (const { b, d: dd } of climNear(d.x, d.y, d.r)) {
+      const p = (1 - dd / d.r) * clamp((d.mag - 4) / 4, 0.15, 1) * proof;
+      if (Math.random() < p) { const r = climHit(b, 0.3); if (r === 'damaged') dmg++; else if (r === 'hurt') hurt++; }
+    }
+    for (const R of roads) if (R.tiles && R.tiles.some(i => Math.hypot(i % W - d.x, ((i / W) | 0) - d.y) < d.r * 0.6)) R.works = Math.max(R.works || 0, t + 45);   // cracked: closed for mending
+    const nat = climHurtNations(d.x, d.y, d.r, 0.08);
+    d.shake = t;
+    notify(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+    if (d.w === 0 && biome[idx(clamp(Math.floor(d.x), 0, W - 1), clamp(Math.floor(d.y), 0, H - 1))] === OCEAN && d.mag >= 6.8) disStart('tsunami', 0, { x: d.x, y: d.y });
+  } else if (d.k === 'flood' || d.k === 'tsunami') {
+    floodStrike(d);
+  } else if (d.k === 'fire') {
+    d.end = t + 400;
+    notify('🔥 Wildfire!', `A fire has broken out near ${placeName(0, d.x, d.y)}. It spreads with the wind through forest and dry grass; roads, water and bare land stop it, and rain puts it out. You can send troops to fight it.`,
+      [{ label: 'Send troops', act: () => fireTroops(d.id) }, { label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+  } else if (d.k === 'drought') {
+    d.end = t + d.dur;
+    notify('🏜 Drought', `The rains have failed round ${placeName(0, d.x, d.y)}: the harvest there is halved for a season${game.research.done.has('irrigation') ? ' (irrigation saves half the loss)' : ''}.`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+  } else if (d.k === 'meteor') {
+    meteorHit(d, d.x, d.y, d.R);
+    if (d.shower) { d.left = d.shower; d.next = t + 5; }
+  } else if (d.k === 'solar') {
+    d.end = t + d.dur; CL.solar = { until: d.end };
+    if (!shielded()) notify('☀ Solar storm', 'The storm from the Sun has reached us: your computers, the C.A.I.S. and your self-driving and electric haulers have stopped until it passes (a minute or two). Radiation Shielding would protect them.', null, null, null, true);
+    else toast('☀ A solar storm: your shielded computers ride it out. Look at the lights over the poles.');
+  } else if (d.k === 'gdust') {
+    d.end = t + d.dur;
+    notify('🟤 Aries: global dust storm', 'The dust covers the whole planet: everything on Aries moves slowly and the greenhouses get less light until it clears.', null, null, null, true);
+  }
+}
+// a place's name for a message: the nearest territory or nation
+function placeName(w, x, y) {
+  return onWorld(w, () => {
+    const i = idx(clamp(Math.floor(x), 0, W - 1), clamp(Math.floor(y), 0, H - 1)), C = countryAt(i), n = nationAt(i);
+    if (C) return C.short;
+    if (n) return n.full || n.short;
+    let best = null, bd = 1e9;
+    for (const c of game.countries) if (c.alive && Number.isFinite(c.lx)) { const dd = Math.hypot(c.lx - x, c.ly - y); if (dd < bd) { bd = dd; best = c; } }
+    return best ? `${Math.round(bd)} tiles from ${best.short}` : 'open country';
+  });
+}
+const windDir = y => (latOf(y) < 30 || latOf(y) > 60 ? -1 : 1);   // which way the wind carries things along the band (east = +1)
+
+// ---- volcanoes: a few on the home map, where real ones are: chains along coasts and ranges, a hot spot or two at sea ----
+let VOLC = null;
+function volcanoes() {
+  if (VOLC) return VOLC;
+  VOLC = [];
+  return onWorld(0, () => {
+    const B = 70, names = ['Mount Kessra', 'Mount Ombru', 'Tarrovan', 'Mount Velik', 'Skarhold', 'Mount Ashlar', 'Pyrrha', 'Mount Calder', 'Emberfell'];
+    for (let by = 0; by < H; by += B) for (let bx = 0; bx < W; bx += B) {
+      let best = -1, be = -1;
+      for (let y = by; y < Math.min(H, by + B); y += 2) for (let x = bx; x < Math.min(W, bx + B); x += 2) {
+        const i = idx(x, y);
+        if (biome[i] !== MOUNTAIN || elev[i] <= be) continue;
+        be = elev[i]; best = i;
+      }
+      if (best < 0 || hash2(bx, by, SEED + 777) > 0.45 || !oceanNearR(best, 40)) continue;
+      VOLC.push({ i: best, x: best % W + 0.5, y: ((best / W) | 0) + 0.5, name: names[VOLC.length % names.length] });
+      if (VOLC.length >= 9) break;
+    }
+    return VOLC;
+  });
+}
+const oceanNearR = (i, r) => { const x = i % W, y = (i / W) | 0; for (let a = 0; a < 16; a++) { const nx = Math.round(x + Math.cos(a / 16 * 6.283) * r), ny = Math.round(y + Math.sin(a / 16 * 6.283) * r); if (inb(nx, ny) && biome[idx(nx, ny)] === OCEAN) return true; } return false; };
+function volcDist(V) { let bd = 1e9; for (const c of game.countries) if (c.alive && Number.isFinite(c.lx)) bd = Math.min(bd, Math.hypot(c.lx - V.x, c.ly - V.y)); return bd; }
+// the lava: it runs downhill from the summit, a few tiles a second, up to a size set at the start
+function volcStart(d) { const i = idx(Math.floor(d.x), Math.floor(d.y)); return { front: [i], seen: new Set([i]), left: 70 + Math.floor(Math.random() * 110) }; }
+function volcFlow(d) {
+  const F = d.flow;
+  if (!F) { d.st = 'done'; return; }
+  for (let n = 0; n < 4 && F.front.length && F.left > 0; n++) {
+    F.front.sort((a, b) => elev[a] - elev[b]);
+    const i = F.front.pop();
+    lavaTile(d, i);
+    F.left--;
+    const x = i % W, y = (i / W) | 0;
+    for (const [dx, dy] of DIRS4) {
+      const nx = x + dx, ny = y + dy;
+      if (!inb(nx, ny)) continue;
+      const j = idx(nx, ny);
+      if (F.seen.has(j) || !isLand(j) || biome[j] === POLAR || elev[j] > elev[i] + 0.004) continue;   // downhill (or nearly level)
+      F.seen.add(j); F.front.push(j);
+    }
+  }
+  if (!F.front.length || F.left <= 0) { if (game.time > d.end) { d.st = 'done'; d.flow = null; } }
+}
+function lavaTile(d, i) {
+  const b = buildingAt(i);
+  if (b) { climWreck(b); d.wrecked = (d.wrecked || 0) + 1; }
+  if (depositOf[i] >= 0) { const dp = deposits[depositOf[i]]; dp.tiles = dp.tiles.filter(t => t !== i); depositOf[i] = -1; }
+  if (biome[i] === GRASS) biome[i] = DESERT;
+  climScar(0, i, 1);
+  d.lava.push([i, game.time]);
+}
+// ---- floods: the sea over the low coast for a minute or two ----
+let COAST = null;
+function coastD(i) {                               // how far a home tile lies from the sea (up to 6)
+  if (WORLD) return 9;
+  if (!COAST) {
+    COAST = new Uint8Array(N).fill(9);
+    const q = [];
+    for (let j = 0; j < N; j++) if (biome[j] === OCEAN) { COAST[j] = 0; q.push(j); }
+    for (let h = 0; h < q.length; h++) {
+      const j = q[h], x = j % W, y = (j / W) | 0, dd = COAST[j];
+      if (dd >= 6) continue;
+      for (const [dx, dy] of DIRS4) { const nx = x + dx, ny = y + dy; if (!inb(nx, ny)) continue; const n = idx(nx, ny); if (COAST[n] > dd + 1) { COAST[n] = dd + 1; q.push(n); } }
+    }
+  }
+  return COAST[i];
+}
+function floodStrike(d) {
+  const t = game.time, tiles = [], R = Math.ceil(d.r);
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    if (dx * dx + dy * dy > d.r * d.r) continue;
+    const x = Math.floor(d.x) + dx, y = Math.floor(d.y) + dy;
+    if (!inb(x, y)) continue;
+    const i = idx(x, y);
+    if (isLand(i) && biome[i] !== POLAR && coastD(i) <= (d.k === 'tsunami' ? 4 : 3)) tiles.push(i);
+  }
+  d.tiles = tiles; d.end = t + 90;
+  let farms = 0, dmg = 0;
+  const set = new Set(tiles), lost = new Set();
+  for (const b of game.buildings) {
+    if (!set.has(b.i) || !owner[b.i]) continue;
+    if (CFG.buildings[b.type].farm) { b.floodTill = t + CLIM.season; farms++; }
+    else if (b.type === 'settlement') { const C = countryAt(b.i); if (C && !lost.has(C)) { lost.add(C); for (const r of ['wheat', 'wood', 'stone']) C.res[r] *= 0.9; } climHit(b, 0.25); }
+    else if (Math.random() < (d.k === 'tsunami' ? 0.5 : 0.3) && climHit(b) === 'damaged') dmg++;
+  }
+  for (const R2 of roads) if (R2.tiles && R2.tiles.some(i => set.has(i))) { R2.works = Math.max(R2.works || 0, d.end); R2.floodBy = d.id; }
+  climHurtNations(d.x, d.y, d.r, 0.05);
+  notify(d.k === 'tsunami' ? '🌊 The tsunami strikes' : '🌊 Flood', `The sea is over the low coast near ${placeName(0, d.x, d.y)}. ${farms ? `${farms} farm${farms > 1 ? 's' : ''} lost this season's harvest. ` : ''}${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged. ` : ''}${lost.size ? 'Settlements lost a tenth of their wheat, wood and stone. ' : ''}Roads under water are closed until it drains (about 90 s). Walls along a coast hold the sea back.`,
+    [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+  // walls hold the sea back: tiles behind (or on) one of your walls stay dry
+  if (game.walls.length) d.tiles = d.tiles.filter(i => !WBLK[i] && !wallShield(i));
+}
+const wallShield = i => { const x = i % W, y = (i / W) | 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { if (inb(x + dx, y + dy) && WBLK[idx(x + dx, y + dy)] && coastD(idx(x + dx, y + dy)) < coastD(i)) return true; } return false; };
+// ---- wildfire: it spreads with the wind through what burns; roads, water and bare land stop it; rain puts it out ----
+function flam(i) {
+  if (WORLD || !isLand(i) || biome[i] !== GRASS || NET[i] || (SCAR && SCAR[i])) return 0;
+  const dp = depositOf[i] >= 0 ? deposits[depositOf[i]].type : null;
+  if (dp === 'forest') return 1;
+  if (dp === 'wheat') return 0.7;
+  if (!VEG) return 0.5;
+  return [0.55, 0.3, 0.9, 1, 1, 0.2, 0.9][VEG[i]];
+}
+function fireStep(d, dt) {
+  const t = game.time, G = WXG[0], wd = windDir(d.y);
+  d.acc = (d.acc || 0) + dt;
+  if (d.acc < 0.5) return;
+  d.acc = 0;
+  const next = [], on = new Set(d.burn.map(p => p[0]));
+  let crew = d.crew || 0;
+  for (const [i, t0] of d.burn) {
+    const x = i % W, y = (i / W) | 0, c = G ? (y >> 4) * G.gw + (x >> 4) : -1;
+    if (c >= 0 && G.rain[c]) { burnOut(d, i); continue; }   // rain puts it out
+    if (crew > 0 && Math.random() < 0.15 * Math.min(4, crew / 10)) { burnOut(d, i, true); crew -= 0.5; continue; }   // your troops beat it out
+    if (t - t0 > 5) { burnOut(d, i); continue; }
+    next.push([i, t0]);
+    const b = buildingAt(i);
+    if (b && !b._fireAt && Math.random() < 0.5) { b._fireAt = t; if (climHit(b, 0.2)) d.dmg = (d.dmg || 0) + 1; }
+    for (const [dx, dy] of DIRS4) {
+      const nx = x + dx, ny = y + dy;
+      if (!inb(nx, ny)) continue;
+      const j = idx(nx, ny);
+      if (on.has(j)) continue;
+      const p = flam(j) * 0.4 * (dx === wd ? 1.8 : dx === -wd ? 0.4 : 0.8);
+      if (p > 0 && Math.random() < p && d.burnt.length + next.length < 1200) { next.push([j, t]); on.add(j); }
+    }
+  }
+  if (next.length > 450) next.length = 450;
+  d.burn = next;
+  if (!d.burn.length) {
+    d.st = 'done';
+    if (d.crewFrom != null) { const g = buildingAt(d.crewFrom); if (g) g.units = (g.units || 0) + (d.crewN || 0); }
+    toast(`🔥 The wildfire is out: ${d.burnt.length} tiles burnt${d.dmg ? `, ${d.dmg} building${d.dmg > 1 ? 's' : ''} damaged` : ''}. The forest grows back in a few years.`);
+  }
+}
+function burnOut(d, i, saved) {
+  if (saved) return;
+  if (!SCAR || !SCAR[i]) { climScar(0, i, 2, game.time + CLIM.year2); d.burnt.push(i); }
+}
+// send up to 40 troops from your nearest fortress or base to fight it (they come back when it's out)
+function fireTroops(id) {
+  const d = CL.dis.find(q => q.id === id && q.k === 'fire' && q.st !== 'done');
+  if (!d) return toast('That fire is out');
+  if (d.crew) return toast('Troops are already fighting it');
+  const g = onWorld(0, () => garrisons().filter(b => owner[b.i] && (b.units || 0) >= 1).sort((p, q) => tileDist(p.i, d.x, d.y) - tileDist(q.i, d.x, d.y))[0]);
+  if (!g) return toast('No troops to send: build a fortress or a base');
+  const n = Math.min(40, Math.floor(g.units));
+  g.units -= n; d.crew = n; d.crewN = n; d.crewFrom = g.i;
+  toast(`🚒 ${n} troops are fighting the fire`);
+}
+// ---- drought: the harvest halved for a season; at its end the desert has crept a little into the land at its edge ----
+function droughtCreep(d) {
+  onWorld(0, () => {
+    let n = 0;
+    for (let k = 0; k < 4000 && n < 30; k++) {
+      const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * d.r, x = Math.floor(d.x + Math.cos(a) * r), y = Math.floor(d.y + Math.sin(a) * r);
+      if (!inb(x, y)) continue;
+      const i = idx(x, y);
+      if (biome[i] !== GRASS || building[i] || depositOf[i] >= 0) continue;
+      if (!DIRS4.some(([dx, dy]) => inb(x + dx, y + dy) && biome[idx(x + dx, y + dy)] === DESERT)) continue;
+      biome[i] = DESERT; climLand(0, i, DESERT); repaintTile(i); n++;
+    }
+  });
+}
+// ---- meteors: a crater where it lands (the Moon too); what stood there is gone; sometimes metal left in the crater ----
+function meteorHit(d, x, y, R) {
+  if (d.shower) { d.left = (d.left || 0) - 1; d.next = game.time + 4 + Math.random() * 6; if (d.left <= 0) d.shower = 0; }
+  let wrecked = 0;
+  for (const { b, d: dd } of climNear(x, y, R * 1.15, true)) { if (dd <= R * 1.15) { climWreck(b); wrecked++; } }
+  for (const w of game.walls) { let k = 0; for (const t of w.tiles) if (Math.hypot(t % W + 0.5 - x, ((t / W) | 0) + 0.5 - y) <= R) k++; if (k) damageWall(w, 8 * k); }
+  const i0 = idx(clamp(Math.floor(x), 0, W - 1), clamp(Math.floor(y), 0, H - 1));
+  if (biome[i0] !== OCEAN) {
+    stampCrater(x, y, R);
+    CL.craters.push([WORLD, Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(R * 10) / 10]);
+    if (Math.random() < 0.35) {                     // metal from the rock that fell
+      const r = Math.random(), type = r < 0.6 ? 'iron' : r < 0.9 ? 'cobalt' : 'uranium', tiles = [];
+      for (let dy = -Math.ceil(R); dy <= R; dy++) for (let dx = -Math.ceil(R); dx <= R; dx++) {
+        const j = idx(clamp(Math.floor(x) + dx, 0, W - 1), clamp(Math.floor(y) + dy, 0, H - 1));
+        if (dx * dx + dy * dy <= R * R * 0.5 && depositOf[j] < 0 && !building[j] && isLand(j)) tiles.push(j);
+      }
+      if (tiles.length >= 3) { addDeposit(type, tiles.slice(0, 10)); for (const t of tiles.slice(0, 10)) repaintTile(t); CL.deps.push([WORLD, type, tiles.slice(0, 10)]); d.gift = type; }
+    }
+  }
+  game.blasts.push({ x, y, t: 0, R: R * 1.3, life: 2.2, big: true, nuke: false, seed: (x * 31 + y * 17) | 0 });
+  game.scorch.push({ x, y, R: R * 1.4, t: 0 });
+  if (wrecked) recomputeBuildings();
+  if (!d.toldHit) {
+    d.toldHit = true;
+    notify('☄ A meteor struck ' + WORLDS[d.w].name, `It struck near ${placeName(d.w, x, y)} and left a crater${wrecked ? `: ${wrecked} building${wrecked > 1 ? 's' : ''} destroyed` : ''}.${d.gift ? ` It left ${d.gift} in the crater.` : ''}${d.shower ? ' More are falling: a meteor shower.' : ''}`,
+      [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+  }
+}
+// one crater: a raised rim round a dusty floor (as the Moon's own craters are drawn), made the same way every time
+function stampCrater(cx, cy, R) {
+  for (let dy = -Math.ceil(R + 2); dy <= R + 2; dy++) for (let dx = -Math.ceil(R + 2); dx <= R + 2; dx++) {
+    const x = Math.floor(cx + dx), y = Math.floor(cy + dy);
+    if (!inb(x, y)) continue;
+    const i = idx(x, y), d = Math.hypot(dx, dy) / R;
+    if (!isLand(i) || biome[i] === POLAR) continue;
+    if (d < 0.82) { detail[i] = Math.max(0, detail[i] - 0.22 * (1 - d)); if (biome[i] === MOUNTAIN || biome[i] === GRASS) biome[i] = DESERT; if (!WORLD) climScarRaw(i, 3); }
+    else if (d < 1.08 && R > 2.2) { biome[i] = MOUNTAIN; elev[i] = Math.max(elev[i], mtnLevel + (maxElev - mtnLevel) * 0.3 * (1.08 - d) / 0.26); }
+    else if (d < 1.35) detail[i] = Math.min(1, detail[i] + 0.08);
+    repaintTile(i);
+  }
+}
+// ---- the climate's changes to the land, kept so a reload brings them back ----
+function climScarRaw(i, v) { if (!SCAR) SCAR = new Uint8Array(N); if (!SCAR[i] && v) scarN++; else if (SCAR[i] && !v) scarN--; SCAR[i] = v; }
+function climScar(w, i, v, until) { if (w) return; climScarRaw(i, v); CL.landEd.push([0, i, biome[i], v, until || 0]); repaintTile(i); }
+function climLand(w, i, b) { CL.landEd.push([w, i, b, 0, 0]); }
+// apply the saved changes for world w (it has just been made, or the save loaded)
+function climEdits(w) {
+  onWorld(w, () => {
+    for (const [w2, x, y, R] of CL.craters) if (w2 === w) stampCraterQuiet(x, y, R);
+    for (const [w2, i, b, v, until] of CL.landEd) if (w2 === w) { biome[i] = b; if (!w && v && (!until || until > game.time)) climScarRaw(i, v); }
+    for (const [w2, type, tiles] of CL.deps) if (w2 === w) { const ft = tiles.filter(t => depositOf[t] < 0); if (ft.length) addDeposit(type, ft); }
+    if (!w) VOLC = null, COAST = null;
+    if (terrainCtx) paintTerrain();
+  });
+}
+function stampCraterQuiet(x, y, R) { const rp = repaintTile; try { repaintTile = () => {}; stampCrater(x, y, R); } finally { repaintTile = rp; } }
+// burnt forest grows back after two years; ash turns to rich soil
+function climFxExpire() {
+  const t = game.time;
+  for (const f of CL.fx) if (f.then === 'rich' && t > f.until) { f.then = null; CL.fx.push({ k: 'rich', w: f.w, x: f.x, y: f.y, r: f.r, farm: 1.3, until: t + CLIM.year2 }); }
+  if (CL.fx.length > 30 || CL.fx.some(f => t > f.until)) CL.fx = CL.fx.filter(f => t <= f.until);
+  if (scarN && (CL.regrowAt || 0) < t) {
+    CL.regrowAt = t + 10;
+    let any = false;
+    CL.landEd = CL.landEd.filter(e => { if (e[3] === 2 && e[4] && e[4] < t) { onWorld(0, () => { if (SCAR && SCAR[e[1]] === 2) { climScarRaw(e[1], 0); repaintTile(e[1]); } }); any = true; return false; } return true; });
+    if (any) toast('🌲 A burnt forest has grown back');
+  }
+}
+// where a quake can strike: along a fault (home: a few long faults, made from the seed; Moon and Aries: anywhere)
+function quakeSpot(w) {
+  if (w) return climSpot(w, i => isLand(i), 40);
+  const F = faults();
+  return climSpot(0, (i, x, y) => F.some(f => distToSeg(x, y, f) < 14), 60);
+}
+let FAULTS = null;
+function faults() {
+  if (FAULTS) return FAULTS;
+  FAULTS = [];
+  for (let k = 0; k < 6; k++) {
+    const a = hash2(k, 1, SEED + 991) * Math.PI * 2, d = Math.sqrt(hash2(k, 2, SEED + 991)) * DISK_R0 * 0.8, ang = hash2(k, 3, SEED + 991) * Math.PI, L = DISK_R0 * (0.3 + hash2(k, 4, SEED + 991) * 0.5);
+    const x = DISK.cx + Math.cos(a) * d, y = DISK.cy + Math.sin(a) * d;
+    FAULTS.push([x - Math.cos(ang) * L / 2, y - Math.sin(ang) * L / 2, x + Math.cos(ang) * L / 2, y + Math.sin(ang) * L / 2]);
+  }
+  return FAULTS;
+}
+function distToSeg(x, y, [ax, ay, bx, by]) { const vx = bx - ax, vy = by - ay, t = clamp(((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy || 1), 0, 1); return Math.hypot(ax + vx * t - x, ay + vy * t - y); }
+// ---- severe weather over your land: hurricanes and tornadoes damage what lies in their path; a hurricane coming
+// ashore sends the sea over the coast; thunderstorms throw lightning (a fire, or a power plant knocked out) ----
+function wxSevere(dt) {
+  if (!disOn() || climT() < CLIM.grace) return;
+  const S = WXS[0];
+  if (!S) return;
+  onWorld(0, () => {
+    for (const s of S.list) {
+      const p = s.p;
+      if (!p || p.str < 0.4) continue;
+      if (s.type === 'hurricane' || s.type === 'tornado') {
+        const core = s.type === 'tornado' ? p.r * 0.6 : p.r * 0.35, per = s.type === 'tornado' ? 0.25 : 0.012;
+        for (const { b } of climNear(p.x, p.y, core)) if (b.type !== 'settlement' && Math.random() < per * dt * (s.type === 'hurricane' && coastD(b.i) <= 3 ? 2 : 1) && climHit(b)) { s.dmg = (s.dmg || 0) + 1; }
+        if (s.type === 'hurricane' && !s.surged) {
+          const i = idx(clamp(Math.floor(p.x), 0, W - 1), clamp(Math.floor(p.y), 0, H - 1));
+          if (biome[i] !== OCEAN && game.buildings.some(b => owner[b.i] && Math.hypot(b.i % W - p.x, ((b.i / W) | 0) - p.y) < 40)) {
+            s.surged = true;
+            notify('🌀 A hurricane comes ashore', `It has reached the coast near ${placeName(0, p.x, p.y)}: its wind damages what lies in its path, and the storm surge brings the sea over the low coast.`, [{ label: 'Show me', act: () => { cam.x = p.x; cam.y = p.y; cam.zoom = Math.max(cam.zoom, 3); } }], null, null, true);
+            const d = { id: ++CL.seq, k: 'flood', w: 0, x: p.x, y: p.y, r: 40, at: game.time, st: 'on', t0: game.time };
+            CL.dis.push(d); floodStrike(d);
+          }
+        }
+      } else if (s.type === 'storm' && Math.random() < 0.03 * dt) {
+        const a = Math.random() * 6.283, r = Math.random() * p.r * 0.5, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r, i = idx(clamp(Math.floor(x), 0, W - 1), clamp(Math.floor(y), 0, H - 1));
+        CL.bolts = (CL.bolts || []).filter(q => game.time - q.t < 0.6); CL.bolts.push({ x, y, t: game.time });
+        if (game.research.done.has('electricity') && game.buildings.some(b => owner[b.i] && Math.hypot(b.i % W - x, ((b.i / W) | 0) - y) < 8)) continue;   // lightning rods
+        const b = buildingAt(i);
+        if (b && owner[b.i] && ['burner', 'oilplant', 'reactor', 'solar', 'receiver'].includes(b.type) && !b.site) { b.zapped = game.time + 30; game.bldDirty = true; floatText(x, y - 1, '⚡ Lightning: power plant out for 30 s', '#ffe36a'); }
+        else if (flam(i) > 0.5 && seasonAt(y) === 1 && !CL.dis.some(q => q.k === 'fire' && q.st !== 'done')) disStart('fire', 0);
+      }
+    }
+  });
+}
+
+// ---------- events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten) ----------
+function evStep() {
+  const t = game.time;
+  if (!CL.evNext) CL.evNext = t + 600 + Math.random() * 240;
+  if (t < CL.evNext || TUT.on) return;
+  CL.evNext = t + CLIM.evEvery[0] + Math.random() * (CLIM.evEvery[1] - CLIM.evEvery[0]);
+  onWorld(0, () => {
+    const Cs = game.countries.filter(c => c.alive && c.tiles && settlementsOf(c).length);
+    if (!Cs.length) return;
+    const C = Cs[(Math.random() * Cs.length) | 0], L = scopeWarn();
+    const farms = game.buildings.some(b => owner[b.i] && countryAt(b.i) === C && CFG.buildings[b.type].farm);
+    const mines = game.buildings.filter(b => owner[b.i] && countryAt(b.i) === C && ['camp', 'rig', 'derrick', 'refinery'].includes(b.type) && !b.site);
+    const coast = settlementsOf(C).filter(S => coastD(S.i) <= 6);
+    const hurt = game.nations.filter(n => n.alive && n.climHit && t - n.climHit.t < 300);
+    const E = [['comet', 1], ['migrants', 1.2], ['strike', 0.8]];
+    if (farms) E.push(['bumper', 1.2], ['pests', 0.9]);
+    if (mines.length && disOn()) E.push(['collapse', 0.7]);
+    if (coast.length) E.push(['wreck', 0.8]);
+    if (hurt.length) E.push(['aid', 2.5]);
+    if (disOn()) E.push(['bandits', 0.8]);
+    E.push(['goldrush', 0.6]);
+    if (L >= 4) E.push(['signal', 0.4]);
+    let tot = 0; for (const e of E) tot += e[1];
+    let r = Math.random() * tot, k = E[0][0];
+    for (const e of E) { r -= e[1]; if (r <= 0) { k = e[0]; break; } }
+    evRun(k, C, { mines, coast, hurt });
+  });
+}
+function evRun(k, C, X) {
+  const t = game.time, S = settlementsOf(C)[0], go = () => { if (S) { cam.anim = null; cam.x = S.i % W + 0.5; cam.y = ((S.i / W) | 0) + 0.5; cam.zoom = Math.max(cam.zoom, 5); } };
+  const ev = (title, body, buttons) => notify(title, body, buttons || [{ label: 'Show me', act: go }], null, go, true);
+  if (k === 'bumper') { CL.fx.push({ k, w: 0, c: C.id, farm: 2, until: t + CLIM.season }); ev('🌾 A bumper harvest', `The fields of ${C.short} are heavy with grain: twice the wheat this season.`); }
+  else if (k === 'pests') { CL.fx.push({ k, w: 0, c: C.id, farm: 0.7, until: t + CLIM.season }); ev('🐛 Pests in the fields', `Pests have got into ${C.short}'s fields: the harvest there is down by almost a third this season.`); }
+  else if (k === 'comet') { CL.comet = t + 240; ev('☄ A comet in the sky', 'A bright comet hangs in the night sky. Everyone is talking about the heavens: research is 10% faster for four minutes.', [{ label: 'Lovely', act: () => {} }]); }
+  else if (k === 'migrants') {
+    const n = 20 + Math.floor(Math.random() * 40);
+    notify('🧳 Migrants at the border', `${n} people have come to ${C.short} looking for a new home. They will need housing and wheat.`,
+      [{ label: 'Take them in', cls: 'go', act: () => { const room = Math.max(0, (C.cap || 0) - C.people); const k2 = Math.min(n, Math.floor(room)); C.people += k2; toast(k2 < n ? `${k2} settled in ${C.short} (no room for the rest)` : `${n} new people in ${C.short}`); } },
+        { label: 'Turn them away', act: () => toast('They move on') }], null, go, true);
+  } else if (k === 'strike') {
+    notify('✊ The haulers want better pay', `${C.short}'s haulers have stopped work until they get a little more. Pay 50 gold, or they sit for a minute.`,
+      [{ label: 'Pay 50 gold', cls: 'go', act: () => { if ((C.res.gold || 0) >= 50) { C.res.gold -= 50; toast('Back to work'); } else { CL.strike = { c: C.id, until: game.time + 60 }; toast(`${C.short} hasn't the gold: they sit for a minute`); } } },
+        { label: 'Let them sit', act: () => { CL.strike = { c: C.id, until: game.time + 60 }; } }], null, go, true);
+  } else if (k === 'collapse') {
+    const b = X.mines[(Math.random() * X.mines.length) | 0];
+    if (climHit(b)) ev('⛏ A mine has collapsed', `A ${CFG.buildings[b.type].name.toLowerCase()} in ${C.short} caved in. It stops until your haulers bring stone and wood to shore it up again.`, [{ label: 'Show me', act: () => { cam.x = b.i % W + 0.5; cam.y = ((b.i / W) | 0) + 0.5; cam.zoom = Math.max(cam.zoom, 8); } }]);
+  } else if (k === 'wreck') {
+    const r = ['iron', 'wood', 'gold', 'stone'][(Math.random() * 4) | 0], n = 40 + Math.floor(Math.random() * 80), S2 = X.coast[0];
+    storeIn(C, { [r]: n });
+    ev('⚓ A shipwreck', `A ship broke up off ${C.short}'s coast. Its cargo washed ashore and your haulers brought in ${n} ${r}.`, [{ label: 'Show me', act: () => { cam.x = S2.i % W + 0.5; cam.y = ((S2.i / W) | 0) + 0.5; cam.zoom = Math.max(cam.zoom, 5); } }]);
+  } else if (k === 'aid') {
+    const n = X.hurt[0], what = ['wheat', 'stone'][(Math.random() * 2) | 0], amt = 100;
+    notify(`🤝 ${n.full || n.short} asks for help`, `A disaster has struck ${n.short}. They ask you for ${amt} ${what} to rebuild.`,
+      [{ label: `Send ${amt} ${what}`, cls: 'go', act: () => { if ((C.res[what] || 0) >= amt) { C.res[what] -= amt; n.stock = n.stock || resBox(); n.stock[what] = (n.stock[what] || 0) + amt; addOp('P', n.id, 15); toast(`${n.short} won't forget this (opinion +15)`); } else toast(`${C.short} hasn't ${amt} ${what} to spare`); } },
+        { label: 'Not now', act: () => { addOp('P', n.id, -3); } }], null, null, true);
+    n.climHit = null;
+  } else if (k === 'bandits') {
+    notify('🗡 Bandits on the roads', `Bandits are robbing ${C.short}'s haulers. Send troops to clear them out, pay them off, or let them be (they take a tenth of its wood and stone).`,
+      [{ label: 'Send troops', cls: 'go', act: () => { const g = garrisons().filter(b => owner[b.i] && countryAt(b.i) === C && (b.units || 0) >= 3)[0]; if (g) { const lost = 1 + Math.floor(Math.random() * 4); g.units -= lost; toast(`The bandits are gone (${lost} troops lost)`); } else { C.res.wood *= 0.9; C.res.stone *= 0.9; toast(`${C.short} has no troops: the bandits took their share`); } } },
+        { label: 'Pay 60 gold', act: () => { if ((C.res.gold || 0) >= 60) { C.res.gold -= 60; toast('They take the gold and go'); } else { C.res.wood *= 0.9; C.res.stone *= 0.9; toast('Not enough gold: they took their share'); } } },
+        { label: 'Let them be', act: () => { C.res.wood *= 0.9; C.res.stone *= 0.9; } }], null, go, true);
+  } else if (k === 'goldrush') {
+    const p = climSpot(0, i => isLand(i) && biome[i] !== OCEAN && depositOf[i] < 0 && !building[i] && countryAt(i) === C, 25);
+    if (!p) return;
+    const tiles = growBlob(Math.floor(p.x), Math.floor(p.y), 6, j => isLand(j) && depositOf[j] < 0 && !building[j]);
+    if (!tiles) return;
+    addDeposit('gold', tiles); for (const tt of tiles) repaintTile(tt); CL.deps.push([0, 'gold', tiles]);
+    const room = Math.max(0, (C.cap || 0) - C.people); C.people += Math.min(15, room);
+    ev('✨ Gold!', `Prospectors found gold in ${C.short}. People are flocking in. Build a miner's camp on it.`, [{ label: 'Show me', act: () => { cam.x = p.x; cam.y = p.y; cam.zoom = Math.max(cam.zoom, 8); } }]);
+  } else if (k === 'signal') {
+    ev('📡 A strange signal', 'Your great telescope has caught a faint, regular signal from far beyond the solar system. It repeats every few hours. Nobody knows what it means.', [{ label: 'Curious', act: () => {} }]);
+  }
+}
+const climResearchK = () => (CL.comet && game.time < CL.comet ? 1.1 : 1);
+const struck = cid => !!(CL.strike && game.time < CL.strike.until && CL.strike.c === cid);
+
+// ---------- drawing: snow, autumn, the climate map, the weather, the disasters ----------
+// pictures made once per world, 1 px a tile: its land (white, for the snow), its deciduous forests (for autumn), its bands
+const CLMASK = {};
+function climMasks(w) {
+  if (CLMASK[w]) return CLMASK[w];
+  const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
+  const snow = mk(), fall = mk(), band = mk(), gs = snow.getContext('2d'), gf = fall.getContext('2d'), gb = band.getContext('2d');
+  const is = gs.createImageData(W, H), iF = gf.createImageData(W, H), ib = gb.createImageData(W, H), ds = is.data, df = iF.data, db = ib.data;
+  const thin = climOf(w).air === 'thin', bandCol = [[40, 150, 70], [120, 180, 60], [230, 190, 90], [90, 170, 120], [70, 120, 160], [200, 220, 240]];
+  for (let y = 0; y < H; y++) {
+    const lat = latOf(y), bc = bandCol[bandOf(lat)];
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x, o = i * 4;
+      if (!isLand(i) || biome[i] === POLAR) continue;
+      const j = hash2(x, y, SEED + 61) * 14;
+      ds[o] = thin ? 236 : 240 - j; ds[o + 1] = thin ? 222 : 246 - j; ds[o + 2] = thin ? 222 : 252 - j * 0.5; ds[o + 3] = biome[i] === MOUNTAIN ? 255 : 230;
+      const dep = depositOf[i] >= 0 ? deposits[depositOf[i]].type : null;
+      if (!w && (dep === 'forest' || (VEG && VEG[i] === 3)) && lat >= 33 && lat < 58) { const r = hash2(x, y, SEED + 62); df[o] = 200 + r * 40; df[o + 1] = 90 + r * 70; df[o + 2] = 30; df[o + 3] = 255; }
+      db[o] = bc[0]; db[o + 1] = bc[1]; db[o + 2] = bc[2]; db[o + 3] = 255;
+    }
+  }
+  gs.putImageData(is, 0, 0); gf.putImageData(iF, 0, 0); gb.putImageData(ib, 0, 0);
+  return (CLMASK[w] = { snow, fall, band });
+}
+// a 1 px-a-tile picture drawn over the map, only between rows yA and yB
+function drawWorldRows(img, yA, yB, alpha) {
+  if (yB <= yA || alpha <= 0.01 || yB < VIEW.y0 || yA > VIEW.y1) return;   // (nothing of it on screen: not drawn)
+  const z = cam.zoom;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cw / 2, ch / 2); ctx.rotate(cam.rot); ctx.translate(-cam.x * z, -cam.y * z); ctx.scale(z, z);
+  ctx.beginPath(); ctx.rect(0, Math.max(0, yA), W, Math.min(H, yB) - Math.max(0, yA)); ctx.clip();
+  drawImgPart(img, yA, yB);
+  ctx.restore();
+}
+// only the part of a 1 px-a-tile picture that is on screen (and between rows yA and yB) is drawn: far cheaper up close
+function drawImgPart(img, yA, yB) {
+  const x0 = clamp(Math.floor(VIEW.x0) - 2, 0, W), x1 = clamp(Math.ceil(VIEW.x1) + 2, 0, W), y0 = clamp(Math.max(Math.floor(VIEW.y0) - 2, Math.floor(yA)), 0, H), y1 = clamp(Math.min(Math.ceil(VIEW.y1) + 2, Math.ceil(yB)), 0, H);
+  if (x1 > x0 && y1 > y0) ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
+}
+// the same, from the pole down to a wandering line at latitude `lat` (the snow's edge is never a ruler-straight line)
+function drawWorldCap(img, north, lat, alpha) {
+  if (alpha <= 0.01 || lat >= 90) return;
+  const z = cam.zoom, R = DISK.R, cy = DISK.cy, seg = 48, edge = cy + (north ? -1 : 1) * Math.max(0, lat - 5) / 90 * R;
+  if (north ? VIEW.y0 > edge : VIEW.y1 < edge) return;   // (the snow is all off screen)
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(cw / 2, ch / 2); ctx.rotate(cam.rot); ctx.translate(-cam.x * z, -cam.y * z); ctx.scale(z, z);
+  ctx.beginPath(); ctx.moveTo(0, north ? 0 : H); ctx.lineTo(W, north ? 0 : H);
+  for (let k = seg; k >= 0; k--) {
+    const x = k / seg * W, l = clamp(lat + (fbm(x / 70, north ? 3 : 9, SEED + 517, 3) - 0.5) * 9, 0, 90), y = cy + (north ? -1 : 1) * l / 90 * R;
+    ctx.lineTo(x, y);
+  }
+  ctx.closePath(); ctx.clip();
+  if (north) drawImgPart(img, 0, cy - Math.max(0, lat - 5) / 90 * R + 1); else drawImgPart(img, cy + Math.max(0, lat - 5) / 90 * R - 1, H);
+  ctx.restore();
+}
+let CLIMV = false;                                 // the climate map (the bands) is showing
+// over the terrain, under everything else
+function drawClimateLayer(z) {
+  const P = climOf();
+  if (!P.year && !CLIMV) return;
+  if (WORLD && P.air === 'none') return;
+  const M = climMasks(WORLD), toRow = lat => lat / 90 * DISK.R;
+  ctx.imageSmoothingEnabled = z < 1.5;
+  if (P.year) {
+    for (const north of [true, false]) {          // the snow, from each pole down to that half's snow line (a soft edge, then deep snow)
+      const y = north ? DISK.cy - 1 : DISK.cy + 1, sl = snowLat(y);
+      drawWorldCap(M.snow, north, Math.max(0, sl - SNOW_BAND), 0.25);
+      drawWorldCap(M.snow, north, sl, 0.55);
+      if (!WORLD) {                                // autumn colours in the temperate forests
+        const ph = seasonPhase(), p = north ? ph : (ph + 0.5) % 1, fa = p > 0.47 && p < 0.78 ? Math.sin((p - 0.47) / 0.31 * Math.PI) * 0.6 : 0;
+        if (fa > 0.02) { if (north) drawWorldRows(M.fall, 0, DISK.cy, fa); else drawWorldRows(M.fall, DISK.cy, H, fa); }
+      }
+    }
+  }
+  if (CLIMV) drawWorldRows(M.band, 0, H, 0.5);
+  ctx.imageSmoothingEnabled = true;
+}
+// the climate map's labels: each band's name, at the middle of the screen
+function drawClimateLabels(z) {
+  if (!CLIMV) return;
+  const [, wy] = toWorld(cw / 2, ch / 2), cx = cam.x;
+  const lines = [[0, 10], [10, 23], [23, 35], [35, 55], [55, 66], [66, 90]];
+  lines.forEach(([a, b], k) => {
+    for (const s of [-1, 1]) {
+      const y = DISK.cy + s * ((a + b) / 2) / 90 * DISK.R, [sx, sy] = toScreen(cx, y);
+      if (sy < 40 || sy > ch - 40 || Math.abs(y - wy) > ch / Math.max(z, 1e-6)) continue;
+      pill(sx, sy, `${BANDS[k]}${WORLD ? '' : ''}`, { size: 12, fg: '#fff', bg: 'rgba(10,14,22,0.75)' });
+    }
+  });
+}
+// the weather systems: soft areas from afar; up close, cloud shadows, rain, snow, lightning, fog, haze, spirals
+const WX_COL = { rain: '60,80,110', storm: '40,50,80', hurricane: '230,235,245', tornado: '60,60,70', snow: '235,240,250', blizzard: '240,244,252', fog: '235,238,242',
+  heat: '255,150,60', sand: '200,150,80', monsoon: '50,80,120', devil: '190,120,80', dust: '190,110,70', frost: '240,228,228' };
+function drawWeather(z) {
+  const S = WXS[WORLD];
+  if (!S || !S.list.length) return;
+  const t = performance.now() / 1000, ct = climT(), [vx, vy] = toWorld(cw / 2, ch / 2), half = Math.max(cw, ch) / z;
+  let rainHere = 0, snowHere = 0, sandHere = 0, fogHere = 0;
+  ctx.save();
+  for (const s of S.list) {
+    const p = s.p || wxNow(s, ct);
+    if (!p || p.str <= 0.02) continue;
+    if (Math.abs(p.x - vx) > half + p.r || Math.abs(p.y - vy) > half + p.r) continue;
+    const [sx, sy] = toScreen(p.x, p.y), R = p.r * 0.5 * z, col = WX_COL[s.type], a = p.str;
+    if (s.type === 'hurricane') drawHurricane(sx, sy, p.r * z, t, a, s.north);
+    else if (s.type === 'tornado' || s.type === 'devil') drawTwister(sx, sy, Math.max(6, p.r * 0.35 * z), t, a, col);
+    else {
+      const g = ctx.createRadialGradient(sx, sy, R * 0.1, sx, sy, R);
+      const k = s.type === 'fog' || s.type === 'snow' || s.type === 'blizzard' || s.type === 'frost' ? 0.42 : s.type === 'heat' ? 0.16 : s.type === 'sand' || s.type === 'dust' ? 0.34 : 0.3;
+      g.addColorStop(0, `rgba(${col},${k * a})`); g.addColorStop(0.6, `rgba(${col},${k * 0.7 * a})`); g.addColorStop(1, `rgba(${col},0)`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
+    }
+    if (z < 3 && R > 14) { ctx.font = `${Math.round(clamp(R * 0.35, 12, 22))}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = Math.min(1, a * 1.3); ctx.fillText(WX[s.type].icon, sx, sy); ctx.globalAlpha = 1; }
+    const dd = Math.hypot(vx - p.x, vy - p.y) / (p.r * 0.5), f = dd < 1 ? a * (1 - dd * dd) : 0;   // how much of it is over the middle of the screen
+    if (f > 0) {
+      if (['rain', 'storm', 'monsoon', 'hurricane'].includes(s.type)) rainHere = Math.max(rainHere, f * (s.type === 'storm' || s.type === 'hurricane' ? 1 : 0.7));
+      if (s.type === 'snow' || s.type === 'blizzard' || s.type === 'frost') snowHere = Math.max(snowHere, f * (s.type === 'blizzard' ? 1 : 0.6));
+      if (s.type === 'sand' || s.type === 'dust') sandHere = Math.max(sandHere, f);
+      if (s.type === 'fog') fogHere = Math.max(fogHere, f);
+    }
+    if (s.type === 'hurricane' && game.research.done.has('meteorology') && z < 6) {   // the forecast: where it will go
+      ctx.setLineDash([4, 6]); ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let k = 0; k <= 12; k++) { const q = wxNow(s, ct + k * 15); const [qx, qy] = toScreen(q.x, q.y); if (k) ctx.lineTo(qx, qy); else ctx.moveTo(qx, qy); if (ct + k * 15 > s.t0 + s.life) break; }
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  ctx.restore();
+  if (z >= 3) {                                    // up close: what falls from the sky over the middle of the screen
+    if (rainHere > 0.05) drawRain(t, rainHere);
+    if (snowHere > 0.05) drawSnow(t, snowHere, WORLD === 2);
+    if (sandHere > 0.05) { ctx.fillStyle = `rgba(190,140,80,${0.22 * sandHere})`; ctx.fillRect(0, 0, cw, ch); drawRain(t, sandHere * 0.6, '210,170,110', 2.2); }
+    if (fogHere > 0.05) { ctx.fillStyle = `rgba(230,234,240,${0.35 * fogHere})`; ctx.fillRect(0, 0, cw, ch); }
+  }
+  for (const q of CL.bolts || []) if (WORLD === 0 && performance.now() / 1000 - (q.rt || (q.rt = performance.now() / 1000)) < 0.4) drawBolt(q);
+}
+function drawRain(t, k, col = '170,190,220', slant = 0.35) {
+  const n = Math.round(160 * k);
+  ctx.save(); ctx.strokeStyle = `rgba(${col},${0.45 * Math.min(1, k + 0.2)})`; ctx.lineWidth = 1; ctx.beginPath();
+  for (let j = 0; j < n; j++) {
+    const x = (hash2(j, 1, 7) * cw + t * 90 * slant) % (cw + 40) - 20, y = (hash2(j, 2, 7) * ch + t * 620 * (0.8 + hash2(j, 3, 7) * 0.4)) % (ch + 40) - 20;
+    ctx.moveTo(x, y); ctx.lineTo(x + 14 * slant, y + 14);
+  }
+  ctx.stroke(); ctx.restore();
+}
+function drawSnow(t, k, rose) {
+  const n = Math.round(140 * k);
+  ctx.save(); ctx.fillStyle = rose ? 'rgba(250,236,236,0.8)' : 'rgba(255,255,255,0.85)';
+  for (let j = 0; j < n; j++) {
+    const x = (hash2(j, 4, 9) * cw + Math.sin(t * 0.8 + j) * 14 + t * 20) % cw, y = (hash2(j, 5, 9) * ch + t * 60 * (0.6 + hash2(j, 6, 9) * 0.6)) % ch;
+    ctx.beginPath(); ctx.arc(x, y, 1 + hash2(j, 7, 9) * 1.6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function drawHurricane(sx, sy, r, t, a, north) {
+  ctx.save(); ctx.translate(sx, sy); ctx.rotate((north ? -1 : 1) * t * 0.5);   // anticlockwise in the north, clockwise in the south
+  const g = ctx.createRadialGradient(0, 0, r * 0.05, 0, 0, r * 0.55);
+  g.addColorStop(0, `rgba(30,40,60,${0.25 * a})`); g.addColorStop(0.12, `rgba(240,244,250,${0.6 * a})`); g.addColorStop(0.7, `rgba(220,228,240,${0.35 * a})`); g.addColorStop(1, 'rgba(220,228,240,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = `rgba(255,255,255,${0.55 * a})`; ctx.lineWidth = Math.max(1.5, r * 0.03);
+  for (let arm = 0; arm < 4; arm++) {
+    ctx.beginPath();
+    for (let k = 0; k <= 30; k++) { const th = arm * Math.PI / 2 + k * 0.12 * (north ? 1 : -1), rr = r * (0.06 + k * 0.016); const x = Math.cos(th) * rr, y = Math.sin(th) * rr; if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.fillStyle = `rgba(20,30,50,${0.5 * a})`; ctx.beginPath(); ctx.arc(0, 0, Math.max(2, r * 0.04), 0, Math.PI * 2); ctx.fill();   // the eye
+  ctx.restore();
+}
+function drawTwister(sx, sy, r, t, a, col) {
+  ctx.save(); ctx.translate(sx, sy);
+  for (let k = 0; k < 6; k++) {
+    const rr = r * (1 - k * 0.14), th = t * 6 + k;
+    ctx.strokeStyle = `rgba(${col},${(0.5 - k * 0.06) * a})`; ctx.lineWidth = Math.max(1, r * 0.12);
+    ctx.beginPath(); ctx.ellipse(Math.cos(th) * r * 0.1, -k * r * 0.18, rr, rr * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawBolt(q) {
+  const [x, y] = toScreen(q.x, q.y);
+  if (x < -50 || x > cw + 50 || y < -50 || y > ch + 50) return;
+  ctx.save(); ctx.strokeStyle = 'rgba(255,250,200,0.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + 30, y - 160);
+  let px = x + 30, py = y - 160;
+  for (let k = 1; k <= 7; k++) { px = x + 30 * (1 - k / 7) + (hash2(k, q.t | 0, 3) - 0.5) * 24; py = y - 160 + k * 160 / 7; ctx.lineTo(px, py); }
+  ctx.stroke(); ctx.fillStyle = 'rgba(255,255,220,0.18)'; ctx.fillRect(0, 0, cw, ch); ctx.restore();
+}
+// the disasters on the world in hand
+function drawDisasters(z) {
+  const t = game.time, now = performance.now() / 1000;
+  for (const d of CL.dis) {
+    if (d.w !== WORLD || d.st === 'done' && !(d.k === 'meteor' || d.k === 'quake') ) continue;
+    const [sx, sy] = toScreen(d.x, d.y);
+    if (d.k === 'volcano') {
+      if (d.st === 'warn' || d.st === 'on') {       // smoke from the summit
+        for (let k = 0; k < 7; k++) {
+          const ph = (now * 0.25 + k / 7) % 1, r = (3 + ph * 14) * Math.max(0.6, z * 0.4) * (d.st === 'on' ? 1.8 : 1);
+          ctx.fillStyle = `rgba(${d.st === 'on' ? '70,60,60' : '140,140,140'},${0.45 * (1 - ph)})`;
+          ctx.beginPath(); ctx.arc(sx + windDir(d.y) * ph * 30 * Math.max(0.6, z * 0.3), sy - ph * 60 * Math.max(0.6, z * 0.3), r, 0, Math.PI * 2); ctx.fill();
+        }
+        if (d.st === 'on') { const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(10, z * 3)); g.addColorStop(0, 'rgba(255,180,60,0.9)'); g.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, Math.max(10, z * 3), 0, Math.PI * 2); ctx.fill(); }
+      }
+      for (const [i, t0] of d.lava || []) {         // fresh lava glows, then cools
+        const age = t - t0;
+        if (age > 90) continue;
+        const [x, y] = toScreen(i % W, (i / W) | 0);
+        ctx.fillStyle = `rgba(255,${Math.round(90 + 80 * (1 - age / 90))},20,${0.85 * (1 - age / 90)})`;
+        ctx.fillRect(x, y, Math.max(1, z), Math.max(1, z));
+      }
+    } else if (d.k === 'fire' && d.st === 'on') {
+      for (const [i] of d.burn) {
+        const [x, y] = toScreen(i % W, (i / W) | 0);
+        if (x < -z || x > cw || y < -z || y > ch) continue;
+        const fl = 0.6 + 0.4 * Math.sin(now * 13 + i);
+        ctx.fillStyle = `rgba(255,${Math.round(120 + 100 * fl)},30,${0.8})`; ctx.fillRect(x, y, Math.max(1.5, z), Math.max(1.5, z));
+        if (z > 8 && (i & 3) === 0) { ctx.fillStyle = 'rgba(60,55,50,0.35)'; ctx.beginPath(); ctx.arc(x + z / 2 + Math.sin(now + i) * z, y - z * (1 + (now * 0.7 + i) % 2), z * 0.8, 0, Math.PI * 2); ctx.fill(); }
+      }
+      if (z < 2 && d.burn.length) { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔥', sx, sy); }
+    } else if ((d.k === 'flood' || d.k === 'tsunami') && d.st === 'on' && d.tiles) {
+      const fade = clamp((d.end - t) / 20, 0, 1);
+      if (z < 1.5) { ctx.fillStyle = `rgba(60,120,200,${0.35 * fade})`; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.fill(); }
+      else {
+        ctx.fillStyle = `rgba(70,130,210,${0.55 * fade})`;
+        for (const i of d.tiles) { const [x, y] = toScreen(i % W, (i / W) | 0); if (x > -z && x < cw && y > -z && y < ch) ctx.fillRect(x, y, z + 0.5, z + 0.5); }
+      }
+    } else if (d.k === 'drought' && d.st === 'on') {
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, d.r * z);
+      g.addColorStop(0, 'rgba(190,130,60,0.18)'); g.addColorStop(1, 'rgba(190,130,60,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.fill();
+      if (z < 3) { ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(200,140,60,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); pill(sx, sy - d.r * z, '🏜 Drought', { size: 11 }); }
+    } else if (d.k === 'quake' && t - d.at < 6 && d.st !== 'warn') {
+      const e = (t - d.at) / 6;
+      for (let k = 0; k < 3; k++) { const r = ((e + k / 3) % 1) * d.r * z; ctx.strokeStyle = `rgba(255,220,160,${0.6 * (1 - e)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke(); }
+    } else if (d.k === 'meteor' && d.st === 'warn' && d.at - t < 4) {   // it comes in
+      const e = 1 - (d.at - t) / 4, fx = sx + (1 - e) * 260, fy = sy - (1 - e) * 340;
+      const g = ctx.createLinearGradient(fx + 60, fy - 80, fx, fy); g.addColorStop(0, 'rgba(255,200,120,0)'); g.addColorStop(1, 'rgba(255,240,200,0.95)');
+      ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx + 60, fy - 80); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,250,220,0.95)'; ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fill();
+    }
+    if (d.st === 'warn' && d.k !== 'solar' && d.k !== 'gdust' && z < 4) pill(sx, sy - 16, `${DIS_ICON[d.k]} ${Math.max(0, Math.ceil(d.at - t))} s`, { size: 12, fg: '#ffd27a', border: '#ffb040' });
+  }
+  for (const f of CL.fx) {                          // ash in the air for its first minute
+    if (f.w !== WORLD || f.k !== 'ash' || game.time > f.until - CLIM.season + 60) continue;
+    const [sx, sy] = toScreen(f.x, f.y), g = ctx.createRadialGradient(sx, sy, 0, sx, sy, f.r * z);
+    g.addColorStop(0, 'rgba(80,76,74,0.35)'); g.addColorStop(1, 'rgba(80,76,74,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, f.r * z, 0, Math.PI * 2); ctx.fill();
+  }
+  if (CL.solar && game.time < CL.solar.until && (!WORLD)) drawAurora(z, now);
+  if (WORLD === 2 && CL.gdustOn) { ctx.fillStyle = 'rgba(170,100,60,0.3)'; ctx.fillRect(0, 0, cw, ch); }
+}
+// the lights over the poles in a solar storm
+function drawAurora(z, now) {
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (const s of [-1, 1]) {
+    const y = DISK.cy + s * DISK.R * 0.8;
+    ctx.lineWidth = Math.max(6, z * 6);
+    for (let k = 0; k < 3; k++) {
+      ctx.strokeStyle = `rgba(${k === 1 ? '120,80,255' : '60,255,140'},0.16)`;
+      ctx.beginPath();
+      for (let j = 0; j <= 40; j++) { const x = DISK.cx - DISK.R * 0.55 + j / 40 * DISK.R * 1.1, yy = y + Math.sin(j * 0.5 + now * (0.6 + k * 0.2) + k) * 8 + k * 6 * s; const [px, py] = toScreen(x, yy); if (j) ctx.lineTo(px, py); else ctx.moveTo(px, py); }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// ---------- the season badge in the top bar, and the forecast it opens ----------
+function updateSeason() {
+  let el = $('season');
+  if (!el) {
+    el = document.createElement('button'); el.id = 'season'; el.type = 'button';
+    el.addEventListener('click', e => { e.stopPropagation(); showForecast(); });
+    const tb = $('topbar'); (tb || document.body).appendChild(el);
+  }
+  const y = Number.isFinite(cam.y) ? clamp(cam.y, 0, H - 1) : DISK.cy, s = seasonAt(y);
+  const wx = WXS[WORLD] && WXS[WORLD].list.filter(q => q.p && q.p.str > 0.2 && Math.hypot(q.p.x - cam.x, q.p.y - cam.y) < q.p.r * 0.5)[0];
+  const dis = CL.dis.find(d => d.st !== 'done' && (d.w === WORLD || d.k === 'solar'));
+  el.textContent = s == null ? `🌑 No seasons${dis ? ' · ' + DIS_ICON[dis.k] : ''}` :
+    `${wx ? WX[wx.type].icon : SEASON_ICON[s]} ${SEASONS[s]} · ${isNorth(y) ? 'N' : 'S'} · ${fmtTime(seasonLeft(y))}${dis ? ' · ' + DIS_ICON[dis.k] : ''}`;
+  el.classList.toggle('alert', !!dis);
+}
+// the forecast: the season here and in the other half, the weather near you, disasters under way; with Meteorology,
+// what the next season brings
+function showForecast() {
+  const y = clamp(cam.y, 0, H - 1), lat = latOf(y), P = climOf(), s = seasonAt(y), met = game.research.done.has('meteorology'), sat = game.research.done.has('weathersat');
+  const wn = WORLDS[WORLD].name, i = idx(clamp(Math.floor(cam.x), 0, W - 1), Math.floor(y));
+  let h = `<div class="md-title">${s == null ? '🌑' : SEASON_ICON[s]} Climate and weather · ${wn[0].toUpperCase() + wn.slice(1)}</div><div class="md-body wx-body">`;
+  if (P.air === 'none') h += '<p>No air, so no weather and no seasons. Meteors fall here far more often than on Earth (nothing burns them up), quakes shake the ground, and solar storms hit hardest.</p>';
+  else {
+    const band = bandOf(lat), veg = vegAt(i);
+    h += `<p><b>Here:</b> ${Math.round(lat)}° ${isNorth(y) ? 'north' : 'south'}, ${P.air === 'thin' ? 'a thin, dry, cold sky' : BANDS[band].toLowerCase() + ' band'}${veg && isLand(i) && biome[i] === GRASS ? ' · ' + VEG_NAME[veg].toLowerCase() : ''}.</p>`;
+    const other = DISK.cy * 2 - y, so = seasonAt(other);
+    h += `<p><b>${SEASONS[s]}</b> in the ${isNorth(y) ? 'north' : 'south'} for another ${fmtTime(seasonLeft(y))}; ${SEASONS[so].toLowerCase()} in the ${isNorth(y) ? 'south' : 'north'}. A season lasts ${fmtTime(CLIM.season * P.year)}${P.year > 1 ? " (Aries' year is nearly twice Earth's)" : ''}.</p>`;
+    const k = seasonWheat(y);
+    h += `<p>Wheat here this season: <b>${k >= 1 ? '+' : ''}${Math.round((k - 1) * 100)}%</b>${s === 3 && band >= 3 ? ' · snow slows haulers off the road; attacks cost more' : ''}${portFrozenHere(y) ? ' · ports this far north freeze in winter (steamships break the ice)' : ''}.</p>`;
+  }
+  const near = (WXS[WORLD] ? WXS[WORLD].list : []).filter(q => q.p && q.p.str > 0.1).map(q => ({ q, d: Math.hypot(q.p.x - cam.x, q.p.y - cam.y) })).filter(o => o.d < 260).sort((a, b) => a.d - b.d).slice(0, 6);
+  if (near.length) h += '<p><b>Weather nearby:</b></p><ul>' + near.map(({ q, d }) => `<li>${WX[q.type].icon} ${WX[q.type].name} · ${d < q.p.r * 0.5 ? 'over you' : Math.round(d) + ' tiles ' + dirWord(q.p.x - cam.x, q.p.y - cam.y)}${met ? ` · heading ${dirWord(q.vx, q.vy + (q.type === 'hurricane' ? (q.north ? -0.6 : 0.6) : 0))}${sat ? `, about ${Math.round(Math.max(0, q.t0 + q.life - climT()))} s left` : ''}` : ''}</li>`).join('') + '</ul>';
+  else if (P.air !== 'none') h += '<p>Clear skies near you.</p>';
+  const dis = CL.dis.filter(d => d.st !== 'done' && (d.w === WORLD || d.k === 'solar'));
+  if (dis.length) h += '<p><b>Under way:</b></p><ul>' + dis.map(d => `<li>${DIS_ICON[d.k]} ${d.k === 'quake' ? quakeName(d.w) : DIS_NAME[d.k]}${d.st === 'warn' ? ` · in ${Math.ceil(d.at - game.time)} s` : ''}</li>`).join('') + '</ul>';
+  if (P.year && met) {
+    const ns = (s + 1) % 4, lat2 = lat, likely = [];
+    if (ns === 1) likely.push(lat2 < 50 ? 'heatwaves' : 'thunderstorms', 'wildfires in dry forest');
+    if (ns === 2) likely.push(lat2 < 26 ? 'hurricanes over warm seas' : 'rain and storms', 'fog on the coasts');
+    if (ns === 3) likely.push(lat2 > 45 ? 'snow and blizzards' : 'rain', lat2 > 55 ? 'frozen ports' : 'short harvests');
+    if (ns === 0) likely.push('floods as the snow melts', lat2 > 33 && lat2 < 50 ? 'tornadoes on the grassland' : 'rain');
+    if (P.air === 'thin') likely.length = 0, likely.push(ns === 1 && !isNorth(y) ? 'great dust storms' : 'dust devils', ns === 3 ? 'carbon-dioxide frost' : 'clear cold days');
+    h += `<p>🛰 <b>Forecast:</b> ${SEASONS[ns].toLowerCase()} next here: ${likely.join(', ')}.</p>`;
+  } else if (P.year) h += '<p class="muted">Research <b>Meteorology</b> (after Radio) for forecasts and hurricane paths.</p>';
+  h += '</div>';
+  showModal(h, [{ label: CLIMV ? 'Hide the climate map' : 'Show the climate map', act: () => toggleClimateMap() }, { label: 'Close', act: () => {} }]);
+}
+const portFrozenHere = y => !WORLD && latOf(y) >= 55;
+const dirWord = (dx, dy) => { const a = Math.atan2(dy, dx) * 180 / Math.PI, k = Math.round(((a + 360) % 360) / 45) % 8; return ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'][k]; };
+function toggleClimateMap() { CLIMV = !CLIMV; toast(CLIMV ? '🌡 Climate map on: the bands from the equator to the poles' : 'Climate map off'); updateCmdMenu && cmdOpen && updateCmdMenu(); }
+
+// ---------- saving ----------
+function climSaveObj() {
+  return { v: 1, t0: CL.t0, dis: CL.dis.filter(d => d.st !== 'done').map(d => ({ ...d, flow: null, burn: d.burn ? d.burn.slice(0, 300) : undefined, burnt: undefined, lava: undefined, tiles: undefined })),
+    next: CL.next, evNext: CL.evNext, landEd: CL.landEd, craters: CL.craters, deps: CL.deps, fx: CL.fx, seq: CL.seq, comet: CL.comet || 0 };
+}
+function climLoadObj(o) {
+  CL = { t0: 0, dis: [], next: 0, evNext: 0, landEd: [], craters: [], deps: [], fx: [], seq: 0, warned: {} };
+  for (const k in WXS) delete WXS[k];
+  SCAR = null; scarN = 0;
+  if (!o) { CL.t0 = game.time; return; }       // a game saved before the climate came: its clock starts now, in spring
+  Object.assign(CL, { t0: o.t0 || 0, dis: o.dis || [], next: o.next || 0, evNext: o.evNext || 0, landEd: o.landEd || [], craters: o.craters || [], deps: o.deps || [], fx: o.fx || [], seq: o.seq || 0, comet: o.comet || 0 });
+  for (const d of CL.dis) {                        // what was in the middle of happening carries on, or ends
+    if (d.k === 'volcano' && d.st === 'on') d.st = 'done';
+    if (d.k === 'fire') { d.burnt = []; if (!d.burn || !d.burn.length) d.st = 'done'; }
+    if ((d.k === 'flood' || d.k === 'tsunami') && d.st === 'on') d.st = 'done';
+    if (d.k === 'solar' && d.st === 'on') CL.solar = { until: d.end };
+  }
+  climEdits(0);
+}
+
+// sowing goes quicker in spring and slows to a crawl in winter (temperate and colder bands)
+function sowSeason(b) {
+  const y = (b.i / W) | 0, s = seasonAt(y);
+  return s == null || bandOf(latOf(y)) < 3 ? 1 : [1.5, 1, 1, 0.5][s];
+}
+// a hauler that can't move: its self-driving or electric works are down in a solar storm, or its territory's haulers are on strike
+function carHalt(v) {
+  if (CL.strike && !WORLD && struck(v.country)) return true;
+  if (!CL.solar || !solarDown()) return false;
+  const id = (CFG.fleet.car.tiers[v.tier] || {}).id;
+  return id === 'etruck' || id === 'autohauler';
+}
+// co-op: the host's climate, as the friend's game shows it (the weather itself is worked out on each side)
+function climRemote(o) {
+  if (!o) return;
+  const nEd = CL.landEd.length, nCr = CL.craters.length, nDp = CL.deps.length;
+  Object.assign(CL, { t0: o.t0 || 0, dis: o.dis || [], fx: o.fx || [], comet: o.comet || 0 });
+  CL.solar = null; for (const d of CL.dis) if (d.k === 'solar' && d.st === 'on') CL.solar = { until: d.end };
+  if ((o.landEd || []).length !== nEd || (o.craters || []).length !== nCr || (o.deps || []).length !== nDp) {
+    const old = { landEd: CL.landEd, craters: CL.craters, deps: CL.deps };
+    CL.landEd = (o.landEd || []).slice(nEd); CL.craters = (o.craters || []).slice(nCr); CL.deps = (o.deps || []).slice(nDp);
+    for (const P of WORLDS) if (worldGenerated(P.id)) climEdits(P.id);
+    CL.landEd = old.landEd.concat(CL.landEd); CL.craters = old.craters.concat(CL.craters); CL.deps = old.deps.concat(CL.deps);
+  }
+}
+
+// =====================================================================================================
 // ---------- the tutorial: a guided tour, step by step ----------
 // Offered whenever a new world starts (and to the second player when they join). Each step is a card (a picture,
 // a few plain and slightly silly sentences) and, where it helps, a glowing ring around the real button or spot on the
@@ -20952,6 +22318,9 @@ const TUT_STEPS = {
       text: `Build two ports (stations, airports) and they're linked: buy a boat (train, plane) at either one. They keep a timetable, but wait a few seconds for goods that are on the way. Upgrade them like haulers.` },
     { title: 'Moving troops', pic: ['fort', 'soldier', 'boat'],
       text: `${say('Click', 'Tap')} a base or fort and choose <b>Transfer troops</b> to move them to another territory. Over water they march to the port and take a boat. Modern mechanised troops can cross on their own if no boat is free: slowly, and a bit green.` },
+    { title: 'Seasons, weather and disasters', pic: ['granary', 'farm'],
+      text: `The badge at the top shows the season (the top and bottom halves of the world have opposite ones). Winter starves the cold north of wheat, snow slows haulers and frozen ports stop old boats: fill a <b>granary</b> before it comes. Storms, quakes, floods, fires and meteors can damage buildings: your haulers bring a little stone and wood to mend them. ${say('Click', 'Tap')} the badge for the forecast.`,
+      el: '#season' },
     { title: 'Busy roads and upkeep', pic: ['truck', 'wheat'],
       text: `Too many haulers on one road and they slow down; a road that stays jammed gets a second lane (it costs stone). Haulers and soldiers have upkeep: wheat for people and horses, oil for trucks, power for electric ones.` },
     { title: 'The central computer', pic: ['computer', 'computerAI', 'datacenter'],
@@ -22142,6 +23511,9 @@ function mpOnMsg(m) {
     toast('Reconnected: the host is back.');
     return;
   }
+  if (m.t === 'hello' && m.sv && !!m.sv.climMap !== CLIM_NEW && params.get('join')) {   // the host's map was made by the other rules: make ours the same way
+    try { localStorage.setItem('gt-clim-' + params.get('join'), m.sv.climMap ? '1' : '0'); location.reload(); return; } catch (e) { /* storage blocked: carry on */ }
+  }
   if (m.t === 'hello') {
     MP.joined = true; MP.style = m.style; MP.nid = m.nid;
     if (mpRival()) rivStart(m.sv); else mpApply(m.sv, true);
@@ -22183,6 +23555,7 @@ function mpApply(sv, first) {
   for (const k of ['armies', 'attacks', 'raids', 'pushes', 'missiles', 'blasts']) if (Array.isArray(live[k])) game[k] = live[k];
   if (Array.isArray(live.cars)) game.cars = live.cars;
   if (sv.aliens !== undefined) { const key = sv.aliens ? JSON.stringify(sv.aliens.kr && sv.aliens.kr.maps || null) : ''; if (key !== MP.alKey) { MP.alKey = key; const was2 = WORLD; useWorld(0); alLoadObj(sv.aliens); useWorld(was2); } else game.aliens = sv.aliens; }   // the aliens (co-op: the host's)
+  if (sv.clim !== undefined) { const w2 = WORLD; useWorld(0); climRemote(sv.clim); useWorld(w2); }   // the climate (co-op: the host's)
   if (was && worldGenerated(was)) useWorld(was);
   if (!first) Object.assign(cam, camWas);
   else if (sv.mpCam) { cam.x = sv.mpCam[0]; cam.y = sv.mpCam[1]; }
