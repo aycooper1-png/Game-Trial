@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Trial · Weather, seasons, disasters and events (draft)</title>
-<meta name="description" content="Design draft for the game Game Trial: how weather, seasons, natural disasters and world events could be added. Plain HTML, readable by any AI. Nothing here is decided or built.">
+<title>Game Trial · Weather, climate, seasons, disasters and events (draft)</title>
+<meta name="description" content="Design draft for the game Game Trial: how climate, biomes, weather, seasons, natural disasters and world events could be added, scientifically accurate and different on every world. Plain HTML, readable by any AI. Not built yet.">
 <style>
   :root { --bg: #0b0f17; --card: #141b27; --line: #263247; --ink: #e8edf6; --dim: #9fb0c8; --gold: #f2c14e; --green: #7ee0a0; --blue: #8ec5ff; --red: #ff8a7a; }
   * { box-sizing: border-box; }
@@ -21,273 +21,355 @@
   .tag { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 99px; margin: 0 4px 4px 0; border: 1px solid var(--line); color: var(--dim); }
   .warn { color: var(--blue); border-color: #2f4a6a; } .bad { color: var(--red); border-color: #5a2a2a; } .good { color: var(--green); border-color: #2f5a42; }
   .note { background: #1b2433; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .ok { border-color: #2f5a42; }
+  .tablewrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-size: 14px; margin-top: 8px; }
   th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
   th { background: #1b2433; }
   ol li { margin: 6px 0; }
   a { color: var(--blue); }
   .num { color: var(--gold); }
+  .sci { color: var(--dim); font-size: 13px; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Weather, seasons, disasters and events</h1>
-  <p class="lead">A design draft for <a href="./">Game Trial</a> (2026-12-02), written at the owner's request. It works out the
-  "Weather and seasons" and "Disasters and events" ideas from the <a href="future.html">brainstorm</a>. <b>Nothing here is
-  decided or built.</b> Every number is the AI's first guess (shown <span class="num">like this</span>), to be tuned. The
-  questions for the owner are at the end.</p>
+  <h1>Climate, weather, seasons, disasters and events</h1>
+  <p class="lead">A design draft for <a href="./">Game Trial</a>, written at the owner's request (2026-12-02), second version
+  with the owner's notes worked in. It develops the "Weather and seasons" and "Disasters and events" ideas from the
+  <a href="future.html">brainstorm</a>. <b>Not built yet.</b> Numbers shown <span class="num">like this</span> are the AI's
+  first guesses, to be tuned. Small grey notes give the real science each rule comes from.</p>
 </header>
 <main>
 
+<div class="note ok">
+  <p><b>Decided by the owner (2026-12-02):</b></p>
+  <ul>
+    <li>Climate is <b>scientifically accurate</b> and comes in <b>bands by latitude</b>. Earth keeps its two poles at the top
+      and bottom of the map, with an <b>equator across the middle</b>. Biomes may be added.</li>
+    <li><b>Every world has its own climate, weather and disasters</b>, true to what that world is. Some worlds (some
+      super-Earths and others) have climate in <b>rings</b> rather than bands: it depends on the world.</li>
+    <li>Seasons last <b>8 minutes</b> (answer 1b). They are <b>a real force you must plan for</b> (2b).</li>
+    <li>Volcanoes and meteors may <b>destroy</b> buildings outright; the rest only damage them (3). <b>Meteors hit the Moon
+      too and leave a new crater</b> behind.</li>
+    <li><b>Peaceful mode has no disasters</b> (4). Weather and seasons still happen there.</li>
+    <li><b>Plague</b> and <b>winter heating with wood</b> moved to the <a href="future.html">brainstorm</a> (5, 6); they are not
+      part of this plan.</li>
+  </ul>
+</div>
+
 <div class="note">
-  <p><b>The aim.</b> The game is rich in what you cause, but little happens to you that you didn't cause. Weather and
-  seasons give the year a rhythm you plan around (store wheat before winter, keep boats in port in storm season). Disasters
-  are rare shocks that test your logistics. Events give small stories with choices. Four rules guide all of it:</p>
-  <ol>
-    <li><b>Fair warning.</b> Nothing big hits without a sign first (smoke over a volcano, a forecast, a tremor), and
-      technologies make the warning longer.</li>
-    <li><b>Something to do about it.</b> Every hazard has a counter: a building, a technology, a habit (stockpiling,
-      rerouting), or the C.A.I.S. doing it for you.</li>
-    <li><b>Damage over destruction.</b> Most disasters damage buildings (they stop working until repaired with a little
-      material), rather than wiping them out. Only the rarest (volcano, meteor) destroy.</li>
-    <li><b>The same for everyone.</b> Computer nations live through the same weather and disasters, as the owner wants the
-      playing field equal; a nation hit hard may ask you for help (a chance for diplomacy).</li>
-  </ol>
+  <p><b>Four rules guide all of it.</b> (1) <b>Fair warning:</b> nothing big hits without a sign first, and technologies
+  make the warning longer. (2) <b>Something to do about it:</b> every hazard has a counter. (3) <b>Damage over
+  destruction</b>, except volcanoes and meteors. (4) <b>The same for everyone:</b> computer nations live through the same
+  weather and disasters; a nation hit hard may ask you for help.</p>
 </div>
 
-<h2>1 · The world's shape, and what it means for climate</h2>
+<h2>1 · How a world's climate is laid out</h2>
+<p>Real climate comes from four things: <b>how the world spins</b>, <b>how far its axis is tilted</b>, <b>how thick its air
+is</b>, and <b>whether it has oceans</b>. The game works out each world's climate from those same four, so every world gets
+the climate it really would have:</p>
 <div class="grid">
-  <div class="card"><h3>Warm middle, cold rim</h3>
-    <p>Each world in the game is a disk with its polar ice caps around the rim. So climate goes in rings: the
-    <b>middle is the tropics</b>, the <b>outer ring is the cold north</b>, the land between is temperate.</p>
-    <p>Seasons are felt <b>more strongly the closer to the rim</b>: a hard winter out there, barely any in the middle,
-    where seasons are <b>wet and dry</b> instead.</p>
-    <p>Deserts stay hot and dry, mountains are colder than the land round them.</p></div>
-  <div class="card"><h3>One season for the whole world</h3>
-    <p>A flat disk has no real north and south halves, so the whole world shares one season at a time (spring, summer,
-    autumn, winter), only stronger or weaker by ring. This keeps it easy to read: one season badge in the top bar.</p></div>
-  <div class="card"><h3>Other worlds</h3>
-    <ul>
-      <li><b>The Moon:</b> no air, so no weather. Instead: moonquakes, meteor showers, and solar storms (worse there, with no
-        air to shield it). Two-week "days" are left out (too slow for play).</li>
-      <li><b>Aries:</b> thin air: planet-wide <b>dust storms</b> (as on Mars), cold winters, no rain.</li>
-      <li><b>Terraforming</b> slowly brings rain and seasons to a world as it greens.</li>
-      <li><b>Galaxy worlds</b> (later): their own climate from the star and the world's kind (the galaxy already knows
-        temperature, air and water for each world).</li>
-    </ul></div>
+  <div class="card"><h3>Spinning worlds: bands</h3>
+    <p>A world that spins fairly fast (Earth, Aries) has climate in <b>bands</b> from the equator to each pole. The air
+    rises at the equator, sinks again in the dry belts, and circles round between them. These circulation cells decide
+    where it rains, where deserts form and which way the wind blows.</p>
+    <p><b>Faster spin or a bigger world means more, narrower bands</b>: Earth has 3 cells in each half; a big, fast
+    super-Earth may have <span class="num">4–6</span>, like Jupiter's stripes.</p>
+    <p class="sci">Hadley, Ferrel and polar cells; the number of jets grows with spin and size (the Rhines scale).</p></div>
+  <div class="card"><h3>Locked worlds: rings</h3>
+    <p>A world that keeps <b>one face to its star</b> (the galaxy's "eyeball worlds" around red dwarfs) has its climate in
+    <b>rings</b> round the point right under the star: a hot centre with a storm that never ends, then a temperate ring
+    where life is possible, then frozen land all the way round the night side. The wind always blows in from the dark side.</p>
+    <p class="sci">Tidally locked planets such as Proxima b: climate models show a permanent storm under the star and
+    climate in rings round it.</p></div>
+  <div class="card"><h3>Very slow spinners: one great cell</h3>
+    <p>A world that turns very slowly under thick air (Greenhouse worlds, like Venus) has almost no climate differences
+    at all: the air carries heat everywhere, so it's the same baking temperature from pole to equator, day and night.
+    Its <b>cloud tops</b> race round the world while the ground is calm.</p>
+    <p class="sci">Venus: about the same 460 °C everywhere; its upper clouds circle the planet in 4 days ("super-rotation").</p></div>
+  <div class="card"><h3>Tilt makes seasons</h3>
+    <p>Seasons come from the <b>tilt</b> of the axis, not from distance to the star. When one half of the world leans towards
+    the star it has summer while <b>the other half has winter</b>. So on Earth the <b>top half and bottom half have opposite
+    seasons</b>, and the tropics have wet and dry seasons instead.</p>
+    <p>Little tilt: hardly any seasons. Big tilt (like Uranus, which lies on its side): extreme seasons with months of
+    daylight and darkness at the poles.</p>
+    <p class="sci">Earth's tilt is 23.4°; Mars 25°; Venus almost none; Uranus 98°.</p></div>
+  <div class="card"><h3>Air and oceans</h3>
+    <p><b>No air</b> (the Moon): no weather at all, just sun and shadow. <b>Thin air</b> (Aries): dust, frost, no rain.
+    <b>Thick air</b>: milder differences, stronger storms. <b>Oceans</b> soften the climate near coasts; the middle of a
+    continent has harsher winters and summers.</p></div>
+  <div class="card"><h3>Seen on the map</h3>
+    <p>Map view gets a <b>Climate</b> overlay (a toggle) showing the bands, coloured like a real climate map. Each world's
+    card in the space and galaxy views gets a line on its climate.</p></div>
 </div>
 
-<h2>2 · Seasons</h2>
-<p>A year of four seasons. The game already has a year (the home world circles the Sun every <span class="num">12
-minutes</span>), but 3-minute seasons feel too quick to plan around, so the draft gives seasons their own clock: a
-<b>year of <span class="num">32 minutes</span></b>, <span class="num">8 minutes</span> a season (question 1). A small badge
-in the top bar shows the season and the time left (e.g. "❄ Winter · 2:10 left"); tapping it shows the forecast.</p>
-<table>
-  <tr><th>Season</th><th>Farms</th><th>Haulers, troops, vehicles</th><th>Likelier hazards</th><th>Look</th></tr>
-  <tr><td>🌱 Spring</td><td>Sowing <span class="num">+50%</span> faster; wheat normal</td><td>Off-road mud: off-road speed <span class="num">−15%</span> (roads unaffected)</td><td>Floods (snowmelt) near coasts</td><td>Brighter greens, blossom dots</td></tr>
-  <tr><td>☀ Summer</td><td>Wheat <span class="num">+15%</span></td><td>Normal</td><td>Heatwave, drought, wildfire</td><td>Yellower grass, heat shimmer in deserts</td></tr>
-  <tr><td>🍂 Autumn</td><td>Harvest: wheat <span class="num">+25%</span></td><td>Normal</td><td>Storms at sea, hurricanes</td><td>Orange and red tints on forests</td></tr>
-  <tr><td>❄ Winter</td><td>Wheat falls by ring: <span class="num">−80%</span> at the rim, <span class="num">−40%</span> in the temperate ring, none in the middle</td><td>Off-road speed <span class="num">−30%</span> in the outer ring; troops attacking in winter lose <span class="num">+20%</span> more and march slower</td><td>Blizzards; ports in the outer ring freeze</td><td>Snow spreads in from the rim, frozen coasts</td></tr>
-</table>
+<h2>2 · Earth: the bands and their biomes</h2>
+<p>The map is a disk with the north pole at the top and the south pole at the bottom (as now), so the bands run
+<b>across</b> the map, mirrored above and below the equator. The middle row is the equator. Real deserts are not random:
+they sit in the dry belts, behind mountains, and deep inside continents; the game's deserts would be laid out the same way.</p>
+<div class="tablewrap"><table>
+  <tr><th>Band (from the middle row out)</th><th>Real latitude</th><th>Biomes</th><th>Climate</th><th>In the game</th></tr>
+  <tr><td>Equatorial</td><td>0–10°</td><td><b>Rainforest</b> (new), swamp (new)</td><td>Hot and wet all year, rain nearly every day</td><td>Wheat <span class="num">+10%</span>, huge forests (lots of wood), off-road haulers slower in rainforest</td></tr>
+  <tr><td>Tropical</td><td>10–23°</td><td><b>Savanna</b> (new), monsoon forest</td><td>Hot; one wet season, one dry season</td><td>Big harvest in the wet season, little in the dry; hurricanes form over the sea here</td></tr>
+  <tr><td>Dry belt</td><td>~20–35°</td><td><b>Desert</b> (as now), scrub</td><td>Hot, almost no rain, cold nights</td><td>Desert farming as now (slow, half the wheat); sandstorms; solar power at its best (later)</td></tr>
+  <tr><td>Temperate</td><td>35–55°</td><td><b>Grassland</b> (as now), <b>temperate forest</b> (new), Mediterranean scrub on west coasts</td><td>Four clear seasons</td><td>The best farmland; storms move through from the west</td></tr>
+  <tr><td>Subarctic</td><td>55–66°</td><td><b>Taiga</b> (pine forest, new)</td><td>Long hard winters, short summers</td><td>Wood plentiful; wheat only in summer; ports freeze in winter</td></tr>
+  <tr><td>Polar</td><td>66°+</td><td><b>Tundra</b> (new), then the <b>polar ice caps</b> (as now)</td><td>Frozen most of the year</td><td>No farming on tundra; ice drills as now on the caps</td></tr>
+  <tr><td>Any band, high up</td><td>-</td><td><b>Mountains</b> (as now), snow-capped</td><td>Colder the higher; rain on the windward side, a <b>rain shadow</b> behind</td><td>Deserts can form behind mountain ranges</td></tr>
+</table></div>
 <div class="grid">
-  <div class="card"><h3>Winter is the heart of it</h3>
-    <p><b>Heating:</b> in winter each settlement in the outer and temperate rings burns a little <b>wood</b> (or oil, or
-    power once those exist) to keep warm: <span class="num">0.01 wood a second per 10 people</span>. A use for wood all game
-    long. Short of fuel, people leave the coldest towns first.</p>
-    <p><b>Stockpiling:</b> storage starts to matter: Refrigeration (+50% wheat storage, already in the game) becomes a real
-    winter technology, and a <b>Granary</b> building (early, cheap) adds wheat storage.</p>
-    <p><b>Frozen ports:</b> sea routes from a port in the outer ring stop in deep winter unless an <b>icebreaker</b> is on the
-    route (comes with Steamships). Trains and planes keep running, so rail becomes worth building in the north.</p>
-    <p><b>War:</b> attacking in winter is costly (the "Russian winter"): defenders get the advantage.</p></div>
-  <div class="card"><h3>The tropics: wet and dry</h3>
-    <p>In the middle ring, "summer" is the <b>dry season</b> (wheat <span class="num">−10%</span>, drought likelier) and
-    "winter" the <b>wet season</b> (wheat <span class="num">+10%</span>, floods and storms likelier). No snow, no heating.</p></div>
-  <div class="card"><h3>What the computer nations and the C.A.I.S. do</h3>
-    <p>Nations stock wheat and wood before winter and avoid starting wars in it (less often on harder modes). The
-    C.A.I.S. does the same for you when its economy commands are on: keeps a winter reserve, warms towns, keeps boats in
-    port when a storm is forecast.</p></div>
+  <div class="card"><h3>Winds</h3>
+    <p>Near the equator the <b>trade winds</b> blow from the east, so tropical weather drifts <b>right to left</b>; in the
+    temperate bands the <b>westerlies</b> carry storms <b>left to right</b>; near the poles the wind is from the east again.
+    Sailboats (and planes) go a little faster with the wind behind them.</p></div>
+  <div class="card"><h3>The rain belt</h3>
+    <p>The band of tropical rain at the equator <b>follows the sun</b>: in the northern summer it moves up towards the top
+    half, bringing the wet season (monsoon) there, and in the southern summer it moves down.</p>
+    <p class="sci">The Intertropical Convergence Zone and the monsoons.</p></div>
+  <div class="card"><h3>Existing maps</h3>
+    <p>New maps would be made with the bands and biomes. An existing game keeps its land and sea exactly as they are; the
+    open question is whether its ground gets the new biomes painted on (see the questions).</p></div>
 </div>
 
-<h2>3 · Weather</h2>
-<p>Not a tile-by-tile simulation (too costly for big realms and several worlds). Instead each world has a handful of
-<b>weather systems</b>: soft round areas, <span class="num">40 to 200 tiles</span> across, that drift across the map with
-the wind, grow, and fade. At most <span class="num">6</span> at a time per world, more in their own season. The game checks
-them about once a second and keeps a coarse map (one value per <span class="num">16 × 16</span> tiles) that haulers and
-vehicles read, so the cost stays tiny however big the realm.</p>
-<table>
-  <tr><th>Weather</th><th>Where and when</th><th>Effect</th><th>Look</th></tr>
-  <tr><td>🌧 Rain</td><td>Anywhere with air, most in spring and the wet season</td><td>Fields under it grow <span class="num">+20%</span>; off-road haulers <span class="num">−10%</span>; puts out wildfires</td><td>Grey cloud shadow, slanted rain streaks close up</td></tr>
-  <tr><td>⛈ Storm</td><td>Over sea and coasts, autumn most</td><td>Boats on routes through it slow to <span class="num">half</span> or wait in port; propeller planes are grounded (jets fly above it); lightning may start a fire or knock out a power plant for <span class="num">30 s</span> (lightning rods with Electricity stop that)</td><td>Dark swirling cloud, flashes</td></tr>
-  <tr><td>🌀 Hurricane</td><td>Forms over warm sea in late summer and autumn, moves onto coasts</td><td>Like a storm but worse: boats in it must reach port; buildings on the coast in its path may be damaged; floods coasts</td><td>A big spiral with an eye, drawn on the map view too</td></tr>
-  <tr><td>❄ Snow / blizzard</td><td>Outer ring in winter; blizzards are short and fierce</td><td>Off-road <span class="num">−30%</span> (blizzard: everything <span class="num">−50%</span>, roads included); planes grounded in a blizzard</td><td>Snow tint on the ground, flakes close up</td></tr>
-  <tr><td>🌫 Fog</td><td>Coasts and valleys, mornings of autumn</td><td>Planes slow to land; attackers can't see defenders: surprise attacks into fog get <span class="num">+10%</span></td><td>Soft white veil</td></tr>
-  <tr><td>🔥 Heatwave</td><td>Summer, deserts and the temperate ring</td><td>Wheat <span class="num">−20%</span> under it; people use more water (later, if water becomes a resource); wildfire risk up</td><td>Orange tint, shimmer</td></tr>
-  <tr><td>🏜 Sandstorm / dust storm</td><td>Deserts (home), the whole of Aries</td><td>Haulers and troops <span class="num">−40%</span>; solar collectors (later) produce less; on Aries a big one can cover the planet for a few minutes</td><td>Brown haze sweeping across</td></tr>
-</table>
+<h2>3 · Seasons</h2>
+<p>A year of four seasons, <b>8 minutes each</b> (32 minutes a year on Earth). The top and bottom halves have opposite
+seasons. A small badge in the top bar shows the season where you are looking (e.g. "❄ Winter · north · 2:10 left");
+tapping it shows the forecast. On other worlds a year lasts as long as it really would compared with Earth's (Aries' year
+is nearly twice as long, so its seasons last about <span class="num">15 minutes</span>).</p>
+<div class="tablewrap"><table>
+  <tr><th>Season (temperate and colder bands)</th><th>Farms</th><th>Movement</th><th>Likelier weather and disasters</th><th>Look</th></tr>
+  <tr><td>🌱 Spring</td><td>Sowing <span class="num">+50%</span> faster</td><td>Thaw: off-road mud <span class="num">−15%</span></td><td>Tornadoes in grassland, floods from melting snow</td><td>Fresh greens, blossom</td></tr>
+  <tr><td>☀ Summer</td><td>Wheat <span class="num">+15%</span></td><td>Normal</td><td>Thunderstorms, heatwaves, drought, wildfire</td><td>Yellowing grass, shimmer</td></tr>
+  <tr><td>🍂 Autumn</td><td>Harvest <span class="num">+25%</span></td><td>Normal</td><td>Hurricanes (late summer to autumn), fog</td><td>Orange and red forests</td></tr>
+  <tr><td>❄ Winter</td><td>Wheat <span class="num">−40%</span> temperate, <span class="num">−80%</span> subarctic, none on tundra</td><td>Snow: off-road <span class="num">−30%</span>; armies attacking lose <span class="num">+20%</span> more</td><td>Blizzards, frozen ports in the subarctic</td><td>Snow spreading from the pole, ice on the coasts</td></tr>
+</table></div>
+<div class="grid">
+  <div class="card"><h3>The tropics</h3>
+    <p>No winter. When the rain belt is over them: <b>wet season</b> (wheat <span class="num">+20%</span>, floods); when
+    it's away: <b>dry season</b> (wheat <span class="num">−20%</span>, drought and wildfire risk). The equatorial band is wet all
+    year.</p></div>
+  <div class="card"><h3>Planning for winter</h3>
+    <p>With 8-minute seasons and a real winter, <b>stockpiling</b> matters: a <b>Granary</b> (new, early, cheap) stores more
+    wheat, and Refrigeration (+50% wheat storage, already in the game) becomes a key technology. Frozen northern ports stop
+    their sea routes unless an <b>icebreaker</b> is on the route (comes with Steamships); trains and planes keep running.
+    Attacking in winter is costly, so defenders have the edge.</p></div>
+  <div class="card"><h3>Nations and the C.A.I.S.</h3>
+    <p>Computer nations stock wheat before winter and rarely start wars in it. The C.A.I.S. does it for you when its economy
+    commands are on: keeps a winter reserve, keeps boats in port when a storm is forecast.</p></div>
+</div>
+
+<h2>4 · Weather on Earth</h2>
+<p>Weather comes as a handful of <b>weather systems</b> per world, soft areas <span class="num">40–200 tiles</span> across that
+form where they really would, drift with the winds of their band, grow and fade (at most <span class="num">6–8</span> at a
+time). The game checks them about once a second and keeps a coarse map (one value per <span class="num">16 × 16</span> tiles)
+that haulers and vehicles read, so the cost stays tiny however big the realm.</p>
+<div class="tablewrap"><table>
+  <tr><th>Weather</th><th>Where and when (as in reality)</th><th>Effect</th></tr>
+  <tr><td>🌧 Frontal rain</td><td>Temperate bands, any season, most in autumn and winter; moves left to right with the westerlies</td><td>Fields under it <span class="num">+20%</span>; off-road haulers <span class="num">−10%</span>; puts out wildfires</td></tr>
+  <tr><td>⛈ Thunderstorm</td><td>Over warm land in summer, every afternoon in the equatorial band</td><td>Lightning may start a wildfire or knock a power plant out for <span class="num">30 s</span> (lightning rods with Electricity stop it); propeller planes go round it</td></tr>
+  <tr><td>🌀 Hurricane</td><td>Forms over warm sea in the <b>tropical band, never on the equator itself</b>, in late summer and autumn of that half; drifts right to left, then curves towards the pole; dies over land or cold sea</td><td>Boats must reach port; coastal buildings in its path may be damaged; storm surge floods low coasts</td></tr>
+  <tr><td>🌪 Tornado</td><td>Temperate grassland in spring, where warm wet air meets cold dry air; short and narrow</td><td>Damages what lies along a thin track</td></tr>
+  <tr><td>❄ Snow / blizzard</td><td>Subarctic and polar bands and mountains in winter; temperate band in deep winter</td><td>Off-road <span class="num">−30%</span>; blizzard: everything <span class="num">−50%</span>, roads included, planes grounded</td></tr>
+  <tr><td>🌫 Fog</td><td>Cold coasts, valleys, autumn and winter mornings</td><td>Planes slow to land; attacks into fog <span class="num">+10%</span> surprise</td></tr>
+  <tr><td>🔥 Heatwave</td><td>Dry belt and temperate band in summer</td><td>Wheat <span class="num">−20%</span> under it; wildfire risk up</td></tr>
+  <tr><td>🏜 Sandstorm</td><td>Deserts, most in spring</td><td>Haulers and troops <span class="num">−40%</span></td></tr>
+  <tr><td>🌧 Monsoon</td><td>Tropical band, when the rain belt arrives</td><td>Weeks of rain in a few minutes: big harvests, floods on low land</td></tr>
+</table></div>
 <div class="grid">
   <div class="card"><h3>How it shows</h3>
-    <p>Zoomed in: rain streaks, snowflakes, lightning, cloud shadows moving over the land, a snow cover creeping in from
-    the rim. Zoomed out (map view): weather systems as soft shapes with an icon. Space view: clouds over the planet (they're
-    already drawn on galaxy worlds), the snow line on the home world.</p>
-    <p>Sound (later, with the owner's recordings): rain and wind while zoomed in.</p></div>
+    <p>Zoomed in: rain streaks, snowflakes, lightning, cloud shadows drifting over the land, snow cover creeping in from the
+    pole in winter. Map view: weather systems as soft shapes with an icon, hurricanes as spirals. Space view: clouds over the
+    planet. Sound later, from the owner's own recordings.</p></div>
   <div class="card"><h3>Forecasts</h3>
-    <p>Without technology you see weather only when it arrives. <b>Meteorology</b> (already a red draft on the tech tree,
-    after Radio) gives a forecast: what's coming in the next season and a storm's path on the map. Satellites (after
-    Spaceflight) make it exact.</p></div>
-  <div class="card"><h3>Haulers don't reroute for weather</h3>
-    <p>Weather is short; routes stay as they are and haulers simply go slower through it (cheap, and steady). Boats and
-    planes are the exception: they wait in port for a storm on their route.</p></div>
+    <p>At first you see weather only when it arrives. <b>Meteorology</b> (a red draft on the tech tree, after Radio) gives a
+    forecast and a hurricane's path on the map; <b>weather satellites</b> (after Spaceflight) make it exact.</p></div>
+  <div class="card"><h3>Routes stay put</h3>
+    <p>Haulers don't reroute for weather: they go slower through it (cheap, and steady). Boats and planes wait in port for a
+    storm on their route.</p></div>
 </div>
 
-<h2>4 · Natural disasters</h2>
-<p>Rare: on average one somewhere on your worlds every <span class="num">15 to 20 minutes</span>, never two big ones at once
-near the same territory, and none in the first <span class="num">20 minutes</span> of a new game. Each comes with a warning
-that technology lengthens, and each has a counter.</p>
+<h2>5 · The other worlds</h2>
 <div class="grid">
-  <div class="card"><h3>🌋 Volcano</h3><span class="tag bad">destroys</span>
-    <p><b>Where:</b> a few dormant volcanoes are placed on mountain ranges when the map is made (shown as peaks with a crater).</p>
-    <p><b>Warning:</b> smoke and small tremors for <span class="num">2–5 minutes</span> before it erupts.</p>
-    <p><b>What happens:</b> lava flows down the slopes for a while and turns the tiles it covers to bare rock, destroying
-    what's there; ash falls downwind (wheat <span class="num">−50%</span> for a season).</p>
-    <p><b>Afterwards:</b> the ash makes the soil rich: fields there <span class="num">+30%</span> for <span class="num">2 years</span>; the cooled lava is good stone.</p>
-    <p><b>Counter:</b> don't build on the slopes; evacuate (a button moves people out); later, lava channels (Masonry) steer it.</p></div>
-  <div class="card"><h3>🌐 Earthquake</h3><span class="tag warn">damages</span>
-    <p><b>Where:</b> along fault lines placed at map creation (mostly near mountains and coasts), shown once you have
-    seismographs.</p>
-    <p><b>Warning:</b> none at first; <span class="num">10–30 s</span> of warning with seismographs.</p>
-    <p><b>What happens:</b> buildings in a circle are damaged (the closer, the likelier), roads crack (slow until mended),
-    bridges may go. A strong quake under the sea sends a <b>tsunami</b> onto the nearest coasts a little later.</p>
-    <p><b>Counter:</b> quake-proof building (a technology: −70% damage); repairs are cheap.</p></div>
-  <div class="card"><h3>🌊 Flood</h3><span class="tag warn">damages</span>
-    <p><b>Where:</b> low land by the sea, in spring, the wet season, hurricanes and tsunamis.</p>
-    <p><b>Warning:</b> a forecast, or the storm itself.</p>
-    <p><b>What happens:</b> water spreads over the low coast for a minute or two: fields there give nothing that season,
-    settlements lose some stock, roads under water close.</p>
-    <p><b>Counter:</b> <b>sea walls</b>: the game's walls built along a coast hold the water back.</p></div>
-  <div class="card"><h3>🔥 Wildfire</h3><span class="tag warn">damages</span>
-    <p><b>Where:</b> forests (wood deposits) and dry grass, in summer and heatwaves, or started by lightning.</p>
-    <p><b>What happens:</b> it spreads tile by tile with the wind, burning forest (wood deposits shrink, then grow back
-    over a few years) and damaging buildings. Rain puts it out.</p>
-    <p><b>Counter:</b> roads, water and cleared land are firebreaks; troops can be sent to fight it (like sending them at the Kraal);
-    later, fire stations.</p></div>
-  <div class="card"><h3>🏜 Drought</h3><span class="tag warn">slow</span>
-    <p><b>Where:</b> a region, in summer or the dry season, lasting a whole season.</p>
-    <p><b>What happens:</b> wheat there <span class="num">−50%</span>; fields at the edge of deserts may turn to desert for a while.</p>
-    <p><b>Counter:</b> Irrigation (already in the game) halves the loss; stockpiles; buying wheat.</p></div>
-  <div class="card"><h3>🦠 Plague</h3><span class="tag warn">spreads</span>
-    <p><b>Where:</b> starts in a big, crowded settlement.</p>
-    <p><b>What happens:</b> the town loses people slowly and works slower; it spreads along roads with your haulers to
-    the next towns, and to nations you trade with.</p>
-    <p><b>A choice:</b> <i>quarantine</i> the town (its roads close, haulers stay out: it stops spreading but trade stops)
-    or <i>keep it open</i>.</p>
-    <p><b>Counter:</b> Medicine (a red draft on the tech tree) shortens it and slows its spread.</p></div>
-  <div class="card"><h3>☄ Meteor strike</h3><span class="tag bad">destroys</span> <span class="tag good">gift</span>
-    <p><b>Where:</b> anywhere, any world (more often on airless ones). Small and rock-only: nothing to do with the Kraal
-    (whose own asteroid stays a special event).</p>
+  <div class="card"><h3>The Moon</h3>
+    <p><b>No air: no weather, no seasons</b> (its tilt is tiny). Instead:</p>
+    <ul>
+      <li><b>Meteor strikes</b>, far more often than on Earth (nothing burns them up): each leaves <b>a new crater</b> on the map.</li>
+      <li><b>Moonquakes</b>: small, but they shake for a long time.</li>
+      <li><b>Solar storms</b> hit hardest here (no air, no magnetic field).</li>
+      <li>Ice stays only in the dark craters at the poles (as now).</li>
+    </ul>
+    <p class="sci">The Moon's tilt is 1.5°; Apollo seismometers recorded shallow moonquakes lasting over 10 minutes.</p></div>
+  <div class="card"><h3>Aries (like Mars)</h3>
+    <p>Thin carbon-dioxide air, bands like Earth's but <b>dry</b>, and seasons about twice as long.</p>
+    <ul>
+      <li><b>Dust devils</b> every summer afternoon; <b>dust storms</b> that can grow to cover the whole planet for a few
+        minutes (most often in the southern summer). Everything slows; sunlight dims.</li>
+      <li><b>No rain</b>: frost and thin carbon-dioxide snow at night and near the poles.</li>
+      <li><b>The ice caps grow in winter and shrink in summer</b> as frozen carbon dioxide comes and goes.</li>
+      <li><b>Marsquakes</b>, and <b>meteors</b> more often than on Earth (thin air), leaving craters.</li>
+    </ul>
+    <p class="sci">Mars: global dust storms (2018), seasonal CO₂ polar caps, quakes recorded by InSight.</p></div>
+  <div class="card"><h3>As a world is terraformed</h3>
+    <p>As a Terraformer thickens the air, the world's climate changes stage by stage: dust storms calm, the first rain falls,
+    then it gets Earth-like bands and weather.</p></div>
+</div>
+
+<h2>6 · Worlds of the galaxy (for later, when they can be reached)</h2>
+<p>Each kind of world in the galaxy gets the climate and hazards it really would have:</p>
+<div class="tablewrap"><table>
+  <tr><th>Kind of world</th><th>Climate layout</th><th>Weather and hazards</th></tr>
+  <tr><td>Earth-like, lifeless sea world</td><td>Bands, like Earth; more bands if it is bigger or spins faster (super-Earths)</td><td>Earth's weather; on a super-Earth thicker air, stronger storms</td></tr>
+  <tr><td>Ocean world, hycean world</td><td>Bands with almost no land; very even temperatures</td><td>Giant long-lived hurricanes; huge waves; floating habitats only</td></tr>
+  <tr><td>Desert world</td><td>Bands, mostly dry</td><td>Planet-wide sandstorms, scorching days, freezing nights</td></tr>
+  <tr><td>Cold desert (like Mars)</td><td>Bands</td><td>As Aries</td></tr>
+  <tr><td>Tundra world</td><td>Bands, with only a thin temperate strip at the equator</td><td>Blizzards, glaciers moving, short summers</td></tr>
+  <tr><td>Ice world, ice shell over an ocean</td><td>Barely any</td><td>Ice geysers and cryovolcanoes, ice quakes, cracks opening in the shell</td></tr>
+  <tr><td>Eyeball world</td><td><b>Rings</b> round the point under its star</td><td>A permanent storm at the centre, steady wind from the dark side, ice pushing in from the night side</td></tr>
+  <tr><td>Greenhouse world (like Venus)</td><td>None: the same everywhere</td><td>Acid rain that never reaches the ground, crushing heat; cloud-top habitats only</td></tr>
+  <tr><td>Hazy methane world (like Titan)</td><td>Bands, slow seasons</td><td>Methane rain and rivers, methane lakes that come and go with the seasons</td></tr>
+  <tr><td>Volcanic moon (like Io)</td><td>Barely any</td><td>Constant eruptions and lava flows</td></tr>
+  <tr><td>Barren rock, iron world, stripped core</td><td>None (no air)</td><td>Meteor strikes, quakes, solar storms</td></tr>
+  <tr><td>Scorched world, lava world</td><td>Rings or bands of molten and solid ground</td><td>Lava surges; metal "snow" on the night side</td></tr>
+  <tr><td>Carbon world</td><td>Depends on air</td><td>Tar rain, soot storms</td></tr>
+  <tr><td>Two-sun worlds</td><td>Bands</td><td>Irregular seasons as the two stars move</td></tr>
+  <tr><td>Big-tilt worlds</td><td>Bands that swing through the year</td><td>Extreme seasons: long polar day and night</td></tr>
+  <tr><td>Rogue planet</td><td>None</td><td>Dark and frozen; nothing but quakes</td></tr>
+</table></div>
+
+<h2>7 · Natural disasters</h2>
+<p>Rare: on average one somewhere on your worlds every <span class="num">15–20 minutes</span>, never two big ones near the same
+territory at once, none in a new game's first <span class="num">20 minutes</span>, and <b>none on Peaceful</b>. Each comes
+with a warning that technology lengthens, and each has a counter.</p>
+<div class="grid">
+  <div class="card"><h3>🌋 Volcano</h3><span class="tag bad">destroys</span> <span class="tag">Earth</span>
+    <p><b>Where:</b> placed as real volcanoes are: along plate boundaries (chains near coasts and mountain ranges) and a few
+    hotspots in mid-ocean (island chains).</p>
+    <p><b>Warning:</b> smoke and small tremors for <span class="num">2–5 minutes</span>.</p>
+    <p><b>What happens:</b> lava flows downhill, turning what it covers to bare rock and destroying it; ash falls downwind,
+    wheat <span class="num">−50%</span> for a season.</p>
+    <p><b>Afterwards:</b> rich soil (fields <span class="num">+30%</span> for 2 years); the cooled lava is good stone.</p>
+    <p><b>Counter:</b> don't build on the slopes; evacuate; later, lava channels.</p></div>
+  <div class="card"><h3>🌐 Earthquake</h3><span class="tag warn">damages</span> <span class="tag">Earth, Aries, Moon</span>
+    <p><b>Where:</b> along fault lines on the plate boundaries (on Earth), anywhere but weaker on the Moon and Aries.</p>
+    <p><b>Warning:</b> none at first; <span class="num">10–30 s</span> with seismographs.</p>
+    <p><b>What happens:</b> buildings in a circle damaged (more near the middle), roads cracked, bridges may go. A quake under
+    the sea sends a <b>tsunami</b> onto nearby coasts a little later.</p>
+    <p><b>Counter:</b> quake-proof building (−70% damage).</p></div>
+  <div class="card"><h3>🌊 Flood</h3><span class="tag warn">damages</span> <span class="tag">Earth</span>
+    <p><b>Where:</b> low coast, from hurricane storm surges, tsunamis, monsoons and spring melt.</p>
+    <p><b>What happens:</b> water over the low coast for a minute or two: fields lost for the season, settlements lose some
+    stock, roads under water close.</p>
+    <p><b>Counter:</b> walls built along a coast act as sea walls.</p></div>
+  <div class="card"><h3>🔥 Wildfire</h3><span class="tag warn">damages</span> <span class="tag">Earth</span>
+    <p><b>Where:</b> savanna, temperate forest, taiga and Mediterranean scrub in the dry season or a heatwave; started by
+    lightning.</p>
+    <p><b>What happens:</b> spreads with the wind, burning forest (it grows back over a few years) and damaging buildings.
+    Rain puts it out.</p>
+    <p><b>Counter:</b> roads, water and cleared land stop it; troops can be sent to fight it.</p></div>
+  <div class="card"><h3>🏜 Drought</h3><span class="tag warn">slow</span> <span class="tag">Earth</span>
+    <p><b>Where:</b> the tropical and dry-belt edges when the rains fail; lasts a season.</p>
+    <p><b>What happens:</b> wheat <span class="num">−50%</span>; desert creeps a little into the land at its edge.</p>
+    <p><b>Counter:</b> Irrigation (in the game) halves the loss; granaries; buying wheat.</p></div>
+  <div class="card"><h3>🌀 Hurricane, 🌪 tornado, ❄ blizzard</h3><span class="tag warn">damages</span> <span class="tag">Earth</span>
+    <p>The worst of the weather above counts as a disaster when it hits your land: damage along its path.</p></div>
+  <div class="card"><h3>☄ Meteor strike</h3><span class="tag bad">destroys</span> <span class="tag good">gift</span> <span class="tag">every world</span>
+    <p><b>Where:</b> anywhere; <b>far more often on the Moon</b> and Aries (little or no air), rarely on Earth. Rock only:
+    nothing to do with the Kraal.</p>
     <p><b>Warning:</b> by telescope level, like the Kraal's asteroid but kinder.</p>
-    <p><b>What happens:</b> a small crater; what stood there is gone.</p>
-    <p><b>Afterwards:</b> it leaves a new iron, cobalt or (rarely) uranium deposit.</p></div>
-  <div class="card"><h3>☀ Solar storm</h3><span class="tag warn">switches off</span>
-    <p><b>Where:</b> every world at once; worst on airless worlds and in space.</p>
-    <p><b>Warning:</b> telescopes see the flare <span class="num">30 s to 2 min</span> ahead.</p>
+    <p><b>What happens:</b> what stood there is gone, and <b>a new crater is left on the map</b>.</p>
+    <p><b>Afterwards:</b> sometimes a new iron, cobalt or (rarely) uranium deposit in the crater.</p></div>
+  <div class="card"><h3>☀ Solar storm</h3><span class="tag warn">switches off</span> <span class="tag">every world</span>
+    <p><b>Warning:</b> telescopes see the flare <span class="num">30 s–2 min</span> ahead.</p>
     <p><b>What happens:</b> for <span class="num">1–2 minutes</span> computers (and the C.A.I.S.), self-driving haulers and
-    electric trucks stop; rockets in flight lose their hand-flight navigation; space stations' people can't work.
-    Northern lights over the rim.</p>
-    <p><b>Counter:</b> shielding (a late technology) for computers and stations.</p></div>
-  <div class="card"><h3>Other worlds' own disasters</h3>
-    <p><b>Moon:</b> moonquakes, meteor showers (several small strikes), solar storms. <b>Aries:</b> the great dust storm
-    (weeks on Mars, a few minutes here: everything slows, power from the sun fails). <b>Vulcan</b> (if ever settled):
-    lava surges.</p></div>
+    electric trucks stop; worst on the Moon and in space. Northern and southern lights over the poles.</p>
+    <p><b>Counter:</b> shielding (a late technology).</p></div>
+  <div class="card"><h3>🟤 Global dust storm</h3><span class="tag warn">slows</span> <span class="tag">Aries</span>
+    <p>A regional storm that grows until it covers the planet for a few minutes: everything slows, power from sunlight
+    fails, landing rockets wait.</p></div>
 </div>
 <div class="note">
-  <p><b>Damage and repair.</b> A damaged building shows cracks and a red spanner; it doesn't work until a hauler brings
-  <span class="num">10%</span> of its price in stone and wood and the builders fix it (like a small construction site). The
-  C.A.I.S. repairs by itself. Destroyed buildings are simply gone (no refund), as with war.</p>
+  <p><b>Damage and repair.</b> A damaged building shows cracks and a red spanner; it stops working until a hauler brings
+  <span class="num">10%</span> of its price in stone and wood and the builders fix it. The C.A.I.S. repairs by itself. Destroyed
+  buildings are gone with nothing back, as in war.</p>
 </div>
 
-<h2>5 · Events (small stories, often with a choice)</h2>
-<p>About one every <span class="num">8–12 minutes</span>, shown as a lasting notice with buttons (as the nations' answers
-are now). Most are good or mixed; they make the world feel alive.</p>
+<h2>8 · Events (small stories, often with a choice)</h2>
+<p>About one every <span class="num">8–12 minutes</span>, shown as a lasting notice with buttons. Most are good or mixed.</p>
 <div class="grid">
   <div class="card"><h3>Good</h3>
     <ul>
       <li><b>Bumper harvest</b> in one territory: double wheat for a season.</li>
-      <li><b>Gold rush:</b> a new gold deposit found; people flock in (+people, but they need housing).</li>
-      <li><b>Migrants</b> arrive at a border town: take them in (more people, more wheat eaten) or turn them away.</li>
-      <li><b>A comet</b> crosses the sky (visible in the space view): research <span class="num">+10%</span> for a while.</li>
-      <li><b>A shipwreck</b> washes up: free goods on the coast for a hauler to fetch.</li>
+      <li><b>Gold rush:</b> a new gold deposit found; people flock in.</li>
+      <li><b>Migrants</b> at a border town: take them in or turn them away.</li>
+      <li><b>A comet</b> in the sky: research <span class="num">+10%</span> for a while.</li>
+      <li><b>A shipwreck</b> washes up: free goods for a hauler to fetch.</li>
     </ul></div>
   <div class="card"><h3>Mixed, with a choice</h3>
     <ul>
-      <li><b>A nation hit by a disaster</b> asks for help: send wheat or stone (opinion up a lot) or ignore it.</li>
-      <li><b>Locals pray for rain</b> in a drought: pay for a festival (gold, happiness later) or not.</li>
-      <li><b>Bandits</b> raid a hauler road: send troops (a small fight) or pay them off.</li>
-      <li><b>A strange signal</b> from deep space (once the telescope is high): sets up later alien content.</li>
+      <li><b>A nation hit by a disaster</b> asks for help: send goods (opinion up a lot) or ignore it.</li>
+      <li><b>Bandits</b> on a hauler road: send troops or pay them off.</li>
+      <li><b>A strange signal</b> from deep space (with a high telescope): sets up later alien content.</li>
     </ul></div>
   <div class="card"><h3>Bad</h3>
     <ul>
       <li><b>Pests</b> in one territory's fields: wheat <span class="num">−30%</span> for a season.</li>
       <li><b>Mine collapse:</b> one mine stops until repaired.</li>
-      <li><b>Strike:</b> haulers of a territory stop for a minute unless you pay a little gold.</li>
+      <li><b>Strike:</b> a territory's haulers stop for a minute unless you pay a little gold.</li>
     </ul></div>
 </div>
 
-<h2>6 · Technologies and buildings that answer it</h2>
-<table>
+<h2>9 · Technologies and buildings that answer it</h2>
+<div class="tablewrap"><table>
   <tr><th>When</th><th>Technology / building</th><th>What it does</th></tr>
-  <tr><td>Start</td><td>Granary (building)</td><td>+wheat storage; the first answer to winter.</td></tr>
-  <tr><td>Early</td><td>Irrigation (in the game)</td><td>Halves drought losses.</td></tr>
-  <tr><td>Middle ages</td><td>Masonry (in the game)</td><td>Walls on the coast act as sea walls; lava channels.</td></tr>
-  <tr><td>Steam</td><td>Steamships (in the game)</td><td>Icebreakers keep northern sea routes open in winter.</td></tr>
-  <tr><td>Electricity</td><td>Lightning rods (free with it)</td><td>Lightning no longer knocks out power plants or starts fires near your buildings.</td></tr>
-  <tr><td>Electricity</td><td>Refrigeration (in the game)</td><td>+50% wheat storage: the big winter answer.</td></tr>
-  <tr><td>Radio</td><td>Meteorology (red draft)</td><td>Forecasts a season ahead; storm paths on the map.</td></tr>
-  <tr><td>Radio</td><td>Seismographs (designed for the Gravemaw)</td><td>Shows fault lines; 10–30 s quake warning.</td></tr>
+  <tr><td>Start</td><td>Granary (new building)</td><td>More wheat storage: the first answer to winter.</td></tr>
+  <tr><td>Early</td><td>Irrigation (in the game)</td><td>Halves drought losses; farms in the dry belt.</td></tr>
+  <tr><td>Middle ages</td><td>Masonry (in the game)</td><td>Walls on the coast hold back floods; lava channels.</td></tr>
+  <tr><td>Steam</td><td>Steamships (in the game)</td><td>Icebreakers keep northern sea routes open.</td></tr>
+  <tr><td>Electricity</td><td>Lightning rods (free with it); Refrigeration (in the game)</td><td>No lightning fires or outages; +50% wheat storage.</td></tr>
+  <tr><td>Radio</td><td>Meteorology (red draft); Seismographs (designed)</td><td>Forecasts and hurricane paths; quake warning and fault lines on the map.</td></tr>
   <tr><td>Electronics</td><td>Quake-proof building</td><td>−70% quake damage.</td></tr>
-  <tr><td>Medicine (red draft)</td><td>Hospitals</td><td>Plagues shorter and slower.</td></tr>
   <tr><td>Spaceflight</td><td>Weather satellites</td><td>Exact forecasts; solar storm warning doubled.</td></tr>
-  <tr><td>C.A.I.S.</td><td>Climate management</td><td>Cloud seeding: can end a drought or steer rain to your fields (power-hungry).</td></tr>
-  <tr><td>Terraforming</td><td>(in the game)</td><td>Brings weather to a world as it greens.</td></tr>
-</table>
+  <tr><td>C.A.I.S.</td><td>Climate management</td><td>Cloud seeding: ends a drought or brings rain to your fields (power-hungry).</td></tr>
+  <tr><td>Terraforming</td><td>(in the game)</td><td>Brings a world's climate to life, stage by stage.</td></tr>
+</table></div>
 
-<h2>7 · Multiplayer, modes and speed</h2>
+<h2>10 · Multiplayer, modes and speed</h2>
 <div class="grid">
   <div class="card"><h3>Multiplayer</h3>
-    <p>One weather for the shared world: the host's game runs it and sends it (co-op already shares everything; in Rivals
-    it goes with the world update every 2 s). Each player gets their own disasters on their own land, but a hurricane is
-    the same hurricane for both.</p></div>
+    <p>One climate and one weather for the shared world: the host's game runs it and sends it to the friend (co-op shares
+    everything already; in Rivals it goes with the world update every 2 s). A hurricane is the same hurricane for both.</p></div>
   <div class="card"><h3>Modes</h3>
-    <p>Proposed: seasons and weather in every mode; disasters gentler on Peaceful and Easy, stronger on Hard and Murder; a
-    switch to turn disasters off (question 4). Creative mode: everything still happens (it's a world, after all).</p></div>
+    <p>Climate, weather and seasons in every mode. <b>Peaceful: no disasters.</b> Easy: gentler; Hard and Murder: more often.
+    Creative mode: everything still happens.</p></div>
   <div class="card"><h3>Keeping it fast</h3>
-    <p>Weather systems are a handful of circles per world, checked once a second; haulers read one number from a coarse
-    map. Disasters touch only the tiles in their area. Worlds you aren't looking at run their weather without drawing it.
-    Old saved games start in spring with clear skies.</p></div>
+    <p>The bands are worked out once per world. Weather systems are a handful of circles per world, checked once a second;
+    haulers read one number from a coarse map. Disasters touch only the tiles in their area. Worlds you aren't looking at run
+    their weather without drawing it.</p></div>
 </div>
 
-<h2>8 · How it would be built (stages)</h2>
+<h2>11 · How it would be built (stages)</h2>
 <ol>
-  <li><b>Seasons:</b> the clock and badge, harvest changes, winter heating, snow creeping in from the rim, frozen ports,
-    the Granary. Tutorial step added.</li>
-  <li><b>Weather systems:</b> rain, storms, snow, fog, heatwave, sandstorms; their look; boats and planes waiting; forecasts.</li>
-  <li><b>Disasters</b>, one or two per stage: wildfire and drought, then floods and hurricanes, then earthquakes and
-    volcanoes, then plague, meteors and solar storms. Damage and repair.</li>
+  <li><b>Climate bands and biomes:</b> the bands on each world, the new biomes on new maps (and existing maps, per the
+    question below), the Climate overlay, deserts in the dry belts and rain shadows.</li>
+  <li><b>Seasons:</b> the clock (opposite in each half), harvests, snow from the poles, frozen ports, the Granary, the badge.</li>
+  <li><b>Weather:</b> the weather systems on Earth, then Aries' dust and frost; forecasts.</li>
+  <li><b>Disasters</b>, a few per stage: wildfire and drought; floods, hurricanes and tornadoes; earthquakes, tsunamis and
+    volcanoes; meteors (craters on every world) and solar storms. Damage and repair.</li>
   <li><b>Events</b> with choices.</li>
-  <li><b>The answering technologies</b>, the nations' and the C.A.I.S.'s habits, and the tech tree page brought up to date.</li>
+  <li><b>The answering technologies</b>, the nations' and the C.A.I.S.'s habits, the tutorial, the tech tree page.</li>
 </ol>
 
-<h2>9 · Questions for the owner</h2>
+<h2>12 · Questions for the owner</h2>
 <ol>
-  <li><b>How long is a season?</b> (a) <span class="num">3 minutes</span>, tied to the Sun's existing 12-minute year;
-    (b) <span class="num">8 minutes</span> (a 32-minute year, the draft's choice); (c) longer, e.g. 15 minutes.</li>
-  <li><b>How harsh?</b> (a) mostly flavour (small bonuses and penalties); (b) a real force you must plan for (the draft:
-    winter can starve an unprepared northern town and stall a winter war); (c) brutal.</li>
-  <li><b>Destruction:</b> is it all right that volcanoes and meteors destroy buildings outright, while the rest only damage
-    them?</li>
-  <li><b>Turning it off:</b> should there be a setting to switch disasters off (or only on Peaceful)?</li>
-  <li><b>Which to keep:</b> anything on this page you'd rather leave out (plague, bandits and strikes are the ones that are
-    more "people" than nature) or add?</li>
-  <li><b>Winter heating</b> using wood: a good new use of wood, or one upkeep too many?</li>
+  <li><b>Existing games and the new biomes.</b> Should a game already in progress get the new biomes (rainforest, savanna,
+    taiga, tundra...) painted onto its land? Its land, sea and buildings stay where they are, but (for example) a farm could
+    find itself on tundra. (a) Yes, repaint existing games; (b) only new maps get the new biomes (existing games still get
+    bands, seasons and weather); (c) repaint, but never put a farm's fields on land where wheat can't grow.</li>
+  <li><b>Moving deserts.</b> Real deserts lie in the dry belts and behind mountains, not at random as now. On new maps,
+    should deserts follow those rules? (a) Yes, fully; (b) mostly, with a few random ones kept so maps vary more.</li>
+  <li><b>Build all stages before publishing, or publish each stage</b> as it's done so you can play and react (climate and
+    seasons first)?</li>
 </ol>
 
 </main>
