@@ -30,8 +30,21 @@ the human tree, apart from its lines.
 https://aycooper1-png.github.io/Game-Trial/techs.html
 
 ## The galaxy
-Zoom out past the Sun and keep going: the whole galaxy is there, about 1,000 stars, our solar system a third of the way
-out in a spiral arm. Tap a star to fly into its system and see its card; tap a world for its facts and resources. Their
+Beyond the solar system you see only as far as your telescope lets you. Without one you can't zoom out past the
+solar system. Research **Optics** (after the Printing Press) and build a **Telescope** on your home world (Build → Space;
+one only); tap it to upgrade it in place as you research:
+
+| Level | Needs | What you can see |
+|---|---|---|
+| Telescope | Optics | the ~500 nearest stars; their planets too far to make out |
+| Radio telescope | Radio | the whole galaxy: ~700 of the brighter and nearer stars; planets round the 6 nearest, seen from afar |
+| Radio array | Electronics | every star; planets in the nearer half of the systems, full detail for the nearest eighth |
+| Great telescope | Computing | every planet; full detail for the nearer half |
+| Observatory | Q.C.A. | every star and full detail on every world |
+
+"Seen from afar" cards give what an astronomer could measure from here (its kind, orbit, year, size, mass and rough
+temperature); air, water, life, hazards and resources need full detail. Creative mode sees everything.
+The galaxy holds about 1,000 stars, our solar system a third of the way out in a spiral arm. Tap a star to fly into its system and see its card; tap a world for its facts and resources. Their
 worlds move round their stars on the game's clock. None of them can be reached yet. Home, Map or Return to map bring you
 back. The same galaxy (same map) is shared by both players in multiplayer, and the galaxy cutscene shows it.
 The Moon is now a bit smaller than before (0.83 of your home world's width), still a very large moon; older games' Moon

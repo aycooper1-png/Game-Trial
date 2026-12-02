@@ -35,6 +35,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Railways [IN GAME] (Transport) · needs Steam Power
 - Firearms [IN GAME] (Military) · needs Gunpowder
 - Printing Press [IN GAME] (Science and computing) · needs Mechanics
+- Optics [IN GAME] (Science and computing) · needs Printing Press
 
 ### Era 5 · Industrial
 - Theatres and Libraries [BRAINSTORM] (Society and government) · needs Printing Press
@@ -82,6 +83,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Seismographs and quiet mining [DESIGNED] (Military) · needs Electronics
 - Chitin armour [DESIGNED] (Military) · needs Electronics
 - Quantum Computation [IN GAME] (Science and computing) · needs Mass Central Computation
+- Space Telescope [BRAINSTORM] (Science and computing) · needs Reusable Rockets, Computing
 - Light-sail probes [DESIGNED] (Space and the stars) · needs Orbital Mechanics, Electricity
 - Orbital docking station [DESIGNED] (Space and the stars) · needs Reusable Rockets, Orbital Mechanics
 - Terraforming [IN GAME] (Living on other worlds) · needs Bubble Habitats, Nuclear Fission, Reusable Rockets
@@ -100,6 +102,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Heat masking and decoys [DESIGNED] (Military) · needs Orbital docking station
 - Orbital Warships [BRAINSTORM] (Military) · needs Orbital docking station, Interplanetary Missiles
 - Artificial Intelligence [IN GAME] (Science and computing) · needs Quantum Computation
+- Interferometer Array [BRAINSTORM] (Science and computing) · needs Space Telescope, Quantum Computation
 - The Casimir Effect [IN GAME] (Space and the stars) · needs Quantum Computation, Reusable Rockets
 - Dyson Swarm [IN GAME] (Space and the stars) · needs Terraforming, Reusable Rockets
 - Alcubierre drive [IN GAME] (Space and the stars) · needs The Casimir Effect
@@ -114,6 +117,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 ### Era 11 · Interstellar
 - Xenodiplomacy [BRAINSTORM] (Society and government) · needs Xenobiology, Radio
 - AI-run State [BRAINSTORM] (Society and government) · needs Artificial Intelligence, Technocracy
+- Deep-Space Observatory [BRAINSTORM] (Science and computing) · needs Interferometer Array, Light-sail probes
 - Xenoarchaeology [BRAINSTORM] (Science and computing) · needs Light-sail probes, Deep-core mining
 - Traversable wormholes [DESIGNED] (Space and the stars) · needs Alcubierre drive, The Casimir Effect, Artificial Intelligence, Pulsar navigation
 - Space elevator [DESIGNED] (Space and the stars) · needs Orbital Mechanics, Powered exoskeletons
@@ -574,6 +578,12 @@ Renaissance era · Science and computing · needs Mechanics
 
 Does: Books for everyone: research 10% faster
 
+### Optics [IN GAME]
+Renaissance era · Science and computing · needs Printing Press
+
+Does: Ground lenses: build a telescope on your home world and see the nearest stars
+- Building: Telescope (30 wood, 40 stone, 20 gold): Only one, on your home world. Lets you zoom out past the solar system to the ~500 nearest stars (too far to make out their planets). Tap it to upgrade as you research.
+
 ### Firearms [IN GAME]
 Renaissance era · Military · needs Gunpowder
 
@@ -631,6 +641,7 @@ Does: Cold stores: every territory holds 50% more wheat
 Industrial era · Science and computing · needs Electricity
 
 Does: Your proposals reach other nations at once (no courier), and their answers come back in a few seconds
+- Building: Radio telescope (60 stone, 60 iron, 20 gold): Tap your telescope to upgrade it: a great dish. Zoom out to the whole galaxy and see ~700 of the brighter and nearer stars, and planets round a few of the nearest, with what can be measured from here.
 
 ### Mechanized Farming [IN GAME]
 Industrial era · Economy and industry · needs Irrigation, Petroleum
@@ -709,6 +720,7 @@ Modern era · Science and computing · needs Electricity
 Does: Silicon and cobalt deposits appear on the map · silicon refineries, chip factories, solar panels · Radios: troops hit 15% harder; dispatch makes every vehicle 6% faster
 - Building: Silicon refinery (30 stone, 25 iron): Digs the quartz sand within 4 tiles and refines it into pure silicon, for solar panels and computer chips. Silicon is rare at home and common on other worlds. Uses 4 MW.
 - Building: Solar panel (10 stone, 5 iron, 4 silicon): 1.5 MW, free, forever. Each panel takes a tile you can't use for anything else.
+- Building: Radio array (80 stone, 100 iron, 10 chips): Tap your radio telescope to upgrade it: a field of dishes working as one. Every star in the galaxy, planets in the nearer half of the systems, full detail for the nearest.
 - Building: Chip factory (40 stone, 40 iron, 10 silicon): Turns silicon (2 each) and a little gold (0.5 each) into computer chips, about one every 12 seconds on full power. Uses 6 MW.
 - Troops: Mechanized infantry
 
@@ -752,6 +764,7 @@ From the brainstorm: Navies and air forces (https://aycooper1-png.github.io/Game
 Atomic era · Science and computing · needs Electronics
 
 Does: Central computers and data centers · rockets that fly themselves · Battlefield computers; containerised loads: every vehicle carries 15% more
+- Building: Great telescope (120 stone, 120 iron, 20 chips, 20 silicon): Tap your radio array to upgrade it: a giant mirror whose shape a computer corrects a thousand times a second. Every planet in the galaxy, full detail for the nearer half.
 - Building: Data center (30 stone, 30 iron, 15 chips): Feeds the domain's central computer: each one makes it 1% more effective. Once it is an AI, data centers are its brain: more of them (and more power) make it smarter. Uses 8 MW.
 - Building: Central computer (120 stone, 100 iron, 40 chips, 30 silicon, 40 gold): One per domain, and power-hungry (30 MW). In its domain: everything else uses 25% less power, wheat +10%, troops train 30% faster, research 25% faster. Rockets need one to fly themselves. Upgrades: M.C.C.S., Q.C.A., and finally an AI (C.A.I.S.).
 - Troops: Networked brigades
@@ -836,6 +849,7 @@ From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-
 Interplanetary era · Science and computing · needs Mass Central Computation
 
 Does: Upgrade an M.C.C.S. to the Q.C.A.: research +50% more
+- Building: Observatory (150 stone, 150 iron, 40 chips, 30 silicon, 60 gold): Tap your great telescope to upgrade it: every instrument at once, read by a quantum computer. Every star and full detail on every planet in the galaxy.
 
 ### Terraforming [IN GAME]
 Interplanetary era · Living on other worlds · needs Bubble Habitats, Nuclear Fission, Reusable Rockets
@@ -1181,6 +1195,12 @@ Pictures:
 - A soldier in chitin armour (https://aycooper1-png.github.io/Game-Trial/techs/pics/chitin_ground.jpg): A hot, steaming jungle world. A soldier stands in dark green-black armour with curved, overlapping ridges of shell across the chest, one spot of yellow-green acid on it. Beside him stands a Kraal, a big brown armoured insect-like beast with spines along its back.
 - In the game: troops in chitin armour (https://aycooper1-png.github.io/Game-Trial/techs/pics/chitin_game.jpg): The zoomed-in map from above on jungle tiles: a square of troops with dark shell-coloured backs and a count badge with a shield mark, facing a Kraal swarm with a ☣ badge. Labels "chitin armour · −20% damage".
 
+### Space Telescope [BRAINSTORM]
+Interplanetary era · Science and computing · needs Reusable Rockets, Computing
+
+Does: A telescope in orbit, above the air. The ground ladder already tells you what every world is; this one watches what moves: rockets, missiles and stray rocks anywhere in the solar system show on the map, and anything coming in gives you a warning. It needs a reusable rocket flight to service it every few minutes.
+From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.github.io/Game-Trial/future.html)
+
 ### Artificial Intelligence [IN GAME]
 Stellar era · Science and computing · needs Quantum Computation
 
@@ -1499,6 +1519,12 @@ Pictures:
 - In space: a leviathan turning to a decoy (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_space.jpg): Deep space with a galaxy-patterned leviathan swimming through it, its fins spread. It is turning towards a glowing, metal-studded decoy asteroid on the right, away from a dark, cooled space station barely visible on the left.
 - In the game: the decoy and the station (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_game.jpg): The game's view from space: a station drawn dark with a label "heat masked", a decoy asteroid glowing with a label "decoy", and a leviathan icon on a dotted path curving towards the decoy.
 
+### Interferometer Array [BRAINSTORM]
+Stellar era · Science and computing · needs Space Telescope, Quantum Computation
+
+Does: Telescopes on your home world, the Moon and in orbit read together as one mirror as wide as their distance. Sees the surface of far worlds: where their deposits lie and where a colony could land, before anyone goes there. Needs a telescope on two worlds.
+From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.github.io/Game-Trial/future.html)
+
 ### Orbital Warships [BRAINSTORM]
 Stellar era · Military · needs Orbital docking station, Interplanetary Missiles
 
@@ -1790,6 +1816,12 @@ Real basis: Railguns tested by the US Navy in the 2010s; shrinking them is the h
 Pictures:
 - A soldier with a rail-lance (https://aycooper1-png.github.io/Game-Trial/techs/pics/raillance_ground.jpg): A snowy mountain pass under a grey sky. A soldier in dark armour stands and fires a long rail-lance: two parallel rails with blue sparks crackling between them, a bright white streak shooting from the end towards a ridge.
 - In the game: troops with rail-lances (https://aycooper1-png.github.io/Game-Trial/techs/pics/raillance_game.jpg): The zoomed-in map from above on snow tiles: a square of troops in your colour with a blue lightning mark on their count badge, firing thin bright lines at an enemy square. Labels "rail-lances · +25%".
+
+### Deep-Space Observatory [BRAINSTORM]
+Interstellar era · Science and computing · needs Interferometer Array, Light-sail probes
+
+Does: Mirrors flung far out of the solar system, using the Sun as a lens (light bends round it). Shows other galaxies, finds alien signals and the places they live, and warns of anything coming towards you from deep space well before it arrives.
+From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.github.io/Game-Trial/future.html)
 
 ### Xenoarchaeology [BRAINSTORM]
 Interstellar era · Science and computing · needs Light-sail probes, Deep-core mining

@@ -12,7 +12,7 @@ await p.goto('http://localhost:8765/?seed=42'); await load();
 await p.evaluate(() => localStorage.clear()); await p.reload(); await load();
 const bad = [], ok = (n, c, ...x) => { console.log(c ? 'ok  ' : 'FAIL', n, ...x); if (!c) bad.push(n); };
 const r = await p.evaluate(() => {
-  const E = s => (0, eval)(s), G = window.__game; G.stopSaving(); E('tutEnd()');
+  const E = s => (0, eval)(s), G = window.__game; G.stopSaving(); E('tutEnd()'); E('scopeLevel = () => 5');   // (since v73 the galaxy needs a telescope: give it the observatory)
   const GAL = E('GAL'), cam = E('cam'), out = {};
   out.n = GAL.stars.length;
   // the whole galaxy on screen

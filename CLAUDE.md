@@ -41,7 +41,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-01 (alien pictures and ability trees, v72).
+Last updated: 2026-12-01 (the telescope ladder, v73).
 
 ---
 
@@ -198,7 +198,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 72 on 2026-12-01). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 73 on 2026-12-01). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -609,6 +609,16 @@ lines). The order of sections in the file:
   now decides from `wasCreative`, the creative mode the game was opened in). `checkFresh` waits while a scene plays.
   `GAL.draw` draws during the opening only (other scenes draw their own pictures), without star names; `pill` draws
   nothing during it.
+- **The telescope (v73)** (right after `clampCam`): `SCOPES` (the five building types, in order), `SCOPE_SEE` (500 near,
+  700 seen at level 2, 6 systems with planets at level 2, half, an eighth: *AI's numbers*), `scopeLevel()` (0–5: the best
+  finished scope on world 0 by its `CFG.buildings[t].scope`; 5 in creative mode; worked out every 0.5 s; a toast when it
+  rises), `solarReach()`, `zoomFloor()` (used by the wheel, the pinch and `keepInScope`), `keepInScope()` (every frame from
+  `frame()`, not during a cutscene). `clampCam` now pans within the solar system (level 0) or the 500th star (level 1).
+  In `GAL`: `s.dRank` (distance rank), `s.vis2` (the 700 seen at level 2: the 500 nearest, the black hole, then the
+  brightest as seen from the Sun), `nearR`, `nOthers`, `lvl()` (5 during a cutscene), `seeStar(st, L)`, `seePlanets(st, L)`
+  (0 none, 1 seen from afar, 2 full), `nearReach()`, `kindName(b)`, `infoOf(b)`, `showFar(b)` (the "seen from afar" card;
+  `showBody` sends to it); `drawSystem` draws only the star(s) when its planets can't be seen; the galaxy's glow only from
+  level 2. Exports `solXY`, `nearReach`. Placement: `canBuild` (home world only; one telescope). Tech `optics`.
 - **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
   `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
   `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
@@ -1696,6 +1706,22 @@ doesn't apply here). Owner's answers so far:
   stages and prerequisites, all red; their look on the page (round-ended nodes with ✦, under an "Abilities" heading);
   every picture and description.
 
+- **The telescope ladder (owner, 2026-12-01, v73):** at first (cutscenes aside) the player **cannot zoom out past the
+  solar system**. A **telescope** lets you zoom out to the **~500 nearest stars**, their planets not made out. The next
+  upgrade: zoom **all the way out**, **~700 of the brighter or nearer stars**, the **planets of a few of the nearest
+  systems** with only what an astronomer could easily work out. Next: **every star**, planets in **about half** of the
+  systems (**nearest first**), and of those **only the nearest quarter** with full information (answer 2a). Next: **every
+  planet**, full information for the nearer **50%**, partial for the rest. Last, the **observatory**: every star, full
+  information on every planet. Owner's answers: **one building on Earth, upgraded in place**, all on the ground; **nearest
+  first**; **everyone starts at level 0**, existing games too; the space telescope, interferometer and deep-space
+  observatory go on the tech tree as **red drafts** "that make sense for the game". *AI's choices:* the names (Telescope,
+  Radio telescope, Radio array, Great telescope, Observatory), the techs (new **Optics** after the Printing Press, then Radio,
+  Electronics, Computing, Q.C.A.), costs, Build → Space, one in the realm, home world only; "a few" = 6 systems; "partial" =
+  kind (from size and mass), orbit, year, size, mass, rough temperature; creative mode sees all; computer nations build none;
+  Rivals: each player their own; co-op: shared (it's the realm's building); the red drafts made to add something the
+  ground ladder doesn't (watching what moves in the solar system; maps of far worlds' surfaces; alien signals and early
+  warning).
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -1801,6 +1827,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     star and world cards with facts and resources and no techs or aliens, worlds moving, Home closes the card), `r41moon`
     (the owner's game: every Moon building comes back on land inside the smaller rim, none sharing a tile, land shrinks in
     proportion, routes and haulers kept, a minute of play, a second load moves nothing).
+  - The telescope: `r44scope` (phone: level 0 holds zoom and pan to the solar system; Optics, the telescope built, level 1;
+    a second refused; each upgrade in turn to level 5; 700 stars at level 2). `r41galaxy` sets the level to 5 first.
   - The tech tree: `r43tree` (techs.html at desktop and phone sizes: nodes by colour, a card opens on a tap, a link in it
     opens another, a tap outside and ✕ close it, an alien tab shows its own tree with its lines). The 252 pictures were
     checked by eye in contact sheets (the tool fails if a picture is missing).
@@ -1916,6 +1944,8 @@ End commit messages with whatever attribution lines your own environment require
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
 - The opening (v67): checked in Chrome at phone and desktop sizes, not on a real iPhone (the Palatino italic falls back to
   Georgia or Times there). In co-op the host's world waits while the host watches it (about 45 s), as for other scenes.
+- The telescope (v73): checked in Chrome at phone size, not on a real iPhone. A game whose saved camera is far out in the
+  galaxy is pulled back to what its telescope allows on loading. Taking the telescope down takes the sight away again.
 - The galaxy (v66): checked in Chrome at phone and desktop sizes, not on a real iPhone. Very far out the whole galaxy is
   one picture plus ~1,000 dots, cheap; nothing of it is drawn while you're near home. Galaxy worlds can't be reached.
   The Moon's move on loading an old save: troops waiting on a Moon quay are not kept (goods are, in stock); walls on the

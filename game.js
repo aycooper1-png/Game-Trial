@@ -133,6 +133,17 @@ const CFG = {
                desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
     university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
                desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
+    // the telescope (2026-12-01): one building on your home world, upgraded in place; each step lets you see further out
+    telescope:   { cat: 'Space', name: 'Telescope', tech: 'optics', cost: { wood: 30, stone: 40, gold: 20 }, scope: 1,
+               desc: 'Only one, on your home world. Lets you zoom out past the solar system to the ~500 nearest stars (too far to make out their planets). Tap it to upgrade as you research.' },
+    radioscope:  { cat: 'Space', name: 'Radio telescope', tech: 'radio', from: 'telescope', cost: { stone: 60, iron: 60, gold: 20 }, scope: 2,
+               desc: 'Tap your telescope to upgrade it: a great dish. Zoom out to the whole galaxy and see ~700 of the brighter and nearer stars, and planets round a few of the nearest, with what can be measured from here.' },
+    radioarray:  { cat: 'Space', name: 'Radio array', tech: 'electronics', from: 'radioscope', cost: { stone: 80, iron: 100, chips: 10 }, scope: 3,
+               desc: 'Tap your radio telescope to upgrade it: a field of dishes working as one. Every star in the galaxy, planets in the nearer half of the systems, full detail for the nearest.' },
+    greatscope:  { cat: 'Space', name: 'Great telescope', tech: 'computing', from: 'radioarray', cost: { stone: 120, iron: 120, chips: 20, silicon: 20 }, scope: 4,
+               desc: 'Tap your radio array to upgrade it: a giant mirror whose shape a computer corrects a thousand times a second. Every planet in the galaxy, full detail for the nearer half.' },
+    observatory: { cat: 'Space', name: 'Observatory', tech: 'qca', from: 'greatscope', cost: { stone: 150, iron: 150, chips: 40, silicon: 30, gold: 60 }, scope: 5,
+               desc: 'Tap your great telescope to upgrade it: every instrument at once, read by a quantum computer. Every star and full detail on every planet in the galaxy.' },
     rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
                desc: 'Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
@@ -195,6 +206,7 @@ const CFG = {
     // round 30: the first great hurdle out of the middle ages (it and everything after it need a working university)
     { id: 'mechanics',   name: 'Mechanics',         era: 2, uses: ['wood', 'iron'],  tags: ['econ', 'trans'], req: ['carriages', 'metallurgy'], costMult: 2 },
     { id: 'printing',    name: 'Printing Press',    era: 3, uses: ['wood'],          tags: ['econ'],  req: ['mechanics'] },
+    { id: 'optics',      name: 'Optics',            era: 3, uses: ['wood', 'stone'], tags: ['econ'],  req: ['printing'] },   // 2026-12-01: the telescope
     { id: 'shipbuilding',name: 'Shipbuilding',      era: 2, uses: ['wood', 'iron'],  tags: ['trans'], req: ['sailing'] },
     { id: 'gunpowder',   name: 'Gunpowder',         era: 2, uses: ['iron', 'stone'], tags: ['mil'],   req: ['metallurgy', 'mechanics'] },
     { id: 'firearms',    name: 'Firearms',          era: 3, uses: ['iron'],          tags: ['mil'],   req: ['gunpowder'] },
@@ -232,6 +244,7 @@ const CFG = {
   techFx: {
     mechanics:    { note: 'Gears, levers and clockwork: the way out of the middle ages (Steam Power and Gunpowder build on it)' },
     printing:     { note: 'Books for everyone: research 10% faster' },
+    optics:       { note: 'Ground lenses: build a telescope on your home world and see the nearest stars' },
     railways:     { note: 'Rail stations and steam trains' },
     refrigeration:{ note: 'Cold stores: every territory holds 50% more wheat' },
     radio:        { note: 'Your proposals reach other nations at once (no courier), and their answers come back in a few seconds' },
@@ -1414,6 +1427,29 @@ Object.assign(SHAPES, {
     <rect x="7" y="-12" width="4" height="7" fill="#e8dcc0" stroke="#3a2c18" stroke-width="0.8"/><path d="M6.5 -12 L9 -15 L11.5 -12 Z" fill="#b8553f" stroke="#3a2c18" stroke-width="0.7"/>
     <circle cx="9" cy="-9" r="0.9" fill="#d6a83a"/>
     <path d="M-9 -4 A4 4 0 0 1 -1 -4 Z" fill="#7fb4d8" stroke="#3a2c18" stroke-width="0.8"/>`,
+  // the telescope ladder: a brass refractor on a stone platform; a white dish; three dishes; a domed giant mirror; a domed observatory with dishes
+  telescope: `<rect x="-11" y="-6" width="24" height="20" rx="1" fill="#000" opacity="0.22"/>
+    <circle cx="0" cy="2" r="11" fill="#cdbb98" stroke="#3a2c18" stroke-width="1"/><circle cx="0" cy="2" r="8" fill="none" stroke="#a8946c" stroke-width="1"/>
+    <path d="M-2 4 L-7 11 M2 4 L7 11 M0 4 L0 12" stroke="#3a2c18" stroke-width="1.4"/>
+    <rect x="-3" y="-12" width="6" height="18" rx="2.6" fill="#c8902a" stroke="#3a2412" stroke-width="1" transform="rotate(35 0 2)"/>
+    <circle cx="-7.3" cy="-8.5" r="2.6" fill="#7fc8ff" stroke="#3a2412" stroke-width="0.8"/>`,
+  radioscope: `<rect x="-11" y="-6" width="24" height="20" rx="1" fill="#000" opacity="0.24"/>
+    <rect x="-3" y="3" width="6" height="9" fill="#8f98a2" stroke="#1a1e24" stroke-width="1"/>
+    <ellipse cx="0" cy="-1" rx="12" ry="11" fill="#eef2f6" stroke="#1a1e24" stroke-width="1"/><ellipse cx="0" cy="-1" rx="8" ry="7.4" fill="#d4dae0"/>
+    <path d="M-9 -8 L0 -1 M9 -8 L0 -1 M0 9 L0 -1" stroke="#6a7480" stroke-width="0.8"/><circle cx="0" cy="-1" r="1.8" fill="#4a5058"/>`,
+  radioarray: `<rect x="-12" y="-8" width="26" height="22" rx="1" fill="#000" opacity="0.22"/>
+    ${[[-7, -5], [7, -5], [0, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.4" fill="#eef2f6" stroke="#1a1e24" stroke-width="1"/><circle cx="${x}" cy="${y}" r="4" fill="#d4dae0"/><circle cx="${x}" cy="${y}" r="1.2" fill="#4a5058"/>`).join('')}
+    <path d="M-7 -5 L7 -5 L0 6 Z" fill="none" stroke="#8a929c" stroke-width="0.8" stroke-dasharray="1.5 1.5"/>`,
+  greatscope: `<rect x="-11" y="-6" width="24" height="20" rx="1" fill="#000" opacity="0.24"/>
+    <rect x="-12" y="-2" width="24" height="14" fill="#d8dde2" stroke="#1a1e24" stroke-width="1"/>
+    <circle cx="0" cy="-2" r="11" fill="#f4f6f8" stroke="#1a1e24" stroke-width="1"/>
+    <path d="M-3 -13 L3 -13 L3 9 L-3 9 Z" fill="#1a2030" stroke="#1a1e24" stroke-width="0.8"/><path d="M-3 -13 L3 -13 L3 -8 L-3 -8 Z" fill="#7fc8ff"/>
+    <path d="M-11 -2 A11 11 0 0 1 -6 -11.5" stroke="#b8c0c8" stroke-width="1.6" fill="none"/>`,
+  observatory: `<rect x="-12" y="-8" width="26" height="22" rx="1" fill="#000" opacity="0.24"/>
+    <rect x="-13" y="0" width="16" height="12" fill="#e8e4d8" stroke="#1a1e24" stroke-width="1"/>
+    <circle cx="-5" cy="0" r="8" fill="#f4f6f8" stroke="#1a1e24" stroke-width="1"/><path d="M-7 -8 L-3 -8 L-3 6 L-7 6 Z" fill="#1a2030"/><path d="M-7 -8 L-3 -8 L-3 -4 L-7 -4 Z" fill="#c8a0ff"/>
+    <circle cx="8" cy="-6" r="5.2" fill="#eef2f6" stroke="#1a1e24" stroke-width="1"/><circle cx="8" cy="-6" r="1.2" fill="#4a5058"/>
+    <circle cx="9" cy="7" r="4.4" fill="#eef2f6" stroke="#1a1e24" stroke-width="1"/><circle cx="9" cy="7" r="1" fill="#4a5058"/>`,
   // a long assembly hall with a rocket standing in its open bay and a gantry crane over it
   rocketfab: `<rect x="-11" y="-7" width="26" height="21" rx="1" fill="#000" opacity="0.24"/>
     <rect x="-13" y="-4" width="26" height="16" rx="1" fill="#d7dce1" stroke="#1a1e24" stroke-width="1"/>
@@ -1667,10 +1703,10 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34 };
+  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39 };
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a' };
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;
 const bldMaps = new WeakMap();                     // each world's building list → its index (so swapping worlds keeps them)
@@ -5139,6 +5175,8 @@ function canBuild(i, type) {
   if (type === 'port' && !isCoastal(i)) return 'Ports must be on the coast';
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';
+  if (CFG.buildings[type].scope && WORLD) return 'Telescopes are built on your home world';
+  if (type === 'telescope' && onWorld(0, () => byTypes(...SCOPES).some(q => owner[q.i]))) return 'Only one telescope: tap it to upgrade it';
   if (type === 'computer' && byType('computer').some(q => q.type === 'computer' && countryAt(q.i) === countryAt(i))) return 'A domain has only one central computer (upgrade it instead)';
   return harvestWhy(i, type, have);
 }
@@ -14086,7 +14124,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   cam.anim = null; GAL.halt();
   const [bx, by] = toWorld(e.clientX, e.clientY);
-  cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0022), CFG.zoomMin, CFG.zoomMax);
+  cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0022), zoomFloor(), CFG.zoomMax); clampCam();
   const [ax, ay] = toWorld(e.clientX, e.clientY);
   nudgeCam(bx - ax, by - ay);
 }, { passive: false });
@@ -14210,7 +14248,7 @@ canvas.addEventListener('pointermove', e => {
     f.x = e.clientX; f.y = e.clientY;
     const [mx1, my1, d1] = fingerMid();
     const [bx, by] = toWorld(mx1, my1);
-    if (d0 > 0) cam.zoom = clamp(cam.zoom * d1 / d0, CFG.zoomMin, CFG.zoomMax);
+    if (d0 > 0) cam.zoom = clamp(cam.zoom * d1 / d0, zoomFloor(), CFG.zoomMax);
     const [ax, ay] = toWorld(mx1, my1);
     nudgeCam(bx - ax, by - ay);
     nudgeScreen(-(mx1 - mx0) / cam.zoom, -(my1 - my0) / cam.zoom);
@@ -14262,10 +14300,49 @@ function enterBody(id) {
 }
 
 function clampCam() {
-  // you can pan out as far as the edge of the solar system
-  const reach = SUN.dist * 63241 * 140000;          // (the galaxy: the Sun is a third of the way out of a 100,000 light-year disc)
-  cam.x = clamp(cam.x, DISK.cx - reach, DISK.cx + reach);
-  cam.y = clamp(cam.y, DISK.cy - reach, DISK.cy + reach);
+  // how far you can pan depends on your telescope (2026-12-01): the solar system, then the nearest stars, then the galaxy
+  if (CUT.on) return;
+  const L = scopeLevel();
+  if (L >= 2) {
+    const reach = SUN.dist * 63241 * 140000;        // (the galaxy: the Sun is a third of the way out of a 100,000 light-year disc)
+    cam.x = clamp(cam.x, DISK.cx - reach, DISK.cx + reach);
+    cam.y = clamp(cam.y, DISK.cy - reach, DISK.cy + reach);
+    return;
+  }
+  const [sx, sy] = GAL.solXY(), r = L ? GAL.nearReach() : solarReach();
+  const dx = cam.x - sx, dy = cam.y - sy, d = Math.hypot(dx, dy);
+  if (d > r) { cam.x = sx + dx / d * r; cam.y = sy + dy / d * r; }
+}
+// ---------- the telescope (2026-12-01): what you can see beyond the solar system ----------
+// levels: 0 none · 1 telescope (~500 nearest stars, no planets) · 2 radio telescope (~700 brighter or nearer stars,
+// the whole galaxy, planets of a few nearest systems) · 3 radio array (every star; planets of the nearer half; full
+// detail for the nearest) · 4 great telescope (every planet; full detail for the nearer half) · 5 observatory (all)
+const SCOPES = ['telescope', 'radioscope', 'radioarray', 'greatscope', 'observatory'];
+const SCOPE_SEE = { near: 500, bright: 700, fewSys: 6, half: 0.5, closeFull: 0.125 };   // (AI's numbers)
+let scopeAt = -99, scopeLv = 0;
+function scopeLevel() {
+  if (game.debug) return 5;
+  if (game.time - scopeAt < 0.5 && game.time >= scopeAt) return scopeLv;
+  const first = scopeAt === -99; scopeAt = game.time;
+  let L = 0;
+  onWorld(0, () => { for (const b of byTypes(...SCOPES)) if (owner[b.i] && !b.site && (!b.raze || b.raze.keep)) L = Math.max(L, CFG.buildings[b.type].scope || 0); });
+  if (L > scopeLv && !first) toast(L === 1 ? '🔭 Your telescope sees the nearest stars: zoom out past the solar system' : L === 2 ? '🔭 You can now see across the whole galaxy' : L === 5 ? '🔭 Your observatory sees every star and every world' : '🔭 Your telescope sees further');
+  return (scopeLv = L);
+}
+// every frame: the camera stays within what your telescope can see (a saved view, Map, a flight)
+function keepInScope() {
+  const f = zoomFloor();
+  if (cam.zoom < f) cam.zoom = f;
+  clampCam();
+}
+// the solar system's edge (beyond the far planet), and the furthest you may zoom out
+const solarReach = () => (BODY.seedworld ? BODY.seedworld.orbit : SUN.dist * 8) * 1.6;
+function zoomFloor() {
+  if (CUT.on) return CFG.zoomMin;
+  const L = scopeLevel();
+  if (L >= 2) return CFG.zoomMin;
+  const r = L ? GAL.nearReach() : solarReach();
+  return Math.max(CFG.zoomMin, Math.min(cw, ch) / (2.2 * r));
 }
 // M cycles: your view -> whole disk -> moon's orbit -> whole solar system -> back to your view
 let mapStage = 0;
@@ -17723,7 +17800,35 @@ const GAL = (() => {
       stars.push(st); id++;
     }
     for (const s of stars) s.dist = Math.hypot(s.x - sun.x, s.y - sun.y);
+    // what a telescope sees (2026-12-01): ranks by distance and by brightness as seen from here
+    const others = stars.filter(s => !s.sol);
+    others.slice().sort((a, b) => a.dist - b.dist).forEach((s, k) => { s.dRank = k; });
+    nOthers = others.length;
+    const app = s => s.cls === 'SMBH' ? 1e9 : (s.L || 0.0005) / Math.max(1, s.dist * s.dist);
+    const seen = new Set(others.filter(s => s.dRank < SCOPE_SEE.near || s.cls === 'SMBH'));
+    for (const s of others.slice().sort((a, b) => app(b) - app(a))) { if (seen.size >= SCOPE_SEE.bright) break; seen.add(s); }
+    for (const s of seen) s.vis2 = true;
+    nearR = others.find(s => s.dRank === SCOPE_SEE.near - 1).dist;
   }
+  let nOthers = 1, nearR = 1;
+  // the level that counts here: everything during a cutscene (the opening shows the whole galaxy)
+  const lvl = () => CUT.on ? 5 : scopeLevel();
+  // can you see this star? and its planets: 0 not at all, 1 what can be measured from here, 2 everything
+  function seeStar(st, L = lvl()) {
+    if (st.sol || L >= 3) return true;
+    if (L === 2) return !!st.vis2;
+    return L === 1 && st.dRank < SCOPE_SEE.near;
+  }
+  function seePlanets(st, L = lvl()) {
+    if (st.sol || L >= 5) return 2;
+    const f = st.dRank / nOthers;
+    if (L === 4) return f < SCOPE_SEE.half ? 2 : 1;
+    if (L === 3) return f < SCOPE_SEE.half ? (f < SCOPE_SEE.closeFull ? 2 : 1) : 0;
+    if (L === 2) return st.dRank < SCOPE_SEE.fewSys ? 1 : 0;
+    return 0;
+  }
+  // the furthest out the telescope lets you pan (tiles): just past the 500th nearest star
+  const nearReach = () => { build(); return nearR * 1.12 * LY * AU(); };
 
   // ---------- worlds ----------
   const TYPES = {
@@ -18107,6 +18212,14 @@ const GAL = (() => {
   }
   function drawSystem(st, X, Y, z) {
     const S = genSys(st), au = AU() * z;
+    if (!seePlanets(st)) {                          // too far to make out its planets: only the star
+      const [p1, p2] = binXY(st), [x1, y1] = p2 ? toScreen(p1[0], p1[1]) : [X, Y];
+      if (p2 && (st.bin.close || st.bin.sep * au > 4)) { const [x2, y2] = toScreen(p2[0], p2[1]); drawStarBody(x2, y2, st.bin.rad * SUN.r * z, st.bin.col, st.bin.cls); }
+      drawStarBody(x1, y1, st.rad * SUN.r * z, st.col, st.cls);
+      hits.push({ x: X, y: Y, r: Math.max(st.rad * SUN.r * z, 10), o: st, pri: 1 });
+      if (!sel || sel !== st) label(st.name, X, Y + Math.max(st.rad * SUN.r * z, 4) + 16, '#ffe9b8');
+      return;
+    }
     for (const L of S.belts) {
       const r0 = L.a0 * au, r1 = L.a1 * au; if (r1 < 6) continue;
       const r = RNG('belt', st.id, L.a0.toFixed(3)), sp = TAU * years() / period((L.a0 + L.a1) / 2, st.mass);
@@ -18155,7 +18268,8 @@ const GAL = (() => {
     if (vwLy < 1e-4 && !far()) { hits = []; return; }     // the usual case: close to home, nothing out there on screen
     build();
     hits = [];
-    const gA = clamp((vwLy - 600) / 6000, 0, 1);
+    const L = lvl();
+    const gA = L >= 2 ? clamp((vwLy - 600) / 6000, 0, 1) : 0;   // the galaxy's glow only once you can see across it
     if (gA > 0) {
       if (!glow) buildGlow();
       const s0 = stars[0], [sx, sy] = solXY(), k = LY * AU(), half = 1.15 * RG * k, [gx, gy] = toScreen(sx - s0.x * k, sy - s0.y * k);
@@ -18165,6 +18279,7 @@ const GAL = (() => {
     }
     const boost = clamp(1 + (20000 - vwLy) / 20000, 1, 2.2), close = vwLy < 3;
     for (const st of stars) {
+      if (!seeStar(st, L)) continue;
       const [wx, wy] = starXY(st), [x, y] = toScreen(wx, wy);
       if (st.sol) {                                 // the Sun: the game draws it (and its planets) itself
         if (z * AU() * 8 > 30) continue;
@@ -18174,7 +18289,7 @@ const GAL = (() => {
         hits.push({ x, y, r: 10, o: st, pri: 1 });
         continue;
       }
-      const ext = close ? (genSys(st), st.ext) * AU() * z : 0;
+      const ext = close && seePlanets(st, L) ? (genSys(st), st.ext) * AU() * z : 0;
       if (x < -60 - ext || x > cw + 60 + ext || y < -60 - ext || y > ch + 60 + ext) continue;
       if (close) { drawSystem(st, x, y, z); continue; }
       const px = CLS[st.cls].px * boost;
@@ -18197,8 +18312,8 @@ const GAL = (() => {
       if (CUT.on) { /* no other names */ }
       else if (vwLy < 30000) {
         let n = 0;
-        for (const s of bright()) { if (n > 26) break; const [wx, wy] = starXY(s), [x, y] = toScreen(wx, wy); if (x < 0 || x > cw || y < 0 || y > ch) continue; tryL(s, s.name, '#b9c6da'); n++; }
-      } else tryL(stars[1], 'The Heart (black hole)', '#ffcf9a');
+        for (const s of bright()) { if (n > 26) break; if (!seeStar(s, L)) continue; const [wx, wy] = starXY(s), [x, y] = toScreen(wx, wy); if (x < 0 || x > cw || y < 0 || y > ch) continue; tryL(s, s.name, '#b9c6da'); n++; }
+      } else if (seeStar(stars[1], L)) tryL(stars[1], 'The Heart (black hole)', '#ffcf9a');
     }
   }
   let brightList = null;
@@ -18258,9 +18373,13 @@ const GAL = (() => {
   function open(h) { const c = card(); c.querySelector('.gin').innerHTML = h; c.style.display = 'block'; c.scrollTop = 0;
     c.querySelectorAll('.grow').forEach(el => el.onclick = () => { const o = rows[el.dataset.k]; if (o.star) { showBody(o); flyTo(o, fitBody(o)); } }); }
   function close() { if (cardEl) cardEl.style.display = 'none'; sel = null; }
+  // a world seen only from afar: what kind of world can be told from its size and mass alone
+  const kindName = b => b.kind === 'gas' ? 'Gas giant' : b.kind === 'ice' ? 'Ice giant' : b.mass > 2 ? 'Super-Earth' : b.R < 0.5 ? 'Small rocky world' : 'Rocky world';
+  const infoOf = b => seePlanets(b.star);
   function row(b, pre) {
     const k = 'k' + Object.keys(rows).length; rows[k] = b;
     const T = TYPES[b.type];
+    if (infoOf(b) < 2) return `<div class="grow" data-k="${k}"><span class="gdot" style="background:#8a94a6"></span><div>${pre}${esc(b.name)}<small>${kindName(b)} · seen from afar</small></div></div>`;
     return `<div class="grow" data-k="${k}"><span class="gdot" style="background:${T.c}"></span><div>${pre}${esc(b.name)}<small>${esc(T.n)}${b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped ? ' · super-Earth' : ''}</small></div></div>`;
   }
   function showStar(st) {
@@ -18276,13 +18395,15 @@ const GAL = (() => {
     h += `<tr><td>Where</td><td>${st.cls === 'SMBH' ? 'The centre' : st.region === 'bulge' ? 'The crowded bulge at the centre' : st.region === 'arm' ? 'A spiral arm' : 'Between the arms'}</td></tr></table>`;
     const real = { M: 'Most stars are red dwarfs; TRAPPIST-1 has seven planets packed this close.', NS: 'The first planets ever found circle a pulsar: PSR B1257+12 (1992).', WD: 'Planets have been found circling white dwarfs, such as WD 1856+534 b.', RG: 'This is what the Sun will become in about 5 billion years.', O: 'The brightest and shortest-lived stars.', BH: 'Black holes like Cygnus X-1 are left when giant stars collapse.', SMBH: 'Sagittarius A*, photographed in 2022, sits at the centre of our own galaxy.' }[st.cls];
     if (real) h += `<div class="greal">Real: ${real}</div>`;
-    if (S.bodies.length) {
+    if (!seePlanets(st) && st.cls !== 'SMBH') h += '<p class="gnote">Its planets can\'t be made out yet: a better telescope will show them.</p>';
+    else if (S.bodies.length) {
       h += `<h3>${S.bodies.length} world${S.bodies.length > 1 ? 's' : ''}${S.belts.length ? ' · ' + S.belts.length + ' asteroid belt' + (S.belts.length > 1 ? 's' : '') : ''}</h3>`;
       for (const b of S.bodies) { h += row(b, ''); for (const m of b.moons) h += row(m, '↳ '); }
     } else if (st.cls !== 'SMBH') h += '<p class="gnote">No planets.</p>';
     open(h);
   }
   function showBody(b) {
+    if (infoOf(b) < 2) return showFar(b);
     sel = b; rows = {};
     const T = TYPES[b.type], st = b.star, two = st.bin && st.bin.close && !b.parent;
     let h = `<h2>${esc(b.name)}</h2><div class="gsub">${two ? 'Two-sun ' + T.n.toLowerCase() : T.n}${b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped ? ' · super-Earth' : ''}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.name)}</div>`;
@@ -18310,6 +18431,23 @@ const GAL = (() => {
     if (b.moons.length) h += `<tr><td>Moons</td><td>${b.moons.length}</td></tr>`;
     h += '</table>';
     if (T.real) h += `<div class="greal">Real: ${esc(T.real)}${two ? ' Two suns: Kepler-16b circles a pair of stars.' : ''}</div>`;
+    if (b.moons.length) { h += '<h3>Moons</h3>'; for (const m of b.moons) h += row(m, ''); }
+    h += `<p><a href="#" class="gback">← ${esc(b.parent ? b.parent.name : b.rogueWorld ? 'Back out' : st.name + ' system')}</a></p>`;
+    open(h);
+    const bk = cardEl.querySelector('.gback');
+    if (bk) bk.onclick = e => { e.preventDefault(); if (b.parent) { showBody(b.parent); flyTo(b.parent, fitBody(b.parent)); } else { showStar(st); flyTo(st, fitSystem(st)); } };
+  }
+  // a world your telescope can only see from afar (2026-12-01): what an astronomer could measure from here
+  function showFar(b) {
+    sel = b; rows = {};
+    const st = b.star;
+    let h = `<h2>${esc(b.name)}</h2><div class="gsub">${kindName(b)}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.name)}</div>`;
+    h += '<p class="gnote">Seen from afar: only what can be measured from here.</p><table>';
+    if (b.parent) h += `<tr><td>Orbit</td><td>round ${esc(b.parent.name)} · a month of ${yearT(b.P)}</td></tr>`;
+    else if (!b.rogueWorld) h += `<tr><td>Orbit</td><td>${fmtN(b.a, 2)} AU from its star</td></tr><tr><td>Year</td><td>${yearT(b.P)}</td></tr>`;
+    h += `<tr><td>Size</td><td>about ${fmtN(b.R, 1)} × Earth</td></tr><tr><td>Mass</td><td>about ${fmtN(b.mass, 1)} × Earth</td></tr>`;
+    h += `<tr><td>Temperature</td><td>roughly ${Math.round((b.T - 273) / 10) * 10} °C (from the starlight it gets)</td></tr>`;
+    h += '<tr><td>Unknown</td><td>air, water, life, hazards and resources: a better telescope will tell</td></tr></table>';
     if (b.moons.length) { h += '<h3>Moons</h3>'; for (const m of b.moons) h += row(m, ''); }
     h += `<p><a href="#" class="gback">← ${esc(b.parent ? b.parent.name : b.rogueWorld ? 'Back out' : st.name + ' system')}</a></p>`;
     open(h);
@@ -18353,7 +18491,7 @@ const GAL = (() => {
   const solFrac = () => { build(); const k = 1 / (2.3 * RG); return [stars[0].x * k, stars[0].y * k]; };
 
   const halt = () => { if (fly) { fly = null; follow = null; } };   // a touch while flying: stop where we are
-  return { draw, tap, step, stop, halt, flyTo, following, close, cutImage, solFrac, nudged: () => { follow = null; }, get stars() { build(); return stars; }, genSys, showBody, showStar, fitBody, fitSystem, starXY, bodyXY };
+  return { solXY, nearReach, draw, tap, step, stop, halt, flyTo, following, close, cutImage, solFrac, nudged: () => { follow = null; }, get stars() { build(); return stars; }, genSys, showBody, showStar, fitBody, fitSystem, starXY, bodyXY };
 })();
 
 // =====================================================================================================
@@ -20876,7 +21014,7 @@ function start() {
       guard(tickAll, step); acc -= step;
       if (acc >= step && performance.now() - t0 > FRAME_BUDGET) { acc = Math.min(acc, step); slowFrames++; break; }
     }
-    if (!CUT.on) { guard(panKeys, dt); guard(stepCamAnim, dt); guard(applyFollow); guard(GAL.step, dt); }
+    if (!CUT.on) { guard(panKeys, dt); guard(stepCamAnim, dt); guard(applyFollow); guard(GAL.step, dt); guard(keepInScope); }
     guard(cutBefore, dt);                          // a cutscene moves the camera, draws its own pictures over the game
     if (!CUT.cover) guard(render);
     guard(cutAfter);
