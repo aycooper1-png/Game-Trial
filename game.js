@@ -19783,7 +19783,7 @@ function cutHazard(g, x, y, n, a) {
 // where the hive-asteroid comes down (a spot on your main territory on the world in hand, else near the middle)
 // where the Vel'Shari envoy is beamed down: just south of the middle of your main territory (clear of the town's name)
 function cutEnvoySpot(S) { if (!S.env) S.env = { x: S.main.x + 3, y: S.main.y + 9 }; return S.env; }
-function cutLandSpot(S) { if (!S.land) S.land = S.main && S.main.C ? { x: S.main.x, y: S.main.y } : { x: DISK.cx + DISK.R * 0.2, y: DISK.cy - DISK.R * 0.15 }; return S.land; }
+function cutLandSpot(S) { if (!S.land) { const [x, y] = krRandomSpot(); S.land = { x, y }; } return S.land; }   // (in play: set to where it really lands)
 
 CUT_TEXT.vsLog = ['OBSERVATORY · NIGHT SHIFT', 'Faint light bending near {world}.', 'Instruments check out. It is not a fault.'];
 CUT_TEXT.vsHere = ['OBJECT IN HIGH ORBIT.', 'SIZE: 41 KILOMETRES ACROSS.', 'IT WAS NOT THERE ONE SECOND AGO.'];
@@ -20215,13 +20215,15 @@ function updateWhats() {
   el.hidden = false; el.textContent = '🌈' + (V.whats > 1 ? '×' + V.whats : '');
 }
 // the envoy on the map, and the ring in the sky over your home world
+// a porter is drawn in a box clamp(z × 1.15, 12, 34) px (drawVehicles); the envoy stands as tall as that box
+const vsSize = z => clamp(z * 1.15, 12, 34);
 function drawVelshari(z) {
   const V = alState().vs;
   if (V.state !== 'here' || WORLD !== 0) return;
   const [sx, sy] = toScreen(V.x, V.y);
   if (sx < -80 || sy < -80 || sx > cw + 80 || sy > ch + 80) return;
-  if (z >= 2) {
-    const h = clamp(z * 2.4, 14, 90);
+  if (z >= 1.2) {                                 // the size of one of your porters (owner, 2026-12-02), seen from the same zoom on
+    const h = vsSize(z);
     cutVelshari(ctx, sx + h * 0.15, sy + h * 0.15, h, performance.now() / 1000, 0, 1);
     const bob = Math.sin(performance.now() / 250) * h * 0.05;
     ctx.save(); ctx.font = `900 ${Math.max(14, h * 0.4)}px ${CUT_SERIF}`; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd84a'; ctx.shadowColor = '#ffb000'; ctx.shadowBlur = 10;
@@ -20242,8 +20244,8 @@ function drawVsRing(z) {
 function vsTap(sx, sy) {
   const V = alState().vs;
   if (V.state !== 'here' || WORLD !== 0) return false;
-  const [x, y] = toScreen(V.x, V.y), h = clamp(cam.zoom * 2.4, 14, 90);
-  if (Math.hypot(sx - x, sy - (y - h * 0.4)) > Math.max(30, h * 0.7)) return false;
+  const [x, y] = toScreen(V.x, V.y), h = vsSize(cam.zoom);
+  if (Math.hypot(sx - x, sy - (y - h * 0.4)) > Math.max(26, h)) return false;   // (generous: he is small)
   vsPanel();
   return true;
 }
@@ -20447,14 +20449,13 @@ function krPick() {
   for (const c of C) c.wt *= 1 + 0.5 * c.life / tot;                   // a little more often where more lives
   let r = Math.random() * C.reduce((a, c) => a + c.wt, 0), w = C[0].w;
   for (const c of C) { r -= c.wt; if (r <= 0) { w = c.w; break; } }
-  // the spot: half the time near a settlement (anyone's), else anywhere on land
-  const spot = onWorld(w, () => {
-    const towns = game.buildings.filter(b => b.type === 'settlement' && !underway(b));
-    if (towns.length && Math.random() < 0.5) { const b = towns[(Math.random() * towns.length) | 0]; return [b.i % W + 0.5 + (Math.random() - 0.5) * 16, ((b.i / W) | 0) + 0.5 + (Math.random() - 0.5) * 16]; }
-    for (let k = 0; k < 5000; k++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * DISK.R * 0.85, x = Math.floor(DISK.cx + Math.cos(a) * d), y = Math.floor(DISK.cy + Math.sin(a) * d); if (inb(x, y) && isLand(idx(x, y)) && biome[idx(x, y)] !== POLAR) return [x + 0.5, y + 0.5]; }
-    return [DISK.cx, DISK.cy];
-  });
+  const spot = onWorld(w, krRandomSpot);           // anywhere on that world's land (owner, 2026-12-02: randomised)
   return { w, x: spot[0], y: spot[1] };
+}
+// a random spot on the land of the world in hand (every land tile as likely as any other; not the sea or the polar ice)
+function krRandomSpot() {
+  for (let k = 0; k < 20000; k++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * DISK.R * 0.95, x = Math.floor(DISK.cx + Math.cos(a) * d), y = Math.floor(DISK.cy + Math.sin(a) * d); if (inb(x, y) && isLand(idx(x, y)) && biome[idx(x, y)] !== POLAR) return [x + 0.5, y + 0.5]; }
+  return [DISK.cx, DISK.cy];
 }
 function krLead() {
   const L = clamp(scopeLevel(), 0, 5), P = AL.warn[L], tot = P.reduce((a, b) => a + b, 0);
@@ -20667,7 +20668,7 @@ function krLaunch(h) {
   if (!to.length) return;
   h.launched = true;
   const P = to[(Math.random() * to.length) | 0];
-  const spot = onWorld(P.id, () => { const T = worldTerritories(P.id)[0]; const C = T && game.countries[T.c]; return C ? [C.lx + (Math.random() - 0.5) * 20, C.ly + (Math.random() - 0.5) * 20] : [DISK.cx, DISK.cy]; });
+  const spot = onWorld(P.id, krRandomSpot);
   const at = game.time + KRN.spreadLead[0] + Math.random() * (KRN.spreadLead[1] - KRN.spreadLead[0]), lead = krLead();
   K.next = { w: P.id, x: spot[0], y: spot[1], at, warnAt: lead > 0 ? Math.max(game.time, at - lead) : null };
 }

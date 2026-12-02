@@ -41,7 +41,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-02 (alien encounters built: the Vel'Shari and the Kraal Swarm, v75).
+Last updated: 2026-12-02 (random Kraal landing spot, the envoy at a porter's size, v76).
 
 ---
 
@@ -198,7 +198,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 75 on 2026-12-02). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 76 on 2026-12-02). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -1796,7 +1796,7 @@ doesn't apply here). Owner's answers so far:
   Aries; "very weak or no air" = the Moon and Aries; the odds per 10 minutes 10%, 15%, 25%, 40%, 60%, then certain; the
   owner's warning chances add up to 110%, so they are used in proportion (about 9 / 23 / 27 / 27 / 14%), and each telescope
   level lower shifts them towards no warning (none at all: 80% no warning). The landing world: the Moon ×3, Aries ×2, home
-  ×1, times up to ×1.5 by its share of people, haulers and troops; the spot near a settlement (anyone's) half the time.
+  ×1, times up to ×1.5 by its share of people, haulers and troops. **The spot (owner, 2026-12-02): random** on that world's land (`krRandomSpot`: any land tile, not sea or polar ice; also for a second hive-asteroid and the preview), and **the scene shows exactly that spot** (the impact, the crater and the stain are where the swarm then starts). **The envoy on the map is the size of a porter** (owner, 2026-12-02: `vsSize` = the porter's box, clamp(z × 1.15, 12, 34) px; drawn from zoom 1.2 like haulers).
   *Vel'Shari:* rare goods = the 3 rarest of oil/uranium/silicon/cobalt/iron on Earth, at 30% of the market price, lots of
   100 or 500, paid in gold from the envoy's territory and beamed straight down; deals: hover-porters 5 for 10 min, 900 gold
   (they work on their own: carry a building site's paid goods, else the worst shortage another territory on any world can

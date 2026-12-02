@@ -75,7 +75,7 @@ conditions hold, there is a small chance in every 10 minutes of play, rising, so
 - **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
   and Aries**, **fired two nuclear weapons** and kept **2,000 haulers**. Your astronomers may see the hive-asteroid coming
   ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
-  more often on worlds with thin or no air. Then the swarm spreads, faster the more it holds, eating everything on the
+  more often on worlds with thin or no air, anywhere on that world's land, and the scene shows exactly where. Then the swarm spreads, faster the more it holds, eating everything on the
   land it takes (yours and the nations'): it bridges water with its own bodies, eats walls with acid and tunnels under
   them, drags passing haulers underground, and lays eggs in the troops and haulers it wounds, which hatch inside your
   land. In a creative game it also breeds faster after every meal and drags soldiers out of surrounded ranks. Your forts
