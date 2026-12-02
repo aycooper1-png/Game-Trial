@@ -41,7 +41,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-01 (the telescope ladder, v73).
+Last updated: 2026-12-02 (alien encounters: scene previews, v74).
 
 ---
 
@@ -198,7 +198,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 73 on 2026-12-01). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 74 on 2026-12-02). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -619,6 +619,12 @@ lines). The order of sections in the file:
   (0 none, 1 seen from afar, 2 full), `nearReach()`, `kindName(b)`, `infoOf(b)`, `showFar(b)` (the "seen from afar" card;
   `showBody` sends to it); `drawSystem` draws only the star(s) when its planets can't be seen; the galaxy's glow only from
   level 2. Exports `solXY`, `nearReach`. Placement: `canBuild` (home world only; one telescope). Tech `optics`.
+- **The alien encounters' scenes (2026-12-02, v74, previews)** (right after `cutFitText`): `cutWorldName`, `cutCaravanRing(g, x,
+  y, R, t, rev, ang, tilt)`, `cutFold` (space folding open), `cutMagsail`, `cutBeamDown`, `cutVelshari(g, x, y, h, t, talk, u)`
+  (side view, facing left), `cutHiveRock(g, S, x, y, r, t, burn)`, `cutKraal(g, x, y, h, t, open)` (close-up), `cutSwarm(g, S, x,
+  y, R, t)` (the stain and the bodies), `cutHazard`, `cutEnvoySpot` / `cutLandSpot`; texts `CUT_TEXT.vsLog`, `vsHere`,
+  `vsGreet`, `vsSkin`, `krLanded`; scenes `CUT_SCENES.velshari` and `CUT_SCENES.kraal`; `cutPreview()` (from `start`, after
+  `introPlay`): `?cutscene=velshari` or `?cutscene=kraal` (`&on=moon|aries`). Not triggered in play yet.
 - **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
   `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
   `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
@@ -1721,6 +1727,38 @@ doesn't apply here). Owner's answers so far:
   Rivals: each player their own; co-op: shared (it's the realm's building); the red drafts made to add something the
   ground ladder doesn't (watching what moves in the solar system; maps of far worlds' surfaces; alien signals and early
   warning).
+
+- **Alien encounters: the Vel'Shari and the Kraal Swarm (owner, 2026-12-02; being built).** The rule "no aliens in the
+  solar system" holds **under normal circumstances**; these are **temporary encounters triggered only in specific
+  scenarios**. *Vel'Shari* conditions (all): **every technology researched** (creative mode counts); **landed on at least
+  one moon and one planet**; **at least 2–3 computer nations still alive and actively trading with you**; **a lot of
+  trading** (AI's reading: 20 trades). *Kraal* conditions (all): **you wiped out at least two nations**; **settled at least
+  two bodies with very weak or no air**; **used at least two nukes**; **2,000 haulers or more** (renting Vel'Shari hover
+  porters doesn't count). **Spawning:** once the conditions hold, a small chance it happens at a random moment in the next
+  10 minutes, the chance rising a little every 10 minutes, so that it **certainly happens within an hour of play**. **Kraal
+  warning** by telescope level: with an observatory 10% none, 25% 30 s–1 min, 30% 1–2 min, 30% up to 3 min, 15% up to
+  5 min; worse for each level below (AI's discretion); the only warning: "Astronomers detect a meteor heading in the direction
+  of <world>". **The Kraal come only once a game, never on Peaceful, and if left unchecked destroy everything.** The
+  asteroid can land **anywhere**, more often on a world with weaker or no air, the odds leaning slightly towards a place
+  with more living things. *Vel'Shari arrival:* a **very dramatic cutscene** (their ring appears in orbit as if out of thin
+  air); they **beam one of their kind down**; he **stands in a major part of your territory with a "!" over his head**;
+  tapping him gives **trade options**: the first **three** basic ones = **rare resources very cheaply**; anything more needs
+  **a deal over the contract crystal**. Deals (owner + AI): **renting their hover-porters** (fly anywhere, no roads, ports
+  or pads, between worlds, each carrying a low-level rocket's load); **star charts** = your telescope is **maxed out**;
+  the AI's timber pact and brokered peace; **information, once**: if you haven't fired enough nukes to draw the Kraal, a warning
+  to **keep away from nuclear weapons**, hinting at the destruction; if you have 2,000+ haulers, instead a **vague warning
+  about too many of them**; then an offer that **they pay you to agree not to use nukes** (using one breaks the deal) or
+  **buy haulers from you**. **Keep every deal and don't change terms in your favour** and you unlock the **Shiny
+  Whatchamacallit**: a rainbow crystal, up to **10**, very expensive, for gold **or** wood, shown in a small corner of the
+  inventory; tapped: "You have no idea what to do with this but it's cool". **Breaking a deal: they leave and never come back
+  that game; otherwise they stay.** All trade with them goes through that envoy. **Both aliens at once:** at the top trust
+  level the Vel'Shari offer **very expensive help**; their troops sweep in and likely turn the tide. *Kraal:* **as violent
+  and terrifying as possible, almost unstoppable**; abilities from real insects (army-ant bridges, bombardier acid, termite
+  tunnels, locust stripping, parasitoid eggs, trapdoor ambush, driver ants; **no hornet panic**); **in a creative game also
+  Ravenous Consumption** (they breed faster after eating grass, trees, troops, haulers, buildings, settlements; bonus sizes
+  and lengths AI's) **and Group Predation** (troops surrounded and not holding them off lose soldiers pulled into the swarm
+  and torn apart). Escort skiffs: **not now** (put in the brainstorm). **Alien technology stays off limits.** Rivals: each
+  player's own conditions. **Cutscenes for both arrivals, as preview links first to workshop together.**
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
