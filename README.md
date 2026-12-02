@@ -58,7 +58,33 @@ Ideas for further layers of content once the current projects are done (life in 
 leaders and spies, governments, deeper war, exploring the galaxy, new megastructures, more ways to win). Nothing decided:
 https://aycooper1-png.github.io/Game-Trial/future.html
 
-## Alien designs (saved for later, not in the game yet)
+## Alien encounters: the Vel'Shari and the Kraal Swarm
+Two of the alien designs below now turn up in the game, rarely, and only when your game has gone a certain way. Once the
+conditions hold, there is a small chance in every 10 minutes of play, rising, so that it happens within the hour.
+- **The Vel'Shari** (star merchants) come when you have **every technology**, colonies on **the Moon and Aries**, at
+  least **two computer nations still trading with you** lately, and **20 trades** behind you. A scene shows their ring
+  appearing out of nowhere over your world; one of them is beamed down into your main territory, with a **"!"** over his
+  head. Tap him to trade: three **rare goods very cheaply** (beamed straight down), and **deals sealed over a contract
+  crystal**: rent **hover-porters** (no roads, ports or pads; they fly between worlds, a small rocket's load each),
+  **star charts** (your telescope sees everything), a **timber pact**, a **brokered peace**, and once, **information**
+  (a warning, and then either a payment for promising never to use nuclear weapons, or an offer to buy some of your
+  haulers). **Break a deal (back out, miss a delivery, break the promise) and they leave for good.** Haggling works, but
+  they remember. Keep your word long enough and they offer the **🌈 Shiny Whatchamacallit** (up to 10, very expensive;
+  tap it in the corner of the top bar), and, if the Kraal are loose, **their legions** (very expensive, and very likely
+  to win).
+- **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
+  and Aries**, **fired two nuclear weapons** and kept **2,000 haulers**. Your astronomers may see the hive-asteroid coming
+  ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
+  more often on worlds with thin or no air. Then the swarm spreads, faster the more it holds, eating everything on the
+  land it takes (yours and the nations'): it bridges water with its own bodies, eats walls with acid and tunnels under
+  them, drags passing haulers underground, and lays eggs in the troops and haulers it wounds, which hatch inside your
+  land. In a creative game it also breeds faster after every meal and drags soldiers out of surrounded ranks. Your forts
+  and bases near it fight by themselves; **tap the swarm** to send troops into it or **at its queen-hive**: only killing
+  the queen-hive (or a nuke on it) ends it. Left alone, a grown queen-hive throws another hive-asteroid at another world.
+  The ☣ count in the top bar takes you to it.
+Scene previews: https://aycooper1-png.github.io/Game-Trial/?cutscene=velshari and ?cutscene=kraal
+
+## Alien designs (saved for later; the Vel'Shari and the Kraal now appear as encounters)
 Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
 are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI
 refining the game should read them first whenever aliens, deep space or late-game invasions come up, and keep to them

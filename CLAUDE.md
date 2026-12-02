@@ -41,7 +41,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-02 (alien encounters: scene previews, v74).
+Last updated: 2026-12-02 (alien encounters built: the Vel'Shari and the Kraal Swarm, v75).
 
 ---
 
@@ -198,7 +198,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 74 on 2026-12-02). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 75 on 2026-12-02). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -624,7 +624,39 @@ lines). The order of sections in the file:
   (side view, facing left), `cutHiveRock(g, S, x, y, r, t, burn)`, `cutKraal(g, x, y, h, t, open)` (close-up), `cutSwarm(g, S, x,
   y, R, t)` (the stain and the bodies), `cutHazard`, `cutEnvoySpot` / `cutLandSpot`; texts `CUT_TEXT.vsLog`, `vsHere`,
   `vsGreet`, `vsSkin`, `krLanded`; scenes `CUT_SCENES.velshari` and `CUT_SCENES.kraal`; `cutPreview()` (from `start`, after
-  `introPlay`): `?cutscene=velshari` or `?cutscene=kraal` (`&on=moon|aries`). Not triggered in play yet.
+  `introPlay`): `?cutscene=velshari` or `?cutscene=kraal` (`&on=moon|aries`). Played in the game by `vsArrive` and `krLand`.
+- **The alien encounters (2026-12-02, v75)** (just before the tutorial section, after the scenes):
+  - *Common:* `AL` (numbers: `check` 5 s, `window` 600 s, `odds` per 10-minute window [0.1, 0.15, 0.25, 0.4, 0.6, 1],
+    condition numbers, `warn` (telescope level → chances of none / 30–60 s / 1–2 / 2–3 / 3–5 min), `warnSpan`),
+    `alState()` (= `game.aliens`, saved with the home world: `trades`, `wiped`, `vs`, `kr`, `hov`, `hovSeq`), `alTrade(n)`
+    (from `doTrade`; sets `n.tradeP`), `alWiped(n)` (from `recomputeNations` when a nation dies; `n.lastBy` = `'P'` (set in
+    `claim` when you conquer), a nation id (in the nation-vs-nation take) or `'K'` (the swarm)), `alHaulers()`, `alSettled(w)`,
+    `alAllTech`, `vsReady()`, `alThinWorlds`, `krReady()`, `alRoll(E, ready)` (the chance; `E.since` counts only while ready),
+    `stepAliens(dt)` (from `tickAll` with the envoys; co-op guest only updates the badges), `alSaveObj` / `alLoadObj`.
+  - *Vel'Shari:* `VS` (all prices and numbers, AI's), `vsTrust()` (deals kept 1/2/4/6 → ★1–4), `vsC()` (the envoy's
+    territory, home), `vsArrive()` (spot south of the main territory's middle, `cutPlay('velshari')`), `vsFocus`,
+    `vsLeave(why)` / `vsBreak`, `vsKept`, `vsStep` (timber deliveries and grace, peace and pledge timers, rental end),
+    `vsOnProvoke(n)` (from `provoke`), `vsOnNuke()` (from `explode`), `vsRare()`, `vsPrice`, `vsPay`, `vsPanel()` (the modal;
+    `.vs-*` styles at the end of `style.css`), `vsAct` (buttons) → orders `vsBuy`, `vsBackOut`, `vsPledge`, `vsSellH`,
+    `vsWhats`, `vsCallHelp`, `vsSeal(kind, haggle, nid)` (all in `MP_ORDERS`; `vsRemote()` = carrying out the friend's
+    order on the host: no dialogs), `vsDeal` (the haggle question), `vsInfo`, `vsSellHaulers`, `updateWhats` (`#whats` in
+    the top bar), `drawVelshari` / `drawVsRing` / `vsTap` (from `clickAt`). Hover-porters (not haulers, not saved as cars):
+    `alState().hov` entries `{ id, w, x, y, st: idle|fly|space, cargo, job, act, t }`; `hovRent`, `hovRecall`, `hovSpare`,
+    `hovJob` (a site's paid goods first, else the worst shortage another territory on any world can spare; one porter per
+    shortage), `hovHome`, `hovStep`, `hovGo`, `hovArrive`, `drawHover`.
+  - *Kraal:* `KRN` (numbers, AI's), `KR` (runtime per world: `m` (Uint8Array, 1 = swarm), `front` (tiles that may spread),
+    `cv` / `img` / `dirty` (the 1-px picture), `count`, `budget`), `KRW` (the world in hand's map; set in `useWorld`, used
+    by `freeLand` and `claim`, which refuse swarm tiles), `krMap(w)` (decodes `kr.maps` runs lazily), `krSaveMaps`, `krPix`,
+    `drawKraalLayer` (after the border layer in `render0`), `krPick` / `krLead` / `krPlan` / `krWarn` / `krLand(K, first, P)`,
+    `krSeed`, `krTake(w, i)` (your tile: unowned, building removed, settlement's people lost; a nation's tile likewise),
+    `krClear`, `krCost` (water ×4, mountain ×2, walls: acid + 15% tunnel, a garrison or a nation's troops hold), `krSay`,
+    `krStep` (eggs, a second hive-asteroid `K.next`, the help, per hive: `krSpread`, `krFight` (every 1 s: garrisons within
+    10 tiles clear and bleed; creative: predation), `krAmbush` (every 2 s: haulers within 2 tiles; `v.egg`), `krMounds`,
+    `krLaunch`), `krQueenDies`, `krCollapse`, `krBlast` (from `explode`), `krAttack(tx, ty, queen)` (order; an attack
+    with `kraal: true`, handled by `krStepAttack` / `krEndAttack` from `stepAttack` / `endAttack`), `krHelp` / `krHelpStep` /
+    `krHelpEnd`, `krFocus`, `krCount`, `krBadge` (`#kr-badge` in the top bar), `drawKraal` (bodies from zoom 5, mounds,
+    queen-hive with its strength, the Vel'Shari's legions), `krTap(t)` (from `commandClick`: the card with Strike at the
+    queen-hive / Send troops here). Queen: `hp` 400 growing 0.4/s to 3,000; `K.boost` = Ravenous Consumption (creative).
 - **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
   `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
   `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
@@ -1759,6 +1791,30 @@ doesn't apply here). Owner's answers so far:
   and lengths AI's) **and Group Predation** (troops surrounded and not holding them off lose soldiers pulled into the swarm
   and torn apart). Escort skiffs: **not now** (put in the brainstorm). **Alien technology stays off limits.** Rivals: each
   player's own conditions. **Cutscenes for both arrivals, as preview links first to workshop together.**
+- **Built (2026-12-02, v75), AI's choices:** "trade a lot" = 20 trades with nations (any kind); "actively trading" = 2 or more
+  nations that traded with you in the last 10 minutes; "landed on a moon and a planet" = a territory on the Moon and on
+  Aries; "very weak or no air" = the Moon and Aries; the odds per 10 minutes 10%, 15%, 25%, 40%, 60%, then certain; the
+  owner's warning chances add up to 110%, so they are used in proportion (about 9 / 23 / 27 / 27 / 14%), and each telescope
+  level lower shifts them towards no warning (none at all: 80% no warning). The landing world: the Moon ×3, Aries ×2, home
+  ×1, times up to ×1.5 by its share of people, haulers and troops; the spot near a settlement (anyone's) half the time.
+  *Vel'Shari:* rare goods = the 3 rarest of oil/uranium/silicon/cobalt/iron on Earth, at 30% of the market price, lots of
+  100 or 500, paid in gold from the envoy's territory and beamed straight down; deals: hover-porters 5 for 10 min, 900 gold
+  (they work on their own: carry a building site's paid goods, else the worst shortage another territory on any world can
+  spare; 14 tiles/s, 20 s between worlds, 400 each); star charts 2,000 gold + 300 chips; timber pact 300 wood every 5 min,
+  6 times, paid 2× the market price, 60 s grace when short; brokered peace 1,000 gold, keep it 20 min; information 500 gold
+  (shown while you've fired under 2 nukes or have 2,000+ haulers; the haulers text when 2,000+, else the nuclear one); the
+  nuke promise pays 3,000 gold and counts as kept after 15 min; they buy haulers at 12 gold each (100/500/1,000; never a
+  territory's last); trust stars at 1/2/4/6 deals kept; the Whatchamacallit 25,000 gold or 60,000 wood, from 4 stars, never
+  after haggling; their help 30,000 gold + 8,000 iron + 2,000 chips: 90 s of clearing, then 85% the queen-hive dies (else it
+  is left at 30%). Haggling = a quarter off, remembered. Backing out (button on a running deal) = breaking it.
+  *Kraal:* spreads 3 tiles/s + 2.2 per mound (a mound per 1,500 tiles); garrisons within 10 tiles clear 0.35 × √(troops ×
+  attack) tiles a second and lose troops by how much swarm is near and the queen's age; troops sent in push through,
+  clearing as they go; the queen-hive's strength 400 rising to 3,000; a grown queen-hive (20 min, 2,500+ tiles) throws
+  another hive-asteroid at another of your worlds (90–180 s later, with the same warning rules); eggs hatch in 60–120 s;
+  ambush: a quarter of haulers within 2 tiles each 2 s, a quarter of those get away carrying eggs; Ravenous Consumption
+  (creative): a meal adds to a breeding boost (a tile 0.002, a building 0.05, a settlement 0.3, a soldier 0.004, a hauler
+  0.02; up to ×4, halving every 30 s); Group Predation (creative): troops facing 1.5× their number of swarm tiles lose 3% a
+  second more. Co-op: the second player sees everything and can use every button (orders); offers only the host's game makes.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -1865,6 +1921,11 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     star and world cards with facts and resources and no techs or aliens, worlds moving, Home closes the card), `r41moon`
     (the owner's game: every Moon building comes back on land inside the smaller rim, none sharing a tile, land shrinks in
     proportion, routes and haulers kept, a minute of play, a second load moves nothing).
+  - The alien encounters: `r45aliens` (the owner's game: the Vel'Shari's conditions and the hour; arrival scene, the envoy on
+    your land, his panel by a tap; cheap rare goods; hover-porters at work; star charts; timber delivered; haggling
+    remembered; information; the Whatchamacallit only at full trust without haggling; a nuke after the promise sends them
+    away; the warning odds with an observatory; the Kraal land (scene), spread and eat your land, the badge; saved and
+    loaded mid-swarm; troops kill the queen-hive; the swarm dies off; the encounter ends). About 6 minutes.
   - The telescope: `r44scope` (phone: level 0 holds zoom and pan to the solar system; Optics, the telescope built, level 1;
     a second refused; each upgrade in turn to level 5; 700 stars at level 2). `r41galaxy` sets the level to 5 first.
   - The tech tree: `r43tree` (techs.html at desktop and phone sizes: nodes by colour, a card opens on a tap, a link in it
@@ -1982,6 +2043,12 @@ End commit messages with whatever attribution lines your own environment require
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
 - The opening (v67): checked in Chrome at phone and desktop sizes, not on a real iPhone (the Palatino italic falls back to
   Georgia or Times there). In co-op the host's world waits while the host watches it (about 45 s), as for other scenes.
+- The alien encounters (v75): checked in Chrome at phone size, not on a real iPhone, not played in a long real game; the
+  numbers (prices, the swarm's speed and strength) are first guesses: watch for a swarm that is too easy or impossible.
+  Co-op tested only for no breakage (r7mp), not with the encounters between two devices. Rivals: each player's own game
+  rolls its own encounters. Hover-porters don't use roads or haulers' traffic and aren't drawn while between worlds.
+  The swarm's land can't be expanded into until it is cleared. Computer nations don't attack the swarm themselves (only
+  their troops hold when it reaches them).
 - The telescope (v73): checked in Chrome at phone size, not on a real iPhone. A game whose saved camera is far out in the
   galaxy is pulled back to what its telescope allows on loading. Taking the telescope down takes the sight away again.
 - The galaxy (v66): checked in Chrome at phone and desktop sizes, not on a real iPhone. Very far out the whole galaxy is

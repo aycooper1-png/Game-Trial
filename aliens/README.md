@@ -1,6 +1,6 @@
 # Game Trial · Aliens: design preview (text version)
 
-Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/). None of them is in the game yet. Made from `aliens.html` and
+Proposals for the game Game Trial (https://aycooper1-png.github.io/Game-Trial/). The Vel'Shari and the Kraal Swarm are in the game as rare encounters (since 2026-12-02); the others are not in the game yet. Made from `aliens.html` and
 `aliens-art.js` by `tools/render-aliens.mjs` (run it again after changing them).
 
 - Plain page with every picture: https://aycooper1-png.github.io/Game-Trial/aliens/
