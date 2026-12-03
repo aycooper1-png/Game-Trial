@@ -105,14 +105,58 @@ let flew = false;
 for (let t = 0; t < 20 && !flew; t++) { await run(10); flew = await E(`(() => { const sh = game.shuttles.find(s => s.id === 8000); return !!sh && (sh.state === 'fly' || sh.runs > 0) && !mqById(window.__fm); })()`); }
 const fr = JSON.parse(await E(`(() => { const sh = game.shuttles.find(s => s.id === 8000); return JSON.stringify(sh ? { state: sh.state, w: sh.w, plan: sh.plan.map(p => p.w), cargo: sh.cargo, runs: sh.runs } : null); })()`));
 ok('a supply mission to the Moon is loaded and flown by a reusable rocket', flew, JSON.stringify(fr));
-// 8) the factories stop making reusable rockets when there are enough
-r = JSON.parse(await E(`(() => { const C = activeCountry(), fleet = game.shuttles.filter(s => !s.dead).length, pads = allPadsN();
-  const idle = game.shuttles.some(s => s.w === 0 && s.c === C.id && shIdle(s));
-  return JSON.stringify({ fleet, pads, idle, ok: reuseBuildOk(C), expect: fabsOf(C).length > 0 && mqReuseOk() && fleet < pads && !idle }); })()`));
-ok('a reusable rocket is built only while fewer than the pads and none idle', r.ok === r.expect, JSON.stringify(r));
-r = JSON.parse(await E(`(() => { const C = activeCountry(); const keep = game.shuttles.slice(); while (game.shuttles.filter(s => !s.dead).length < allPadsN()) game.shuttles.push({ id: 9000 + game.shuttles.length, w: 2, c: 0, pad: -1, state: 'landed', at: 0, fuel: 0, cargo: {}, people: 0, plan: [], runs: 0 });
-  const full = reuseBuildOk(C); game.shuttles = keep; return JSON.stringify({ full }); })()`));
-ok('with as many reusable rockets as pads, none more are made', r.full === false);
+// 8) the factories: no cap by the number of pads; none while one is idle here; an idle one elsewhere is called back
+//    first (it takes what this world needs); one switch for every rocket factory on a world
+r = JSON.parse(await E(`(() => { const C = activeCountry(), out = {};
+  out.noIdle = game.shuttles.some(s => s.w === 0 && s.c === C.id && shIdle(s));
+  out.ok = reuseBuildOk(C);
+  const keep = game.shuttles.slice(); while (game.shuttles.filter(s => !s.dead).length < allPadsN() + 3) game.shuttles.push({ id: 9000 + game.shuttles.length, w: 2, c: 0, pad: -1, state: 'fly', at: 0, fuel: 0, cargo: {}, people: 0, plan: [{ w: 1 }], runs: 0 });
+  out.manyStill = reuseBuildOk(C); game.shuttles = keep;
+  const b = padsOf(C)[0]; game.shuttles.push({ id: 7777, w: 0, c: C.id, pad: b.i, at: b.i, state: 'docked', fuel: 0, cargo: {}, people: 0, plan: [], runs: 0, since: game.time });
+  for (const m of mqAll()) if (m.at && m.at.w === 0 && m.at.i === b.i) m.at = null;
+  out.idleBlocks = !reuseBuildOk(C); game.shuttles = game.shuttles.filter(s => s.id !== 7777);
+  return JSON.stringify(out); })()`));
+ok('more reusable rockets than pads may be made while pads wait', r.manyStill === r.ok || r.manyStill, JSON.stringify(r));
+ok('an idle reusable rocket on this world stops the factories making another', r.idleBlocks);
+r = JSON.parse(await E(`(() => { const C = activeCountry(), pads = padsOf(C), out = {};
+  for (const sh of game.shuttles) if (sh.w === 0 && !sh.dead && (sh.state === 'docked' || sh.state === 'landed' || sh.state === 'tow')) sh.dead = true;
+  game.shuttles = game.shuttles.filter(s => !s.dead);
+  for (const sh of game.shuttles) if (sh.state === 'fly') sh.dead = true; game.shuttles = game.shuttles.filter(s => !s.dead);
+  for (const m of mqAll().filter(m => m.recall)) mqGone(m);
+  const mp = onWorld(1, () => byType('pad').find(q => owner[q.i] && !underway(q)));
+  if (!mp) return JSON.stringify({ noMoonPad: true });
+  onWorld(1, () => { for (const m of mqAll()) if (m.at && m.at.w === 1 && m.at.i === mp.i) m.at = null; });
+  game.shuttles.push({ id: 7001, w: 1, c: onWorld(1, () => countryOf[mp.i]), pad: mp.i, at: mp.i, state: 'docked', fuel: CFG.shuttle.tank, cargo: {}, people: 0, plan: [], runs: 0, since: game.time, mk: 2 });
+  const m = { id: game.mqSeq = game.mqSeq + 1, k: 'freight', w: 0, to: 1, auto: true }; mqAll().unshift(m);
+  for (const x of mqAll()) if (x.at && x.at.w === 0 && x.at.i === pads[0].i) x.at = null; m.at = { w: 0, i: pads[0].i, s: 'n' };
+  const before = (fabsOf(C)[0].fab || {}).cur; fabsOf(C)[0].fab.cur = null;
+  window.__game.tick(0.05); window.__game.tick(0.05);
+  out.recall = mqAll().filter(x => x.recall && x.to === 0 && x.rs === 7001).length;
+  out.building = fabsOf(C).some(f => f.fab && f.fab.cur && f.fab.cur.kind === 'reuse');
+  return JSON.stringify(out); })()`));
+ok('a pad waiting at home calls back the idle rocket on the Moon instead of a new one being built', r.noMoonPad || (r.recall === 1 && !r.building), JSON.stringify(r));
+r = JSON.parse(await E(`(() => { const C = activeCountry(), f = fabsOf(C)[0], out = {};
+  recomputeBuildings && recomputeBuildings(); const need0 = C.pw ? C.pw.need : 0;
+  setRocketFabs(0, false); f.fab.cur = { kind: 'oneway', auto: false }; f.fab.t = 3;
+  for (let k = 0; k < 40; k++) window.__game.tick(0.05);
+  out.t = f.fab.t; out.wait = f.fab.wait; out.off = fabOff(0); out.moonOn = !fabOff(1);
+  game.bldDirty = true; window.__game.tick(0.05); out.lessPower = C.pw ? C.pw.need < need0 : null;
+  cardOf = f.i; refreshCard(true); out.btn = [...document.querySelectorAll('#bc-btns button')].map(b => b.childNodes[0].textContent)[0];
+  setRocketFabs(0, true); for (let k = 0; k < 10; k++) window.__game.tick(0.05); out.after = f.fab.t;
+  showBuildingCard(null); return JSON.stringify(out); })()`));
+ok('switched off: every rocket factory on this world stops (a half-built rocket waits), the Moon\'s stay on', r.off && r.moonOn && r.t === 3 && r.wait === 'switched off', JSON.stringify(r));
+ok('switched off they use no power', r.lessPower !== false);
+ok('the card has the on/off switch first', /Rocket factories: OFF/.test(r.btn || ''), r.btn);
+ok('switched on again they carry on', r.after > 3);
+// 8b) sharing between worlds: the Moon low on stone, home with plenty: an AUTO supply mission, not at once, then not again soon
+r = JSON.parse(await E(`(() => { const out = {}; game.mqLast = {}; for (const m of mqAll().filter(m => m.k === 'freight' && !m.order)) mqGone(m);
+  forWorlds(() => { for (const C of game.countries) if (C.alive && C.store) C.res.stone = WORLD === 1 ? 0 : C.store.stone * 0.95; });
+  mqGenFreight(); out.first = mqAll().filter(m => m.k === 'freight' && m.w === 0 && m.to === 1 && !m.recall).length;
+  game.mqLast['f0>1'] -= 2000; mqGenFreight(); out.later = mqAll().filter(m => m.k === 'freight' && m.w === 0 && m.to === 1 && !m.recall).length;
+  mqGenFreight(); out.again = mqAll().filter(m => m.k === 'freight' && m.w === 0 && m.to === 1 && !m.recall).length;
+  out.wait = Math.round(MQF.base * Math.sqrt(30 / 30) / (0.5 + 1.5 * techShare())); return JSON.stringify(out); })()`));
+ok('a world low on something gets a supply mission from a world with plenty, after a wait', r.first === 0 && r.later === 1, JSON.stringify(r));
+ok('and not another one straight away', r.again === 1);
 // 9) saved and loaded: the queue and the pads' slots come back
 r = JSON.parse(await E(`(() => { const a = mqAll().map(m => m.id + ':' + (m.at ? m.at.i + m.at.s : '-')).join(','); noSave = false; saveGame(); noSave = true; return JSON.stringify({ a }); })()`));
 await page.reload(); await load();

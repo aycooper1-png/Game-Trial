@@ -4334,7 +4334,7 @@ function recomputeBuildings() {
       }
       b.peak = Math.max(b.peak ?? lvl, lvl);
     }
-    if (def.use && !(b.type === 'chipfab' && b.halt)) c.pw.need += def.use;   // a chip factory switched off or paused draws nothing
+    if (def.use && !(b.type === 'chipfab' && b.halt) && !(b.type === 'rocketfab' && fabOff())) c.pw.need += def.use;   // a chip or rocket factory switched off or paused draws nothing
     if (b.type === 'computer') c.pw.compMW += COMP[b.lvl || 0].mw;   // the computer itself is exempt from its own saving
     const zap = b.zapped > game.time;             // struck by lightning: out for half a minute
     if (b.type === 'granary' && !underway(b)) c.pw.granaries = (c.pw.granaries || 0) + 1;
@@ -8546,6 +8546,7 @@ function worldSave() {
         returning: game.supplyRuns.map(r => r.cargo),
         colonyShips: game.colonyShips, dyson: game.dyson, warp: game.warp ? { ...game.warp, busy: null } : null, troopFlights: game.troopFlights, orders: game.stationOrders, shipIns: game.shipIns.map(o => ({ ...o, sh: null })),
         mq: mqAll().map(m => ({ ...m, sh: undefined, as: undefined, asT: undefined })), mqSeq: game.mqSeq || 0,   // the launch missions (2026-12-02)
+        fabOff: game.fabOffW || {},
       },
       runs, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
     };
@@ -8670,7 +8671,7 @@ function loadGame(sv) {
     game.colonyShips = SP.colonyShips || []; game.stationOrders = SP.orders || [];
     game.shipIns = SP.shipIns || []; shipInId = game.shipIns.reduce((m, o) => Math.max(m, o.id), 0);
     game.dyson = SP.dyson || null; game.warp = SP.warp || null; game.troopFlights = SP.troopFlights || []; game.bombers = []; game.ipbms = [];
-    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {};
+    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {}; game.fabOffW = SP.fabOff || {}; game.mqLast = {};
     scanNationTiles();
   }
   for (const m of mqLegacy.splice(0)) { m.id = game.mqSeq = (game.mqSeq || 0) + 1; mqAll().push(m); }   // (older saves: the pads' job lists)
@@ -12063,10 +12064,29 @@ function reuseFree(C, b) {
   if (game.shuttles.some(sh => !sh.dead && sh.w === WORLD && sh.c === C.id && (sh.state === 'landed' || (sh.state === 'tow' && (!b || sh.towTo === b.i)) || (sh.state === 'docked' && shIdle(sh))))) return true;
   return fabsOf(C).some(f => f.fab && f.fab.cur && f.fab.cur.kind === 'reuse');
 }
-// the factories make another reusable rocket only while there aren't enough: fewer than your launch pads (enough to
-// keep them all in use), and none of C's on this world idle (enough to keep on top of the missions) (owner)
-const reuseBuildOk = C => mqReuseOk() && fabsOf(C).length > 0 && game.shuttles.filter(sh => !sh.dead).length < allPadsN() &&
-  !game.shuttles.some(sh => sh.w === WORLD && sh.c === C.id && shIdle(sh));
+// the factories make another reusable rocket only while a pad here waits for one and none can come: none of C's idle
+// on this world, none flying here, and none idle on another world that can be called back (owner, 2026-12-02: enough
+// to keep every pad consistently busy, no cap by the number of pads)
+const reuseBuildOk = C => mqReuseOk() && fabsOf(C).length > 0 && !fabOff() && !game.shuttles.some(sh => sh.w === WORLD && sh.c === C.id && shIdle(sh));
+// the rocket factories on world w switched off (one switch for all of them on that world: owner, 2026-12-02)
+const fabOff = (w = WORLD) => !!(game.fabOffW && game.fabOffW[w]);
+function setRocketFabs(w, on) { if (!WORLDS[w]) return; (game.fabOffW || (game.fabOffW = {}))[w] = !on; game.bldDirty = true; }
+// reusable rockets flying towards world w, and recall missions to it not yet flown
+const reuseComing = w => game.shuttles.filter(sh => !sh.dead && sh.state === 'fly' && sh.plan.length && (sh.plan[sh.plan.length - 1].w || 0) === w).length +
+  mqAll().filter(m => m.recall && m.to === w).length;
+// option (b) (owner): before a new reusable rocket is built for world w, an idle one on another world that can reach it
+// is called back (it loads what w needs first); returns true when one was
+function mqRecall(w) {
+  for (const sh of game.shuttles) {
+    if (sh.dead || sh.state !== 'docked' || sh.w === w || !worldGenerated(sh.w) || !reachFrom(sh, sh.w, w)) continue;
+    if (mqAll().some(m => m.recall && m.rs === sh.id)) continue;
+    if (!onWorld(sh.w, () => shIdle(sh))) continue;
+    const m = { id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: sh.w, to: w, auto: true, recall: true, rs: sh.id };
+    mqAll().unshift(m);                            // (called back first: a pad there waits for it)
+    return true;
+  }
+  return false;
+}
 // the rocket pad b needs for its NOW mission: 'one' (one-way), 'reuse' (reusable), or null (no mission)
 function padNeed(b, m = padNow(b)) {
   if (!m) return null;
@@ -12085,7 +12105,7 @@ function mqName(m) {
   if (m.k === 'station') return 'Build a space station';
   if (m.k === 'colony') return `${m.big ? 'Big settler ship' : 'Colony ship'} to ${WORLDS[m.to].name}`;
   if (m.k === 'supply') return `Supply Station ${m.st}`;
-  if (m.k === 'freight') return m.order != null ? `Materials to ${WORLDS[m.to].name}` : `Supply ${WORLDS[m.to].name}`;
+  if (m.k === 'freight') return m.order != null ? `Materials to ${WORLDS[m.to].name}` : m.recall ? `Rocket back to ${WORLDS[m.to].name}` : `Supply ${WORLDS[m.to].name}`;
   return `${MEGA[m.m].name} construction · load ${m.n || '?'}/${MEGA[m.m].runs}`;
 }
 const k10 = box => { const e = Object.entries(box).sort((a, c) => c[1] - a[1]); return e.slice(0, 2).map(([r, n]) => `${n} ${r}`).join(', ') + (e.length > 2 ? '…' : ''); };   // the two biggest parts of a load
@@ -12095,7 +12115,7 @@ function mqDetail(m) {
   if (m.k === 'station') return `${costText(STATION_ORDER.cost)} · one-way rocket`;
   if (m.k === 'colony') return m.big ? `${SETTLE.people} settlers and a full hold · uses up a reusable rocket` : `${COLONY.people} settlers and a starter kit · one-way rocket`;
   if (m.k === 'supply') return 'people and goods up to the station';
-  if (m.k === 'freight') return m.order != null ? 'what a building site there ordered · reusable rocket' : `what it's short of · reusable rocket`;
+  if (m.k === 'freight') return m.order != null ? 'what a building site there ordered · reusable rocket' : m.recall ? 'a launch pad there waits for a reusable rocket; it takes what they need' : m.bal ? 'too many idle rockets here: one goes, with what they\'re short of' : `what it's low on and this world has plenty of · reusable rocket`;
   const others = mqWorlds(m).filter(w => w !== WORLD).map(w => WORLDS[w].short);
   return `one of its ${MEGA[m.m].runs} loads (${k10(megaChunk(m.m))})${others.length ? ` · shared with ${others.join(', ')}` : ''}`;
 }
@@ -12134,7 +12154,7 @@ function missionDrop(id) {
   if (m.k === 'supply' || m.k === 'freight') (game.mqSkip || (game.mqSkip = {}))[mqKey(m)] = game.time + MQ.skip;   // (not made again for a while)
   mqGone(m);
 }
-const mqKey = m => (m.k === 'supply' ? 's' + m.st : m.order != null ? 'o' + m.order : `f${m.w}>${m.to}`);
+const mqKey = m => (m.k === 'supply' ? 's' + m.st : m.order != null ? 'o' + m.order : m.recall ? 'r' + m.rs : `f${m.w}>${m.to}`);
 // a mission over (flown, or taken off): its rocket, if it had planned a run, lets go of it
 function mqGone(m) {
   const Q = mqAll(), n = Q.indexOf(m);
@@ -12274,19 +12294,51 @@ function mqGenSupply() {
     if (w.people + w.wood + w.stone + w.iron >= 1) mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'supply', w: 0, st: st.n, auto: true });
   }
 }
-// another of your worlds short of what this one can spare (by the old rules: bestDelivery), and materials a building
-// site on another world ordered: a supply mission for this world's pads (reusable rockets only)
+// Sharing between worlds (owner, 2026-12-02): like supplies between settlements, a world gets an AUTO supply mission when
+// it is low on something another world near it has plenty of. Not often, but more often as your techs and stocks grow,
+// and from a world crowded with idle reusable rockets more often still, until they even out (it then also sends
+// rockets with whatever the other world is scarcest of). Materials a building site ordered (game.shipIns) go at once.
+// (AI's numbers: MQF.)
+const MQF = { base: 300, low: 0.3, rich: 0.6, maxOut: 4 };
+const techShare = () => game.research.done.size / Math.max(1, Object.keys(CFG.techs).length);
+// idle reusable rockets on world w beyond one kept there
+const rocketSurplus = w => Math.max(0, game.shuttles.filter(sh => !sh.dead && sh.w === w && sh.state === 'docked' && !sh.plan.length && sh.mission == null).length - 1);
+// the best low-and-plenty match from world a to world b: how full the source's good is (0..1), or 0 for none
+function shareNeed(a, b, mk) {
+  let best = 0;
+  const dest = worldTerritories(b).map(x => worldCountry(b, x.c)).filter(D => D && D.alive && D.store);
+  if (!dest.length || !(worldBuildings(b, 'pad').length + worldBuildings(b, 'lpad').length)) return 0;
+  onWorld(a, () => {
+    for (const C of game.countries) {
+      if (!C.alive || !padsOf(C).length || !C.store || !reachFrom({ w: a, mk }, a, b)) continue;
+      for (const r of CARGO_RES) {
+        const cap = C.store[r] || 0, f = cap ? (C.res[r] || 0) / cap : 0;
+        if (f < MQF.rich) continue;
+        if (dest.some(D => D.store[r] && (D.res[r] || 0) < MQF.low * D.store[r])) best = Math.max(best, f);
+      }
+    }
+  });
+  return best;
+}
 function mqGenFreight() {
   if (!mqReuseOk()) return;
   for (const o of game.shipIns) if (o.sh == null && !mqAll().some(m => m.order === o.id) && !mqSkipped('o' + o.id)) mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: o.from || 0, to: o.to || 0, order: o.id, auto: true });
-  const mk = Math.max(0, ...game.shuttles.map(sh => sh.mk || 0));
+  const mk = Math.max(0, ...game.shuttles.map(sh => sh.mk || 0)), last = game.mqLast || (game.mqLast = {});
+  const perPad = w => game.shuttles.filter(sh => !sh.dead && sh.w === w).length / Math.max(1, worldBuildings(w, 'pad').length);
   for (const A of WORLDS) for (const B of WORLDS) {
     if (A.id === B.id || !worldGenerated(A.id) || !worldGenerated(B.id) || !worldBuildings(A.id, 'pad').length) continue;
-    const key = `f${A.id}>${B.id}`;
-    if (mqSkipped(key) || mqAll().some(m => m.k === 'freight' && m.order == null && m.w === A.id && m.to === B.id)) continue;
-    if (game.shuttles.some(sh => sh.state === 'fly' && (sh.launchW ?? sh.w) === A.id && sh.plan.some(p => (p.w || 0) === B.id))) continue;   // one is on its way already
-    const need = onWorld(A.id, () => game.countries.some(C => C.alive && padsOf(C).length && bestDelivery({ w: A.id, mk }, C, B.id)));
-    if (need) mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: A.id, to: B.id, auto: true });
+    const key = `f${A.id}>${B.id}`, extra = rocketSurplus(A.id);
+    if (mqSkipped(key)) continue;
+    const out = mqAll().filter(m => m.k === 'freight' && m.order == null && !m.recall && m.w === A.id && m.to === B.id).length;
+    if (out >= Math.min(MQF.maxOut, 1 + extra)) continue;
+    if (last[key] == null) { last[key] = game.time; continue; }   // (the clock starts when first looked at)
+    const gap = Math.max(30, worldGap(A.id, B.id)), f = shareNeed(A.id, B.id, mk), plenty = 1 + 2 * clamp((f - MQF.rich) / (1 - MQF.rich), 0, 1);
+    const wait = MQF.base * Math.sqrt(gap / 30) / (0.5 + 1.5 * techShare()) / plenty / (1 + extra);   // closer, later in the game, richer, more rockets: sooner
+    if (game.time - last[key] < wait) continue;
+    const bal = !f && extra >= 2 && perPad(B.id) < perPad(A.id) && reachFrom({ w: A.id, mk }, A.id, B.id);   // crowded with idle rockets: some go anyway
+    if (!f && !bal) continue;
+    last[key] = game.time;
+    mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: A.id, to: B.id, auto: true, ...(bal ? { bal: true } : {}) });
   }
 }
 // what a NOW mission is doing, for its card (and the fuel bar: 0 to 1, or -1)
@@ -12295,7 +12347,7 @@ function mqStatus(b, m) {
   if (b.mWhy) return { t: `Waiting: ${b.mWhy}`, f: sh ? sh.fuel / CFG.shuttle.tank : b.rocket ? b.rocket.fuel / R.tank : -1, warn: true };
   if (need === 'one') {
     if (b.rocket) { const f = b.rocket.fuel / R.tank; return { t: f >= 0.999 ? 'Launching' : `One-way rocket fuelling ${Math.floor(f * 100)}%`, f }; }
-    return { t: b.rkIn != null ? 'A hauler is bringing a rocket from the factory' : C && fabsOf(C).length ? 'Waiting for a rocket from the rocket factory' : `No rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets`, f: -1, warn: !(C && fabsOf(C).length) };
+    return { t: b.rkIn != null ? 'A hauler is bringing a rocket from the factory' : C && fabsOf(C).length && fabOff() ? 'Waiting: the rocket factories here are switched off' : C && fabsOf(C).length ? 'Waiting for a rocket from the rocket factory' : `No rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets`, f: -1, warn: !(C && fabsOf(C).length) };
   }
   if (sh) {
     const f = sh.fuel / CFG.shuttle.tank;
@@ -12304,7 +12356,8 @@ function mqStatus(b, m) {
   }
   if (padTaken(b)) return { t: 'A reusable rocket is being towed here', f: -1 };
   if (!game.research.done.has('reusable')) return { t: 'Needs a reusable rocket: research Reusable Rockets', f: -1, warn: true };
-  return { t: C && fabsOf(C).length ? 'Waiting for a reusable rocket' : `Waiting for a reusable rocket (no rocket factory in ${C ? C.short : 'this territory'})`, f: -1, warn: !(C && fabsOf(C).length) };
+  if (reuseComing(WORLD)) return { t: 'A reusable rocket is on its way here', f: -1 };
+  return { t: C && fabsOf(C).length && fabOff() ? 'Waiting for a reusable rocket: the rocket factories here are switched off' : C && fabsOf(C).length ? 'Waiting for a reusable rocket' : `Waiting for a reusable rocket (no rocket factory in ${C ? C.short : 'this territory'})`, f: -1, warn: !(C && fabsOf(C).length) };
 }
 // ---------- rocket factories (round 30, part 3) ----------
 // Rockets are built at a rocket factory, never at a launch pad (owner). The factory makes the kind picked on its card
@@ -12338,6 +12391,7 @@ function stepFabs(dt) {
     if (!C.alive) continue;
     const fabs = fabsOf(C);
     if (!fabs.length) continue;
+    if (fabOff()) { for (const b of fabs) fabState(b).wait = 'switched off'; continue; }   // (a rocket half built waits)
     // rockets the pads' NOW missions are waiting for, less those already made, building or on their way (owner,
     // 2026-12-02: no more reusable rockets once there are enough to keep on top of the missions or to keep every pad in use)
     let owed = 0, owedR = 0;
@@ -12345,7 +12399,9 @@ function stepFabs(dt) {
     for (const b of fabs) owed -= fabState(b).st + (b.fab.cur && b.fab.cur.auto && b.fab.cur.kind === 'oneway' ? 1 : 0);
     owedR -= game.shuttles.filter(sh => !sh.dead && sh.w === WORLD && sh.c === C.id && (sh.state === 'landed' || (sh.state === 'tow' && !padNow(buildingAt(sh.towTo) || {})) || shIdle(sh))).length;
     for (const b of fabs) owedR -= (b.fab && b.fab.cur && b.fab.cur.kind === 'reuse' ? 1 : 0);
-    owedR = reuseBuildOk(C) ? Math.min(owedR, allPadsN() - game.shuttles.filter(sh => !sh.dead).length) : 0;
+    if (owedR > 0) owedR -= reuseComing(WORLD);
+    while (owedR > 0 && mqRecall(WORLD)) owedR--;  // an idle rocket elsewhere is called back before a new one is built
+    if (!reuseBuildOk(C)) owedR = 0;
     for (const b of fabs) {
       const F = fabState(b);
       if (!F.cur) {
@@ -12791,11 +12847,17 @@ function planShuttle(sh, m) {
     fillScarce(load, room, C, worldCountry(ord.to, ord.c));   // the rest of the hold: what that territory is short of
     return { plan: [{ w: ord.to, i: ord.lpad, leg: 'trip', order: ord.id, ...(sh.w ? { from: sh.w } : {}), ...(ord.to === 0 ? { home: true } : {}), ...(worldGap(sh.w, ord.to || 0) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
   }
-  const col = bestDelivery(sh, C, m.to);           // the territory there most short of what this one can spare
-  if (!col) return null;
+  let col = bestDelivery(sh, C, m.to);             // the territory there most short of what this one can spare
+  if (!col && (m.recall || m.bal)) {               // called back, or evening out the rockets: it goes anyway, with what's scarcest there
+    if (!reachFrom(sh, sh.w, m.to)) return null;
+    const pads = [...worldBuildings(m.to, 'lpad'), ...worldBuildings(m.to, 'pad')];
+    if (!pads.length) return null;
+    col = { w: m.to, i: pads[0].b.i, D: worldCountry(m.to, pads[0].c), fwd: null };
+  }
+  if (!col || !col.D) return null;
   for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
   room = fillScarce(load, room, C, col.D);         // round 29: it goes full
-  if (boxSum(load) < 1) return null;
+  if (boxSum(load) < 1 && !m.recall && !m.bal) return null;
   return { plan: [{ w: col.w, i: col.i, leg: 'trip', ...(sh.w ? { from: sh.w } : {}), ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
 }
 // loading: trucks bring each part of the load from the domain's stock (no cars: it's simply loaded)
@@ -17089,7 +17151,9 @@ function askColonyKind(b, w) {
 }
 // the rocket factory's card: the kind it makes (one picked, the others greyed), Make one, and what it's doing
 function fabCard(b, C, lines, btns) {
-  const F = fabState(b), kinds = fabKinds();
+  const F = fabState(b), kinds = fabKinds(), off = fabOff(), w = WORLD, n = byType('rocketfab').filter(q => q.type === 'rocketfab' && owner[q.i] && !underway(q)).length;
+  btns.unshift({ label: off ? 'Rocket factories: OFF · switch on' : 'Rocket factories: ON · switch off', tip: `all ${n > 1 ? n + ' of them' : 'of them'} on ${w ? WORLDS[w].name : 'this world'}`, cls: off ? 'go' : '', act: () => { setRocketFabs(w, off); refreshCard(true); } });
+  if (off) lines.push(`<span class="a">Switched off</span> (every rocket factory of yours on ${w ? WORLDS[w].name : 'this world'}): no rockets are made, and no power is used. A rocket half built waits.`);
   if (kinds.length && !kinds.includes(F.kind)) F.kind = kinds[0];
   const cur = F.cur ? `<b>Building:</b> a ${FAB_NAME[F.cur.kind].toLowerCase()}${F.cur.auto ? ' for a launch pad that needs one' : ''}, ${Math.min(99, Math.floor(F.t / FAB.T[F.cur.kind] * 100))}%.` : F.wait ? `<span class="a">Next rocket: ${F.wait}.</span>` : 'Idle.';
   lines.push(cur);
@@ -23757,7 +23821,7 @@ function toGuestView(sv, nid) {
 }
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
-const MP_ORDERS = ['missionAdd', 'missionMove', 'missionDrop', 'vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
+const MP_ORDERS = ['missionAdd', 'missionMove', 'missionDrop', 'setRocketFabs', 'vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
   'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'tradePropose', 'tradeAskAll', 'takeQuote', 'cancelStanding', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'shuttleAside', 'settleShuttle', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call

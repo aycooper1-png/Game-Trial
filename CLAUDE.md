@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-02 (launch pads rebuilt as missions with one shared queue, v80).
+Last updated: 2026-12-03 (rocket factories' switch, new stop rule, rockets called back, sharing between worlds, v81).
 
 ---
 
@@ -200,7 +200,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 80 on 2026-12-02). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 81 on 2026-12-03). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -670,8 +670,13 @@ lines). The order of sections in the file:
   (its load number, renumbered by `mqSyncMega`), `as`/`asT` (which rocket an 'any' mission settled on). Helpers:
   `mqAll`, `mqWorlds`, `mqOn`, `mqSlot`, `padNow(b)`, `padNext(b)`, `mqQueue(w)`, `mqById`, `mqFront`, `mqNeed(m)`
   ('one', 'reuse', 'any'), `padNeed(b)` (what the pad's NOW needs: 'one', 'reuse' or null), `mqReuseOk`, `shDocked(b)`,
-  `shIdle(sh)`, `reuseFree(C, b)`, `reuseBuildOk(C)` (**the owner's stop rule**: a reusable rocket is made only while the
-  fleet is smaller than `allPadsN()` and none of C's on that world is idle), `mqName`, `mqIcon`, `mqDetail`, `k10`.
+  `shIdle(sh)`, `reuseFree(C, b)`, `reuseBuildOk(C)` (**the owner's stop rule**, v81: a reusable rocket is made only for a
+  pad waiting for one, while the factories there are on and none of C's on that world is idle; no cap by the number of
+  pads), `reuseComing(w)` (flying there + recall missions to it), `mqRecall(w)` (option b: an idle rocket on another world
+  that can reach w gets a recall mission `{ k: 'freight', recall: true, rs }` at the top of its world's queue; tried
+  in `stepFabs` before a new one is built), `fabOff(w)` / `setRocketFabs(w, on)` (one switch for every rocket factory
+  of yours on world w: `game.fabOffW`, saved as `space.fabOff`; off: `stepFabs` skips them with `wait = 'switched
+  off'`, a half-built rocket keeps its progress, `recomputeBuildings` counts no power), `mqName`, `mqIcon`, `mqDetail`, `k10`.
   Orders (in `MP_ORDERS`): `missionAdd(m)` (station or colony), `missionMove(id, w, i, before)` (into pad i's NEXT on
   world w, or before mission `before`, or to the end; never into NOW), `missionDrop(id)` (a mega load pauses the
   project; an AUTO one is skipped for `MQ.skip` 90 s); `mqGone(m)`. Each pad (from `stepPads`): `padSlots(b)` (NEXT moves
@@ -681,9 +686,13 @@ lines). The order of sections in the file:
   freight → `planShuttle(sh, m)` + `shStart(sh, P, C)` with `sh.mission = m.id`, `m.sh = sh.id`; the mission is over when
   that rocket flies), `mqRelocate(C)` (every 2 s: an idle reusable rocket of C is towed to a pad whose NOW needs one).
   Global, every 5 s from the home tick (`stepMissions`): slots on pads that are gone go back to the top; `mqSyncMega`,
-  `mqGenSupply` (a station that `stationWants` something, with a computer), `mqGenFreight` (`game.shipIns` orders, and
-  each pair of worlds where `bestDelivery(sh, C, only)` finds a need; one per pair, none while a rocket is already on its
-  way). `stepMega` no longer launches (its launch is `megaLaunch`; one load on its way up at a time); `startMega` /
+  `mqGenSupply` (a station that `stationWants` something, with a computer), `mqGenFreight` (`game.shipIns` orders at
+  once; and, v81, sharing between worlds: `MQF`, `techShare()`, `rocketSurplus(w)` (idle rockets beyond one), `shareNeed(a,
+  b, mk)` (a territory of world a with a good at 60%+ of its storage while one on world b is under 30%); per pair of
+  worlds a wait `MQF.base` 300 s × √(trip/30) ÷ (0.5 + 1.5 × techs share) ÷ plenty (1 to 3) ÷ (1 + surplus), the clock
+  in `game.mqLast` (not saved; starts when first looked at); up to 1 + surplus missions per pair (max 4); a world with 2+
+  spare idle rockets also sends one (`bal: true`) to a world with fewer rockets per pad). `planShuttle` lets recall and
+  `bal` runs fly with whatever the far world is scarcest of, even nearly empty. `stepMega` no longer launches (its launch is `megaLaunch`; one load on its way up at a time); `startMega` /
   `megaResume(k)` / `megaPause` reset `mqAt`. `planShuttle(sh, m)` now plans one mission (station: up then down; an order;
   or `bestDelivery` to `m.to`); the ground step no longer plans runs by itself. The stepFabs demand: one-way rockets for
   pads whose NOW needs one, reusable ones for pads whose NOW needs one (less those idle, landed or being towed, and only
@@ -1992,6 +2001,26 @@ Deconstruct sit last; the map shows the pad's NOW mission over it ("▶ …"), a
 pad are gone; the rocket factory's card still has its kind switch and Make one (a rocket made by hand goes to a free pad
 with no mission that needs a reusable one).
 
+### Rocket factories: the switch, the stop rule, calling rockets back, sharing between worlds (2026-12-03, v81)
+The owner (close to their words): the factories should **not** stop once there are as many rockets as pads; they stop
+**once there are as many as needed to keep all the pads consistently occupied**. A rocket factory gets an **on/off
+production toggle** that, like the other production toggles, **applies to all rocket factories on that planet**. Answer
+to the AI's question on rockets piling up on other worlds: **usually (b)**: before a new one is built, an idle rocket on
+another world flies back to the world whose pads are waiting, **loading some resources that world might need first**;
+and **if rockets pile up on a moon or planet, it starts delivering resources to other planets with increasing frequency
+until the rockets balance out**. Also: **automatic sharing between planets**, like supplies between settlements: **once
+there are sufficient resources to make it easy enough**, a planet **low** on a resource gets it from a moon or planet
+**in close proximity** where it is **abundant**; this makes ordering from other planets less needed since goods are often
+there in advance; **not frequent, but increasingly often as tech and accumulated resources progress**.
+*AI's choices:* "consistently occupied" = a pad's NOW mission waits for a reusable rocket and none can come (idle on that
+world, landed, being towed, flying there, or called back); the switch is on the rocket factory's card, first; off = no
+rocket is made (automatic or Make one), a half-built one waits, no power; missions there say the factories are switched
+off; "low" = under 30% of a territory's storage, "abundant" = 60% or more; "close proximity" = every world, sooner the
+closer (√ of the trip time against the Moon's 30 s); the wait per pair of worlds 300 s for the Moon early on, halved with
+every tech, shorter by up to ×3 the fuller the source is and by (1 + spare idle rockets); a world with 2 or more spare idle
+rockets (beyond one) also sends one with whatever the other world is scarcest of to a world with fewer rockets per pad; a
+called-back rocket's mission goes to the top of its world's queue ("Rocket back to …").
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -2102,7 +2131,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     into NEXT (the old NEXT back to the top), a NOW mission can't be moved; ✕; ✕ on a drive load pauses it, Resume
     brings them back; Dyson loads go up with goods and stay numbered; Fly the rocket turns NOW into NEXT; a station, an
     ordinary colony ship and a big settler ship fly as a pad's NOW; AUTO supply missions; one to the Moon loaded and flown
-    by a reusable rocket; the factories' stop rule; saved and loaded; the card at phone size, dragging a queued mission
+    by a reusable rocket; v81: more reusable rockets than pads while pads wait, none while one is idle here, an idle one on
+    the Moon called back instead of a new one, the switch (this world only, a half-built rocket waits, no power, on again),
+    a world low on stone gets a supply mission from one with plenty after a wait and not again at once; saved and loaded; the card at phone size, dragging a queued mission
     onto NEXT and onto NOW (it stops at NEXT), Build… and Colony ship… (ordinary or big)). Superseded and removed with
     v80: `r26rocket`, `r29rocket`, `r32fab`, `r34jobs`, `r38moon`, `r39freight`. `r33mega` now pauses and resumes from
     Build…. `r5pad`, `r5show2`, `s4`, `s4b` (older one-offs) still call removed functions. `r10` ("colony ship false")
@@ -2242,6 +2273,8 @@ End commit messages with whatever attribution lines your own environment require
   time, so several pads holding its loads wait in turn. In the owner's game the Dyson and drive loads fill every home
   pad's NOW and NEXT at first, so other missions wait behind them unless moved up. Missions on a world with no launch
   pads wait there unseen. A big settler ship's goods come from the territory of the pad that flies it, when it flies.
+  v81: the sharing waits and thresholds are first guesses, not played over a long game; a called-back rocket that lands
+  on another territory's pad on its home world is towed only within that territory.
 - The climate (v79): checked in Chrome at phone size, not on a real iPhone, not played over a long game: the numbers (how
   harsh winter is, how often disasters come, how hard they hit) are first guesses. Old games keep their biomes (owner); a
   multiplayer guest whose map rules differ from the host's reloads once on joining (not tested between two devices).

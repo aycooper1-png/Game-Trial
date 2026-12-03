@@ -219,6 +219,14 @@ Pause): every rocket job is a **mission**.
   have them). The rocket factories build what the missions are waiting for, and **stop making reusable rockets** once
   there are enough to keep up with the missions or as many as your launch pads.
 - The general information (road, fuel source, the rockets) is hidden under **ⓘ About this pad**.
+- **Rocket factories (v81):** one **on/off switch** on any rocket factory's card turns off every rocket factory of yours
+  on that world (no rockets made, no power used; a half-built one waits). They make reusable rockets only while a pad
+  waits for one and none can come; before building one, an **idle rocket on another world is called back**, carrying
+  what this world needs.
+- **Sharing between worlds (v81):** when a world is low on something (under 30% of its storage) and another has plenty
+  (60%+), an AUTO supply mission carries it over. Not often at first, more often the closer the worlds, the more techs
+  you have and the fuller the stores. A world crowded with idle reusable rockets sends them out with goods until things
+  even out.
 
 ## Round 30 (first part): bridge ends, calling boats, couriers
 - **Bridges:** each end has its own **Connect the north/south/east/west end** button: a road from that end to the nearest road or settlement on its side, paid by that side's territory. The first end connected also lays the road over the deck.
