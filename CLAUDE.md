@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-03 (a handoff section at the top of README.md with every link and the working rules; notes checked against the code, v85).
+Last updated: 2026-12-03 (owner's rule: the notes are updated every time the game is updated, v86).
 
 ---
 
@@ -115,8 +115,9 @@ small bug fix). When in doubt, ask.
    end, when things are easy to forget or get wrong.
 
 ### Step 4: Publish and report
-1. Bump the cache tag, update `README.md`, **re-read and finish updating this file (section 9)**, commit once for
-   the whole request, push to `main` (section 6).
+1. Bump the cache tag, update `README.md` (its handoff section too), **re-read and finish updating this file (section 9)**,
+   commit once for the whole request, push to `main` (section 6). **Never push a game change without updating the notes**
+   (owner's rule, 2026-12-03; section 1, item 2c).
 2. Report to the owner in plain language (they are not a programmer):
    - what changed, item by item, in their numbering;
    - what you tested and what you could **not** test (for example: real iPhone Safari, real two-device multiplayer);
@@ -144,6 +145,7 @@ Standing preferences:
    changing code** (section 0). This applies to every new message (owner, 2026-11-26).
 1b. **Ask follow-up questions** when an answer is unclear, illogical, or could hurt the game (section 0, Step 2).
 2. **Build in stages and test each stage.**
+2c. **Update the notes every time the game is updated** (owner, 2026-12-03: "these notes should be updated every time the game is updated"): every push that changes the game also updates, in the same commit, this file (CLAUDE.md), the handoff section at the top of README.md (its version number and "Where things stand") and the player-facing part of README.md, the `#ai-notes` block in `index.html` when what an AI must know first changes, and the design pages whose subject changed. No game update goes out without them.
 2b. **Keep these notes exact enough that any other AI could pick up exactly where the last one left off** (owner,
    2026-11-26): update them during the work, as section 9 says.
 3. **One commit and push per request** ("round"), unless splitting it genuinely improves quality. A round is one
@@ -200,7 +202,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 85 on 2026-12-03). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 86 on 2026-12-03). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -2079,6 +2081,8 @@ starts with "Handoff: start here…" (every link, the working rules, technical m
 the way: every linked file exists; every `MP_ORDERS` name exists in `game.js`; the game has 48 technologies (README said
 36), 39 building types, 17 + 12 tutorial steps, worlds Home, the Moon and Aries; `game.js` is ~24,100 lines (this file said
 14,800). **Keep the handoff current** whenever you publish.
+Then (owner, 2026-12-03, v86): **"these notes should be updated every time the game is updated"**: written into section 1
+(item 2c), section 0 step 4, section 9, the README handoff and `#ai-notes`.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -2454,6 +2458,8 @@ These notes are how the next AI knows what you know. A wrong note is worse than 
 and build on it. So update them **carefully and accurately, as you go**, not only at the end.
 
 ### When
+- **Every time the game is updated** (owner's rule, 2026-12-03): no push that changes the game goes out without the
+  notes updated in the same commit (this file, README.md and its handoff, `#ai-notes` when needed, the design pages).
 - **During the work:** after each stage, add what changed while you still remember exactly how it works.
 - **When the owner answers questions:** record each decision right away in section 4, in their meaning, not yours.
 - **Before you commit:** re-read every part of this file you touched, and the parts about the systems you changed,

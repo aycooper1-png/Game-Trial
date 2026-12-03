@@ -10,7 +10,7 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 This section is for whoever works on the game next (a person or an AI, including an AI that has lost its memory of
 earlier sessions). Everything needed to carry on is reachable from the links below. The **full** notes are in CLAUDE.md;
-this is the short version, checked against the code on 2026-12-03 (game version **v85**).
+this is the short version, checked against the code on 2026-12-03 (game version **v86**).
 
 **Every link**
 
@@ -49,11 +49,14 @@ realism, consistency and fun. Talk to them in plain words, no code or function n
    number you chose yourself as the AI's), this README (what players see), the design pages when their subject changes
    (`node tools/render-techs.mjs` after any technology change, `node tools/render-aliens.mjs` after any alien change).
 6. **Publish once per request:** raise the cache tag `?v=N` in `index.html` (both `style.css?v=N` and `game.js?v=N`;
-   **85** now), `node --check game.js`, commit, push to `main`.
+   **86** now), `node --check game.js`, commit, push to `main`.
 7. **Report** item by item in the owner's numbering, in plain words: what changed, what you tested and **what you could
    not test** (a real iPhone, two real devices in multiplayer), side effects, numbers you chose. End with the game's
    link **only when the game changed** (not in replies that only ask or explain).
-8. Multiplayer parity: the second player must be able to do everything the host can (except creative mode); every new
+8. **Update these notes every time the game is updated** (owner's rule, 2026-12-03): every push that changes the game
+   also updates CLAUDE.md, this handoff (version and "Where things stand"), the player-facing part of this README, the
+   notes block in `index.html` when needed and the design pages whose subject changed, all in the same commit.
+9. Multiplayer parity: the second player must be able to do everything the host can (except creative mode); every new
    player action goes in `MP_ORDERS`.
 
 **Technical must-knows** (details in CLAUDE.md sections 2, 3, 5, 6)
@@ -69,7 +72,8 @@ realism, consistency and fun. Talk to them in plain words, no code or function n
 **Where things stand (2026-12-03)**
 - Latest work: v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep (cheaper, on the
-  wheat to spare, partial wheat, on/off switch), v85 this handoff.
+  wheat to spare, partial wheat, on/off switch), v85 this handoff, v86 the rule that the notes are updated with every
+  game update.
 - **Waiting on the owner:** 13 questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds) are still unanswered (CLAUDE.md section 4, "Technology
   pictures"); the questions on the tech tree page; nothing in the brainstorm is decided.
