@@ -4832,16 +4832,34 @@ function uniBill() {
   return (uniBillV = { gold: gold * share, wheat: wheat * share, share });
 }
 const perSec = v => (v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
+// it is paid from every territory of yours on its own world, each by its share of the stock (the bill is the whole
+// realm's, so the whole world chips in). Once closed it reopens only when they hold UNI_REOPEN seconds of the bill (so it
+// doesn't flick open and shut every step when the stock is near empty), and the "closed" notice comes at most once in
+// UNI_TELL seconds (it used to come several times a second). (AI's numbers)
+const UNI_REOPEN = 20, UNI_TELL = 300;
+let uniToldAt = -1e9;
 function stepUniversity(dt) {
   const u = myUni(), C = u && countryAt(u.i);
   if (!u || !C) return;
-  const B = uniBill();
-  if (C.res.gold >= B.gold * dt && C.res.wheat >= B.wheat * dt) {
-    C.res.gold -= B.gold * dt; C.res.wheat -= B.wheat * dt;
-    C.rates.gold -= B.gold; C.rates.wheat -= B.wheat;
+  const B = uniBill(), pay = game.countries.filter(c => c.alive);
+  let hg = 0, hw = 0;
+  for (const c of pay) { hg += Math.max(0, c.res.gold); hw += Math.max(0, c.res.wheat); }
+  const need = u.unpaid ? UNI_REOPEN : dt;
+  if (hg >= B.gold * need && hw >= B.wheat * need) {
+    for (const c of pay) {
+      const fg = hg > 0 ? Math.max(0, c.res.gold) / hg : 0, fw = hw > 0 ? Math.max(0, c.res.wheat) / hw : 0;
+      c.res.gold -= B.gold * dt * fg; c.res.wheat -= B.wheat * dt * fw;
+      c.rates.gold -= B.gold * fg; c.rates.wheat -= B.wheat * fw;
+    }
     uniPaidAt = game.time;
-    if (u.unpaid) { u.unpaid = false; toast('Your university has reopened.'); }
-  } else if (!u.unpaid) { u.unpaid = true; notify('🎓 Your university has closed', `${C.short} can't pay its ${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second. Research from Mechanics on stops until it reopens.`); }
+    if (u.unpaid) { u.unpaid = false; if (game.time - uniToldAt < UNI_TELL) toast('Your university has reopened.'); }
+  } else if (!u.unpaid) {
+    u.unpaid = true;
+    if (game.time - uniToldAt >= UNI_TELL || game.time < uniToldAt) {
+      uniToldAt = game.time;
+      notify('🎓 Your university has closed', `Your territories${WORLD ? ' here' : ''} can't pay its ${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second. Research from Mechanics on stops until they hold ${UNI_REOPEN} seconds of it, then it reopens by itself.`);
+    }
+  }
 }
 // a nation's university: the same rules as yours (owner: "the playing field should always be equal"): it has one once it
 // knows Irrigation, and pays the same share of its own income (its treasury and its harvest); when it can't, it closes
@@ -17013,7 +17031,7 @@ function showBuildingCard(b) {
   if (b.type === 'rocketfab' && !underway(b) && C) fabCard(b, C, lines, btns);
   if (b.type === 'university' && !underway(b) && C) {   // what it costs now, and why
     const B = uniBill();
-    lines.push(b.unpaid ? `<b class="r">Closed:</b> ${C.short} can't pay its upkeep. Research from Mechanics on has stopped.` : '<b>Open:</b> research is 15% faster.');
+    lines.push(b.unpaid ? `<b class="r">Closed:</b> your territories${WORLD ? ' here' : ''} can't pay its upkeep. Research from Mechanics on has stopped; it reopens once they hold ${UNI_REOPEN} s of the bill.` : '<b>Open:</b> research is 15% faster.');
     lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold and wheat income). It grows with your realm's size, income and progress.`);
   }
   if (b.type === 'pad' && !underway(b)) padCard(b, C, lines, btns);   // missions, the queue, Build…, Colony ship…, Fly the rocket
@@ -20461,7 +20479,7 @@ function updateWhats() {
   if (!el) {
     el = document.createElement('button'); el.id = 'whats'; el.title = 'Shiny Whatchamacallit';
     el.addEventListener('click', e => { e.stopPropagation(); showModal(`<div class="md-title">🌈 Shiny Whatchamacallit ×${alState().vs.whats}</div><div class="md-body">You have no idea what to do with this but it's cool.</div>`, [{ label: 'Nice', cls: 'go', act: () => {} }]); });
-    const tb = $('topbar'); if (tb) tb.appendChild(el);
+    placeBadges(el);
   }
   el.hidden = false; el.textContent = '🌈' + (V.whats > 1 ? '×' + V.whats : '');
 }
@@ -21045,7 +21063,7 @@ function krBadge() {
   let el = $('kr-badge');
   const on = K.state === 'here' && krCount() > 0;
   if (!on) { if (el) el.classList.remove('show'); return; }
-  if (!el) { el = document.createElement('button'); el.id = 'kr-badge'; el.addEventListener('click', e => { e.stopPropagation(); krFocus(); }); const tb = $('topbar'); (tb || document.body).appendChild(el); }   // in the top bar, beside your goods
+  if (!el) { el = document.createElement('button'); el.id = 'kr-badge'; el.addEventListener('click', e => { e.stopPropagation(); krFocus(); }); placeBadges(el); }   // in the top bar, beside your goods
   const worlds = WORLDS.filter(P => KR.count[P.id]).map(P => P.id === 0 ? 'Earth' : P.short).join(', ');
   el.textContent = `☣ ${fmtNum(krCount())} Kraal · ${worlds}`;
   el.classList.add('show');
@@ -22353,13 +22371,26 @@ function drawAurora(z, now) {
   ctx.restore();
 }
 
+// ---------- the top bar's badges (season, Whatchamacallit, Kraal) ----------
+// they live in #tb-badges: at the end of the top bar on a wide screen, in the domain's row on a phone or tablet (owner,
+// 2026-12-03: the bar jumped up and down when a badge grew and pushed the boxes onto another row)
+const PHONE_BAR = typeof matchMedia === 'function' ? matchMedia('(max-width: 1280px)') : null;
+function placeBadges(el) {
+  const hold = $('tb-badges'), tb = $('topbar');
+  if (!hold || !tb) { if (el && tb) tb.appendChild(el); return; }
+  if (el && el.parentNode !== hold) hold.appendChild(el);
+  const row = PHONE_BAR && PHONE_BAR.matches ? tb.querySelector('.res.country') : tb;
+  if (row && hold.parentNode !== row) row.appendChild(hold);
+}
+if (PHONE_BAR) { if (PHONE_BAR.addEventListener) PHONE_BAR.addEventListener('change', () => placeBadges()); else if (PHONE_BAR.addListener) PHONE_BAR.addListener(() => placeBadges()); }
+
 // ---------- the season badge in the top bar, and the forecast it opens ----------
 function updateSeason() {
   let el = $('season');
   if (!el) {
     el = document.createElement('button'); el.id = 'season'; el.type = 'button';
     el.addEventListener('click', e => { e.stopPropagation(); showForecast(); });
-    const tb = $('topbar'); (tb || document.body).appendChild(el);
+    placeBadges(el);
   }
   const y = Number.isFinite(cam.y) ? clamp(cam.y, 0, H - 1) : DISK.cy, s = seasonAt(y);
   const wx = WXS[WORLD] && WXS[WORLD].list.filter(q => q.p && q.p.str > 0.2 && Math.hypot(q.p.x - cam.x, q.p.y - cam.y) < q.p.r * 0.5)[0];
@@ -22605,9 +22636,26 @@ function tutFrame() {
 }
 
 // ---------- notifications and questions ----------
+// News fades after NOTE_LIFE seconds; an answer (stay) waits for a tap; an offer (buttons) waits up to 30 s for an answer.
+// The same news again while it still shows (same title) updates that card and starts its clock again, instead of a
+// second card or a flicker of cards pushing each other out; the very same news that went away under NOTE_QUIET seconds
+// ago isn't shown again (only logged). (AI's numbers)
+const NOTE_LIFE = 9, NOTE_QUIET = 15, NOTE_NEWS = 3, NOTE_STAY = 4;
+const noteSeen = new Map();                         // title + body -> when it last went away (real time, ms)
+function noteGone(el) {
+  if (!el.isConnected) return;
+  clearTimeout(el._t); el.remove();
+  if (el._key) noteSeen.set(el._key, Date.now());
+}
+function noteFade(el, sec) {
+  clearTimeout(el._t); el.classList.remove('fade');
+  el._t = setTimeout(() => { el.classList.add('fade'); el._t = setTimeout(() => noteGone(el), 600); }, sec * 1000);
+}
 function notify(title, body, buttons = null, onExpire = null, onClick = null, stay = false) {
+  const box = $('notes');
+  if (!box) return;
   const el = document.createElement('div');
-  el.className = stay ? 'note stay' : 'note';
+  el.className = buttons ? 'note offer' : stay ? 'note stay' : 'note news';
   el.innerHTML = `<div class="nt">${title}</div><div class="nb">${body}</div>`;
   if (buttons) {                                   // an offer: it stays until you answer (or it expires)
     const row = document.createElement('div');
@@ -22615,23 +22663,37 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null, st
     for (const b of buttons) {
       const x = document.createElement('button');
       x.textContent = b.label; if (b.cls) x.className = b.cls;
-      x.onclick = e => { e.stopPropagation(); el.remove(); b.act(); };
+      x.onclick = e => { e.stopPropagation(); if (!el.isConnected) return; clearTimeout(el._t); el.remove(); b.act(); };
       row.appendChild(x);
     }
     el.appendChild(row);
-    $('notes').prepend(el);
-    setTimeout(() => { if (el.isConnected) { el.remove(); if (onExpire) onExpire(); } }, 30000);
+    box.prepend(el);
+    el._t = setTimeout(() => { if (el.isConnected) { el.remove(); if (onExpire) onExpire(); } }, 30000);
     return;
   }
+  const key = title + '\u0001' + body;
+  // the same news is already showing: bring it to the top with the new words, and start its clock again
+  const same = [...box.children].find(x => !x.classList.contains('offer') && x._title === title && x.classList.contains('stay') === !!stay);
+  if (same) {
+    same.querySelector('.nb').innerHTML = body; same._key = key; same._onClick = onClick;
+    same.style.cursor = onClick ? 'pointer' : '';
+    if (box.firstChild !== same) box.prepend(same);
+    if (!stay) noteFade(same, NOTE_LIFE); else same.classList.remove('fade');
+    return;
+  }
+  const gone = noteSeen.get(key);
+  if (!stay && gone && Date.now() - gone < NOTE_QUIET * 1000) return;   // just went away: not again so soon
   if (MP.role === 'host' && MP.conn && !mpRival()) mpSend({ t: 'note', title, body });   // co-op: your friend sees the news too
-  el.addEventListener('click', () => { el.remove(); if (onClick) onClick(); });
+  el._title = title; el._key = key; el._onClick = onClick;
+  el.addEventListener('click', () => { const f = el._onClick; noteGone(el); if (f) f(); });
   if (onClick) el.style.cursor = 'pointer';
-  $('notes').prepend(el);
-  // old news makes room for new; an offer waiting for your answer is never pushed out by news
-  for (let plain = [...$('notes').children].filter(x => !x.querySelector('.nbtns') && !x.classList.contains('stay')); plain.length > 3;) plain.pop().remove();
-  if (stay) { for (let st = [...$('notes').children].filter(x => x.classList.contains('stay')); st.length > 4;) st.pop().remove(); }   // an answer stays until you tap it (only the newest few are kept)
-  else setTimeout(() => { el.classList.add('fade'); setTimeout(() => el.remove(), 600); }, 9000);
+  box.prepend(el);
+  // old news makes room for new; an offer waiting for your answer is never pushed out by news, nor an answer by news
+  for (let plain = [...box.querySelectorAll('.note.news')]; plain.length > NOTE_NEWS;) noteGone(plain.pop());
+  for (let st = [...box.querySelectorAll('.note.stay')]; st.length > NOTE_STAY;) noteGone(st.pop());
+  if (!stay) noteFade(el, NOTE_LIFE);
   game.notes.push({ t: game.time, title, body });
+  if (game.notes.length > 200) game.notes.splice(0, game.notes.length - 200);
 }
 let modalOpen = false;
 function showModal(html, buttons) {
@@ -22682,6 +22744,7 @@ function updateHud() {
   const C = activeCountry();
   if (!C) { $('val-view').textContent = WORLD ? WORLDS[WORLD].short + (game.colonyPick ? ' · pick a landing site' : '') : $('val-view').textContent; return; }   // game over, or a world you haven't landed on
   const live = game.countries.filter(c => c.alive);
+  $('topbar').classList.toggle('multi', live.length > 1);
   $('val-country').textContent = C.full;
   const fk = C.id + domHex(C) + (C.sign || '');
   if (fk !== flagKey) { flagKey = fk; const fl = document.querySelector('#topbar .flag'); fl.innerHTML = flagSVG(C); fl.classList.add('drawn'); }

@@ -314,7 +314,7 @@ body.dip-open #notes { display: none; }
 
   #bottom { left: 6px; right: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); flex-direction: column-reverse; align-items: stretch; gap: 6px; }
   #modebar { gap: 6px; }
-  .mode { flex: 1; width: auto; height: 58px; flex-direction: row; gap: 8px; padding: 6px 10px; }
+  .mode { flex: 1 1 0; min-width: 0; width: auto; height: 58px; flex-direction: row; gap: 8px; padding: 6px 10px; }
   .mode .mi { width: 28px; height: 28px; flex: none; }
   .mode .ml { font-size: 15px; }
   .mode .rsmall { flex: 1; align-items: flex-start; min-width: 0; }
@@ -342,10 +342,10 @@ body.dip-open #notes { display: none; }
   #cf-ok, #cf-cancel { padding: 11px 14px; }
   #notes { right: 6px; width: calc(100vw - 12px); top: calc(var(--top-h, 90px) + 6px); }
   .note { padding: 7px 10px; }
-  .note:not(:has(.nbtns)) ~ .note:not(:has(.nbtns)) { display: none; }   /* one piece of news at a time; offers with buttons always show */
+  .note:not(.offer) ~ .note:not(.offer) { display: none; }   /* one piece of news (or answer) at a time; offers with buttons always show (classes, not :has(), which older iPhones lack) */
   .note .nt { font-size: 13px; }
   .note .nb { font-size: 11px; }
-  #toast { top: calc(var(--top-h, 90px) + 76px); font-size: 12px; }
+  #toast { top: auto; bottom: calc(var(--bottom-h, 140px) + 18px); font-size: 12px; }   /* above the bottom panel, clear of the notices under the top bar */
   #tooltip { max-width: 70vw; }
 }
 
@@ -363,7 +363,7 @@ body.dip-open #notes { display: none; }
 @media (max-width: 700px), (pointer: coarse) {
   #flight-hud { right: 8px; top: calc(var(--top-h, 56px) + 8px); transform: none; width: 176px; padding: 7px 9px; font-size: 11px; line-height: 1.45; }
 }
-body.sheet-open #notes .note:not(:has(.nbtns)) { display: none; }
+body.sheet-open #notes .note:not(.offer) { display: none; }
 @media (max-width: 700px), (pointer: coarse) {
   #flight-hud { line-height: 1.35; }
   #flight-hud .fh-t { font-size: 11px; }
@@ -446,16 +446,21 @@ body.sheet-open #notes .note:not(:has(.nbtns)) { display: none; }
 .mp-link input { flex: 1; min-width: 0; padding: 7px 8px; border-radius: 7px; border: 1px solid #3a4658; background: #121821; color: #eef2f8; font: 12px ui-monospace, monospace; }
 .mp-link button { padding: 7px 14px; border-radius: 7px; border: 1px solid #7bd389; background: #23402c; color: #eef2f8; cursor: pointer; font-family: inherit; font-weight: 600; }
 /* a full top bar (every resource known) on a mid-sized screen: tighten it so nothing overlaps */
-@media (min-width: 641px) and (max-width: 1560px) {
+@media (min-width: 761px) and (max-width: 1560px) {
   #topbar { padding: 0 8px; gap: 2px; }
   #topbar .res { min-width: 0; padding: 0 7px 0 3px; gap: 5px; flex-shrink: 1; }
   #topbar .res.country { min-width: 0; }
   #val-country { max-width: 150px; }
   .store { min-width: 40px; }
   #topbar .capn { display: none; }
+  #topbar .hide-mid { display: none; }
+  #topbar .res > div { min-width: 0; overflow: hidden; }
+  #topbar .res .lbl, #topbar .rate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tb-badges { flex: 0 0 auto; }
 }
-@media (min-width: 641px) and (max-width: 1360px) {
+@media (min-width: 761px) and (max-width: 1560px) {
   #topbar .res .ic { display: none; }
+  #season { font-size: 11px; padding: 2px 6px; }
 }
 /* building a wall: what to do, and a way out */
 #wall-hint, #colony-hint, #shared-hint, #pick-hint {
@@ -743,3 +748,35 @@ body.cutting #season { display: none; }
 .sh-bt button.go { background: var(--good); color: #0e2414; border-color: #2c6a3a; }
 .sh-bt button.danger { background: #3b1d1d; border-color: #7a3a3a; color: #ffb3a8; }
 .sh-bt button:disabled { opacity: 0.45; }
+
+/* the top bar keeps one height (owner, 2026-12-03: it jumped up and down as goods ran short, a label wrapped, or the
+   season badge grew): on a phone every box is the same fixed height, labels and numbers never wrap, and the season,
+   Whatchamacallit and Kraal badges sit in the domain's row (#tb-badges, moved there by placeBadges) */
+#tb-badges { display: flex; align-items: center; gap: 2px; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+#tb-badges:empty { display: none; }
+#season, #whats, #kr-badge { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  #topbar .res { height: 38px; }
+  #topbar.multi .res { height: 50px; }
+  #topbar .res.country { height: 28px; }
+  #topbar .res > div { min-width: 0; overflow: hidden; }
+  #topbar .res .lbl, #topbar .rate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #topbar .res .lbl { min-width: 0; }
+  #topbar .res .lbl > .rate { min-width: 0; flex: 0 1 auto; }
+  #topbar .res.country > div { flex: 1 1 auto; }
+  #topbar .res.country #tb-badges { margin-left: auto; flex: 0 0 auto; max-width: 62%; }
+  #topbar .res.country #tb-badges > * { margin: 0 1px; }
+  #topbar .val { overflow: hidden; }
+}
+/* the bottom panel likewise: the troops line keeps its place when empty */
+#val-units { min-height: 1.25em; }
+/* a tablet or a narrow window: the top bar takes two rows of fixed height rather than squeezing the numbers */
+@media (min-width: 761px) and (max-width: 1280px) {
+  #topbar { flex-wrap: wrap; padding: 3px 8px; row-gap: 3px; }
+  #topbar .res { flex: 0 0 calc(12.5% - 3px); height: 40px; }
+  #topbar.multi .res { height: 52px; }
+  #topbar .res.country { flex: 1 1 100%; height: 26px; }
+  #topbar .res.country #tb-badges { margin-left: auto; }
+  #topbar .spacer { display: none; }
+  #val-country { max-width: none; }
+}

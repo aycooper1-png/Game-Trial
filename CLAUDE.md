@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-03 (peace holds: no war again for 5 minutes, no fortress retake at peace, v82).
+Last updated: 2026-12-03 (a steady top bar, notices that don't flicker, the university's flicker, v83).
 
 ---
 
@@ -200,7 +200,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 82 on 2026-12-03). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 83 on 2026-12-03). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -317,8 +317,18 @@ lines). The order of sections in the file:
 - **Diplomacy screen:** `openDiplomacy(n)`, `renderDiplomacy`, `dipAction(act)` (your proposals go by envoy:
   `game.envoys`, `stepEnvoys`), counter-offers (`withCounter`, `showCounter`), asking every nation (`askAll` →
   `askAllNow`).
-- **Messages:** `notify(title, body, buttons, expire, onTap)` (notification with buttons), `toast(msg)` (short
-  message), `showModal(html, buttons)` (dialog).
+- **Messages:** `notify(title, body, buttons, expire, onTap, stay)` (notification), `toast(msg)` (short message),
+  `showModal(html, buttons)` (dialog). Since v83 a notice has a class: `offer` (buttons; 30 s), `stay` (an answer, waits
+  for a tap; 4 kept) or `news` (fades after `NOTE_LIFE` 9 s; 3 kept). News or an answer with the **same title** as one
+  showing updates that card (`_title`, `_key`) and restarts its clock (`noteFade`); news whose exact title + body went away
+  under `NOTE_QUIET` 15 s ago isn't shown again (`noteSeen`, `noteGone`). On a phone one non-offer shows at a time (CSS by
+  class, **not `:has()`**, which iOS before 15.4 lacks); the toast sits above the bottom panel. `game.notes` keeps the
+  last 200.
+- **Top bar (v83):** `#tb-badges` holds the season, Whatchamacallit and Kraal badges (`placeBadges(el)`; `PHONE_BAR` =
+  `matchMedia('(max-width: 1280px)')` moves the holder into the domain's row, else it sits at the end of the bar).
+  `#topbar.multi` (more than one territory) makes the boxes taller for the `.terrn` line. Phone (≤760) and tablet
+  (761–1280, two or three rows of 8) boxes have a fixed height, labels and numbers never wrap; 761–1560 hides the icons
+  and VIEW (`.hide-mid`). **Don't let anything in the top bar change its height**: give new items a fixed size.
 - **Top bar:** `updateHud()` (totals, each territory's own stock line `.terrn`, the people bar with upkeep).
 - **Saving:** `saveGame()` / `loadGame(sv)` in the browser's localStorage (key `SAVE_KEY`), automatically every
   10 s. **A new field that must survive a reload has to be added to both.** (Envoys are not saved.)
@@ -545,7 +555,7 @@ lines). The order of sections in the file:
   from home.
 - **Round 30 part 7 (v53):** see "Trade" above; university upkeep: `UNI_COST`, `TECH_N`, `uniShare(land, techs)`,
   `uniBill()` (yours, every 2 s, all worlds), `perSec`, `stepNationUni` (pays from the nation's stock).
-- **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`,
+- **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`, (v83: `stepUniversity` pays from every territory of yours on the university's world by share of stock; once closed it reopens only at `UNI_REOPEN` 20 s of the bill; the closed notice at most once in `UNI_TELL` 300 s, `uniToldAt`),
   `uniPaidAt` / `uniWorks()` (paid within the last 0.5 s), `anyUni()` (every world; used by `canBuild` and, every 2 s,
   for the research bar's words: `RS.blocked`, `RS.hasUni`), `stepUniversity(dt)` (from `tick`, with `stepFabs`),
   `stepNationUni(n)`, `pickTech(R, score, uni)`, `techMigrate(R)` (on load, also nations), building `university`
@@ -2033,6 +2043,24 @@ that nation had captured, even at peace, and taking its land is an act of war. *
 the peace for **5 minutes** after it is made (no declaring war, no war over a refused demand); your troops only go back
 for a captured fortress while you're at war with that nation. You can still declare war yourself at any time.
 
+### The top bar and notices (2026-12-03, v83)
+The owner sent their game (`tests/fixtures/owner-dec03.txt`): "go through the edits I had you make … you did not make some
+of the edits I requested such as the upper inventory box still flicking up and down when the status of certain items
+change. Also the notification system is glitchy … please fix that." (v70 had only steadied the bottom people bar.)
+Found and fixed (AI's choices): on a phone wider than 420 px a label like "WHEAT −88/s HUNGRY" wrapped to two lines, the
+MATERIALS box was taller than the rest, and the season badge (its text changes every second) sat among the boxes and could
+push them onto another row: now every box has a fixed height, nothing wraps, and the badges sit in the domain's row
+(phones and tablets); tablets and narrow windows get two or three even rows instead of overlapping numbers. The notices:
+**the university closed and reopened every step** when its territory's wheat was near empty, sending "Your university has
+closed" several times a second and pushing every other notice out; now it is paid by all your territories on its world,
+reopens only once they hold 20 s of the bill, and says so at most once in 5 minutes. The same news no longer stacks or
+flickers (it updates the card showing), closed news doesn't pop straight back, the phone's one-at-a-time rule works on
+older iPhones (it used `:has()`), and the short messages moved to just above the bottom panel on phones (they covered the
+notices). Also: the Build button's long research text ("University closed: research stopped") pushed Command off the
+screen on a phone; both now share the row. *Not changed, for the owner to decide:* the university's bill in the owner's
+game is ~100 wheat a second (up to 60% of the realm's gross wheat income: 30% at the end of the tech tree × up to 2 for a
+big realm), so in their game it is closed most of the time.
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -2151,6 +2179,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     Build…. `r5pad`, `r5show2`, `s4`, `s4b` (older one-offs) still call removed functions. `r10` ("colony ship false")
     and `ipbm4` ("aiming on moon false") print the same with the published v79 code: their colony-ship steps were
     already out of date.
+  - Top bar and notices: `r49hud` (the owner's game of 2026-12-03: one top bar height at 390, 430, 1000 and 1400 px whatever
+    the goods and badges say; the university closes once with one notice and doesn't flicker; same news → one card; a
+    flood keeps 3 news and the answer; one news at a time on a phone, offers beside it; news closed isn't shown again at
+    once; news fades; the toast above the bottom panel).
   - Peace: `r48peace` (the owner's game: peace made; a boxed-in, hostile nation doesn't declare war for 200 thinks; after
     5 minutes it may; at peace no march to take back a captured fortress).
   - The climate: `r46climate` (the owner's game, ~6 min: an old game keeps its map and starts in spring; the badge; weather
@@ -2377,7 +2409,7 @@ End commit messages with whatever attribution lines your own environment require
 - The tech tree (v71): checked in Chrome at phone and desktop sizes, not on a real iPhone. With 107 technologies the lines
   are busy in the later eras; hovering or opening one highlights its own lines. On a phone the tree is swiped sideways.
 - People bar (v70): the note under the bar (`.bar-note`) is always two lines tall and `#people-rate` at most two, so the bottom panel no longer jumps up and down as "stores last…" / hunger notes come and go (owner, 2026-12-01).
-- Top bar: at about 1500 px width a few items overflow slightly (old, minor).
+- Top bar (v83): from 1281 to 1560 px the rates beside the labels may be cut short with "…" (nothing overlaps any more). Checked in Chrome at phone, tablet and desktop sizes, not on a real iPhone.
 - Sound was never heard by an AI (they can't listen): it was checked by volumes, timings and which clip plays. Sound
   on a real iPhone was not tested (Safari needs the first tap, which the mute button provides).
 - Boats, trains, planes, the electric truck, buildings and missiles have no sound yet (owner's choice for now).
