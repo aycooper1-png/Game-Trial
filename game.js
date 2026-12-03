@@ -2623,6 +2623,10 @@ function atWar(a, b) {
   return game.dip.wars.has(opKey(a, b));
 }
 // a missile or shell already in the air when peace was made lands, but doesn't start the war again
+// after peace is made, a nation keeps it for a while before it may declare war on you again (2026-12-03: wars kept
+// restarting within seconds of peace; AI's number: 5 minutes)
+const PEACE_HOLD = 300;
+const peaceHolds = n => !!n && n.peaceP != null && game.time >= n.peaceP && game.time - n.peaceP < PEACE_HOLD;
 const firedBeforePeace = (m, who) => !!(m && who && who.peaceP != null && m.at != null && m.at <= who.peaceP);
 // peace (or surrender): every attack on that nation is called off, on every world; troops at the front and troops
 // still marching there turn round for their nearest fort
@@ -3141,7 +3145,7 @@ function aiThink(n) {
   // 4) war. Every personality has its own reasons: boxed in, plain aggression, a weak neighbour, a tech lead.
   const touching = touchesYou(n);
   const M = MODE();
-  if (!n.hostile && touching && !treaty('nonagg', n.id) && M.war && M.aggr > 0) {
+  if (!n.hostile && touching && !treaty('nonagg', n.id) && M.war && M.aggr > 0 && !peaceHolds(n)) {
     let why = null;
     // a sharp nation picks its moment: you're already fighting someone else
     const busy = M.smart && game.nations.some(m => m !== n && m.alive && m.hostile) ? 1.8 : 1;
@@ -7945,7 +7949,8 @@ function autoDefend(dt) {
   }
   if (!waves.length) for (const [f] of game.lostForts) {   // all quiet: go back for any fortress they took
     const n = game.nations[aiOf[f] - 1];
-    if (!n || !n.alive || game.attacks.some(a => a.defend && Math.hypot(a.tx - (f % W + 0.5), a.ty - ((f / W) | 0) - 0.5) < 12)) continue;
+    if (!n || !n.alive || !n.hostile) continue;    // (only while at war with them: marching in at peace started the war again)
+    if (game.attacks.some(a => a.defend && Math.hypot(a.tx - (f % W + 0.5), a.ty - ((f / W) | 0) - 0.5) < 12)) continue;
     const [fx, fy] = tileCenter(f);
     let meet = -1, md = Infinity;
     for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) { const x = Math.floor(fx) + dx, y = Math.floor(fy) + dy; if (inb(x, y) && owner[idx(x, y)] && dx * dx + dy * dy < md) { md = dx * dx + dy * dy; meet = idx(x, y); } }
@@ -11490,7 +11495,7 @@ function aiOffers() {
     const refuse = () => {
       if (answered) return; answered = true;
       addOp('P', n.id, -15);
-      if (Math.random() < 0.45 && !n.hostile && !treaty('nonagg', n.id)) { setWar('P', n.id, true); n.warSince = game.time; toast(`${n.full} takes your refusal as an insult and declares war!`); callAllies('P', n.id); }
+      if (Math.random() < 0.45 && !n.hostile && !treaty('nonagg', n.id) && !peaceHolds(n)) { setWar('P', n.id, true); n.warSince = game.time; toast(`${n.full} takes your refusal as an insult and declares war!`); callAllies('P', n.id); }
       else toast(`${n.short} grumbles, but backs down for now.`);
     };
     offerTo(n, 'a demand', `${n.full} (${n.pers.name}) demands <b>${amt} ${r}</b> from ${C.short}, "for the sake of peace". Refusing may mean war.`, () => {

@@ -195,6 +195,11 @@ produce; offers from nations stay on screen until you answer; a building's card 
 picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
 defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
 
+## Peace holds (2026-12-03)
+- After peace is made, a nation keeps it for **5 minutes** before it may declare war on you again (it used to be able to
+  declare war again within seconds). Your troops no longer march to take back a fortress a nation captured while you're
+  at peace with it (that broke the peace by itself).
+
 ## Launch pads: missions and one shared queue (2026-12-02)
 The launch pad's card was rebuilt to be much simpler. **There are no pad modes any more** (no Launch / Freight switch, no
 Pause): every rocket job is a **mission**.

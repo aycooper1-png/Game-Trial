@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-03 (rocket factories' switch, new stop rule, rockets called back, sharing between worlds, v81).
+Last updated: 2026-12-03 (peace holds: no war again for 5 minutes, no fortress retake at peace, v82).
 
 ---
 
@@ -200,7 +200,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 81 on 2026-12-03). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 82 on 2026-12-03). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -417,11 +417,14 @@ lines). The order of sections in the file:
   Renaming: `setInsignia(C, hex, sign, name)` (an MP order already), `cleanName`, `NAME_MAX` (20), `escAttr`, the
   `#ins-name` box in `showInsignia`.
 - **Round 26:**
-  - *Peace* (item 3): `setWar('P', n, false)` sets `n.peaceP` (time of peace) and calls `callOff(n)` (every attack on
+  - *Peace* (item 3; v82 below): `setWar('P', n, false)` sets `n.peaceP` (time of peace) and calls `callOff(n)` (every attack on
     that nation done with `calledOff`; armies marching to it re-routed home; `endAttack` gives one "called off" toast).
     Missiles, bombers and interplanetary missiles carry `at` (launch time); `explode` / `nukeFallout(x, y, R, m)` don't
     `provoke` when `firedBeforePeace(m, who)`. `quietClaim` (counter, before `claim`): land handed over (`handOver`,
     total surrender in `doSurrender`) no longer calls `provoke` (it used to restart the war at once: a real bug).
+    v82: `PEACE_HOLD` (300 s) / `peaceHolds(n)`: a nation doesn't declare war on you (the war roll in `aiThink`, and the
+    "insult" after a refused demand) for 5 min after peace; `autoDefend`'s "go back for a fortress they took" only runs
+    against a nation you're at war with (at peace it marched in, `claim` provoked, and the war was back).
   - *Chip factories* (item 7): `C.chip = { off, stop: { on, n }, keep: { on, n } }` (saved with the territory, copied in
     co-op), `chipSet(C)`, `CHIP_DEF` (200 chips / 100 silicon, *AI's defaults*), `compLvl(C)` (−1 none, 0 central …
     3 C.A.I.S.), `setChipFabs(cid, key, value)` (in `MP_ORDERS`), `chipHalt(C, was)` (with 1 chip / 2 silicon of slack
@@ -2021,6 +2024,15 @@ every tech, shorter by up to ×3 the fuller the source is and by (1 + spare idle
 rockets (beyond one) also sends one with whatever the other world is scarcest of to a world with fewer rockets per pad; a
 called-back rocket's mission goes to the top of its world's queue ("Rocket back to …").
 
+### Peace holds (2026-12-03, v82)
+The owner sent a screenshot of a nation's panel (the Kelquaa Sultanate): peace accepted, then at war again within moments,
+over and over, and asked why and to fix it. Found two causes in the code (their save wasn't sent, so which one fired in
+their game isn't proven): (1) right after peace, a nation could roll to declare war again at once, more likely the worse
+its opinion of you and certain when "boxed in"; (2) when things were quiet, your troops marched to take back a fortress
+that nation had captured, even at peace, and taking its land is an act of war. *Fixed (AI's choices):* a nation keeps
+the peace for **5 minutes** after it is made (no declaring war, no war over a refused demand); your troops only go back
+for a captured fortress while you're at war with that nation. You can still declare war yourself at any time.
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -2139,6 +2151,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     Build…. `r5pad`, `r5show2`, `s4`, `s4b` (older one-offs) still call removed functions. `r10` ("colony ship false")
     and `ipbm4` ("aiming on moon false") print the same with the published v79 code: their colony-ship steps were
     already out of date.
+  - Peace: `r48peace` (the owner's game: peace made; a boxed-in, hostile nation doesn't declare war for 200 thinks; after
+    5 minutes it may; at peace no march to take back a captured fortress).
   - The climate: `r46climate` (the owner's game, ~6 min: an old game keeps its map and starts in spring; the badge; weather
     on home and Aries, none on the Moon, the same after a reload; winter in the north, wheat by band, farms' factors, snow
     slowing haulers, frozen ports, attacks in snow, nations' harvest; a quake makes repair sites, roads close, haulers and the
