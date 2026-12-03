@@ -148,7 +148,7 @@ const CFG = {
     observatory: { cat: 'Space', name: 'Observatory', tech: 'qca', from: 'greatscope', cost: { stone: 150, iron: 150, chips: 40, silicon: 30, gold: 60 }, scope: 5,
                desc: 'Tap your great telescope to upgrade it: every instrument at once, read by a quantum computer. Every star and full detail on every planet in the galaxy.' },
     rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
-               desc: 'Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad\'s first rocket and the rockets a pad\'s job needs. Haulers carry the rockets out to the pads. Uses 8 MW.' },
+               desc: 'Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds, by itself, the rockets your launch pads\' missions need. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
                desc: 'Only on polar ice. Splits ice into rocket fuel, 0.5 a second on full power, straight into the rockets on your launch pads. Uses 6 MW.' },
     receiver: { cat: 'Energy', name: 'Dyson receiver', tech: 'dyson', cost: { stone: 200, iron: 300, silicon: 60, chips: 30 }, gen: 250,
@@ -6236,7 +6236,6 @@ function carArrive(v, C) {
     const p = buildingAt(J.pad);
     if (p && p.type === 'pad' && !p.rocket && owner[p.i]) {
       p.rocket = { fuel: 0 }; p.rkIn = null;
-      if ((p.rocketQ || 0) > 0 && p.made && !p.supply) p.rocketQ--;
       p.made = (p.made || 0) + 1;
       floatText(p.i % W + 0.5, ((p.i / W) | 0) - 1.5, 'Rocket delivered: fuelling', '#f2c14e');
     } else { const f = buildingAt(J.fab); if (p) p.rkIn = null; if (f && f.fab) f.fab.st++; }   // nowhere to set it down: back to the factory's count
@@ -8290,7 +8289,7 @@ function tick(dt, global = true) {
   stepRoadWorks();
   stepAIs(dt);
   stepCars(dt);
-  if (global) { stepSpace(dt); stepColonyShips(dt); stepShipments(dt); stepDyson(dt); stepIPBMs(dt); }
+  if (global) { stepSpace(dt); stepColonyShips(dt); stepShipments(dt); stepDyson(dt); stepIPBMs(dt); stepMissions(); }
   stepBombers(dt);
   stepUniversity(dt); stepStanding(); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
@@ -8530,7 +8529,7 @@ function worldSave() {
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
-        sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, supply: b.supply || null, paused: !!b.paused, only: !!b.shuttleOnly, made: b.made || 0, q: b.rocketQ || 0, jobs: (b.jobs || []).filter(j => j.k === 'station' || j.k === 'colony') } : undefined,
+        sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0 } : undefined,
         site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp, ...(b.site.repair ? { repair: true } : {}) } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
         field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined })),
       shipments: game.shipments.map(S => ({ res: S.res, to: S.to, w: S.w, troops: S.troops, on: S.on })),
@@ -8546,6 +8545,7 @@ function worldSave() {
         shuttles: game.shuttles.map(sh => ({ id: sh.id, w: sh.state === 'fly' ? sh.launchW ?? sh.w : sh.w, c: sh.c, pad: sh.state === 'fly' ? sh.launchAt ?? sh.pad : sh.pad, fuel: sh.state === 'docked' || sh.state === 'aside' ? sh.fuel : 0, runs: sh.runs, cargo: sh.cargo, ...(sh.mk ? { mk: sh.mk } : {}), ...(sh.state === 'aside' ? { aside: sh.asideSeen ? 2 : 1 } : {}), ...((sh.state === 'landed' || sh.state === 'tow') && sh.w === (sh.launchW ?? sh.w) ? { gr: 1, at: sh.at } : {}) })),
         returning: game.supplyRuns.map(r => r.cargo),
         colonyShips: game.colonyShips, dyson: game.dyson, warp: game.warp ? { ...game.warp, busy: null } : null, troopFlights: game.troopFlights, orders: game.stationOrders, shipIns: game.shipIns.map(o => ({ ...o, sh: null })),
+        mq: mqAll().map(m => ({ ...m, sh: undefined, as: undefined, asT: undefined })), mqSeq: game.mqSeq || 0,   // the launch missions (2026-12-02)
       },
       runs, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
     };
@@ -8621,7 +8621,7 @@ function loadGame(sv) {
     if (sb.gl != null) b.gl = sb.gl;               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
     if (sb.fab) b.fab = { kind: sb.fab.kind || 'oneway', q: sb.fab.q || [], cur: sb.fab.cur || null, t: sb.fab.t || 0, st: sb.fab.st || 0 };
-    if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.supply = sb.sp.supply; b.paused = sb.sp.paused; b.shuttleOnly = sb.sp.only; b.made = sb.sp.made ?? (sb.sp.rocket != null ? 1 : 0); b.rocketQ = sb.sp.q || 0; b.jobs = sb.sp.jobs || []; }
+    if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.made = sb.sp.made ?? (sb.sp.rocket != null ? 1 : 0); for (const j of sb.sp.jobs || []) mqLegacy.push(j.k === 'colony' ? { k: 'colony', w: WORLD, to: j.w, tx: j.tx, ty: j.ty } : { k: 'station', w: 0 }); }   // (a pad's old job list joins the queue)
     if (sb.site) b.site = { ...sb.site, cost: sb.site.cost || {} };   // its delivery (if one was on the way) sets out again
     if (sb.raze) b.raze = { ...sb.raze, since: game.time, h: null };
     if (sb.field) {
@@ -8670,8 +8670,10 @@ function loadGame(sv) {
     game.colonyShips = SP.colonyShips || []; game.stationOrders = SP.orders || [];
     game.shipIns = SP.shipIns || []; shipInId = game.shipIns.reduce((m, o) => Math.max(m, o.id), 0);
     game.dyson = SP.dyson || null; game.warp = SP.warp || null; game.troopFlights = SP.troopFlights || []; game.bombers = []; game.ipbms = [];
+    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {};
     scanNationTiles();
   }
+  for (const m of mqLegacy.splice(0)) { m.id = game.mqSeq = (game.mqSeq || 0) + 1; mqAll().push(m); }   // (older saves: the pads' job lists)
   if (home) buildFronts();                         // the nations' fronts are on the home map (another world's load must not wipe them)
   recomputeNetwork();
   paintTerrain();                                  // wheat fields and (if known) oil
@@ -10655,8 +10657,8 @@ const megaFrac = k => { const M = megaOf(k); return !M ? 0 : M.stage === 'buildi
 // reusable rockets you may bring it down for half of what it cost, or self-destruct it; without, it can only
 // self-destruct. (AI's numbers: the blast lasts MEGA_BOOM seconds; bringing it down takes one return trip per load.)
 const MEGA_BOOM = 5;
-function megaPause(k, on) { const M = megaOf(k); if (!M || M.stage !== 'building') return; M.paused = !!on; if (on) M.short = null; }
-function megaResume(k, pi) { const M = megaOf(k), b = buildingAt(pi); if (!M || M.stage !== 'building' || !b || b.type !== 'pad') return; M.paused = false; M.pad = b.i; M.padW = WORLD; M.short = null; }
+function megaPause(k, on) { const M = megaOf(k); if (!M || M.stage !== 'building') return; M.paused = !!on; if (on) M.short = null; mqAt = -99; }
+function megaResume(k) { const M = megaOf(k); if (!M || M.stage !== 'building') return; M.paused = false; M.short = null; mqAt = -99; }
 function megaBlowUp(k) {
   const M = megaOf(k);
   if (!M || M.stage === 'boom') return;
@@ -10712,11 +10714,12 @@ function startMega(k, b) {
   if (needsComputer(`The ${K.name}`)) return false;
   if (M && (M.stage === 'boom' || M.stage === 'down')) return toast(`The ${K.name} is coming down: start it again once it's gone.`), false;
   if (M && M.stage !== 'building') return toast(`You already have the ${K.name}.`), false;
-  if (M && M.paused) { M.paused = false; }          // (a paused one picks up again from this pad)
-  if (M) { M.pad = b.i; M.padW = WORLD; M.short = null; toast(`The ${K.name}'s loads now go up from this launch pad.`); return true; }
+  if (M && M.paused) { M.paused = false; M.short = null; toast(`The ${K.name} goes on: its loads join the queue.`); mqAt = -99; return true; }
+  if (M) { toast(`The ${K.name} is being built: its loads are in your launch pads' queue.`); return true; }
   const st = { stage: 'building', pad: b.i, padW: WORLD, w: WORLD, runs: 0, run: null, ang: Math.random() * Math.PI * 2 };
   if (k === 'dyson') game.dyson = st; else game.warp = st;
-  toast(`Work begins on the ${K.name}: ${K.runs} rocketloads of ${costText(megaChunk(k))} each, ${k === 'dyson' ? 'flown to the sun' : `assembled in orbit round ${WORLDS[WORLD].name}`}${megaByShuttle() ? ', carried by your reusable rockets' : `, each on a rocket from your rocket factory (the pad is busy until it's done)`}.`);
+  mqAt = -99;                                      // (its missions join the queue at once)
+  toast(`Work begins on the ${K.name}: ${K.runs} loads of ${costText(megaChunk(k))} each, ${k === 'dyson' ? 'flown to the sun' : `assembled in orbit round ${WORLDS[WORLD].name}`}. Each load is a mission in your launch pads' queue.`);
   return true;
 }
 function stepMega(k, dt) {
@@ -10745,42 +10748,26 @@ function stepMega(k, dt) {
     return;
   }
   if (M.paused) { M.short = 'paused'; return; }     // half built: no more loads until it's resumed
-  if (megaByShuttle()) {                           // a reusable rocket takes the load up, and comes back to land
-    let why = 'waiting for a fuelled reusable rocket on a launch pad';
-    for (const sh of game.shuttles) {
-      if (sh.dead || sh.state !== 'docked' || boxSum(sh.cargo || {}) > 0.5 || (sh.people || 0) > 0 || sh.fuel < CFG.shuttle.tank * 0.9) continue;
-      if (!worldGenerated(sh.w) && sh.w) continue;
-      const res = onWorld(sh.w, () => {
-        const C = game.countries[sh.c], ch = megaChunk(k), miss = C && C.alive ? missingFor(ch, C) : 'a territory';
-        if (miss) return `waiting for ${miss}`;
-        for (const r in ch) C.res[r] -= ch[r];
-        return 'go';
-      });
-      if (res !== 'go') { why = res; continue; }
-      sh.plan = []; sh.want = {}; sh.claimed = 0; sh.state = 'mega'; sh.mega = k; sh.fuel = 0;
-      M.short = null; M.run = { leg: 'out', t: 0, T: K.out, sh: sh.id };
-      return;
-    }
-    M.short = why;
-    return;
-  }
-  if (!worldGenerated(M.padW) && M.padW) return;
-  const res = onWorld(M.padW, () => {              // the next load, from the launch pad's domain, on a rocket the factory made
-    const b = buildingAt(M.pad);
-    if (!b || b.type !== 'pad' || !owner[b.i] || underway(b)) return 'its launch pad is gone: pick another pad';
-    const C = countryAt(b.i), ch = megaChunk(k), miss = missingFor(ch, C);
-    if (!b.rocket) return fabsOf(C).length ? 'waiting for a rocket from the rocket factory' : `no rocket factory in ${C.short}: build one to make the rockets`;
-    const J = padJobsSync(b), me = J.find(j => j.k === 'mega' && j.m === k);
-    if (me && J[0] !== me) return 'waiting its turn on the pad\'s list';
-    if (miss) { if (me && J.length > 1) padJobDone(b, me); return `waiting for ${miss}`; }
-    for (const r in ch) C.res[r] -= ch[r];
-    b.rocket = null;                               // the load goes up on the rocket the factory made
-    if (me) padJobDone(b, me);                     // then the pad's other jobs get their turn
-    return 'go';
-  });
-  if (res !== 'go') { M.short = res; return; }
-  M.short = null;
-  M.run = { leg: 'out', t: 0, T: K.out };
+  M.short = null;                                  // (its loads go up as missions from your launch pads: megaLaunch)
+}
+// a mission's load goes up from pad b: on the pad's one-way rocket, or on reusable rocket sh (which comes back).
+// 'go' when it flew, 'gone' when the project no longer needs it, else why it waits.
+function megaLaunch(k, b, sh) {
+  const M = megaOf(k), K = MEGA[k];
+  if (!M || M.stage !== 'building' || M.paused) return 'gone';
+  if (M.runs >= K.runs) return 'gone';
+  if (M.run && M.run.leg === 'out') return `load ${M.runs + 1} is still on its way up`;
+  const C = countryAt(b.i), ch = megaChunk(k), miss = C ? missingFor(ch, C) : 'a territory';
+  if (miss) return `short of ${miss}`;
+  if (sh && (sh.fuel < CFG.shuttle.tank * 0.9 || boxSum(sh.cargo || {}) > 0.5)) return `the reusable rocket is fuelling (${Math.floor(sh.fuel / CFG.shuttle.tank * 100)}%)`;
+  for (const r in ch) C.res[r] -= ch[r];
+  if (M.run) megaShuttleBack(M);                   // (the last load's rocket, on its way back, lands at once)
+  if (sh) { sh.plan = []; sh.want = {}; sh.claimed = 0; sh.state = 'mega'; sh.mega = k; sh.fuel = 0; sh.mission = null; }
+  else b.rocket = null;
+  M.pad = b.i; M.padW = WORLD; M.short = null;
+  M.run = { leg: 'out', t: 0, T: K.out, ...(sh ? { sh: sh.id } : {}) };
+  floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, `${K.name}: load ${M.runs + 1} lifts off`, '#f2c14e');
+  return 'go';
 }
 function stepDyson(dt) { stepMega('dyson', dt); stepMega('warp', dt); stepWarpUsers(); stepTroopFlights(dt); }
 const dysonPower = () => (dysonStage() === 'done' ? 1 : dysonStage() === 'building' ? megaFrac('dyson') * 0.5 : dysonStage() === 'down' ? megaFrac('dyson') : 0);   // half power while it's built; less and less while it comes down
@@ -11797,7 +11784,6 @@ const COLONY = { people: 40, kit: { iron: 80, stone: 80, wood: 40, wheat: 120 },
 function colonyReady(b, listing = false) {
   const C = countryAt(b.i);
   if (!game.research.done.has('domes')) return 'Research Bubble Habitats first';
-  if (b.shuttleOnly) return 'The pad is a freight pad';
   if (listing) return !C || C.people < COLONY.people + 20 ? `Needs ${COLONY.people} settlers to spare` : null;   // (added to the list: the rocket comes later)
   if (padBusy(b)) return 'A reusable rocket is using the pad';
   if (rocketState(b) !== 'ready') return b.rocket ? 'The pad needs a fuelled rocket' : 'The pad needs a rocket: make one at a rocket factory';
@@ -11805,13 +11791,13 @@ function colonyReady(b, listing = false) {
   const need = addCost(COLONY.kit, COLONY.cost), miss = missingFor(need, C);
   return miss ? `Short of ${miss} (needs ${costText(need)})` : null;
 }
-// pick where they land: you look at that world and tap a spot (or it picks one near the middle)
+// pick where they land: you look at that world and tap a spot. rs = { big: true, how } for a big settler ship (it
+// uses up a reusable rocket: round 29, kept as a choice inside Colony ship… (owner, 2026-12-02)).
 function startColony(b, w, rs = null) {
   if (needsComputer('A colony ship')) return;
-  const sh = rs && game.shuttles.find(x => x.id === rs.sh);
-  const why = rs ? (sh ? settleWhy(sh, w) : 'The rocket is gone') : colonyReady(b, true);
+  const why = rs && rs.big ? bigColonyWhy(b, w) : colonyReady(b, true);
   if (why) return toast(why);
-  game.colonyFrom = { pad: b.i, w, home: WORLD, ...(rs ? { rs } : {}) };   // rs: a reusable rocket settling (round 29)
+  game.colonyFrom = { pad: b.i, w, home: WORLD, ...(rs ? { rs } : {}) };
   viewWorld(w);
   game.colonyPick = true;
   toast(say(`Click where your colony should land on ${WORLDS[w].name} (Esc to cancel)`, `Tap where your colony should land on ${WORLDS[w].name}`));
@@ -11826,21 +11812,23 @@ function pickColonySite(t) {
   const tx = t % W + 0.5, ty = ((t / W) | 0) + 0.5;
   viewWorld(F.home);
   game.colonyFrom = null;
-  if (F.rs) {                                      // a reusable rocket: it asks first, because it won't come back
-    showModal(`<div class="md-title">Are you sure?</div><div class="md-body">This will <b>consume this reusable rocket</b>: it lands on ${WORLDS[F.w].name} for good with its settlers and goods, and will not come back.</div>`,
-      [{ label: 'Yes, send it', cls: 'go', act: () => settleShuttle(F.pad, F.w, tx, ty, F.rs.how) }, { label: 'Cancel', act: () => {} }]);
+  if (F.rs && F.rs.big) {                          // a big settler ship: it asks first, because the rocket won't come back
+    showModal(`<div class="md-title">Are you sure?</div><div class="md-body">This will <b>use up a reusable rocket</b>: it lands on ${WORLDS[F.w].name} for good with its settlers and goods, and will not come back. The mission joins the end of the queue.</div>`,
+      [{ label: 'Yes, add it', cls: 'go', act: () => missionAdd({ k: 'colony', w: F.home, to: F.w, tx, ty, big: true, how: F.rs.how }) }, { label: 'Cancel', act: () => {} }]);
     return;
   }
-  sendColony(F.pad, F.w, tx, ty);
+  missionAdd({ k: 'colony', w: F.home, to: F.w, tx, ty });
 }
-// the colony ship lifts off from this pad for that spot on world w (run on the pad's world; in co-op this is the order the host gets)
-// a colony ship ordered: it joins the pad's job list (the spot already picked) and goes when its turn comes
-function sendColony(pad, w, tx, ty) {
-  const b = buildingAt(pad), why = b ? colonyReady(b, true) : 'The pad is gone';
-  if (why) return toast(why);
-  padJobAdd(pad, { k: 'colony', w, tx, ty });
-  const n = (b.jobs || []).length;
-  toast(n > 1 || rocketState(b) !== 'ready' ? `Colony ship to ${WORLDS[w].name} added to the pad's list (number ${n}).` : `Colony ship to ${WORLDS[w].name}: lift-off!`);
+// (older code and the second player's old orders: a colony ship from this pad's world becomes a mission)
+function sendColony(pad, w, tx, ty) { missionAdd({ k: 'colony', w: WORLD, to: w, tx, ty }); }
+// why a big settler ship can't go to world w from here (or null)
+function bigColonyWhy(b, w) {
+  const C = countryAt(b.i), mk = Math.max(0, ...game.shuttles.map(sh => sh.mk || 0));
+  if (!game.research.done.has('domes')) return 'Research Bubble Habitats first';
+  if (!mqReuseOk()) return 'Needs Reusable Rockets and a computer to steer them';
+  if (worldGap(WORLD, w) > shRange({ mk }) && !warpFree(WORLD)) return 'Out of your reusable rockets\' range: refit one, or build the Alcubierre drive';
+  if (!C || C.people < SETTLE.people + 20) return `Needs ${SETTLE.people} settlers to spare`;
+  return null;
 }
 function launchColony(pad, w, tx, ty) {
   const F = { pad, w };
@@ -12031,97 +12019,297 @@ const ROCKET_OFF = [0, 0.05, 0.10, 0.15];
 const rocketCost = C => Math.round(CFG.rocket.iron * (1 - (ROCKET_OFF[C ? compLvl(C) : -1] || 0)));
 // once you own reusable rockets, the megaprojects' loads fly with them (from any pad) and no pad is held
 const megaByShuttle = () => game.research.done.has('reusable') && game.shuttles.some(sh => !sh.dead);
-// what holds this pad, if anything: a station it keeps supplying, or a megaproject it builds the rockets for
-function padJob(b) {
-  if (!b || b.type !== 'pad') return null;
-  if (b.supply) return 'supply';
-  if (!megaByShuttle()) for (const k of ['dyson', 'warp']) { const M = megaOf(k); if (M && M.stage === 'building' && !M.paused && M.pad === b.i && (M.padW || 0) === WORLD) return k; }
-  return null;
+// ---------- launch missions (owner, 2026-12-02: no pad modes, one queue of missions) ----------
+// Every rocket job is a mission. Each pad has the mission it is loading, fuelling or launching (NOW, outlined green on
+// its card) and its next one (NEXT, yellow); every other mission waits in one queue, shared by all your launch pads on
+// that world (a megaproject's loads by every world that reaches it about as easily: within 25% of the easiest one).
+// As soon as a pad has room in its NEXT slot it takes the first mission of the queue it can. The player drags missions
+// up and down, up as far as a pad's NEXT slot, never into NOW; Fly the rocket skips the queue (the NOW mission goes
+// back to NEXT). Missions to supply a space station or another of your worlds are made by the game when needed (AUTO,
+// by the old rules); a megaproject adds one mission per load ("load 4/10"); space stations and colony ships are
+// added from the pad's card. Which rocket: a space station and an ordinary colony ship take a one-way rocket; a
+// supply run to another world and a big settler ship take a reusable one; a station's supplies and a megaproject's
+// load take either (a reusable one once you have Reusable Rockets and one can come).
+// game.mq = [{ id, k: 'station'|'colony'|'supply'|'freight'|'mega', w (the world whose pads take it) | ws (several),
+//   at: { w, i, s: 'n' (NOW) | 'x' (NEXT) } while a pad holds it, ... }] (saved); the array's order is the queue's.
+const MQ = { every: 5, skip: 90 };
+let mqLegacy = [];                                 // (old pads' job lists, while a save loads)
+const SUN_AU = [1, 1, 1.52];                       // each world's distance from the sun (the Moon goes with home)
+const mqAll = () => game.mq || (game.mq = []);
+const mqWorlds = m => m.ws || [m.w || 0];
+const mqOn = (m, w) => mqWorlds(m).includes(w);
+const mqSlot = (b, s) => mqAll().find(m => m.at && m.at.w === WORLD && m.at.i === b.i && m.at.s === s);
+const padNow = b => mqSlot(b, 'n'), padNext = b => mqSlot(b, 'x');
+const mqQueue = w => mqAll().filter(m => !m.at && mqOn(m, w));
+const mqById = id => mqAll().find(m => m.id === id);
+const mqNeed = m => (m.k === 'station' || (m.k === 'colony' && !m.big) ? 'one' : m.k === 'freight' || m.k === 'colony' ? 'reuse' : 'any');
+const mqReuseOk = () => game.research.done.has('reusable') && bestComputer() >= 0;
+const shDocked = b => game.shuttles.find(sh => !sh.dead && sh.w === WORLD && sh.pad === b.i && sh.state === 'docked');
+function mqFront(m) { const Q = mqAll(), n = Q.indexOf(m); if (n >= 0) Q.splice(n, 1); Q.unshift(m); }
+let mqPadsAt = -99, mqPadsN = 0;
+function allPadsN() {                              // your launch pads on every world (counted every 5 s)
+  if (game.time - mqPadsAt < 5 && game.time >= mqPadsAt) return mqPadsN;
+  mqPadsAt = game.time;
+  return (mqPadsN = WORLDS.reduce((t, P) => t + (worldGenerated(P.id) ? worldBuildings(P.id, 'pad').length : 0), 0));
 }
-// ---------- a launch pad's job list (round 30, part 4; owner's rules) ----------
-// In launch mode every one-way rocket job waits its turn in the pad's list: a space station, a colony ship (its landing
-// spot picked when you add it), supplying a station, a megaproject's loads. When the pad has a fuelled rocket, the
-// first job goes. Supplying a station and a megaproject's loads stay on the list: after each rocket they go to the
-// back, so the other jobs get their turn in between (owner: share the pad). Jobs can be moved up or removed. Flying the
-// rocket by hand skips the list (owner). b.jobs = [{ k: 'station' } | { k: 'colony', w, tx, ty } | { k: 'supply', n } |
-// { k: 'mega', m }] (saved). Supply and megaproject entries follow b.supply and the megaproject's pad (padJobsSync).
-const megaOnPad = (m, b) => { const M = megaOf(m); return !!M && M.stage === 'building' && !M.paused && !megaByShuttle() && M.pad === b.i && (M.padW || 0) === WORLD; };
-function padJobsSync(b) {
-  let J = (b.jobs || []).filter(j => j.k === 'supply' ? b.supply === j.n : j.k === 'mega' ? megaOnPad(j.m, b) : true);
-  if (b.supply && !J.some(j => j.k === 'supply')) J.push({ k: 'supply', n: b.supply });
-  for (const m of ['dyson', 'warp']) if (megaOnPad(m, b) && !J.some(j => j.k === 'mega' && j.m === m)) J.push({ k: 'mega', m });
-  b.jobs = J;
-  return J;
+// a reusable rocket docked with nothing to do (its pad's NOW mission doesn't use it)
+function shIdle(sh) {
+  if (sh.dead || sh.state !== 'docked' || sh.plan.length || sh.mission != null) return false;
+  const q = buildingAt(sh.pad);
+  return !q || q.type !== 'pad' || padNeed(q) !== 'reuse';
 }
-const padJobName = j => j.k === 'station' ? 'Space station' : j.k === 'colony' ? `Colony ship to ${WORLDS[j.w].short}` : j.k === 'supply' ? `Supplying Station ${j.n}` : `${MEGA[j.m].name} load`;
-function padJobAdd(i, job) {
-  const b = buildingAt(i);
-  if (!b || b.type !== 'pad' || !owner[b.i] || b.shuttleOnly || !job || !['station', 'colony'].includes(job.k)) return;
-  padJobsSync(b);
-  if (b.jobs.length >= 12) return toast('The pad\'s list is full (12 jobs)');
-  b.jobs.push(job.k === 'colony' ? { k: 'colony', w: job.w, tx: job.tx, ty: job.ty } : { k: 'station' });
+// a reusable rocket of C on this world that could come to pad b (idle, just landed, being towed there, being built)
+function reuseFree(C, b) {
+  if (game.shuttles.some(sh => !sh.dead && sh.w === WORLD && sh.c === C.id && (sh.state === 'landed' || (sh.state === 'tow' && (!b || sh.towTo === b.i)) || (sh.state === 'docked' && shIdle(sh))))) return true;
+  return fabsOf(C).some(f => f.fab && f.fab.cur && f.fab.cur.kind === 'reuse');
 }
-function padJobMove(i, n) { const b = buildingAt(i); if (!b || !b.jobs || n < 1 || n >= b.jobs.length) return; const j = b.jobs[n]; b.jobs[n] = b.jobs[n - 1]; b.jobs[n - 1] = j; }
-function padJobDrop(i, n) {
-  const b = buildingAt(i); if (!b || !b.jobs || !b.jobs[n]) return;
-  const j = b.jobs[n];
-  if (j.k === 'supply') b.supply = null;          // (taking a standing job off ends it: no more supply rockets,
-  if (j.k === 'mega') megaPause(j.m, true);       //  or the megaproject is paused, half built)
-  b.jobs.splice(n, 1);
+// the factories make another reusable rocket only while there aren't enough: fewer than your launch pads (enough to
+// keep them all in use), and none of C's on this world idle (enough to keep on top of the missions) (owner)
+const reuseBuildOk = C => mqReuseOk() && fabsOf(C).length > 0 && game.shuttles.filter(sh => !sh.dead).length < allPadsN() &&
+  !game.shuttles.some(sh => sh.w === WORLD && sh.c === C.id && shIdle(sh));
+// the rocket pad b needs for its NOW mission: 'one' (one-way), 'reuse' (reusable), or null (no mission)
+function padNeed(b, m = padNow(b)) {
+  if (!m) return null;
+  const n = mqNeed(m);
+  if (n !== 'any') return n;
+  if (!mqReuseOk()) return 'one';
+  if (shDocked(b)) return 'reuse';
+  if (b.rocket || b.rkIn != null) return 'one';
+  if (m.as && game.time - (m.asT || 0) < 60 && game.time >= (m.asT || 0)) return m.as;
+  const C = countryAt(b.i);
+  m.as = C && (reuseFree(C, b) || reuseBuildOk(C)) ? 'reuse' : 'one'; m.asT = game.time;
+  return m.as;
 }
-// put a job that has just sent its rocket up at the back (a standing one), or take it off (a one-time one)
-function padJobDone(b, j) { const n = b.jobs.indexOf(j); if (n < 0) return; b.jobs.splice(n, 1); if (j.k === 'supply' || j.k === 'mega') b.jobs.push(j); }
-// the pad's turn: with a fuelled rocket, the first job on the list goes (if it can't yet, the reason is shown)
-function runPadJobs(b, C) {
-  const J = padJobsSync(b);
-  b.jobWhy = null;
-  if (!J.length || b.paused || b.shuttleOnly || padBusy(b)) return;
-  const j = J[0];
-  if (j.k === 'mega') return;                      // (a megaproject takes its rocket itself, in stepMega)
-  if (rocketState(b) !== 'ready') return;
-  if (j.k === 'station') {
-    const miss = missingFor(STATION_ORDER.cost, C);
-    if (miss) { b.jobWhy = `short of ${miss}`; return; }
-    orderStation(b); padJobDone(b, j);
-  } else if (j.k === 'colony') {
-    const why = colonyReady(b);
-    if (why) { b.jobWhy = why.charAt(0).toLowerCase() + why.slice(1); return; }
-    launchColony(b.i, j.w, j.tx, j.ty); padJobDone(b, j);
-  } else if (j.k === 'supply') {
-    if (bestComputer() < 0) { if (!b.toldComp) { b.toldComp = true; needsComputer('A supply rocket'); } b.jobWhy = 'a supply rocket needs a computer to steer it'; return; }
-    const st = stationByN(j.n);
-    if (!st) { b.supply = null; padJobsSync(b); return; }
-    if (launchSupply(b, C, st)) padJobDone(b, j);
-    else if (J.length > 1) padJobDone(b, j);       // nothing to send yet: the next job goes first
-    else b.jobWhy = 'the station needs nothing yet';
+// what a mission is called, and its small print
+function mqName(m) {
+  if (m.k === 'station') return 'Build a space station';
+  if (m.k === 'colony') return `${m.big ? 'Big settler ship' : 'Colony ship'} to ${WORLDS[m.to].name}`;
+  if (m.k === 'supply') return `Supply Station ${m.st}`;
+  if (m.k === 'freight') return m.order != null ? `Materials to ${WORLDS[m.to].name}` : `Supply ${WORLDS[m.to].name}`;
+  return `${MEGA[m.m].name} construction · load ${m.n || '?'}/${MEGA[m.m].runs}`;
+}
+const k10 = box => { const e = Object.entries(box).sort((a, c) => c[1] - a[1]); return e.slice(0, 2).map(([r, n]) => `${n} ${r}`).join(', ') + (e.length > 2 ? '…' : ''); };   // the two biggest parts of a load
+const MQ_ICON = { station: '🛰', colony: '🚀', supply: '📦', freight: '📦', mega: '' };
+const mqIcon = m => (m.k === 'mega' ? (m.m === 'dyson' ? '☀️' : '🌀') : MQ_ICON[m.k]);
+function mqDetail(m) {
+  if (m.k === 'station') return `${costText(STATION_ORDER.cost)} · one-way rocket`;
+  if (m.k === 'colony') return m.big ? `${SETTLE.people} settlers and a full hold · uses up a reusable rocket` : `${COLONY.people} settlers and a starter kit · one-way rocket`;
+  if (m.k === 'supply') return 'people and goods up to the station';
+  if (m.k === 'freight') return m.order != null ? 'what a building site there ordered · reusable rocket' : `what it's short of · reusable rocket`;
+  const others = mqWorlds(m).filter(w => w !== WORLD).map(w => WORLDS[w].short);
+  return `one of its ${MEGA[m.m].runs} loads (${k10(megaChunk(m.m))})${others.length ? ` · shared with ${others.join(', ')}` : ''}`;
+}
+// ---------- the orders (they work for the second player too) ----------
+function missionAdd(m) {
+  if (!m || !['station', 'colony'].includes(m.k)) return;
+  const o = m.k === 'station' ? { k: 'station', w: 0 } : { k: 'colony', w: m.w || 0, to: m.to, tx: m.tx, ty: m.ty, ...(m.big ? { big: true, how: m.how || 'all' } : {}) };
+  if (o.k === 'colony' && !WORLDS[o.to]) return;
+  o.id = game.mqSeq = (game.mqSeq || 0) + 1;
+  mqAll().push(o);
+  toast(`${mqName(o)}: added to the end of the queue.`);
+}
+// move mission id: into pad i's NEXT slot on world w (that one goes back to the top of the queue), or before mission
+// `before` in the queue (null: to the end). Never into a NOW slot.
+function missionMove(id, w, i, before) {
+  const Q = mqAll(), m = mqById(id);
+  if (!m || (m.at && m.at.s === 'n')) return;
+  if (i != null) {
+    if (!mqOn(m, w)) return;
+    const old = Q.find(x => x !== m && x.at && x.at.w === w && x.at.i === i && x.at.s === 'x');
+    if (old) { old.at = null; mqFront(old); }
+    if (m.at) m.at = null;
+    const n = Q.indexOf(m); Q.splice(n, 1); Q.unshift(m);
+    m.at = { w, i, s: Q.some(x => x !== m && x.at && x.at.w === w && x.at.i === i && x.at.s === 'n') ? 'x' : 'n' };
+    return;
+  }
+  m.at = null;
+  Q.splice(Q.indexOf(m), 1);
+  const k = before != null ? Q.findIndex(x => x.id === before) : -1;
+  if (k >= 0) Q.splice(k, 0, m); else Q.push(m);
+}
+function missionDrop(id) {
+  const m = mqById(id);
+  if (!m) return;
+  if (m.k === 'mega') { megaPause(m.m, true); for (const x of mqAll().filter(x => x.k === 'mega' && x.m === m.m)) mqGone(x); return toast(`The ${MEGA[m.m].name} is paused: what is built stays. Resume it from Build….`); }
+  if (m.k === 'supply' || m.k === 'freight') (game.mqSkip || (game.mqSkip = {}))[mqKey(m)] = game.time + MQ.skip;   // (not made again for a while)
+  mqGone(m);
+}
+const mqKey = m => (m.k === 'supply' ? 's' + m.st : m.order != null ? 'o' + m.order : `f${m.w}>${m.to}`);
+// a mission over (flown, or taken off): its rocket, if it had planned a run, lets go of it
+function mqGone(m) {
+  const Q = mqAll(), n = Q.indexOf(m);
+  if (n >= 0) Q.splice(n, 1);
+  const sh = m.sh != null && game.shuttles.find(s => s.id === m.sh);
+  if (sh) { sh.mission = null; if (sh.state === 'docked') shuttleUnload(sh, worldCountry(sh.w, sh.c)); }
+}
+// ---------- each pad's turn (from stepPads, on the pad's world) ----------
+function padSlots(b) {
+  for (let k = 0; k < 2; k++) {
+    let now = padNow(b), nx = padNext(b);
+    if (!now && nx) { nx.at.s = 'n'; now = nx; nx = null; }
+    if (now && nx) return;
+    const q = mqAll().find(m => !m.at && mqOn(m, WORLD));
+    if (!q) return;
+    q.at = { w: WORLD, i: b.i, s: now ? 'x' : 'n' };
   }
 }
-function padJobCard(b, lines, btns) {
-  const J = padJobsSync(b);
-  if (!J.length) return;
-  lines.push(`<b>Job list</b> (the first goes when the pad's rocket is fuelled)${b.jobWhy ? `: <span class="a">the first is waiting: ${b.jobWhy}</span>` : ''}`);
-  J.forEach((j, n) => {
-    btns.push({ label: `✕ ${n + 1}. ${padJobName(j)}`, tip: j.k === 'mega' ? 'pauses it, half built' : j.k === 'supply' ? 'stops supplying it' : 'takes it off the list', cls: 'mini', keep: true, act: () => { padJobDrop(b.i, n); refreshCard(true); } });
-    if (n > 0) btns.push({ label: `↑ ${n + 1}`, tip: 'one place sooner', cls: 'mini', keep: true, act: () => { padJobMove(b.i, n); refreshCard(true); } });
-  });
+function missionStep(b, C) {
+  b.mWhy = null;
+  const m = padNow(b);
+  if (!m) return;
+  const need = padNeed(b, m), sh = shDocked(b), why = t => { b.mWhy = t; };
+  if (m.sh != null) {                              // a reusable rocket is loading for it: done once it has flown
+    const s = game.shuttles.find(x => x.id === m.sh);
+    if (!s || s.dead || s.state === 'fly' || s.state === 'mega' || (s.w !== WORLD || s.pad !== b.i)) { if (s) s.mission = null; m.sh = null; mqGone(m); return; }
+    if (!s.plan.length) { s.mission = null; m.sh = null; } else return;   // (its load was dropped: plan it again)
+  }
+  if (need === 'one') {
+    if (sh && sh.mission == null && !sh.plan.length) shuttleAside(b.i);   // a reusable rocket waits beside the pad meanwhile
+    if (rocketState(b) !== 'ready') return;
+    if (padBusy(b)) return why('a reusable rocket is still on the pad');
+    if (m.k === 'station') {
+      const miss = missingFor(STATION_ORDER.cost, C);
+      if (miss) return why(`short of ${miss}`);
+      orderStation(b); return mqGone(m);
+    }
+    if (m.k === 'colony') {
+      const no = colonyReady(b);
+      if (no) return why(no.charAt(0).toLowerCase() + no.slice(1));
+      launchColony(b.i, m.to, m.tx, m.ty); return mqGone(m);
+    }
+    if (m.k === 'supply') {
+      const st = stationByN(m.st);
+      if (!st) return mqGone(m);
+      if (bestComputer() < 0) return why('a supply rocket needs a computer to steer it');
+      launchSupply(b, C, st); return mqGone(m);   // (nothing to send any more: it's over too)
+    }
+    if (m.k === 'mega') { const r = megaLaunch(m.m, b, null); if (r === 'go' || r === 'gone') return mqGone(m); return why(r); }
+    return;
+  }
+  // a reusable rocket's mission
+  if (b.rocket) {                                  // a one-way rocket here can't do it: back to the factory for another pad
+    const f = C && fabsOf(C)[0];
+    if (f) fabState(f).st++; else if (C) C.res.iron += rocketCost(C);
+    b.rocket = null;
+  }
+  if (!sh) return;
+  if (m.k === 'colony') {
+    const no = settleWhy(sh, m.to);
+    if (no) return why(no.charAt(0).toLowerCase() + no.slice(1));
+    if (settleShuttle(b.i, m.to, m.tx, m.ty, m.how || 'all')) mqGone(m);
+    return;
+  }
+  if (m.k === 'mega') { const r = megaLaunch(m.m, b, sh); if (r === 'go' || r === 'gone') return mqGone(m); return why(r); }
+  if (m.k === 'supply' && !stationByN(m.st)) return mqGone(m);
+  if (bestComputer() < 0) return why('reusable rockets need a computer to fly themselves');
+  const P = planShuttle(sh, m);
+  if (!P) return mqGone(m);                        // not needed any more
+  shStart(sh, P, C);
+  sh.mission = m.id; m.sh = sh.id;
 }
-// switching a pad with jobs on its list to freight: ask first (the list ends, a rocket on the ground goes back)
-function askFreight(b) {
-  showModal(`<div class="md-title">Make it a freight pad?</div><div class="md-body">Its job list ends (supply rockets stop, a megaproject loading here is paused) and a one-way rocket still on the pad goes back to the rocket factory. Rockets already flying carry on.</div>`,
-    [{ label: 'Yes, freight', cls: 'go', act: () => { setPadOnly(b, true); refreshCard(true); } }, { label: 'No', act: () => {} }]);
+// a docked reusable rocket starts a run: its plan and load (trucks bring the load; with none, straight from stock)
+function shStart(sh, P, C) {
+  sh.plan = P.plan; sh.want = P.load; sh.claimed = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel; sh.wantPeople = P.people; sh.since = game.time;
+  if (!game.cars.some(v => v.country === C.id)) {
+    for (const r in sh.want) { const k = Math.min(sh.want[r], Math.max(0, C.res[r])); C.res[r] -= k; sh.cargo[r] = k; }
+    sh.want = {};
+  }
 }
-function padJobText(b, job) {
-  if (job === 'supply') return `supplying Station ${b.supply} with one-way rockets`;
-  const M = megaOf(job), K = MEGA[job];
-  return `building the ${K.name} (${M.runs} of ${K.runs} loads; its rockets come from the rocket factory)`;
+// an idle reusable rocket moves (towed) to a pad of its territory whose mission needs one
+let mqMoveAt = -99;
+function mqRelocate(C) {
+  for (const p of padsOf(C)) {
+    if (padNeed(p) !== 'reuse' || shDocked(p) || padTaken(p) || p.rocket) continue;
+    const sh = game.shuttles.filter(s => s.w === WORLD && s.c === C.id && s.pad !== p.i && (shIdle(s) || s.state === 'aside') && sameLand(s.pad, p.i))
+      .sort((a, c) => tileDist(a.pad, ...tileCenter(p.i)) - tileDist(c.pad, ...tileCenter(p.i)))[0];
+    if (!sh) continue;
+    sh.at = sh.pad; sh.towTo = p.i; sh.asideSeen = false;
+    if (game.cars.some(v => v.country === C.id)) { sh.state = 'tow'; sh.tower = null; }
+    else { sh.state = 'docked'; sh.pad = sh.at = p.i; sh.since = game.time; }
+  }
 }
-// order another one-way rocket on this pad (they queue: the pad holds one at a time) / cancel one not yet built
-function orderRocket(i) { const b = buildingAt(i); if (!b || b.type !== 'pad' || !owner[b.i]) return; b.rocketQ = Math.min(20, (b.rocketQ || 0) + 1); }
-function cancelRocket(i) { const b = buildingAt(i); if (b && b.rocketQ > 0) b.rocketQ--; }
+// ---------- the game's own missions, every 5 s: megaproject loads, station supplies, supplies between worlds ----------
+let mqAt = -99;
+function stepMissions() {
+  if (game.time - mqAt < MQ.every && game.time >= mqAt) return;
+  mqAt = game.time;
+  const Q = mqAll();
+  for (const m of [...Q]) if (m.at) {               // a pad that's gone (or not yours): its missions go back to the top
+    const ok = worldGenerated(m.at.w) && onWorld(m.at.w, () => { const b = buildingAt(m.at.i); return !!b && b.type === 'pad' && !!owner[b.i] && !underway(b); });
+    if (!ok) { m.at = null; m.sh = null; mqFront(m); }
+  }
+  for (const m of [...Q]) if ((m.k === 'supply' && !stationByN(m.st)) || (m.k === 'freight' && m.order != null && !game.shipIns.some(o => o.id === m.order)) || !mqWorlds(m).every(w => WORLDS[w])) mqGone(m);
+  mqSyncMega(); mqGenSupply(); mqGenFreight();
+}
+const mqSkipped = key => game.mqSkip && game.mqSkip[key] > game.time;
+// which worlds share a megaproject's loads: those with your pads within 25% of the easiest (owner)
+function megaWorlds(k, M) {
+  const cost = w => (k === 'dyson' ? SUN_AU[w] : worldGap(M.w || 0, w) + 1);
+  const ws = WORLDS.map(P => P.id).filter(w => worldGenerated(w) && worldBuildings(w, 'pad').length);
+  if (!ws.length) return [k === 'dyson' ? 0 : M.w || 0];
+  const best = Math.min(...ws.map(cost));
+  return ws.filter(w => cost(w) <= best * 1.25 + 1e-9);
+}
+function mqSyncMega() {
+  for (const k of ['dyson', 'warp']) {
+    const M = megaOf(k), K = MEGA[k], mine = mqAll().filter(m => m.k === 'mega' && m.m === k);
+    if (k === 'dyson') normalizeDyson();
+    if (!M || M.stage !== 'building' || M.paused) { for (const m of mine) mqGone(m); continue; }
+    const base = M.runs + (M.run && M.run.leg === 'out' ? 1 : 0), left = Math.max(0, K.runs - base), ws = megaWorlds(k, M);
+    for (let n = mine.length; n < left; n++) { const m = { id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'mega', m: k, ws }; mqAll().push(m); mine.push(m); }
+    while (mine.length > left) { const m = [...mine].reverse().find(x => !x.at) || mine[mine.length - 1]; mine.splice(mine.indexOf(m), 1); mqGone(m); }
+    const rank = m => (m.at ? (m.at.s === 'n' ? 0 : 1) : 2);
+    mine.sort((a, c) => rank(a) - rank(c) || mqAll().indexOf(a) - mqAll().indexOf(c)).forEach((m, j) => { m.n = base + j + 1; m.ws = ws; });
+  }
+}
+// a station that needs people or goods gets a supply mission (with a computer to steer the rockets)
+function mqGenSupply() {
+  if (bestComputer() < 0 || !myStations().length) return;
+  const C = onWorld(0, () => game.countries.filter(c => c.alive && padsOf(c).length).sort((a, c) => c.people - a.people)[0]);
+  if (!C) return;
+  for (const st of myStations()) {
+    if (mqAll().some(m => m.k === 'supply' && m.st === st.n) || mqSkipped('s' + st.n)) continue;
+    if (game.supplyRuns.some(r => r.st === st.n) || game.shuttles.some(sh => sh.state === 'fly' && sh.plan.some(p => p.st === st.n))) continue;
+    const w = onWorld(0, () => stationWants(st, C));
+    if (w.people + w.wood + w.stone + w.iron >= 1) mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'supply', w: 0, st: st.n, auto: true });
+  }
+}
+// another of your worlds short of what this one can spare (by the old rules: bestDelivery), and materials a building
+// site on another world ordered: a supply mission for this world's pads (reusable rockets only)
+function mqGenFreight() {
+  if (!mqReuseOk()) return;
+  for (const o of game.shipIns) if (o.sh == null && !mqAll().some(m => m.order === o.id) && !mqSkipped('o' + o.id)) mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: o.from || 0, to: o.to || 0, order: o.id, auto: true });
+  const mk = Math.max(0, ...game.shuttles.map(sh => sh.mk || 0));
+  for (const A of WORLDS) for (const B of WORLDS) {
+    if (A.id === B.id || !worldGenerated(A.id) || !worldGenerated(B.id) || !worldBuildings(A.id, 'pad').length) continue;
+    const key = `f${A.id}>${B.id}`;
+    if (mqSkipped(key) || mqAll().some(m => m.k === 'freight' && m.order == null && m.w === A.id && m.to === B.id)) continue;
+    if (game.shuttles.some(sh => sh.state === 'fly' && (sh.launchW ?? sh.w) === A.id && sh.plan.some(p => (p.w || 0) === B.id))) continue;   // one is on its way already
+    const need = onWorld(A.id, () => game.countries.some(C => C.alive && padsOf(C).length && bestDelivery({ w: A.id, mk }, C, B.id)));
+    if (need) mqAll().push({ id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: A.id, to: B.id, auto: true });
+  }
+}
+// what a NOW mission is doing, for its card (and the fuel bar: 0 to 1, or -1)
+function mqStatus(b, m) {
+  const R = CFG.rocket, need = padNeed(b, m), sh = shDocked(b), C = countryAt(b.i);
+  if (b.mWhy) return { t: `Waiting: ${b.mWhy}`, f: sh ? sh.fuel / CFG.shuttle.tank : b.rocket ? b.rocket.fuel / R.tank : -1, warn: true };
+  if (need === 'one') {
+    if (b.rocket) { const f = b.rocket.fuel / R.tank; return { t: f >= 0.999 ? 'Launching' : `One-way rocket fuelling ${Math.floor(f * 100)}%`, f }; }
+    return { t: b.rkIn != null ? 'A hauler is bringing a rocket from the factory' : C && fabsOf(C).length ? 'Waiting for a rocket from the rocket factory' : `No rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets`, f: -1, warn: !(C && fabsOf(C).length) };
+  }
+  if (sh) {
+    const f = sh.fuel / CFG.shuttle.tank;
+    if (m.sh === sh.id) { const got = boxSum(sh.cargo || {}), all = got + shuttleLoadLeft(sh); return { t: `Reusable rocket loading ${Math.round(got)} of ${Math.round(all)} · fuel ${Math.floor(f * 100)}%`, f }; }
+    return { t: `Reusable rocket fuelling ${Math.floor(f * 100)}%`, f };
+  }
+  if (padTaken(b)) return { t: 'A reusable rocket is being towed here', f: -1 };
+  if (!game.research.done.has('reusable')) return { t: 'Needs a reusable rocket: research Reusable Rockets', f: -1, warn: true };
+  return { t: C && fabsOf(C).length ? 'Waiting for a reusable rocket' : `Waiting for a reusable rocket (no rocket factory in ${C ? C.short : 'this territory'})`, f: -1, warn: !(C && fabsOf(C).length) };
+}
 // ---------- rocket factories (round 30, part 3) ----------
 // Rockets are built at a rocket factory, never at a launch pad (owner). The factory makes the kind picked on its card
-// (one at a time: the other kinds are greyed) when you press Make one, and by itself each launch pad's first rocket and
-// the rockets a pad's job needs (station supply, a megaproject, rockets ordered before factories existed). Finished
+// (one at a time: the other kinds are greyed) when you press Make one, and by itself the rockets the pads' NOW missions
+// are waiting for (reusable ones only until there are enough: see reuseBuildOk). Finished
 // one-way rockets wait at the factory until a hauler carries one out to an empty pad; a finished reusable rocket is
 // towed to a pad, like one that has just landed. (AI's numbers: build times, queue size, price.)
 const FAB = { T: { oneway: 20, reuse: 45 }, maxQ: 20 };
@@ -12130,11 +12318,10 @@ const fabsOf = C => byType('rocketfab').filter(b => b.type === 'rocketfab' && !u
 function fabState(b) { if (!b.fab) b.fab = { kind: 'oneway', q: [], cur: null, t: 0, st: 0 }; return b.fab; }
 // the kinds this factory can make here and now
 const fabKinds = () => ['oneway', ...(game.research.done.has('reusable') ? ['reuse'] : [])];
-// a pad with room for a one-way rocket (none on it or on its way, no reusable rocket loading, not paused or freight)
-const padFree = p => p.type === 'pad' && !underway(p) && owner[p.i] && !p.rocket && !p.shuttleOnly && !p.paused && !padBusy(p) && p.rkIn == null;
-// ... and one that should get a rocket without being asked: its first (home only: pads on other worlds have been landing
-// pads for reusable rockets, so a rocket isn't parked on them unasked), its job's, or one ordered on it earlier
-const padWants = p => padFree(p) && ((!p.made && !WORLD) || (p.rocketQ || 0) > 0 || !!padJob(p) || !!(p.jobs && p.jobs.length));
+// a pad with room for a one-way rocket (none on it or on its way, no reusable rocket on it)
+const padFree = p => p.type === 'pad' && !underway(p) && owner[p.i] && !p.rocket && !padBusy(p) && p.rkIn == null;
+// ... and one whose NOW mission is waiting for a one-way rocket
+const padWants = p => padFree(p) && padNeed(p) === 'one';
 // what one rocket of that kind costs this territory
 const fabCost = (kind, C) => (kind === 'reuse' ? CFG.shuttle.cost : { iron: rocketCost(C) });
 // why the factory can't make that kind now ('' when it can)
@@ -12151,12 +12338,14 @@ function stepFabs(dt) {
     if (!C.alive) continue;
     const fabs = fabsOf(C);
     if (!fabs.length) continue;
-    // one-way rockets the pads want that aren't already made or on their way
-    let owed = 0;
-    for (const p of padsOf(C)) if (padWants(p)) owed++;
+    // rockets the pads' NOW missions are waiting for, less those already made, building or on their way (owner,
+    // 2026-12-02: no more reusable rockets once there are enough to keep on top of the missions or to keep every pad in use)
+    let owed = 0, owedR = 0;
+    for (const p of padsOf(C)) { const nd = padNeed(p); if (nd === 'one' && !p.rocket && p.rkIn == null) owed++; if (nd === 'reuse' && !shDocked(p) && !padTaken(p)) owedR++; }
     for (const b of fabs) owed -= fabState(b).st + (b.fab.cur && b.fab.cur.auto && b.fab.cur.kind === 'oneway' ? 1 : 0);
-    let owedR = freightOwed(C);                    // reusable rockets for freight pads standing empty (one rocket a pad, fleet-wide)
-    for (const b of fabs) owedR -= (b.fab && b.fab.cur && b.fab.cur.auto && b.fab.cur.kind === 'reuse' ? 1 : 0);
+    owedR -= game.shuttles.filter(sh => !sh.dead && sh.w === WORLD && sh.c === C.id && (sh.state === 'landed' || (sh.state === 'tow' && !padNow(buildingAt(sh.towTo) || {})) || shIdle(sh))).length;
+    for (const b of fabs) owedR -= (b.fab && b.fab.cur && b.fab.cur.kind === 'reuse' ? 1 : 0);
+    owedR = reuseBuildOk(C) ? Math.min(owedR, allPadsN() - game.shuttles.filter(sh => !sh.dead).length) : 0;
     for (const b of fabs) {
       const F = fabState(b);
       if (!F.cur) {
@@ -12180,40 +12369,22 @@ function stepFabs(dt) {
       if (kind === 'oneway') { F.st++; floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, 'Rocket ready: a hauler takes it to a pad', '#f2c14e'); continue; }
       // a reusable rocket: towed to a launch pad like one that has just landed
       game.shuttles.push({ id: ++shuttleId, w: WORLD, c: C.id, pad: b.i, at: b.i, state: 'landed', fuel: 0, cargo: {}, people: 0, plan: [], runs: 0, since: game.time - 3 });
-      for (const p of padsOf(C)) p.supply = null;  // reusable rockets take over station supply from the one-way rockets
       floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, 'Reusable rocket ready: off to a launch pad', '#f2c14e');
     }
   }
 }
-// ---------- freight between worlds (owner, 2026-11-30) ----------
-// Every freight pad, on every world, gets a reusable rocket: one at a time on a pad, and that is the only limit. Rockets
-// aren't tied to a pad: one that lands is towed to any free pad there (a freight pad first) and flies on from it when
-// another world needs what this one can spare. So the factory builds one for an empty freight pad only while the whole
-// fleet has fewer rockets than there are freight pads (counting those already flying here to fill it).
+// ---------- freight between worlds (owner, 2026-11-30; as missions since 2026-12-02) ----------
+// Rockets aren't tied to a pad: one that lands is towed to any free pad there (one whose mission needs it first).
 const SH_SITS = ['docked', 'aside'];
 // a pad already holding (or about to hold) a reusable rocket
 const padTaken = (p, but) => game.shuttles.some(o => o !== but && o.w === WORLD && ((o.pad === p.i && SH_SITS.includes(o.state)) || (o.state === 'tow' && o.towTo === p.i)));
-let freightAt = -99, freightN = 0;
-function freightPads() {                           // freight pads on every world (counted every 5 s)
-  if (game.time - freightAt < 5 && game.time >= freightAt) return freightN;
-  freightAt = game.time; let n = 0;
-  forWorlds(() => { for (const p of byType('pad')) if (p.type === 'pad' && p.shuttleOnly && owner[p.i] && !underway(p)) n++; });
-  return (freightN = n);
-}
-function freightOwed(C) {
-  if (!game.research.done.has('reusable')) return 0;
-  const empty = padsOf(C).filter(p => p.shuttleOnly && !p.paused && !padTaken(p)).length;
-  if (!empty) return 0;
-  const coming = game.shuttles.filter(o => (o.state === 'fly' && o.plan.length && (o.plan[o.plan.length - 1].w || 0) === WORLD) || (o.w === WORLD && ['landed', 'tow'].includes(o.state))).length;
-  return Math.max(0, Math.min(empty - coming, freightPads() - game.shuttles.length));
-}
 // can this rocket fly from world a to world b (its range, from where it is; or the Alcubierre drive at a)
 const reachFrom = (sh, a, b) => a !== b && (worldGap(a, b) <= shRange(sh) || !!warpFree(a));
 // a hauler of C free to carry a finished rocket from a factory to a pad: the job, or null
 function fabHaulJob(v, C, here) {
   for (const f of fabsOf(C)) {
     if (!f.fab || f.fab.st < 1 || !here(f.i)) continue;
-    const pads = padsOf(C).filter(p => padFree(p) && sameLand(p.i, f.i));
+    const pads = padsOf(C).filter(p => padFree(p) && padNeed(p) !== 'reuse' && sameLand(p.i, f.i));
     const p = pads.filter(padWants)[0] || pads.sort((a, c) => tileDist(a.i, ...tileCenter(f.i)) - tileDist(c.i, ...tileCenter(f.i)))[0];
     if (!p) continue;
     f.fab.st--; f.fab.out = (f.fab.out || 0) + 1; p.rkIn = v.id;
@@ -12237,15 +12408,16 @@ function stepPads(dt) {
     for (const b of game.buildings) if (b.type === 'drill' && !underway(b) && owner[b.i] && countryAt(b.i) === C) C.space.drills++;
     // everything waiting for fuel here: rockets on pads, and reusable rockets sitting on their pads
     const tanks = [];
+    for (const b of pads) { b.paused = false; padSlots(b); }   // (no pausing any more: pads take their missions)
+    if (game.time - mqMoveAt > 2 || game.time < mqMoveAt) { mqMoveAt = game.time; mqRelocate(C); }
     for (const b of pads) {
       b.useFuel = 0;
-      if (b.paused) continue;
       const busy = padBusy(b);
       // (rockets are no longer built here: a rocket factory makes them and haulers bring them: see stepFabs)
       if (b.rocket && b.rocket.fuel < R.tank && !busy) tanks.push({ o: b.rocket, cap: R.tank, pad: b });
       for (const sh of game.shuttles) if (sh.w === WORLD && sh.pad === b.i && sh.state === 'docked' && sh.fuel < CFG.shuttle.tank) tanks.push({ o: sh, cap: CFG.shuttle.tank, pad: b });
     }
-    if (!tanks.length) { for (const b of pads) runPadJobs(b, C); continue; }
+    if (!tanks.length) { for (const b of pads) missionStep(b, C); continue; }
     let from = C.space.drills * R.drillFuel * (C.sat ?? 1) * dt;   // the drills' output, shared
     let oilUse = 0;
     for (const T of tanks) {
@@ -12256,16 +12428,18 @@ function stepPads(dt) {
         oilUse += oil; got = oil * R.oilFuel;
       }
       T.o.fuel = Math.min(T.cap, T.o.fuel + got); T.pad.useFuel += dt > 0 ? got / dt : 0;
-      if (T.o === T.pad.rocket && T.o.fuel >= T.cap - 1e-6 && !T.o.told) { T.o.told = true; floatText(T.pad.i % W + 0.5, ((T.pad.i / W) | 0) - 1.5, T.pad.supply ? 'Supply rocket ready' : 'Rocket ready', '#f2c14e'); }
+      if (T.o === T.pad.rocket && T.o.fuel >= T.cap - 1e-6 && !T.o.told) { T.o.told = true; floatText(T.pad.i % W + 0.5, ((T.pad.i / W) | 0) - 1.5, 'Rocket ready', '#f2c14e'); }
     }
     C.res.oil -= oilUse; C.rates.oil -= dt > 0 ? oilUse / dt : 0;
-    for (const b of pads) runPadJobs(b, C);         // the pad's job list: the first job goes when its rocket is fuelled
+    for (const b of pads) missionStep(b, C);        // the pad's NOW mission goes when its rocket is ready
   }
 }
 // ---------- hand flight: real thrust, mass, gravity and air ----------
 function launchRocket(b) {
   if (padBusy(b)) return toast('A reusable rocket is using this pad: nothing else can launch until it flies');
-  if (b.shuttleOnly || !b.rocket) return;
+  if (!b.rocket) return;
+  const now = padNow(b);                           // flying by hand skips the queue: the NOW mission waits as NEXT (owner)
+  if (now) { const nx = padNext(b); if (nx) { nx.at = null; mqFront(nx); } now.at.s = 'x'; }
   const x = b.i % W + 0.5, y = ((b.i / W) | 0) + 0.5;
   const f = { x, y, vx: 0, vy: 0, a: Math.atan2(y - DISK.cy, x - DISK.cx), fuel: b.rocket.fuel, throttle: 1, engine: false,
     landed: true, left: false, orbit: false, t: 0, trail: [[x, y]], n: ++rocketCount, pad: b.i, home: countryAt(b.i) ? countryAt(b.i).id : null, w: WORLD };
@@ -12395,12 +12569,6 @@ function circularStation(alt, ang, extra) {
 }
 // ---------- ordering a station from a launch pad's card: its fuelled rocket flies itself up and becomes a station ----------
 const STATION_ORDER = { cost: { iron: 40, stone: 40 }, alt: 40, T: 9 };
-function stationOrder(b, C, lines, btns, busy) {
-  if (!game.research.done.has('spaceflight')) return;
-  const cost = STATION_ORDER.cost, first = !myStations().length && !game.stationOrders.length;
-  if (first) lines.push('<span class="g">★ <b>Next step: build a space station.</b></span> Its people are all scientists.');
-  btns.push({ label: `${first ? '★ ' : ''}Build a space station · ${costText(cost)}`, tip: 'added to the pad\'s list', cls: 'go', act: () => { padJobAdd(b.i, { k: 'station' }); refreshCard(true); } });
-}
 function orderStation(b) {
   const C = countryAt(b.i), cost = STATION_ORDER.cost;
   if (!C || rocketState(b) !== 'ready' || padBusy(b) || missingFor(cost, C)) return;
@@ -12424,9 +12592,8 @@ function stepStationOrders(dt) {
     const home = liveCountry(o.home), st = circularStation(STATION_ORDER.alt, o.ang + 0.35, { home: home ? home.id : null, pad: o.pad });
     game.orbitals.push(st);
     const pad = buildingAt(o.pad);
-    if (pad && pad.type === 'pad' && !game.shuttles.some(sh => sh.w === 0 && sh.c === o.home)) pad.supply = st.n;
     floatText(st.x, st.y - 6, `Station ${st.n}!`, '#f2c14e');
-    notify(`🛰 Space Station ${st.n} is in orbit`, `Its people are all scientists. ${pad ? 'Its launch pad keeps it supplied with one-way rockets' + (game.research.done.has('reusable') ? ', or buy reusable rockets there' : '') + '.' : 'Build a launch pad to supply it.'}`);
+    notify(`🛰 Space Station ${st.n} is in orbit`, `Its people are all scientists. Your launch pads supply it by themselves: a supply mission joins their queue whenever it needs people or goods.`);
   }
   if (game.stationOrders.some(o => o.done)) game.stationOrders = game.stationOrders.filter(o => !o.done);
 }
@@ -12456,9 +12623,8 @@ function makeStation(f) {
     people: 0, level: 1, res: { wood: 0, stone: 0, iron: 0 }, runs: 0, a: 0 };
   game.orbitals.push(st);
   endFlight(f);
-  if (pad && !game.shuttles.some(sh => sh.w === 0 && sh.c === (home && home.id))) pad.supply = st.n;
   floatText(st.x, st.y - 6, `Station ${st.n}!`, '#f2c14e');
-  toast(`Rocket ${f.n} is now Space Station ${st.n}. ${pad ? `${home.short}'s launch pad keeps it supplied${game.research.done.has('reusable') ? ', or buy reusable rockets there' : ''}.` : 'Build a launch pad to supply it.'} Its people count toward your research.`);
+  toast(`Rocket ${f.n} is now Space Station ${st.n}. Your launch pads supply it by themselves. Its people count toward your research.`);
   showStationCard(st);
 }
 function stepOrbit(st, dt) {
@@ -12543,7 +12709,6 @@ function buyShuttle(b) {
   if (miss) return toast(`A reusable rocket needs ${costText(cost)}: short of ${miss}`);
   for (const r in cost) C.res[r] -= cost[r];
   game.shuttles.push({ id: ++shuttleId, w: WORLD, c: C.id, pad: b.i, at: b.i, state: 'docked', fuel: 0, cargo: {}, people: 0, plan: [], runs: 0, since: game.time });
-  for (const p of padsOf(C)) p.supply = null;      // reusable rockets take over station supply from the one-way rockets
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, 'Reusable rocket: fuelling', '#f2c14e');
 }
 // where a stop is, in home's coordinates (for drawing flights from home)
@@ -12580,9 +12745,10 @@ function fillScarce(load, room, C, D) {
 }
 // the world and territory most short of what this rocket's territory C can spare (any world but its own, home included):
 // { w, i (where it lands), D, lpad, fwd (a territory with no pad of its own, served through another's) }, or null
-function bestDelivery(sh, C) {
+function bestDelivery(sh, C, only = null) {
   let col = null, cs = 0;
   for (const P of WORLDS) {
+    if (only != null && P.id !== only) continue;
     if (P.id === sh.w || !worldGenerated(P.id) || !reachFrom(sh, sh.w, P.id)) continue;   // out of range: upgrade it, or dock with the Alcubierre drive
     const pads = [...worldBuildings(P.id, 'lpad'), ...worldBuildings(P.id, 'pad')];
     if (!pads.length) continue;
@@ -12600,58 +12766,37 @@ function bestDelivery(sh, C) {
   }
   return col;
 }
-// decide a docked rocket's next run, and what it should be loaded with
-function planShuttle(sh) {
+// a docked rocket's run for mission m (a station's supplies, or a supply run to another world), and its load; null
+// when there's nothing to carry any more
+function planShuttle(sh, m) {
   const C = worldCountry(sh.w, sh.c), L = CFG.shuttle.legs, cap = shCargo(sh);
-  if (!C || !C.alive) return null;
-  const plan = [], load = {};
-  let people = 0, st = null, room = cap;
-  // an order for materials from another of your worlds comes first
-  const ord = game.shipIns.find(o => o.from === sh.w && o.src === sh.c && o.sh == null && reachFrom(sh, sh.w, o.to || 0));
-  if (ord) {
+  if (!C || !C.alive || !m) return null;
+  const load = {};
+  let room = cap;
+  if (m.k === 'supply') {                          // up to a station from home, then back down to land
+    const st = stationByN(m.st);
+    if (!st || sh.w) return null;
+    const w2 = stationWants(st, C, CFG.shuttle.people);
+    if (w2.people + w2.wood + w2.stone + w2.iron < 1) return null;
+    for (const r of ['wood', 'stone', 'iron']) if (w2[r] > 0) load[r] = w2[r];
+    const lp = worldBuildings(0, 'lpad').map(x => x.b).sort((p, q) => tileDist(p.i, ...tileCenter(sh.pad)) - tileDist(q.i, ...tileCenter(sh.pad)))[0];
+    return { plan: [{ st: st.n, leg: 'up', drop: { people: w2.people, wood: w2.wood, stone: w2.stone, iron: w2.iron } }, { w: 0, i: lp ? lp.i : sh.pad, leg: 'down', home: true }], load, people: w2.people, fuel: L.up + L.down };
+  }
+  if (m.order != null) {                           // materials a building site on another world ordered
+    const ord = game.shipIns.find(o => o.id === m.order && o.sh == null);
+    if (!ord || !reachFrom(sh, sh.w, ord.to || 0)) return null;
     for (const r in ord.res) { const k = Math.floor(Math.min(ord.res[r], room, Math.max(0, C.res[r]))); if (k >= 1) { load[r] = k; room -= k; } }
-    if (boxSum(load) >= 1) {
-      ord.sh = sh.id;
-      plan.push({ w: ord.to, i: ord.lpad, leg: 'trip', order: ord.id, ...(sh.w ? { from: sh.w } : {}), ...(ord.to === 0 ? { home: true } : {}), ...(worldGap(sh.w, ord.to || 0) > shRange(sh) ? { warp: true } : {}) });
-      fillScarce(load, room, C, worldCountry(ord.to, ord.c));   // the rest of the hold: what that territory is short of
-      return { plan, load, people: 0, fuel: L.trip };
-    }
+    if (boxSum(load) < 1) return null;
+    ord.sh = sh.id;
+    fillScarce(load, room, C, worldCountry(ord.to, ord.c));   // the rest of the hold: what that territory is short of
+    return { plan: [{ w: ord.to, i: ord.lpad, leg: 'trip', order: ord.id, ...(sh.w ? { from: sh.w } : {}), ...(ord.to === 0 ? { home: true } : {}), ...(worldGap(sh.w, ord.to || 0) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
   }
-  if (sh.w === 0) {
-    // a station that needs supplies: on the way up
-    let best = 0;
-    for (const s2 of myStations()) {
-      if (game.shuttles.some(o => o !== sh && o.plan.some(p => p.st === s2.n))) continue;
-      const w2 = stationWants(s2, C, CFG.shuttle.people), score = w2.people * 3 + w2.wood + w2.stone + w2.iron;
-      if (score > best) { best = score; st = s2; }
-    }
-    const col = bestDelivery(sh, C);
-    if (!st && !col) return null;
-    if (st) {
-      const w2 = stationWants(st, C, CFG.shuttle.people);
-      people = w2.people; plan.push({ st: st.n, leg: 'up' });
-      for (const r of ['wood', 'stone', 'iron']) if (w2[r] > 0) { load[r] = (load[r] || 0) + w2[r]; room -= w2[r]; }
-      plan[0].drop = { people: w2.people, wood: w2.wood, stone: w2.stone, iron: w2.iron };
-    }
-    if (col) {
-      for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
-      room = fillScarce(load, room, C, col.D);       // round 29: it goes full
-      plan.push({ w: col.w, i: col.i, leg: 'trip', ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) });
-    } else {                                       // back down at home: a landing pad if there is one, else its own pad
-      const lp = worldBuildings(0, 'lpad').map(x => x.b).sort((p, q) => tileDist(p.i, ...tileCenter(sh.pad)) - tileDist(q.i, ...tileCenter(sh.pad)))[0];
-      plan.push({ w: 0, i: lp ? lp.i : sh.pad, leg: 'down', home: true });
-    }
-  } else {
-    // from another world: to whichever world (home included) is short of what this territory can spare; nothing
-    // needed: it waits on its pad until something is (owner: a delivery back when needed)
-    const col = bestDelivery(sh, C);
-    if (!col) return null;
-    for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
-    room = fillScarce(load, room, C, col.D);
-    plan.push({ w: col.w, i: col.i, leg: 'trip', from: sh.w, ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) });
-  }
-  const fuel = plan.reduce((a, p) => a + L[p.leg], 0);
-  return { plan, load, people, fuel };
+  const col = bestDelivery(sh, C, m.to);           // the territory there most short of what this one can spare
+  if (!col) return null;
+  for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
+  room = fillScarce(load, room, C, col.D);         // round 29: it goes full
+  if (boxSum(load) < 1) return null;
+  return { plan: [{ w: col.w, i: col.i, leg: 'trip', ...(sh.w ? { from: sh.w } : {}), ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
 }
 // loading: trucks bring each part of the load from the domain's stock (no cars: it's simply loaded)
 function shuttleLoadLeft(sh) { return boxSum(sh.want || {}) - (sh.claimed || 0); }
@@ -12663,8 +12808,6 @@ function shuttleAside(pi) {
   if (!sh) return false;
   shuttleUnload(sh, C);
   sh.state = 'aside'; sh.asideSeen = !!b.rocket; sh.since = game.time;
-  b.paused = false;                                // the pad works again, for the one-way rocket
-  if (!b.rocket && !(b.rocketQ > 0) && b.made) orderRocket(pi);
   floatText(pi % W + 0.5, ((pi / W) | 0) - 1.5, 'Reusable rocket towed aside', '#9fd0ff');
   return true;
 }
@@ -12718,23 +12861,23 @@ function settleShuttle(pi, w, tx, ty, how) {
   notify('🚀 A reusable rocket has gone for good', `It is flying ${SETTLE.people} settlers and ${costText(kit)} to ${WORLDS[w].name}, and will not come back.`);
   return true;
 }
-// the paused menu's "Settle on …": pick the goods, then the spot, then "Are you sure?"
-function askSettleGoods(b, sh, w) {
-  const C = countryAt(b.i), hold = shCargo(sh), pv = how => costText(settleLoad(C, hold, how)) || 'nothing to spare';
-  const go = how => { showBuildingCard(null); startColony(b, w, { sh: sh.id, how }); };
-  showModal(`<div class="md-title">Settle on ${WORLDS[w].name}</div><div class="md-body">The ${shMk(sh).name} rocket takes ${SETTLE.people} settlers and up to ${hold} goods from ${C.short}, plus half of what the rocket cost (${costText(halfBox(shuttlePaid(sh)))}). <b>It will not come back.</b> What should it carry?</div>`,
+// Colony ship… → Big settler ship: pick the goods, then the spot, then "Are you sure?" (round 29; owner, 2026-12-02)
+function askSettleGoods(b, w) {
+  const C = countryAt(b.i), hold = shCargo({ mk: Math.max(0, ...game.shuttles.map(sh => sh.mk || 0)) }), pv = how => costText(settleLoad(C, hold, how)) || 'nothing to spare';
+  const go = how => { showBuildingCard(null); startColony(b, w, { big: true, how }); };
+  showModal(`<div class="md-title">Big settler ship to ${WORLDS[w].name}</div><div class="md-body">A reusable rocket takes ${SETTLE.people} settlers and up to ${hold} goods from the territory of the pad that flies it, plus half of what the rocket cost. <b>It will not come back.</b> What should it carry?</div>`,
     [{ label: `Fill with wheat (${pv('wheat')})`, cls: 'go', act: () => go('wheat') },
      { label: `Fill with building materials (${pv('build')})`, act: () => go('build') },
      { label: 'Fill with everything', act: () => go('all') },
-     { label: 'Custom…', act: () => askSettleCustom(b, sh, w) },
+     { label: 'Custom…', act: () => askSettleCustom(b, w, hold) },
      { label: 'Cancel', act: () => {} }]);
 }
 const halfBox = o => Object.fromEntries(Object.entries(o).map(([r, n]) => [r, Math.floor(n / 2)]));
-function askSettleCustom(b, sh, w) {
-  const C = countryAt(b.i), hold = shCargo(sh), rs = CARGO_RES.filter(r => (C.res[r] || 0) - SETTLE.keep >= 1);
+function askSettleCustom(b, w, hold) {
+  const C = countryAt(b.i), rs = CARGO_RES.filter(r => (C.res[r] || 0) - SETTLE.keep >= 1);
   showModal(`<div class="md-title">Custom load (up to ${hold})</div><div class="md-body settle-custom">${rs.map(r => `<label>${r} <input type="number" min="0" step="10" data-r="${r}" value="0"> <span class="d">of ${fmtNum(Math.floor(C.res[r] - SETTLE.keep))}</span></label>`).join('')}</div>`,
-    [{ label: 'Choose the spot', cls: 'go', act: () => { const how = {}; document.querySelectorAll('.settle-custom input').forEach(el => { const n = Math.max(0, +el.value || 0); if (n) how[el.dataset.r] = n; }); showBuildingCard(null); startColony(b, w, { sh: sh.id, how }); } },
-     { label: 'Back', act: () => askSettleGoods(b, sh, w) }]);
+    [{ label: 'Choose the spot', cls: 'go', act: () => { const how = {}; document.querySelectorAll('.settle-custom input').forEach(el => { const n = Math.max(0, +el.value || 0); if (n) how[el.dataset.r] = n; }); showBuildingCard(null); startColony(b, w, { big: true, how }); } },
+     { label: 'Back', act: () => askSettleGoods(b, w) }]);
 }
 function stepShuttlesGround(dt) {
   for (const o of game.shipIns) {
@@ -12753,8 +12896,9 @@ function stepShuttlesGround(dt) {
     if (sh.state === 'landed') {                   // unloaded into the yard on landing; now it needs towing to a launch pad
       if (buildingAt(sh.at) && buildingAt(sh.at).type === 'pad') { sh.state = 'docked'; sh.pad = sh.at; sh.since = game.time; continue; }
       if (game.time - sh.since < 3) continue;
-      const all = padsOf(C), free = all.filter(p => !p.paused && !p.rocket && !padTaken(p, sh));   // one rocket a pad (owner)
-      const pad = free.sort((p, q) => tileDist(p.i, ...tileCenter(sh.at)) - (p.shuttleOnly ? 1000 : 0) - tileDist(q.i, ...tileCenter(sh.at)) + (q.shuttleOnly ? 1000 : 0))[0];
+      const all = padsOf(C), free = all.filter(p => !p.rocket && !padTaken(p, sh));   // one rocket a pad (owner)
+      const pref = p => { const n = padNeed(p); return n === 'reuse' ? 0 : n ? 2000 : 1000; };   // a pad whose mission needs it first, then a pad with none
+      const pad = free.sort((p, q) => pref(p) + tileDist(p.i, ...tileCenter(sh.at)) - pref(q) - tileDist(q.i, ...tileCenter(sh.at)))[0];
       if (!pad) { sh.note = all.length ? 'Waiting for a free launch pad' : 'No launch pad here to tow it to'; continue; }
       sh.note = null; sh.towTo = pad.i;
       if (!game.cars.some(v => v.country === C.id)) { if (game.time - sh.since > 10) { sh.state = 'docked'; sh.pad = pad.i; sh.at = pad.i; sh.since = game.time; } continue; }
@@ -12765,11 +12909,11 @@ function stepShuttlesGround(dt) {
       if (sh.tower != null && !game.cars.some(v => v.id === sh.tower)) sh.tower = null;   // its truck was lost
       continue;                                    // a truck comes for it (see carNextJob)
     }
-    if (sh.state === 'aside') {                    // towed off so a one-way rocket can use the pad: back on once that one has flown
+    if (sh.state === 'aside') {                    // towed off so a one-way rocket can use the pad: back on once the pad's mission no longer needs one
       const p0 = buildingAt(sh.pad);
       if (!p0 || p0.type !== 'pad') { sh.state = 'docked'; continue; }   // its pad is gone: the usual "find a pad" below
       if (p0.rocket) sh.asideSeen = true;
-      else if (sh.asideSeen || (!(p0.rocketQ > 0) && game.time - (sh.since || 0) > 120)) {   // (nothing came within 2 min: it goes back)
+      else if (padNeed(p0) !== 'one' && !padBusy(p0)) {
         sh.state = 'docked'; sh.asideSeen = false; sh.since = game.time; sh.planAt = game.time;
         floatText(p0.i % W + 0.5, ((p0.i / W) | 0) - 1.5, 'Reusable rocket back on the pad', '#9fd0ff');
       }
@@ -12778,18 +12922,7 @@ function stepShuttlesGround(dt) {
     if (sh.state !== 'docked') continue;
     const pad = buildingAt(sh.pad);
     if (!pad || pad.type !== 'pad' || countryAt(pad.i) !== C) { const p2 = padsOf(C)[0]; if (p2) sh.pad = sh.at = p2.i; continue; }
-    if (pad.paused) continue;
-    if (!sh.plan.length) {                         // decide the next run, then trucks start loading
-      if (game.time - (sh.planAt || -99) < 3) continue;
-      sh.planAt = game.time;
-      const P = planShuttle(sh);
-      if (!P) continue;
-      sh.plan = P.plan; sh.want = P.load; sh.claimed = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel; sh.wantPeople = P.people; sh.since = game.time;
-      if (!game.cars.some(v => v.country === C.id)) {   // no trucks: loaded straight from stock
-        for (const r in sh.want) { const k = Math.min(sh.want[r], Math.max(0, C.res[r])); C.res[r] -= k; sh.cargo[r] = k; }
-        sh.want = {};
-      }
-    }
+    if (!sh.plan.length) continue;                 // (its runs come from the pads' missions: missionStep plans them)
     const loaded = shuttleLoadLeft(sh) < 1 && !(sh.claimed > 0.5), waited = game.time - sh.since > 180;   // round 29: it goes when full (its load is planned as full as the territory can make it); 3 min only if the haulers can't bring it
     const heavy = 1 + 0.5 * clamp((boxSum(sh.cargo || {}) + (sh.wantPeople || 0) * 2) / shCargo(sh), 0, 1);   // a full hold burns half as much fuel again
     if (bestComputer() < 0) { if (!sh.toldComp) { sh.toldComp = true; needsComputer('A reusable rocket'); } continue; }   // nothing to steer it
@@ -12858,7 +12991,7 @@ function stepShuttlesAir(dt) {
       if (o) { for (const r in o.res) o.res[r] = Math.max(0, o.res[r] - (sh.cargo[r] || 0)); o.sh = null; if (boxSum(o.res) < 1) o.done = true; }
       if (game.shipIns.some(x => x.done)) game.shipIns = game.shipIns.filter(x => !x.done);
     }
-    sh.w = w; sh.at = stop.i; sh.state = 'landed'; sh.since = game.time; sh.runs++;
+    sh.w = w; sh.at = stop.i; sh.state = 'landed'; sh.since = game.time; sh.runs++; sh.mission = null;
     onWorld(w, () => {
       const D = owner[stop.i] ? game.countries[countryOf[stop.i]] : null;
       if (D) {
@@ -13153,20 +13286,6 @@ function drawPadRockets(z, x0, y0, x1, y1) {
       }
       continue;
     }
-    if (b.type === 'pad' && padJob(b) && z >= 2) {     // busy with a long job: OCCUPIED in big letters over the pad
-      const [sx, sy] = toScreen(x + 0.5, y - 0.9), fs = Math.round(clamp(z * 0.7, 11, 22));
-      ctx.font = `900 ${fs}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
-      const tw = ctx.measureText('OCCUPIED').width;
-      ctx.fillStyle = 'rgba(20,10,4,0.8)'; ctx.fillRect(sx - tw / 2 - fs * 0.35, sy - fs * 1.15, tw + fs * 0.7, fs * 1.25);
-      ctx.strokeStyle = '#ff9b4a'; ctx.lineWidth = Math.max(1.5, fs * 0.1); ctx.strokeRect(sx - tw / 2 - fs * 0.35, sy - fs * 1.15, tw + fs * 0.7, fs * 1.25);
-      ctx.fillStyle = '#ff9b4a'; ctx.fillText('OCCUPIED', sx, sy);
-    }
-    if (b.type === 'pad' && b.shuttleOnly) {         // set to reusable rockets only: the pad is painted teal
-      const [sx, sy] = toScreen(x, y);
-      ctx.fillStyle = 'rgba(64,196,200,0.38)'; ctx.fillRect(sx + z * 0.04, sy + z * 0.04, z * 0.92, z * 0.92);
-      ctx.strokeStyle = '#40c4c8'; ctx.lineWidth = Math.max(1.5, z * 0.08); ctx.strokeRect(sx + z * 0.04, sy + z * 0.04, z * 0.92, z * 0.92);
-      if (z >= CFG.cityZoom) pill(sx + z * 0.5, sy + z * 1.45 + 34, 'Freight pad', { size: 9.5, fg: '#7fe6e9' });
-    }
     const docked = game.shuttles.filter(sh => sh.w === WORLD && sh.pad === b.i && sh.state === 'docked');
     docked.forEach((sh, k) => drawSprite('shuttle', x + 0.5 + (k - (docked.length - 1) / 2) * 0.5, y + 0.2, z * 1.5, 1));
     game.shuttles.forEach(sh => { if (sh.w === WORLD && sh.pad === b.i && sh.state === 'aside') { drawSprite('shuttle', x + 1.7, y + 0.6, z * 1.2, 1); if (z >= CFG.cityZoom) pill(...toScreen(x + 1.7, y + 1.8), 'Waiting beside the pad', { size: 9, fg: '#9fd0ff' }); } });
@@ -13174,6 +13293,8 @@ function drawPadRockets(z, x0, y0, x1, y1) {
     landed.forEach((sh, k) => drawSprite('shuttle', x + 0.5 + k * 0.5, y + 0.2, z * 1.5, 1));
     if (b.type === 'lpad') { for (const sh of landed) if (sh.note && z >= CFG.cityZoom) pill(...toScreen(x + 0.5, y + 1.5), sh.note, { size: 10, fg: '#f0a64a' }); continue; }
     const sh0 = docked[0];
+    const mNow = b.type === 'pad' && owner[b.i] ? padNow(b) : null;
+    if (mNow && !(sh0 && sh0.plan.length) && z >= CFG.cityZoom) pill(...toScreen(x + 0.5, y - 1.2), `▶ ${mqName(mNow)}`, { size: 10, fg: '#7bd389' });   // its NOW mission
     if (sh0 && sh0.plan.length && z >= CFG.cityZoom) {   // what it's loading, and where it's going
       const dest = sh0.plan[sh0.plan.length - 1], where = dest.w ? WORLDS[dest.w].short : sh0.plan[0].st != null ? `Station ${sh0.plan[0].st}` : 'home';
       const left = shuttleLoadLeft(sh0);
@@ -13186,13 +13307,13 @@ function drawPadRockets(z, x0, y0, x1, y1) {
     }
     const st = rocketState(b), R = CFG.rocket;
     const tank = b.rocket ? b.rocket.fuel / R.tank : docked.length ? docked[0].fuel / CFG.shuttle.tank : -1;
-    if (tank < 0 || tank >= 0.999 && !b.paused) {
-      if (!b.rocket && !docked.length && z >= CFG.cityZoom && owner[b.i] && !b.shuttleOnly && !WORLD) {
-        const [sx, sy] = toScreen(x + 0.5, y + 1.45), txt = b.paused ? 'Paused' : b.rkIn != null ? 'Rocket on its way' : padWants(b) ? 'Waiting for a rocket' : 'No rocket';
+    if (tank < 0 || tank >= 0.999) {
+      if (!b.rocket && !docked.length && z >= CFG.cityZoom && owner[b.i]) {
+        const [sx, sy] = toScreen(x + 0.5, y + 1.45), txt = b.rkIn != null || padTaken(b) ? 'Rocket on its way' : mNow ? 'Waiting for a rocket' : 'No rocket';
         ctx.font = `700 ${Math.round(clamp(z * 0.42, 9, 13))}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,12,0.85)'; ctx.strokeText(txt, sx, sy);
-        ctx.fillStyle = b.paused ? '#c4cad2' : '#e8a77f'; ctx.fillText(txt, sx, sy);
-      } else if (st === 'ready' && z >= CFG.cityZoom && !b.supply && !padBusy(b)) {
+        ctx.fillStyle = '#e8a77f'; ctx.fillText(txt, sx, sy);
+      } else if (st === 'ready' && z >= CFG.cityZoom && !mNow && !padBusy(b)) {
         const [sx, sy] = toScreen(x + 0.5, y + 1.45);
         ctx.font = `700 ${Math.round(clamp(z * 0.42, 9, 13))}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,12,0.85)'; ctx.strokeText(say('Ready: click to fly', 'Ready: tap to fly'), sx, sy);
@@ -13202,12 +13323,12 @@ function drawPadRockets(z, x0, y0, x1, y1) {
     }
     const [sx, sy] = toScreen(x + 0.5, y + 1.45), w = z * 1.4, h = Math.max(2.5, z * 0.14);
     ctx.fillStyle = 'rgba(20,26,37,0.85)'; ctx.fillRect(sx - w / 2 - 1, sy - 1, w + 2, h + 2);
-    ctx.fillStyle = b.paused ? '#8a9198' : '#5fc4f0'; ctx.fillRect(sx - w / 2, sy, w * tank, h);
+    ctx.fillStyle = '#5fc4f0'; ctx.fillRect(sx - w / 2, sy, w * tank, h);
     if (z >= CFG.cityZoom) {
       ctx.font = `700 ${Math.round(clamp(z * 0.42, 9, 13))}px 'Segoe UI', Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-      const txt = b.paused ? 'Paused' : `Fuel ${Math.floor(tank * 100)}%`;
+      const txt = `Fuel ${Math.floor(tank * 100)}%`;
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(4,6,12,0.85)'; ctx.strokeText(txt, sx, sy + h + 3);
-      ctx.fillStyle = b.paused ? '#c4cad2' : '#8fd8ff'; ctx.fillText(txt, sx, sy + h + 3);
+      ctx.fillStyle = '#8fd8ff'; ctx.fillText(txt, sx, sy + h + 3);
     }
   }
 }
@@ -13307,9 +13428,6 @@ function flightHud() {
     ${f.nav ? `<button data-act="nav" class="fh-btn">${f.nav.pick ? '→ ' + (navList(f).find(o => o.id === f.nav.pick) || { name: f.nav.pick }).name : 'Navigation…'}</button>` : ''}
     ${f.orbit && !f.w ? `<button data-act="station" class="fh-btn go">${say('Enter: make it a space station', 'Make it a space station')}</button>` : ''}
     ${TOUCH ? `<div class="fh-help">Orbit: low point above ${F.atm}</div>` : `<div class="fh-help">Orbit = low point above ${F.atm} (out of the air). Head out to the rim (a short burn, then coast across the land saves fuel), climb, then turn sideways and burn.<br>Space engine · W / S throttle · A / D turn · Shift full · Esc let go</div>`}`;
-}
-function padClick(b) {
-  if (rocketState(b) === 'ready' && !b.supply) launchRocket(b);
 }
 
 // ---------- machines at work: rigs (and ice drills) hammer away, as in the original ----------
@@ -14535,33 +14653,12 @@ const costHtml = (cost, C) => Object.entries(cost).map(([r, n]) =>
 function setAutoDefend(on) { game.autoDefend = !!on; }
 function setRecruit(on) { game.recruit = !!on; }
 function setWarhead(k) { game.warhead = k === 'nuke' ? 'nuke' : 'conventional'; }
-function setPadPaused(b, on) {
-  if (!b) return;
-  b.paused = !!on;
-  if (!on) return;
-  const C = countryAt(b.i);                       // round 29: a reusable rocket on it stops loading; what it had goes back to stock
-  for (const sh of game.shuttles) if (sh.w === WORLD && sh.pad === b.i && sh.state === 'docked') shuttleUnload(sh, C);
-}
 // a docked reusable rocket drops its run: its load back into the territory's stock, the plan forgotten
 function shuttleUnload(sh, C) {
   if (C) for (const r in sh.cargo || {}) if (sh.cargo[r] > 0) C.res[r] = (C.res[r] || 0) + sh.cargo[r];
   sh.cargo = {}; sh.plan = []; sh.want = {}; sh.claimed = 0; sh.people = 0; sh.wantPeople = 0;
   if (sh.order) sh.order = null;
   for (const o of game.shipIns) if (o.sh === sh.id) o.sh = null;   // a shipping order it took goes back to the list
-}
-function stopPadSupply(b) { if (b) b.supply = null; }
-function setPadSupply(b, n) { if (b && game.orbitals.some(st => st.nation == null && st.n === n)) b.supply = n; }
-// a pad that builds only reusable rockets: a one-way rocket standing on it is taken apart (its iron comes back)
-function setPadOnly(b, on) {
-  if (!b) return;
-  const C = countryAt(b.i);
-  b.shuttleOnly = !!on;
-  if (!b.shuttleOnly) return;
-  // freight mode: a one-way rocket still on the ground goes back to the factory (or its iron back, with none); the
-  // pad's job list ends (no more supply rockets; a megaproject loading here is paused). Rockets in flight carry on.
-  if (b.rocket) { const f = C && fabsOf(C)[0]; if (f) fabState(f).st++; else if (C) C.res.iron += rocketCost(C); b.rocket = null; }
-  for (const m of ['dyson', 'warp']) if (megaOnPad(m, b)) megaPause(m, true);
-  b.supply = null; b.jobs = [];
 }
 // one setting of a territory's C.A.I.S.: a command on or off, its war strategy, spur roads, or a share (resources, troops, energy)
 function aiSet(b, key, value, sub) {
@@ -14573,6 +14670,8 @@ function aiSet(b, key, value, sub) {
   else if (['pct', 'troops', 'energy'].includes(key)) A[key] = clamp(+value || 0, 0, 1);
 }
 function initUI() {
+  $('bcard').addEventListener('pointerdown', () => { CARD_HELD = Date.now(); });
+  for (const ev of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(ev, () => { CARD_HELD = 0; });
   document.querySelector('#topbar .res.country').addEventListener('click', e => {
     if (e.target.closest('.flag')) return showInsignia(activeCountry());   // the flag: change the domain's sign and colour
     flyToCountry(activeCountry());
@@ -16712,7 +16811,7 @@ function hireTroops(b, price) {
   C.res.gold -= g; b.units = (b.units || 0) + Math.min(MERC.n, room);
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `+${Math.min(MERC.n, Math.floor(room))} hired`, '#f2c14e');
 }
-let cardOf = -1;
+let cardOf = -1, CARD_HELD = 0;                // (CARD_HELD: when a finger or the mouse went down on the building card)
 function refreshCard(force) {
   if (force) $('bcard').dataset.key = '';
   if (cardOf <= -1000) { const st = stationByN(-1000 - cardOf); return st ? showStationCard(st) : showBuildingCard(null); }
@@ -16735,8 +16834,7 @@ function showStationCard(st) {
     lines.push(`Its people are all scientists: each counts ${S.research}x toward your research.`);
     const E = S.expand, can = Object.keys(E).every(r => st.res[r] >= E[r]);
     btns.push({ label: `Expand: +${S.cap} room · ${costText(E)} from its stock`, cls: can ? 'go' : '', act: () => { expandStation(st); refreshCard(true); }, off: !can });
-    const sup = byType('pad').find(b => b.type === 'pad' && b.supply === st.n && owner[b.i]), sh = game.shuttles.length;
-    lines.push(sup ? `Supplied by one-way rockets from ${countryAt(sup.i) ? countryAt(sup.i).short : '?'}'s launch pad.` : sh ? `Supplied by your ${sh} reusable rocket${sh > 1 ? 's' : ''}.` : '<span class="a">Nothing supplies it: open a launch pad\'s card to send rockets up.</span>');
+    lines.push(bestComputer() >= 0 ? 'Supplied by your launch pads: a supply mission joins their queue whenever it needs people or goods.' : '<span class="a">Supply rockets need a computer to steer them: build a central computer and your launch pads supply it by themselves.</span>');
     lines.push(`${st.runs} supply run${st.runs === 1 ? '' : 's'} so far`);
   }
   lines.push(`Orbit: ${o.escape ? 'escaping' : `${Math.round(o.pe - DISK.R)} to ${Math.round(o.ap - DISK.R)} tiles up, once round every ${Math.round(o.period)} s`}`);
@@ -16851,78 +16949,7 @@ function showBuildingCard(b) {
     lines.push(b.unpaid ? `<b class="r">Closed:</b> ${C.short} can't pay its upkeep. Research from Mechanics on has stopped.` : '<b>Open:</b> research is 15% faster.');
     lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold and wheat income). It grows with your realm's size, income and progress.`);
   }
-  if (b.type === 'pad' && !underway(b)) {
-    const job = padJob(b), b0 = btns.length;
-    if (job) lines.unshift(`<div class="occupied">OCCUPIED</div><span class="a">${padJobText(b, job).charAt(0).toUpperCase() + padJobText(b, job).slice(1)}. Other jobs on its list take turns with it.</span>`);   // what it is busy with, at the top, in big letters
-    if (game.research.done.has('reusable')) {   // the pad's mode (every world: owner, 2026-11-30): one picked (lit), the other greyed; each shows only its own buttons
-      for (const [m, label, tip] of [['launch', 'Launch', 'one-way rockets: stations, colonies…'], ['freight', 'Freight', 'reusable rockets ship goods']]) {
-        const on = (m === 'freight') === !!b.shuttleOnly;
-        btns.push({ label: (on ? '● ' : '') + label, tip, cls: on ? 'mini sel' : 'mini dim', keep: true, act: () => { if (on) return; if (m === 'freight' && padJobsSync(b).length) return askFreight(b); setPadOnly(b, m === 'freight'); refreshCard(true); } });
-      }
-    }
-    const st = rocketState(b), R = CFG.rocket, sp = C && C.space || { drills: 0 };
-    lines.push(sp.drills ? `Fuel from ${sp.drills} ice drill${sp.drills > 1 ? 's' : ''} (${(sp.drills * R.drillFuel * (C.sat ?? 1)).toFixed(1)}/s, shared)` : `<span class="a">No ice drills in ${C ? C.short : 'this domain'}: fuel comes from burning oil (${R.padOil}/s for ${R.padOil * R.oilFuel} fuel/s). Ice drills on the polar caps are free.</span>`);
-    const busy = padBusy(b), only = !!b.shuttleOnly, dy = game.dyson && game.dyson.pad === b.i && ['building', 'ready'].includes(game.dyson.stage);
-    if (only) lines.push('<span class="g"><b>Freight pad.</b></span> It ships goods with reusable rockets only: no other rockets, no colonies.');
-    if (busy && !b.paused) lines.push(`<span class="a"><b>In use:</b> a reusable rocket is loading and fuelling here. Nothing else can use this pad until it flies${only ? '' : ' (pause the pad for other choices)'}.</span>`);
-    if (!only && !dy) lines.push(b.paused ? '<span class="d">Paused</span>' : busy && b.rocket ? `Rocket waiting (fuel ${Math.floor(b.rocket.fuel / R.tank * 100)}%) until the pad is free` : st === 'none' ? (!(C && fabsOf(C).length) ? `<span class="a">No rocket on the pad, and no rocket factory in ${C ? C.short : 'this territory'}: build one to make rockets.</span>` : b.rkIn != null ? 'A hauler is bringing a rocket from the factory.' : padWants(b) ? '<span class="a">Waiting for a rocket from the rocket factory.</span>' : 'No rocket on the pad: make one at the rocket factory.') : st === 'fuelling' ? `Rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : b.supply ? `<span class="g">Supply rocket loading for Station ${b.supply}</span>` : '<span class="g">Rocket ready to fly</span>');
-    if (!only && st === 'ready') btns.push({ label: 'Fly the rocket', tip: 'you steer it into space', cls: busy ? '' : 'go', act: () => launchRocket(b), off: busy });
-    // (rockets are made at a rocket factory now: no ordering here)
-    if (!only && !WORLD) stationOrder(b, C, lines, btns, busy);
-    if (b.supply) btns.push({ label: `Stop supplying Station ${b.supply}`, tip: 'no more rockets to the station', keep: true, act: () => { stopPadSupply(b); refreshCard(true); } });
-    else if (!only && !WORLD && myStations().length && !(C && shuttlesOf(C).length)) btns.push({ label: `Supply Station ${myStations()[0].n} with one-way rockets`, tip: 'people and goods up to it', act: () => { if (needsComputer('A supply rocket')) return; setPadSupply(b, myStations()[0].n); refreshCard(true); } });
-    const mine = game.shuttles.filter(sh => sh.w === WORLD && sh.pad === b.i && sh.state === 'docked'), out = game.shuttles.filter(sh => sh.state !== 'docked' && sh.state !== 'aside' && sh.c === (C && C.id)).length;
-    if (game.research.done.has('reusable')) {
-      for (const sh of mine) { const nx = SHUTTLE_MK[(sh.mk || 0) + 1]; if (nx) btns.push({ label: `Refit a rocket to ${nx.name} · ${costText(nx.cost)}`, tip: 'bigger hold, longer range', act: () => { upgradeShuttle(sh, C); refreshCard(true); }, off: !game.research.done.has(nx.tech) || (C && !!missingFor(nx.cost, C)) }); break; }
-      const say1 = sh => { const d = sh.plan[sh.plan.length - 1]; return `fuel ${Math.floor(sh.fuel / CFG.shuttle.tank * 100)}%${sh.plan.length ? `, loading ${Math.round(boxSum(sh.cargo))} of ${Math.round(boxSum(sh.cargo) + shuttleLoadLeft(sh))} for ${d.w ? WORLDS[d.w].short : sh.plan[0].st != null ? 'Station ' + sh.plan[0].st : 'home'}` : ', waiting for something to carry'}`; };
-      if (mine.length) lines.push(`<b>Reusable rocket${mine.length > 1 ? 's' : ''} here:</b> ${mine.map(sh => `${shMk(sh).name} (cargo ${shCargo(sh)}, range ${Math.round(shRange(sh))}: ${WORLDS.slice(1).filter(P => canReachWorld(sh, P.id)).map(P => P.short).join(', ') || 'stations only'}), ${say1(sh)}`).join('; ')}.`);
-      if (bestComputer() < 0) lines.push('<span class="a">Reusable rockets fly themselves: they need a central computer (Computing) somewhere in your empire.</span>');
-      if (game.shuttles.some(x => x.w === WORLD && x.pad === b.i && x.state === 'aside')) lines.push('A reusable rocket waits beside the pad: it goes back on once the one-way rocket has flown.');
-      if (out) lines.push(`${out} more of yours away (flying, or at a landing pad).`);
-      if (!mine.length && !out && only) lines.push('Reusable rockets are made at a rocket factory.');
-      // round 29: paused with a reusable rocket on it: what you can do with that rocket (nothing extra shows otherwise)
-      const sh = b.paused && mine[0];
-      if (sh) {
-        lines.unshift(`<b>Paused:</b> the reusable rocket stopped loading (its load went back to ${C ? C.short + "'s" : 'the'} stock).`);
-        if (!only) btns.push({ label: 'Let a one-way rocket use the pad', tip: 'this rocket waits beside it', act: () => { shuttleAside(b.i); refreshCard(true); } });
-        if (!only && game.research.done.has('domes')) for (const P of WORLDS) {
-          if (P.id === WORLD) continue;
-          const why = settleWhy(sh, P.id);
-          btns.push({ label: why ? `Settle on ${P.short}: ${why.charAt(0).toLowerCase() + why.slice(1)}` : `Settle on ${P.short} with this rocket…`, tip: 'uses it up: a big new colony', cls: why ? '' : 'go', off: !!why, act: () => askSettleGoods(b, sh, P.id) });
-        }
-      }
-    }
-    for (const k of ['dyson', 'warp']) {             // the megaprojects, a rocketload at a time
-      const K = MEGA[k], M = megaOf(k);
-      if (!game.research.done.has(k === 'dyson' ? 'dyson' : 'casimir') || only || (k === 'dyson' && WORLD)) continue;
-      if (k === 'dyson') normalizeDyson();
-      const here = M && M.pad === b.i && M.padW === WORLD;
-      if (!M) {
-        btns.push({ label: `Build the ${K.name} · ${K.runs} loads`, tip: k === 'dyson' ? 'power for every world, from the sun' : 'reach other worlds almost at once', cls: 'go', act: () => { startMega(k, b); refreshCard(true); } });
-      } else if (M.stage === 'building' && M.paused) {
-        lines.push(`<b>${K.name}: paused, ${M.runs} of ${K.runs} loads built.</b>${k === 'dyson' && M.runs ? ' What is built still gives its power.' : ''}`);
-        btns.push({ label: `Resume the ${K.name}`, tip: 'its loads go up from this pad', cls: 'go', keep: true, act: () => { megaResume(k, b.i); refreshCard(true); } });
-        btns.push({ label: `Cancel the ${K.name}…`, tip: 'it self-destructs: nothing back', keep: true, act: () => askMegaCancel(k) });
-      } else if (M.stage === 'building') {
-        lines.push(`<b>${K.name}: under construction, ${M.runs} of ${K.runs} loads</b>${here ? (M.run ? ` · a load is ${M.run.leg === 'out' ? 'on its way up' : 'coming back'}` : M.short ? ` · <span class="a">${M.short}</span>` : '') : ` (its loads go up from another launch pad${M.short ? `: <span class="a">${M.short}</span>` : ''})`}`);
-        if (!here) btns.push({ label: `Send the ${K.name}'s loads from this pad`, tip: 'this pad takes over the job', act: () => { startMega(k, b); refreshCard(true); } });
-        btns.push({ label: `Pause the ${K.name}`, tip: 'it stays half built; the pad is free', keep: true, act: () => { megaPause(k, true); refreshCard(true); } });
-        btns.push({ label: `Cancel the ${K.name}…`, tip: 'it self-destructs: nothing back', keep: true, act: () => askMegaCancel(k) });
-      } else if (M.stage === 'boom') lines.push(`<span class="r">The ${K.name} is self-destructing.</span>`);
-      else if (M.stage === 'down') lines.push(`<b>${K.name}:</b> your reusable rockets are bringing it down, ${Math.floor(M.t / M.T * 100)}% done; half of what it cost comes back at the end.`);
-      else {
-        lines.push(k === 'dyson' ? '<span class="g">The Dyson swarm is complete: Dyson receivers on any world pour out power.</span>' : `<span class="g">The Alcubierre drive is ready, in orbit round ${WORLDS[M.w].name}.</span>`);
-        btns.push({ label: `Dismantle the ${K.name}…`, tip: megaByShuttle() ? 'bring it down for half, or blow it up' : 'it self-destructs: nothing back', act: () => askMegaCancel(k) });
-      }
-    }
-    if (game.research.done.has('domes') && !only) {   // (from any world: owner, 2026-11-30)
-      const why = colonyReady(b, true);
-      if (why) lines.push(`<span class="a">Colony ship: ${why.charAt(0).toLowerCase() + why.slice(1)}.</span>`);
-      for (const P of WORLDS.filter(q => q.id !== WORLD && (q.id || worldGenerated(0)))) btns.push({ label: `Colony ship to ${P.short} · ${worldGap(WORLD, P.id)} s`, tip: `pick a spot; ${COLONY.people} settlers go, in turn`, cls: why ? '' : 'go', act: () => { showBuildingCard(null); startColony(b, P.id); }, off: !!why });
-    }
-    btns.push({ label: b.paused ? 'Resume' : 'Pause', tip: b.paused ? 'loading and fuelling go on' : 'stops loading and fuelling', keep: true, act: () => { setPadPaused(b, !b.paused); refreshCard(true); } });
-    if (!only) padJobCard(b, lines, btns);  // the job list, with ↑ and ✕ for each job
-  }
+  if (b.type === 'pad' && !underway(b)) padCard(b, C, lines, btns);   // missions, the queue, Build…, Colony ship…, Fly the rocket
   if (b.type === 'receiver' && !underway(b)) lines.push(dysonStage() === 'done' ? `<span class="g">Receiving ${CFG.buildings.receiver.gen} MW from the Dyson swarm round the sun.</span>` : dysonStage() === 'building' ? `Receiving ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW: the swarm is still being built.` : '<span class="a">Idle: there is no Dyson swarm yet. Start it from a launch pad at home. (Receivers can only draw on the nearest star: your sun.)</span>');
   if (b.type === 'terraformer' && !underway(b)) {
     lines.push(`Greening the desert within ${CFG.buildings.terraformer.reach} tiles${C && (C.sat ?? 1) < 0.3 ? ': <span class="r">not enough power</span>' : ''}. Green land holds people like home does.`);
@@ -16948,6 +16975,118 @@ function showBuildingCard(b) {
   }
   fillCard(lines, btns);
 }
+// ---------- the launch pad's card (owner, 2026-12-02): this pad's NOW and NEXT missions, the shared queue, three buttons ----------
+let PADINFO = false, MQD = null, mqBound = false;
+function padCard(b, C, lines, btns) {
+  const info = lines.splice(0), keep = btns.splice(0);   // the general lines go under ⓘ, hidden (owner); Connect to road goes last
+  const R = CFG.rocket, sp = (C && C.space) || { drills: 0 }, mine = shDocked(b);
+  info.push(sp.drills ? `Fuel from ${sp.drills} ice drill${sp.drills > 1 ? 's' : ''} (${(sp.drills * R.drillFuel * (C.sat ?? 1)).toFixed(1)}/s, shared)` : `<span class="a">No ice drills in ${C ? C.short : 'this domain'}: fuel comes from burning oil (${R.padOil}/s for ${R.padOil * R.oilFuel} fuel/s). Ice drills on the polar caps are free.</span>`);
+  if (mine) info.push(`Reusable rocket here: ${shMk(mine).name} (cargo ${shCargo(mine)}, range ${Math.round(shRange(mine))}: ${WORLDS.filter(P => P.id !== WORLD && reachFrom(mine, WORLD, P.id)).map(P => P.short).join(', ') || 'stations only'}).`);
+  if (game.shuttles.some(x => x.w === WORLD && x.pad === b.i && x.state === 'aside')) info.push('A reusable rocket waits beside the pad while a one-way rocket uses it.');
+  const away = C ? game.shuttles.filter(x => !x.dead && x.c === C.id && x !== mine).length : 0;
+  if (away) info.push(`${away} more reusable rocket${away > 1 ? 's' : ''} of ${C.short} elsewhere (on other pads, flying, or landed).`);
+  if (game.research.done.has('reusable') && bestComputer() < 0) info.push('<span class="a">Reusable rockets fly themselves: they need a central computer (Computing) somewhere in your empire.</span>');
+  info.push('Rockets are made at a rocket factory and brought to the pads. Missions to supply your space stations and your other worlds are added by themselves (AUTO).');
+  const now = padNow(b), nx = padNext(b), Q = mqQueue(WORLD), x = id => `<button class="mq-x" data-del="${id}" title="Take it off">✕</button>`;
+  const row = (m, cls, extra, n, S) => `<div class="mq-row ${cls}" data-id="${m.id}">${n ? `<b class="mq-n">${n}</b>` : ''}<span class="mq-ic">${mqIcon(m)}</span><div class="mq-tx"><div class="mq-nm">${mqName(m)}${m.auto ? '<span class="mq-auto">AUTO</span>' : ''}</div><div class="mq-dt${S && S.warn ? ' a' : ''}">${S ? S.t : mqDetail(m)}</div>${S && S.f >= 0 ? `<div class="mq-bar"><i style="width:${Math.round(clamp(S.f, 0, 1) * 100)}%"></i></div>` : ''}</div>${extra}</div>`;
+  let h = '<div class="mq-sec">THIS PAD</div>';
+  h += now ? row(now, 'now', `<span class="mq-tag">NOW</span>${x(now.id)}`, 0, mqStatus(b, now)) : '<div class="mq-empty">No mission. Add one with Build… or Colony ship…, or fly the rocket yourself.</div>';
+  if (nx) h += row(nx, 'next', `<span class="mq-tag">NEXT</span>${x(nx.id)}`);
+  h += `<div class="mq-sec">WAITING FOR ANY PAD ${WORLD ? 'ON ' + WORLDS[WORLD].name.toUpperCase() : 'ON YOUR HOME WORLD'} <span>${Q.length} mission${Q.length === 1 ? '' : 's'}</span></div>`;
+  h += Q.length ? `<div class="mq-q">${Q.map((m, j) => row(m, '', `${x(m.id)}<span class="mq-grip" data-id="${m.id}">≡</span>`, j + 1)).join('')}</div><div class="mq-hint">The top one goes to the first pad here with room. Drag ≡ to change the order (up as far as NEXT). ✕ takes one off.</div>` : '<div class="mq-empty">Nothing waiting.</div>';
+  h += `<details class="mq-info"${PADINFO ? ' open' : ''}><summary>ⓘ About this pad</summary>${info.map(l => `<div>${l}</div>`).join('')}</details>`;
+  lines.push(h);
+  btns.push({ label: 'Build…', tip: 'space station, megaprojects', cls: 'blue', act: () => buildSheet(b) });
+  const domes = game.research.done.has('domes');
+  btns.push({ label: 'Colony ship…', tip: domes ? 'to a world in reach' : 'needs Bubble Habitats', cls: 'blue', off: !domes, act: () => colonySheet(b) });
+  const st = rocketState(b), fly = padBusy(b) ? 'a reusable rocket is on the pad' : st === 'ready' ? '' : st === 'fuelling' ? `rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : 'no one-way rocket on the pad';
+  btns.push({ label: 'Fly the rocket', tip: fly || 'you steer it; skips the queue', cls: fly ? '' : 'go', off: !!fly, act: () => launchRocket(b) });
+  if (mine && game.research.done.has('reusable')) { const nk = SHUTTLE_MK[(mine.mk || 0) + 1]; if (nk) btns.push({ label: `Refit to ${nk.name} · ${costText(nk.cost)}`, tip: 'bigger hold, longer range', act: () => { upgradeShuttle(mine, C); refreshCard(true); }, off: !game.research.done.has(nk.tech) || (C && !!missingFor(nk.cost, C)) }); }
+  for (const k of keep) { k.cls = ((k.cls || '').replace('go', '') + ' mini').trim(); btns.push(k); }
+  mqBind();
+}
+// the card's mission rows: ✕, dragging by ≡, and the ⓘ section (bound once to the card's body)
+function mqBind() {
+  if (mqBound) return;
+  mqBound = true;
+  const body = $('bc-body');
+  body.addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('mq-info')) PADINFO = e.target.open; }, true);
+  body.addEventListener('click', e => { const d = e.target.closest('[data-del]'); if (d) { missionDrop(+d.dataset.del); refreshCard(true); } });
+  body.addEventListener('pointerdown', e => {
+    const g = e.target.closest('.mq-grip'), el = g && g.closest('.mq-row');
+    if (!el) return;
+    e.preventDefault();
+    MQD = { id: +g.dataset.id, el, y0: e.clientY, to: null, pad: cardOf };
+    el.classList.add('drag');
+    try { g.setPointerCapture(e.pointerId); } catch (er) { /* (older browsers) */ }
+  });
+  const move = e => {
+    if (!MQD) return;
+    e.preventDefault();
+    MQD.el.style.transform = `translateY(${e.clientY - MQD.y0}px)`;
+    const box = body.querySelector('.mq-q'), next = body.querySelector('.mq-row.next') || body.querySelector('.mq-row.now'), r = box.getBoundingClientRect();
+    if (e.clientY < r.top + 16) box.scrollTop -= 8; else if (e.clientY > r.bottom - 16) box.scrollTop += 8;
+    const rows = [...box.querySelectorAll('.mq-row')].filter(q => q !== MQD.el);
+    MQD.to = undefined;
+    for (const q of rows) { const qr = q.getBoundingClientRect(); if (e.clientY < qr.top + qr.height / 2) { MQD.to = +q.dataset.id; break; } }
+    if (MQD.to === undefined) MQD.to = null;
+    if (next && e.clientY < next.getBoundingClientRect().bottom) MQD.to = 'next';
+    body.querySelectorAll('.mq-row.drop').forEach(q => q.classList.remove('drop'));
+    const at = MQD.to === 'next' ? body.querySelector('.mq-row.next') || body.querySelector('.mq-row.now') : MQD.to != null ? rows.find(q => +q.dataset.id === MQD.to) : null;
+    if (at) at.classList.add('drop');
+  };
+  const up = () => {
+    if (!MQD) return;
+    const D = MQD; MQD = null;
+    if (D.to === 'next') missionMove(D.id, WORLD, D.pad, null);
+    else if (D.to !== undefined) missionMove(D.id, null, null, D.to);
+    refreshCard(true);
+  };
+  window.addEventListener('pointermove', move, { passive: false });
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+}
+// a pop-up list of rows, each with its own buttons (Build…, Colony ship…)
+function sheetModal(title, sub, rows) {
+  showModal(`<div class="md-title">${title}</div><div class="md-body">${sub}</div><div class="sh-rows">${rows.map((r, k) => `<div class="sh-row${r.off ? ' off' : ''}"><span class="sh-ic">${r.ic}</span><div class="sh-tx"><div class="sh-nm">${r.name}</div><div class="sh-dt">${r.dt || ''}</div>${r.prog != null ? `<div class="mq-bar"><i style="width:${Math.round(clamp(r.prog, 0, 1) * 100)}%"></i></div>` : ''}</div><div class="sh-bt">${(r.btns || []).map((x, j) => `<button data-k="${k}:${j}" class="${x.cls || ''}"${x.off ? ' disabled' : ''}>${x.label}</button>`).join('')}</div></div>`).join('')}</div>`, [{ label: 'Close', act: () => {} }]);
+  document.querySelectorAll('#md-text .sh-row button').forEach(el => el.addEventListener('click', () => { const [k, j] = el.dataset.k.split(':').map(Number); closeModal(); rows[k].btns[j].act(); }));
+}
+function buildSheet(b) {
+  const rows = [], cost = STATION_ORDER.cost;
+  rows.push({ ic: '🛰', name: 'Space station', dt: WORLD ? `Stations orbit ${WORLDS[0].name} only: add one from a pad there` : `${costText(cost)} · one mission; supplied by itself after`, off: !!WORLD,
+    btns: [{ label: 'Add', cls: 'go', off: !!WORLD, act: () => { missionAdd({ k: 'station' }); refreshCard(true); } }] });
+  for (const k of ['dyson', 'warp']) {
+    const K = MEGA[k], M = megaOf(k), tech = k === 'dyson' ? 'dyson' : 'casimir', ic = k === 'dyson' ? '☀️' : '🌀';
+    if (k === 'dyson') normalizeDyson();
+    if (!game.research.done.has(tech)) { rows.push({ ic, name: K.name, dt: `Needs ${TECH[tech] ? TECH[tech].name : tech}`, off: true }); continue; }
+    const re = () => refreshCard(true);
+    if (!M) rows.push({ ic, name: K.name, dt: `${K.runs} loads of ${costText(megaChunk(k))} · ${k === 'dyson' ? 'power for every world, from the sun' : 'reach other worlds almost at once'}`, btns: [{ label: 'Start', cls: 'go', act: () => { startMega(k, b); re(); } }] });
+    else if (M.stage === 'building') rows.push({ ic, name: `${K.name} · ${M.runs} of ${K.runs} loads up`, prog: M.runs / K.runs,
+      dt: M.paused ? `Paused: what is built stays${k === 'dyson' && M.runs ? ' and gives its power' : ''}` : `${k === 'dyson' && M.runs ? `each receiver gets ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW now · ` : ''}its loads are in the queue`,
+      btns: [M.paused ? { label: 'Resume', cls: 'go', act: () => { megaResume(k); re(); } } : { label: 'Pause', act: () => { megaPause(k, true); re(); } }, { label: 'Cancel…', cls: 'danger', act: () => askMegaCancel(k) }] });
+    else if (M.stage === 'boom') rows.push({ ic, name: K.name, dt: 'Self-destructing' });
+    else if (M.stage === 'down') rows.push({ ic, name: K.name, prog: M.t / M.T, dt: 'Your reusable rockets are bringing it down: half of what it cost comes back' });
+    else rows.push({ ic, name: K.name, dt: k === 'dyson' ? 'Complete: Dyson receivers on any world pour out power' : `Ready, in orbit round ${WORLDS[M.w].name}`, btns: [{ label: 'Dismantle…', act: () => askMegaCancel(k) }] });
+  }
+  sheetModal('Build in space', 'Each choice adds its missions to the end of the queue.', rows);
+}
+function colonySheet(b) {
+  const C = countryAt(b.i), why = colonyReady(b, true), rows = [];
+  for (const P of WORLDS) {
+    if (P.id === WORLD) continue;
+    const n = worldGenerated(P.id) ? new Set(worldBuildings(P.id, 'settlement').map(x => x.c)).size : 0;
+    rows.push({ ic: P.id === 1 ? '🌕' : P.id === 2 ? '🔴' : '🌍', name: P.id ? WORLDS[P.id].name.replace(/^the /, 'The ') : 'Your home world',
+      dt: `${worldGap(WORLD, P.id)} s trip · ${P.id ? 'no air to breathe: bubble habitats' : 'air, water, green land'}${n ? ` · you have ${n} territor${n > 1 ? 'ies' : 'y'} there` : ''}`,
+      btns: [{ label: 'Choose', cls: 'go', act: () => (mqReuseOk() ? askColonyKind(b, P.id) : startColony(b, P.id)) }] });
+  }
+  sheetModal('Send a colony ship', `${COLONY.people} settlers from ${C ? C.short : 'this territory'}; then you pick the landing spot.${why ? ` <span class="a">${why}.</span>` : ''}`, rows);
+}
+// with reusable rockets: an ordinary colony ship, or a big settler ship that uses one up (round 29, kept: owner's answer a)
+function askColonyKind(b, w) {
+  const big = bigColonyWhy(b, w);
+  showModal(`<div class="md-title">Colony ship to ${WORLDS[w].name}</div><div class="md-body"><b>Ordinary:</b> a one-way rocket, ${COLONY.people} settlers and a starter kit; a new colony gets a greenhouse farm.<br><b>Big settler ship:</b> uses up a reusable rocket: ${SETTLE.people} settlers, a full hold of goods you choose, and half of what the rocket cost.${big ? `<br><span class="a">Big settler ship: ${big.charAt(0).toLowerCase() + big.slice(1)}.</span>` : ''}</div>`,
+    [{ label: 'Ordinary colony ship', cls: 'go', act: () => startColony(b, w) }, { label: 'Big settler ship…', off: !!big, act: () => askSettleGoods(b, w) }, { label: 'Cancel', act: () => {} }]);
+}
 // the rocket factory's card: the kind it makes (one picked, the others greyed), Make one, and what it's doing
 function fabCard(b, C, lines, btns) {
   const F = fabState(b), kinds = fabKinds();
@@ -16958,7 +17097,7 @@ function fabCard(b, C, lines, btns) {
   if (F.st) lines.push(`<span class="g">${F.st} one-way rocket${F.st > 1 ? 's' : ''} ready here:</span> haulers carry ${F.st > 1 ? 'them' : 'it'} to empty launch pads.`);
   const away = game.shuttles.filter(sh => sh.w === WORLD && sh.at === b.i && (sh.state === 'landed' || sh.state === 'tow'));
   if (away.length) lines.push(away[0].note ? `<span class="a">A reusable rocket waits here: ${away[0].note.toLowerCase()}.</span>` : 'A reusable rocket is being towed to a launch pad.');
-  lines.push('It also makes each launch pad\'s first rocket, and the rockets a pad\'s job needs, by itself.');
+  lines.push('It also makes, by itself, the rockets your launch pads\' missions are waiting for (reusable ones only until there are enough).');
   for (const k of ['oneway', 'reuse']) {
     const why = fabWhy(k, C);
     if (k === 'reuse' && !game.research.done.has('reusable')) continue;   // not shown until it's researched
@@ -16971,6 +17110,7 @@ function fabCard(b, C, lines, btns) {
 // the card's text and buttons (left alone when nothing changed, so a refresh never swallows a tap)
 function fillCard(lines, btns) {
   game.cardAt = game.time;
+  if (MQD || (CARD_HELD && Date.now() - CARD_HELD < 4000)) return;   // (a finger is on the card: rebuilding it now would swallow the tap or the drag)
   const key = cardOf + '@' + lines.join('|') + '#' + btns.map(x => x.label + (x.tip || '') + !!x.off).join('|');
   if ($('bcard').dataset.key === key && $('bcard').classList.contains('show')) return;
   $('bcard').dataset.key = key;
@@ -22328,9 +22468,9 @@ const TUT_STEPS = {
     { title: 'Missiles and walls', pic: ['silo', 'mortar', 'fort'],
       text: `Cannons and machine guns fire by themselves. Missile silos you aim: <b>Command → Fire</b>. With Masonry you can build walls between two fortresses (${say('click', 'tap')} a fortress and choose <b>Build a wall</b>). Walls stop haulers too: they go through the fortresses, so think where your roads run.` },
     { title: 'Space', pic: ['rocketfab', 'rocket', 'pad'],
-      text: `Far up the research tree: launch pads, rockets and colonies on the Moon and beyond, each its own territory with its own landing pad. Rockets are built at a <b>rocket factory</b> (pick the kind, press <b>Make one</b>) and haulers wheel them out to the launch pads. Getting things there takes rockets, patience, and fuel.` },
+      text: `Far up the research tree: launch pads, rockets and colonies on the Moon and beyond. Every rocket job is a <b>mission</b>: add them on a launch pad's card with <b>Build…</b> (space stations, megaprojects) and <b>Colony ship…</b>. Each pad shows the mission it's working on (green) and its next one (yellow); the rest wait in a queue all your pads on that world share. Drag them to change the order. Rockets come from a <b>rocket factory</b>, by themselves, as the missions need them.` },
     { title: 'Reusable rockets', pic: ['pad', 'shuttle', 'lpad'],
-      text: `Made at a rocket factory, they work like boats between ports: once a world has a launch pad or landing pad of yours, they fly back and forth by themselves, always full, bringing what your territories ask for and what they're short of. Need the pad for something else? <b>Pause</b> it: the menu that appears lets a one-way rocket go first, or sends the reusable rocket to <b>settle</b> a new spot with a big load of your choice (it won't come back). A <b>freight pad</b> keeps a pad for reusable rockets only.` },
+      text: `They come back to fly again. Once you have them, supply missions appear by themselves (marked AUTO) whenever one of your worlds or space stations is short of something another can spare, and they fly them, always full. In <b>Colony ship…</b> you can also send a <b>big settler ship</b>: it uses up a reusable rocket but lands with a big load of goods you choose. The factory stops making them once there are enough.` },
     { title: 'Playing with a friend', pic: ['person', 'person'],
       text: `<b>New map → Multiplayer</b>: one of you taps <b>Host a game</b> and gets a code; the other taps <b>Join a game</b> and types it. <b>Rivals</b>: you each run your own realm, as neighbours (friendly or not). <b>Co-op</b>: you run one empire together.` },
     { title: 'All done!', pic: ['rocket', 'settle1'], last: true,
@@ -23617,9 +23757,9 @@ function toGuestView(sv, nid) {
 }
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
-const MP_ORDERS = ['vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'padJobAdd', 'padJobMove', 'padJobDrop', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'orderRocket', 'cancelRocket', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
+const MP_ORDERS = ['missionAdd', 'missionMove', 'missionDrop', 'vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
   'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'tradePropose', 'tradeAskAll', 'takeQuote', 'cancelStanding', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
-  'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'setPadPaused', 'shuttleAside', 'settleShuttle', 'stopPadSupply', 'setPadSupply', 'setPadOnly', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
+  'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'shuttleAside', 'settleShuttle', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call
 function mpRef(x) {
   if (x && typeof x === 'object') {

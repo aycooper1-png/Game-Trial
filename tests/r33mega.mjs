@@ -1,5 +1,5 @@
 // Round 30 part 4: pausing, cancelling and dismantling megaprojects. Pause keeps it half built (power of what's built)
-// and frees the pad; resume; cancel self-destructs (explosion, nothing back, gone after the blast); a finished one can
+// and takes its loads off the pads' missions (2026-12-02: from Build…); resume; cancel self-destructs (explosion, nothing back, gone after the blast); a finished one can
 // only self-destruct without reusable rockets, and with them can be brought down for half its cost.
 // node r33mega.mjs [shot.png]
 import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
@@ -19,7 +19,7 @@ const res = await page.evaluate(() => {
   const done = i => { for (let j = 0; j < 200 && G.buildingAt(i)?.site; j++) run(1); };
   const btns = i => { E(`cardOf = ${i}; refreshCard(true)`); return [...document.querySelectorAll('#bc-btns button')].map(x => (x.disabled ? '(grey) ' : '') + (x.firstChild || x).textContent); };
   const modal = () => [...document.querySelectorAll('#modal.show #md-btns button')].map(x => x.textContent);
-  const press = t => { const x = [...document.querySelectorAll('#modal.show #md-btns button, #bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith(t)); if (x) x.click(); return !!x; };
+  const press = t => { const x = [...document.querySelectorAll('#modal.show #md-text .sh-row button, #modal.show #md-btns button, #bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith(t)); if (x) x.click(); return !!x; };
   E('debugOn()');
   const pi = spot('pad'); G.tryBuild(pi, 'pad'); done(pi);
   const fi = spot('rocketfab'); G.tryBuild(fi, 'rocketfab'); done(fi);
@@ -30,19 +30,20 @@ const res = await page.evaluate(() => {
   E(`startMega('dyson', buildingAt(${pi}))`);
   for (let k = 0; k < 400 && E('game.dyson.runs') < 2; k++) { fill(); run(1); }
   ok('two loads up', E('game.dyson.runs') >= 2, E('game.dyson.runs'));
-  const b1 = btns(pi);
-  ok('pause and cancel offered on the occupied pad (not greyed)', b1.includes('Pause the Dyson swarm') && b1.includes('Cancel the Dyson swarm…'), b1.join(' | '));
-  press('Pause the Dyson swarm');
+  const sheet = () => { btns(pi); E(`buildSheet(buildingAt(${pi}))`); return [...document.querySelectorAll('#modal.show #md-text .sh-row button')].map(x => (x.disabled ? '(grey) ' : '') + x.textContent); };
+  const b1 = sheet();
+  ok('Build… offers Pause and Cancel for the swarm', b1.includes('Pause') && b1.includes('Cancel…'), b1.join(' | '));
+  press('Pause');
   const runs0 = E('game.dyson.runs'), pw = E('dysonPower()');
   for (let k = 0; k < 60; k++) { fill(); run(1); }
-  ok('paused: no more loads, pad free, power kept', E('game.dyson.runs') <= runs0 + 1 && E(`padJob(buildingAt(${pi}))`) === null && E('dysonPower()') > 0, E('game.dyson.runs'), pw);
-  const b2 = btns(pi);
-  ok('paused card: Resume', b2.includes('Resume the Dyson swarm'), b2.join(' | '));
-  press('Resume the Dyson swarm');
+  ok('paused: no more loads, no Dyson missions left, power kept', E('game.dyson.runs') <= runs0 + 1 && !E(`mqAll().some(m => m.k === 'mega' && m.m === 'dyson')`) && E('dysonPower()') > 0, E('game.dyson.runs'), pw);
+  const b2 = sheet();
+  ok('paused: Build… offers Resume', b2.includes('Resume'), b2.join(' | '));
+  press('Resume');
   for (let k = 0; k < 200 && E('game.dyson.runs') <= runs0 + 1; k++) { fill(); run(1); }
   ok('resumed: loads go up again', E('game.dyson.runs') > runs0 + 1, E('game.dyson.runs'));
   const iron0 = A.res.iron;
-  btns(pi); press('Cancel the Dyson swarm');
+  sheet(); press('Cancel…');
   ok('cancel asks first', modal().includes('Self-destruct'), modal().join(' | '));
   press('Self-destruct'); run(0.5);
   ok('self-destructing', E('game.dyson && game.dyson.stage') === 'boom');
@@ -62,6 +63,7 @@ const res2 = await page.evaluate(({ pi, iron0 }) => {
   const modal = () => [...document.querySelectorAll('#modal.show #md-btns button')].map(x => x.textContent);
   // a finished one, no reusable rockets: self-destruct only
   g.warp = { stage: 'ready', pad: pi, padW: 0, w: 0, runs: 8, run: null, ang: 0 };
+  g.shuttles.length = 0;                           // (the factory may have made reusable rockets for the loads)
   E('askMegaCancel("warp")');
   ok('finished, no reusable rockets: self-destruct only', !modal().some(t => /half/.test(t)) && modal().includes('Self-destruct'), modal().join(' | '));
   E('closeModal && closeModal()');

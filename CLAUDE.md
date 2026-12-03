@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-02 (climate, seasons, weather, disasters and events built, v79).
+Last updated: 2026-12-02 (launch pads rebuilt as missions with one shared queue, v80).
 
 ---
 
@@ -200,7 +200,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 79 on 2026-12-02). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 80 on 2026-12-02). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -659,6 +659,47 @@ lines). The order of sections in the file:
     `krHelpEnd`, `krFocus`, `krCount`, `krBadge` (`#kr-badge` in the top bar), `drawKraal` (bodies from zoom 5, mounds,
     queen-hive with its strength, the Vel'Shari's legions), `krTap(t)` (from `commandClick`: the card with Strike at the
     queen-hive / Send troops here). Queen: `hp` 400 growing 0.4/s to 3,000; `K.boost` = Ravenous Consumption (creative).
+- **Launch missions (2026-12-02, v80)** (replaced the pad modes, the pad job list, freight pads, pausing a pad and the
+  paused menu; the module sits where `padJob` used to be, just before the rocket factories): `game.mq` (one array, shared
+  by all worlds, saved in the home save's `space.mq`; `game.mqSeq`; `game.mqSkip` = keys of AUTO missions taken off,
+  not saved). A mission `m = { id, k: 'station'|'colony'|'supply'|'freight'|'mega', w | ws, at }`: `w` = the world
+  whose pads take it (`ws` = several, for a megaproject's load: `megaWorlds`, worlds with your pads whose cost is within
+  ×1.25 of the best: the Dyson by `SUN_AU` (home 1, Moon 1, Aries 1.52), the drive by `worldGap` to the world it's built
+  round + 1); `at = { w, i, s: 'n' | 'x' }` while a pad holds it as NOW or NEXT; the array's order is the queue's order.
+  Colony: `to, tx, ty, big, how`; supply: `st`; freight: `to`, `order` (a `game.shipIns` id), `auto`; mega: `m`, `n`
+  (its load number, renumbered by `mqSyncMega`), `as`/`asT` (which rocket an 'any' mission settled on). Helpers:
+  `mqAll`, `mqWorlds`, `mqOn`, `mqSlot`, `padNow(b)`, `padNext(b)`, `mqQueue(w)`, `mqById`, `mqFront`, `mqNeed(m)`
+  ('one', 'reuse', 'any'), `padNeed(b)` (what the pad's NOW needs: 'one', 'reuse' or null), `mqReuseOk`, `shDocked(b)`,
+  `shIdle(sh)`, `reuseFree(C, b)`, `reuseBuildOk(C)` (**the owner's stop rule**: a reusable rocket is made only while the
+  fleet is smaller than `allPadsN()` and none of C's on that world is idle), `mqName`, `mqIcon`, `mqDetail`, `k10`.
+  Orders (in `MP_ORDERS`): `missionAdd(m)` (station or colony), `missionMove(id, w, i, before)` (into pad i's NEXT on
+  world w, or before mission `before`, or to the end; never into NOW), `missionDrop(id)` (a mega load pauses the
+  project; an AUTO one is skipped for `MQ.skip` 90 s); `mqGone(m)`. Each pad (from `stepPads`): `padSlots(b)` (NEXT moves
+  up to NOW; the first queue mission for this world fills the gap), `missionStep(b, C)` (sets `b.mWhy`; one-way: station
+  → `orderStation`, colony → `launchColony`, supply → `launchSupply`, mega → `megaLaunch(k, b, null)`; reusable: a one-way
+  rocket there goes back to the factory's count, big colony → `settleShuttle`, mega → `megaLaunch(k, b, sh)`, supply or
+  freight → `planShuttle(sh, m)` + `shStart(sh, P, C)` with `sh.mission = m.id`, `m.sh = sh.id`; the mission is over when
+  that rocket flies), `mqRelocate(C)` (every 2 s: an idle reusable rocket of C is towed to a pad whose NOW needs one).
+  Global, every 5 s from the home tick (`stepMissions`): slots on pads that are gone go back to the top; `mqSyncMega`,
+  `mqGenSupply` (a station that `stationWants` something, with a computer), `mqGenFreight` (`game.shipIns` orders, and
+  each pair of worlds where `bestDelivery(sh, C, only)` finds a need; one per pair, none while a rocket is already on its
+  way). `stepMega` no longer launches (its launch is `megaLaunch`; one load on its way up at a time); `startMega` /
+  `megaResume(k)` / `megaPause` reset `mqAt`. `planShuttle(sh, m)` now plans one mission (station: up then down; an order;
+  or `bestDelivery` to `m.to`); the ground step no longer plans runs by itself. The stepFabs demand: one-way rockets for
+  pads whose NOW needs one, reusable ones for pads whose NOW needs one (less those idle, landed or being towed, and only
+  while `reuseBuildOk`). Landed rockets are towed first to a pad whose NOW needs a reusable one. Fly the rocket
+  (`launchRocket`) turns NOW into NEXT (that NEXT goes to the top of the queue). Card: `padCard(b, C, lines, btns)` (the
+  generic lines go under `<details class="mq-info">` ⓘ, `PADINFO` keeps it open), `mqBind` (✕, dragging by `.mq-grip`:
+  `MQD`), `mqStatus(b, m)`, `sheetModal(title, sub, rows)`, `buildSheet(b)`, `colonySheet(b)`, `askColonyKind(b, w)`,
+  `bigColonyWhy(b, w)`, `askSettleGoods(b, w)` / `askSettleCustom(b, w, hold)` (the big settler ship's goods),
+  `startColony(b, w, { big, how })`, `pickColonySite` (adds the mission), `sendColony` (now only adds a mission).
+  `fillCard` doesn't rebuild the card while a finger is down on it (`CARD_HELD`, at most 4 s) or a mission is dragged.
+  Styles `.mq-*`, `.sh-*`, `#bc-btns button.blue` (end of `style.css`). Old saves: `sp.jobs` → `mqLegacy` → the queue;
+  `b.supply`, `b.paused`, `b.shuttleOnly`, `b.rocketQ`, `b.jobs` are no longer read or saved. **Removed:** `padJob`,
+  `padJobsSync`, `padJobAdd/Move/Drop/Done`, `runPadJobs`, `padJobCard`, `padJobText`, `askFreight`, `setPadOnly`,
+  `setPadPaused`, `stopPadSupply`, `setPadSupply`, `orderRocket`, `cancelRocket`, `freightPads`, `freightOwed`,
+  `stationOrder`, `padClick`, `megaOnPad`. (The bullets below for rounds 26, 29, 30 parts 3–4, v54 and v55 describe
+  the code before this.)
 - **Climate, seasons, weather, disasters and events (2026-12-02, v79)** (one section just before the tutorial section,
   banner "climate, seasons, weather, natural disasters and events"; design and science in `weather.html`):
   - *Map rules:* `CLIM_NEW` (top, beside `elev`: home maps made from now on use the climate rules; a save's `climMap` flag
@@ -1909,6 +1950,48 @@ opinion, signal from telescope level 4). The climate map is in the forecast (no 
 Not built from the draft: lava channels, evacuation, fire stations, sound, the galaxy worlds' climates (they can't be reached
 yet), rockets waiting out dust storms.
 
+### Launch pads: missions and one shared queue (2026-12-02; built, v80)
+The owner asked to see both versions of the pad card (Launch, Freight) to make them "much more efficient and easy to
+use", then decided (close to their words): **get rid of the modes** (launch and freight); **all the space building
+projects** (space station, the drive, the Dyson swarm) go in an option that pops up after a **Build** button; **Send a
+colony ship is one button**, giving options for all settleable planets and moons within reach. **The jobs listing gets
+its own grid**: a clear **horizontal bar list**. Each pad shows the **mission it's loading, fuelling or launching at the
+top, outlined green**; below it **that pad's next pending mission, outlined yellow**; below that **a stack of all the
+pending missions in order**. The top one **moves up as soon as any launch pad has an availability for it**. **All pads
+share the pending missions past the highlighted ones.** The player can **scroll the list and drag missions up and down**,
+but **never into the green section**: only as far up as the yellow. **Fly the rocket** (steered by the player) is the
+exception and follows the old rules. **Supply missions to other planets auto-generate when needed, by the previous rules
+for transporting goods**; colony missions are added to the queue and wait (unless moved up); megaprojects and
+construction add new missions; a megaproject's mission says which load ("Dyson Sphere Construction-load 4/10"); **supply
+missions for space stations and others auto-generate as needed**. **Each planet's pads share a queue** (that player's);
+other planets don't, **unless it's a space megaproject both can reach with relatively equal ease**. The general text on
+the card: **hidden**. Small print on buttons: **kept for now**. A preview first (approved by the answers that followed).
+Follow-ups (owner, 2026-12-02): (1) the AI's rocket rule is "generally good": station and ordinary colony = one-way;
+supply between worlds and a big settler ship = reusable; station supplies and megaproject loads = either; **the factories
+stop producing rockets once there are enough reusable rockets to keep on top of the missions or to keep the pads
+consistently in use, whichever comes first**; (2) Fly the rocket takes the pad's rocket now and the NOW mission goes back
+to NEXT: **yes**; (3) the round 29 settling with a reusable rocket: **answer (a)**, kept as one extra step inside Colony
+ship… (ordinary or big settler ship), only offered with reusable rockets; (4) "relatively equal ease" = **within 25%** of
+the easiest world: **yes**.
+*AI's choices:* the order of a pad's slots and the queue's (a pad takes the first queued mission its world may fly, in
+strict order); "enough to keep on top of the missions" = a reusable rocket of that territory on that world is idle; "to
+keep the pads in use" = as many reusable rockets as your launch pads on all worlds; an 'either' mission takes a reusable
+rocket when one is free or may be built, else a one-way rocket (decided again after 60 s); a one-way rocket on a pad
+whose NOW mission needs a reusable one goes back to the factory's count; an idle reusable rocket on a pad whose NOW needs
+a one-way rocket waits beside the pad (round 29's "aside") until it no longer does; idle reusable rockets are towed to
+pads of their territory whose NOW mission needs one; one load of a megaproject on its way up at a time (the next waits:
+"load 4 is still on its way up"); ✕ on a megaproject's load pauses the project (resume from Build…); ✕ on an AUTO
+mission skips it for 90 s; ✕ is also on the NOW mission; a dragged mission dropped on the NOW row goes to NEXT; Build…
+also has Pause / Resume / Cancel… / Dismantle… for the megaprojects; the station row is off away from home (stations
+orbit home only, as before); the Dyson swarm's distance uses the sun's distance (home and the Moon 1, Aries 1.52), so its
+loads go from home and the Moon; the drive's from the world it's built round; Colony ship… lists every other world (an
+ordinary colony ship reaches any of them, as before), with the trip time and your territories there; the big settler
+ship is greyed with the reason when your reusable rockets can't reach; station supplies need a computer to be made (as
+supply rockets always did); the info section is "ⓘ About this pad" at the bottom of the missions; Connect to road and
+Deconstruct sit last; the map shows the pad's NOW mission over it ("▶ …"), and the OCCUPIED banner and the teal freight
+pad are gone; the rocket factory's card still has its kind switch and Make one (a rocket made by hand goes to a free pad
+with no mission that needs a reusable one).
+
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
 (picking ends, straight walls); the transport progression; imports (from your nearest territory on the same planet
@@ -2014,6 +2097,17 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     star and world cards with facts and resources and no techs or aliens, worlds moving, Home closes the card), `r41moon`
     (the owner's game: every Moon building comes back on land inside the smaller rim, none sharing a tile, land shrinks in
     proportion, routes and haulers kept, a minute of play, a second load moves nothing).
+  - Launch missions: `r47pads` (the owner's game, ~5 min: the megaprojects' loads as missions numbered in a row, the
+    Dyson's shared by home and the Moon, the drive's by home only; every pad gets NOW and NEXT; a station added, moved up
+    into NEXT (the old NEXT back to the top), a NOW mission can't be moved; ✕; ✕ on a drive load pauses it, Resume
+    brings them back; Dyson loads go up with goods and stay numbered; Fly the rocket turns NOW into NEXT; a station, an
+    ordinary colony ship and a big settler ship fly as a pad's NOW; AUTO supply missions; one to the Moon loaded and flown
+    by a reusable rocket; the factories' stop rule; saved and loaded; the card at phone size, dragging a queued mission
+    onto NEXT and onto NOW (it stops at NEXT), Build… and Colony ship… (ordinary or big)). Superseded and removed with
+    v80: `r26rocket`, `r29rocket`, `r32fab`, `r34jobs`, `r38moon`, `r39freight`. `r33mega` now pauses and resumes from
+    Build…. `r5pad`, `r5show2`, `s4`, `s4b` (older one-offs) still call removed functions. `r10` ("colony ship false")
+    and `ipbm4` ("aiming on moon false") print the same with the published v79 code: their colony-ship steps were
+    already out of date.
   - The climate: `r46climate` (the owner's game, ~6 min: an old game keeps its map and starts in spring; the badge; weather
     on home and Aries, none on the Moon, the same after a reload; winter in the north, wheat by band, farms' factors, snow
     slowing haulers, frozen ports, attacks in snow, nations' harvest; a quake makes repair sites, roads close, haulers and the
@@ -2143,6 +2237,11 @@ End commit messages with whatever attribution lines your own environment require
   (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
 - The opening (v67): checked in Chrome at phone and desktop sizes, not on a real iPhone (the Palatino italic falls back to
   Georgia or Times there). In co-op the host's world waits while the host watches it (about 45 s), as for other scenes.
+- Launch missions (v80): checked in Chrome at phone size (dragging with a mouse on a touch-sized screen), not on a real
+  iPhone, and not between two devices in co-op (the orders are in `MP_ORDERS`). Only one load of a megaproject flies at a
+  time, so several pads holding its loads wait in turn. In the owner's game the Dyson and drive loads fill every home
+  pad's NOW and NEXT at first, so other missions wait behind them unless moved up. Missions on a world with no launch
+  pads wait there unseen. A big settler ship's goods come from the territory of the pad that flies it, when it flies.
 - The climate (v79): checked in Chrome at phone size, not on a real iPhone, not played over a long game: the numbers (how
   harsh winter is, how often disasters come, how hard they hit) are first guesses. Old games keep their biomes (owner); a
   multiplayer guest whose map rules differ from the host's reloads once on joining (not tested between two devices).
