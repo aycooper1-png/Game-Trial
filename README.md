@@ -6,6 +6,76 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 **Working on the code (people or AI):** read [CLAUDE.md](CLAUDE.md) first (also at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md). It says how to handle a request (restate it and ask clarifying questions before coding), how the code is organised, how to test and publish, and the design decisions already made.
 
+## Handoff: start here if you are picking this project up with no memory of it
+
+This section is for whoever works on the game next (a person or an AI, including an AI that has lost its memory of
+earlier sessions). Everything needed to carry on is reachable from the links below. The **full** notes are in CLAUDE.md;
+this is the short version, checked against the code on 2026-12-03 (game version **v85**).
+
+**Every link**
+
+| What | Link |
+|---|---|
+| The live game (what the owner plays) | https://aycooper1-png.github.io/Game-Trial/ |
+| Source code (all changes go here, branch `main`; pushing republishes the game in a minute or two) | https://github.com/aycooper1-png/Game-Trial |
+| **Handoff notes: read all of it before changing anything** | https://aycooper1-png.github.io/Game-Trial/CLAUDE.md (in the repo: `CLAUDE.md`; `AGENTS.md` points to it) |
+| This file (player guide + handoff) | https://github.com/aycooper1-png/Game-Trial/blob/main/README.md |
+| Test notes | https://github.com/aycooper1-png/Game-Trial/blob/main/tests/README.md (the full list of tests is in CLAUDE.md section 5) |
+| Send my game (packs a saved game into a link or file; opens one someone sent) | https://aycooper1-png.github.io/Game-Trial/save.html |
+| Tech tree (green in the game, yellow designed, red brainstormed; alien trees) | https://aycooper1-png.github.io/Game-Trial/techs.html · plain text: https://aycooper1-png.github.io/Game-Trial/techs/README.md · https://aycooper1-png.github.io/Game-Trial/techs/techs-all.txt · PDF: https://aycooper1-png.github.io/Game-Trial/techs/techs-all.pdf |
+| Alien designs (14 races; approved; the Vel'Shari and the Kraal are in the game as encounters, the rest parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html · plain copy: https://aycooper1-png.github.io/Game-Trial/aliens/ · https://aycooper1-png.github.io/Game-Trial/aliens/README.md · https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt · PDF: https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf |
+| Brainstorm of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html |
+| Climate, seasons, weather, disasters, events (design + science; built since v79) | https://aycooper1-png.github.io/Game-Trial/weather.html |
+| Galaxy preview (rules in its About panel; the galaxy itself is in the game since v66) | https://aycooper1-png.github.io/Game-Trial/galaxy.html |
+| The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
+| The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
+
+**Who the owner is:** not a programmer; plays mostly on an **iPhone** (Safari), sometimes on a desktop; cares about
+realism, consistency and fun. Talk to them in plain words, no code or function names.
+
+**How the owner wants every request handled** (their standing rules; CLAUDE.md section 0 has the details)
+1. For **every** new message: re-read **all** the notes (CLAUDE.md in full, the off-screen notes block at the top of
+   `index.html`, this README, `tests/README.md`) and **say in your reply that you did**. Exception: a short question that
+   changes nothing in the game (e.g. "what's the link?"): just answer.
+2. **Ask clarifying questions before writing any code**, quality over quantity: restate each numbered item in plain
+   words, then numbered questions (with an example and options (a), (b), (c) where it's hard to follow). Decide small
+   things yourself and say what you chose. **Wait for the answers.** Ask **follow-up questions** when an answer is unclear,
+   illogical or could hurt the game. A message that only gives answers or permission ("go ahead") means: build it.
+   Obvious bug fixes may go ahead without questions.
+3. Never silently undo a decision the owner already made (CLAUDE.md section 4); point out the conflict and ask.
+4. **Build in stages, test each stage** (Playwright scripts in `tests/`; look at screenshots at phone and desktop size).
+   Fix bugs you find on the way and mention them.
+5. **Update the notes as you go**: CLAUDE.md (code map, decisions in the owner's own words, tests, known gaps; mark every
+   number you chose yourself as the AI's), this README (what players see), the design pages when their subject changes
+   (`node tools/render-techs.mjs` after any technology change, `node tools/render-aliens.mjs` after any alien change).
+6. **Publish once per request:** raise the cache tag `?v=N` in `index.html` (both `style.css?v=N` and `game.js?v=N`;
+   **85** now), `node --check game.js`, commit, push to `main`.
+7. **Report** item by item in the owner's numbering, in plain words: what changed, what you tested and **what you could
+   not test** (a real iPhone, two real devices in multiplayer), side effects, numbers you chose. End with the game's
+   link **only when the game changed** (not in replies that only ask or explain).
+8. Multiplayer parity: the second player must be able to do everything the host can (except creative mode); every new
+   player action goes in `MP_ORDERS`.
+
+**Technical must-knows** (details in CLAUDE.md sections 2, 3, 5, 6)
+- No build step, no server: `index.html` + `style.css` + `game.js` (one file of about 24,000 lines of plain
+  JavaScript) + `peerjs.min.js` (don't edit). Keep `game.js` to **ES2020** so older iPhones (iOS 13.4+) run it.
+- Saves live in the browser (`localStorage`). The owner sends games with **Send my game**; a payload starts with `g`
+  (gzip) or `j` (plain), base64url after it; CLAUDE.md section 3 ("Sending a game") says how to unpack and load one.
+- Testing: serve the repo (`python3 -m http.server 8765`), run `node tests/<name>.mjs`. The scripts' Playwright and
+  Chrome paths may need changing for your machine.
+- The top bar must never change height (phone and tablet boxes are a fixed size); don't use CSS `:has()` (older
+  iPhones lack it); give new card buttons a `tip` when their words don't say what they do.
+
+**Where things stand (2026-12-03)**
+- Latest work: v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
+  v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep (cheaper, on the
+  wheat to spare, partial wheat, on/off switch), v85 this handoff.
+- **Waiting on the owner:** 13 questions about the next big projects (the yellow technologies, the other aliens in the
+  game, the orbital docking station, reaching galaxy worlds) are still unanswered (CLAUDE.md section 4, "Technology
+  pictures"); the questions on the tech tree page; nothing in the brainstorm is decided.
+- **Never checked on a real iPhone or between two real devices** (only in Chrome at phone size, and two tabs of one
+  browser): keep saying so in reports. The full list of open items is CLAUDE.md section 7.
+
 The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
 
 ## Design pages (all the plans, in one place)
@@ -269,7 +339,7 @@ fixed too: a colony on the Moon or Aries could make your walls at home stop bloc
 - **Walls stop haulers.** Porters, carts and trucks (and the nations' trade porters) can't cross a wall: they go through its fortresses, or through a gap left where a road ran before the wall was built. Right beside a wall they move almost as fast as on a road (70%). A new road can't be laid through a wall, only through one of its fortresses. Troops still cross walls as before.
 - **Peace means peace.** When a war ends (peace or surrender), every attack on that nation is called off and the troops head home. Missiles and shells already in the air still land, but don't start the war again. Land handed over in a surrender or a deal no longer restarts the war either.
 - **Clear answers.** When a nation answers you (a trade, a gift, a request for goods, a treaty, an alliance, peace), the answer stays on screen until you tap it, with their reason and what happens now (for example "the goods are on their way" or "their opinion of you: +6"). Each nation's panel lists its last few answers.
-- **Rocket factory.** Rockets are built at a **rocket factory**, never on a launch pad. Pick the kind on its card (one-way, or reusable once researched; the other kind is greyed) and press **Make one**; it also builds each launch pad's first rocket, and the rockets a pad's job needs, by itself. Finished rockets wait at the factory until a hauler carries one to an empty pad (a reusable one is towed). It uses 8 MW and works slower short of power. A pad busy with a long job says **OCCUPIED** in big letters on its card and over it on the map. A one-way rocket costs 100 iron, 5% less with an M.C.C.S., 10% with a Q.C.A. and 15% with a C.A.I.S. in that territory. Every button on a launch pad's card says in small print what it does. A pad supplying a station or building the Dyson swarm or Alcubierre drive is **Occupied**: its other buttons are greyed, and each load goes up on a rocket from the factory. Once you have reusable rockets, those loads fly with them from any pad, and the rockets come back to be used again. A megaproject can be **paused** (it stays half built, and a half-built swarm keeps its power) or **cancelled** (it self-destructs in a blast: nothing comes back). A finished one can be dismantled: with reusable rockets you can bring it down for half its cost, or blow it up.
+- **Rocket factory.** Rockets are built at a **rocket factory**, never on a launch pad. Pick the kind on its card (one-way, or reusable once researched; the other kind is greyed) and press **Make one**; it also builds each launch pad's first rocket, and the rockets a pad's job needs, by itself. Finished rockets wait at the factory until a hauler carries one to an empty pad (a reusable one is towed). It uses 8 MW and works slower short of power. *(The OCCUPIED banner and the rest of this pad text were replaced on 2026-12-02 by launch missions, above.)* A one-way rocket costs 100 iron, 5% less with an M.C.C.S., 10% with a Q.C.A. and 15% with a C.A.I.S. in that territory. Every button on a launch pad's card says in small print what it does. A pad supplying a station or building the Dyson swarm or Alcubierre drive is **Occupied**: its other buttons are greyed, and each load goes up on a rocket from the factory. Once you have reusable rockets, those loads fly with them from any pad, and the rockets come back to be used again. A megaproject can be **paused** (it stays half built, and a half-built swarm keeps its power) or **cancelled** (it self-destructs in a blast: nothing comes back). A finished one can be dismantled: with reusable rockets you can bring it down for half its cost, or blow it up.
 - **Launch pad job list and modes** *(replaced on 2026-12-02 by launch missions, above)*. A pad was either **Launch** (one-way rockets) or **Freight** (reusable rockets shipping goods): one switch at the top of its card. In launch mode every job (a space station, a colony ship, supplying a station, a megaproject's loads) joins the pad's list and goes when the pad's rocket is fuelled; supplying and megaproject loads take turns with the other jobs. Move a job up with ↑, take it off with ✕. Flying the rocket yourself skips the list. All of this works on every world (the Moon, Aries…): factories there make one-way rockets, pads have the switch and the list, colony ships can go from one world to another, and you can fly a rocket by hand from there. Space stations still go up from your home world only. **Freight between worlds:** every freight pad gets a reusable rocket built for it (when you have the resources), one rocket a pad. Rockets carry goods from any world to any other, going where a world is short of something another can spare, and wait on their pad when nothing is needed. A rocket isn't tied to a pad: when it lands it is towed to any free pad there.
 - **Chip factories** have an on/off switch (it works for all of a territory's chip factories, from any of their cards), so silicon can pile up when you want it to. With a central computer you can also have them **stop at** a number of chips, and with the next upgrade **keep** a reserve of silicon. Switched off or paused, they draw no power.
 - **The C.A.I.S. builds collectors sensibly:** one on each cluster nobody works yet, placed to reach as much of it as possible (a second only on a big cluster with a good part still out of reach), farms only when the territory really produces less wheat than it eats, and it takes down collectors that have nothing left to work or whose ground another already covers. The computer nations put one mine per iron cluster too.
@@ -343,7 +413,8 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 - Every player (you and every AI nation) has a research bar that fills faster the more people they have. People on your space stations count double.
 - Each discovery shows a notification. **Notices:** news fades after about 9 seconds (tap to close it sooner); the same news again while it shows just updates that card, and news you just closed doesn't pop straight back; answers from nations wait for a tap; offers with buttons always show. On a phone one piece of news shows at a time, and short messages appear just above the bottom panel. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
 - The **Build** button shows what's being researched; the Build menu has the details.
-- 36 techs follow the general order of history: Warrior Code, the Wheel and Masonry through Steam Power, Petroleum, Flight, Nuclear Fission, Electronics and Computing, up to Spaceflight, Reusable Rockets, Bubble Habitats, Terraforming, Strategic Bombers, Interplanetary Missiles, the Dyson Swarm and Artificial Intelligence. The next tech is picked from the earliest ones you can research, preferring those that use what you produce most.
+- 48 techs follow the general order of history: Warrior Code, the Wheel and Masonry, through Mechanics, the Printing Press, Optics, Steam Power and Railways, Petroleum, Electricity, Radio, Flight and Nuclear Fission, Electronics and Computing (with the central computer's upgrades M.C.C.S., Q.C.A. and C.A.I.S.), up to Spaceflight, Orbital Mechanics, Reusable Rockets, Bubble Habitats, Terraforming, Strategic Bombers, Interplanetary Missiles, the Casimir Effect and the Dyson Swarm. The full list, with what each one does, is on the tech tree page (green = in the game). The next tech is picked from the earliest ones you can research, preferring those that use what you produce most.
+- **Research is slow, and the middle ages are a wall.** Every technology takes 2.5× longer. Past the middle ages (Mechanics and everything after it) you need a **University**: only one in your realm, unlocked by Irrigation. Its upkeep is a share of your gold income and of your **wheat to spare** (what's left after your people, haulers and troops have eaten) that grows with your realm's size and progress (a smaller realm pays less), and it makes research 15% faster. Your territories on its world pay it together. Short of wheat it keeps working with a smaller bonus (half the wheat paid: +7.5%); it closes only when the gold runs out or less than half the wheat comes in (one notice at most once a minute), and reopens by itself. Its card has **Close the university / Open the university**: closed, it costs nothing and research past the middle ages waits. New technologies: Mechanics, Printing Press (research +10%), Railways (trains and rail stations), Refrigeration (+50% wheat storage), Radio (proposals to nations arrive at once), Orbital Mechanics (rockets you fly reach twice as far). Your space stations wear your colours.
 - Gold you mine goes straight into research.
 
 ### 2. Build and Command
@@ -476,4 +547,3 @@ Each nation is dealt a personality, varied a little on every map: **Warlord**, *
 ## Files
 
 `index.html`, `style.css` and `game.js` (plus `peerjs.min.js`, the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs straight from GitHub Pages. Every tuning number is in `CFG` at the top of `game.js`.
-- **Research is slow, and the middle ages are a wall.** Every technology takes 2.5× longer. Past the middle ages (Mechanics and everything after it) you need a **University**: only one in your realm, unlocked by Irrigation. Its upkeep is a share of your gold income and of your **wheat to spare** (what's left after your people, haulers and troops have eaten) that grows with your realm's size and progress (a smaller realm pays less), and it makes research 15% faster. Your territories on its world pay it together. Short of wheat it keeps working with a smaller bonus (half the wheat paid: +7.5%); it closes only when the gold runs out or less than half the wheat comes in (one notice at most once a minute), and reopens by itself. Its card has **Close the university / Open the university**: closed, it costs nothing and research past the middle ages waits. New technologies: Mechanics, Printing Press (research +10%), Railways (trains and rail stations), Refrigeration (+50% wheat storage), Radio (proposals to nations arrive at once), Orbital Mechanics (rockets you fly reach twice as far). Your space stations wear your colours.

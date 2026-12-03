@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-03 (the university: cheaper, on the wheat to spare, partial wheat, an on/off switch, v84).
+Last updated: 2026-12-03 (a handoff section at the top of README.md with every link and the working rules; notes checked against the code, v85).
 
 ---
 
@@ -181,11 +181,11 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, and an off-screen note for AIs (`#ai-notes`, plus the meta description). Loads `style.css?v=N`, `peerjs.min.js`, `game.js?v=N`. |
-| `game.js` | **The whole game**: about 14,800 lines of plain JavaScript in one file (`'use strict'`, no modules, no build step, no frameworks). |
+| `game.js` | **The whole game**: about 24,100 lines of plain JavaScript (2026-12-03) in one file (`'use strict'`, no modules, no build step, no frameworks). |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see section 4, Sound). |
-| `README.md` | Player-facing feature list. Update it when features change. |
+| `README.md` | Player-facing feature list, with a **handoff section at the top** (every link, the owner's working rules, the technical must-knows, where things stand; owner, 2026-12-03: "your memory … is about to be erased"). Update both when features change, and keep the handoff's "Where things stand" and version current. |
 | `tests/` | Playwright test scripts (section 5). Not loaded by the game. |
 | `CLAUDE.md` | This file. `AGENTS.md` points here (other AI tools look for that name). |
 | `save.html` | **Send my game** (round 22): a small page of its own (no game code) that packs the saved game into a link, or a file when it is too big for a message, and opens one someone sent. Reads the save straight from `localStorage`, so it works even when the game won't run. |
@@ -200,7 +200,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 84 on 2026-12-03). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 85 on 2026-12-03). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -356,8 +356,8 @@ lines). The order of sections in the file:
   `marksHere()` before reading `isServed` / `isHarvested` for the world in hand), `inHand(v)` (a hauler's load that
   belongs to an import or consignment, saved as a hub job with `at: -1`), `dropHeld` (touch/keys reset on blur),
   `colonyHint` (the colony-pick Cancel banner), `sendColony(pad, w, tx, ty)`, the co-op setters `setAutoDefend`,
-  `setRecruit`, `setWarhead`, `setPadPaused`, `stopPadSupply`, `setPadSupply`, `setPadOnly`, `aiSet(b, key, value,
-  sub)`, and Rivals `RIV_HELD` / `rivGiveBack`.
+  `setRecruit`, `setWarhead`, (`setPadPaused`, `stopPadSupply`, `setPadSupply`, `setPadOnly`: removed in v80, see Launch
+  missions), `aiSet(b, key, value, sub)`, and Rivals `RIV_HELD` / `rivGiveBack`.
 - **Round 21 helpers:** the stand-ins for older browsers at the very top of the file; `byType(t)` / `byTypes(...ts)`
   (buildings by type, in list order; `typeVer`, `bldVer`), `siteBlds()` (buildings with a site, once per step),
   `gearFrame`, `FRAME_BUDGET` / `slowFrames` / `slowN` / `slowSaid` (in `init`'s frame loop), `checkFresh` (newer version
@@ -2070,6 +2070,15 @@ share of the wheat paid (smoothed over ~5 s); under half the wheat or without it
 the gold and of half the wheat are in stock; the switch is on the university's card (closed by hand: no upkeep, research
 from Mechanics on waits; saved; a multiplayer order). In the owner's game of 2026-12-03 the people eat all the wheat, so
 its bill became about 1 gold a second and no wheat.
+
+### Handoff in the README (2026-12-03, v85)
+The owner: "work under the following premise: your memory of our entire conversation is about to be erased, and you must
+leave as much instructions as well as all of the additional links within the read me section of the game link as you can
+if they are not already there. Refine the information and double check it all to make sure it's accurate." Done: README.md
+starts with "Handoff: start here…" (every link, the working rules, technical must-knows, where things stand). Checked on
+the way: every linked file exists; every `MP_ORDERS` name exists in `game.js`; the game has 48 technologies (README said
+36), 39 building types, 17 + 12 tutorial steps, worlds Home, the Moon and Aries; `game.js` is ~24,100 lines (this file said
+14,800). **Keep the handoff current** whenever you publish.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
