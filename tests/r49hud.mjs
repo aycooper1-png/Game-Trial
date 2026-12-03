@@ -32,12 +32,12 @@ await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeo
 const n = await page.evaluate(async () => {
   const E = s => (0, eval)(s), box = document.getElementById('notes'), out = {}, sleep = ms => new Promise(r => setTimeout(r, ms));
   box.innerHTML = '';
-  // the university: a realm with no wheat closes it once, says so once, and doesn't flick open and shut
+  // the university: a realm with no gold closes it once, says so once, and doesn't flick open and shut
   const u = E('myUni()'); let notes = 0; const mo = new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(nd => { if (/university has closed/.test(nd.textContent)) notes++; }))); mo.observe(box, { childList: true });
   u.unpaid = false; E('uniToldAt = -1e9');
-  for (const c of E('game.countries')) if (c.alive) c.res.wheat = 0;
+  for (const c of E('game.countries')) if (c.alive) c.res.gold = 0;
   let flips = 0, was = u && u.unpaid;
-  for (let k = 0; k < 400; k++) { E('stepUniversity(0.05)'); for (const c of E('game.countries')) if (c.alive) c.res.wheat += 1; if (u.unpaid !== was) { flips++; was = u.unpaid; } }
+  for (let k = 0; k < 400; k++) { E('stepUniversity(0.05)'); for (const c of E('game.countries')) if (c.alive) c.res.gold += 0.001; if (u.unpaid !== was) { flips++; was = u.unpaid; } }
   await sleep(50); mo.disconnect();
   out.uni = { notes, flips, unpaid: u.unpaid };
   box.innerHTML = '';

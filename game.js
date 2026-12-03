@@ -3062,7 +3062,7 @@ function aiResearch(n, dt) {
   if (!n.rcur) n.rcur = pickTech(n.R, t => (t.tags.includes(n.pers.prefer) ? 0.6 : 0.2) + Math.random() * 0.15, !!n.uni);
   if (!n.rcur) return;
   // paced by the same things as yours: its people (scientists), its treasury of gold, its research pacts, its computers
-  n.rpts += (n.people * CFG.research.perPerson * CFG.research.aiMult * n.pers.research * (treaty('research', n.id) ? 1.1 : 1) * aiCompBoost(n) * (n.uni ? CFG.research.uni : 1) * (n.R.has('printing') ? CFG.research.printing : 1) + goldBoost(((n.stock && n.stock.gold) || 0) / CFG.gold.perRate).research) * MODE().research * dt;
+  n.rpts += (n.people * CFG.research.perPerson * CFG.research.aiMult * n.pers.research * (treaty('research', n.id) ? 1.1 : 1) * aiCompBoost(n) * (n.uni ? 1 + (CFG.research.uni - 1) * n.uni : 1) * (n.R.has('printing') ? CFG.research.printing : 1) + goldBoost(((n.stock && n.stock.gold) || 0) / CFG.gold.perRate).research) * MODE().research * dt;
   const cost = techCost(n.R, n.rcur);
   if (n.rpts >= cost) {
     n.rpts -= cost; n.R.add(n.rcur);
@@ -4810,10 +4810,11 @@ let uniPaidAt = -99;
 const uniWorks = () => game.time - uniPaidAt < 0.5;
 const anyUni = () => WORLDS.some(P => (P.id === WORLD || worldGenerated(P.id)) && onWorld(P.id, () => byType('university').some(q => q.type === 'university' && owner[q.i])));
 // a university's upkeep (owner, round 30): in proportion to the realm's size, income and progress, for you and every
-// nation alike, so a smaller or poorer realm pays less. Worked out from the game alone: a share of the realm's own gold and
-// wheat income, bigger the further along the tech tree it is (10% at the start, 30% with every tech), times its size
+// nation alike, so a smaller or poorer realm pays less. Worked out from the game alone: a share of the realm's own gold
+// income and wheat SURPLUS (owner, 2026-12-03: "a mix": what's left after people, haulers and troops have eaten, and a
+// little cheaper), bigger the further along the tech tree it is (7.5% at the start, 22.5% with every tech), times its size
 // against the average realm on the map (an average realm x1, half the average about x0.67, twice about x1.33, never past x2)
-const UNI_COST = { base: 0.1, prog: 0.2 };          // (AI's numbers)
+const UNI_COST = { base: 0.075, prog: 0.15 };       // (AI's numbers; were 0.1 and 0.2 on all income before 2026-12-03)
 const TECH_N = CFG.techs.length;
 function uniShare(land, techs) {
   let sum = land, k = 1;
@@ -4827,48 +4828,59 @@ function uniBill() {
   if (game.time - uniBillAt < 2 && game.time >= uniBillAt) return uniBillV;
   uniBillAt = game.time;
   let land = 0, gold = 0, wheat = 0;
-  forWorlds(() => { for (const c of game.countries) if (c.alive) { land += c.tiles || 0; gold += Math.max(0, (c.prod || {}).gold || 0); wheat += Math.max(0, (c.prod || {}).wheat || 0); } });
+  forWorlds(() => { for (const c of game.countries) if (c.alive) { land += c.tiles || 0; gold += Math.max(0, (c.prod || {}).gold || 0); wheat += Math.max(0, ((c.prod || {}).wheat || 0) - c.people * CFG.wheat.perPerson - (c.feedWheat || 0)); } });
   const share = uniShare(land, game.research.done.size);
   return (uniBillV = { gold: gold * share, wheat: wheat * share, share });
 }
 const perSec = v => (v >= 10 ? Math.round(v) : v >= 1 ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100);
-// it is paid from every territory of yours on its own world, each by its share of the stock (the bill is the whole
-// realm's, so the whole world chips in). Once closed it reopens only when they hold UNI_REOPEN seconds of the bill (so it
-// doesn't flick open and shut every step when the stock is near empty), and the "closed" notice comes at most once in
-// UNI_TELL seconds (it used to come several times a second). (AI's numbers)
-const UNI_REOPEN = 20, UNI_TELL = 300;
-let uniToldAt = -1e9;
+// paying it (owner, 2026-12-03): every territory of yours on its world chips in, each by its share of the stock. Gold must
+// be paid in full; wheat may run short: the research bonus shrinks with the share of the wheat paid (all of it: +15%, half:
+// +7.5%), and it closes only when the gold runs out or under half the wheat comes in. Closed, it reopens once they hold
+// UNI_REOPEN seconds of the gold and of half the wheat (so it doesn't flick open and shut). The owner can also close it by
+// hand (game.uniOff): no upkeep, no research from Mechanics on. The "closed" notice: at most once a minute (owner).
+const UNI_REOPEN = 20, UNI_TELL = 60;
+let uniToldAt = -1e9, uniWheatK = 1;                // uniWheatK: the share of the wheat bill paid lately (0.5 to 1)
+const uniBonus = () => 1 + (CFG.research.uni - 1) * uniWheatK;
+function setUniOn(on) { game.uniOff = !on; const u = myUni(); if (u && !on) u.unpaid = false; }
 function stepUniversity(dt) {
   const u = myUni(), C = u && countryAt(u.i);
-  if (!u || !C) return;
+  if (!u || !C || game.uniOff) return;
   const B = uniBill(), pay = game.countries.filter(c => c.alive);
   let hg = 0, hw = 0;
   for (const c of pay) { hg += Math.max(0, c.res.gold); hw += Math.max(0, c.res.wheat); }
   const need = u.unpaid ? UNI_REOPEN : dt;
-  if (hg >= B.gold * need && hw >= B.wheat * need) {
+  const wheatK = B.wheat > 0 ? clamp(hw / (B.wheat * need), 0, 1) : 1;
+  if (hg >= B.gold * need && wheatK >= 0.5) {
+    const wPay = Math.min(B.wheat * dt, hw);
     for (const c of pay) {
       const fg = hg > 0 ? Math.max(0, c.res.gold) / hg : 0, fw = hw > 0 ? Math.max(0, c.res.wheat) / hw : 0;
-      c.res.gold -= B.gold * dt * fg; c.res.wheat -= B.wheat * dt * fw;
-      c.rates.gold -= B.gold * fg; c.rates.wheat -= B.wheat * fw;
+      c.res.gold -= B.gold * dt * fg; c.res.wheat -= wPay * fw;
+      c.rates.gold -= B.gold * fg; c.rates.wheat -= (dt > 0 ? wPay / dt : 0) * fw;
     }
+    const k = B.wheat > 0 ? clamp(wPay / (B.wheat * dt), 0, 1) : 1;
+    uniWheatK += (k - uniWheatK) * Math.min(1, dt / 5);   // (smoothed over a few seconds)
     uniPaidAt = game.time;
-    if (u.unpaid) { u.unpaid = false; if (game.time - uniToldAt < UNI_TELL) toast('Your university has reopened.'); }
+    if (u.unpaid) { u.unpaid = false; uniWheatK = Math.max(uniWheatK, 0.5); if (game.time - uniToldAt < UNI_TELL) toast('Your university has reopened.'); }
   } else if (!u.unpaid) {
     u.unpaid = true;
     if (game.time - uniToldAt >= UNI_TELL || game.time < uniToldAt) {
       uniToldAt = game.time;
-      notify('🎓 Your university has closed', `Your territories${WORLD ? ' here' : ''} can't pay its ${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second. Research from Mechanics on stops until they hold ${UNI_REOPEN} seconds of it, then it reopens by itself.`);
+      const why = hg < B.gold * need ? `${perSec(B.gold)} gold a second` : `even half of its ${perSec(B.wheat)} wheat a second`;
+      notify('🎓 Your university has closed', `Your territories${WORLD ? ' here' : ''} can't pay ${why}. Research from Mechanics on stops until they can, then it reopens by itself.`);
     }
   }
 }
 // a nation's university: the same rules as yours (owner: "the playing field should always be equal"): it has one once it
-// knows Irrigation, and pays the same share of its own income (its treasury and its harvest); when it can't, it closes
+// knows Irrigation, and pays the same share of its own income (its treasury and its harvest); gold in full, wheat at least
+// half (its bonus shrinks with it); when it can't, it closes
 function stepNationUni(n, dt) {
   n.uni = false;
   if (!n.R.has('irrigation') || !n.stock) return;
   const sh = uniShare(n.tiles || 0, n.R.size), g = (n.tiles || 0) * 0.0002 * sh * dt, w = (n.tiles || 0) * 0.0012 * sh * dt;
-  if ((n.stock.gold || 0) < g || (n.stock.wheat || 0) < w) return;
-  n.stock.gold -= g; n.stock.wheat -= w; n.uni = true;
+  const hw = n.stock.wheat || 0;
+  if ((n.stock.gold || 0) < g || hw < w / 2) return;
+  const wp = Math.min(w, hw);
+  n.stock.gold -= g; n.stock.wheat -= wp; n.uni = w > 0 ? wp / w : 1;
 }
 // what a tech does, in a few words: the buildings it opens, its effects, the unit it brings
 function techSummary(id) {
@@ -4978,7 +4990,7 @@ function researchTick(dt, gold) {
   if (RS.cur && UNI_GATE.has(RS.cur) && !uni) RS.cur = null;   // (no working university: back to what can be learned without one)
   if (!RS.cur) { RS.cur = pickTech(RS.done, playerTechScore(), uni); if (!RS.cur) { RS.rate = 0; RS.blocked = !uni && CFG.techs.some(t => !RS.done.has(t.id) && t.req.every(q => RS.done.has(q))); if (RS.blocked && !(game.time < (RS.uniCheck || 0))) { RS.uniCheck = game.time + 2; RS.hasUni = anyUni(); } return; } }
   RS.blocked = false;
-  RS.rate = (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? CFG.research.uni : 1) * (RS.done.has('printing') ? CFG.research.printing : 1);   // people in space are all scientists; research pacts, the university and printing help
+  RS.rate = (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? uniBonus() : 1) * (RS.done.has('printing') ? CFG.research.printing : 1);   // people in space are all scientists; research pacts, the university and printing help
   RS.rate *= climResearchK();                     // a comet in the sky
   RS.gold = goldBoost(gold).research;
   RS.pts += (RS.rate + RS.gold) * dt;
@@ -8569,7 +8581,7 @@ function worldSave() {
         returning: game.supplyRuns.map(r => r.cargo),
         colonyShips: game.colonyShips, dyson: game.dyson, warp: game.warp ? { ...game.warp, busy: null } : null, troopFlights: game.troopFlights, orders: game.stationOrders, shipIns: game.shipIns.map(o => ({ ...o, sh: null })),
         mq: mqAll().map(m => ({ ...m, sh: undefined, as: undefined, asT: undefined })), mqSeq: game.mqSeq || 0,   // the launch missions (2026-12-02)
-        fabOff: game.fabOffW || {},
+        fabOff: game.fabOffW || {}, uniOff: game.uniOff ? 1 : 0,
       },
       runs, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
     };
@@ -8694,7 +8706,7 @@ function loadGame(sv) {
     game.colonyShips = SP.colonyShips || []; game.stationOrders = SP.orders || [];
     game.shipIns = SP.shipIns || []; shipInId = game.shipIns.reduce((m, o) => Math.max(m, o.id), 0);
     game.dyson = SP.dyson || null; game.warp = SP.warp || null; game.troopFlights = SP.troopFlights || []; game.bombers = []; game.ipbms = [];
-    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {}; game.fabOffW = SP.fabOff || {}; game.mqLast = {};
+    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {}; game.fabOffW = SP.fabOff || {}; game.uniOff = !!SP.uniOff; game.mqLast = {};
     scanNationTiles();
   }
   for (const m of mqLegacy.splice(0)) { m.id = game.mqSeq = (game.mqSeq || 0) + 1; mqAll().push(m); }   // (older saves: the pads' job lists)
@@ -17029,10 +17041,11 @@ function showBuildingCard(b) {
   if (b.type === 'datacenter' && !underway(b) && C) { const cb = compOf(C); lines.push(cb ? ((cb.lvl || 0) >= 3 ? `Part of the AI's brain in ${C.short}: compute ${aiCompute(C)}.` : `Makes ${C.short}'s ${COMP[cb.lvl || 0].short} 1% more effective.`) : `<span class="a">No central computer in ${C.short} yet: it does nothing until there is one.</span>`); }
   if (b.type === 'chipfab' && !underway(b) && C) chipCard(b, C, lines, btns);
   if (b.type === 'rocketfab' && !underway(b) && C) fabCard(b, C, lines, btns);
-  if (b.type === 'university' && !underway(b) && C) {   // what it costs now, and why
+  if (b.type === 'university' && !underway(b) && C) {   // what it costs now, and why; the on/off switch (owner, 2026-12-03)
     const B = uniBill();
-    lines.push(b.unpaid ? `<b class="r">Closed:</b> your territories${WORLD ? ' here' : ''} can't pay its upkeep. Research from Mechanics on has stopped; it reopens once they hold ${UNI_REOPEN} s of the bill.` : '<b>Open:</b> research is 15% faster.');
-    lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold and wheat income). It grows with your realm's size, income and progress.`);
+    lines.push(game.uniOff ? '<b class="a">Closed by you:</b> no upkeep, and no research from Mechanics on.' : b.unpaid ? `<b class="r">Closed:</b> your territories${WORLD ? ' here' : ''} can't pay its gold, or even half its wheat. Research from Mechanics on has stopped; it reopens by itself once they can.` : uniWheatK < 0.98 ? `<b>Open:</b> research is ${Math.round((uniBonus() - 1) * 100)}% faster <span class="a">(short of wheat: only ${Math.round(uniWheatK * 100)}% of it paid; all of it makes it 15%)</span>.` : '<b>Open:</b> research is 15% faster.');
+    lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold income and of its wheat to spare). It grows with your realm's size, income and progress. Gold must be paid in full; with less than half the wheat it closes.`);
+    btns.push(game.uniOff ? { label: '🎓 Open the university', tip: 'Start paying its upkeep again', act: () => setUniOn(true) } : { label: '🎓 Close the university', tip: 'Stops the upkeep and research from Mechanics on', act: () => setUniOn(false) });
   }
   if (b.type === 'pad' && !underway(b)) padCard(b, C, lines, btns);   // missions, the queue, Build…, Colony ship…, Fly the rocket
   if (b.type === 'receiver' && !underway(b)) lines.push(dysonStage() === 'done' ? `<span class="g">Receiving ${CFG.buildings.receiver.gen} MW from the Dyson swarm round the sun.</span>` : dysonStage() === 'building' ? `Receiving ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW: the swarm is still being built.` : '<span class="a">Idle: there is no Dyson swarm yet. Start it from a launch pad at home. (Receivers can only draw on the nearest star: your sun.)</span>');
@@ -23889,7 +23902,7 @@ function toGuestView(sv, nid) {
 }
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
-const MP_ORDERS = ['missionAdd', 'missionMove', 'missionDrop', 'setRocketFabs', 'vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
+const MP_ORDERS = ['setUniOn', 'missionAdd', 'missionMove', 'missionDrop', 'setRocketFabs', 'vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
   'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'askAll', 'tradePropose', 'tradeAskAll', 'takeQuote', 'cancelStanding', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'shuttleAside', 'settleShuttle', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call

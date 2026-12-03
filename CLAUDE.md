@@ -42,7 +42,7 @@ or two. There is no other server, build step or database.
 - 8. Code style
 - 9. Keeping these notes up to date
 
-Last updated: 2026-12-03 (a steady top bar, notices that don't flicker, the university's flicker, v83).
+Last updated: 2026-12-03 (the university: cheaper, on the wheat to spare, partial wheat, an on/off switch, v84).
 
 ---
 
@@ -200,7 +200,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `.nojekyll` | Makes GitHub Pages serve files as they are. Keep it. |
 
 **Cache tag:** `index.html` loads `style.css?v=N` and `game.js?v=N`. **Increase N by one on every push**, in both
-places, or phones keep running the old code. Look in `index.html` for the current N (it was 83 on 2026-12-03). Since round 21 the game also checks on start whether
+places, or phones keep running the old code. Look in `index.html` for the current N (it was 84 on 2026-12-03). Since round 21 the game also checks on start whether
 `index.html` online names a newer N than the script it is running, and if so saves and reloads once (`checkFresh`), so
 phones that kept an old copy catch up. (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
 
@@ -555,7 +555,7 @@ lines). The order of sections in the file:
   from home.
 - **Round 30 part 7 (v53):** see "Trade" above; university upkeep: `UNI_COST`, `TECH_N`, `uniShare(land, techs)`,
   `uniBill()` (yours, every 2 s, all worlds), `perSec`, `stepNationUni` (pays from the nation's stock).
-- **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`, (v83: `stepUniversity` pays from every territory of yours on the university's world by share of stock; once closed it reopens only at `UNI_REOPEN` 20 s of the bill; the closed notice at most once in `UNI_TELL` 300 s, `uniToldAt`),
+- **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`, (v83/v84: `stepUniversity` pays from every territory of yours on the university's world by share of stock; gold in full, wheat as far as it goes: `uniWheatK` (share of the wheat paid lately, smoothed) sets `uniBonus()` = 1 + 0.15 × it; it closes without its gold or under half its wheat, and reopens at `UNI_REOPEN` 20 s of the gold and of half the wheat; the closed notice at most once in `UNI_TELL` 60 s, `uniToldAt`; `game.uniOff` / `setUniOn(on)` (in `MP_ORDERS`, saved as `space.uniOff`): closed by hand, no bill; `uniBill` charges the wheat on the surplus (production − people − `feedWheat`), `UNI_COST` 0.075 + 0.15 × progress; a nation's `n.uni` is now the share of wheat it paid (0.5–1) or false),
   `uniPaidAt` / `uniWorks()` (paid within the last 0.5 s), `anyUni()` (every world; used by `canBuild` and, every 2 s,
   for the research bar's words: `RS.blocked`, `RS.hasUni`), `stepUniversity(dt)` (from `tick`, with `stepFabs`),
   `stepNationUni(n)`, `pickTech(R, score, uni)`, `techMigrate(R)` (on load, also nations), building `university`
@@ -2057,9 +2057,19 @@ reopens only once they hold 20 s of the bill, and says so at most once in 5 minu
 flickers (it updates the card showing), closed news doesn't pop straight back, the phone's one-at-a-time rule works on
 older iPhones (it used `:has()`), and the short messages moved to just above the bottom panel on phones (they covered the
 notices). Also: the Build button's long research text ("University closed: research stopped") pushed Command off the
-screen on a phone; both now share the row. *Not changed, for the owner to decide:* the university's bill in the owner's
-game is ~100 wheat a second (up to 60% of the realm's gross wheat income: 30% at the end of the tech tree × up to 2 for a
-big realm), so in their game it is closed most of the time.
+screen on a phone; both now share the row. The owner was asked about the university's bill (~100 wheat a second in their game): answered and built in v84 (below).
+
+### The university's upkeep (2026-12-03, v84)
+The owner's answers to the question above: **"a mix of all of the above. Maybe it could cost a little bit less, and the
+benefits will be reduced if you don't have as much wheat. It only closes down if it doesn't have enough gold. Or if it
+has less than half of the needed wheat."** Also: **the closed notice can come once a minute**, and **an option to turn
+the university on or off**. *Built (AI's choices):* the wheat part is charged on the wheat **to spare** (production after
+people, haulers and troops eat), and the shares are a quarter lower (7.5% at the start of the tree to 22.5% with every
+tech, was 10% to 30%; times the size factor as before), for you and the nations alike; the research bonus is 15% × the
+share of the wheat paid (smoothed over ~5 s); under half the wheat or without its gold it closes; reopens once 20 s of
+the gold and of half the wheat are in stock; the switch is on the university's card (closed by hand: no upkeep, research
+from Mechanics on waits; saved; a multiplayer order). In the owner's game of 2026-12-03 the people eat all the wheat, so
+its bill became about 1 gold a second and no wheat.
 
 ### Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls
@@ -2183,6 +2193,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the goods and badges say; the university closes once with one notice and doesn't flicker; same news → one card; a
     flood keeps 3 news and the answer; one news at a time on a phone, offers beside it; news closed isn't shown again at
     once; news fades; the toast above the bottom panel).
+  - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
+    open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
+    stops, the card says so, saved, on again).
   - Peace: `r48peace` (the owner's game: peace made; a boxed-in, hostile nation doesn't declare war for 200 thinks; after
     5 minutes it may; at peace no march to take back a captured fortress).
   - The climate: `r46climate` (the owner's game, ~6 min: an old game keeps its map and starts in spring; the badge; weather
@@ -2350,8 +2363,8 @@ End commit messages with whatever attribution lines your own environment require
 - Round 30 part 7: the trade screen was checked in Chrome at phone size, not on a real iPhone, nor in co-op between two
   devices (quotes and answers go to the host's screen, as other offers do). Prices haven't been played over a long game:
   watch for goods that get very dear or very cheap. Quotes aren't saved. Trading happens with your home-world
-  territories only. The university's upkeep is paid by its own territory only (not shared by your other territories), and a
-  realm with no gold income pays no gold for it. Research is now much slower overall; nobody has played a
+  territories only. Since v83 the university's upkeep is paid by all your territories on its world; a realm with no gold income (or no wheat to
+  spare) pays none of that. Research is now much slower overall; nobody has played a
   full game with it yet.
 - Round 30 part 5: a hand-flown rocket that reaches the Moon or another body can't land or do anything there (only a toast);
   only orbit (a space station) does something, as before. The reach of other bodies is a rough scale, not flight physics.
