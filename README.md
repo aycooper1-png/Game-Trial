@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v87**).
+stand. It was checked against the code on 2026-12-03 (game version **v88**).
 
 **Every link**
 
@@ -44,12 +44,13 @@ stand. It was checked against the code on 2026-12-03 (game version **v87**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-03, v87)**
+**Where things stand (2026-12-03, v88)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
-  v86 the rule that the notes are updated with every game update, **v87 the notes and the code reorganised** (the game
-  plays exactly the same): the code is in 30 parts by system (`js/` + `game.js`), the notes are a short `CLAUDE.md` plus
-  `docs/`, and `node tests/check.mjs` checks everything in one command.
+  v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
+  short `CLAUDE.md` plus `docs/`, and `node tests/check.mjs` checks everything in one command), **v88 players choose
+  research in an in-game tech tree** (the design page took the same look), and the code regrouped into 33 parts by
+  subject (`js/` + `game.js`; proved to play the same).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -80,9 +81,18 @@ stand. It was checked against the code on 2026-12-03 (game version **v87**).
 ### 1. Technology research
 - Every player (you and every AI nation) has a research bar that fills faster the more people they have. People on your space stations count double.
 - Each discovery shows a notification. **Notices:** news fades after about 9 seconds (tap to close it sooner); the same news again while it shows just updates that card, and news you just closed doesn't pop straight back; answers from nations wait for a tap; offers with buttons always show. On a phone one piece of news shows at a time, and short messages appear just above the bottom panel. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
-- The **Build** button shows what's being researched; the Build menu has the details.
-- 48 techs follow the general order of history: Warrior Code, the Wheel and Masonry, through Mechanics, the Printing Press, Optics, Steam Power and Railways, Petroleum, Electricity, Radio, Flight and Nuclear Fission, Electronics and Computing (with the central computer's upgrades M.C.C.S., Q.C.A. and C.A.I.S.), up to Spaceflight, Orbital Mechanics, Reusable Rockets, Bubble Habitats, Terraforming, Strategic Bombers, Interplanetary Missiles, the Casimir Effect and the Dyson Swarm. The full list, with what each one does, is on the tech tree page (green = in the game). The next tech is picked from the earliest ones you can research, preferring those that use what you produce most.
-- **Research is slow, and the middle ages are a wall.** Every technology takes 2.5× longer. Past the middle ages (Mechanics and everything after it) you need a **University**: only one in your realm, unlocked by Irrigation. Its upkeep is a share of your gold income and of your **wheat to spare** (what's left after your people, haulers and troops have eaten) that grows with your realm's size and progress (a smaller realm pays less), and it makes research 15% faster. Your territories on its world pay it together. Short of wheat it keeps working with a smaller bonus (half the wheat paid: +7.5%); it closes only when the gold runs out or less than half the wheat comes in (one notice at most once a minute), and reopens by itself. Its card has **Close the university / Open the university**: closed, it costs nothing and research past the middle ages waits. New technologies: Mechanics, Printing Press (research +10%), Railways (trains and rail stations), Refrigeration (+50% wheat storage), Radio (proposals to nations arrive at once), Orbital Mechanics (rockets you fly reach twice as far). Your space stations wear your colours.
+- **You choose what to research** (since v88). Open the **Build** menu and tap the research box at the top: the **tech
+  tree** opens, running left to right through the ages. Each technology is a circle with its picture and name; green
+  ones are discovered, the gold ring is the one being researched, blue ones are lined up, bright ones you can start now,
+  dim ones still need something. Tap a circle for its card: a picture, what it does, what it needs and leads to, roughly
+  how long it would take, and **Research this** (or **Line it up** while something else is being researched). You can
+  line up **3** after the current one, and take one out again (what needs it comes out too); once a technology has
+  started it can't be swapped. Technologies from Mechanics on need a university first.
+- **Nothing is researched until you choose.** When a technology is discovered and nothing is lined up, a notice says
+  **Choose your next research** (tap it for the tree), and the Build button glows gold and says "Choose research".
+  Escape or ✕ closes the tree. The computer nations choose their own research.
+- 48 techs follow the general order of history: Warrior Code, the Wheel and Masonry, through Mechanics, the Printing Press, Optics, Steam Power and Railways, Petroleum, Electricity, Radio, Flight and Nuclear Fission, Electronics and Computing (with the central computer's upgrades M.C.C.S., Q.C.A. and C.A.I.S.), up to Spaceflight, Orbital Mechanics, Reusable Rockets, Bubble Habitats, Terraforming, Strategic Bombers, Interplanetary Missiles, the Casimir Effect and the Dyson Swarm. The full list, with what each one does, is on the tech tree page (green = in the game).
+- **Research is slow, and the middle ages are a wall.** Every technology takes 2.5× longer. Past the middle ages (Mechanics and everything after it) you need a **University**: only one in your realm, unlocked by Irrigation. Its upkeep is a share of your gold income and of your **wheat to spare** (what's left after your people, haulers and troops have eaten) that grows with your realm's size and progress (a smaller realm pays less), and it makes research 15% faster. Your territories on its world pay it together. Short of wheat it keeps working with a smaller bonus (half the wheat paid: +7.5%); it closes only when the gold runs out or less than half the wheat comes in (one notice at most once a minute), and reopens by itself. Its card has **Close the university / Open the university**: closed, it costs nothing and research past the middle ages pauses (what's been learned so far is kept). New technologies: Mechanics, Printing Press (research +10%), Railways (trains and rail stations), Refrigeration (+50% wheat storage), Radio (proposals to nations arrive at once), Orbital Mechanics (rockets you fly reach twice as far). Your space stations wear your colours.
 - Gold you mine goes straight into research.
 
 ### 2. Build and Command
@@ -433,7 +443,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (30 parts: `js/01-config.js` … `js/29-multiplayer.js`, then `game.js`, which
-starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
+`index.html`, `style.css`, the game's code (33 parts by subject: `js/01-config.js` … `js/33-tech-tree.js`, then `game.js`,
+which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

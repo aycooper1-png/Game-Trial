@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/02-helpers-sprites.js · Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear.
-// Part 2 of 30 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 2 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // small helpers
@@ -1307,4 +1307,3 @@ function ladderSteps(type, have) {
 }
 const RES_ICON = { wood: 'tree', stone: 'rock', iron: 'ore', oil: 'oilI', wheat: 'wheat', gold: 'goldI', uranium: 'uranI', silicon: 'siliconI', cobalt: 'cobaltI', chips: 'chipI', batteries: 'batteryI' };
 const RESOURCES = ['wood', 'stone', 'iron', 'oil', 'wheat', 'uranium', 'gold', 'silicon', 'cobalt', 'chips', 'batteries'];   // what a domain stores
-

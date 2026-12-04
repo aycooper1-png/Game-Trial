@@ -19,10 +19,10 @@ const res = await page.evaluate(() => {
   ok('a tech costs 2.5x', Math.round(E("techCost(new Set(), 'wheel')")) === 150, E("techCost(new Set(), 'wheel')"));
   ok('the gate: Mechanics and what follows', E("UNI_GATE.has('mechanics') && UNI_GATE.has('steam') && UNI_GATE.has('cais') && !UNI_GATE.has('carriages') && !UNI_GATE.has('irrigation')"));
   for (const t of ['wheel', 'warrior', 'masonry', 'horses', 'metallurgy', 'carriages', 'sailing', 'irrigation', 'shipbuilding', 'caravans']) G.completeTech(t, true);
-  RS.cur = null; run(1);
-  ok('no university: nothing past the middle ages', RS.cur === null && RS.blocked, RS.cur);
+  RS.cur = null; run(1);   // v88: the player chooses; with no university, Mechanics can't even be chosen
+  ok('no university: nothing past the middle ages', !E("chooseResearch('mechanics')") && /university/i.test(E("researchWhy('mechanics')")) && RS.cur === null, RS.cur, E("researchWhy('mechanics')"));
   E('updateHud && updateHud()');
-  ok('the research bar says a university is needed', /university/i.test(document.getElementById('rb-label').textContent), document.getElementById('rb-label').textContent);
+  ok('the research bar asks you to choose', /choose/i.test(document.getElementById('rb-label').textContent), document.getElementById('rb-label').textContent);
   const ui = spot('university'); E('placeBuilding')(ui, 'university');   // (not creative mode: it would hand over every tech)
   ok('university built', G.buildingAt(ui) && G.buildingAt(ui).type === 'university' && !G.buildingAt(ui).site);
   const u2 = spot('university');
@@ -34,10 +34,10 @@ const res = await page.evaluate(() => {
   const nn = g.nations.find(n => n.alive && n.tiles); nn.R.add('irrigation'); nn.stock.gold = 50; nn.stock.wheat = 50; const ng = nn.stock.gold; E('stepNationUni')(nn, 1);
   ok('a nation pays the same rule from its own income and has a university', nn.uni && ng - nn.stock.gold > 0 && ng - nn.stock.gold < nn.tiles * 0.0002, (ng - nn.stock.gold).toFixed(3));
   nn.stock.gold = 0; E('stepNationUni')(nn, 1); ok('a nation that can\'t pay: closed', !nn.uni);
-  run(1);
+  E("chooseResearch('mechanics')"); run(1);
   ok('with it, Mechanics is researched', RS.cur === 'mechanics', RS.cur);
   const r1 = RS.rate; for (let k = 0; k < 20; k++) { A.res.gold = 0; A.res.wheat = 0; G.tick(0.05); }
-  ok('no gold: it closes, research of Mechanics stops', !E('uniWorks()') && RS.cur !== 'mechanics' && G.buildingAt(ui).unpaid, RS.cur, E('uniWorks()'), G.buildingAt(ui).unpaid, A.res.gold, E('uniPaidAt'), E('game.time'));
+  ok('no gold: it closes, research of Mechanics pauses (kept, v88)', !E('uniWorks()') && RS.cur === 'mechanics' && RS.rate === 0 && G.buildingAt(ui).unpaid, RS.cur, E('uniWorks()'), G.buildingAt(ui).unpaid, A.res.gold, E('uniPaidAt'), E('game.time'));
   A.res.gold = 500; A.res.wheat = 500; run(1);
   ok('paid again: it reopens and research is 15% faster', E('uniWorks()') && RS.cur === 'mechanics' && Math.abs(RS.rate / (r1 / 1.15) - 1.15) < 0.02, (RS.rate / r1).toFixed(3));
   // railways unlock trains; refrigeration; radio

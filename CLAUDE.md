@@ -48,7 +48,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-03 (v87: the notes and the code reorganised; the game plays exactly the same).
+Last updated: 2026-12-03 (v88: players choose research in an in-game tech tree; the code regrouped by subject).
 
 ---
 
@@ -218,7 +218,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/29-multiplayer.js`, `game.js` | **The game's code**, about 24,100 lines of plain JavaScript in 30 parts sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/33-tech-tree.js`, `game.js` | **The game's code**, about 24,500 lines of plain JavaScript in 33 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds, cut from the owner's own recording. |
@@ -238,10 +238,10 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **30 parts, one program.** `index.html` loads `js/01-config.js` … `js/29-multiplayer.js`, then `game.js`, as plain
-  scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all parts, as when they
-  were one file (until v86). The parts follow the old file's order (cut at its own section banners, unchanged), so they
-  are only roughly by subject: **find things with `docs/code-index.md`**, not by guessing from the file names.
+- **33 parts by subject, one program** (v88). `index.html` loads `js/01-config.js` … `js/33-tech-tree.js`, then
+  `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
+  parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
+  pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
 - **Load order matters only for code that runs while the page loads** (top-level statements): it may use only what its
   own or an earlier part defines. Functions called later (from `init`, the frame loop, clicks, timers) can be anywhere.
 - **A new part** gets the same 4-line header (`'use strict';` first), a `<script>` tag in `index.html` in the right
@@ -302,13 +302,15 @@ is a reminder, not a replacement: before changing a system, read its sections in
   beyond what really limits a market; standing orders (fire when a party runs low, never give what the giver is low on,
   either side may cancel; nations propose them too).
 
-**Research and the university** (decisions: round 30 parts 6 and 7, v84)
+**Research and the university** (decisions: round 30 parts 6 and 7, v84, v88)
 - Research is 2.5× slower; Mechanics and everything after it needs the one university (unlocked by Irrigation), for you
   and the nations alike ("the playing field should always be equal"). Its upkeep is proportional to size, income and
   progress, charged on the wheat to spare; less wheat = a smaller bonus; it closes only without its gold or under half
   its wheat; the closed notice at most once a minute; an on/off switch on its card.
-- The research is picked by the game (the earliest techs you can research, preferring what you produce most). No
-  decision of the owner's is recorded about letting players choose: ask before changing it.
+- **The player chooses research** in the in-game tech tree (v88: left to right, circles with the game's drawing and the
+  name, a card with a new picture), opened from the Build menu's research box; a notice asks for the next choice; a line
+  of 3 (*AI's*), no switching once started; nothing is picked for you. Only the game's techs are in it; the design page
+  keeps the rest, in the same look. Nations still choose for themselves.
 
 **The in-game AI (C.A.I.S.)** (decisions: "The in-game AI", rounds 18, 26, "the in-game AI and other worlds")
 - Road restructuring may stretch a road 20% → 50% with compute; spur roads off by default; it may delete little-used
@@ -364,10 +366,11 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - Speed work must not sacrifice any game mechanics (owner, round 24). It is checked to leave the game the same
   (`tests/perf_eq.mjs`, `node tests/check.mjs --compare`); any change in how the game plays is reported to the owner.
 
-**The design pages and the notes** (decisions: 2026-12-01, v85, v86, v87)
+**The design pages and the notes** (decisions: 2026-12-01, v85, v86, v87, v88)
 - The design pages are kept up to date with the game; nothing in the brainstorm is decided.
 - The notes are updated with every game update (v86). v87: the notes became this file plus `docs/` with the reading rule
-  in section 0; the code became 30 parts; one check command; no automatic GitHub checks for now.
+  in section 0; the code became 30 parts; one check command; no automatic GitHub checks for now. v88: the code regrouped
+  into 33 parts by subject, allowed only because it is clearer and proved to play the same.
 
 ---
 

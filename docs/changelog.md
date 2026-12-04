@@ -4,6 +4,17 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v88 (2026-12-03): you choose your research
+- **A tech tree in the game.** Tap the research box at the top of the Build menu: the tree opens, left to right through
+  the ages, every technology a circle with its picture and name. Tap one for its card (a new picture, what it does, what
+  it needs, how long it would take) and **Research this**, or **Line it up** (up to 3 waiting). No swapping once a
+  technology has started.
+- **Nothing is researched until you choose**: when one is discovered, a notice says *Choose your next research*, and the
+  Build button glows gold until you do. A new game asks for your first choice. The computer nations still choose their own.
+- When the university closes, research past the middle ages now pauses and keeps its progress (it used to drop it).
+- The tech tree design page looks like the game's tree now, still with every brainstormed and designed technology.
+- Behind the scenes the game's code is now grouped by subject (checked to play exactly the same).
+
 ## v87 (2026-12-03): the notes and the code reorganised
 Nothing changes in play: the game was checked to play exactly the same, step for step, on three saved games. Behind the
 scenes the game's code is now in 30 parts by subject instead of one very long file, and the notes for whoever works on

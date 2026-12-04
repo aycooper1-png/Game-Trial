@@ -780,3 +780,72 @@ body.cutting #season { display: none; }
   #topbar .spacer { display: none; }
   #val-country { max-width: none; }
 }
+
+/* ---------- the tech tree (v88): the in-game research screen, opened from the Build menu's research box ---------- */
+#research-box { cursor: pointer; }
+#research-box:hover { border-color: #4a78ae; }
+.rs-open { margin-top: 6px; font-size: 12px; font-weight: 800; color: #9fd0ff; text-align: right; }
+#btn-build.pick { box-shadow: 0 0 0 2px #f2c14e, 0 0 18px rgba(242, 193, 78, 0.55); }
+#btn-build.pick #rb-label { color: #f2c14e; }
+#techtree { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; background: #090d15;
+  padding: calc(8px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom); touch-action: pan-x pan-y; }
+#techtree.show { display: flex; }
+.tt-head { display: flex; align-items: center; gap: 12px; padding: 4px 14px 6px; flex-wrap: wrap; }
+.tt-title { font-size: 20px; font-weight: 900; }
+.tt-now { flex: 1; min-width: 200px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.tt-cur.pick { color: #f2c14e; font-weight: 800; }
+.tt-line { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--dim); }
+.tt-chip { background: #1b2a40; border: 1px solid #355a85; border-radius: 999px; padding: 2px 8px; color: var(--text); font-size: 12px; white-space: nowrap; }
+.tt-chip b { color: var(--dim); cursor: pointer; margin-left: 4px; }
+#techtree .x { background: #1d2636; border: 1px solid #3a4560; border-radius: 10px; width: 36px; height: 36px; font-size: 16px; cursor: pointer; }
+.tt-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 0 14px 6px; font-size: 11px; color: var(--dim); align-items: center; }
+.tt-legend .lg::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
+.lg.done::before { border-color: var(--good); background: #1f3a28; } .lg.cur::before { border-color: #f2c14e; background: #3a3016; }
+.lg.queued::before { border-color: #6fb3ff; background: #1a2c44; } .lg.open::before { border-color: #e8edf6; background: #2a3448; }
+.lg.locked::before { border-color: #4a5466; background: #161c27; }
+.tt-hint { margin-left: auto; }
+.tt-scroll { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.tt-inner { position: relative; margin: 0 8px 12px; }
+.tt-era { position: absolute; top: 0; height: 24px; line-height: 24px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #8fa3c0; border-bottom: 1px solid #263248; box-sizing: border-box; }
+.tt-era:nth-of-type(even) { background: rgba(255, 255, 255, 0.025); }
+.tt-lines { position: absolute; left: 0; top: 0; pointer-events: none; }
+.tt-lines path { fill: none; stroke: #39465e; stroke-width: 2; }
+.tt-lines path.dn { stroke: #2f6a42; }
+.tt-lines path.on { stroke: #f2c14e; stroke-width: 3; }
+.tt-node { position: absolute; width: 124px; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.tt-c { position: relative; width: 60px; height: 60px; border-radius: 50%; background: #2a3448; border: 3px solid #e8edf6; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.tt-c svg { width: 44px; height: 44px; }
+.tt-c svg.tt-ring { position: absolute; left: -8px; top: -8px; width: 70px; height: 70px; transform: rotate(-90deg); }
+.tt-ring circle { fill: none; stroke: #f2c14e; stroke-width: 4; stroke-linecap: round; }
+.tt-c i { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; border-radius: 10px; font-style: normal; font-size: 11px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center; background: #0e1420; border: 2px solid currentColor; padding: 0 3px; box-sizing: border-box; }
+.tt-n { margin-top: 5px; font-size: 11.5px; font-weight: 700; line-height: 1.2; color: var(--text); max-width: 112px; text-align: center; }
+.tt-node.done .tt-c { border-color: var(--good); background: #1f3a28; } .tt-node.done .tt-c i { color: var(--good); }
+.tt-node.cur .tt-c { border-color: #6b5a22; background: #3a3016; }
+.tt-node.queued .tt-c { border-color: #6fb3ff; background: #1a2c44; } .tt-node.queued .tt-c i { color: #6fb3ff; }
+.tt-node.open .tt-c { box-shadow: 0 0 14px rgba(232, 237, 246, 0.25); }
+.tt-node.locked .tt-c { border-color: #4a5466; background: #161c27; } .tt-node.locked .tt-c svg { opacity: 0.45; filter: grayscale(0.7); }
+.tt-node.locked .tt-n { color: var(--dim); }
+.tt-node.sel .tt-c { outline: 3px solid #e8eefc; outline-offset: 3px; }   /* the one whose card is open: white, so it isn't taken for gold = researching */
+body.tt-on #toast { display: none; }   /* short messages would cover the tree's card (they come back when it closes) */
+.tt-node.far { opacity: 0.45; }
+.tt-card { display: none; position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); width: min(380px, calc(100vw - 28px));
+  max-height: calc(100% - 120px); overflow: auto; background: rgba(20, 26, 37, 0.98); border: 1px solid #3a4560; border-radius: 14px; box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6); }
+.tt-card.show { display: block; }
+.tt-card .x { position: absolute; right: 8px; top: 8px; z-index: 1; }
+.tt-pic img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px 14px 0 0; background: #0e1420; }
+.tt-cb { padding: 10px 14px 14px; }
+.tt-cn { font-size: 18px; font-weight: 900; padding-right: 30px; }
+.tt-l { font-size: 12.5px; line-height: 1.45; margin-top: 6px; }
+.tt-st { margin-top: 6px; font-size: 13px; font-weight: 800; color: var(--dim); }
+.tt-st.open { color: var(--text); } .tt-st.cur { color: #f2c14e; } .tt-st.queued { color: #6fb3ff; } .tt-st.done { color: var(--good); }
+.tt-btns { margin-top: 10px; display: flex; gap: 8px; }
+.tt-btns button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #3a4560; background: #1d2636; font-weight: 800; font-size: 14px; cursor: pointer; }
+.tt-btns button.go { background: var(--good); color: #0e2414; border-color: #2c6a3a; }
+@media (max-width: 760px) {
+  .tt-title { font-size: 17px; }
+  .tt-legend .tt-hint { display: none; }
+  .tt-card { left: 8px; right: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 62%; }
+  .tt-pic img { aspect-ratio: 2 / 1; }
+}

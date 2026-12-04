@@ -1030,7 +1030,8 @@ doesn't apply here). Owner's answers so far:
 - **The tech tree (owner, 2026-12-01, v71):** the technology design page became a full tech tree with branches and eras as
   sections: **green** in the game, **red** proposed (brainstormed), **yellow** proposed and further refined but not in the
   game. Owner's answers: (1a) the designed technologies are yellow, and **brainstormed technologies go in red** (from
-  `future.html`); (2) **on the tech design page only for now** (the game's research screen is unchanged). Tapping a
+  `future.html`); (2) on the tech design page only for now (*replaced in v88*: the game now has its own tech tree for choosing research,
+see "Choosing research" below; the design page keeps every technology and took the in-game tree's look). Tapping a
   technology shows its information; **tap off it or ✕ to close**. **Alien technology in separate trees you can toggle to**;
   **an alien technology humans can unlock also stands on the human page, not connected to the tree**. *AI's choices:* the
   era names; the branches; where each technology sits; the 23 red technologies drawn from the brainstorm (Code of Laws,
@@ -1272,6 +1273,40 @@ the way: every linked file exists; every `MP_ORDERS` name exists in `game.js`; t
 14,800). **Keep the handoff current** whenever you publish.
 Then (owner, 2026-12-03, v86): **"these notes should be updated every time the game is updated"**: written into section 1
 (item 2c), section 0 step 4, section 9 (of CLAUDE.md as it was then), the README handoff and `#ai-notes`.
+
+## Choosing research, the in-game tech tree, the code by subject (2026-12-03, v88)
+The owner: **"You can let players choose what to research, it should be a sideways tech tree moving left to right and
+every [tech] should be outlined in a little circle with an image and a name underneath. When you click on it, it gives a
+little bit more information. You can navigate to this by going to the build menu and selecting the technology progress
+thing up top. When you press on it, the tech tree will come up. When you have completed researching something, a
+notification will come up telling you that you can select your next research."** Answers to the questions:
+- **A queue:** yes, to line up the next research, **"but I want there to be limitations to this. Exercise your
+  discretion."** **No switching** once a technology has started.
+- **Pictures:** in the circle, the game's own drawing; **once you press it and the card opens, a new picture**.
+- **Only the technologies in the game** are in the in-game tree; **the rest stay on the design page** for brainstorming.
+- **The design page:** **"I don't want you to get rid of the tech tree you have in that additional link with all the
+  extra ideas, but I do want it to look like the in-game tech tree … but with the extra stuff that I have not made a
+  decision on."** (It keeps green, yellow and red, and alien trees; it now uses circles with pictures, eras left to
+  right, branches in rows.)
+- **A notice button / reminder:** "exercise your discretion on this one, I'm not super into it but I'll trust you on
+  this for now."
+- **The code:** "You may continue to optimize the code, however, you may only opt for any new formatting of code if it
+  is superior to the previous one"; regroup by subject, "If by doing [that] you can get [speed], that is perfect."
+*Built (AI's choices, all adjustable):* the line holds **3** technologies after the one being researched (`RQ_MAX`); a
+technology can be lined up once each thing it needs is discovered, being researched or lined up; taking one out of the
+line takes out what needs it; technologies from Mechanics on can't be chosen or lined up until a university exists, and
+pause (progress kept) while it is closed; **nothing is picked for you**: with nothing chosen research stands still (it
+used to pick automatically); the computer nations still choose for themselves as before. When a technology is
+discovered and nothing is lined up, a lasting notice says "Choose your next research" (tap it for the tree); a new game
+gives the same notice ("Choose your first research") 2.5 s after the start; the Build button glows gold and says
+"Choose research" while nothing is chosen. The circles show the game's own drawing of what the technology unlocks (a
+building, a vehicle or a soldier; a flask when it unlocks none); the card's picture is a new drawing made from the game's
+sprites on a backdrop for its era. The card shows what it does, what it needs and leads to, roughly how long it would
+take at the current pace, and Research this / Line it up / Take it out of the line. Choosing and unqueueing are
+multiplayer orders (both players in Co-op, each their own in Rivals).
+*The code (v88):* regrouped into 33 parts by subject; proved to play the same (see `docs/code-map.md`, "The parts");
+speed the same within noise. The unused code that used to pick the player's research (`playerTechScore`,
+`resourceProfile`) was removed.
 
 ## Earlier rounds (done; listed so you know they exist)
 Tech tree edits; gun ranges; Casimir drive and Alcubierre drive; megaprojects; all the art redrawn (round 9); walls

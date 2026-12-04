@@ -19,20 +19,8 @@ const BRANCHES = [
   ['alien', 'From the aliens'],
 ];
 
-// Which branch each of the game's technologies sits in.
-const GAME_BRANCH = {
-  irrigation: 'econ', masonry: 'econ', mechanics: 'econ', steam: 'econ', petroleum: 'econ', refrigeration: 'econ',
-  mechfarm: 'econ', batteries: 'econ', fission: 'econ',
-  wheel: 'trans', sailing: 'trans', horses: 'trans', carriages: 'trans', shipbuilding: 'trans', caravans: 'trans',
-  railways: 'trans', automobile: 'trans', flight: 'trans',
-  warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
-  bombers: 'mil', ipbm: 'mil',
-  printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
-  cais: 'sci',
-  spaceflight: 'space', orbital: 'space', reusable: 'space', casimir: 'space', dyson: 'space',
-  domes: 'live', terraform: 'live',
-  meteorology: 'sci', seismology: 'sci', weathersat: 'space', quakeproof: 'live', shielding: 'live',   // 2026-12-02: the climate's answers
-};
+// The branch of each of the game's technologies is in the game itself: TECH_BRANCH in js/30-tech-tree.js (v88; it was
+// GAME_BRANCH here). tools/render-techs.mjs reads it from the game. Give a new game technology one there.
 
 // Where the designed (yellow) technologies sit: by their section, with a few exceptions.
 const DESIGN_BRANCH = { travel: 'space', survive: 'live', ideas: 'space', alien: 'alien', monster: 'mil' };
@@ -258,4 +246,4 @@ const ABILITY_TREES = [
     ] },
 ];
 
-if (typeof module !== 'undefined') module.exports = { ERAS, BRANCHES, GAME_BRANCH, DESIGN_BRANCH, DESIGN_BRANCH_OF, DESIGN_IS_GAME, TIER_ERA, ALIEN_ERA, IDEAS, ALIEN_STAGES, ALIEN_TREES, ABILITY_TREES };
+if (typeof module !== 'undefined') module.exports = { ERAS, BRANCHES, DESIGN_BRANCH, DESIGN_BRANCH_OF, DESIGN_IS_GAME, TIER_ERA, ALIEN_ERA, IDEAS, ALIEN_STAGES, ALIEN_TREES, ABILITY_TREES };

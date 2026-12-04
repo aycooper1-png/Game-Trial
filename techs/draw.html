@@ -10,8 +10,9 @@ figcaption{color:#9fb0c8;font-size:12px}h3{margin:16px 0 4px;color:#f2c14e}</sty
 <div id="out"></div>
 <script src="../aliens-art.js"></script>
 <script src="art0.js"></script><script src="art1.js"></script><script src="art2.js"></script><script src="art3.js"></script><script src="art4.js"></script><script src="art5.js"></script><script src="art6.js"></script><script src="art7.js"></script><script src="art8.js"></script><script src="art9.js"></script>
+<script src="gamesprites.js"></script><script src="art10.js"></script>
 <script src="data.js"></script>
 <script>
 const only = new URLSearchParams(location.search).get('only');
-document.getElementById('out').innerHTML = TECHS.filter(t => !only || only.split(',').includes(t.id)).map(t => `<h3>${t.name}</h3><div class="g">${t.pics.map(([p, c]) => `<figure>${TPIC[p] ? `<img alt="${c}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(TPIC[p]())}">` : '<p>(not drawn yet)</p>'}<figcaption>${p}: ${c}</figcaption></figure>`).join('')}</div>`).join('');
+document.getElementById('out').innerHTML = (only ? '' : `<h3>The game's own technologies (art10.js)</h3><div class="g">${Object.keys(GPIC).map(id => `<figure><img alt="${GPIC_DESC[id]}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(TPIC['g_' + id]())}"><figcaption>g_${id}</figcaption></figure>`).join('')}</div>`) + TECHS.filter(t => !only || only.split(',').includes(t.id)).map(t => `<h3>${t.name}</h3><div class="g">${t.pics.map(([p, c]) => `<figure>${TPIC[p] ? `<img alt="${c}" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(TPIC[p]())}">` : '<p>(not drawn yet)</p>'}<figcaption>${p}: ${c}</figcaption></figure>`).join('')}</div>`).join('');
 </script></body></html>

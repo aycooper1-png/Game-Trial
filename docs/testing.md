@@ -143,6 +143,13 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - Choosing research and the tech tree (v88): `r51pick` (desktop and phone: nothing picked for you and no points pile
+    up; choosing starts it, a second choice is lined up; the current one can't be swapped; at most 3 lined up and the
+    card says the line is full; a tech needing a lined-up one can be lined up, taking one out takes out what needs it;
+    far-off techs say what they need; finishing starts the next; with none, the "Choose your next research" notice;
+    university techs can't start without one; the line survives a save; multiplayer orders; the research box opens the
+    tree with all 48; the card's Research this starts it; Escape closes). `r36uni` was updated for choosing (Mechanics is
+    chosen once the university exists; a closed university pauses research, keeping it).
   - Peace: `r48peace` (the owner's game: peace made; a boxed-in, hostile nation doesn't declare war for 200 thinks; after
     5 minutes it may; at peace no march to take back a captured fortress).
   - The climate: `r46climate` (the owner's game, ~6 min: an old game keeps its map and starts in spring; the badge; weather

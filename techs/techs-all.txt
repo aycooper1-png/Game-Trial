@@ -794,7 +794,7 @@ Atomic era · Space and the stars · needs Rocketry, Electricity
 
 Does: Launch pads and ice drills: fly rockets by hand into orbit and turn them into space stations
 - Building: Launch pad (80 stone, 60 iron, 4 chips): Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.
-- Building: Rocket factory (100 stone, 120 iron, 6 chips): Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds each launch pad's first rocket and the rockets a pad's job needs. Haulers carry the rockets out to the pads. Uses 8 MW.
+- Building: Rocket factory (100 stone, 120 iron, 6 chips): Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds, by itself, the rockets your launch pads' missions need. Haulers carry the rockets out to the pads. Uses 8 MW.
 - Building: Ice drill (20 stone, 25 iron): Only on polar ice. Splits ice into rocket fuel, 0.5 a second on full power, straight into the rockets on your launch pads. Uses 6 MW.
 
 ### Carriers and Fighters [BRAINSTORM]

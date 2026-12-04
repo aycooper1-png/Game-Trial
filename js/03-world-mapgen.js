@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/03-world-mapgen.js · World state (the game object, tile arrays); map generation; wheat fields.
-// Part 3 of 30 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 3 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // world state
@@ -91,7 +91,7 @@ const game = {
   ghost: null,                     // the building you're placing: { type, i } until you confirm
   recruit: true,                   // bases train units
   nations: [],                     // AI nations
-  research: { done: new Set(), cur: null, pts: 0, rate: 0, gold: 0 },
+  research: { done: new Set(), cur: null, pts: 0, rate: 0, gold: 0, q: [] },   // q: the player's line of next research (v88)
   armies: [],                      // units on the move (to a fortress, to the front, home again)
   attacks: [],                     // your units pushing into a nation's land
   missiles: [], blasts: [], scorch: [], tracers: [], aiming: false,
@@ -396,4 +396,3 @@ function generateWorld() {
   murderStart();
   game.population = game.peakPop = home.people;
 }
-

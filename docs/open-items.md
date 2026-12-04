@@ -127,8 +127,12 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - A side that can fly sends traded goods by plane directly, not via airports.
 - Envoys are not saved: reloading the game drops proposals still on the way.
 - Computer nations trading with each other have no counter-offers (out of sight).
-- The tech tree (v71): checked in Chrome at phone and desktop sizes, not on a real iPhone. With 107 technologies the lines
+- The tech tree design page (v71; restyled v88): checked in Chrome at phone and desktop sizes, not on a real iPhone. With 107 technologies the lines
   are busy in the later eras; hovering or opening one highlights its own lines. On a phone the tree is swiped sideways.
+- The in-game tech tree and choosing research (v88): checked in Chrome at phone and desktop sizes, not on a real iPhone
+  (swiping the tree sideways, the card as a sheet from the bottom). The line of 3 and the reminder notices are first
+  guesses (AI's), never played over a long game; a player who never opens the tree researches nothing (on purpose, the
+  notice and the gold Build button say so). The card pictures were composed from the game's own sprites (not painted).
 - People bar (v70): the note under the bar (`.bar-note`) is always two lines tall and `#people-rate` at most two, so the bottom panel no longer jumps up and down as "stores last…" / hunger notes come and go (owner, 2026-12-01).
 - Top bar (v83): from 1281 to 1560 px the rates beside the labels may be cut short with "…" (nothing overlaps any more). Checked in Chrome at phone, tablet and desktop sizes, not on a real iPhone.
 - Sound was never heard by an AI (they can't listen): it was checked by volumes, timings and which clip plays. Sound

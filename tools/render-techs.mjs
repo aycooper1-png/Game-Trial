@@ -18,8 +18,19 @@ const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
+// 0. the game's own drawings and eras, for the pictures of the game's technologies (techs/art10.js): techs/gamesprites.js
+{
+  await page.goto(BASE + '/?seed=42&x=' + Date.now());
+  await page.waitForSelector('#loading', { state: 'detached', timeout: 90000 });
+  const keys = [...new Set([...fs.readFileSync(path.join(OUT, 'art10.js'), 'utf8').matchAll(/gs\('(\w+)'/g)].map(m => m[1]))];
+  const G = await page.evaluate(keys => { const S = (0, eval)('SVG'), C = (0, eval)('CFG');
+    return { svg: Object.fromEntries(keys.filter(k => S[k]).map(k => [k, S[k]])), era: Object.fromEntries(C.techs.map(t => [t.id, t.era])) }; }, keys);
+  const miss = keys.filter(k => !G.svg[k]);
+  if (miss.length) throw new Error('art10.js uses drawings the game does not have: ' + miss.join(', '));
+  fs.writeFileSync(path.join(OUT, 'gamesprites.js'), `// The game's own drawings used by art10.js, and each game technology's era. Written by tools/render-techs.mjs from the game: don't edit.\n'use strict';\nconst GSVG = ${JSON.stringify(G.svg)};\nconst GERA_OF = ${JSON.stringify(G.era)};\nif (typeof module !== 'undefined') module.exports = { GSVG, GERA_OF };\n`);
+}
 await page.goto(BASE + '/techs/draw.html?only=none&x=' + Date.now());
-const { TECHS, SECS, TIER } = await page.evaluate(() => ({ TECHS, SECS, TIER }));
+const { TECHS, SECS, TIER, GDESC } = await page.evaluate(() => ({ TECHS, SECS, TIER, GDESC: GPIC_DESC }));
 
 // 1. the pictures
 let n = 0;
@@ -32,6 +43,18 @@ for (const t of TECHS) for (const [p] of t.pics) {
     return c.toDataURL('image/jpeg', 0.88).split(',')[1];
   }, p);
   fs.writeFileSync(path.join(OUT, 'pics', p + '.jpg'), Buffer.from(b64, 'base64')); n++;
+}
+
+// 1a. the pictures of the game's own technologies (techs/art10.js, v88): the in-game tech tree's cards use them too
+for (const id of Object.keys(GDESC)) {
+  const b64 = await page.evaluate(async (p) => {
+    const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TPIC[p]());
+    await im.decode();
+    const c = document.createElement('canvas'); c.width = 900; c.height = 600;
+    c.getContext('2d').drawImage(im, 0, 0, 900, 600);
+    return c.toDataURL('image/jpeg', 0.86).split(',')[1];
+  }, 'g_' + id);
+  fs.writeFileSync(path.join(OUT, 'pics', 'g_' + id + '.jpg'), Buffer.from(b64, 'base64')); n++;
 }
 
 // 1b. the pictures of the aliens' own technologies and abilities (techs/alienpics.js)
@@ -71,7 +94,8 @@ const GAME = await page.evaluate(() => {
   const blds = Object.entries(C.buildings).map(([k, b]) => ({ k, name: b.name, tech: b.tech, desc: b.desc || '', cost: b.cost || {} }));
   const veh = [];
   for (const [kind, F] of Object.entries(C.fleet)) for (const t of F.tiers || []) veh.push({ kind, name: t.name, tech: t.tech, cargo: t.cargo });
-  return { techs: C.techs.map(t => ({ id: t.id, name: t.name, era: t.era, req: t.req || [], costMult: t.costMult || 1 })),
+  const BR = (0, eval)('TECH_BRANCH');            // the branch of each game technology lives in the game (js/33-tech-tree.js)
+  return { techs: C.techs.map(t => ({ id: t.id, name: t.name, era: t.era, req: t.req || [], costMult: t.costMult || 1, br: BR[t.id] })),
     fx: C.techFx, blds, units: C.units.map(u => ({ name: u.name, tech: u.tech })), veh };
 });
 
@@ -98,7 +122,7 @@ const reqOf = (text) => {
 // every node of the human tree
 const N = new Map();
 const BRN = Object.fromEntries(TR.BRANCHES);
-for (const t of GAME.techs) N.set(t.id, { id: t.id, name: t.name, st: 'green', br: TR.GAME_BRANCH[t.id] || 'econ', era: t.era, req: t.req, game: t });
+for (const t of GAME.techs) N.set(t.id, { id: t.id, name: t.name, st: 'green', br: t.br || 'econ', era: t.era, req: t.req, game: t });
 for (const t of TECHS) {
   if (TR.DESIGN_IS_GAME[t.id]) { N.get(TR.DESIGN_IS_GAME[t.id]).design = t; continue; }
   const alien = t.src === 'alien';
@@ -147,7 +171,7 @@ const designBody = t => `
 const gameBody = (g) => {
   const fx = GAME.fx[g.id] || {};
   const b = GAME.blds.filter(x => x.tech === g.id), u = GAME.units.filter(x => x.tech === g.id), v = GAME.veh.filter(x => x.tech === g.id);
-  return `<dl>${fx.note ? `<dt>Does</dt><dd>${esc(fx.note)}${fx.vnote ? ' · ' + esc(fx.vnote) : ''}</dd>` : ''}${g.costMult > 1 ? `<dt>Research</dt><dd>costs ${g.costMult}× a normal technology at that point</dd>` : ''}</dl>
+  return `${picsHtml([[`g_${g.id}`, g.name, GDESC[g.id] || g.name]])}<dl>${fx.note ? `<dt>Does</dt><dd>${esc(fx.note)}${fx.vnote ? ' · ' + esc(fx.vnote) : ''}</dd>` : ''}${g.costMult > 1 ? `<dt>Research</dt><dd>costs ${g.costMult}× a normal technology at that point</dd>` : ''}</dl>
     ${b.length ? `<p class="ig"><b>Buildings</b></p><ul>${b.map(x => `<li><b>${esc(x.name)}</b>${resTxt(x.cost) ? ` (${esc(resTxt(x.cost))})` : ''}${x.desc ? ': ' + esc(x.desc) : ''}</li>`).join('')}</ul>` : ''}
     ${u.length ? `<p class="ig"><b>Troops</b></p><ul>${u.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul>` : ''}
     ${v.length ? `<p class="ig"><b>Vehicles</b></p><ul>${v.map(x => `<li>${esc(x.name)} (carry ${x.cargo})</li>`).join('')}</ul>` : ''}`;
@@ -168,27 +192,29 @@ const info = (n, where) => {
 };
 
 // one tree: sections (eras or stages) × branches (columns), nodes in each cell; the lines are drawn by the page's script
-const nodeHtml = (n, loose) => `<a class="node ${n.st}${loose ? ' loose' : ''}${n.abil ? ' abil' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}">${esc(n.name)}</a>`;
+// a circle with the technology's picture and its name underneath (v88: the same look as the game's own tech tree)
+const BR_ICON = { soc: '⚖', econ: '⚙', trans: '🛞', mil: '⚔', sci: '🔬', space: '🚀', live: '🫧', alien: '👽' };
+const picOf = n => n.game ? `g_${n.id}` : n.design && n.design.pics && n.design.pics[0] ? n.design.pics[0][0] : n.pics && n.pics[0] ? n.pics[0][0] : null;
+const nodeHtml = (n, loose) => { const pic = picOf(n);
+  return `<a class="node ${n.st}${loose ? ' loose' : ''}${n.abil ? ' abil' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}"><span class="c">${pic ? `<img src="techs/pics/${pic}.jpg" alt="" loading="lazy">` : `<b>${n.abil ? '✦' : BR_ICON[n.br] || '·'}</b>`}</span><span class="nm">${esc(n.name)}</span></a>`; };
 const orderCell = list => { const out = [], ids = new Set(list.map(n => n.id)); const visit = n => { if (out.includes(n)) return; for (const r of n.req) { const m = list.find(x => x.id === r); if (m) visit(m); } out.push(n); }; list.forEach(visit); return out; };
 const humanTree = () => {
-  const cols = TR.BRANCHES;
-  let h = `<div class="tree on" id="tree-human"><div class="cols">${cols.map(([b, t]) => `<div class="colh">${esc(t)}</div>`).join('')}</div>`;
-  TR.ERAS.forEach((era, e) => {
-    const here = [...N.values()].filter(n => n.era === e);
-    if (!here.length) return;
-    h += `<section class="era"><h3 class="era-h"><span>Era ${e + 1} · ${era}</span></h3><div class="row">${cols.map(([b]) => `<div class="cell">${orderCell(here.filter(n => n.br === b)).map(n => nodeHtml(n, n.loose)).join('')}</div>`).join('')}</div></section>`;
-  });
-  return h + '<svg class="lines"></svg></div>';
+  const eras = TR.ERAS.map((name, e) => ({ name, e })).filter(x => [...N.values()].some(n => n.era === x.e));
+  const rows = TR.BRANCHES.filter(([b]) => [...N.values()].some(n => n.br === b));
+  let h = `<div class="tree on" id="tree-human"><div class="grid" style="grid-template-columns: 112px repeat(${eras.length}, 150px)"><div class="corner"></div>`;
+  h += eras.map(x => `<div class="erah">Era ${x.e + 1}<br><b>${esc(x.name)}</b></div>`).join('');
+  for (const [b, title] of rows) {
+    h += `<div class="brh">${esc(title)}</div>` + eras.map(x => `<div class="cell">${orderCell([...N.values()].filter(n => n.era === x.e && n.br === b)).map(n => nodeHtml(n, n.loose)).join('')}</div>`).join('');
+  }
+  return h + '</div><svg class="lines"></svg></div>';
 };
 const alienTree = g => {
   let h = `<div class="tree alien-t" id="tree-${g.race}">`;
   const part = (title, lead, stages, nodes) => {
-    let o = `<h3 class="part-h">${title}</h3><p class="lead">${lead}</p>`;
-    stages.forEach((s, k) => {
-      const here = nodes.filter(n => n.stg === k);
-      o += `<section class="era"><h3 class="era-h"><span>${esc(s)}</span></h3><div class="row one"><div class="cell wide">${orderCell(here).map(n => nodeHtml(n)).join('')}</div></div></section>`;
-    });
-    return o;
+    let o = `<h3 class="part-h">${title}</h3><p class="lead">${lead}</p><div class="grid" style="grid-template-columns: repeat(${stages.length}, 170px)">`;
+    o += stages.map(s => `<div class="erah"><b>${esc(s)}</b></div>`).join('');
+    o += stages.map((s, k) => `<div class="cell">${orderCell(nodes.filter(n => n.stg === k)).map(n => nodeHtml(n)).join('')}</div>`).join('');
+    return o + '</div>';
   };
   if (g.tech) h += part(`${g.icon} Technology`, `The ${esc(g.name)}'s own technology, by their stages. Yellow ones humans can get from them (they also stand on the human tree); red ones are theirs alone.`, TR.ALIEN_STAGES, g.tech.nodes);
   if (g.abil) h += part(`✦ Abilities`, `${g.monster ? `The ${esc(g.name)} has no technology: it has abilities. ` : ''}Abilities come with growth: each one gains them as it grows through these stages, and how strong each is depends on its own age. ${esc(g.abil.growth)}`, g.abil.stages, g.abil.nodes);
@@ -232,33 +258,37 @@ const html = `<!DOCTYPE html>
   .tabs button { font: inherit; font-size: 13.5px; color: var(--ink); background: #1b2433; border: 1px solid var(--line); border-radius: 99px; padding: 4px 12px; cursor: pointer; }
   .tabs button.on { background: var(--gold); color: #1a1505; border-color: var(--gold); font-weight: 700; }
   .tabs .sep { color: var(--dim); font-size: 12px; align-self: center; margin: 0 2px 0 6px; }
-  /* the tree */
+  /* the tree (v88): left to right like the game's own tech tree: a column per era (or stage), circles with a picture */
   .wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); border-radius: 12px; background: #0e1420; }
   .tree { display: none; position: relative; width: max-content; min-width: 100%; padding: 0 0 14px; }
   .tree.on { display: block; }
   .tree .lead { padding: 10px 14px 0; margin: 0; max-width: 640px; }
-  .cols, .row { display: grid; grid-template-columns: repeat(${TR.BRANCHES.length}, 136px); gap: 0 10px; padding: 0 14px; }
-  .row.one { grid-template-columns: 1fr; }
-  .colh { font-size: 11.5px; color: var(--dim); text-align: center; padding: 10px 2px 2px; line-height: 1.25; font-weight: 600; }
-  .era { position: relative; z-index: 1; }
-  .era-h { margin: 14px 0 6px; font-size: 13px; color: var(--gold); border-top: 1px solid var(--line); padding-top: 8px; }
-  .era-h span { position: sticky; left: 14px; padding: 0 14px; }
-  .cell { display: flex; flex-direction: column; gap: 14px; align-items: center; padding: 4px 0; }
-  .cell.wide { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 14px 40px; }
-  .node { display: block; width: 126px; padding: 6px 7px; border-radius: 9px; font-size: 12.5px; line-height: 1.25; text-align: center; text-decoration: none; font-weight: 600; border: 2px solid; position: relative; z-index: 2; }
-  .node.green { color: #0b1a10; background: #7ee0a0; border-color: #a9f0c2; }
-  .node.yellow { color: #1a1505; background: #f5d76e; border-color: #ffe9a0; }
-  .node.red { color: #fff1ee; background: #b8443a; border-color: #ff8a7a; }
-  .node.loose { border-style: dashed; }
-  .node.abil { border-radius: 999px; }
-  .node.abil::before { content: '✦ '; }
+  .grid { display: grid; gap: 0; padding: 0 14px; position: relative; z-index: 1; }
+  .corner, .erah { position: sticky; top: 0; }
+  .erah { font-size: 11px; color: var(--dim); text-align: center; padding: 10px 4px 6px; line-height: 1.25; border-bottom: 1px solid var(--line); }
+  .erah b { color: var(--gold); font-size: 12.5px; }
+  .erah:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
+  .brh { position: sticky; left: 0; z-index: 3; font-size: 11.5px; font-weight: 700; color: var(--dim); padding: 14px 8px 0 0; line-height: 1.25;
+    background: linear-gradient(90deg, #0e1420 80%, transparent); border-top: 1px solid #1a2334; }
+  .cell { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #1a2334; min-height: 40px; }
+  .node { display: flex; flex-direction: column; align-items: center; width: 132px; text-decoration: none; position: relative; z-index: 2; }
+  .node .c { width: 66px; height: 66px; border-radius: 50%; border: 3px solid; overflow: hidden; display: flex; align-items: center; justify-content: center;
+    background: #1b2433; box-shadow: 0 2px 10px #0008; }
+  .node .c img { width: 100%; height: 100%; object-fit: cover; }
+  .node .c b { font-size: 26px; color: #fff1ee; }
+  .node .nm { margin-top: 5px; font-size: 12px; line-height: 1.2; font-weight: 700; color: var(--ink); text-align: center; max-width: 126px; }
+  .node.green .c { border-color: #7ee0a0; } .node.yellow .c { border-color: #f5d76e; } .node.red .c { border-color: #ff8a7a; background: #3a1a18; }
+  .node.green .nm { color: #bff3d2; } .node.yellow .nm { color: #fbe7a0; } .node.red .nm { color: #ffc4ba; }
+  .node.loose .c { border-style: dashed; }
+  .node.abil .c { border-radius: 30%; }
   .part-h { margin: 16px 14px 0; font-size: 16px; color: var(--violet); }
   .tag.abil { color: var(--violet); border-color: #4a3a6a; }
-  .node:hover, .node.sel { outline: 3px solid #fff; outline-offset: 1px; }
+  .node:hover .c, .node.sel .c { outline: 3px solid #fff; outline-offset: 2px; }
   .lines { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
   .lines path { fill: none; stroke: #5f7290; stroke-width: 1.6; opacity: 0.45; }
   .lines path.hi { stroke: #fff; opacity: 1; stroke-width: 2.4; }
   .tree.focus .lines path:not(.hi) { opacity: 0.12; }
+  .tree.focus .node:not(.sel):not(.near) { opacity: 0.55; }
   /* the card that opens on a tap */
   .back { position: fixed; inset: 0; background: rgba(3, 6, 12, 0.72); z-index: 50; display: none; align-items: center; justify-content: center; padding: 12px; }
   .back.on { display: flex; }
@@ -368,13 +398,15 @@ ${allInfo}
       for (const r of (n.dataset.req || '').split(' ').filter(Boolean)) {
         const m = at[r]; if (!m) continue;
         const a = m.getBoundingClientRect();
-        const x1 = a.left + a.width / 2 - box.left, y1 = a.bottom - box.top, x2 = b.left + b.width / 2 - box.left, y2 = b.top - box.top;
+        const ca = m.querySelector('.c').getBoundingClientRect(), cb = n.querySelector('.c').getBoundingClientRect();
         let p;
-        if (y2 > y1 + 4) { const k = Math.max(24, (y2 - y1) * 0.45); p = 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + k) + ' ' + x2 + ' ' + (y2 - k) + ' ' + x2 + ' ' + y2; }
-        else {   // side by side in one section: from the side of one to the side of the other
-          const right = b.left > a.left, sx = (right ? a.right : a.left) - box.left, ex = (right ? b.left : b.right) - box.left;
-          const sy = a.top + a.height / 2 - box.top, ey = b.top + b.height / 2 - box.top, m = (sx + ex) / 2;
-          p = 'M' + sx + ' ' + sy + ' C' + m + ' ' + sy + ' ' + m + ' ' + ey + ' ' + ex + ' ' + ey;
+        if (cb.left > ca.right + 4) {   // left to right (most lines): from the right of one circle to the left of the next
+          const sx = ca.right - box.left, sy = ca.top + ca.height / 2 - box.top, ex = cb.left - box.left, ey = cb.top + cb.height / 2 - box.top, k = Math.max(20, (ex - sx) * 0.5);
+          p = 'M' + sx + ' ' + sy + ' C' + (sx + k) + ' ' + sy + ' ' + (ex - k) + ' ' + ey + ' ' + ex + ' ' + ey;
+        } else {   // in the same column: from below one to above the other (round the side if it lies above)
+          const sx = ca.left + ca.width / 2 - box.left, ex = cb.left + cb.width / 2 - box.left, down = cb.top > ca.bottom;
+          const sy = (down ? ca.bottom : ca.top) - box.top, ey = (down ? cb.top : cb.bottom) - box.top, k = Math.max(16, Math.abs(ey - sy) * 0.4) * (down ? 1 : -1);
+          p = 'M' + sx + ' ' + sy + ' C' + (sx + 30) + ' ' + (sy + k) + ' ' + (ex + 30) + ' ' + (ey - k) + ' ' + ex + ' ' + ey;
         }
         d += '<path data-a="' + r + '" data-b="' + n.dataset.id + '" d="' + p + '"/>';
       }
@@ -386,7 +418,8 @@ ${allInfo}
     const t = shown(); if (!t) return;
     t.classList.toggle('focus', !!id);
     t.querySelectorAll('.lines path').forEach(p => p.classList.toggle('hi', !!id && (p.dataset.a === id || p.dataset.b === id)));
-    t.querySelectorAll('.node').forEach(n => n.classList.toggle('sel', n.dataset.id === id));
+    const near = new Set(); t.querySelectorAll('.lines path.hi').forEach(p => { near.add(p.dataset.a); near.add(p.dataset.b); });
+    t.querySelectorAll('.node').forEach(n => { n.classList.toggle('sel', n.dataset.id === id); n.classList.toggle('near', near.has(n.dataset.id)); });
   }
   function tab(name) {
     document.querySelectorAll('.tree').forEach(t => t.classList.toggle('on', t.id === 'tree-' + name));

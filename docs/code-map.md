@@ -4,14 +4,20 @@ Part of the notes (start at `CLAUDE.md`). Read this file when a request touches 
 the bullets for the systems you'll change in full. **To find where a name or a section lives, search
 `docs/code-index.md`** (generated from the code, always exact: file and line for every top-level name and section).
 
-## The parts (since v87)
+## The parts (since v87, grouped by subject since v88)
 
-Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts:
-`js/01-config.js` … `js/29-multiplayer.js`, then `game.js`, which now holds only the start (a copy someone sent,
-Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`). The
-parts are the old file in its old order, cut at its own section banners; put back together (each part without its
-4-line header) they are the old file byte for byte. The list, with what each holds, is the table at the top of
-`docs/code-index.md`.
+Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts in
+the old file's order. **In v88 (owner, 2026-12-03: "regroup by subject … only if it is superior") the same code was
+regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js`, then `game.js` (the start: a copy someone
+sent, Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`).
+Each part's second line says what it holds; the list is the table at the top of `docs/code-index.md`.
+How v88 was proved to change nothing: every top-level statement of the old parts is in the new ones exactly once (only
+the order of whole sections moved; two mixed sections were cut at a function: "moving troops between your
+territories" held shipments, handing land over, the nations' thinking and the territories' core, and "guns: range" held
+`researchTick` / `completeTech`); all 2,061 top-level names have identical values after loading; and `tests/perf_eq.mjs`
+plays the owner's three saved games (`owner-dec03`, `owner-lag`, `friend-freeze`) IDENTICAL old against new. Speed was
+the same within measuring noise (a few % either way). The one-off tools used are not kept; to regroup again, cut at
+section banners, keep load-time code after what it uses, and prove it the same three ways.
 
 **How the parts work together (rules for changing them):**
 - `index.html` loads them as plain `<script>` tags, in order, `game.js` last. They are not modules: **every top-level
@@ -27,10 +33,11 @@ parts are the old file in its old order, cut at its own section banners; put bac
   file keeps the name `game.js` on purpose: phones still running v86 or older look for `game.js?v=N` in the new
   `index.html` to know a newer version is out (`checkFresh`), and the sound loader and `checkFresh` read the version
   from the `game.js` tag.
-- **Where to put new code:** beside the system it belongs to (the code index shows where that is). The old file was not
-  strictly grouped by system (the launch pad card sits in part 20 with trade, the notifications in part 28 with the
-  tutorial), and the cut kept the old order on purpose, so that nothing changed. Moving code between parts is allowed
-  when it makes things clearer, but check the game is unchanged with `node tests/check.mjs --compare`.
+- **Where to put new code:** in the part of its subject (the code index's table says what each holds). Some small
+  pieces still sit beside the code that calls them rather than with their subject (search the index, don't guess).
+  Moving code between parts is allowed when it makes things clearer, but check the game is unchanged with
+  `node tests/check.mjs --compare`. Top-level code that runs at load (for example `resBox`, `underway`, used while the
+  config and the nations load) must stay in a part loaded before its first use.
 
 ## Order of the parts, by subject
 
@@ -46,16 +53,17 @@ parts are the old file in its old order, cut at its own section banners; put bac
    `treaties`, `alliances`, `fleetTarget`, `envoys`, and more. Map layers are typed arrays indexed by tile:
    `biome`, `owner` (1 = yours), `countryOf`, `aiOf` (nation id + 1; 0 = none), `building`, `depositOf`, `NET`
    (bit 1 = your road on this tile), `bridgeAt`, `landmass`. Tile index `i = y * W + x`.
-4. Then, in order (parts 03 to 29): map generation, territory layers, diplomacy opinions, roads and walls, logistics, research,
-   buildings, pushes and expeditions, military, the fleet, the simulation tick, rendering, other worlds and space,
-   input, HUD, computing and the in-game AI, inventories, walls part 2, gold and market, diplomacy part 2,
-   counter-offers, notifications, and **multiplayer** (`js/29-multiplayer.js`).
+4. Then, by subject (v88): territories, nations, diplomacy, trade, roads, settlements and buildings, logistics, research,
+   bridges, expanding and the military with walls, the fleet, razing, the tick and saving, rendering, the solar system,
+   megaprojects and missiles, worlds, space, input, the HUD and cards, computing and C.A.I.S., sound, the galaxy,
+   cutscenes, aliens, climate, the tutorial, notifications, **multiplayer** (`js/32-multiplayer.js`) and the **tech tree**
+   (`js/33-tech-tree.js`).
 5. `game.js` (last): the start, then `window.__game = { ... }` (exports used only by the tests), then `init()`.
 
 **Line numbers change all the time: find things by searching** `docs/code-index.md`, or the code for the names below
 or for the section banners (`// ======` blocks and `// ---------- title ----------` lines). The bullets below were
-written over many rounds and still say where things sit in the old file's terms ("just before the tutorial section",
-"end of file"): those places are the same, now spread over the parts in the same order.
+written over many rounds and some still say where things sat in the old single file ("just before the tutorial
+section", "end of file"): since v88 those places mean nothing; search the code index for the name.
 
 ### Code terms
 - **Country `C`** = one of your territories (see CLAUDE.md, section 1). Has `res` (stock), `people`, `cap`, power, `alive`.
@@ -389,6 +397,22 @@ written over many rounds and still say where things sit in the old file's terms 
   (`BLD_CODE` 34, sprite in `SVG`), new techs `mechanics`, `printing`, `railways`, `refrigeration`, `radio`, `orbital`
   (with `techFx` notes); `station` and the steam train now need `railways`; Radio in the envoy's `wire`; Refrigeration in
   the storage line of the economy step; Orbital in `navList`. Station colours: `myCol` in `drawStations`.
+- **Choosing research and the tech tree (v88):** `game.research` = `{ done, cur, pts, rate, gold, q }`; `q` is the line
+  (saved in `saveGame` / `loadGame` and the multiplayer state; cleared by creative mode). In `js/11-research.js`:
+  `researchTick(dt, gold)` never picks for the player: it starts `q[0]` when its requirements are done (and, for a
+  `UNI_GATE` tech, a university works); with nothing chosen, or a gated tech and no working university, `RS.rate` is 0
+  and progress is kept (`RS.idle`, `RS.blocked`); `RS.pace` = what research would run at now (the tree's estimates);
+  `researchPace(uni)`; `completeTech(id, quiet)` takes it off `q`, starts the next, and notifies (a `stay` notice "Choose
+  your next research" whose tap calls `openTechTree()` when nothing is next); `RQ_MAX` 3; `researchWhy(id)` (the reason it
+  can't be chosen, or ''), `chooseResearch(id)`, `unqueueResearch(id)` (also takes out what needs it), both in
+  `MP_ORDERS`; `researchFrac()`. Nations still use `pickTech`. HUD: `researchHtml` (the Build menu's `#research-box`,
+  "Tap here for the tech tree"), the Build button's label and its `pick` glow (in the notices part). In
+  `js/33-tech-tree.js`: `TECH_BRANCH` (each game tech's branch; `tools/render-techs.mjs` reads it from the game),
+  `TT_BRANCHES`, `TT_ERAS`, `TECH_ICON` / `techIcon(id)` (the sprite in the circle), `TT` (state), `ttLayout()` (column =
+  depth of requirements, rows by branch), `ttState(id)` (`done` / `cur` / `queued` / `open` / `locked`), `openTechTree(sel)`
+  / `closeTechTree()` (the `#techtree` overlay; Escape closes it, in the input part; while it is open `body.tt-on` hides the short messages, `#toast`), `ttDraw()`, `ttCard()` (picture
+  `techs/pics/g_<id>.jpg`, made by `tools/render-techs.mjs` from `techs/art10.js`), `ttTick()` (from `updateHud`),
+  `askResearch()` (a new game's first notice, from `start` in `game.js`; not for a Co-op guest). Test: `tests/r51pick.mjs`.
 - **Round 30 part 5 (v51):** `NAV` (count, reach, list), `navLeft`, `navCounting`, `navTrip(id)`, `navList(f)`,
   `navPick(id)`, `navArrived(f)` (from `stepFlight`), `navHud()` (`#nav-menu`, called each frame after `flightHud`; styles
   at the end of `style.css`); `f.nav = { t0, pick, open, fuel0, told, reopened }` (set in `launchRocket` when a computer
