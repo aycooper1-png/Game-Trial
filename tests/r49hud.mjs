@@ -1,12 +1,12 @@
 // 2026-12-03: the top bar keeps one height, and notices don't flicker. On the owner's game of 2026-12-03
 // (tests/fixtures/owner-dec03.txt), whose university used to close and send its notice several times a second.
 // Usage: node r49hud.mjs [port]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const raw = fs.readFileSync(new URL('./fixtures/owner-dec03.txt', import.meta.url), 'utf8').trim();
 const v = zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString();
 const seed = JSON.parse(v).seed, port = process.argv[2] || 8765;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 430, height: 932 }, hasTouch: true, isMobile: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

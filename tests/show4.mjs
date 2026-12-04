@@ -1,5 +1,5 @@
-import { chromium, devices } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, devices, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const mobile = process.argv[2] === 'm';
 const page = await (await browser.newContext(mobile ? devices['iPhone 13'] : { viewport: { width: 1440, height: 900 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));

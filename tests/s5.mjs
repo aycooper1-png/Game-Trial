@@ -1,5 +1,5 @@
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 } });
 const page = await ctx.newPage();
 const errs = [];

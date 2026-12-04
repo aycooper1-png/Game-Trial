@@ -2,9 +2,9 @@
 // seed); tap a star for its card, fly into its system, tap a world for its card (basic facts and resources, nothing about
 // technologies or aliens, nothing reachable); other systems' worlds move with the game's clock; Home brings you back and
 // closes the card. Usage: node r41galaxy.mjs [desk]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 const desk = process.argv[2] === 'desk';
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const p = await b.newPage({ viewport: desk ? { width: 1400, height: 900 } : { width: 390, height: 844 }, hasTouch: !desk });
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 const load = () => p.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 120000 });

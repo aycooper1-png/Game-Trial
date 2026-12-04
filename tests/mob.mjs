@@ -1,5 +1,5 @@
-import { chromium, devices } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, devices, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const ctx = await browser.newContext({ ...devices['iPhone 13'], defaultBrowserType: undefined });
 const page = await ctx.newPage();
 const errs = [];

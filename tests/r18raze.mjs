@@ -1,7 +1,7 @@
 // Round 18: deconstructing and aborting buildings, the C.A.I.S. that won't be switched off, troops from a fort,
 // a settlement taken down, a rocket whose landing pad is gone
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const phone = process.argv[2] === 'phone';
 const page = await (await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1300, height: 850 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));

@@ -1,7 +1,7 @@
 // Round 26, item 2: walls stop haulers (they go through a fortress or a gap left for an older road), they go faster
 // beside a wall, a road already there gets a gap, a new road can't be cut through a wall, and goods porters go round.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 await page.goto('http://localhost:8765/?seed=42'); await page.waitForFunction(() => !document.getElementById('loading'));

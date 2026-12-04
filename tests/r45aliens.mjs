@@ -4,12 +4,12 @@
 // and the nuke promise; firing a nuke breaks it and they leave for good. The Kraal's conditions; the warning odds by
 // telescope; a landing (scene), the swarm spreading and eating your land, forts fighting it, troops sent at the queen-hive
 // killing it, the swarm dying off; saved and loaded mid-swarm. Usage: node r45aliens.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const raw = fs.readFileSync(new URL('./fixtures/owner-lag.txt', import.meta.url), 'utf8').trim();
 const v = raw[0] === 'g' ? zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString() : Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
 const seed = JSON.parse(v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

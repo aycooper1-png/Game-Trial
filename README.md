@@ -4,13 +4,24 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 **▶ Play:** https://aycooper1-png.github.io/Game-Trial/
 
-**Working on the code (people or AI):** read [CLAUDE.md](CLAUDE.md) first (also at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md). It says how to handle a request (restate it and ask clarifying questions before coding), how the code is organised, how to test and publish, and the design decisions already made.
+**Working on the game (people or AI):** start with [CLAUDE.md](CLAUDE.md) (also at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md). It says how to handle a request, which notes to read, how the code is organised, how to test and publish, and the design decisions already made. The rules live there only, so they never disagree.
+
+The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
+
+**Contents.** For players: [Controls](#controls) · [What's in the game](#whats-new-compared-with-the-original-prototype) ·
+[Game modes](#game-modes) · [Multiplayer](#multiplayer) · [Sending your game](#sending-your-game-to-someone) ·
+[Haulers on request](#haulers-on-request-and-other-helpers) · [Taking things down](#taking-things-down-roads-bridges-round-18) ·
+[Launch pads](#launch-pads-missions-and-one-shared-queue-2026-12-02) · [Winning](#winning-and-getting-back-to-your-map) ·
+[Climate](#climate-seasons-weather-disasters-and-events) · [Alien encounters](#alien-encounters-the-velshari-and-the-kraal-swarm) ·
+[The galaxy](#the-galaxy) · [Tutorial](#tutorial) · [Sound](#sound) · [Creative mode](#creative-mode) ·
+[Flag](#your-domains-flag) · [The art](#the-art). The plans: [Design pages](#design-pages-all-the-plans-in-one-place).
+History: [what changed, round by round](docs/changelog.md).
 
 ## Handoff: start here if you are picking this project up with no memory of it
 
-This section is for whoever works on the game next (a person or an AI, including an AI that has lost its memory of
-earlier sessions). Everything needed to carry on is reachable from the links below. The **full** notes are in CLAUDE.md;
-this is the short version, checked against the code on 2026-12-03 (game version **v86**).
+The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
+[CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
+stand. It was checked against the code on 2026-12-03 (game version **v87**).
 
 **Every link**
 
@@ -18,9 +29,12 @@ this is the short version, checked against the code on 2026-12-03 (game version 
 |---|---|
 | The live game (what the owner plays) | https://aycooper1-png.github.io/Game-Trial/ |
 | Source code (all changes go here, branch `main`; pushing republishes the game in a minute or two) | https://github.com/aycooper1-png/Game-Trial |
-| **Handoff notes: read all of it before changing anything** | https://aycooper1-png.github.io/Game-Trial/CLAUDE.md (in the repo: `CLAUDE.md`; `AGENTS.md` points to it) |
-| This file (player guide + handoff) | https://github.com/aycooper1-png/Game-Trial/blob/main/README.md |
-| Test notes | https://github.com/aycooper1-png/Game-Trial/blob/main/tests/README.md (the full list of tests is in CLAUDE.md section 5) |
+| **Notes for whoever works on the game: start here** | https://aycooper1-png.github.io/Game-Trial/CLAUDE.md (in the repo: `CLAUDE.md`; `AGENTS.md` points to it). The rest of the notes are in [`docs/`](docs/) |
+| This file (the player guide, with this short handoff) | https://github.com/aycooper1-png/Game-Trial/blob/main/README.md |
+| Testing (the one-command check `node tests/check.mjs`, and every test) | [docs/testing.md](docs/testing.md) |
+| Questions waiting for the owner | [docs/open-questions.md](docs/open-questions.md) |
+| The 5-minute iPhone check (for the owner, after an update) | [docs/iphone-checklist.md](docs/iphone-checklist.md) |
+| What changed, round by round (player-facing) | [docs/changelog.md](docs/changelog.md) |
 | Send my game (packs a saved game into a link or file; opens one someone sent) | https://aycooper1-png.github.io/Game-Trial/save.html |
 | Tech tree (green in the game, yellow designed, red brainstormed; alien trees) | https://aycooper1-png.github.io/Game-Trial/techs.html · plain text: https://aycooper1-png.github.io/Game-Trial/techs/README.md · https://aycooper1-png.github.io/Game-Trial/techs/techs-all.txt · PDF: https://aycooper1-png.github.io/Game-Trial/techs/techs-all.pdf |
 | Alien designs (14 races; approved; the Vel'Shari and the Kraal are in the game as encounters, the rest parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html · plain copy: https://aycooper1-png.github.io/Game-Trial/aliens/ · https://aycooper1-png.github.io/Game-Trial/aliens/README.md · https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt · PDF: https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf |
@@ -30,386 +44,36 @@ this is the short version, checked against the code on 2026-12-03 (game version 
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Who the owner is:** not a programmer; plays mostly on an **iPhone** (Safari), sometimes on a desktop; cares about
-realism, consistency and fun. Talk to them in plain words, no code or function names.
-
-**How the owner wants every request handled** (their standing rules; CLAUDE.md section 0 has the details)
-1. For **every** new message: re-read **all** the notes (CLAUDE.md in full, the off-screen notes block at the top of
-   `index.html`, this README, `tests/README.md`) and **say in your reply that you did**. Exception: a short question that
-   changes nothing in the game (e.g. "what's the link?"): just answer.
-2. **Ask clarifying questions before writing any code**, quality over quantity: restate each numbered item in plain
-   words, then numbered questions (with an example and options (a), (b), (c) where it's hard to follow). Decide small
-   things yourself and say what you chose. **Wait for the answers.** Ask **follow-up questions** when an answer is unclear,
-   illogical or could hurt the game. A message that only gives answers or permission ("go ahead") means: build it.
-   Obvious bug fixes may go ahead without questions.
-3. Never silently undo a decision the owner already made (CLAUDE.md section 4); point out the conflict and ask.
-4. **Build in stages, test each stage** (Playwright scripts in `tests/`; look at screenshots at phone and desktop size).
-   Fix bugs you find on the way and mention them.
-5. **Update the notes as you go**: CLAUDE.md (code map, decisions in the owner's own words, tests, known gaps; mark every
-   number you chose yourself as the AI's), this README (what players see), the design pages when their subject changes
-   (`node tools/render-techs.mjs` after any technology change, `node tools/render-aliens.mjs` after any alien change).
-6. **Publish once per request:** raise the cache tag `?v=N` in `index.html` (both `style.css?v=N` and `game.js?v=N`;
-   **86** now), `node --check game.js`, commit, push to `main`.
-7. **Report** item by item in the owner's numbering, in plain words: what changed, what you tested and **what you could
-   not test** (a real iPhone, two real devices in multiplayer), side effects, numbers you chose. End with the game's
-   link **only when the game changed** (not in replies that only ask or explain).
-8. **Update these notes every time the game is updated** (owner's rule, 2026-12-03): every push that changes the game
-   also updates CLAUDE.md, this handoff (version and "Where things stand"), the player-facing part of this README, the
-   notes block in `index.html` when needed and the design pages whose subject changed, all in the same commit.
-9. Multiplayer parity: the second player must be able to do everything the host can (except creative mode); every new
-   player action goes in `MP_ORDERS`.
-
-**Technical must-knows** (details in CLAUDE.md sections 2, 3, 5, 6)
-- No build step, no server: `index.html` + `style.css` + `game.js` (one file of about 24,000 lines of plain
-  JavaScript) + `peerjs.min.js` (don't edit). Keep `game.js` to **ES2020** so older iPhones (iOS 13.4+) run it.
-- Saves live in the browser (`localStorage`). The owner sends games with **Send my game**; a payload starts with `g`
-  (gzip) or `j` (plain), base64url after it; CLAUDE.md section 3 ("Sending a game") says how to unpack and load one.
-- Testing: serve the repo (`python3 -m http.server 8765`), run `node tests/<name>.mjs`. The scripts' Playwright and
-  Chrome paths may need changing for your machine.
-- The top bar must never change height (phone and tablet boxes are a fixed size); don't use CSS `:has()` (older
-  iPhones lack it); give new card buttons a `tip` when their words don't say what they do.
-
-**Where things stand (2026-12-03)**
-- Latest work: v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
-  v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep (cheaper, on the
-  wheat to spare, partial wheat, on/off switch), v85 this handoff, v86 the rule that the notes are updated with every
-  game update.
-- **Waiting on the owner:** 13 questions about the next big projects (the yellow technologies, the other aliens in the
-  game, the orbital docking station, reaching galaxy worlds) are still unanswered (CLAUDE.md section 4, "Technology
-  pictures"); the questions on the tech tree page; nothing in the brainstorm is decided.
+**Where things stand (2026-12-03, v87)**
+- **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
+  v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
+  v86 the rule that the notes are updated with every game update, **v87 the notes and the code reorganised** (the game
+  plays exactly the same): the code is in 30 parts by system (`js/` + `game.js`), the notes are a short `CLAUDE.md` plus
+  `docs/`, and `node tests/check.mjs` checks everything in one command.
+- **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
+  game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
+  Nothing in the brainstorm is decided.
 - **Never checked on a real iPhone or between two real devices** (only in Chrome at phone size, and two tabs of one
-  browser): keep saying so in reports. The full list of open items is CLAUDE.md section 7.
+  browser): keep saying so in reports; [docs/iphone-checklist.md](docs/iphone-checklist.md) is the owner's 5-minute
+  check. The full list of open items is [docs/open-items.md](docs/open-items.md).
 
-The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
+## Controls
 
-## Design pages (all the plans, in one place)
-| What | Page (for people) | Plain copy (for any AI) |
+| Desktop | Phone | Action |
 |---|---|---|
-| **Tech tree**: every technology, green = in the game, yellow = designed and refined, red = brainstormed; each alien people's own tree | https://aycooper1-png.github.io/Game-Trial/techs.html | https://aycooper1-png.github.io/Game-Trial/techs/README.md (also `techs/techs-all.txt`, `techs/techs-all.pdf`) |
-| **Alien designs** (approved, parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html | https://aycooper1-png.github.io/Game-Trial/aliens/ (and `aliens/aliens-all.txt`, `aliens/aliens-all.pdf`) |
-| **Brainstorm** of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html | the same page (plain HTML, no script) |
-| **Climate, weather, seasons, disasters and events** (the design, with the science; built) | https://aycooper1-png.github.io/Game-Trial/weather.html | the same page (plain HTML, no script) |
-| **Galaxy preview** (its rules in the About panel) | https://aycooper1-png.github.io/Game-Trial/galaxy.html | the About panel of the same page |
-
-**These pages are kept up to date with the game**: when something from them is built, its page says so (on the tech tree
-it turns green).
-
-## The tech tree (design page)
-Every technology on one page, by era (Ancient to Galactic) and branch (society, economy, transport, military, science,
-space, other worlds, aliens), with lines showing what each needs. **Green** = in the game now (read from the game itself),
-**yellow** = designed and refined but not in the game yet (pictures, numbers, real science), **red** = brainstormed, not
-refined yet. Tap one to see everything about it; tap outside or ✕ to close. Each alien people has its own tree (buttons
-above the tree), some with an ability tree too; the monsters have ability trees only (abilities they gain as they grow,
-stronger with age). Every alien technology and ability has pictures. The alien technologies humans can get also stand on
-the human tree, apart from its lines.
-https://aycooper1-png.github.io/Game-Trial/techs.html
-
-## The galaxy
-Beyond the solar system you see only as far as your telescope lets you. Without one you can't zoom out past the
-solar system. Research **Optics** (after the Printing Press) and build a **Telescope** on your home world (Build → Space;
-one only); tap it to upgrade it in place as you research:
-
-| Level | Needs | What you can see |
-|---|---|---|
-| Telescope | Optics | the ~500 nearest stars; their planets too far to make out |
-| Radio telescope | Radio | the whole galaxy: ~700 of the brighter and nearer stars; planets round the 6 nearest, seen from afar |
-| Radio array | Electronics | every star; planets in the nearer half of the systems, full detail for the nearest eighth |
-| Great telescope | Computing | every planet; full detail for the nearer half |
-| Observatory | Q.C.A. | every star and full detail on every world |
-
-"Seen from afar" cards give what an astronomer could measure from here (its kind, orbit, year, size, mass and rough
-temperature); air, water, life, hazards and resources need full detail. Creative mode sees everything.
-The galaxy holds about 1,000 stars, our solar system a third of the way out in a spiral arm. Tap a star to fly into its system and see its card; tap a world for its facts and resources. Their
-worlds move round their stars on the game's clock. None of them can be reached yet. Home, Map or Return to map bring you
-back. The same galaxy (same map) is shared by both players in multiplayer, and the galaxy cutscene shows it.
-The Moon is now a bit smaller than before (0.83 of your home world's width), still a very large moon; older games' Moon
-colonies are moved in to fit.
-The first time you open the game on a device, it shows you where you are: out to the whole galaxy and back to the
-Earth, with words from Blaise Pascal across the bottom of the screen.
-Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
-
-## What could come next (brainstorm)
-Ideas for further layers of content once the current projects are done (life in your towns, weather and disasters, named
-leaders and spies, governments, deeper war, exploring the galaxy, new megastructures, more ways to win). Nothing decided:
-https://aycooper1-png.github.io/Game-Trial/future.html
-
-## Climate, seasons, weather, disasters and events
-Each world has its own climate, worked out as real climate is: from how it spins, how far it tilts, its air and its seas
-(design and science: [weather.html](https://aycooper1-png.github.io/Game-Trial/weather.html)).
-- **Climate bands.** On your home world the equator runs across the middle of the map and the poles are at the top and
-  bottom: equatorial, tropical, the dry belt, temperate, subarctic, polar. **Maps made from now on** get biomes inside the
-  grassland (rainforest, savanna, temperate forest, taiga, tundra, dry scrub) and deserts where real ones form (the dry
-  belts round 20–35°, deep inside continents, behind mountains, with a few left to chance). Games saved before keep their
-  map as it was; their seasons and weather start in spring. Tundra is too cold for wheat; taiga and scrub grow less;
-  rainforest a little more, but it is slow to clear and to cross.
-- **Seasons** last **8 minutes** (a 32-minute year); the top and bottom halves have opposite seasons, the tropics have wet
-  and dry seasons instead, and Aries' year is nearly twice as long. The badge in the top bar shows the season where you
-  are looking; tap it for the forecast and the climate map. Wheat follows the season (temperate: +15% summer, +25% at
-  harvest, −40% in winter; the subarctic −80%); snow spreads from the poles in winter and slows haulers off the road; spring
-  mud too; sowing is quicker in spring; attacking in snow costs a fifth more; northern ports freeze in winter (steamships
-  and later break the ice); nations wait for spring before starting a war in the snow. A **Granary** (Build → Housing,
-  wood 30, stone 20) stores 150 more wheat.
-- **Weather** forms where it would: rain and snow in the temperate bands, thunderstorms over warm land, hurricanes over warm
-  tropical seas (they curve towards the poles and come ashore), tornadoes on spring grassland, blizzards, coastal fog,
-  heatwaves, desert sandstorms, monsoons; on Aries dust devils, dust storms and carbon-dioxide frost (rain once it is
-  terraformed far enough); none on the Moon. Rain helps fields, heat hurts them, storms slow boats and propeller planes,
-  blizzards ground planes, sand and snow slow haulers and troops. It's the same weather for both players in multiplayer.
-- **Disasters** (never on **Peaceful**, none in a new game's first 20 minutes, about one every 15–20 minutes): volcanoes
-  (smoke first; lava destroys what's on its slopes; ash halves the harvest downwind, then the soil is rich for years),
-  earthquakes (moonquakes and marsquakes too; a big one under the sea sends a tsunami), floods on low coasts, wildfires
-  (rain and roads stop them; send troops from the notice), droughts, hurricanes and tornadoes, **meteors** (on every world,
-  far more often on the Moon; they destroy what they hit and leave a crater, sometimes with metal in it), solar storms
-  (computers, the C.A.I.S. and self-driving and electric haulers stop for a minute or two) and Aries' planet-wide dust
-  storms. **Damaged buildings** stop until your haulers bring a tenth of their price in stone and wood to mend them;
-  settlements are hurt and mend; volcanoes and meteors destroy outright. Computer nations suffer them too.
-- **Events** every 8–12 minutes: a bumper harvest, pests, a comet (research +10%), migrants, a strike, a shipwreck,
-  bandits, a gold rush, a nation asking for help after a disaster, and a strange signal (with a great telescope).
-- **New technologies:** Meteorology (forecasts, hurricane paths), Seismology (quake warnings), Quake-proof Building,
-  Weather Satellites and Radiation Shielding. The C.A.I.S. fills granaries before winter, and seeds the clouds in a drought.
-
-## Alien encounters: the Vel'Shari and the Kraal Swarm
-Two of the alien designs below now turn up in the game, rarely, and only when your game has gone a certain way. Once the
-conditions hold, there is a small chance in every 10 minutes of play, rising, so that it happens within the hour.
-- **The Vel'Shari** (star merchants) come when you have **every technology**, colonies on **the Moon and Aries**, at
-  least **two computer nations still trading with you** lately, and **20 trades** behind you. A scene shows their ring
-  appearing out of nowhere over your world; one of them is beamed down into your main territory, with a **"!"** over his
-  head. Tap him to trade: three **rare goods very cheaply** (beamed straight down), and **deals sealed over a contract
-  crystal**: rent **hover-porters** (no roads, ports or pads; they fly between worlds, a small rocket's load each),
-  **star charts** (your telescope sees everything), a **timber pact**, a **brokered peace**, and once, **information**
-  (a warning, and then either a payment for promising never to use nuclear weapons, or an offer to buy some of your
-  haulers). **Break a deal (back out, miss a delivery, break the promise) and they leave for good.** Haggling works, but
-  they remember. Keep your word long enough and they offer the **🌈 Shiny Whatchamacallit** (up to 10, very expensive;
-  tap it in the corner of the top bar), and, if the Kraal are loose, **their legions** (very expensive, and very likely
-  to win).
-- **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
-  and Aries**, **fired two nuclear weapons** and kept **2,000 haulers**. Your astronomers may see the hive-asteroid coming
-  ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
-  more often on worlds with thin or no air, anywhere on that world's land, and the scene shows exactly where. Then the swarm spreads, faster the more it holds, eating everything on the
-  land it takes (yours and the nations'): it bridges water with its own bodies, eats walls with acid and tunnels under
-  them, drags passing haulers underground, and lays eggs in the troops and haulers it wounds, which hatch inside your
-  land. In a creative game it also breeds faster after every meal and drags soldiers out of surrounded ranks. Your forts
-  and bases near it fight by themselves; **tap the swarm** to send troops into it or **at its queen-hive**: only killing
-  the queen-hive (or a nuke on it) ends it. Left alone, a grown queen-hive throws another hive-asteroid at another world.
-  The ☣ count in the top bar takes you to it.
-Scene previews: https://aycooper1-png.github.io/Game-Trial/?cutscene=velshari and ?cutscene=kraal
-
-## Alien designs (saved for later; the Vel'Shari and the Kraal now appear as encounters)
-Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
-are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI
-refining the game should read them first whenever aliens, deep space or late-game invasions come up, and keep to them
-unless the owner asks for a change.
-
-- **The design page:** https://aycooper1-png.github.io/Game-Trial/aliens.html (pictures drawn live; best for people)
-- **For any AI:** https://aycooper1-png.github.io/Game-Trial/aliens/ (no scripts), all of it as one text file:
-  https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt , or as one PDF with every picture:
-  https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf . Every picture is also described in words, so AIs
-  that can't open images can still follow it.
-- **The races:** intelligent life: the Vel'Shari (star merchants), Lumen (living lanterns in a gas giant's clouds),
-  Stoneborn (heavy-gravity miners), Mycelari (a thinking fungus), Thalassi (thinkers in an ocean under the ice),
-  Skaari (feathered raiders), Arbiters (the keepers of galactic law, from the creative-mode cutscenes); other
-  intelligences: the Remnant (a machine mind), the Choir (living plasma in a star), the Archive (minds uploaded into a
-  Matrioshka brain); monsters: the Kraal Swarm, Void Leviathans, the Gravemaw, the Bloom.
-- **Each race has:** what they look like, how they'd look in the game zoomed in, on the map and in space, their home,
-  their technology, what they could do in the game, and why they could be real (the science).
-- **Rules already decided:** no aliens inside the solar system (they're found in deep space and on far planets; a
-  generated galaxy is planned); late-game invasions as special events; all scientifically possible in theory; in-game
-  views drawn from straight above. The owner's reference pictures (made with ChatGPT and Gemini) are on each card.
-- **The full design history and decisions** are in CLAUDE.md (section 4, "Aliens, step 1" to "round 5").
-- **Still to decide later:** how and when each race shows up in the game, then other space techs such as the orbital
-  docking station.
-
-## Game modes
-Pick one when you start a new map, and change it any time from the Command menu (Mode):
-- **Peaceful:** no wars at all, for anyone. The nations still race you for land, trade and tech.
-- **Easy:** slow, mostly peaceful nations. They leave diplomacy to you, and seldom side against you in your wars.
-- **Normal:** sensible nations that plan, trade and make some diplomacy of their own.
-- **Hard:** sharp nations. They pick their moments, strike where you're weakest, deal shrewdly, and invest heavily in armies and fortresses. Advanced ones run their own central computers.
-- **Murder mode:** as sharp as Hard, but every nation dislikes you, they seldom fight each other, and they readily ally against you.
-
-## Multiplayer
-Play with one friend: **New map → 🎮 Multiplayer**, then:
-- **Host a game:** pick how you play (Rivals or Co-op) and how the other nations behave, and tap **Start game**. You get a **6-character game code** (tap it to copy). The game waits until your friend is in, then starts for both of you.
-- **Join a game:** type the code your friend's game is showing and tap **Join**. That's all: the code carries the map and the settings. (The host's screen also offers a link to send instead, which does the same thing.)
-
-If the connection drops, the game says so in a strip at the top and **reconnects by itself**: nobody has to reload. In Co-op the second player's game waits while the line is down; in Rivals each realm carries on. If the host reloads their page, the same code reopens the room and the friend is taken back in automatically. Where the phone allows it, the screen is kept awake during a multiplayer game (a sleeping phone drops the line).
-- **Rivals:** your friend plays a full realm of their own (taking over a nation's land), with everything you have: farms and industry, research, vehicles, armies, colonies and space. Each browser runs its own realm and the two stay in sync every couple of seconds; you see each other as a nation and can go to war, make peace or trade. Their game saves on their own device, so the same link brings their realm back.
-- **Co-op:** you both command one shared empire. Either of you can give any order, and you both see the news.
-- The two browsers connect directly, through the free PeerJS matchmaking service (bundled, no game server). The host's game runs the world, so the host keeps the game open on screen (in a hidden desktop tab the game keeps going, but slower; a phone that is locked or switched to another app freezes the game until you come back, and then reconnects). If the friend drops out, the same code (or link) brings them back. In Rivals their realm waits, unchanged, until they do; after 45 seconds away the computer looks after their nation.
-- **If it won't connect:** both players need the newest version (close the game's tab and open it again). A few networks (some mobile carriers, school or office Wi-Fi) block direct connections between devices; if "Still connecting…" goes on and on, one of you should try a different Wi-Fi or mobile data.
-- **Limits:** the two realms sync every couple of seconds, so the other player's land and buildings can jump a little. Computer nations raid only the host, and their offers go only to the host. Only the host can change the game mode or switch on creative mode.
-
-## Haulers on request, and other helpers
-- **Request porter** (on any settlement's card; the button names your current hauler model): after you confirm, one of your haulers comes over to stay and work around that settlement. It comes from the nearest place where haulers are standing idle; if none is idle anywhere, from the territory whose haulers have the least waiting for them (it sets down its load first). Never a territory's last hauler. It walks or drives if it can; otherwise it rides: the train when that is quicker than the road, a boat rather than a plane between territories, and a rocket (launch pad to landing pad) between worlds.
-- **Upgrades:** a hauler takes the upgrade you ordered whenever it stops in a settlement with nothing on its back, whatever it came for (to load, to unload, or to wait): a couple of seconds in the workshop for each model, then it carries on.
-- **Importing for troops and haulers:** if a territory can't afford to **hire troops** or **buy a hauler** and your other territories can send what's missing, the button says "(import…)" and asks you first, just as for buildings. The goods travel like any import, and the troops are hired (at the price shown when you asked) or the hauler bought when the last of them arrives.
-- **Connect to road** is offered on every building that isn't on a road (and, from round 28, as a second road to a spot you pick). The nearest road reaches roads and settlements up to 90 tiles away (the road just costs more stone); when no road can be laid, the button is greyed and says why.
-- Messages fit your situation: with a single territory, nothing talks about goods being "shipped in"; the game says plainly what you're short of.
-
-## Taking things down, roads, bridges (round 18)
-- **Deconstruct** (on any building's card): after "Are you sure?" (which shows what you get back), you get **half of everything it cost**, upgrades included. A hauler carries it to the nearest settlement, then the building comes down in a dust cloud (3 s for early buildings, 4 s industrial, 5 s space age). A settlement's goods are carried to your other settlements first and its people move to them if there's room; its roads stay. A territory's last settlement can go too: the land stays yours, empty. A fortress's troops march to the nearest fortress or base (with none, they stay in the settlement nearest your enemies, which then defends with them). Boats, trains and planes of a port, station or airport carry on from your others; with none left they wait, unused. **Planes in the air when your last airport goes** crash-land: 13% survive and wait on the ground (tap one to scrap it), and a porter brings them to the next airport you build.
-- **Rockets** whose landing pad is gone land on another pad on that world, else fly back; with no pad anywhere they try open ground: 2% (Mk I) to 10% (Mk IV) survive, up to 30% with a C.A.I.S. drawing lots of power.
-- **Abort** a building under construction (or an upgrade): what was already delivered comes back at half, once a hauler has carried it off; loads on the way are set down at the nearest settlement; gold spent rushing is lost.
-- **The C.A.I.S. won't be switched off** while it holds all of the power. Keep trying and it gets nastier, then tells you exactly what it thinks of how you've played. Play well enough and it begs instead, and you may spare it or flip the kill switch.
-- **Roads:** tap a road (zoomed in) and it lights up green: **Expand** adds a lane (up to a three-lane highway, half a stone a tile per lane), **Delete** removes it. A deleted road between settlements doesn't come back until you rebuild it from either settlement's card; a road out to a building gives back half its stone. A C.A.I.S. with Road restructuring and at least 75% of the power may take away little-used roads that have a way round.
-- **Resource buildings** can only be placed where they have something to harvest that no other collector (even one still being built) already claims; farms need green land or desert. A collector left with nothing to work gets a red **!**. **Desert fields** spread three times more slowly and give half the wheat (terraforming turns them green).
-- **Bridges** (tap one): a basic bridge takes road haulers or trains, not both at once: they take turns (whoever has waited 20 s goes next), and both give way to troops, who pause every 20 s to let the others across. **Upgrade** it (its stone again, plus 2 iron a tile) and everything crosses at once, both ways. **Connect to road** lays a road over it from your nearest settlement (paid in stone); a brand-new settlement whose nearest neighbour is a bridge gets a road over it for free. **Deconstruct** gives back half its stone, once the traffic on it has crossed.
-- **Airless worlds** (until they're terraformed): your porters and horses wear little space helmets, carts get metal wheels and trucks become space buggies. Same speed and loads.
-
-## Winning, and getting back to your map
-- **Every rival on the planet beaten:** a congratulations message tells you so, and what it says depends on how you got there, from hopeful to ominous. The game goes on: there are more technologies, and other worlds, to reach.
-- **Return to map:** if your world has been off the screen (or just a dot) for 30 seconds, a **⟲ Return to map** button appears at the top right. Tap it to go back to where you were. A game saved while looking at empty space reopens over your land.
-- **Creative mode** shows a red **"Creative mode ON · tap to switch off"** button at the bottom while it's on.
-
-## Round 20: the big debug
-A bug-hunting round, no new features. Among other things: **Home** and **Map** always bring your land back (and close
-the Command panel on a phone), even from deep space or while flying a rocket; a touch the phone forgot to report no
-longer makes the map ignore you; the page itself can no longer be pinch-zoomed by accident on an iPhone; looking at the
-Moon or Aries before settling there no longer wrecks your save; silicon refineries and cobalt mines now actually
-produce; offers from nations stay on screen until you answer; a building's card never grows taller than the screen;
-picking a colony's landing site has a **Cancel** button; and in co-op the second player's expeditions, colony ships,
-defence settings, warhead choice and C.A.I.S. settings now reach the host's game.
-
-## Peace holds (2026-12-03)
-- After peace is made, a nation keeps it for **5 minutes** before it may declare war on you again (it used to be able to
-  declare war again within seconds). Your troops no longer march to take back a fortress a nation captured while you're
-  at peace with it (that broke the peace by itself).
-
-## Launch pads: missions and one shared queue (2026-12-02)
-The launch pad's card was rebuilt to be much simpler. **There are no pad modes any more** (no Launch / Freight switch, no
-Pause): every rocket job is a **mission**.
-- **On a pad's card:** at the top, the mission this pad is loading, fuelling or launching (**NOW**, outlined green, with
-  its fuel bar), then its next mission (**NEXT**, outlined yellow). Below them, the **queue**: every mission waiting for
-  any of your launch pads on that world, numbered, in a scrolling list. As soon as a pad has room, it takes the first
-  mission of the queue.
-- **Reorder** by dragging a mission's **≡** up or down. A mission can go as high as a pad's NEXT slot, never into NOW.
-  **✕** takes a mission off (a megaproject's load pauses that project).
-- **Build…** opens the space station (one mission), the **Dyson swarm** and the **Alcubierre drive** (one mission per
-  load, shown as "Dyson swarm construction · load 4/10"), with Pause, Resume and Cancel for a project under way.
-- **Colony ship…** lists the worlds you can settle. Once you have reusable rockets it asks: an **ordinary colony ship**
-  (a one-way rocket) or a **big settler ship** (uses up a reusable rocket, with a full hold of goods you choose). Then
-  you pick the landing spot, and the mission joins the end of the queue.
-- **Fly the rocket** still skips the queue: you take the pad's rocket now and its NOW mission waits as NEXT.
-- **Missions the game adds by itself** (marked **AUTO**): supplies for your space stations, and supplies between your
-  worlds whenever one is short of what another can spare (by the old rules).
-- **Shared queues:** all your pads on one world share its queue. A megaproject's loads are shared with another world
-  only when it can reach the project about as easily (within 25%): the Dyson swarm's loads go from home and the Moon.
-- **Which rocket:** a space station and an ordinary colony ship need a one-way rocket; supplies between worlds and a big
-  settler ship need a reusable one; a station's supplies and a megaproject's loads take either (a reusable one once you
-  have them). The rocket factories build what the missions are waiting for, and **stop making reusable rockets** once
-  there are enough to keep up with the missions or as many as your launch pads.
-- The general information (road, fuel source, the rockets) is hidden under **ⓘ About this pad**.
-- **Rocket factories (v81):** one **on/off switch** on any rocket factory's card turns off every rocket factory of yours
-  on that world (no rockets made, no power used; a half-built one waits). They make reusable rockets only while a pad
-  waits for one and none can come; before building one, an **idle rocket on another world is called back**, carrying
-  what this world needs.
-- **Sharing between worlds (v81):** when a world is low on something (under 30% of its storage) and another has plenty
-  (60%+), an AUTO supply mission carries it over. Not often at first, more often the closer the worlds, the more techs
-  you have and the fuller the stores. A world crowded with idle reusable rockets sends them out with goods until things
-  even out.
-
-## Round 30 (first part): bridge ends, calling boats, couriers
-- **Bridges:** each end has its own **Connect the north/south/east/west end** button: a road from that end to the nearest road or settlement on its side, paid by that side's territory. The first end connected also lays the road over the deck.
-- **Request boat / train / plane** on a port's, station's or airport's card: one idle vessel moves over from another of your routes that can spare one (each route keeps at least one), and is on its way for as long as the trip takes. Trains only come along rail lines that are connected to this one.
-- **Diplomacy couriers** (see Couriers below): you can see your message travelling, the answer comes when the courier is back, and computers make it instant.
-
-## Round 29: reusable rockets, freight pads, settling with a big rocket
-*(Freight pads and the pause menu were replaced on 2026-12-02 by launch missions, above; the big settler ship is now in Colony ship….)*
-- **Reusable rockets work like boats between ports.** Once a world has a launch pad or landing pad of yours, they fly back and forth by themselves. They carry whatever your territories asked for first, then fill the rest of the hold with what the destination is short of, and only take off full (as full as home can spare). If a world has just one pad, they land there and the goods are passed on to your other territories on that world.
-- **Pausing a pad** that has a reusable rocket on it puts its load back in stock and shows a short menu:
-  - **Let a one-way rocket use the pad**: the reusable rocket waits beside the pad and goes back on once the one-way rocket has flown.
-  - **Settle on the Moon / Aries with this rocket…**: choose the goods (Fill with wheat, Fill with building materials, Fill with everything, or Custom), tap the landing spot, and confirm "This will consume this rocket". It carries 40 settlers, a full hold, and half of what the rocket cost. It won't come back. Landing in one of your own territories adds everything to it.
-- **Make it a freight pad**: the old "reusable rockets only" button. A freight pad turns teal and only ships goods with reusable rockets.
-- A colony ship landing in a territory you already have no longer builds a free greenhouse farm (only brand-new colonies get one).
-- The tutorial's advanced part has a new step on reusable rockets.
-
-## Fixes (after round 28)
-- **Only one copy of your game saves.** If the game is open in two tabs (or an old tab is still around), the one opened last keeps saving and the older one stops, with a message and a **Reload** button. Before, an old tab could save its older game over your newer one, so a whole session of progress could seem to vanish.
-- Roads out to single buildings keep their extra lanes after a reload (they used to drop back to one lane), and a road rebuilt after a war comes back as wide as it was.
-
-## Round 28: roads where you want them, trains for imports, hungry haulers
-- **Connect to road** now asks how: **Nearest road** (as before) or **Select location**. With Select location a circle shows the 30 tiles around the building. Tap any of your roads, buildings or settlements inside it (near is good enough: the closest one to your finger is picked). A dashed line shows where the road will run, with its price in stone, and you **Confirm** or **Cancel** in the banner at the top. A building can have one of each. A choice that can't be done is greyed out, with the reason.
-- **Goods between your territories take the train (or boat) when that's better.** For every import and every automatic delivery the game compares walking all the way with a hauler carrying the goods to the station, the train taking them across, and the other territory's haulers taking them on from there. It counts how soon the goods arrive, how long the haulers are kept busy (a hauler freed early goes and fetches more), and the fuel used. Fuel counts for little while a territory has plenty and for a lot when it's nearly out. Planes are only used when they're clearly better. If the far territory has no haulers of its own, one rides along and stays. Goods left waiting at a station whose train can't run (no fuel at either end) go on by road after 20 seconds.
-- **Haulers eat more when they move.** A porter carrying a load eats about three times what it eats standing still; horses and caravans more still; truck drivers only a little more. Self-driving haulers eat nothing.
-
-## Round 27: a big game runs lighter
-Zoomed out over a big realm the map took about a tenth of a second to draw, mostly because of the planes' shadows. Each
-shadow was being recoloured from scratch on every frame. Shadows are now made once and reused, and they look the same.
-Zoomed out, the map now draws two to three times faster. Haulers and troops also work out their routes faster, and the
-game no longer throws away routes it has already worked out every time the road network is tidied. One real bug was
-fixed too: a colony on the Moon or Aries could make your walls at home stop blocking haulers for a while.
-
-## Round 26: walls, peace, answers, rockets and a tidier C.A.I.S.
-- **Troops behind a wall** (with "Forts defend by themselves"): when enemies invade land on the far side of one of your walls, the wall's troops weigh themselves against them. Clearly stronger, they go out if there are 15 or more tiles beyond the wall there; about as strong, only if there are 30 or more; weaker, they stay on the wall and in its forts. Anything you've built out there (a road counts) makes them go out, unless they're weaker. Held at the wall, they let the enemy come up to it and don't go back for that land. Forts without a wall work as before.
-- **Walls stop haulers.** Porters, carts and trucks (and the nations' trade porters) can't cross a wall: they go through its fortresses, or through a gap left where a road ran before the wall was built. Right beside a wall they move almost as fast as on a road (70%). A new road can't be laid through a wall, only through one of its fortresses. Troops still cross walls as before.
-- **Peace means peace.** When a war ends (peace or surrender), every attack on that nation is called off and the troops head home. Missiles and shells already in the air still land, but don't start the war again. Land handed over in a surrender or a deal no longer restarts the war either.
-- **Clear answers.** When a nation answers you (a trade, a gift, a request for goods, a treaty, an alliance, peace), the answer stays on screen until you tap it, with their reason and what happens now (for example "the goods are on their way" or "their opinion of you: +6"). Each nation's panel lists its last few answers.
-- **Rocket factory.** Rockets are built at a **rocket factory**, never on a launch pad. Pick the kind on its card (one-way, or reusable once researched; the other kind is greyed) and press **Make one**; it also builds each launch pad's first rocket, and the rockets a pad's job needs, by itself. Finished rockets wait at the factory until a hauler carries one to an empty pad (a reusable one is towed). It uses 8 MW and works slower short of power. *(The OCCUPIED banner and the rest of this pad text were replaced on 2026-12-02 by launch missions, above.)* A one-way rocket costs 100 iron, 5% less with an M.C.C.S., 10% with a Q.C.A. and 15% with a C.A.I.S. in that territory. Every button on a launch pad's card says in small print what it does. A pad supplying a station or building the Dyson swarm or Alcubierre drive is **Occupied**: its other buttons are greyed, and each load goes up on a rocket from the factory. Once you have reusable rockets, those loads fly with them from any pad, and the rockets come back to be used again. A megaproject can be **paused** (it stays half built, and a half-built swarm keeps its power) or **cancelled** (it self-destructs in a blast: nothing comes back). A finished one can be dismantled: with reusable rockets you can bring it down for half its cost, or blow it up.
-- **Launch pad job list and modes** *(replaced on 2026-12-02 by launch missions, above)*. A pad was either **Launch** (one-way rockets) or **Freight** (reusable rockets shipping goods): one switch at the top of its card. In launch mode every job (a space station, a colony ship, supplying a station, a megaproject's loads) joins the pad's list and goes when the pad's rocket is fuelled; supplying and megaproject loads take turns with the other jobs. Move a job up with ↑, take it off with ✕. Flying the rocket yourself skips the list. All of this works on every world (the Moon, Aries…): factories there make one-way rockets, pads have the switch and the list, colony ships can go from one world to another, and you can fly a rocket by hand from there. Space stations still go up from your home world only. **Freight between worlds:** every freight pad gets a reusable rocket built for it (when you have the resources), one rocket a pad. Rockets carry goods from any world to any other, going where a world is short of something another can spare, and wait on their pad when nothing is needed. A rocket isn't tied to a pad: when it lands it is towed to any free pad there.
-- **Chip factories** have an on/off switch (it works for all of a territory's chip factories, from any of their cards), so silicon can pile up when you want it to. With a central computer you can also have them **stop at** a number of chips, and with the next upgrade **keep** a reserve of silicon. Switched off or paused, they draw no power.
-- **The C.A.I.S. builds collectors sensibly:** one on each cluster nobody works yet, placed to reach as much of it as possible (a second only on a big cluster with a good part still out of reach), farms only when the territory really produces less wheat than it eats, and it takes down collectors that have nothing left to work or whose ground another already covers. The computer nations put one mine per iron cluster too.
-- **The C.A.I.S.'s walls** (Hadrian's Gambit) go up as one line of forts and wall along the border facing the nations, no zigzags. A new line only goes up once your border has moved well past the old one (25 tiles where an enemy is close, otherwise 30 to 60, sooner where the land is thin). Land facing open country or the sea gets a wall only if a nation lies that way, and after the rest. Walls already built stay as they are.
-
-## Round 25: creative mode has consequences
-Switching creative mode on now asks first, sternly: the world will remember. If you go ahead, a short scene shows the
-world noticing. Come back later to a world still in creative mode and the rival nations' kings rise against you: the
-game gets harder (two difficulty levels up, or straight to Murder mode when only one rival is left) and every rival
-nation allies against you and goes to war with you; good diplomacy can still win some of them back over time. It gets
-worse the second and third time, and after the third there is no turning back: the next time you open that world,
-an alien warship wipes you off the face of the earth. If you had already conquered every rival, something far
-bigger notices instead. After either alien scene the old world is gone and you start a new one. The scenes can't be
-skipped, each plays once per game, the game pauses while they play, and in multiplayer both players see them (an
-alien scene ends the multiplayer game for both). The flag and colour editor can now also **rename** a territory: the
-scenes call you by your main territory's name.
-
-## Round 24: big games run lighter
-The game now does much less work for the same result, especially in big realms and with colonies on other worlds:
-haulers choose their jobs far faster, the land is only recounted when it has actually changed, switching between
-worlds no longer throws away what the game had worked out, and the map skips drawing things that are off screen.
-While you aren't moving the camera, the road, rail and air route lines are kept as a ready picture instead of being
-drawn again every frame. Everything plays exactly as before. One small visible change: labels for things off screen
-no longer pile up along the edges of the screen.
-
-## Round 23: the "frozen" game
-A friend's game froze a few minutes after he bought a lot of porters. With his game in hand the cause was found: the
-way porters work out a path round a coast could go round in circles and give up on places it could actually reach, so
-with hundreds of porters looking for work at once the game stopped for over a minute at a time. That's fixed, and big
-fleets can no longer hold up the game: his game now runs smoothly where it used to stop.
-
-## Sending your game to someone
-**Command → 📤 Send my game** makes a link to your game exactly as it is now, to send by WhatsApp, text or anything else
-(for example, so someone can look into a problem). If your game is too big to fit in a message as a link, it becomes a
-small file to send instead, the same way. Whoever opens it gets a copy to look at: nothing they do is saved, and their
-own game is left alone (a **Back to my game** button takes them back). If the game won't even start, open
-https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your saved game without starting it.
-
-## Round 21: older iPhones and very big realms
-- **Older iPhones** (before iOS 16) could only draw the map up to the first label: zoomed out, just the stars. That's
-  fixed, and the game now runs on iPhones from iOS 13.4 up.
-- **Very big realms** no longer make the screen freeze: the game slows down instead (and says so once), so the screen
-  keeps answering your fingers. It's also faster overall in big games.
-- **Always the newest version:** if your phone kept an older copy of the game, it notices the new one when it starts and
-  reloads once by itself.
-- If something keeps going wrong, a note stays on screen with what it was: send a screenshot of it to whoever gave you
-  the game.
-
-## The art
-Every building, upgrade, vehicle, troop badge and worker was redrawn in round 9. Three artists each took a group, and an independent reviewer checked every new sprite against the old one at map size (22 and 40 px) on grass, sand, moon dust and water, sending back the ones that weren't clearly better. Upgrade ladders step up visibly: farm, irrigated farm, mechanized farm; the central computer's four levels (each upgrade has its own look); settlement houses from hut to city block; helmets from a leather cap to a drone; haulers from a porter to a self-driving hauler; boats from a rowboat to a container ship.
-
-## Your domain's flag
-Tap the flag at the top left to give the domain you're viewing a sign (12 designs) and a colour (12 colours): its land on the map, its border and its settlement labels take the colour.
-
-## Tutorial
-Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
-
-## Sound
-The game starts muted: tap the small speaker next to **Do not touch** in the Command panel to turn sound on. You only hear what you're zoomed in on, at full volume when fully zoomed in, fading as you zoom out and silent before buildings turn into map icons.
-- **Haulers on the move:** porters, handcarts, pack horses, carriages and caravans, trucks and self-driving haulers each have their own sound (electric trucks are silent).
-- **Land battles** fought by troops, yours or the nations', when you're zoomed in on them. Nothing in space, and missiles are silent.
-- **Builders:** zoom right in on a construction site and tap one of the builders while they work. Each one has a few things to say, in order, and then he's had enough.
-- With lots going on, only the few nearest the middle of the screen are heard for each kind of sound, so it never turns into a din.
-
-## Creative mode
-**Do not touch** (Command menu) switches creative mode on, after a warning: every resource is infinite and every technology is researched. Beware: the world remembers (see Round 25). Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.
+| Click past your border | Tap | Expand (Command mode) |
+| Click a nation | Tap a nation | Diplomacy (or attack, in Attack mode) |
+| Right-click | Long-press, or Command → Expedition | Send an expedition (steer it, then Settle) |
+| Click your building | Tap your building | Its card: roads, walls, upgrades, vehicles, rockets |
+| B / E | Build button | Build menu |
+| Q | Command button | Command menu |
+| Click or drag, then Enter | Tap or drag, then Confirm | Place a building |
+| 1 / 2 / 3 | Command menu | Expand / Attack / Expedition |
+| F | Command → Fire | Aim missile silos |
+| Arrows/WASD, Space, X | Steering pad | Drive an expedition, or fly a rocket |
+| Space · W/S · A/D · Enter | Engine · ▲▼ · ◀▶ · button | Rocket: engine · throttle · turn · make a station |
+| Drag · scroll | Drag · pinch | Pan · zoom |
+| Tab · M · H · Esc | Command menu | Next domain · map view · home · cancel |
 
 ## What's new compared with the original prototype
 
@@ -530,24 +194,246 @@ The game starts muted: tap the small speaker next to **Do not touch** in the Com
 ### 10. AI personalities
 Each nation is dealt a personality, varied a little on every map: **Warlord**, **Expansionist**, **Fortress-builder**, **Scholar**, **Opportunist** and **Raider**. It shapes how they build, research, fight, make friends and hold grudges.
 
-## Controls
+## Game modes
+Pick one when you start a new map, and change it any time from the Command menu (Mode):
+- **Peaceful:** no wars at all, for anyone. The nations still race you for land, trade and tech.
+- **Easy:** slow, mostly peaceful nations. They leave diplomacy to you, and seldom side against you in your wars.
+- **Normal:** sensible nations that plan, trade and make some diplomacy of their own.
+- **Hard:** sharp nations. They pick their moments, strike where you're weakest, deal shrewdly, and invest heavily in armies and fortresses. Advanced ones run their own central computers.
+- **Murder mode:** as sharp as Hard, but every nation dislikes you, they seldom fight each other, and they readily ally against you.
 
-| Desktop | Phone | Action |
+## Multiplayer
+Play with one friend: **New map → 🎮 Multiplayer**, then:
+- **Host a game:** pick how you play (Rivals or Co-op) and how the other nations behave, and tap **Start game**. You get a **6-character game code** (tap it to copy). The game waits until your friend is in, then starts for both of you.
+- **Join a game:** type the code your friend's game is showing and tap **Join**. That's all: the code carries the map and the settings. (The host's screen also offers a link to send instead, which does the same thing.)
+
+If the connection drops, the game says so in a strip at the top and **reconnects by itself**: nobody has to reload. In Co-op the second player's game waits while the line is down; in Rivals each realm carries on. If the host reloads their page, the same code reopens the room and the friend is taken back in automatically. Where the phone allows it, the screen is kept awake during a multiplayer game (a sleeping phone drops the line).
+- **Rivals:** your friend plays a full realm of their own (taking over a nation's land), with everything you have: farms and industry, research, vehicles, armies, colonies and space. Each browser runs its own realm and the two stay in sync every couple of seconds; you see each other as a nation and can go to war, make peace or trade. Their game saves on their own device, so the same link brings their realm back.
+- **Co-op:** you both command one shared empire. Either of you can give any order, and you both see the news.
+- The two browsers connect directly, through the free PeerJS matchmaking service (bundled, no game server). The host's game runs the world, so the host keeps the game open on screen (in a hidden desktop tab the game keeps going, but slower; a phone that is locked or switched to another app freezes the game until you come back, and then reconnects). If the friend drops out, the same code (or link) brings them back. In Rivals their realm waits, unchanged, until they do; after 45 seconds away the computer looks after their nation.
+- **If it won't connect:** both players need the newest version (close the game's tab and open it again). A few networks (some mobile carriers, school or office Wi-Fi) block direct connections between devices; if "Still connecting…" goes on and on, one of you should try a different Wi-Fi or mobile data.
+- **Limits:** the two realms sync every couple of seconds, so the other player's land and buildings can jump a little. Computer nations raid only the host, and their offers go only to the host. Only the host can change the game mode or switch on creative mode.
+
+## Sending your game to someone
+**Command → 📤 Send my game** makes a link to your game exactly as it is now, to send by WhatsApp, text or anything else
+(for example, so someone can look into a problem). If your game is too big to fit in a message as a link, it becomes a
+small file to send instead, the same way. Whoever opens it gets a copy to look at: nothing they do is saved, and their
+own game is left alone (a **Back to my game** button takes them back). If the game won't even start, open
+https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your saved game without starting it.
+
+## Haulers on request, and other helpers
+- **Request porter** (on any settlement's card; the button names your current hauler model): after you confirm, one of your haulers comes over to stay and work around that settlement. It comes from the nearest place where haulers are standing idle; if none is idle anywhere, from the territory whose haulers have the least waiting for them (it sets down its load first). Never a territory's last hauler. It walks or drives if it can; otherwise it rides: the train when that is quicker than the road, a boat rather than a plane between territories, and a rocket (launch pad to landing pad) between worlds.
+- **Upgrades:** a hauler takes the upgrade you ordered whenever it stops in a settlement with nothing on its back, whatever it came for (to load, to unload, or to wait): a couple of seconds in the workshop for each model, then it carries on.
+- **Importing for troops and haulers:** if a territory can't afford to **hire troops** or **buy a hauler** and your other territories can send what's missing, the button says "(import…)" and asks you first, just as for buildings. The goods travel like any import, and the troops are hired (at the price shown when you asked) or the hauler bought when the last of them arrives.
+- **Connect to road** is offered on every building that isn't on a road (and, from round 28, as a second road to a spot you pick). The nearest road reaches roads and settlements up to 90 tiles away (the road just costs more stone); when no road can be laid, the button is greyed and says why.
+- Messages fit your situation: with a single territory, nothing talks about goods being "shipped in"; the game says plainly what you're short of.
+
+## Taking things down, roads, bridges (round 18)
+- **Deconstruct** (on any building's card): after "Are you sure?" (which shows what you get back), you get **half of everything it cost**, upgrades included. A hauler carries it to the nearest settlement, then the building comes down in a dust cloud (3 s for early buildings, 4 s industrial, 5 s space age). A settlement's goods are carried to your other settlements first and its people move to them if there's room; its roads stay. A territory's last settlement can go too: the land stays yours, empty. A fortress's troops march to the nearest fortress or base (with none, they stay in the settlement nearest your enemies, which then defends with them). Boats, trains and planes of a port, station or airport carry on from your others; with none left they wait, unused. **Planes in the air when your last airport goes** crash-land: 13% survive and wait on the ground (tap one to scrap it), and a porter brings them to the next airport you build.
+- **Rockets** whose landing pad is gone land on another pad on that world, else fly back; with no pad anywhere they try open ground: 2% (Mk I) to 10% (Mk IV) survive, up to 30% with a C.A.I.S. drawing lots of power.
+- **Abort** a building under construction (or an upgrade): what was already delivered comes back at half, once a hauler has carried it off; loads on the way are set down at the nearest settlement; gold spent rushing is lost.
+- **The C.A.I.S. won't be switched off** while it holds all of the power. Keep trying and it gets nastier, then tells you exactly what it thinks of how you've played. Play well enough and it begs instead, and you may spare it or flip the kill switch.
+- **Roads:** tap a road (zoomed in) and it lights up green: **Expand** adds a lane (up to a three-lane highway, half a stone a tile per lane), **Delete** removes it. A deleted road between settlements doesn't come back until you rebuild it from either settlement's card; a road out to a building gives back half its stone. A C.A.I.S. with Road restructuring and at least 75% of the power may take away little-used roads that have a way round.
+- **Resource buildings** can only be placed where they have something to harvest that no other collector (even one still being built) already claims; farms need green land or desert. A collector left with nothing to work gets a red **!**. **Desert fields** spread three times more slowly and give half the wheat (terraforming turns them green).
+- **Bridges** (tap one): a basic bridge takes road haulers or trains, not both at once: they take turns (whoever has waited 20 s goes next), and both give way to troops, who pause every 20 s to let the others across. **Upgrade** it (its stone again, plus 2 iron a tile) and everything crosses at once, both ways. **Connect to road** lays a road over it from your nearest settlement (paid in stone); a brand-new settlement whose nearest neighbour is a bridge gets a road over it for free. **Deconstruct** gives back half its stone, once the traffic on it has crossed.
+- **Airless worlds** (until they're terraformed): your porters and horses wear little space helmets, carts get metal wheels and trucks become space buggies. Same speed and loads.
+
+## Launch pads: missions and one shared queue (2026-12-02)
+The launch pad's card was rebuilt to be much simpler. **There are no pad modes any more** (no Launch / Freight switch, no
+Pause): every rocket job is a **mission**.
+- **On a pad's card:** at the top, the mission this pad is loading, fuelling or launching (**NOW**, outlined green, with
+  its fuel bar), then its next mission (**NEXT**, outlined yellow). Below them, the **queue**: every mission waiting for
+  any of your launch pads on that world, numbered, in a scrolling list. As soon as a pad has room, it takes the first
+  mission of the queue.
+- **Reorder** by dragging a mission's **≡** up or down. A mission can go as high as a pad's NEXT slot, never into NOW.
+  **✕** takes a mission off (a megaproject's load pauses that project).
+- **Build…** opens the space station (one mission), the **Dyson swarm** and the **Alcubierre drive** (one mission per
+  load, shown as "Dyson swarm construction · load 4/10"), with Pause, Resume and Cancel for a project under way.
+- **Colony ship…** lists the worlds you can settle. Once you have reusable rockets it asks: an **ordinary colony ship**
+  (a one-way rocket) or a **big settler ship** (uses up a reusable rocket, with a full hold of goods you choose). Then
+  you pick the landing spot, and the mission joins the end of the queue.
+- **Fly the rocket** still skips the queue: you take the pad's rocket now and its NOW mission waits as NEXT.
+- **Missions the game adds by itself** (marked **AUTO**): supplies for your space stations, and supplies between your
+  worlds whenever one is short of what another can spare (by the old rules).
+- **Shared queues:** all your pads on one world share its queue. A megaproject's loads are shared with another world
+  only when it can reach the project about as easily (within 25%): the Dyson swarm's loads go from home and the Moon.
+- **Which rocket:** a space station and an ordinary colony ship need a one-way rocket; supplies between worlds and a big
+  settler ship need a reusable one; a station's supplies and a megaproject's loads take either (a reusable one once you
+  have them). The rocket factories build what the missions are waiting for, and **stop making reusable rockets** once
+  there are enough to keep up with the missions or as many as your launch pads.
+- The general information (road, fuel source, the rockets) is hidden under **ⓘ About this pad**.
+- **Rocket factories (v81):** one **on/off switch** on any rocket factory's card turns off every rocket factory of yours
+  on that world (no rockets made, no power used; a half-built one waits). They make reusable rockets only while a pad
+  waits for one and none can come; before building one, an **idle rocket on another world is called back**, carrying
+  what this world needs.
+- **Sharing between worlds (v81):** when a world is low on something (under 30% of its storage) and another has plenty
+  (60%+), an AUTO supply mission carries it over. Not often at first, more often the closer the worlds, the more techs
+  you have and the fuller the stores. A world crowded with idle reusable rockets sends them out with goods until things
+  even out.
+
+## Winning, and getting back to your map
+- **Every rival on the planet beaten:** a congratulations message tells you so, and what it says depends on how you got there, from hopeful to ominous. The game goes on: there are more technologies, and other worlds, to reach.
+- **Return to map:** if your world has been off the screen (or just a dot) for 30 seconds, a **⟲ Return to map** button appears at the top right. Tap it to go back to where you were. A game saved while looking at empty space reopens over your land.
+- **Creative mode** shows a red **"Creative mode ON · tap to switch off"** button at the bottom while it's on.
+
+## Climate, seasons, weather, disasters and events
+Each world has its own climate, worked out as real climate is: from how it spins, how far it tilts, its air and its seas
+(design and science: [weather.html](https://aycooper1-png.github.io/Game-Trial/weather.html)).
+- **Climate bands.** On your home world the equator runs across the middle of the map and the poles are at the top and
+  bottom: equatorial, tropical, the dry belt, temperate, subarctic, polar. **Maps made from now on** get biomes inside the
+  grassland (rainforest, savanna, temperate forest, taiga, tundra, dry scrub) and deserts where real ones form (the dry
+  belts round 20–35°, deep inside continents, behind mountains, with a few left to chance). Games saved before keep their
+  map as it was; their seasons and weather start in spring. Tundra is too cold for wheat; taiga and scrub grow less;
+  rainforest a little more, but it is slow to clear and to cross.
+- **Seasons** last **8 minutes** (a 32-minute year); the top and bottom halves have opposite seasons, the tropics have wet
+  and dry seasons instead, and Aries' year is nearly twice as long. The badge in the top bar shows the season where you
+  are looking; tap it for the forecast and the climate map. Wheat follows the season (temperate: +15% summer, +25% at
+  harvest, −40% in winter; the subarctic −80%); snow spreads from the poles in winter and slows haulers off the road; spring
+  mud too; sowing is quicker in spring; attacking in snow costs a fifth more; northern ports freeze in winter (steamships
+  and later break the ice); nations wait for spring before starting a war in the snow. A **Granary** (Build → Housing,
+  wood 30, stone 20) stores 150 more wheat.
+- **Weather** forms where it would: rain and snow in the temperate bands, thunderstorms over warm land, hurricanes over warm
+  tropical seas (they curve towards the poles and come ashore), tornadoes on spring grassland, blizzards, coastal fog,
+  heatwaves, desert sandstorms, monsoons; on Aries dust devils, dust storms and carbon-dioxide frost (rain once it is
+  terraformed far enough); none on the Moon. Rain helps fields, heat hurts them, storms slow boats and propeller planes,
+  blizzards ground planes, sand and snow slow haulers and troops. It's the same weather for both players in multiplayer.
+- **Disasters** (never on **Peaceful**, none in a new game's first 20 minutes, about one every 15–20 minutes): volcanoes
+  (smoke first; lava destroys what's on its slopes; ash halves the harvest downwind, then the soil is rich for years),
+  earthquakes (moonquakes and marsquakes too; a big one under the sea sends a tsunami), floods on low coasts, wildfires
+  (rain and roads stop them; send troops from the notice), droughts, hurricanes and tornadoes, **meteors** (on every world,
+  far more often on the Moon; they destroy what they hit and leave a crater, sometimes with metal in it), solar storms
+  (computers, the C.A.I.S. and self-driving and electric haulers stop for a minute or two) and Aries' planet-wide dust
+  storms. **Damaged buildings** stop until your haulers bring a tenth of their price in stone and wood to mend them;
+  settlements are hurt and mend; volcanoes and meteors destroy outright. Computer nations suffer them too.
+- **Events** every 8–12 minutes: a bumper harvest, pests, a comet (research +10%), migrants, a strike, a shipwreck,
+  bandits, a gold rush, a nation asking for help after a disaster, and a strange signal (with a great telescope).
+- **New technologies:** Meteorology (forecasts, hurricane paths), Seismology (quake warnings), Quake-proof Building,
+  Weather Satellites and Radiation Shielding. The C.A.I.S. fills granaries before winter, and seeds the clouds in a drought.
+
+## Alien encounters: the Vel'Shari and the Kraal Swarm
+Two of the alien designs below now turn up in the game, rarely, and only when your game has gone a certain way. Once the
+conditions hold, there is a small chance in every 10 minutes of play, rising, so that it happens within the hour.
+- **The Vel'Shari** (star merchants) come when you have **every technology**, colonies on **the Moon and Aries**, at
+  least **two computer nations still trading with you** lately, and **20 trades** behind you. A scene shows their ring
+  appearing out of nowhere over your world; one of them is beamed down into your main territory, with a **"!"** over his
+  head. Tap him to trade: three **rare goods very cheaply** (beamed straight down), and **deals sealed over a contract
+  crystal**: rent **hover-porters** (no roads, ports or pads; they fly between worlds, a small rocket's load each),
+  **star charts** (your telescope sees everything), a **timber pact**, a **brokered peace**, and once, **information**
+  (a warning, and then either a payment for promising never to use nuclear weapons, or an offer to buy some of your
+  haulers). **Break a deal (back out, miss a delivery, break the promise) and they leave for good.** Haggling works, but
+  they remember. Keep your word long enough and they offer the **🌈 Shiny Whatchamacallit** (up to 10, very expensive;
+  tap it in the corner of the top bar), and, if the Kraal are loose, **their legions** (very expensive, and very likely
+  to win).
+- **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
+  and Aries**, **fired two nuclear weapons** and kept **2,000 haulers**. Your astronomers may see the hive-asteroid coming
+  ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
+  more often on worlds with thin or no air, anywhere on that world's land, and the scene shows exactly where. Then the swarm spreads, faster the more it holds, eating everything on the
+  land it takes (yours and the nations'): it bridges water with its own bodies, eats walls with acid and tunnels under
+  them, drags passing haulers underground, and lays eggs in the troops and haulers it wounds, which hatch inside your
+  land. In a creative game it also breeds faster after every meal and drags soldiers out of surrounded ranks. Your forts
+  and bases near it fight by themselves; **tap the swarm** to send troops into it or **at its queen-hive**: only killing
+  the queen-hive (or a nuke on it) ends it. Left alone, a grown queen-hive throws another hive-asteroid at another world.
+  The ☣ count in the top bar takes you to it.
+Scene previews: https://aycooper1-png.github.io/Game-Trial/?cutscene=velshari and ?cutscene=kraal
+
+## The galaxy
+Beyond the solar system you see only as far as your telescope lets you. Without one you can't zoom out past the
+solar system. Research **Optics** (after the Printing Press) and build a **Telescope** on your home world (Build → Space;
+one only); tap it to upgrade it in place as you research:
+
+| Level | Needs | What you can see |
 |---|---|---|
-| Click past your border | Tap | Expand (Command mode) |
-| Click a nation | Tap a nation | Diplomacy (or attack, in Attack mode) |
-| Right-click | Long-press, or Command → Expedition | Send an expedition (steer it, then Settle) |
-| Click your building | Tap your building | Its card: roads, walls, upgrades, vehicles, rockets |
-| B / E | Build button | Build menu |
-| Q | Command button | Command menu |
-| Click or drag, then Enter | Tap or drag, then Confirm | Place a building |
-| 1 / 2 / 3 | Command menu | Expand / Attack / Expedition |
-| F | Command → Fire | Aim missile silos |
-| Arrows/WASD, Space, X | Steering pad | Drive an expedition, or fly a rocket |
-| Space · W/S · A/D · Enter | Engine · ▲▼ · ◀▶ · button | Rocket: engine · throttle · turn · make a station |
-| Drag · scroll | Drag · pinch | Pan · zoom |
-| Tab · M · H · Esc | Command menu | Next domain · map view · home · cancel |
+| Telescope | Optics | the ~500 nearest stars; their planets too far to make out |
+| Radio telescope | Radio | the whole galaxy: ~700 of the brighter and nearer stars; planets round the 6 nearest, seen from afar |
+| Radio array | Electronics | every star; planets in the nearer half of the systems, full detail for the nearest eighth |
+| Great telescope | Computing | every planet; full detail for the nearer half |
+| Observatory | Q.C.A. | every star and full detail on every world |
+
+"Seen from afar" cards give what an astronomer could measure from here (its kind, orbit, year, size, mass and rough
+temperature); air, water, life, hazards and resources need full detail. Creative mode sees everything.
+The galaxy holds about 1,000 stars, our solar system a third of the way out in a spiral arm. Tap a star to fly into its system and see its card; tap a world for its facts and resources. Their
+worlds move round their stars on the game's clock. None of them can be reached yet. Home, Map or Return to map bring you
+back. The same galaxy (same map) is shared by both players in multiplayer, and the galaxy cutscene shows it.
+The Moon is now a bit smaller than before (0.83 of your home world's width), still a very large moon; older games' Moon
+colonies are moved in to fit.
+The first time you open the game on a device, it shows you where you are: out to the whole galaxy and back to the
+Earth, with words from Blaise Pascal across the bottom of the screen.
+Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
+
+## Tutorial
+Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
+
+## Sound
+The game starts muted: tap the small speaker next to **Do not touch** in the Command panel to turn sound on. You only hear what you're zoomed in on, at full volume when fully zoomed in, fading as you zoom out and silent before buildings turn into map icons.
+- **Haulers on the move:** porters, handcarts, pack horses, carriages and caravans, trucks and self-driving haulers each have their own sound (electric trucks are silent).
+- **Land battles** fought by troops, yours or the nations', when you're zoomed in on them. Nothing in space, and missiles are silent.
+- **Builders:** zoom right in on a construction site and tap one of the builders while they work. Each one has a few things to say, in order, and then he's had enough.
+- With lots going on, only the few nearest the middle of the screen are heard for each kind of sound, so it never turns into a din.
+
+## Creative mode
+**Do not touch** (Command menu) switches creative mode on, after a warning: every resource is infinite and every technology is researched. Beware: the world remembers (see Round 25). Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.
+
+## Your domain's flag
+Tap the flag at the top left to give the domain you're viewing a sign (12 designs) and a colour (12 colours): its land on the map, its border and its settlement labels take the colour.
+
+## The art
+Every building, upgrade, vehicle, troop badge and worker was redrawn in round 9. Three artists each took a group, and an independent reviewer checked every new sprite against the old one at map size (22 and 40 px) on grass, sand, moon dust and water, sending back the ones that weren't clearly better. Upgrade ladders step up visibly: farm, irrigated farm, mechanized farm; the central computer's four levels (each upgrade has its own look); settlement houses from hut to city block; helmets from a leather cap to a drone; haulers from a porter to a self-driving hauler; boats from a rowboat to a container ship.
+
+## Design pages (all the plans, in one place)
+| What | Page (for people) | Plain copy (for any AI) |
+|---|---|---|
+| **Tech tree**: every technology, green = in the game, yellow = designed and refined, red = brainstormed; each alien people's own tree | https://aycooper1-png.github.io/Game-Trial/techs.html | https://aycooper1-png.github.io/Game-Trial/techs/README.md (also `techs/techs-all.txt`, `techs/techs-all.pdf`) |
+| **Alien designs** (approved, parked) | https://aycooper1-png.github.io/Game-Trial/aliens.html | https://aycooper1-png.github.io/Game-Trial/aliens/ (and `aliens/aliens-all.txt`, `aliens/aliens-all.pdf`) |
+| **Brainstorm** of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html | the same page (plain HTML, no script) |
+| **Climate, weather, seasons, disasters and events** (the design, with the science; built) | https://aycooper1-png.github.io/Game-Trial/weather.html | the same page (plain HTML, no script) |
+| **Galaxy preview** (its rules in the About panel) | https://aycooper1-png.github.io/Game-Trial/galaxy.html | the About panel of the same page |
+
+**These pages are kept up to date with the game**: when something from them is built, its page says so (on the tech tree
+it turns green).
+
+## The tech tree (design page)
+Every technology on one page, by era (Ancient to Galactic) and branch (society, economy, transport, military, science,
+space, other worlds, aliens), with lines showing what each needs. **Green** = in the game now (read from the game itself),
+**yellow** = designed and refined but not in the game yet (pictures, numbers, real science), **red** = brainstormed, not
+refined yet. Tap one to see everything about it; tap outside or ✕ to close. Each alien people has its own tree (buttons
+above the tree), some with an ability tree too; the monsters have ability trees only (abilities they gain as they grow,
+stronger with age). Every alien technology and ability has pictures. The alien technologies humans can get also stand on
+the human tree, apart from its lines.
+https://aycooper1-png.github.io/Game-Trial/techs.html
+
+## What could come next (brainstorm)
+Ideas for further layers of content once the current projects are done (life in your towns, weather and disasters, named
+leaders and spies, governments, deeper war, exploring the galaxy, new megastructures, more ways to win). Nothing decided:
+https://aycooper1-png.github.io/Game-Trial/future.html
+
+## Alien designs (saved for later; the Vel'Shari and the Kraal now appear as encounters)
+Fourteen alien races, monsters and other intelligences have been designed for the game's future deep-space content, and
+are **parked here for now** (owner, 2026-11-30): approved as they stand, to be built into the game later. Any AI
+refining the game should read them first whenever aliens, deep space or late-game invasions come up, and keep to them
+unless the owner asks for a change.
+
+- **The design page:** https://aycooper1-png.github.io/Game-Trial/aliens.html (pictures drawn live; best for people)
+- **For any AI:** https://aycooper1-png.github.io/Game-Trial/aliens/ (no scripts), all of it as one text file:
+  https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt , or as one PDF with every picture:
+  https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf . Every picture is also described in words, so AIs
+  that can't open images can still follow it.
+- **The races:** intelligent life: the Vel'Shari (star merchants), Lumen (living lanterns in a gas giant's clouds),
+  Stoneborn (heavy-gravity miners), Mycelari (a thinking fungus), Thalassi (thinkers in an ocean under the ice),
+  Skaari (feathered raiders), Arbiters (the keepers of galactic law, from the creative-mode cutscenes); other
+  intelligences: the Remnant (a machine mind), the Choir (living plasma in a star), the Archive (minds uploaded into a
+  Matrioshka brain); monsters: the Kraal Swarm, Void Leviathans, the Gravemaw, the Bloom.
+- **Each race has:** what they look like, how they'd look in the game zoomed in, on the map and in space, their home,
+  their technology, what they could do in the game, and why they could be real (the science).
+- **Rules already decided:** no aliens inside the solar system (they're found in deep space and on far planets; a
+  generated galaxy is planned); late-game invasions as special events; all scientifically possible in theory; in-game
+  views drawn from straight above. The owner's reference pictures (made with ChatGPT and Gemini) are on each card.
+- **The full design history and decisions** are in [docs/decisions.md](docs/decisions.md) ("Aliens, step 1" to "round 5").
+- **Still to decide later:** how and when each race shows up in the game, then other space techs such as the orbital
+  docking station.
 
 ## Files
 
-`index.html`, `style.css` and `game.js` (plus `peerjs.min.js`, the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs straight from GitHub Pages. Every tuning number is in `CFG` at the top of `game.js`.
+`index.html`, `style.css`, the game's code (30 parts: `js/01-config.js` … `js/29-multiplayer.js`, then `game.js`, which
+starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
+straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
+[docs/files.md](docs/files.md).

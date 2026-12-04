@@ -1,12 +1,12 @@
 // 2026-12-03: peace holds. Right after peace a nation doesn't declare war again for PEACE_HOLD (5 min), even boxed in
 // and hostile-minded; it may after; and your troops don't march to take back a fortress it captured while at peace
 // (that marched in and restarted the war). On the owner's game (tests/fixtures/owner-lag.txt). Usage: node r48peace.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const raw = fs.readFileSync(new URL('./fixtures/owner-lag.txt', import.meta.url), 'utf8').trim();
 const v = zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString();
 const seed = JSON.parse(v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

@@ -4,12 +4,12 @@
 // come back; rockets, haulers and trains carry on; a minute of play on the Moon has no errors; a fresh save of the Moon
 // reloads unchanged (no second move); a new game's Moon is the small one.
 // Usage: node r41moon.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const raw = fs.readFileSync(new URL('./fixtures/owner-lag.txt', import.meta.url), 'utf8').trim();
 const v = raw[0] === 'g' ? zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString() : Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
 const SV = JSON.parse(v), seed = SV.seed, moon0 = SV.worlds[1];
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

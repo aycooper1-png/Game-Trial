@@ -1,7 +1,7 @@
 // Speed benchmark (round 24): the same deterministic setup as perf_eq.mjs; prints ms per game step (haulers' thinking
 // budget lifted, so it is repeatable) and ms per frame at several zooms with a still camera, and while panning ("pan").
 // Usage: node perf_bench.mjs <save.json {k,v} | payload.txt> <port> [steps]   (frame times include waiting for the GPU)
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs';
 const [saveFile, port = 8765, STEPS = 300] = process.argv.slice(2);
 import zlib from 'zlib';
@@ -9,7 +9,7 @@ import zlib from 'zlib';
 const raw = fs.readFileSync(saveFile, 'utf8').trim();
 const save = raw[0] === '{' ? JSON.parse(raw) : { k: 'game-trial-save-v2', v: raw[0] === 'g' ? zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString() : Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString() };
 const seed = JSON.parse(save.v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader', ...(process.env.CPU2D ? ['--disable-accelerated-2d-canvas'] : [])] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader', ...(process.env.CPU2D ? ['--disable-accelerated-2d-canvas'] : [])] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 await ctx.addInitScript(() => {
   let a = 12345; Math.random = () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

@@ -3,13 +3,13 @@
 // NEXT, never into NOW; ✕; Fly the rocket bumps NOW to NEXT; station, ordinary and big colony missions fly; AUTO supply
 // missions; the factories stop making reusable rockets when there are enough; saved and loaded; the card, Build… and
 // Colony ship… at phone size. On the owner's game (tests/fixtures/owner-lag.txt). Usage: node r47pads.mjs [port]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const port = process.argv[2] || 8765;
 const raw = fs.readFileSync(new URL('./fixtures/owner-lag.txt', import.meta.url), 'utf8').trim();
 const v = raw[0] === 'g' ? zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString() : Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
 const seed = JSON.parse(v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

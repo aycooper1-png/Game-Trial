@@ -1,5 +1,5 @@
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 for (const seed of (process.argv[2] || '42,7,1005').split(',')) {
   const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 } })).newPage();
   await page.goto(`http://localhost:8765/?seed=${seed}`);

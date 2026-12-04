@@ -1,8 +1,8 @@
 // Needs a matchmaking server of your own: `npm i peer`, then `node peerserver.cjs` (port 9000), and the game served on 8765.
 // real connection test: Host a game -> code -> Join a game with the code -> play -> line drops -> comes back by itself
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 const style = process.argv[2] || 'coop';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const errs = [];
 const B = 'http://localhost:8765/?ps=127.0.0.1:9000';
 const mk = async (tag, vp) => { const ctx = await browser.newContext({ viewport: vp || { width: 1200, height: 800 } }); const p = await ctx.newPage(); p.on('pageerror', e => errs.push(tag + ' PAGEERROR ' + e.message + '\n' + e.stack)); p.on('console', m => { if (m.type() === 'error' || m.text().startsWith('mp')) errs.push(tag + ' CONSOLE ' + m.text()); }); await p.goto(B); await p.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 }); return p; };

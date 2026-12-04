@@ -1,8 +1,8 @@
 // 2026-11-29 (after round 28): one copy of a game saves. Two tabs of one game: the newer one owns the save, the older
 // one stops saving with a lasting notice and a Reload button (and never writes its older game over the newer one);
 // after Reload the old tab owns it again. Also: roads out to single buildings keep their extra lanes through a reload.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const errs = [];
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };

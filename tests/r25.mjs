@@ -3,8 +3,8 @@
 // third time, then the aliens (a new world afterwards); the galaxy when no rival is left; the consequences saved before
 // a scene plays; the game's own reload after an update plays nothing; renaming a territory in the flag editor.
 // Run: node r25.mjs   (phone size)
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack)); page.on('console', m => { if (m.type() === 'error' && !/Failed to load/.test(m.text())) errs.push('CONSOLE ' + m.text().slice(0, 300)); });
 const URL = 'http://localhost:8765/?seed=42&cuttest=1';

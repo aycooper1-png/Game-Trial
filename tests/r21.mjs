@@ -6,8 +6,8 @@
 // 5. a circle of merged territories (old saves) can't hang the game, and is cut on load
 // 6. the by-type building index and the per-step site list always match a full scan (creative game, builds, upgrades, removals)
 // 7. storage full when saving: one warning
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const errs = [];
 const say = (what, ok, extra) => console.log((ok ? 'ok   ' : 'FAIL ') + what, extra === undefined ? '' : JSON.stringify(extra));
 const open = async (opts = {}) => {
@@ -46,7 +46,9 @@ const open = async (opts = {}) => {
   const { ctx, page, mine } = await open();
   await page.evaluate(() => { const real = (0, eval)('tickAll'); window.tickAll = dt => { const t = performance.now(); while (performance.now() - t < 80) {} return real(dt); }; });
   const r = await page.evaluate(() => new Promise(res => { let n = 0, worst = 0, prev = performance.now(); const t0 = prev; const f = now => { n++; worst = Math.max(worst, now - prev); prev = now; if (now - t0 < 11500) requestAnimationFrame(f); else res({ fps: +(n / ((now - t0) / 1000)).toFixed(1), worstGapMs: Math.round(worst) }); }; requestAnimationFrame(f); }));
-  const toastSeen = await page.evaluate(() => document.getElementById('toast').textContent);
+  // the note comes after the first 10 s window whose frames are mostly slow: the 1st or the 2nd window, depending on how long
+  // the page took to load before the slow steps began (v87: wait for it instead of reading the toast at one moment)
+  const toastSeen = await page.evaluate(() => new Promise(res => { const t0 = performance.now(); const f = () => { const s = document.getElementById('toast').textContent; if (/runs slower/.test(s) || performance.now() - t0 > 15000) return res(s); setTimeout(f, 200); }; f(); }));
   say('80 ms game steps (a huge realm): at most one runs per frame, so the screen keeps refreshing', r.fps >= 7 && r.worstGapMs < 250, r);
   say('…and the game says once that it runs slower', /runs slower than real time/.test(toastSeen), toastSeen.slice(0, 80));
   errs.push(...mine); await ctx.close();

@@ -1,13 +1,13 @@
 // The friend's second big game (2026-11-29): 4,000 self-driving haulers, 501 planes on one air route, the whole planet.
 // Checks: a road relaid by the C.A.I.S. no longer freezes a step (haulers on it reroute a few at a time); a minute of
 // play has no step over 1 s; the 501 planes are drawn quickly zoomed out. node r31friend.mjs [port]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const port = process.argv[2] || 8765;
 const raw = fs.readFileSync(new URL('./fixtures/friend-rockets.txt', import.meta.url), 'utf8').trim();
 const v = zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString();
 const seed = JSON.parse(v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 await ctx.addInitScript(() => { if (sessionStorage.getItem('eq-norf')) window.requestAnimationFrame = () => 0; sessionStorage.setItem('gt-fresh', '1'); });
 const page = await ctx.newPage();

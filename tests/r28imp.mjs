@@ -1,13 +1,13 @@
 // Round 28: goods between your territories go by train when that is better than walking (the owner's Moon:
 // Lortha -> Rahquais, 60 tiles apart with a rail line). Builds a site in Rahquais whose goods must come from Lortha
 // and times it; prints which way the goods went. Usage: node r28imp.mjs [port]   (8766 = the published code, to compare)
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const port = process.argv[2] || 8765, FUEL = process.argv[3] === 'fuel';   // fuel: give every Moon territory wood, so the trains run
 const raw = fs.readFileSync(new URL('./fixtures/owner-lag.txt', import.meta.url), 'utf8').trim();
 const v = raw[0] === 'g' ? zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString() : Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString();
 const seed = JSON.parse(v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 900, height: 700 } })).newPage();
 let errs = 0; page.on('pageerror', e => { errs++; console.log('PAGEERROR', e.message); });
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

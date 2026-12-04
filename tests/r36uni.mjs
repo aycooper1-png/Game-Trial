@@ -2,8 +2,8 @@
 // Mechanics and everything built on it can't be researched (the bar says why); one university only; its upkeep is a
 // share of the realm's income (size, income, progress) and closes when its territory can't pay; +15% research; Printing +10%; Railways unlock trains;
 // Refrigeration +50% wheat storage; Radio makes proposals instant; old saves keep what they had. node r36uni.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 await page.goto('http://localhost:8765/?seed=42'); await page.waitForFunction(() => !document.getElementById('loading'));

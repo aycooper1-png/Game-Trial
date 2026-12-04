@@ -1,5 +1,5 @@
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox','--use-gl=swiftshader'] });
 const p = await b.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 const errs=[]; p.on('pageerror', e => errs.push(e.message));
 await p.goto('http://localhost:8765/?seed=42'); await p.waitForSelector('#loading', { state: 'detached', timeout: 90000 });

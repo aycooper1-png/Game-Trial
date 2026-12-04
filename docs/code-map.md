@@ -1,0 +1,639 @@
+# Code map: how the game's code is organised
+
+Part of the notes (start at `CLAUDE.md`). Read this file when a request touches code you haven't read yet; read
+the bullets for the systems you'll change in full. **To find where a name or a section lives, search
+`docs/code-index.md`** (generated from the code, always exact: file and line for every top-level name and section).
+
+## The parts (since v87)
+
+Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts:
+`js/01-config.js` … `js/29-multiplayer.js`, then `game.js`, which now holds only the start (a copy someone sent,
+Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`). The
+parts are the old file in its old order, cut at its own section banners; put back together (each part without its
+4-line header) they are the old file byte for byte. The list, with what each holds, is the table at the top of
+`docs/code-index.md`.
+
+**How the parts work together (rules for changing them):**
+- `index.html` loads them as plain `<script>` tags, in order, `game.js` last. They are not modules: **every top-level
+  function, `const` and `let` is global and shared by all parts**, exactly as when they were one file.
+- **Load order matters only for code that runs while the page loads** (top-level statements, `const X = (() => …)()`
+  and the like): such code may use only what earlier parts (or its own part) define. Functions called later (from
+  `init`, the frame loop, clicks, timers) may live in any part. A part that throws while loading stops the rest of
+  that part, so a mistake here shows at once as a page error (`node tests/check.mjs` looks for them).
+- **A new part:** name it `js/NN-subject.js` with the same 4-line header (first line `'use strict';`), add its
+  `<script>` tag to `index.html` in the right place with the current `?v=N`, and re-run `node tools/code-index.mjs`.
+  The check fails if a file in `js/` isn't loaded.
+- **The cache tag:** every `<script>` line and `style.css` carry the same `?v=N`; raise them all together. The root
+  file keeps the name `game.js` on purpose: phones still running v86 or older look for `game.js?v=N` in the new
+  `index.html` to know a newer version is out (`checkFresh`), and the sound loader and `checkFresh` read the version
+  from the `game.js` tag.
+- **Where to put new code:** beside the system it belongs to (the code index shows where that is). The old file was not
+  strictly grouped by system (the launch pad card sits in part 20 with trade, the notifications in part 28 with the
+  tutorial), and the cut kept the old order on purpose, so that nothing changed. Moving code between parts is allowed
+  when it makes things clearer, but check the game is unchanged with `node tests/check.mjs --compare`.
+
+## Order of the parts, by subject
+
+1. **`CFG`** (`js/01-config.js`): tuning numbers. Keys include `buildings`, `techs`, `techFx`, `units`, `military`
+   (including `feed`, the troops' wheat upkeep), `fleet` (all vehicles and their models), `personalities`, `weapons`,
+   `drive`, `moon`, `sun`, `vulcan`, `planets`. Some newer systems keep their numbers in a named const beside the
+   code instead (`LANE`, `SCHED`, `QUAY_MAX`, `QUAY_WAIT`). Put new tuning numbers in one of those two places.
+2. Small helpers; sprites (`SVG`, `RAS`, `SPR`: every building, vehicle and unit is drawn as SVG, then turned into
+   images) (`js/02-helpers-sprites.js`).
+3. World state (`js/03-world-mapgen.js`): `const game = { ... }` holds almost everything: `countries` (your territories), `nations` (computer
+   nations), `buildings`, `links`, `cars` (haulers), `hubJobs` (goods waiting in yards for a hauler), `shipments`
+   (goods and troops travelling outside the link system), `research`, `armies`, `attacks`, `raids`, `dip`,
+   `treaties`, `alliances`, `fleetTarget`, `envoys`, and more. Map layers are typed arrays indexed by tile:
+   `biome`, `owner` (1 = yours), `countryOf`, `aiOf` (nation id + 1; 0 = none), `building`, `depositOf`, `NET`
+   (bit 1 = your road on this tile), `bridgeAt`, `landmass`. Tile index `i = y * W + x`.
+4. Then, in order (parts 03 to 29): map generation, territory layers, diplomacy opinions, roads and walls, logistics, research,
+   buildings, pushes and expeditions, military, the fleet, the simulation tick, rendering, other worlds and space,
+   input, HUD, computing and the in-game AI, inventories, walls part 2, gold and market, diplomacy part 2,
+   counter-offers, notifications, and **multiplayer** (`js/29-multiplayer.js`).
+5. `game.js` (last): the start, then `window.__game = { ... }` (exports used only by the tests), then `init()`.
+
+**Line numbers change all the time: find things by searching** `docs/code-index.md`, or the code for the names below
+or for the section banners (`// ======` blocks and `// ---------- title ----------` lines). The bullets below were
+written over many rounds and still say where things sit in the old file's terms ("just before the tutorial section",
+"end of file"): those places are the same, now spread over the parts in the same order.
+
+### Code terms
+- **Country `C`** = one of your territories (see CLAUDE.md, section 1). Has `res` (stock), `people`, `cap`, power, `alive`.
+  `activeCountry()` is the one the top bar shows; `liveCountry(id)`; `countryAt(tile)`.
+- **Nation `n`** = a computer nation. Stock `n.stock`, techs `n.R` (a Set), land `n.tiles`, centre `n.lx, n.ly`.
+- **Side**: `'P'` is you; nations are numbers (their id). `sideOf(tile)`.
+- **Link `L`**: a route between two hubs: `L.a`, `L.b` (tiles), `L.kind` (`'sea'`, `'rail'` or `'air'`), `L.ships`
+  (its vehicles), `L.req.a` / `L.req.b` (consignments waiting on each quay), `L.out.a` / `L.out.b` (bulk goods
+  waiting), `L.path` (tiles).
+- **Car `v`** = one road hauler. `v.job`, `v.act` (what it does on arrival), `v.pts` / `v.spd` / `v.via` (its
+  route, speed per stretch, and which road each stretch is on), `v.cargo`, `v.tier` (model), `v.country`.
+- **Worlds:** each world (home, Moon, Aries, ...) is a full map; only one is "swapped in" at a time. `WORLD` is the
+  current one; `useWorld(w)`, `onWorld(w, fn)`, `forWorlds(fn)`, `worldGenerated(w)`, `genWorld(w)`. `GAME_KEYS`
+  lists the fields of `game` that belong to each world; `shipments`, `shipIns` and `troopFlights` are shared by all
+  worlds. **Code that touches one world must run while that world is swapped in.**
+
+### Main systems and their key functions
+- **Tick:** `tickAll(dt)` runs every world, the envoys and multiplayer, calling `tick(dt)` for each world: economy,
+  food (people plus upkeep `C.feedWheat`), power (`P.need + trainMW + carMW`), research, nations, haulers
+  (`stepCars`, which starts with `stepTraffic`), links (boats, trains, planes), shipments.
+- **Roads:** `roads` (global list of road lines: `pts`, `cum`, `len`, `tiles`, `key`, `side`, `a`, `b`, `lanes`,
+  `len0` (length when first laid), `works` (closed for road works until)), `game.connects` (short roads out to
+  single buildings), `buildRoads()` (new roads between settlements, laid straight by `makeLine`), `netGraph()` (the
+  road network as a graph; `edges` lets haulers join a road mid-way), `markNet()` (refresh after changes).
+- **Routing:** `findRoute(ax, ay, bx, by, prof)` → `findRoute0`: shortest time over the road graph, joining a road at
+  its nearest point. `prof.avoid` (from the model's `stick`) makes better vehicles keep to roads. `keepOnLand` keeps
+  off-road stretches off water. Profiles: `carProf(v)`, `haulProf(C)`.
+- **Calling a hauler ("Request porter"):** `askPorter(S)` (the question), `requestPorter(S)` (the order), `porterPick`
+  / `porterChoose` (who comes), `porterHop` (which link, weights in `PORTER_WAY`), `porterGo` (it sets off, from
+  `carNextJob` once it is free), `porterArrive` (acts `calledIn`, `boardCall`, `liftoff`), `porterLands`. The call is
+  `v.call = { to, c, w }` (saved). Across a link it travels as a consignment `{ porter: ... }` on `L.req`; between
+  worlds as a `game.troopFlights` entry with `porter`.
+- **Taking buildings down (round 18):** `razeOrder(i, abort)` (the order, in `MP_ORDERS`), `askRaze` / `askAbort`
+  (the questions), `razeRefund`, `paidFor`, `halfOf`, `razeTime`, `stepRaze` (haul → dust → `razeDone`), `townGone`,
+  `razeTroops`, `hubGone`, `stepIdleFleet` / `game.idleFleet` (per world, saved), `scrapPlane`, `RAZE`, `CRASH`.
+  `b.raze = { abort, keep, stage, t, T, h }` (saved). Rockets: the landing check at the top of the "down on a world"
+  part of `stepShuttlesAir`, `landChance`, `RLAND`, `aiPowerAll`. The C.A.I.S. talk: `aiGuards`, `aiRefuse`, `AI_WARN`,
+  `aiVerdict`, `playStyle`, `stepStyle` (`game.style`, saved), `IMPORTANT_TECH`.
+- **Roads you tap:** shown in the bottom building card (`cardOf === -3`; bridges `cardOf === -4`, `bridgeSel`,
+  `drawBridgeSel`), so the picked road stays visible. `roadNear`, `showRoadCard`, `roadExpand` / `roadExpandAt`, `askRoadDelete`, `roadDelete`,
+  `roadRebuild`, `drawRoadSel` (`roadSel`), `ROAD_MAX_LANES`, `aiPruneRoads`, `altRoadLen`; `buildRoads` skips
+  `game.noRoad` pairs. Lanes are drawn 1×, 1.75×, 2.45× wide (a highway gets a gold centre line).
+- **Bridges:** `BRIDGE`, `bridgeOf` (tile → bridge, cached), `stepBridges` (`br.on`, troop breaks, closing),
+  `canCross`, `bridgeGate`, `bridgeNear`, `showBridgeCard`, `bridgeConnect` / `bridgeUpgrade` / `bridgeClose` (by key
+  `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
+- **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
+  `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
+- **Space gear:** `airless()`, `v.space`, sprites `sp_porter`, `sp_handcart`, `sp_horse`, `sp_carriage`, `sp_caravan`,
+  `sp_truck`, `sp_etruck`, `sp_autohauler` (made right after the last `Object.assign(SHAPES, ...)`).
+- **Trade (round 30 part 7; replaced the market and the diplomacy trade boxes):** `TRADE` (numbers), `natHave`, `natWant`,
+  `rarity(r)` (per world, from `deposits`), `lowOf(C, r)` / `natLow(n, r)` ("running low"), `mktPrices()` / `mktPrice(r)` /
+  `mktValue(box)` (gold a unit, every 2 s; `mktAt = -99` forces a recount), `gouge(n)`, `natPrice(n, r, amt, selling)`,
+  `natSide`, `greedOf`, `tradeC()` (the trading territory, home world), `aiConsider(n, offer)` (rewritten: gold values;
+  `r.more` = gold short), `doTrade(n, offer, C)` (runs on the home world), `quoteFrom(n, want, offer, C)`, `quoteDeal(q)`,
+  `takeQuote(id)`, standing orders `game.standing` (saved, also in the co-op snapshot; `game.standSeq`), `standLabel`,
+  `addStanding(n, C, get, give, mkt, when)`, `cancelStanding(id)`, `stepStanding()` (home world, every 2 s, from `tick`),
+  the screen `TR` (state), `showTrade(p)` (`showMarket` opens it), `trDraw`, `trDeal`, `stepTradeUI` (redraw each second,
+  from `tickAll`), orders `tradePropose(nid, get, give, { mkt, stand, towns, C })` and `tradeAskAll(get, give, cid)` (in
+  `MP_ORDERS` with `takeQuote`, `cancelStanding`). Quotes: `game.quotes` (not saved). Proposals go by `envoyTo(n, label,
+  decide, then, extra)` (taken out of `dipAction`; `extra.onBack` handles the answer, `quiet`, `quoteG`). Styles `.tr-*`
+  (end of `style.css`); the old `.mk-*` tile and chip styles are reused. `MARKET`, `priceOf`, `lotGold`, `tradeWhy`,
+  `marketTrade`, `marketDraw`, `MK` are gone; `dipDraft` is left only for the old code paths (`trade-old`).
+- **Importing for a purchase:** `askBuyImport`, `importAndBuy`, `buyImportPlan`, `sendImports` (shared with
+  `importAndBuild`), `buyArrived` (called from `impArrive`), `game.pendingBuys` (not saved).
+- **Haulers:** `carRefit(v, C)` (the upgrade, whenever an empty hauler stops in a settlement: called from `carArrive`
+  and `carNextJob`), `carNextJob(v)` picks the next job (nearest building sites first, then yards, pickups from
+  collectors, exports, rockets...), `carGo(v, x, y, act)`, `carArrive(v)` handles each `act` (`loadSite`, `deliver`,
+  `loadYard`, `board`, `deliverImp`, `tradeOut`, `toLink`, ...), `dropCarJob`, `atHub` (upgrades happen here),
+  `addCar`, `buyVehicle`, `orderUpgrade`, `fleetSummary`, `helpersFor`, `takeUpTo`.
+- **Building sites:** `tryBuild(i, type)`. On a site `S`: `need` (still to be paid in), `cost`, `hauled`, `imported`,
+  `cars` / `claim` (haulers working it), `pending` (on its way by train). `siteHaul(S)` = what still has to be carried
+  out from the settlement. `siteCheck(b)` starts the building crew when everything is there. `dispatchSupplies()`
+  fills `need` from stock or asks your linked territories. `rushSite` (pay gold).
+- **Goods between your territories:** `importPlan`, `importWay`, `askImport`, `importAndBuild`,
+  `sendConsignment(D, q, at)`, `boardLink`, `deliver(q, C, hub)`, `impArrive`, `toYard`, `yardDone`, `routesTo(C)`.
+  Quays: `QUAY_MAX`, `quayLoad`. Timetables: `SCHED`, `inboundTo`, `loadAt(..., append)`, `topUp`.
+- **Shipments** (things travelling outside links, drawn on the map): `shipGoods(from, to, res, opt)`, `tradePath`,
+  `stepShipments`. Each has legs of kind `land`, `sea`, `air`, `quay` (waiting on a quay, drawn as crates) or `amph`
+  (troops crossing by themselves). Used for trades with nations and for troops on the march.
+- **Troops:** `transferTroops`, `troopLeg`, `troopsAtQuay`, `arriveTroops`, `garrisons()`, armies, attacks, raids.
+- **Traffic and speed:** `stepTraffic`, `jam(road)`, `roadCap`, `LANE`, `loadSpeed(f)`.
+- **In-game AI (C.A.I.S.):** `aiState(b)`, `aiCompute(C)`, `AICMD` (its commands), `aiDoRoads` (road restructuring:
+  `roadServe`, `roadScore`, `aiRoadStretch`, `aiRoadBlds`), `showAIPanel`.
+- **Computer nations:** `aiThink`, `aiOffers`, `offerTo` (always shows Accept / Counter… / Decline), `aiConsider`
+  (judges trades), `aiTreaty`, `aiPeace` / `aiPeaceScore`, `aiAlly`, `doTrade`, `signTreaty`.
+- **Diplomacy screen:** `openDiplomacy(n)`, `renderDiplomacy`, `dipAction(act)` (your proposals go by envoy:
+  `game.envoys`, `stepEnvoys`), counter-offers (`withCounter`, `showCounter`), asking every nation (`askAll` →
+  `askAllNow`).
+- **Messages:** `notify(title, body, buttons, expire, onTap, stay)` (notification), `toast(msg)` (short message),
+  `showModal(html, buttons)` (dialog). Since v83 a notice has a class: `offer` (buttons; 30 s), `stay` (an answer, waits
+  for a tap; 4 kept) or `news` (fades after `NOTE_LIFE` 9 s; 3 kept). News or an answer with the **same title** as one
+  showing updates that card (`_title`, `_key`) and restarts its clock (`noteFade`); news whose exact title + body went away
+  under `NOTE_QUIET` 15 s ago isn't shown again (`noteSeen`, `noteGone`). On a phone one non-offer shows at a time (CSS by
+  class, **not `:has()`**, which iOS before 15.4 lacks); the toast sits above the bottom panel. `game.notes` keeps the
+  last 200.
+- **Top bar (v83):** `#tb-badges` holds the season, Whatchamacallit and Kraal badges (`placeBadges(el)`; `PHONE_BAR` =
+  `matchMedia('(max-width: 1280px)')` moves the holder into the domain's row, else it sits at the end of the bar).
+  `#topbar.multi` (more than one territory) makes the boxes taller for the `.terrn` line. Phone (≤760) and tablet
+  (761–1280, two or three rows of 8) boxes have a fixed height, labels and numbers never wrap; 761–1560 hides the icons
+  and VIEW (`.hide-mid`). **Don't let anything in the top bar change its height**: give new items a fixed size.
+- **Top bar:** `updateHud()` (totals, each territory's own stock line `.terrn`, the people bar with upkeep).
+- **Saving:** `saveGame()` / `loadGame(sv)` in the browser's localStorage (key `SAVE_KEY`), automatically every
+  10 s. **A new field that must survive a reload has to be added to both.** (Envoys are not saved.)
+- **Sound** (just before "notifications and questions"): `SND` (state: `muted`, `ctx`, `buf`, `loops`, `clashes`,
+  `crews`, `talking`), `SND_ZOOM` (fade: silent at or below zoom 13, full only at `CFG.zoomMax` 40, curve 1.6;
+  builder taps from zoom 25), `SND_KIND` (hauler model → sound; `etruck` is `null` = silent), `SND_LOOPS`,
+  `SND_LEVEL`, `SND_NEAREST`, `SND_WORKER1`, `SND_FILES`, `sndZoom(z)`, `sndLoopify` (crossfades a loop's end into
+  its start so it repeats without a gap), `sndInit` (makes the Web Audio context on the first unmute and loads
+  `sounds/*.mp3`), `toggleMute`, `stepSound` (called every frame from `frame()` after `render`), `sndClash(x, y)`
+  (called where nations fight each other), `crewPos(b, k, z)` (where builder k of a site stands; used by `drawCrew`
+  and for taps), `sndTapBuilder(x, y)` (called from `clickAt`), `sndBuilderSays`, `sndTalking`. The mute button is
+  `#cmdmenu button[data-act="mute"]` in `index.html` (handled in the `#cmdmenu` click handler; its icon is set in
+  `updateCmdMenu`).
+- **Tutorial** (just before "notifications and questions", after Sound): `TUT` (state: `on`, `part` = `'core'` or
+  `'adv'`, `i` = step, `asking` = the skip question is showing), `TUT_STEPS.core` / `TUT_STEPS.adv` (each step:
+  `title`, `text`, `pic` (sprite names drawn from `SVG`), and optionally `el` (a CSS selector to ring), `map` (a
+  function giving a map spot to ring), `cam` (moves the camera), `first`, `last`), `tutStart(part, i)`, `tutEnd`,
+  `tutShow`, `tutAct`, `tutFrame` (every frame from `frame()`: places the ring `#tut-hl` and moves the card `#tut`
+  to the half of the screen away from it), `tutLook(p, z)`, `tutHome`, `tutPic`. The pause is one line in `frame()`
+  (`if (TUT.on && !MP.role && game.time > 0.5) acc = 0`). Offered from `init()` on a new world (in place of the old
+  "Welcome" note) and in `mpOnMsg` on `hello` for a joining player (not when a Rivals guest comes back to their own
+  realm). The 📖 button is `#cmdmenu button[data-act="tutorial"]`. **If you change a feature the tutorial
+  describes, update its text too.**
+- **Round 20 helpers:** `stampWorld` / `marksHere()` (the served/worked tile marks are shared by all worlds: call
+  `marksHere()` before reading `isServed` / `isHarvested` for the world in hand), `inHand(v)` (a hauler's load that
+  belongs to an import or consignment, saved as a hub job with `at: -1`), `dropHeld` (touch/keys reset on blur),
+  `colonyHint` (the colony-pick Cancel banner), `sendColony(pad, w, tx, ty)`, the co-op setters `setAutoDefend`,
+  `setRecruit`, `setWarhead`, (`setPadPaused`, `stopPadSupply`, `setPadSupply`, `setPadOnly`: removed in v80, see Launch
+  missions), `aiSet(b, key, value, sub)`, and Rivals `RIV_HELD` / `rivGiveBack`.
+- **Round 21 helpers:** the stand-ins for older browsers at the very top of the file; `byType(t)` / `byTypes(...ts)`
+  (buildings by type, in list order; `typeVer`, `bldVer`), `siteBlds()` (buildings with a site, once per step),
+  `gearFrame`, `FRAME_BUDGET` / `slowFrames` / `slowN` / `slowSaid` (in `init`'s frame loop), `checkFresh` (newer version
+  online → save and reload once; `sessionStorage` key `gt-fresh`), `saveWarned`, the repeating-error notice in `guard`,
+  `opt.maxExp` on `shipGoods` (passed to `tradePath`). **When you add a scan of all buildings for one type, use
+  `byType`**; when you change a building's `type` anywhere new, bump `typeVer`.
+- **Sending a game (round 22):** `save.html` packs the save (`game-trial-save-v2`, else a `game-trial-mp-…` one) as
+  gzip (`CompressionStream`, iOS 16.4+; else plain) in base64url: `g…` or `j…`. Link: `save.html#<payload>`, used when
+  it is at most `LINK_MAX` = 60,000 characters (WhatsApp's limit is 65,536); else the same text as a file
+  `game-trial-save.txt` (share menu with files, or a download). Opening (`#…` or a picked file): unpacked, put in
+  `window.name` as `gtshared:<json>`, then `./?shared=1`. In the code: `SHARED` (`js/03-world-mapgen.js`, read before `SEED`),
+  `SAVE_KEY` becomes `game-trial-shared-view`, `noSave` is set after loading, `sharedHint()` (the banner, with Back to
+  my game), `sendMyGame()` (Command button `data-act="sendsave"`), and a shared game that fails to load clears
+  `window.name` before its reload (no loop). **To read a payload yourself:** strip up to `#`, base64url-decode, gunzip
+  if it starts with `g` (e.g. Python `gzip.decompress(base64.urlsafe_b64decode(p[1:] + '=' * (-len(p[1:]) % 4)))`),
+  and you have the save JSON; load it in a test with `localStorage.setItem('game-trial-save-v2', json)` after
+  `stopSaving()` and `noSave = true`, then reload.
+- **Speed (round 24; every change gives the same game, see `docs/decisions.md`, Round 24):**
+  - *Drawing.* `render()` sets the view box `VIEW` (`setView`) and calls `render0()` (the old body). Lines wholly off
+    screen are skipped (`inView`, `tilesBox`, `ptsBox`, `lineSeen`, boxes cached in `boxCache`); long lines are traced
+    only near the screen (`tracePath`, `traceLine`, air routes cut with `clipSeg`), and the part left out is given as the
+    dash offset (`setDashOff`, cumulative lengths `tileCum`), so dashes don't move. **`ctx.beginPath` is patched**
+    (`patchBeginPath`) to put the dash offset back to 0 after such a line; **the game itself never sets
+    `lineDashOffset`** (if you need it, set it after `beginPath`). **`ctx` is a `let`**: `cachedLayer(L, key, draw)`
+    draws the route lines (`linkLayer`: road links, rail, air) into a canvas of their own while the camera stands still
+    and puts that picture on screen each frame; the key holds camera, screen, world, the links and Masonry. **Anything
+    drawn in a cached layer must depend only on what is in its key** (nothing animated). `pill` draws nothing wholly
+    off screen (it used to slide far-off labels onto the edge). Map-view hub icons are made once (`mapIcon`,
+    `iconSeen` skips the same icon on the same spot). Far out (zoom < 0.7) only the top house dot per half pixel is
+    drawn (`drawSettlementPixels`). `gearFrame(ang, small)` has a 36-pixel set. Stars are skipped when the map fills
+    the screen. Scaffolding is one stroke (`drawCrew`).
+  - *Steps.* `tilePath`: typed heap (`HEAP_I`, `HEAP_F`), each tile's cost asked once per search (`AS_CS`, `AS_CV`),
+    `D8X/D8Y/D8D`: the same search, step for step. `reachOf(R)`: the reach offsets, in the old loop order.
+    `recomputeLand` reuses the last count when nothing changed (`landKey`; **`landVer` goes up in `paintTerr`,
+    `repaintTile`, the merge relabelling in `recomputeNetwork` and `loadGame`: if you ever change `owner`, `aiOf`,
+    `countryOf` or `biome` without calling one of those, bump `landVer` yourself**). `depositTiles()`: all deposit tiles
+    in one flat list (rebuilt when a deposit gains or loses tiles). `nearestSettlement` skips settlements that can't be
+    nearer; `carNextJob` does its costly checks (`here`, `landSettlement`, `quayLoad`) only for a pickup or export
+    that would be the best yet, and sorts sites by distances worked out once. `explode` recounts only when a building
+    or wall was in the blast. `byType` and `buildingAt` keep one index per world's building list (`byTypeIdx`,
+    `bldMaps`), so `useWorld` no longer bumps `bldVer` / `graphVer`. The per-route step work skips resources neither
+    end makes and empty quays. `CAR_THINK_MS` is a `let` so tests can lift it.
+- **Cutscenes (round 25)** (just before the tutorial section): `CUT` (state: `on`, `id`, `t`, `v0`
+  = the camera to return to, `S` = the scene's data: `main` (your main territory: `cutMain`), `rivals` (`cutRivals`),
+  `cover` = the scene's own picture covers the screen so the game isn't drawn), the overlay canvas `cutCv` (`#cut`,
+  styles at the end of `style.css`; `body.cutting` hides every other element), `cutStart(id, { one, rivals, main, level, done })`,
+  `cutEnd`, `cutBefore(dt)` (moves the camera, from `frame()` before `render`) and `cutAfter()` (draws over the game,
+  after `render`). In `frame()`: `if (CUT.on) acc = 0` (paused, multiplayer too), no pan keys or camera animation, and
+  `render` is skipped while `CUT.cover`. `saveGame` and the key handler do nothing while `CUT.on`. Scenes:
+  `CUT_SCENES` = lists of parts `{ d, cam(e, t, S), draw(g, e, t, S), cover }`: `creative`, `kings` / `kings2` /
+  `kings3` (made by `cutKingScene(level)`; its text part's length is set by `cutFitText`), `aliens`, `galaxy`. Texts in
+  `CUT_TEXT`. Drawing: `cutText` (letter by letter, wrapped, `cutN`), `cutSky`, `cutFade`, `cutRing`, `cutBoom`,
+  `cutKing` / `cutKings` (ranks) / `cutHall`, `cutAlienShip`, `cutDreadnought`, `cutAlien`, `cutHand`, `cutGalaxy`
+  (drawn once), `cutCockpit`, `cutBlackHole`, `cutCrater` / `cutEjecta` / `cutFireball` / `cutSmoke` / `cutPlume` (the impact), `cutPlanetZoom` /
+  `cutPlanet` / `cutPlanetOnScreen`, `cutCam`. Ships: `cutAlienShip(g, x, y, s, t, ang, { shadow, fire })`, `cutDreadnought(g, x, y, s, t, charge, ang)` (seen from above; `ang` = where the nose points), `cutShipFlare`, `cutBarePlanet`. (The `?cutscene=` preview links of the approval rounds are gone.)
+  **When they play** (right after `cutRivals`): `game.cutState` = `{ seen, kings, doomed, pending, mode0 }` (saved with
+  the home world in `saveGame` / `loadGame`; `cutState()` makes it). `askCreative` (the stern question; `toggleDebug`
+  calls it when switching on) → `debugOn` (the old switching-on code) and, once, `cutPlay('creative')`. `init` calls
+  `cutOnOpen` 1.2 s after loading a saved game, except: a copy someone sent, the multiplayer guest, the game's own
+  update reload (`checkFresh` sets `sessionStorage` `gt-fresh-now`, read and cleared in `init`), and a Playwright browser
+  (`navigator.webdriver`) unless the URL has `&cuttest=1`. `cutOnOpen`: an owed scene (`pending`) → `cutWipe`; no rival
+  on the home world (`homeRivals`) → `cutWipe('galaxy')`; `doomed` or mode Murder → `cutWipe('aliens')`; else
+  `cutRaiseKings` (level = kings count, max 3; mode up two in `CUT_MODES` or Murder with one rival; `cutGangUp`; level 3
+  sets `doomed`). **Everything is saved before the scene starts.** `cutWipe` ends with `newGame(mode0)`. Multiplayer:
+  `cutPlay` (host) sends `{ t: 'cut', id, level, one, main, rivals }` (`MP.cutMsg`, re-sent on `hello` / `back` if the
+  friend wasn't in), the guest's `mpOnMsg` → `cutFromHost`; after an alien scene the guest also calls `newGame`.
+  Renaming: `setInsignia(C, hex, sign, name)` (an MP order already), `cleanName`, `NAME_MAX` (20), `escAttr`, the
+  `#ins-name` box in `showInsignia`.
+- **Round 26:**
+  - *Peace* (item 3; v82 below): `setWar('P', n, false)` sets `n.peaceP` (time of peace) and calls `callOff(n)` (every attack on
+    that nation done with `calledOff`; armies marching to it re-routed home; `endAttack` gives one "called off" toast).
+    Missiles, bombers and interplanetary missiles carry `at` (launch time); `explode` / `nukeFallout(x, y, R, m)` don't
+    `provoke` when `firedBeforePeace(m, who)`. `quietClaim` (counter, before `claim`): land handed over (`handOver`,
+    total surrender in `doSurrender`) no longer calls `provoke` (it used to restart the war at once: a real bug).
+    v82: `PEACE_HOLD` (300 s) / `peaceHolds(n)`: a nation doesn't declare war on you (the war roll in `aiThink`, and the
+    "insult" after a refused demand) for 5 min after peace; `autoDefend`'s "go back for a fortress they took" only runs
+    against a nation you're at war with (at peace it marched in, `claim` provoked, and the war was back).
+  - *Chip factories* (item 7): `C.chip = { off, stop: { on, n }, keep: { on, n } }` (saved with the territory, copied in
+    co-op), `chipSet(C)`, `CHIP_DEF` (200 chips / 100 silicon, *AI's defaults*), `compLvl(C)` (−1 none, 0 central …
+    3 C.A.I.S.), `setChipFabs(cid, key, value)` (in `MP_ORDERS`), `chipHalt(C, was)` (with 1 chip / 2 silicon of slack
+    before restarting), `stepChipFabs` sets `b.halt` (`'off'`, `'stop'`, `'keep'`): a halted factory makes nothing and
+    `recomputeBuildings` counts no power for it. Card: `chipCard` (buttons with class `mini` for the rules, ✎ opens a
+    number box `#chip-n`). "Stop at" needs any computer, "keep" needs the M.C.C.S. or later.
+  - *One-way rockets* (item 5): `b.made` (rockets this pad has built) and `b.rocketQ` (ordered, waiting) on a pad
+    (saved in `sp.made` / `sp.q`; an old save's pad counts as having made one if it holds a rocket). In `stepPads`: a pad
+    builds a rocket by itself only if it has never made one, or one is queued (`orderRocket(i)` / `cancelRocket(i)`, in
+    `MP_ORDERS`, max 20), or it supplies a station. Price `rocketCost(C)` = `CFG.rocket.iron` less `ROCKET_OFF` by
+    `compLvl` (0 / 5 / 10 / 15%). `padJob(b)` = `'supply'`, `'dyson'` or `'warp'` (a megaproject's pad, only while
+    `megaByShuttle()` is false) and `padJobText`: the card's first line says "Occupied: …" and every pad button made
+    after `b0` is greyed except those with `keep` (Pause, Stop supplying; Deconstruct and Connect to road come from
+    outside the pad block). Megaprojects (`stepMega`): without reusable rockets each load also costs a rocket (iron) from
+    its pad; with them (`megaByShuttle()`: Reusable Rockets researched and at least one bought) a docked, empty reusable
+    rocket fuelled to 90%+ on any world takes the load (`sh.state = 'mega'`, fuel used up, `M.run.sh`), and
+    `megaShuttleBack` docks it again empty at the end of the return leg (an old save reloads it docked).
+  - *Answers from nations* (item 4): `notify(title, body, buttons, onExpire, onClick, stay)`: with `stay` the notice
+    (class `note stay`, gold edge) never fades or gets pushed out by news; a tap closes it (and opens their panel); at
+    most 4 are kept (on a phone one shows at a time, as for all news). The diplomacy `envoy(label, decide, then)` takes
+    the text of what follows an acceptance; `stepEnvoys` adds the change in their opinion of you (`getOp` before and
+    after), writes "→ …" under the reason, and logs it with `replyLog(n, …)` in `n.replies` (last 5, not saved), shown on
+    the nation's panel as "THEIR RECENT ANSWERS" (`.dp-replies`). Asking every nation: also lasting, also logged.
+  - *Walls and haulers* (item 2): `WBLK` (wall tiles a hauler can't cross: every standing (not breached) wall tile of
+    yours plus the corner tiles of its diagonal steps (`wallSolid(w)`), except fortress tiles (the gates) and `w.gaps`)
+    and `WSIDE` (land right beside a wall), rebuilt by `wallBlocks()` from `markNet` (`wallVer` goes up each time).
+    `w.gaps` (saved in the wall's extras): worked out once, when `wallBlocks` first sees the wall, as the tiles where a
+    road already runs (so old saves get gaps wherever roads cross now). Haulers (`carProf` / `haulProf` have `hauler`):
+    `keepOnLand` uses `crossesBlock` (water or `WBLK`, the end tiles excepted) and `landWay(…, hb)` (A* with `WBLK`
+    impassable and `hSpeed`); `offTime(…, hauler)` and `moveAlong` (gate `'road'`) use `hSpeed` = `WALL_SIDE` (0.7) of
+    road speed beside a wall. Car graph `wall` speed stays 0 (they don't ride on the wall itself). Goods shipments
+    (`shipGoods` without troops; nations' trade porters too) use `tradePath(…, blk)`; troops are not blocked. Roads:
+    `netCost` makes `WBLK` impassable for your roads; `makeLine` drops the corner rounding if it would clip a wall;
+    `roadThroughWalls(L, dry)` refuses a line through a wall except within 2 tiles of a fortress (those tiles become
+    gaps); checked for new settlement roads, relaid roads, bridge roads, Connect to road (`connectPlan` says why), spur
+    roads and the C.A.I.S. road restructuring. Gaps are drawn as a patch of road across the wall (`drawWallLine`).
+  - *Troops behind a wall* (item 1): in `autoDefend`, each wave first asks `beyondWall(r)` (worked out every 4 s, kept on
+    the wave as `r.bw`): the nearest standing wall of that territory within 30 tiles, and which side of it the wave is on
+    against the territory's central settlement (the wall's line seen locally, `sideOfW`). On the far side: `depth` (rays
+    straight out from the wall near the wave over your land and land just lost, max 80), `mine` (a building or road
+    of yours beyond that stretch of wall, not past its ends), `force` (troops in the forts of that wall group and on
+    their way there) against the wave (`WALL_OUT`: stronger by 25%+ → out from 15 tiles deep, within 25% → 30, weaker →
+    never; `mine` → out unless weaker). Held (`r.atWall`): no defenders are sent, and the land it took beyond the wall
+    is dropped from `game.lost` (not taken back). `wallGarrisons` still gathers the wall's troops at the fort nearest
+    the threat. A wave on your side of the wall is met as before.
+  - *The C.A.I.S.'s collectors* (item 6, in `aiDoBuild`): a farm only after the territory's net wheat
+    (`C.prod.wheat` − people × `CFG.wheat.perPerson` − `C.feedWheat`, i.e. what the fields yield whether or not it was
+    carried in) has been short for `AI_COLLECT.farmShort` (45 s) (`A.wheatShort`). Collectors: `aiCollectorSpot(C, d,
+    type)` (cluster tiles no collector reaches, `claimedTile` counts sites too; none if it's under `minNew` 6 tiles and
+    `minShare` 30% of the cluster, unless nothing works it yet; the free spot within reach+6 of their middle that reaches
+    the most). `aiPruneCollectors(b, C)` every 60 s: a cabin, camp, derrick or refinery that works nothing nobody else
+    does is deconstructed (`razeOrder`), one at a time, with a log line. Nations (in their build step): one camp per iron
+    cluster, on the tile reaching the most iron no camp of theirs reaches, another only on the same "good part" rule.
+  - *Hadrian's Gambit* (item 8, `aiDoGambit`, every 8 s): `gambitEdges(C)` samples up to 4,000 tiles in the territory's
+    box (`C.box`) for border tiles, each with its outward direction, `near` (a nation not allied with you within
+    `GAMBIT.threat` 40 tiles) or else a nation within `GAMBIT.far` 120 tiles out that way (open land or sea: a line only
+    after the nation-facing ones), and `width` (your land straight back from it). A fort goes up `inset` 3 tiles inside an
+    edge with no line fort (`b.gl`, saved) within `spacing` 18 tiles, unless a wall or line fort stands within the gap
+    straight behind it (`behind`): 25 tiles where `near`, else 30 to 60 by `width` (thin land 30, wide 60). Walls join
+    line forts within `link` 28 tiles, nearest first, at most two walls per fort, only if the wall's middle runs near the
+    border, and never closing a triangle. Old walls and forts are left as they are (forts without `gl` aren't linked by it).
+    Wall upgrades (step 3) as before.
+- **Speed, round 27** (the owner's own lagging game, `tests/fixtures/owner-lag.txt`):
+  - *Plane shadows:* `ctx.filter = 'brightness(0)'` per plane per frame (and the bombers' shadow, and the green tint of
+    troops crossing water by themselves) cost a full extra drawing pass each: 11 planes in the air took ~55–100 ms of a
+    ~100 ms frame zoomed out. Now `spriteShadow(img)` (a black silhouette made once, `shadowCache`) and
+    `spriteTint(img, filter)` (`tintCache`). **Don't set `ctx.filter` while drawing the map**: make a tinted copy once.
+  - *Route search:* `findRoute0`'s Dijkstra picked the next junction by scanning the whole list (`dist`) each time; now a
+    heap (`HD`/`HO`/`HN`, ties broken by `ord` = order first reached, exactly the old scan's choice); `near` keeps the 5
+    nearest with a stable insertion instead of sorting every junction.
+  - *Bases → fortresses:* `garrisonRoute(b, f)` remembers `armyRoute` results (`garRouteMemo`), cleared when
+    `graphSig(G)` (a fingerprint of every network line's points and of `NET`) changes; the network object is rebuilt
+    often without changing.
+  - *Walls:* `wallVer` now moves only when `WBLK`, `WSIDE` or `NET` really changed (`wallSig`), so remembered hauler
+    ways (`landWay`, trade paths) aren't thrown away at every `markNet`.
+  - *A real bug fixed (round 26's):* `WBLK`, `WSIDE`, `wallVer`, `wallSig` were one set for all worlds, so a world with no
+    walls (Moon, Aries) wiped home's: home haulers then walked through walls until home's network was next redone. They
+    are now kept per world (`stashWorld` / `useWorld`, made fresh in `genWorld`).
+  - Checked with `perf_eq.mjs`: identical on the friend's game; on the owner's game identical to the published code
+    with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
+  - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
+    switched off in turn: what it costs).
+- **Round 28:**
+  - *Connect to road:* `PICK_REACH` (30), `besideRoad(b)`, `connectChoices(b)` (the dialog's two choices), `askConnect`,
+    `pickTargets(b)`, `pickPlan(b, to)`, `PK` (picking state: `from`, `to`, `P`, `T`; not saved), `startPick`, `pickAt(x, y)`
+    (from the top of `clickAt`), `confirmPick`, `cancelPick` (also from `cancelAll`/Esc), `pickHint` (`#pick-hint`, styles at
+    the end of `style.css`), `drawPick` (after `drawWallFx` in the map drawing), `connectPick(a, to)` (the order, in
+    `MP_ORDERS`; `connectToRoad` now also takes a tile). A picked road is a `game.connects` entry with `pick: true`
+    (saved as a 4th element `1`); refs to roads out: `spurRef(c)` (`'p' + tile` for a picked one) and `spurBy(ref)` (used
+    by `roadExpandAt` and `roadDelete`). `connectPlan` ignores the building's picked road when looking for the nearest.
+  - *Ways for goods:* `WAY` (numbers), `fuelSec(C, r)`, `linkRuns(L, V)`, `haulSecs(C, a, b)` (`findRoute` time,
+    remembered 30 s in `wayMemo`), `legScore`, `rideScore`, `bestWay(D, C, site, amt)` (→ `{ kind: 'land' }` or
+    `{ kind: 'link', via: [{ a, b, end }, …] }`), `sendBy(D, C, i, res, imp)` (used by `sendImports` and
+    `dispatchSupplies`); a consignment keeps its chosen links in `q.via` and `sendConsignment` follows it (falls back to
+    `routesTo` if a link is gone). `rescueQuay(L, dt)` / `LINK_DEAD`, `L.deadT` (not saved).
+  - *Upkeep:* tiers' `walk` beside `feed`; `v.riding` (set in `stepCars`), `v.moving` is now false while `v.wait` runs.
+- **Round 29 (reusable rockets):** `setPadPaused` now calls `shuttleUnload(sh, C)` for a docked reusable rocket (load
+  back to stock, plan and claimed shipping orders dropped). `shuttleAside(pi)` (order; `sh.state = 'aside'`,
+  `sh.asideSeen`, handled at the top of the non-docked part of `stepShuttlesGround`; saved as `aside: 1|2`; drawn beside
+  the pad). Settling: `SETTLE` (people 40, keep 20), `settleLoad(C, hold, how)` (`'wheat'`, `'build'`, `'all'` or a box),
+  `shuttlePaid(sh)`, `halfBox`, `settleWhy(sh, w)`, `settleShuttle(pi, w, tx, ty, how)` (order; pushes a colony ship
+  with `big: true`), `askSettleGoods` / `askSettleCustom` (`.settle-custom` inputs), and `startColony(b, w, rs)` /
+  `pickColonySite` (with `game.colonyFrom.rs` it asks "Are you sure?" and calls `settleShuttle`). Freighters:
+  `fillScarce(load, room, C, D)`, `worldTerritories(w)`, plan stops may carry `fwd` (a territory without a pad of its own:
+  on landing the goods go on with `sendBy`). Greenhouse farm: only when `game.countries[before]` exists (a new colony).
+  Pad card: the paused menu is built after "Make it a freight pad" (`setPadOnly`). Shuttles now also save `mk`.
+- **Freight between worlds (v55):** `SH_SITS`, `padTaken(p, but)`, `freightPads()` (every world, every 5 s),
+  `freightOwed(C)` (used by `stepFabs`: `owedR`, a `reuse` build with `auto`), `reachFrom(sh, a, b)`, `bestDelivery(sh,
+  C)` (the world and territory most short of what C can spare; used by `planShuttle` from home and from other worlds);
+  the `landed` step tows only to a free pad; `startLeg` times a trip with `worldGap(sh.w, w)`.
+- **One-way rockets on every world (v54):** `!WORLD` checks removed from `fabKinds`, `fabWhy`, `padFree`, `fabHaulJob`,
+  `stepFabs`, `runPadJobs`, the pad card (mode switch, status line, Fly the rocket, Let a one-way rocket use the pad, job
+  list, colony ships); `padWants` gives a first rocket unasked at home only; `launchColony` uses `worldGap(WORLD, w)`;
+  `colonyShipPos` starts a ship from another world at that world's body. Flights carry `f.w` (the world they left from):
+  stepped over it (`stepSpace`), drawn only there (`drawFlights` also runs on other worlds), clicked only there, and
+  `takeRocket` views it; navigation: `navPos(id)` / `navR` / `navName` (bodies in the sky of the world in hand, via
+  `skyShift`; `'home'` = your home world), `navTrip` / `navList` work from the rocket's world; `makeStation` refuses away
+  from home.
+- **Round 30 part 7 (v53):** see "Trade" above; university upkeep: `UNI_COST`, `TECH_N`, `uniShare(land, techs)`,
+  `uniBill()` (yours, every 2 s, all worlds), `perSec`, `stepNationUni` (pays from the nation's stock).
+- **Round 30 part 6 (v52):** `CFG.research` (`slow`, `uni`, `uniGold`, `uniWheat`, `printing`), `UNI_GATE`, `myUni`, (v83/v84: `stepUniversity` pays from every territory of yours on the university's world by share of stock; gold in full, wheat as far as it goes: `uniWheatK` (share of the wheat paid lately, smoothed) sets `uniBonus()` = 1 + 0.15 × it; it closes without its gold or under half its wheat, and reopens at `UNI_REOPEN` 20 s of the gold and of half the wheat; the closed notice at most once in `UNI_TELL` 60 s, `uniToldAt`; `game.uniOff` / `setUniOn(on)` (in `MP_ORDERS`, saved as `space.uniOff`): closed by hand, no bill; `uniBill` charges the wheat on the surplus (production − people − `feedWheat`), `UNI_COST` 0.075 + 0.15 × progress; a nation's `n.uni` is now the share of wheat it paid (0.5–1) or false),
+  `uniPaidAt` / `uniWorks()` (paid within the last 0.5 s), `anyUni()` (every world; used by `canBuild` and, every 2 s,
+  for the research bar's words: `RS.blocked`, `RS.hasUni`), `stepUniversity(dt)` (from `tick`, with `stepFabs`),
+  `stepNationUni(n)`, `pickTech(R, score, uni)`, `techMigrate(R)` (on load, also nations), building `university`
+  (`BLD_CODE` 34, sprite in `SVG`), new techs `mechanics`, `printing`, `railways`, `refrigeration`, `radio`, `orbital`
+  (with `techFx` notes); `station` and the steam train now need `railways`; Radio in the envoy's `wire`; Refrigeration in
+  the storage line of the economy step; Orbital in `navList`. Station colours: `myCol` in `drawStations`.
+- **Round 30 part 5 (v51):** `NAV` (count, reach, list), `navLeft`, `navCounting`, `navTrip(id)`, `navList(f)`,
+  `navPick(id)`, `navArrived(f)` (from `stepFlight`), `navHud()` (`#nav-menu`, called each frame after `flightHud`; styles
+  at the end of `style.css`); `f.nav = { t0, pick, open, fuel0, told, reopened }` (set in `launchRocket` when a computer
+  exists; flights aren't saved); the dotted line at the top of `drawFlights`; `toggleEngine` and `stepFlight` refuse the
+  engine while counting; the flight readout's `data-act="nav"` button.
+- **Round 30 part 4 (v50):** megaprojects: `MEGA_BOOM`, `megaPause(k, on)`, `megaResume(k, pi)`, `megaBlowUp(k)`,
+  `megaBringDown(k)` (all in `MP_ORDERS`), `megaHome(M)`, `askMegaCancel(k)`; new stages `'boom'` (`M.boomAt`, `M.frac0`)
+  and `'down'` (`M.t`, `M.T`), and `M.paused` (all saved with the whole object); `stepMega` handles them; `megaFrac` /
+  `dysonPower` know them; drawing `drawMegaBoom(sx, sy, R, e, ring)` / `megaBlast` from `drawDyson`. Pad jobs (just
+  before `padJobText`): `megaOnPad`, `padJobsSync(b)` (keeps `b.jobs` in step with `b.supply` and the megaproject's pad),
+  `padJobName`, `padJobAdd(i, job)` / `padJobMove(i, n)` / `padJobDrop(i, n)` (in `MP_ORDERS`), `padJobDone`,
+  `runPadJobs(b, C)` (from `stepPads`, replacing its old supply launch), `padJobCard`, `askFreight`. `sendColony` now
+  adds a colony job; `launchColony` launches; `colonyReady(b, listing)`; `stepMega`'s one-way branch waits for its turn.
+  `b.jobs` saved in `sp.jobs` (one-time jobs only; standing ones are rebuilt). `padWants` counts a pad with jobs.
+- **Round 30 part 3 (v49), rocket factories** (just before `stepPads`): `FAB` (times, queue max), `FAB_NAME`, `fabsOf(C)`,
+  `fabState(b)` (`b.fab = { kind, q: [kinds], cur: { kind, auto }, t, st (one-way rockets ready), out, wait }`, saved as
+  `fab` with rockets on haulers counted back into `st`), `fabKinds`, `padFree(p)`, `padWants(p)`, `fabCost`, `fabWhy`, orders
+  `setFabKind(i, kind)` / `fabMakeOne(i)` / `fabCancel(i)` (in `MP_ORDERS`), `stepFabs(dt)` (called before `stepPads` in
+  `tick`), `fabHaulJob` (step 1c2 of `carNextJob`: job `rocketHaul` `{ fab, pad, on }`, acts `loadRk` / `dropRk` in
+  `carArrive`, undone in `dropCarJob` / `rocketBack`), `p.rkIn` (the hauler bringing a pad its rocket; not saved),
+  `fabCard` (card), the factory branch and the OCCUPIED sign in `drawPadRockets`, `.occupied` / `.sel` / `.dim` in
+  `style.css`. Shuttles on the ground waiting for a tow are now saved as such (`gr`, `at`). `stepPads` no longer builds
+  rockets; `stepMega`'s one-way branch takes `b.rocket`. `orderRocket` / `cancelRocket` / `buyShuttle` remain as functions
+  (used by `shuttleAside` and tests) but have no buttons.
+- **Round 30 part 2 (v48):** `asExp` (set by `tilePath`), `landWay` (one 400,000 search), `v.reroute` (handled at the top
+  of the moving part of `stepCars`, set by `aiDoRoads` for haulers whose `v.via` holds the relaid road), `onTop` in
+  `drawVehicles`, button `tip` in `fillCard` (`.tipped` / `small`). **Give a new card button a `tip` when its words don't
+  say plainly what it does.**
+- **One saver per game (2026-11-29, v45):** right after `SAVED` is read at the top: `TAB_KEY` (`SAVE_KEY + ':tab'`),
+  `TAB_ID` (made from the clock, **not** `Math.random`, which tests fix), written on every page load; `tabOwnsSave()`
+  (called in `saveGame` just before writing): if another page has written `TAB_KEY` since, it sets `tabLost` and
+  `noSave` and shows a lasting notice with **Reload**. Road lanes: roads out to buildings save their `lanes` as a 5th
+  element of the `connects` entry (`[a, b, line, pick 0/1, lanes]`), and a road relaid after a war (`buildRoads` step 3)
+  keeps the lanes it had.
+- **Chips hauled, bubble habitats (2026-11-30, v63):** `stepChipFabs` puts chips into the factory's yard `b.buf.chips`
+  (a full yard, `FLEET.car.store`, stops it: `b.full`), haulers fetch them with the ordinary pickup job (step 3 of
+  `carNextJob`, any building with `buf`); `chipsWaiting(C)` counts chips still in yards, used by `chipHalt` ("stop at")
+  and the storage check. Cobalt and silicon already came through collector yards (`HARVESTS`). Batteries are crafted
+  from the Build menu (no building), so they're unchanged. Off home, settlements are drawn as **bubble habitats**:
+  `bubble(sx, sy, r, z)` (one film bubble: clear fill, iridescent rim, glint, reflection) and `bubbleCluster(b, sx, sy,
+  r, z)` (the big bubble and 2–4 small ones by `b.base`, joined by tunnels, the same for the same town from `b.i`), used by
+  `drawDome` (close up) and `drawDomes` (zoomed out). The tech was already called Bubble Habitats (`domes`); texts that
+  said "domes" now say bubble habitats (field names `dome`, `drawDome` kept).
+- **The galaxy (2026-12-01, v66)** (just before the cutscenes): `GAL` (one module) = the preview page's galaxy made from
+  `SEED` with its own random numbers (`build`, `CLS`, `TYPES`, `genSys`, `derive` / `classify` / `finish`), placed so the
+  Sun's star sits on `sunPos()` + `skyShift()` (`solXY`, `starXY`, `bodyXY`, `kep`). Scale: 1 AU = `SUN.dist` tiles.
+  `GAL.draw(z)` (from `render0` after the backdrop; returns at once when the view is under 1e-4 light years wide and near
+  home), `GAL.tap(x, y)` (top of `clickAt`), `GAL.step(dt)` (from `frame`: the smooth flight `flyTo` (van Wijk & Nuij) and
+  following; `lift()` puts the picked thing in the upper screen on a phone while the card shows), `GAL.stop` / `halt` /
+  `nudged` (panning, pinching, the wheel), `GAL.close` (from `goHome`, `returnToMap`, `toggleMapView`), the card `#galcard`
+  (made by the module; styles at the end of `style.css`), `showStar`, `showBody`, `fitSystem`, `fitBody`, `cutImage()`
+  (the cutscene's galaxy picture; `cutGalaxy` returns it) and `solFrac()`. `CFG.zoomMin` is `1e-13` and `clampCam`'s
+  reach is galaxy-sized. `skyFar` (set in `render0`): far out, `pill` labels of our own system aren't drawn.
+- **The opening (v67)** (right after `CUT_SCENES`): `INTRO_KEY` (`localStorage` `gt-intro-seen`, set by the scene's
+  `done`), `INTRO` (seconds), `INTRO_QUOTE` (`[from, to, text]`), `introView(a, b, f)` (zoom by scale, the middle moving in
+  step with the view's width), `introEnds(S)` (`S.earth` = `cutPlanet(1)`, `S.galaxy` = round the black hole `SMBH`),
+  `introEase`, `introQuote(g, t)`, `CUT_SCENES.intro`, `introWanted()` (not for a shared copy; not in a Playwright browser
+  unless `?introtest=1`), `introPlay()` (from `start`, right after `checkFresh` is booked). `cutQueue` / `cutLater(fn)`: what
+  would start while a scene plays waits for `cutEnd` (used by `tutStart`, `cutFromHost`, and `cutOnOpen` at start, which
+  now decides from `wasCreative`, the creative mode the game was opened in). `checkFresh` waits while a scene plays.
+  `GAL.draw` draws during the opening only (other scenes draw their own pictures), without star names; `pill` draws
+  nothing during it.
+- **The telescope (v73)** (right after `clampCam`): `SCOPES` (the five building types, in order), `SCOPE_SEE` (500 near,
+  700 seen at level 2, 6 systems with planets at level 2, half, an eighth: *AI's numbers*), `scopeLevel()` (0–5: the best
+  finished scope on world 0 by its `CFG.buildings[t].scope`; 5 in creative mode; worked out every 0.5 s; a toast when it
+  rises), `solarReach()`, `zoomFloor()` (used by the wheel, the pinch and `keepInScope`), `keepInScope()` (every frame from
+  `frame()`, not during a cutscene). `clampCam` now pans within the solar system (level 0) or the 500th star (level 1).
+  In `GAL`: `s.dRank` (distance rank), `s.vis2` (the 700 seen at level 2: the 500 nearest, the black hole, then the
+  brightest as seen from the Sun), `nearR`, `nOthers`, `lvl()` (5 during a cutscene), `seeStar(st, L)`, `seePlanets(st, L)`
+  (0 none, 1 seen from afar, 2 full), `nearReach()`, `kindName(b)`, `infoOf(b)`, `showFar(b)` (the "seen from afar" card;
+  `showBody` sends to it); `drawSystem` draws only the star(s) when its planets can't be seen; the galaxy's glow only from
+  level 2. Exports `solXY`, `nearReach`. Placement: `canBuild` (home world only; one telescope). Tech `optics`.
+- **The alien encounters' scenes (2026-12-02, v74, previews)** (right after `cutFitText`): `cutWorldName`, `cutCaravanRing(g, x,
+  y, R, t, rev, ang, tilt)`, `cutFold` (space folding open), `cutMagsail`, `cutBeamDown`, `cutVelshari(g, x, y, h, t, talk, u)`
+  (side view, facing left), `cutHiveRock(g, S, x, y, r, t, burn)`, `cutKraal(g, x, y, h, t, open)` (close-up), `cutSwarm(g, S, x,
+  y, R, t)` (the stain and the bodies), `cutHazard`, `cutEnvoySpot` / `cutLandSpot`; texts `CUT_TEXT.vsLog`, `vsHere`,
+  `vsGreet`, `vsSkin`, `krLanded`; scenes `CUT_SCENES.velshari` and `CUT_SCENES.kraal`; `cutPreview()` (from `start`, after
+  `introPlay`): `?cutscene=velshari` or `?cutscene=kraal` (`&on=moon|aries`). Played in the game by `vsArrive` and `krLand`.
+- **The alien encounters (2026-12-02, v75)** (just before the tutorial section, after the scenes):
+  - *Common:* `AL` (numbers: `check` 5 s, `window` 600 s, `odds` per 10-minute window [0.1, 0.15, 0.25, 0.4, 0.6, 1],
+    condition numbers, `warn` (telescope level → chances of none / 30–60 s / 1–2 / 2–3 / 3–5 min), `warnSpan`),
+    `alState()` (= `game.aliens`, saved with the home world: `trades`, `wiped`, `vs`, `kr`, `hov`, `hovSeq`), `alTrade(n)`
+    (from `doTrade`; sets `n.tradeP`), `alWiped(n)` (from `recomputeNations` when a nation dies; `n.lastBy` = `'P'` (set in
+    `claim` when you conquer), a nation id (in the nation-vs-nation take) or `'K'` (the swarm)), `alHaulers()`, `alSettled(w)`,
+    `alAllTech`, `vsReady()`, `alThinWorlds`, `krReady()`, `alRoll(E, ready)` (the chance; `E.since` counts only while ready),
+    `stepAliens(dt)` (from `tickAll` with the envoys; co-op guest only updates the badges), `alSaveObj` / `alLoadObj`.
+  - *Vel'Shari:* `VS` (all prices and numbers, AI's), `vsTrust()` (deals kept 1/2/4/6 → ★1–4), `vsC()` (the envoy's
+    territory, home), `vsArrive()` (spot south of the main territory's middle, `cutPlay('velshari')`), `vsFocus`,
+    `vsLeave(why)` / `vsBreak`, `vsKept`, `vsStep` (timber deliveries and grace, peace and pledge timers, rental end),
+    `vsOnProvoke(n)` (from `provoke`), `vsOnNuke()` (from `explode`), `vsRare()`, `vsPrice`, `vsPay`, `vsPanel()` (the modal;
+    `.vs-*` styles at the end of `style.css`), `vsAct` (buttons) → orders `vsBuy`, `vsBackOut`, `vsPledge`, `vsSellH`,
+    `vsWhats`, `vsCallHelp`, `vsSeal(kind, haggle, nid)` (all in `MP_ORDERS`; `vsRemote()` = carrying out the friend's
+    order on the host: no dialogs), `vsDeal` (the haggle question), `vsInfo`, `vsSellHaulers`, `updateWhats` (`#whats` in
+    the top bar), `drawVelshari` / `drawVsRing` / `vsTap` (from `clickAt`). Hover-porters (not haulers, not saved as cars):
+    `alState().hov` entries `{ id, w, x, y, st: idle|fly|space, cargo, job, act, t }`; `hovRent`, `hovRecall`, `hovSpare`,
+    `hovJob` (a site's paid goods first, else the worst shortage another territory on any world can spare; one porter per
+    shortage), `hovHome`, `hovStep`, `hovGo`, `hovArrive`, `drawHover`.
+  - *Kraal:* `KRN` (numbers, AI's), `KR` (runtime per world: `m` (Uint8Array, 1 = swarm), `front` (tiles that may spread),
+    `cv` / `img` / `dirty` (the 1-px picture), `count`, `budget`), `KRW` (the world in hand's map; set in `useWorld`, used
+    by `freeLand` and `claim`, which refuse swarm tiles), `krMap(w)` (decodes `kr.maps` runs lazily), `krSaveMaps`, `krPix`,
+    `drawKraalLayer` (after the border layer in `render0`), `krPick` / `krLead` / `krPlan` / `krWarn` / `krLand(K, first, P)`,
+    `krSeed`, `krTake(w, i)` (your tile: unowned, building removed, settlement's people lost; a nation's tile likewise),
+    `krClear`, `krCost` (water ×4, mountain ×2, walls: acid + 15% tunnel, a garrison or a nation's troops hold), `krSay`,
+    `krStep` (eggs, a second hive-asteroid `K.next`, the help, per hive: `krSpread`, `krFight` (every 1 s: garrisons within
+    10 tiles clear and bleed; creative: predation), `krAmbush` (every 2 s: haulers within 2 tiles; `v.egg`), `krMounds`,
+    `krLaunch`), `krQueenDies`, `krCollapse`, `krBlast` (from `explode`), `krAttack(tx, ty, queen)` (order; an attack
+    with `kraal: true`, handled by `krStepAttack` / `krEndAttack` from `stepAttack` / `endAttack`), `krHelp` / `krHelpStep` /
+    `krHelpEnd`, `krFocus`, `krCount`, `krBadge` (`#kr-badge` in the top bar), `drawKraal` (bodies from zoom 5, mounds,
+    queen-hive with its strength, the Vel'Shari's legions), `krTap(t)` (from `commandClick`: the card with Strike at the
+    queen-hive / Send troops here). Queen: `hp` 400 growing 0.4/s to 3,000; `K.boost` = Ravenous Consumption (creative).
+- **Launch missions (2026-12-02, v80)** (replaced the pad modes, the pad job list, freight pads, pausing a pad and the
+  paused menu; the module sits where `padJob` used to be, just before the rocket factories): `game.mq` (one array, shared
+  by all worlds, saved in the home save's `space.mq`; `game.mqSeq`; `game.mqSkip` = keys of AUTO missions taken off,
+  not saved). A mission `m = { id, k: 'station'|'colony'|'supply'|'freight'|'mega', w | ws, at }`: `w` = the world
+  whose pads take it (`ws` = several, for a megaproject's load: `megaWorlds`, worlds with your pads whose cost is within
+  ×1.25 of the best: the Dyson by `SUN_AU` (home 1, Moon 1, Aries 1.52), the drive by `worldGap` to the world it's built
+  round + 1); `at = { w, i, s: 'n' | 'x' }` while a pad holds it as NOW or NEXT; the array's order is the queue's order.
+  Colony: `to, tx, ty, big, how`; supply: `st`; freight: `to`, `order` (a `game.shipIns` id), `auto`; mega: `m`, `n`
+  (its load number, renumbered by `mqSyncMega`), `as`/`asT` (which rocket an 'any' mission settled on). Helpers:
+  `mqAll`, `mqWorlds`, `mqOn`, `mqSlot`, `padNow(b)`, `padNext(b)`, `mqQueue(w)`, `mqById`, `mqFront`, `mqNeed(m)`
+  ('one', 'reuse', 'any'), `padNeed(b)` (what the pad's NOW needs: 'one', 'reuse' or null), `mqReuseOk`, `shDocked(b)`,
+  `shIdle(sh)`, `reuseFree(C, b)`, `reuseBuildOk(C)` (**the owner's stop rule**, v81: a reusable rocket is made only for a
+  pad waiting for one, while the factories there are on and none of C's on that world is idle; no cap by the number of
+  pads), `reuseComing(w)` (flying there + recall missions to it), `mqRecall(w)` (option b: an idle rocket on another world
+  that can reach w gets a recall mission `{ k: 'freight', recall: true, rs }` at the top of its world's queue; tried
+  in `stepFabs` before a new one is built), `fabOff(w)` / `setRocketFabs(w, on)` (one switch for every rocket factory
+  of yours on world w: `game.fabOffW`, saved as `space.fabOff`; off: `stepFabs` skips them with `wait = 'switched
+  off'`, a half-built rocket keeps its progress, `recomputeBuildings` counts no power), `mqName`, `mqIcon`, `mqDetail`, `k10`.
+  Orders (in `MP_ORDERS`): `missionAdd(m)` (station or colony), `missionMove(id, w, i, before)` (into pad i's NEXT on
+  world w, or before mission `before`, or to the end; never into NOW), `missionDrop(id)` (a mega load pauses the
+  project; an AUTO one is skipped for `MQ.skip` 90 s); `mqGone(m)`. Each pad (from `stepPads`): `padSlots(b)` (NEXT moves
+  up to NOW; the first queue mission for this world fills the gap), `missionStep(b, C)` (sets `b.mWhy`; one-way: station
+  → `orderStation`, colony → `launchColony`, supply → `launchSupply`, mega → `megaLaunch(k, b, null)`; reusable: a one-way
+  rocket there goes back to the factory's count, big colony → `settleShuttle`, mega → `megaLaunch(k, b, sh)`, supply or
+  freight → `planShuttle(sh, m)` + `shStart(sh, P, C)` with `sh.mission = m.id`, `m.sh = sh.id`; the mission is over when
+  that rocket flies), `mqRelocate(C)` (every 2 s: an idle reusable rocket of C is towed to a pad whose NOW needs one).
+  Global, every 5 s from the home tick (`stepMissions`): slots on pads that are gone go back to the top; `mqSyncMega`,
+  `mqGenSupply` (a station that `stationWants` something, with a computer), `mqGenFreight` (`game.shipIns` orders at
+  once; and, v81, sharing between worlds: `MQF`, `techShare()`, `rocketSurplus(w)` (idle rockets beyond one), `shareNeed(a,
+  b, mk)` (a territory of world a with a good at 60%+ of its storage while one on world b is under 30%); per pair of
+  worlds a wait `MQF.base` 300 s × √(trip/30) ÷ (0.5 + 1.5 × techs share) ÷ plenty (1 to 3) ÷ (1 + surplus), the clock
+  in `game.mqLast` (not saved; starts when first looked at); up to 1 + surplus missions per pair (max 4); a world with 2+
+  spare idle rockets also sends one (`bal: true`) to a world with fewer rockets per pad). `planShuttle` lets recall and
+  `bal` runs fly with whatever the far world is scarcest of, even nearly empty. `stepMega` no longer launches (its launch is `megaLaunch`; one load on its way up at a time); `startMega` /
+  `megaResume(k)` / `megaPause` reset `mqAt`. `planShuttle(sh, m)` now plans one mission (station: up then down; an order;
+  or `bestDelivery` to `m.to`); the ground step no longer plans runs by itself. The stepFabs demand: one-way rockets for
+  pads whose NOW needs one, reusable ones for pads whose NOW needs one (less those idle, landed or being towed, and only
+  while `reuseBuildOk`). Landed rockets are towed first to a pad whose NOW needs a reusable one. Fly the rocket
+  (`launchRocket`) turns NOW into NEXT (that NEXT goes to the top of the queue). Card: `padCard(b, C, lines, btns)` (the
+  generic lines go under `<details class="mq-info">` ⓘ, `PADINFO` keeps it open), `mqBind` (✕, dragging by `.mq-grip`:
+  `MQD`), `mqStatus(b, m)`, `sheetModal(title, sub, rows)`, `buildSheet(b)`, `colonySheet(b)`, `askColonyKind(b, w)`,
+  `bigColonyWhy(b, w)`, `askSettleGoods(b, w)` / `askSettleCustom(b, w, hold)` (the big settler ship's goods),
+  `startColony(b, w, { big, how })`, `pickColonySite` (adds the mission), `sendColony` (now only adds a mission).
+  `fillCard` doesn't rebuild the card while a finger is down on it (`CARD_HELD`, at most 4 s) or a mission is dragged.
+  Styles `.mq-*`, `.sh-*`, `#bc-btns button.blue` (end of `style.css`). Old saves: `sp.jobs` → `mqLegacy` → the queue;
+  `b.supply`, `b.paused`, `b.shuttleOnly`, `b.rocketQ`, `b.jobs` are no longer read or saved. **Removed:** `padJob`,
+  `padJobsSync`, `padJobAdd/Move/Drop/Done`, `runPadJobs`, `padJobCard`, `padJobText`, `askFreight`, `setPadOnly`,
+  `setPadPaused`, `stopPadSupply`, `setPadSupply`, `orderRocket`, `cancelRocket`, `freightPads`, `freightOwed`,
+  `stationOrder`, `padClick`, `megaOnPad`. (The bullets below for rounds 26, 29, 30 parts 3–4, v54 and v55 describe
+  the code before this.)
+- **Climate, seasons, weather, disasters and events (2026-12-02, v79)** (one section just before the tutorial section,
+  banner "climate, seasons, weather, natural disasters and events"; design and science in `weather.html`):
+  - *Map rules:* `CLIM_NEW` (top, beside `elev`: home maps made from now on use the climate rules; a save's `climMap` flag
+    keeps an older map's rules; a multiplayer guest takes the host's via `hello` and localStorage `gt-clim-<room>`, reloading
+    once), `VEG` (home only, new maps: biome inside grassland; `VEG_NAME` 0 grass, 1 rainforest, 2 savanna, 3 temperate forest,
+    4 taiga, 5 tundra, 6 dry scrub; `VEG_FOREST`, `VEG_HARSH`, `VEG_WHEAT`, `VEG_SPEED`, `VEG_SOW`, `VEG_COL`, `vegAt`,
+    `vegColor`, `vegSowable`), `climDryness(inside, polar)` (dry belts, distance inland, rain shadow along the band's wind,
+    moisture noise; the driest `CFG.desertShare` of land is desert) and `climVegetation(D, cut)`, both from `generateTerrain`
+    (home only, `!WORLD && CLIM_NEW`; no `rng` calls, so older maps come out exactly as before). The forest deposit spec
+    takes `(b, i)` (`sp.ok(biome[i], i)`); `chooseSpawn` avoids `VEG_HARSH`.
+  - *Climate:* `CLIM` (numbers), `CLIMW` / `climOf(w)` (tilt, year against Earth's, air), `CL` (state, saved with home:
+    `t0` clock start, `dis`, `next`, `evNext`, `landEd` [w, tile, biome, scar, until], `craters` [w, x, y, R], `deps`
+    [w, type, tiles], `fx` (ash, rich soil, bumper, pests: `{ w, x, y, r | c, farm, until }`), `seq`, `comet`, `strike`,
+    `solar`, `bolts`, `gdustOn`), `climT()`, `latOf(y)`, `isNorth(y)`, `BANDS` / `bandOf(lat)`, `seasonPhase(w, t)`,
+    `seasonAt(y, w, t)`, `warmthAt`, `seasonLeft`, `snowLat`, `SNOW_BAND`, `SEASON_WHEAT` / `seasonWheat(y, w)`,
+    `climFxAt`, `climFarm(b, C)` → `b.climK` (each farm, every second; used in the wheat rate in `tick`), `droughtK`,
+    `nationWheat(n)` (nations' harvest), `winterWar(n)` (in the nations' war roll), `winterK(x, y)` (in `stepAttack`),
+    `sowSeason(b)` (in `stepSowing`). `SCAR` (home: 1 lava rock, 2 burnt forest, 3 crater floor; `scarN`, `SCAR_COL`,
+    `climScarRaw`, `climScar`, `climLand`), `climEdits(w)` (re-applies craters, land changes and deposits: from
+    `climLoadObj` for home and the end of `genWorld` for others), `stampCrater` / `stampCraterQuiet`.
+  - *Weather:* `WX` (kinds and effects), `WX_SPAWN`, `WX_MAXLIFE`, `wxMake(w, k)` (from the seed, the slot and the land:
+    the same for both players and after a reload), `wxNow(s, t)`, `WXS[w]` (systems), `WXG[w]` (coarse map, 16×16 tiles:
+    `off`, `on`, `farm`, `air`, `airJ`, `sea`, `rain`, `any`), `wxStepWorld(w)`, `envK(px, py, i, onRoad)` (in `moveAlong`:
+    haulers and troops), `wxCell`, `wxVessel(L, V)` and `L.frozen` / `portFrozen(L)` (in the vessels' speed in `tick`),
+    `terraFrac(w)`, `oceanNear`.
+  - *The step:* `climTickAll(dt)` (from `tickAll`, once a second): every world's weather, farms' `climK`, frozen ports,
+    lightning-struck plants back on (`b.zapped`, counted out in `recomputeBuildings`); then (not on a co-op guest)
+    `disStep`, `wxSevere`, `evStep`; `climFxExpire`, `updateSeason`.
+  - *Disasters:* `DIS_NAME`, `DIS_ICON`, `NO_DMG`, `disOn()` (not Peaceful), `solarDown()` (in `compOf`), `shielded()`,
+    `climHit(b, how)` (damage: a repair site `b.site = { type: b.type, repair: true, cost }` of `CLIM.repair` of its price in
+    stone and wood, carried by haulers and built by the crew like any site; `cancelSite` keeps a repair's building; a
+    settlement gets `b.dmg` and loses people, and mends as before), `climWreck(b)`, `climHurtNations`, `climNear`,
+    `climSpot(w, pred, spread)`, `disChoices`, `disStep`, `disGap`, `scopeWarn`, `disStart(k, w, at)`, `disTell`,
+    `disFocus`, `disRun`, `disStrike`, `placeName`, `windDir`, `volcanoes()` (`VOLC`), `volcStart` / `volcFlow` / `lavaTile`,
+    `coastD` (`COAST`), `floodStrike`, `wallShield`, `flam`, `fireStep`, `burnOut`, `fireTroops(id)`, `droughtCreep`,
+    `meteorHit`, `quakeSpot`, `faults()` (`FAULTS`), `distToSeg`, `wxSevere` (hurricanes, tornadoes, storm surge, lightning).
+  - *Events:* `evStep`, `evRun(k, C, X)`, `climResearchK()` (in `researchTick`), `struck(cid)` / `carHalt(v)` (in
+    `stepCars`: strikes, and self-driving and electric haulers in a solar storm).
+  - *Drawing and screens:* `CLMASK` / `climMasks(w)` (snow, autumn forests, the bands), `drawWorldRows`, `drawWorldCap`,
+    `drawImgPart` (only what's on screen), `drawClimateLayer` (right after the terrain in `render0`), `CLIMV` /
+    `toggleClimateMap`, `drawClimateLabels`, `WX_COL`, `drawWeather`, `drawRain`, `drawSnow`, `drawHurricane`,
+    `drawTwister`, `drawBolt`, `drawDisasters`, `drawAurora` (after `drawKraal` in `render0`); the badge `#season`
+    (`updateSeason`, made in the top bar; styles at the end of `style.css`) opens `showForecast()` (`.wx-body`);
+    `dirWord`, `portFrozenHere`. Saving: `climSaveObj` / `climLoadObj` (home save `clim`, map flag `climMap`), a repair
+    site's `repair` flag in the building's saved site; co-op: `climRemote(o)` from `mpApply`.
+  - *Building and techs:* `granary` (`BLD_CODE` 40, sprite in `SVG`, `store` 150, counted as `c.pw.granaries`, added to
+    wheat storage); techs `meteorology`, `seismology` (after Radio), `quakeproof` (Electronics + Seismology), `weathersat`
+    (Spaceflight + Meteorology), `shielding` (M.C.C.S.), with `techFx` notes and `GAME_BRANCH` entries in `techs/tree.js`
+    (the red Meteorology idea was taken out of `IDEAS`). The C.A.I.S. builds a granary in autumn (in `aiDoBuild`).
+- **Smaller Moon (v66):** `WORLDS[1].shrink` (0.83), `shrinkOf(w)`, `DISK_R0` (home's disk radius; `useWorld` sets
+  `DISK.R = DISK_R0 * shrinkOf(w)`), `terrainFinish()` (the tail of `generateTerrain`), `shrinkTerrain(k)` (from
+  `genWorld`: resamples the map towards the middle), `migrateShrink(sv, sw, w, k)` (from the top of `loadGame`, for a
+  world saved before; the save's world carries `sk` = the shrink it was saved with).
+- **Multiplayer** (end of file): `MP` (role, style, connection), PeerJS (or `tr=bc`, a test channel inside one
+  browser), `MP_ORDERS` (player orders, wrapped by `mpWrap`), `MP_HOST_ONLY`.
+  - **Starting and joining:** `mpSetup` (Host a game / Join a game) → `mpHostSetup` → `mpHost`, or `mpJoinSetup` →
+    `mpJoin`. Both end by reloading the page with the URL parameters below. **Game codes** (`mpMakeCode`,
+    `mpReadCode`, `mpCodeSeed`, alphabet `MP_ABC`): 6 characters; the first five are random and name the room (the
+    map seed is a hash of them), the sixth holds the style and the mode (`MP_MODES`). The code **is** the room name
+    (`MP.room`), so nothing has to be exchanged before the two connect. Old-style links (`?join=...`) still work, and
+    the waiting room still offers one.
+  - **The line:** `LINK` (state) and `MP_NET` (timings, in seconds). `mpPeer` signs in to the matchmaking service,
+    `mpDial` (guest) calls the host's room, `mpWire` hooks a connection up, `mpOnData` receives, `mpDrop` lets go of
+    a dead one, `mpLost` / `mpUp` / `mpBanner` tell the player. **`mpWatch` runs once a second and drives every
+    retry**: heartbeat (`ping` every 2 s), a line is dead after 12 s of silence (5 s after the page wakes up) or when
+    ICE says failed, the guest redials by itself, either side signs in again if the matchmaking service drops it.
+    The host accepts the newest connection from the same friend (`MP.cid`, kept in localStorage `gt-mp-cid`) and
+    answers `full` only to a stranger while the friend's line is alive. Messages: `join` (first time, or after the
+    guest reloaded) → `hello`; `rejoin` (the line dropped, pages still open) → `back` (co-op: with a snapshot); a
+    `hello` to a guest that is already in (the host reloaded) is taken as a reconnection, never as a fresh start.
+    `mpBusy` holds big updates back while the last one is still going out. `mpAwake` asks for a screen wake lock.
+    Co-op: the guest's `tickAll` waits while `LINK.up` is false. Rivals: after `MP_NET.grace` (45 s) without the
+    friend, the host's computer runs their nation.
+  - **Co-op:** the host's browser runs the world; the guest's shows it (`mpSnapshot`, `mpApply`, `toGuestView`) and
+    sends its orders to the host.
+  - **Rivals:** the `RIV` module. Each browser runs its own full realm. Each side sees the other human as a nation
+    in slot `MP.nid`. Every 2 s the host sends `rivWorldMsg` (the world, the computer nations, what the guest lost)
+    and the guest sends `rivRealmMsg` (its land, buildings, stats, damage dealt). `rivApplyWorld`,
+    `rivApplyRealm`, `mirrorBuildings`, `rivSyncWars`, `rivOffer` / `rivOnOffer` (trades and peace between the two
+    humans, with counters), `rivStart` (the guest's first join). The guest's save key is `game-trial-mp-<room>`.
+  - **When you add a player action, add it to `MP_ORDERS`** (unless it is host-only), and check it works for the
+    guest in both modes.
+
+### URL parameters
+`?seed=N` (map seed) · `?mode=peaceful|easy|normal|hard|murder` · host: `?mp=host&style=rivals|coop&room=X` ·
+guest: `?join=X&style=...` (X is the game code when the game was started from the Host screen) · `&tr=bc` (tests:
+connect two tabs of one browser instead of over the internet) · `&ps=host:port` (tests: use a PeerJS matchmaking
+server of your own, see `tests/r17mp.mjs`).

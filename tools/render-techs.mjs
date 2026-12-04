@@ -3,7 +3,7 @@
 //   picture with its written description as alt text and caption), techs/README.md and techs/techs-all.txt (all the
 //   words, every picture described, with links), techs/techs-all.pdf (everything, pictures included).
 // Run it after changing the technologies: serve the repo (python3 -m http.server 8765), then: node tools/render-techs.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from '../tests/pw.mjs';
 import fs from 'fs';
 import path from 'path';
 import { createRequire } from 'module';
@@ -15,7 +15,7 @@ const SITE = 'https://aycooper1-png.github.io/Game-Trial';
 fs.mkdirSync(path.join(OUT, 'pics'), { recursive: true });
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto(BASE + '/techs/draw.html?only=none&x=' + Date.now());

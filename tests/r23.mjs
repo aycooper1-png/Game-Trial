@@ -1,12 +1,12 @@
 // Round 23: the friend's frozen game (tests/fixtures/friend-freeze.txt, as sent by "Send my game": 1,788 porters,
 // 185 settlements, creative mode). Before: one step took 91 s (all porters searching routes that the search, by a
 // rounding bug, could never find), then 0.5-0.7 s stalls every few seconds. Now: no step over 1.5 s, routes found.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs';
 import zlib from 'zlib';
 const p = fs.readFileSync(new URL('./fixtures/friend-freeze.txt', import.meta.url), 'utf8').trim();
 const json = zlib.gunzipSync(Buffer.from(p.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString();
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message)); page.on('console', m => { if (m.type() === 'error') errs.push('CONSOLE ' + m.text().split('\n')[0].slice(0, 200)); });
 const say = (what, ok, extra) => console.log((ok ? 'ok   ' : 'FAIL ') + what, extra === undefined ? '' : JSON.stringify(extra));

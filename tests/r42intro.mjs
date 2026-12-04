@@ -1,9 +1,9 @@
 // 2026-12-01: the opening. The first time the game is opened on a device: out to the whole galaxy and back to the whole
 // Earth with Pascal's words along the bottom; the game waits, the tutorial's offer comes after; it never plays again on
 // that device; an old player's saved game gets it once too and ends on the whole Earth. Usage: node r42intro.mjs [desk]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 const vp = process.argv[2] === 'desk' ? { width: 1400, height: 900 } : { width: 390, height: 844 };
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const p = await (await b.newContext({ viewport: vp })).newPage();
 const errs = []; p.on('pageerror', e => errs.push(e.message));
 const URL = 'http://localhost:8765/?seed=42&introtest=1';

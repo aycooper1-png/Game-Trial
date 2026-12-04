@@ -1,8 +1,8 @@
 // Round 26, item 1: troops behind a wall. A wave beyond the wall: the wall's force against it decides (stronger: out
 // at 15+ tiles beyond; even: 30+; weaker: never); something of yours out there makes them go out unless weaker; held at
 // the wall, the land beyond isn't taken back. A wave on the near side: they meet it as before.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 1200, height: 800 } })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 await page.goto('http://localhost:8765/?seed=42'); await page.waitForFunction(() => !document.getElementById('loading'));

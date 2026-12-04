@@ -1,0 +1,26 @@
+# The 5-minute iPhone check (for the owner)
+
+No AI can test on a real iPhone: every check so far ran in Chrome at phone size. You play on an iPhone, so a quick
+look after an update catches what the tests can't. **Do it after any update that changed what you see or touch**
+(the AI's report says when it's worth it). It takes about five minutes. If anything looks wrong, send a screenshot and
+say which step it was; if the game won't start, open https://aycooper1-png.github.io/Game-Trial/save.html and send
+your game with **Make the link**.
+
+**For the AI:** when a report asks the owner to run this, name the steps that matter for that update. When the owner
+reports back, record what was seen on a real iPhone in `docs/open-items.md` (and remove "not tested on a real iPhone"
+from the items it covers).
+
+1. **It's the new version.** Open the game in Safari. Within a few seconds it may reload once by itself: that's it
+   picking up the update. (If you have it as an icon on your home screen, open it from there too: it keeps a saved game of its own.)
+2. **It starts.** Your game comes back ("Welcome back: game loaded …") with the map, the top bar and the bottom
+   buttons. Nothing is cut off at the top (the notch) or the bottom (the home bar).
+3. **The top bar stays still.** Watch it for ten seconds while the numbers change: it shouldn't jump up and down.
+4. **Touch works.** Drag the map, pinch to zoom in and out, tap one of your buildings (its card opens), close it with ✕.
+   Pinching on a panel must not zoom the whole page.
+5. **Build something.** **Build** → pick a farm → tap a spot → **Confirm**. Builders appear.
+6. **Command works.** **Command** → **Expand** → tap just past your border: people walk out.
+7. **Notices behave.** When a notice comes, it doesn't cover the buttons you need, and fades or closes with a tap.
+8. **Sound** (if the update touched it): Command → the speaker button → zoom right in on haulers.
+9. **Going away and back.** Switch to another app for a minute, come back: the game carries on (in multiplayer it
+   reconnects by itself).
+10. **What the update was about.** Try the thing the report describes, on the phone, the way you'd normally play.

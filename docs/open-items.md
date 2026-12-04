@@ -1,0 +1,138 @@
+# Known gaps and open items
+
+Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfinished or left alone, round by round.
+Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
+The owner's unanswered questions are in `docs/open-questions.md`.
+
+- **Early building is slow** now that porters carry only 10 and nothing carries more than it holds. The owner chose
+  this; upgrading haulers pays off a lot. Watch for complaints and offer options, don't change it unasked.
+- **Multiplayer over the real internet is still untested by an AI**: the new connection code was tested between two
+  separate browser windows over real WebRTC with a matchmaking server on the same machine (`r17mp`), not between two
+  phones through the public PeerJS service. Two devices that both sit behind strict networks can only connect through
+  PeerJS's free relay (TURN) servers; if those are down, such a pair cannot connect at all, and only a relay server of
+  the owner's own would fix that.
+- A phone that is locked or switched to another app freezes the page: the game cannot run or answer until the player
+  comes back (then it reconnects by itself). The screen wake lock (`mpAwake`) only prevents the screen sleeping.
+- Request porter: a hauler waiting on a quay for a boat that never comes (no boat on the route) waits for ever, like
+  goods do. Imports ordered for a purchase (`game.pendingBuys`) are not saved: after a reload the goods still arrive,
+  but go into stock and the player buys by hand. Calling a hauler from another world was not tested in a browser.
+- Round 18, not tested in a browser: a plane actually crashing when the last airport goes, a towed plane reaching a
+  new airport, a rocket turning back or landing on open ground (only the chances were checked), troops crossing a
+  basic bridge while a train waits (the rules were checked directly), a new settlement's road over a bridge, the
+  space buggies on the Moon (the sprites were checked side by side), and the in-game AI deleting a road.
+- Bridges between two **different** territories: roads stay inside one territory (each road belongs to one), so
+  "Connect to road" stops at the bridge's end when the far shore is another territory.
+- When a deconstructed hub's vessels move to another route they start at its first end, wherever that is.
+- In co-op, the C.A.I.S. dialogue count is kept on each player's own screen (the host's game decides only the kill
+  switch). Not saved: imports for purchases (as before), a bridge that was coming down (it is saved as gone).
+- Round 22: the share menu with a file (`navigator.share` with files) and WhatsApp itself were not tested (no phone
+  here); the page falls back to saving the file. A game played from a home-screen icon keeps its save apart from Safari's:
+  then `save.html` must be opened from that icon's app (the page says so when it finds no game).
+- Round 23: the friend's game still runs below real time on a desktop (about 0.55 game seconds per second here, most
+  of it drawing 1,788 porters in this machine's software graphics); on his phone it will be slower but should no
+  longer stop. Not tried on his phone yet.
+- One saver per game: what was overwritten in the friend's game can't be brought back; his exact cause isn't proven
+  (no save). A game kept from a home-screen icon and in Safari has two separate stores, so those don't clash.
+- The opening (v67): checked in Chrome at phone and desktop sizes, not on a real iPhone (the Palatino italic falls back to
+  Georgia or Times there). In co-op the host's world waits while the host watches it (about 45 s), as for other scenes.
+- Launch missions (v80): checked in Chrome at phone size (dragging with a mouse on a touch-sized screen), not on a real
+  iPhone, and not between two devices in co-op (the orders are in `MP_ORDERS`). Only one load of a megaproject flies at a
+  time, so several pads holding its loads wait in turn. In the owner's game the Dyson and drive loads fill every home
+  pad's NOW and NEXT at first, so other missions wait behind them unless moved up. Missions on a world with no launch
+  pads wait there unseen. A big settler ship's goods come from the territory of the pad that flies it, when it flies.
+  v81: the sharing waits and thresholds are first guesses, not played over a long game; a called-back rocket that lands
+  on another territory's pad on its home world is towed only within that territory.
+- The climate (v79): checked in Chrome at phone size, not on a real iPhone, not played over a long game: the numbers (how
+  harsh winter is, how often disasters come, how hard they hit) are first guesses. Old games keep their biomes (owner); a
+  multiplayer guest whose map rules differ from the host's reloads once on joining (not tested between two devices).
+  Events and disaster notices go to the host only in multiplayer (as nations' offers do); the friend sees the weather, the
+  season and the disasters on the map. Nations' buildings aren't damaged by most disasters (they lose people and stock);
+  lava and meteors destroy anything. A long game keeps every burnt tile in its save until it grows back (two years).
+  The snow and autumn pictures cost a few ms a frame on the desktop (measured 1–2 ms); not measured on a phone.
+- The alien encounters (v75): checked in Chrome at phone size, not on a real iPhone, not played in a long real game; the
+  numbers (prices, the swarm's speed and strength) are first guesses: watch for a swarm that is too easy or impossible.
+  Co-op tested only for no breakage (r7mp), not with the encounters between two devices. Rivals: each player's own game
+  rolls its own encounters. Hover-porters don't use roads or haulers' traffic and aren't drawn while between worlds.
+  The swarm's land can't be expanded into until it is cleared. Computer nations don't attack the swarm themselves (only
+  their troops hold when it reaches them).
+- The telescope (v73): checked in Chrome at phone size, not on a real iPhone. A game whose saved camera is far out in the
+  galaxy is pulled back to what its telescope allows on loading. Taking the telescope down takes the sight away again.
+- The galaxy (v66): checked in Chrome at phone and desktop sizes, not on a real iPhone. Very far out the whole galaxy is
+  one picture plus ~1,000 dots, cheap; nothing of it is drawn while you're near home. Galaxy worlds can't be reached.
+  The Moon's move on loading an old save: troops waiting on a Moon quay are not kept (goods are, in stock); walls on the
+  Moon keep their ends (moved in) and are redrawn between them. Aries is unchanged for now.
+- Freight between worlds: not played over a long game; a rocket waits on its pad when no world needs what its world can
+  spare, so rockets may gather on colonies while home builds new ones for its empty freight pads (the fleet stays at most
+  one per freight pad). Rockets already docked two to a pad in old saves stay so until they fly. The alien page was
+  checked at phone and desktop sizes in Chrome, not on a real iPhone. Round 3's pictures use SVG filters (lighting, noise, blend modes): checked in Chrome only; Safari may draw the lighting a little differently (no iPhone here).
+- One-way rockets on every world: checked in Chrome at phone size on the owner's Moon, not on a real iPhone. A
+  hand-flown rocket from another world flies over that world's map; reaching a body still only gives a toast. A colony
+  ship to your home world lands like any colony (domes, a greenhouse farm).
+- Round 30 part 7: the trade screen was checked in Chrome at phone size, not on a real iPhone, nor in co-op between two
+  devices (quotes and answers go to the host's screen, as other offers do). Prices haven't been played over a long game:
+  watch for goods that get very dear or very cheap. Quotes aren't saved. Trading happens with your home-world
+  territories only. Since v83 the university's upkeep is paid by all your territories on its world; a realm with no gold income (or no wheat to
+  spare) pays none of that. Research is now much slower overall; nobody has played a
+  full game with it yet.
+- Round 30 part 5: a hand-flown rocket that reaches the Moon or another body can't land or do anything there (only a toast);
+  only orbit (a space station) does something, as before. The reach of other bodies is a rough scale, not flight physics.
+- Round 30 part 4: the job list is home only (one-way rockets are); the explosion was checked picture by picture, not
+  on a real iPhone. A colony job checks settlers and goods only when its turn comes (it waits, saying why).
+- Round 30 part 3: old saves with launch pads and no factory get no new rockets until a factory is built (the pad card
+  says so); a megaproject under way in such a save stalls until then. Rocket haulers aren't saved mid-trip (the rocket
+  counts back at the factory). Not seen on a real iPhone or in co-op between two devices.
+- Round 30 part 2: the friend's game still runs below real time zoomed out (0.8 of real time here; slower on a phone):
+  4,000 haulers each cost something every step, and many cross roadless islands, so their long routes over land are
+  searched tile by tile (still ~30% of a step). Not proven what the friend meant by "glitch" (no description); the 3 s
+  stalls are the likeliest. A faster way for those long searches (a shared map of distances to a goal) would choose a
+  different but equally short way sometimes, so it was not done without asking.
+- Round 29: not seen on a real iPhone or in co-op between two devices. The reusable rocket is moved aside at once (no
+  tow animation). A rocket waiting to be full can wait long if its territory has little to spare (it goes after 3 min
+  only if haulers can't finish loading). Shuttles saved before v46 lost their refit mark on reload (`mk` wasn't saved:
+  an old bug, fixed now; refits made before can't be recovered).
+- Round 28: not seen on a real iPhone or in co-op between two devices. The scores are estimates (a train's wait is half
+  its round trip, whatever the timetable holds), so a close call can go either way. The owner's Moon: both trains are
+  stuck because Rahquais and Torkelus have no wood, oil or power; nothing tells the player that a train is out of fuel
+  (offered to the owner as an idea, not built). A hauler's wheat now changes with what it does, so a territory's upkeep
+  number on the people bar moves up and down.
+- Round 26: not seen on a real iPhone. Haulers already on their way when a new wall goes up finish that trip over it
+  (the next trip goes round). The "beyond the wall" judgement uses the nearest wall within 30 tiles and the side of its
+  line facing the central settlement; a wall that curls round on itself could be judged the wrong way. The C.A.I.S.'s
+  "thinnest land" rule is read as: the thinner the land at that edge, the sooner a new line (30 tiles) and the wider,
+  the later (up to 60); it does not search for the narrowest neck of land. A nation's recent answers (`n.replies`) are
+  not saved. The rocket queue and reusable rockets doing megaproject loads were tested on home only.
+- Round 25: the cutscenes were not seen on a real iPhone (Chrome at phone and desktop sizes, picture by picture), nor in
+  multiplayer between two real devices (two tabs of one browser). A scene triggered by the host opening the game while
+  the friend is not connected yet reaches the friend only if it is still playing when they join.
+- Round 24: speed was measured in desktop Chrome with software graphics, not on an iPhone (whose canvas works
+  differently: the gains in drawing calls should carry over, the exact numbers won't). Other worlds still run in full
+  every step (to keep the game identical); a world of ~460 buildings costs ~2–3 ms a step here. Panning still draws
+  every route line each frame; hundreds of air routes (every pair of airports gets one, so 44 airports make ~900) are
+  the main cost then.
+- Round 19/20/21: the friend's freeze was never seen on a real iPhone. Round 21's iOS 15 finding matches the screenshot
+  exactly, but the friend's iOS version is not known. If it happens again: ask which iOS (Settings → General → About)
+  and for a screenshot of the "Something keeps going wrong" notice if one appears.
+- Very big realms still run slower than real time on a phone (by design since round 21, rather than freezing). Drawing
+  is not budgeted: a frame with a lot on screen can still take a while on a slow phone.
+- Round 20 leftovers: the in-game AI's builder on another world, and the build-menu previews, now recount the shared
+  tile marks when needed (`marksHere`), which costs ~1.5 ms each time the world in hand changes. Not exercised on a
+  real iPhone: the page-zoom block (Chrome's phone emulation honours `user-scalable=no`), `100dvh`.
+- Co-op: offers with buttons from computer nations still go only to the host.
+- Round 19: Nations living only on other worlds don't stop the congratulations (it is about the
+  home planet).
+- **Rivals:** computer nations raid only the host; their offers go only to the host; fights between computer nations
+  and the second player are worked out on the host's side using a copy of the second player's troops.
+- Troops sent to another world by rocket: if their launch pad is across water, the march to it may still show a boat
+  on the way (old path).
+- A side that can fly sends traded goods by plane directly, not via airports.
+- Envoys are not saved: reloading the game drops proposals still on the way.
+- Computer nations trading with each other have no counter-offers (out of sight).
+- The tech tree (v71): checked in Chrome at phone and desktop sizes, not on a real iPhone. With 107 technologies the lines
+  are busy in the later eras; hovering or opening one highlights its own lines. On a phone the tree is swiped sideways.
+- People bar (v70): the note under the bar (`.bar-note`) is always two lines tall and `#people-rate` at most two, so the bottom panel no longer jumps up and down as "stores last…" / hunger notes come and go (owner, 2026-12-01).
+- Top bar (v83): from 1281 to 1560 px the rates beside the labels may be cut short with "…" (nothing overlaps any more). Checked in Chrome at phone, tablet and desktop sizes, not on a real iPhone.
+- Sound was never heard by an AI (they can't listen): it was checked by volumes, timings and which clip plays. Sound
+  on a real iPhone was not tested (Safari needs the first tap, which the mute button provides).
+- Boats, trains, planes, the electric truck, buildings and missiles have no sound yet (owner's choice for now).
+- The tutorial was checked on desktop and phone sizes in Chrome, not on a real iPhone. It explains things in words
+  and rings buttons; it doesn't wait for the player to actually do each thing.

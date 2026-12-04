@@ -1,6 +1,6 @@
 // The tech tree page (techs.html): node counts by colour, a card opens on a tap, a link inside it opens another, a tap outside and ✕ close it, an alien tab shows its own tree; desktop and phone sizes. Serve the repo on 8765 first.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox','--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const b = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox','--use-gl=swiftshader'] });
 for (const [w,h,tag,mob] of [[1300,900,'desk',false],[390,844,'phone',true]]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, isMobile: mob, hasTouch: mob, deviceScaleFactor: mob?2:1 });
   const errs=[]; p.on('pageerror', e => errs.push(e.message));

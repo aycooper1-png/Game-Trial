@@ -1,0 +1,427 @@
+'use strict';
+// Game Trial · js/06-logistics.js · Logistics: stock per territory, links (sea, rail, air), imports and consignments.
+// Part 6 of 30 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// =====
+// ======================================================================
+// logistics: every domain keeps its own (hidden) stock. Links join domains: sea routes, rail and air
+// (inside a domain, roads do the carrying). A vehicle shuttles along each link. It carries each end's share of the other's new output
+// (as before), people moving toward room, and consignments: goods bound for a construction site somewhere,
+// which board first. A consignment rides link after link until it reaches its domain. Troops use the links too.
+// ======================================================================
+const CARGO_RES = RESOURCES;
+const emptyBox = resBox;
+const boxSum = o => { let t = 0; for (const k in o) t += o[k] || 0; return t; };
+const underway = b => !!((b.site && b.site.type === b.type) || (b.raze && !b.raze.keep));   // still being built, or being taken down (an upgrade keeps working meanwhile)
+// what one vehicle on a link of this kind carries, and how fast, with your techs
+const LINK_FLEET = { sea: 'boat', air: 'plane', rail: 'rail', road: 'car' };
+function rideSpeed(kind) { const f = LINK_FLEET[kind], t = Math.max(0, tierOpen(f)); return FLEET[f].tiers[t].speed; }
+function linkStats(kind, R = game.research.done) {
+  const T = CFG.transport[kind], st = { cargo: T.cargo, people: T.people, speed: T.speed };
+  for (const id of R) {
+    const fx = CFG.techFx[id] && CFG.techFx[id][kind];
+    if (fx) { st.cargo *= fx.cargo || 1; st.people *= fx.cargo || 1; st.speed *= fx.speed || 1; }
+  }
+  return st;
+}
+function unloadAt(V, C, hub = -1) {
+  const cg = V.cargo;
+  if (cg && C) {
+    const goods = {};
+    for (const r of CARGO_RES) if (cg[r]) goods[r] = cg[r];
+    if (boxSum(goods) > 0) toYard(C, hub, goods, { type: 'stock' });
+    C.people += cg.people || 0;
+    for (const q of cg.req || []) { if (q.intra) intraArrive(C, hub, q); else deliver(q, C, hub); }
+  }
+  V.cargo = null; V.to = -1;
+}
+// goods carried inside a domain reach a station: change trains if there's another line to ride, else get off here.
+// Bound for the stock at a station by a settlement, they go straight into stock; otherwise they wait in its yard
+function intraArrive(C, hub, q) {
+  const next = (q.hops || [])[0], NL = next && game.links.find(L => L.a === next.a && L.b === next.b);
+  if (NL && next.from === hub && buildingAt(hub)) {
+    (NL.req || (NL.req = { a: [], b: [] }))[next.end].push({ intra: true, res: { ...q.res }, then: q.then, hops: q.hops.slice(1) });
+    return;
+  }
+  if ((!q.then || q.then.type === 'stock') && hub >= 0 && stationNearSettlement(C, hub)) return storeIn(C, q.res);
+  toYard(C, hub, q.res, q.then);
+}
+// goods set down at a station, port or airport wait in its yard for a truck to take them on
+// (a domain with no cars, or a hub that's gone: they go straight where they're going)
+function toYard(C, hub, res, then) {
+  const hasCars = game.cars.some(v => v.country === C.id);
+  if (hub < 0 || !hasCars || !buildingAt(hub)) return yardDone(C, res, then);
+  game.hubJobs.push({ c: C.id, at: hub, res: { ...res }, then: then || { type: 'stock' }, car: null, since: game.time });
+}
+function yardDone(C, res, then) {
+  if (then && then.type === 'site' && then.imp) return impArrive(C, then.site, res);
+  if (then && then.type === 'board') return boardLink(C, then, null);
+  if (then && then.type === 'tradeOut') return tradeFromPort(C, then, res);
+  if (then && then.type === 'site') {
+    const b = buildingAt(then.site);
+    if (b && b.site) { siteArrived(b, res); return; }
+  }
+  storeIn(C, res);
+}
+// ---------- goods sent between your territories ----------
+// They never change shape on the way. A hauler of the sending territory carries them from its stock out to its port
+// (or station, or airport) and sets them down there; the boat (train, plane) takes them across; at the far end they
+// wait in the yard until a hauler of that territory takes them on to the building site. A territory with no haulers
+// of its own gets one: a hauler boards the boat with the goods and stays there. Haulers ride only when they must.
+const linkByEnds = (a, b) => game.links.find(L => L.a === a && L.b === b);
+const hasCarOn = (C, t) => game.cars.some(v => v.country === C.id && carReach(v, t));
+// a quay holds a great deal, but not without end: past this, goods wait at home for room
+const QUAY_MAX = 20000;
+const quayLoad = (L, e) => boxSum((L.out || {})[e] || {}) + ((L.req || {})[e] || []).reduce((t, q) => t + boxSum(q.res || {}), 0);
+// consignment q ({ dest, site, res, imp? }) leaves D: from D's stock (at < 0), or from the hub of D it came in at
+function sendConsignment(D, q, at = -1) {
+  const dest = liveCountry(q.dest);
+  if (!dest) return at >= 0 ? toYard(D, at, q.res, { type: 'stock' }) : storeIn(D, q.res);
+  if (dest === D) {                                // it's home: on to its site
+    if (at >= 0) return toYard(D, at, q.res, { type: 'site', site: q.site, imp: true });
+    return impArrive(D, q.site, q.res);
+  }
+  let hop = null;
+  if (q.via && q.via.length) {                     // the way chosen when it set off (round 28): the next link on it
+    const h = q.via[0], L = linkByEnds(h.a, h.b);
+    if (L && countryAt(h.end === 'a' ? L.a : L.b) === D) { hop = { L, end: h.end }; q.via = q.via.slice(1); }
+    else delete q.via;                             // that link is gone (or it's somewhere else): the usual way from here
+  }
+  if (!hop) hop = routesTo(dest).get(D.id);
+  if (!hop) return at >= 0 ? toYard(D, at, q.res, { type: 'stock' }) : storeIn(D, q.res);   // the way on is gone
+  const hub = hop.end === 'a' ? hop.L.a : hop.L.b, then = { type: 'board', a: hop.L.a, b: hop.L.b, end: hop.end };
+  // the hauler's leg: from where the goods are now out to the hub
+  let from = at;
+  if (from < 0) { const S = nearestSettlement(D, ...tileCenter(hub)); from = S && sameLand(S.i, hub) ? S.i : -1; }
+  if (from < 0 || from === hub || !hasCarOn(D, from)) return boardLink(D, then, q);
+  game.hubJobs.push({ c: D.id, at: from, res: { ...q.res }, then: { ...then, q }, car: null, since: game.time });
+}
+// a consignment set down at a hub's quay: it goes aboard the next boat (train, plane). If the territory it's for has
+// no hauler of its own, the one that brought it (or one from this territory) goes along, and stays there.
+function boardLink(C, then, q, v = null) {
+  q = q || then.q;
+  const L = linkByEnds(then.a, then.b), dest = liveCountry(q.dest);
+  if (!L) return storeIn(C, q.res);
+  if (dest && dest !== C && !game.cars.some(c => c.country === dest.id) && !dest.riderComing && !q.rider) {
+    let rider = v;
+    if (!rider) { const hub = then.end === 'a' ? L.a : L.b; rider = game.cars.filter(c => c.country === C.id && !c.job && carReach(c, hub)).sort((p, q2) => Math.hypot(p.x - hub % W, p.y - hub / W) - Math.hypot(q2.x - hub % W, q2.y - hub / W))[0]; }
+    if (rider && game.cars.filter(c => c.country === C.id && !c.gone).length > 1) {   // never the last one a territory has
+      dropCarJob(rider);
+      q.rider = { tier: rider.tier };
+      rider.gone = true; rider.boarded = true;
+      dest.riderComing = true;
+      floatText(rider.x, rider.y - 1, `A ${FLEET.car.tiers[rider.tier].name.toLowerCase().replace(/s$/, '')} boards for ${dest.short}`, '#9fd0ff');
+    }
+  }
+  (L.req || (L.req = { a: [], b: [] }))[then.end].push(q);
+}
+// traded goods set down on your quay: the boat takes them on to the other side
+function tradeFromPort(C, then, res) {
+  const to = then.to.side === 'P' ? { side: 'P', C: liveCountry(then.to.c) } : { side: then.to.side };
+  if ((to.side === 'P' && !to.C) || (to.side !== 'P' && !(game.nations[to.side] || {}).alive)) return storeIn(C, res);
+  shipGoods({ side: 'P', C }, to, res, { a: buildingAt(then.port) ? then.port : undefined, fromPort: true });
+}
+// goods waiting on a quay for a boat (train, plane) that can't run: after LINK_DEAD seconds with nothing able to move
+// on the route, goods for a building site on the same land are taken on by road instead (round 28; AI's number 20 s).
+// Troops, riders and haulers you called keep waiting, as before.
+const LINK_DEAD = 20;
+function rescueQuay(L, dt) {
+  if (!L.req || (!L.req.a.length && !L.req.b.length)) { L.deadT = 0; return; }
+  if (L.ships.some(V => !V.grounded && !V.stalled && linkRuns(L, V))) { L.deadT = 0; return; }
+  L.deadT = (L.deadT || 0) + dt;
+  if (L.deadT < LINK_DEAD) return;
+  for (const e of ['a', 'b']) {
+    const hub = e === 'a' ? L.a : L.b, C = countryAt(hub);
+    if (!C) continue;
+    L.req[e] = L.req[e].filter(q => {
+      if (q.intra || q.troops || q.porter || q.rider || q.site == null || !sameLand(hub, q.site)) return true;
+      const dest = liveCountry(q.dest), by = hasCarOn(C, hub) ? C : dest && hasCarOn(dest, hub) ? dest : null;
+      if (by) game.hubJobs.push({ c: by.id, at: hub, res: { ...q.res }, then: { type: 'site', site: q.site, imp: true }, car: null, since: game.time });
+      else impArrive(dest || C, q.site, q.res);
+      floatText(...tileCenter(hub), `No ${L.kind === 'rail' ? 'train' : L.kind === 'sea' ? 'boat' : 'plane'} running: on by road`, '#f0a64a');
+      return false;
+    });
+  }
+}
+// ---------- troops between your territories across the water ----------
+// They march to their port and go aboard a boat on the sea route. With Electronics (mechanized infantry and later),
+// if no boat is free they turn their own vehicles into boats at the port: a few seconds' work, then they cross
+// themselves (green, low in the water, slowly). Earlier troops wait on the quay for a boat.
+const troopW = q => (q.troops || 0) * 2;
+const amphibious = () => game.research.done.has('electronics');
+function troopLeg(q, C, at) {
+  const dest = liveCountry(q.dest), g = q.on.g;
+  if (!dest || dest === C || sameLand(at, g)) return shipGoods({ side: 'P', C }, { side: 'P', C: dest || C }, {}, { a: at, b: g, troops: q.troops, on: q.on, landOnly: true });
+  const hop = routesTo(dest).get(C.id), hub = hop ? (hop.end === 'a' ? hop.L.a : hop.L.b) : -1;
+  if (!hop || !sameLand(at, hub)) {                // no sea route on from here: they join the nearest garrison of this territory
+    const G2 = garrisons().filter(b => countryAt(b.i) === C && sameLand(b.i, at)).sort((p, q2) => tileDist(p.i, ...tileCenter(at)) - tileDist(q2.i, ...tileCenter(at)))[0];
+    notify('⚓ Troops stopped', `No sea route on from ${C.short} to ${dest.short}: link them with ports. The ${q.troops} troops join ${C.short}'s garrison.`);
+    if (G2) return shipGoods({ side: 'P', C }, { side: 'P', C }, {}, { a: at, b: G2.i, troops: q.troops, on: { ...q.on, g: G2.i, c: C.id }, landOnly: true });
+    return arriveTroops({ ...q.on, c: C.id }, tileCenter(at));
+  }
+  shipGoods({ side: 'P', C }, { side: 'P', C }, {}, { a: at, b: hub, troops: q.troops, landOnly: true, on: { kind: 'quayTroops', q, c: C.id, link: { a: hop.L.a, b: hop.L.b, end: hop.end } } });
+}
+function troopsAtQuay(on) {
+  const L = linkByEnds(on.link.a, on.link.b), C = liveCountry(on.c), q = on.q;
+  if (!L || !C) return arriveTroops(q.on, tileCenter(on.link.end === 'a' ? on.link.a : on.link.b));
+  const hub = on.link.end === 'a' ? L.a : L.b, far = on.link.end === 'a' ? L.b : L.a, D = countryAt(far);
+  const boats = L.ships.some(V => !V.grounded && !V.stalled);
+  if (boats || !amphibious() || !D) {               // aboard the next boat (or wait on the quay for one)
+    (L.req || (L.req = { a: [], b: [] }))[on.link.end].push(q);
+    if (!boats) notify('⚓ Troops waiting for a boat', `${q.troops} troops are on the quay in ${C.short}: buy a boat for the sea route to ${D ? D.short : 'the far side'} (tap the port).`);
+    return;
+  }
+  // no boat: they make their own. A few seconds' work at the port, then across, slowly
+  const pts = L.path.map(t => tileCenter(t)), line = on.link.end === 'a' ? polyLeg(pts) : polyLeg([...pts].reverse());
+  const legs = [{ kind: 'quay', spr: null, pts: [line.pts[0], line.pts[0]], cum: [0, 1], len: 1, speed: 1 / 5 }, legOf('amph', 'soldier', line, 3)];
+  game.shipments.push({ legs, li: 0, d: 0, res: {}, w: WORLD, troops: q.troops, on: { kind: 'troopsLanded', q, c: D.id, hub: far }, to: { side: 'P', c: D.id } });
+  floatText(...tileCenter(hub), `${q.troops} troops: no boat free, converting their vehicles`, '#7bd389');
+}
+// goods reach the site they were sent for: what it still needs, it takes; anything over goes into the stock
+function impArrive(C, site, res) {
+  const b = buildingAt(site), C2 = (b && countryAt(b.i)) || C;
+  if (!b || !b.site) { if (!buyArrived(site, res, C2)) storeIn(C2, res); return; }
+  const S = b.site;
+  S.imported = S.imported || {};
+  for (const r in res) {
+    const give = Math.min(res[r], Math.max(0, S.need[r] || 0));
+    S.need[r] = (S.need[r] || 0) - give;
+    S.imported[r] = (S.imported[r] || 0) + res[r];
+    if (res[r] - give > 0) C2.res[r] += res[r] - give;
+  }
+  if (boxSum(res) >= 1) floatText(site % W + 0.5, ((site / W) | 0) - 0.6, `+${costText(res)}`, '#7bd389');
+  siteCheck(b);
+}
+// a consignment has reached domain C at one of its hubs: its hauler (if one came along) gets off, and the goods go on
+function deliver(q, C, hub = -1) {
+  if (q.troops) return troopLeg(q, C, hub >= 0 ? hub : tileAt(C.lx, C.ly));
+  if (q.porter) return porterLands(q.porter, C, hub);   // a hauler you called: it gets off and carries on by itself
+  if (q.rider) {
+    const at = hub >= 0 ? hub : (nearestSettlement(C, C.lx, C.ly) || {}).i;
+    const D = liveCountry(q.dest) || C;
+    if (at != null) { const v = addCar(C, { i: at }, q.rider.tier); floatText(v.x, v.y - 1, `A ${FLEET.car.tiers[v.tier].name.toLowerCase().replace(/s$/, '')} arrives to work in ${C.short}`, '#9fd0ff'); }
+    D.riderComing = false; C.riderComing = false;
+    delete q.rider;
+  }
+  return sendConsignment(C, q, hub);
+}
+// what share of `from`'s output goes to `to` over one link
+function outputShare(from, to) {
+  const m = CFG.minShare, pop = from.people + to.people;
+  return clamp(pop > 0 ? to.people / pop : 0.5, m, 1 - m) / Math.max(1, from.nLinks);
+}
+// how full a vehicle is (0 empty .. 1 full): a heavy load slows cars, carts and boats, and costs trains, planes and rockets more fuel
+const LOAD_DRAG = 0.3;
+function linkLoad(V) {
+  const c = V.cargo;
+  if (!c) return 0;
+  let t = (c.people || 0) * 2;
+  for (const r of CARGO_RES) t += c[r] || 0;
+  for (const q of c.req || []) t += boxSum(q.res || {});
+  return clamp(t / Math.max(1, tierOf(V).cargo), 0, 1);
+}
+const carFull = v => clamp(boxSum(v.cargo || {}) / Math.max(1, carProf(v).cargo), 0, 1);
+// Boats, trains and planes keep a timetable: a few seconds in port, then off. If they have room and a hauler is on
+// the way with goods for them, they hold on a while longer (never past maxWait) and top up as the goods come in.
+const SCHED = { stop: 3, maxWait: 15 };
+// a hauler on its way to this hub (or about to set off) with goods to go aboard here
+function inboundTo(L, end) {
+  for (const v of game.cars) { const J = v.job; if (!J) continue; if ((J.type === 'board' && J.then && J.then.a === L.a && J.then.b === L.b && J.then.end === end) || ((J.type === 'export') && J.L === L && J.e === end)) return true; }
+  return game.hubJobs.some(H => !H.done && (H.cars || 0) > 0 && H.then.type === 'board' && H.then.a === L.a && H.then.b === L.b && H.then.end === end);
+}
+function loadAt(L, V, src, dst, end, append = false) {
+  if (append && V.cargo && V.to === dst.id) return topUp(L, V, src, dst, end);
+  if (append && V.cargo) return;
+  V.cargo = null; V.to = -1;
+  if (!src || !dst) return;
+  if (src === dst) {                               // inside one domain: only the loads trucks have brought to be carried across
+    if (!L.req) return;
+    const T = tierOf(V), cargo = { ...resBox(), people: 0, req: [] };
+    let room = T.cargo;
+    while (L.req[end].length && room >= 1) {
+      const q = L.req[end][0], tot = boxSum(q.res) + troopW(q);
+      if (tot <= room) { cargo.req.push(L.req[end].shift()); room -= tot; continue; }
+      if (q.troops) break;
+      const k = room / tot, part = { intra: true, then: q.then, hops: q.hops, res: {} };
+      for (const r in q.res) { part.res[r] = q.res[r] * k; q.res[r] -= part.res[r]; }
+      cargo.req.push(part); room = 0;
+    }
+    if (cargo.req.length) { V.cargo = cargo; V.to = dst.id; }
+    return;
+  }
+  if (!L.req) L.req = { a: [], b: [] };
+  const T = tierOf(V), cargo = { ...resBox(), people: 0, req: [] };
+  let room = T.cargo;
+  const waiting = L.req[end];                      // consignments first: they're what a site is waiting for
+  while (waiting.length && room >= 1) {
+    const q = waiting[0], tot = boxSum(q.res) + troopW(q);
+    if (tot <= room) { cargo.req.push(waiting.shift()); room -= tot; continue; }
+    if (q.troops) {                                // as many soldiers as there's room for; the rest wait for the next boat
+      const n = Math.floor(room / 2);
+      if (n < 1) break;
+      const part = { ...q, troops: n, on: { ...q.on, n } };
+      q.troops -= n; q.on = { ...q.on, n: q.troops };
+      cargo.req.push(part); room -= n * 2;
+      break;
+    }
+    const k = room / tot, part = { dest: q.dest, site: q.site, res: {} };
+    for (const r in q.res) { part.res[r] = q.res[r] * k; q.res[r] -= part.res[r]; }
+    cargo.req.push(part); room = 0;
+  }
+  const box = L.out[end];                          // then the share of output waiting at this stop
+  let total = 0;
+  for (const r of CARGO_RES) total += Math.floor(box[r] || 0);
+  const k = total > room ? room / total : 1;
+  for (const r of CARGO_RES) { cargo[r] = Math.floor(Math.floor(box[r] || 0) * k); box[r] -= cargo[r]; }
+  const full = c => (c.cap > 0 ? c.people / c.cap : 0);   // people in a domain with no settlement stay put
+  if (full(src) > full(dst) + 0.05) {
+    cargo.people = Math.floor(Math.min(T.cargo * 0.5, Math.max(0, dst.cap - dst.people), freePeople(src) * 0.5));
+    src.people -= cargo.people;
+  }
+  if (cargo.people + cargo.req.length + CARGO_RES.reduce((t, r) => t + cargo[r], 0) > 0) { V.cargo = cargo; V.to = dst.id; }
+}
+// in port, more has come in: on board it goes, as far as there's room
+function topUp(L, V, src, dst, end) {
+  const room0 = tierOf(V).cargo * (1 - linkLoad(V));
+  if (room0 < 1) return;
+  const was = V.cargo;
+  loadAt(L, V, src, dst, end);
+  if (!V.cargo) { V.cargo = was; V.to = dst.id; return; }
+  // merge what was just loaded into what was already aboard (loadAt took at most a full load: put back the excess)
+  const add = V.cargo, out = was;
+  let room = room0;
+  out.req = out.req || [];
+  for (const q of add.req || []) { const t = boxSum(q.res); if (t <= room) { out.req.push(q); room -= t; } else (L.req[end] || []).unshift(q); }
+  for (const r of CARGO_RES) { const t = Math.min(add[r] || 0, Math.max(0, room)); out[r] = (out[r] || 0) + t; room -= t; if ((add[r] || 0) > t) L.out[end][r] = (L.out[end][r] || 0) + add[r] - t; }
+  out.people = (out.people || 0) + (add.people || 0);
+  V.cargo = out; V.to = dst.id;
+}
+// goods (and people) on their way to a domain right now
+function incomingTo(C) {
+  const inc = { ...resBox(), people: 0 };
+  for (const L of game.links) {
+    for (const V of L.ships) if (V.cargo && liveCountry(V.to) === C) {
+      for (const r in inc) inc[r] += V.cargo[r] || 0;
+      for (const q of V.cargo.req || []) if (liveCountry(q.dest) === C) for (const r in q.res) inc[r] += q.res[r];
+    }
+    if (!L.out) continue;                          // plus what's waiting at the other end's stop for it
+    const A = countryAt(L.a), B = countryAt(L.b);
+    if (B === C && A !== C) for (const r of CARGO_RES) inc[r] += Math.floor(L.out.a[r] || 0);
+    if (A === C && B !== C) for (const r of CARGO_RES) inc[r] += Math.floor(L.out.b[r] || 0);
+  }
+  return inc;
+}
+// the domains joined by links: for each domain, its links and who is at the other end
+let graphCache = null, graphStamp = -1, graphVer = 0;
+function linkGraph() {
+  const stamp = game.time + ':' + graphVer;
+  if (graphCache && graphStamp === stamp) return graphCache;
+  const g = new Map(), add = (C, e) => { if (!g.has(C.id)) g.set(C.id, []); g.get(C.id).push(e); };
+  for (const L of game.links) {
+    const A = countryAt(L.a), B = countryAt(L.b);
+    if (!A || !B || A === B) continue;
+    add(A, { L, end: 'a', to: B }); add(B, { L, end: 'b', to: A });
+  }
+  graphCache = g; graphStamp = stamp;
+  return g;
+}
+// every domain that can reach `to`, nearest (fewest links) first: the link it boards first and at which end.
+// get(to.id) is null (you're there); get(id) is undefined when there's no way.
+function routesTo(to) {
+  const g = linkGraph(), hop = new Map([[to.id, null]]), q = [to];
+  for (let h = 0; h < q.length; h++) {
+    const C = q[h];
+    for (const e of g.get(C.id) || []) {
+      if (hop.has(e.to.id)) continue;
+      hop.set(e.to.id, { L: e.L, end: e.end === 'a' ? 'b' : 'a', next: C });
+      q.push(e.to);
+    }
+  }
+  return hop;
+}
+// Every second: each construction site takes what its own domain has, then asks the nearest linked domains
+// that can spare it (keeping what their own sites need) to send the rest. Nothing is sent twice.
+function dispatchSupplies() {
+  const sites = game.buildings.filter(b => b.site);
+  if (!sites.length) return;
+  const moving = new Map(), reserve = new Map();
+  const count = q => { if (!moving.has(q.site)) moving.set(q.site, resBox()); const m = moving.get(q.site); for (const r in q.res) m[r] += q.res[r]; };
+  for (const L of game.links) {
+    if (L.req) for (const e of ['a', 'b']) for (const q of L.req[e]) count(q);
+    for (const V of L.ships) if (V.cargo && V.cargo.req) for (const q of V.cargo.req) count(q);
+  }
+  for (const H of game.hubJobs) {                  // waiting in a yard, or on a hauler's back
+    if (H.done) continue;
+    if (H.then.type === 'board' && H.then.q) count({ site: H.then.q.site, res: H.res });
+    else if (H.then.imp) count({ site: H.then.site, res: H.res });
+  }
+  for (const v of game.cars) {
+    const J = v.job;
+    if (J && J.type === 'board' && J.then && J.then.q) count(J.then.q);
+    else if (J && J.type === 'impSite') count({ site: J.site, res: v.cargo });
+  }
+  for (const b of sites) {
+    const C = liveCountry(b.site.country);
+    if (!C) continue;
+    if (!reserve.has(C.id)) reserve.set(C.id, resBox());
+    for (const r in b.site.need) reserve.get(C.id)[r] += b.site.need[r];
+  }
+  for (const b of [...sites]) {
+    const S = b.site, C = countryAt(b.i);
+    if (!C) { cancelSite(b); continue; }           // the land it stood on was lost
+    S.country = C.id;
+    for (const r in S.need) { const take = Math.min(S.need[r], Math.max(0, C.res[r])); C.res[r] -= take; S.need[r] -= take; }
+    if (boxSum(S.need) < 0.01) { if (!S.convoy) startDelivery(b); continue; }
+    if (S.imp) {                                   // its goods are on their way from another territory: it waits for them
+      if (boxSum(moving.get(b.i) || {}) >= 0.5) { S.impIdle = 0; continue; }
+      S.impIdle = (S.impIdle || 0) + 1;            // ...unless they were lost on the way (a route cut, a bridge gone): after 20 s with nothing coming, it asks again like any site
+      if (S.impIdle < 20) continue;
+    }
+    const routes = routesTo(C), mv = moving.get(b.i) || resBox();
+    S.waiting = null;
+    for (const r in S.need) {
+      let want = S.need[r] - (mv[r] || 0);
+      if (want < 0.05) continue;
+      for (const [id, hop] of routes) {
+        if (!hop) continue;
+        const D = game.countries[id], keep = (reserve.get(id) || {})[r] || 0, spare = D.res[r] - keep;
+        if (spare < 0.5) continue;
+        const amt = Math.min(spare, want);
+        D.res[r] -= amt; want -= amt;
+        sendBy(D, C, b.i, { [r]: amt }, false);   // walked over or by train, boat or plane, whichever is better (round 28)
+        if (want < 0.05) break;
+      }
+      if (want >= 0.05 && !(mv[r] > 0)) S.waiting = r;   // nobody linked to it has any: it waits for production
+    }
+  }
+}
+function finishSite(b) {
+  const S = b.site;
+  game.puffs.push({ x: b.i % W + 0.5, y: ((b.i / W) | 0) + 0.5, t: 0, seed: Math.random() * 6 });
+  b.site = null;
+  placeBuilding(b.i, S.type);
+  planCache.key = null;
+  afterBuilt(b.i, S.type, null);                   // a hub links to whatever other hubs stand now (some may have finished meanwhile)
+  if (S.type === 'settlement') roadToBridge(b);
+  floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `${CFG.buildings[S.type].name} finished`, '#7bd389');
+  recomputeBuildings();
+}
+function cancelSite(b) {
+  if (b.site.type === b.type && !b.site.repair) removeBuilding(b.i); else b.site = null;   // (a repair given up: the building stays)
+}
+// which of your countries is closest to a spot (measured to its border)
+function nearestCountryTo(tx, ty) {
+  let best = -1, bd = Infinity;
+  for (const i of frontier) {
+    const d = (i % W - tx) ** 2 + (((i / W) | 0) - ty) ** 2;
+    if (d < bd) { bd = d; best = i; }
+  }
+  if (best >= 0) {
+    const x = best % W, y = (best / W) | 0;
+    for (const [dx, dy] of DIRS4) {
+      const nx = x + dx, ny = y + dy;
+      if (inb(nx, ny) && owner[idx(nx, ny)]) { const c = countryAt(idx(nx, ny)); if (c) return { country: c, tile: best }; }
+    }
+  }
+  return { country: activeCountry(), tile: best >= 0 ? best : idx(spawn.x, spawn.y) };
+}
+

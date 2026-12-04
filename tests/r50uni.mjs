@@ -1,12 +1,12 @@
 // 2026-12-03 (v84): the university's upkeep on the wheat to spare and a little cheaper; short of wheat it works at a
 // smaller bonus; it closes only without its gold or under half its wheat; an on/off switch; the notice once a minute.
 // On the owner's game of 2026-12-03 (tests/fixtures/owner-dec03.txt). Usage: node r50uni.mjs [port]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
 const raw = fs.readFileSync(new URL('./fixtures/owner-dec03.txt', import.meta.url), 'utf8').trim();
 const v = zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString();
 const seed = JSON.parse(v).seed, port = process.argv[2] || 8765;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });

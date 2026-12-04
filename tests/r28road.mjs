@@ -3,8 +3,8 @@
 // near a building inside the circle picks it (dashed road, price, Confirm on), a tap outside the circle doesn't;
 // Confirm lays the second road; both choices then greyed; the picked road survives a save and reload, and can be
 // tapped, expanded and deleted on its own. Usage: node r28road.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true })).newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 90000 });

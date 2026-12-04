@@ -1,9 +1,9 @@
 // Round 22: "Send my game". A game packed into a link (or a file when too big for WhatsApp) and opened elsewhere as a
 // view-only copy; the receiver's own game untouched; the Command panel button; a broken link; phone layout.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs';
 const BIG = process.argv[2];                       // optional: a big save { k, v } as JSON, to check the file route
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const errs = [];
 const say = (what, ok, extra) => console.log((ok ? 'ok   ' : 'FAIL ') + what, extra === undefined ? '' : JSON.stringify(extra));
 const phone = async () => {

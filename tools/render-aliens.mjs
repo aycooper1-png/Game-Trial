@@ -2,7 +2,7 @@
 // any script: one JPEG per picture (aliens/pics/), one sheet per race with its pictures and all its text
 // (aliens/sheets/), an overview of all portraits, a static page (aliens/index.html) and a text file (aliens/README.md).
 // Run it after changing the aliens: serve the repo (python3 -m http.server 8765), then: node tools/render-aliens.mjs
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from '../tests/pw.mjs';
 import fs from 'fs';
 import path from 'path';
 
@@ -16,7 +16,7 @@ fs.mkdirSync(path.join(OUT, 'sheets'), { recursive: true });
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const CAT = { life: 'Intelligent life', mind: 'Other intelligence', mon: 'Monster' };
 
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto(BASE + '/aliens.html?x=' + Date.now());

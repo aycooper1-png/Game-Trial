@@ -2,7 +2,7 @@
 // steps on the old code (port 8766) and the new code (port 8765); prints IDENTICAL or the first differences.
 // Serve the old code with:  git archive HEAD | tar -x -C /tmp/old && cd /tmp/old && python3 -m http.server 8766
 // Usage: node perf_eq.mjs <save.json {k,v} | payload.txt> [steps]
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
+import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs';
 const [saveFile, STEPS = 600] = process.argv.slice(2);
 import zlib from 'zlib';
@@ -10,7 +10,7 @@ import zlib from 'zlib';
 const raw = fs.readFileSync(saveFile, 'utf8').trim();
 const save = raw[0] === '{' ? JSON.parse(raw) : { k: 'game-trial-save-v2', v: raw[0] === 'g' ? zlib.gunzipSync(Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64')).toString() : Buffer.from(raw.slice(1).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString() };
 const seed = JSON.parse(save.v).seed;
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 async function run(port) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(() => {
@@ -20,7 +20,7 @@ async function run(port) {
   });
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push(e.message));
-  const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });
+  const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000, polling: 500 });
   await page.goto(`http://localhost:${port}/?seed=${seed}`); await load();
   await page.evaluate(s => { window.__game.stopSaving(); localStorage.clear(); localStorage.setItem(s.k, s.v); sessionStorage.setItem('eq-norf', '1'); }, save);
   await page.reload(); await load();
@@ -44,7 +44,7 @@ async function run(port) {
   await ctx.close();
   return { d, errs, ms };
 }
-const A = await run(8766), B = await run(8765);
+const A = await run(+(process.env.EQ_OLD || 8766)), B = await run(+(process.env.EQ_NEW || 8765));   // ports: env EQ_OLD / EQ_NEW (tests/check.mjs sets them)
 console.log('old', A.ms, 'ms', A.errs.slice(0, 3), '| new', B.ms, 'ms', B.errs.slice(0, 3));
 let diffs = 0;
 for (const w of Object.keys(A.d)) {

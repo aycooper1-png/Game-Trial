@@ -2,8 +2,8 @@
 // Pinch far out and pan away; Command > Map and Home bring the world back AND get the panel out of the way; Map never
 // returns to a view of empty space; a game saved far out in space reopens over your land; a finger whose "lifted"
 // event was lost doesn't turn every later touch into a pinch; the page itself can't be pinch-zoomed.
-import { chromium } from '/opt/npm-tools/node_modules/playwright/index.mjs';
-const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=swiftshader'] });
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 const page = await ctx.newPage();
 const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + '\n' + e.stack));
