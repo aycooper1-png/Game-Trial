@@ -441,8 +441,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     cards (`offsetParent`), then `.fade` (a 4 s CSS fade) and `noteGone`; `noteFade(el)` restarts a card's clock.
   - *Red marks:* `warnMark(el, on)` (`.warn-mark` in `style.css`), `RUNS_OUT` 120 s, `uniWarn` (every 2 s: Mechanics open and
     no `anyUni()`), people full for 60 s (`C.fullAt`, not saved); a closed university gets the map's red ! (`drawIdleMarks`).
-  - *Naming:* `askRename(b)`, `renameSettlement(i, name)` (in `MP_ORDERS`), `b.nm` (saved as `nm`; the multiplayer light load
-    copies it), `drawSettlementNames(z)` (from `CFG.cityZoom` in).
+  - *Naming* (v89) was removed in v91: no `b.nm`, no `renameSettlement`, no map labels (a name in an old save is ignored).
   - *Suggested pick:* `ttSuggest()`, `SUGGEST_UNTIL` 6 (a ★ badge and a card line).
   - *Learning by doing:* `LEARN_BY` (what → techs), `LEARN_WORD`, `BOOST` 0.1, `BOOST_MAX` 0.2, `researchDid(kind)`;
     `game.research.got` (granted so far) and `.head` (head starts, applied by `researchStarted`), both saved. Called from

@@ -426,7 +426,7 @@ function worldSave() {
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0 } : undefined,
         site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp, ...(b.site.repair ? { repair: true } : {}) } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
-        field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined, nm: b.nm || undefined })),
+        field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined })),
       shipments: game.shipments.map(S => ({ res: S.res, to: S.to, w: S.w, troops: S.troops, on: S.on })),
       // (a load in a hauler's hands is saved as goods waiting with no yard: on loading it goes straight on to where it was headed)
       hubJobs: [...game.hubJobs.filter(H => !H.done).map(H => ({ c: H.c, at: H.at, res: H.res, then: H.then })), ...(mpLiveSave ? [] : game.cars.filter(inHand).map(v => ({ c: v.country, at: -1, res: v.cargo, then: v.job.type === 'impSite' ? { type: 'site', site: v.job.site, imp: true } : v.job.then })))], idleFleet: game.idleFleet || [],
@@ -514,8 +514,7 @@ function loadGame(sv) {
     if (sb.inv) b.inv = sb.inv;
     if (sb.sow) b.toSow = sb.sow;
     if (sb.lvl) b.lvl = sb.lvl;
-    if (sb.gl != null) b.gl = sb.gl;
-    if (sb.nm) b.nm = sb.nm;                       // a settlement you renamed (v89)               // a fortress of the C.A.I.S.'s border line
+    if (sb.gl != null) b.gl = sb.gl;               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
     if (sb.fab) b.fab = { kind: sb.fab.kind || 'oneway', q: sb.fab.q || [], cur: sb.fab.cur || null, t: sb.fab.t || 0, st: sb.fab.st || 0 };
     if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.made = sb.sp.made ?? (sb.sp.rocket != null ? 1 : 0); for (const j of sb.sp.jobs || []) mqLegacy.push(j.k === 'colony' ? { k: 'colony', w: WORLD, to: j.w, tx: j.tx, ty: j.ty } : { k: 'station', w: 0 }); }   // (a pad's old job list joins the queue)

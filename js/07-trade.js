@@ -665,26 +665,13 @@ function vesselBtn(b, lines, btns) {
   if (!game.links.some(L => L.kind === kind && (L.a === b.i || L.b === b.i))) return;   // no route here yet: nothing to ask for
   btns.push(P.why ? { label: `Request ${word}: ${P.why.charAt(0).toLowerCase() + P.why.slice(1)}`, off: true, act: () => {} } : { label: `Request ${word}`, act: () => { requestVessel(b.i); refreshCard(true); } });
 }
-// ---------- naming a settlement (v89; owner: "being able to rename them if you want, not name them every time") ----------
-function askRename(b) {
-  showModal(`<div class="md-title">${b.nm ? 'Rename' : 'Name'} this settlement</div><div class="md-body"><input id="rn-name" type="text" maxlength="24" value="${(b.nm || '').replace(/"/g, '&quot;')}" placeholder="${CFG.settlement.levels[settlementLevel(b)].name}" style="width:100%;font-size:16px;padding:6px 8px"><br><span class="d">Up to 24 letters. Leave it empty to go back to no name.</span></div>`,
-    [{ label: 'Save', cls: 'go', act: () => { renameSettlement(b.i, ($('rn-name') || {}).value || ''); refreshCard(true); } }, { label: 'Cancel', act: () => {} }]);
-  setTimeout(() => { const el = $('rn-name'); if (el) { el.focus(); el.select(); } }, 50);
-}
-// the order (a multiplayer order too): only your own settlements; letters, numbers and simple punctuation, 24 at most
-function renameSettlement(i, name) {
-  const b = buildingAt(i);
-  if (!b || b.type !== 'settlement' || !owner[i]) return;
-  const nm = String(name).replace(/[<>&"`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
-  if (nm) b.nm = nm; else delete b.nm;
-}
 function showBuildingCard(b) {
   game.wallSel = null;
   if (!b) { $('bcard').classList.remove('show'); $('bcard').dataset.key = ''; cardOf = -1; roadSel = null; bridgeSel = null; return; }
   cardOf = b.i;
   const def = CFG.buildings[b.type], C = countryAt(b.i), lines = [], btns = [];
   $('bc-ic').innerHTML = SVG[b.type];
-  $('bc-title').textContent = (b.nm && b.type === 'settlement' ? `${b.nm} · ${CFG.settlement.levels[settlementLevel(b)].name}` : def.name) + (underway(b) ? ' (under construction)' : '');
+  $('bc-title').textContent = def.name + (underway(b) ? ' (under construction)' : '');
   if (b.site && C) { const g = rushCost(b); btns.push({ label: `Rush it with gold · ${g} gold`, cls: goldOf(C) >= g ? 'go' : '', act: () => { rushSite(b); refreshCard(true); }, off: goldOf(C) < g }); }
   if (b.site && b.site.shipIn != null && boxSum(b.site.need) >= 0.5) {
     const o = game.shipIns.find(x => x.site === b.i && x.to === WORLD);
@@ -694,7 +681,6 @@ function showBuildingCard(b) {
   else if (b.site) lines.push(`<span class="a">${(b.site.cars || 0) > 0 ? `Materials on their way: ${b.site.cars} hauler${b.site.cars > 1 ? 's' : ''}${boxSum(siteHaul(b.site)) - (b.site.claim || 0) >= 0.5 ? `, ${Math.ceil(boxSum(siteHaul(b.site)) - (b.site.claim || 0))} more to carry` : ''}` : (b.site.pending || 0) > 0.5 ? 'Materials on their way by train' : b.site.ready ? 'Waiting for a free car (buy more at any settlement)' : 'Waiting for ' + (Object.entries(b.site.need).filter(([, v]) => v >= 0.5).map(([r, v]) => `${Math.ceil(v)} ${r}`).join(', ') || 'a delivery')}</span>`);
   if (b.type === 'settlement') lines.push(`Holds ${Math.round(settlementCap(b))} people from ${b.tiles} tiles in reach. Roads join it to the other settlements of ${C ? C.short : 'its domain'} by themselves, and haulers bring harvests here.`);
   if ((b.type === 'base' || b.type === 'fort') && !underway(b) && C && unitStats().type) btns.push({ label: `Hire ${MERC.n} troops · ${mercCost()} gold${goldOf(C) < mercCost() && buyImportPlan(b, { gold: mercCost() }) ? ' (import…)' : ''}`, act: () => { hireTroops(b); refreshCard(true); }, off: (goldOf(C) < mercCost() && !buyImportPlan(b, { gold: mercCost() })) || (b.units || 0) >= garrisonCap(b) - 0.5 });
-  if (b.type === 'settlement' && owner[b.i] && C) btns.push({ label: b.nm ? 'Rename…' : 'Name it…', tip: 'Give this settlement a name of your own (shown on its card and on the map)', act: () => askRename(b) });
   if (b.type === 'settlement' && !underway(b)) btns.push({ label: `Trade · ${fmtNum(goldOf(C))} gold`, tip: 'Buy, sell and swap with the nations', act: () => showMarket() });
   if (b.type === 'settlement') for (const key of (game.noRoad || []).filter(k => k.split(':').map(Number).includes(b.i))) btns.push({ label: 'Rebuild the deleted road', act: () => { roadRebuild(key); refreshCard(true); } });
   if (b.type === 'settlement' && !underway(b) && C) {     // its share of the domain's stock

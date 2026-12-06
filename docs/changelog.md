@@ -4,6 +4,9 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v91 (2026-12-06): naming settlements taken out
+- The owner didn't like it: settlements can no longer be named, and names given in v89–v90 are dropped.
+
 ## v90 (2026-12-06): towns of every age, protectorates and new diplomacy
 - **Each age makes your towns roomier** (15% more people per age, on top of the land rule) and changes their look: six
   styles from thatched huts to space-age spires, each at every size, with colour changes between neighbouring ages.

@@ -1,4 +1,4 @@
-// v89: small red ! marks, naming a settlement (saved, multiplayer order), the tech tree's suggested pick, learning by doing.
+// v89: small red ! marks, the tech tree's suggested pick, learning by doing. (Naming settlements was removed in v91.)
 import { chromium, CHROME } from './pw.mjs';
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const bad = [];
@@ -23,15 +23,6 @@ for (const vp of [{ width: 1400, height: 850 }, { width: 390, height: 844, isMob
     for (const t of ['wheel', 'warrior', 'horses', 'metallurgy', 'carriages']) G.completeTech(t, true);
     E('uniWarnAt = 0'); E('updateHud()');
     ok('Mechanics is next and there is no university: a ! on Build', !!document.querySelector('#btn-build .warn-mark'));
-    // naming
-    const S = E('nearestSettlement')(C, C.lx, C.ly);
-    E(`renameSettlement(${S.i}, 'Port <b>Royal</b>')`);
-    ok('a settlement can be named (odd characters taken out)', S.nm === 'Port bRoyal/b' || S.nm === 'Port bRoyal/b'.replace('/', '') || /^Port .*Royal/.test(S.nm), S.nm);
-    E('loadGame(JSON.parse(JSON.stringify(worldSave())))');
-    const S2 = E('nearestSettlement')(window.__game.game.countries[0], window.__game.game.countries[0].lx, window.__game.game.countries[0].ly);
-    ok('the name survives a save', S2 && /Royal/.test(S2.nm || ''), S2 && S2.nm);
-    ok('naming is a multiplayer order', E("MP_ORDERS.includes('renameSettlement')"));
-    E(`renameSettlement(${S2.i}, '')`); ok('an empty name takes it away', !S2.nm);
     return { log };
   });
   // suggested pick, learning by doing (fresh game)

@@ -152,7 +152,7 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     (it fills the realm to its room before comparing research rates, and completes Electricity before measuring
     Refrigeration's storage, since a new age now adds room).
   - v89: `r52notes` (news 8 s on screen then a 4 s fade; on a phone the card behind waits; answers after 15 s; offers stay),
-    `r53help` (red ! marks without changing the top bar's height, naming a settlement and saving it, the ★ suggested pick,
+    `r53help` (red ! marks without changing the top bar's height, the ★ suggested pick,
     learning by doing and its head starts surviving a save), `r54raid` (ten nations; a raider camp pitches outside the
     border, raids an undefended collector, is beaten off by a garrison, destroyed by an attack, paid off; camps saved;
     Gunpowder scatters them; the merchant, ruins and royal wedding events and their buttons). `r49hud` updated (it runs 3 s of

@@ -211,7 +211,7 @@ function aiDemandYou(n, C) {
   if (!ok.length) return false;
   const pick = ok[(Math.random() * ok.length) | 0], [kind, f] = pick.split(':'), foe = f != null ? +f : null, F = foe != null ? game.nations[foe] : null;
   const town = kind === 'town' ? borderTown('P', n) : null, tech = kind === 'tech' ? techsFor(game.research.done, n.R)[0] : null;
-  const what = { withdraw: 'pull your troops back from their border (no attacks on them for 10 minutes)', town: `hand over your town nearest them${town && town.nm ? ` (${town.nm})` : ''}`, breakal: `leave your alliance (they hate ${F && F.short})`,
+  const what = { withdraw: 'pull your troops back from their border (no attacks on them for 10 minutes)', town: 'hand over your town nearest them', breakal: `leave your alliance (they hate ${F && F.short})`,
     notrade: `stop trading with ${F && F.short} for 15 minutes`, joinwar: `join their war against ${F && F.short}`, tech: `share ${tech && TECH[tech].name}`, open: 'open your borders to their troops' }[kind];
   let answered = false;
   const refuse = () => {

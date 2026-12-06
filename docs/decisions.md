@@ -1294,7 +1294,9 @@ view. The fading lasts for 4 seconds."** (3) new ideas for the first 2½ hours. 
   don't make it too obnoxious, more like a small red exclamation mark over the resource in question or the university"**;
   H (a realm chronicle) **"add that to the brainstorming link and flesh it out more"**, the recent-news list too; I (first
   contact) "no. But I do want to add more diplomatic demands"; J (naming settlements) **"I like the idea of being able to
-  rename them if you want, not name them every time you make a new one"**; K (a suggested pick) "ok". The pace of the ages:
+  rename them if you want, not name them every time you make a new one"** (built in v89; **removed in v91**, owner,
+  2026-12-06, after seeing it: "I don't like it, please get rid of it", then "Remove it entirely": no button, no
+  names on the map, names already given dropped); K (a suggested pick) "ok". The pace of the ages:
   **"I will decide that independently later"** (unchanged).
 - **Settlement growth by age (A):** **"both. Don't ruin the original rules for the settlement growth. However, I want
   there to be an additional way they can grow, which is that each age they improve regardless of size."** The AI's

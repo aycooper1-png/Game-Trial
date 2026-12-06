@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v90**).
+stand. It was checked against the code on 2026-12-03 (game version **v91**).
 
 **Every link**
 
@@ -44,16 +44,17 @@ stand. It was checked against the code on 2026-12-03 (game version **v90**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-06, v90)**
+**Where things stand (2026-12-06, v91)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
   short `CLAUDE.md` plus `docs/`, and `node tests/check.mjs` checks everything in one command), **v88 players choose
   research in an in-game tech tree** (the design page took the same look), and the code regrouped into 33 parts by
-  subject (`js/` + `game.js`; proved to play the same), **v89 the freezes, notices that fade, red ! marks, naming
-  settlements, learning by doing, raider camps and early events, ten nations**, **v90 settlements styled and roomier
+  subject (`js/` + `game.js`; proved to play the same), **v89 the freezes, notices that fade, red ! marks,
+  learning by doing, raider camps and early events, ten nations**, **v90 settlements styled and roomier
   in each age, new diplomacy (pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations), demands
-  both ways, and protectorates**. Not yet: protectorates between the two human players in Rivals.
+  both ways, and protectorates**. v91 took naming settlements out again (owner). Not yet: protectorates between the two human
+  players in Rivals.
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -257,9 +258,6 @@ https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your sav
 ## Settlements through the ages (v90)
 - Each age your realm reaches (from its technologies) makes **every settlement hold 15% more people** on the same land, on top of the usual rule (about twice as many by the space age); the nations' towns grow with their own ages too. A notice marks each new age.
 - Towns change their look with the age: thatched huts, whitewashed stone with tiled roofs and a temple, medieval timber with a church tower, brick with chimneys and a clock tower (darker brick in the Industrial age), concrete and glass towers (teal glass in the Atomic age), then white domes and spires (violet and purple in the later space ages). Each style comes at all four sizes, hamlet to city, with houses to match; zoomed out, the dots take the style's colours.
-
-## Naming your settlements (v89)
-- A settlement's card has **Name it…** (or **Rename…**): type up to 24 letters. The name shows on its card and under the town on the map from the region view in. Leave it empty to remove it. New settlements are never asked for a name.
 
 ## Smoother on phones (v89)
 - The map is drawn every frame while you touch, drag or zoom; when nobody is touching and the phone is struggling, it is drawn every second or third frame (the game itself still runs every frame), so touches always get through and the phone stays cooler. A phone already slow to draw also gives the game's steps a little less of each frame.

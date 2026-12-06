@@ -746,16 +746,6 @@ const SHIP_SPRITE = V => V.kind === 'rail' ? null : FLEET[V.kind].tiers[workTier
 // large cargo vessels and planes"): below these zooms a vehicle is too small to matter and isn't drawn, smallest first.
 // Porters go below 1.2 (as before, in drawTroops), trains below 0.6, boats below 0.4, planes below 0.3. (AI's numbers)
 const SEEN_FROM = { car: 1.2, rail: 0.6, boat: 0.4, plane: 0.3 };
-// your named settlements: the name under the town, from the region view in (v89)
-function drawSettlementNames(z) {
-  if (z < CFG.cityZoom) return;
-  for (const b of byType('settlement')) {
-    if (!b.nm || b.type !== 'settlement' || !owner[b.i]) continue;
-    const [sx, sy] = toScreen(b.i % W + 0.5, ((b.i / W) | 0) + 0.5);
-    if (sx < -80 || sy < -40 || sx > cw + 80 || sy > ch + 40) continue;
-    pill(sx, sy + Math.max(18, z * 1.6), b.nm, { size: 11.5, fg: '#f4f1e6', bg: 'rgba(14,18,28,0.78)', bold: 800 });
-  }
-}
 function drawVehicles(z) {
   for (const V of game.idleFleet || []) {          // boats, trains and planes with no route left (and planes that came down)
     if (V.kind === 'rail' || z < (SEEN_FROM[V.kind] || 0)) continue;
@@ -1244,7 +1234,6 @@ function render0() {
   drawPick(z);
   drawDiskLabel(z);
 
-  drawSettlementNames(z);
   drawCountryLabels(z);
 
 
