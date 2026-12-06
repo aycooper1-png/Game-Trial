@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/18-solar-system.js · The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world.
-// Part 18 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 18 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the wider solar system: Aries, Zeus, Poseidon and their moons.
@@ -1362,8 +1362,9 @@ function sprawlOf(b) {
 const OWN_HEX = '#2f7de1';
 function drawSettlementDetail(b, z) {
   const x = b.i % W, y = (b.i / W) | 0, lvl = settlementLevel(b);
-  for (const h of sprawlOf(b)) drawSprite(h.type, h.x + 0.5, h.y + 0.5, z * (h.type === 'house' ? 1.2 : 1.0));
-  drawSprite('settle' + (lvl + 1), x + 0.5, y + 0.3, z * (2.5 + lvl * 0.35));
+  const HK = { house: 'h1', house2: 'h2', house3: 'h3' };   // in the style of the age its owner has reached (v90)
+  for (const h of sprawlOf(b)) drawSprite(ageSpriteFor(b, HK[h.type], h.type), h.x + 0.5, h.y + 0.5, z * (h.type === 'house' ? 1.2 : 1.0));
+  drawSprite(ageSpriteFor(b, 'c' + lvl, 'settle' + (lvl + 1)), x + 0.5, y + 0.3, z * (2.5 + lvl * 0.35));
 }
 // Zoomed out, a settlement is drawn as what it is: a cluster of little coloured blocks, one per house, in the same
 // spots as its houses up close. Red roofs for houses, blue for apartments, pale grey for city blocks, and a bright
@@ -1385,7 +1386,7 @@ function drawSettlementPixels(z) {
     if (b.type !== 'settlement') continue;
     const [cx, cy] = toScreen(...tileCenter(b.i));
     if (cx < -60 || cy < -60 || cx > cw + 60 || cy > ch + 60) continue;
-    for (const h of sprawlOf(b)) dot(h.x, h.y, px, PIXEL[h.type]);
+    for (const h of sprawlOf(b)) dot(h.x, h.y, px, agePixel(b, h.type) || PIXEL[h.type]);   // the age's colours (v90)
     dot(b.i % W, (b.i / W) | 0, px * 1.5, isRuin(b) ? '#6b6258' : '#f2d98a');
     if (far) { for (const [sx, sy, size, color] of top.values()) { ctx.fillStyle = 'rgba(20,26,37,0.85)'; ctx.fillRect(sx - size / 2 - edge, sy - size / 2 - edge, size + edge * 2, size + edge * 2); ctx.fillStyle = color; ctx.fillRect(sx - size / 2, sy - size / 2, size, size); } top.clear(); }
   }

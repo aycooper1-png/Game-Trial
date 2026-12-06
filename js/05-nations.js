@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/05-nations.js · Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you.
-// Part 5 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 5 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- AI nations (v1: static civilizations in their own colours) ----------
 const NATION_COLORS = [[214, 64, 69], [156, 89, 209], [232, 140, 40], [38, 166, 154], [219, 90, 160], [150, 115, 70], [120, 170, 60], [200, 190, 60], [92, 108, 228], [64, 196, 230]];   // (two more for ten nations, v89)
@@ -256,7 +256,7 @@ function aiResearch(n, dt) {
   n.rpts += (n.people * CFG.research.perPerson * CFG.research.aiMult * n.pers.research * (treaty('research', n.id) ? 1.1 : 1) * aiCompBoost(n) * (n.uni ? 1 + (CFG.research.uni - 1) * n.uni : 1) * (n.R.has('printing') ? CFG.research.printing : 1) + goldBoost(((n.stock && n.stock.gold) || 0) / CFG.gold.perRate).research) * MODE().research * dt;
   const cost = techCost(n.R, n.rcur);
   if (n.rpts >= cost) {
-    n.rpts -= cost; n.R.add(n.rcur);
+    const e0 = nationEra(n); n.rpts -= cost; n.R.add(n.rcur); if (nationEra(n) > e0) game.bldDirty = true;   // a new age for them: their towns hold more (v90)
     if (['gunpowder', 'firearms', 'armor', 'rocketry'].includes(n.rcur) && touchesYou(n)) toast(`${n.full} has discovered ${TECH[n.rcur].name}.`);
     n.rcur = null;
   }
@@ -289,6 +289,7 @@ function aiThink(n) {
   if (has('airdef') && count('airdef') < Math.min(A.maxAirDefs, Math.floor(n.tiles / A.tilesPerAirDef * P.defense))) wants.push('airdef');
   if (has('silo') && count('silo') < Math.min(A.maxSilos, 1 + Math.floor(n.tiles / A.tilesPerSilo))) wants.push('silo');
   if (P.id === 'turtle') wants.sort((a, b) => (CFG.buildings[b].gun || CFG.buildings[b].defense || b === 'fort' ? 1 : 0) - (CFG.buildings[a].gun || CFG.buildings[a].defense || a === 'fort' ? 1 : 0));
+  for (let k = wants.length - 1; k >= 0; k--) if (protForbids(n.id, wants[k])) wants.splice(k, 1);   // a protectorate's terms (v90)
   const want = wants[0];
   const price = want ? CFG.buildings[want].cost.iron || 0 : 0;      // nations only keep iron, so that's the part they pay
   if (want && (n.iron || 0) >= price) { const sp = aiSpot(n, base % W, (base / W) | 0, 6); if (sp >= 0) { placeBuilding(sp, want); n.iron -= price; game.bldDirty = true; } }
@@ -336,7 +337,8 @@ function aiThink(n) {
   // 4) war. Every personality has its own reasons: boxed in, plain aggression, a weak neighbour, a tech lead.
   const touching = touchesYou(n);
   const M = MODE();
-  if (!n.hostile && touching && !treaty('nonagg', n.id) && M.war && M.aggr > 0 && !peaceHolds(n)) {
+  const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id);   // a promise to pull back, or a protectorate either way (v90)
+  if (!n.hostile && touching && !bound && !treaty('nonagg', n.id) && M.war && M.aggr > 0 && !peaceHolds(n)) {
     let why = null;
     // a sharp nation picks its moment: you're already fighting someone else
     const busy = M.smart && game.nations.some(m => m !== n && m.alive && m.hostile) ? 1.8 : 1;
@@ -603,6 +605,7 @@ function aiRelations() {
       for (const [X, Y, sx, sy] of [[A, B, sa, sb], [B, A, sb, sa]]) {
         const cool = game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150;
         if (cool || !canReach(X, Y)) continue;
+        if ((protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) || (protOf(Y.id) && protOf(Y.id).r === X.id)) continue;   // a protectorate doesn't start wars it may not, nor fight its ruler (v90)
         const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1);
         if (Math.random() < p) {
           setWar(X.id, Y.id, true); addOp(X.id, Y.id, -25);
@@ -623,7 +626,8 @@ function aiRelations() {
     }
     // alliances: friends band together, especially against a shared enemy (you, perhaps)
     const both = getOp('P', A.id) < -35 && getOp('P', B.id) < -35;   // a shared dislike of you draws them together (more so in Murder mode)
-    if (!war && op > (both ? 30 / MODE().gang : MODE().smart ? 22 : 30) && Math.random() < 0.12 * Math.min(2, MODE().talk || 0.5)) {
+    const noAl = id => !!(protOf(id) && protOf(id).lim.ally);   // (v90)
+    if (!war && !noAl(A.id) && !noAl(B.id) && op > (both ? 30 / MODE().gang : MODE().smart ? 22 : 30) && Math.random() < 0.12 * Math.min(2, MODE().talk || 0.5)) {
       const alA = allianceOf(A.id), alB = allianceOf(B.id);
       if (!alA && !alB) {
         const al = makeAlliance(A.id, B.id);
@@ -638,7 +642,7 @@ function aiRelations() {
       news(`💔 ${quitter.short} walks out`, `${quitter.full} has left its alliance after a falling-out.`, cares(quitter));
     }
     // trade: friends swap what they have plenty of, and like each other more for it
-    if (!war && op > 15 && Math.random() < 0.2 && A.stock && B.stock) {
+    if (!war && op > 15 && Math.random() < 0.2 && A.stock && B.stock && !tradeBanned(A.id, B.id)) {   // (embargoes and protectorate terms: v90)
       const r = RESOURCES[(Math.random() * RESOURCES.length) | 0], give = A.stock[r] > B.stock[r] ? A : B, get = give === A ? B : A, n = Math.min(30, (give.stock[r] - get.stock[r]) / 3);
       if (n > 5 && r !== 'gold') { const pay = Math.min(Math.max(0, get.stock.gold || 0), n * mktPrice(r)); get.stock.gold -= pay; give.stock.gold = (give.stock.gold || 0) + pay; }   // (round 30: the buyer pays the market price in gold, as far as it can)
       if (n > 5) { give.stock[r] -= n; if (n > 12 && game.shipments.length < 8) shipGoods({ side: give.id }, { side: get.id }, { [r]: n }, { maxExp: 60000 });   /* (a short search for the way: two nations' cargo is only a picture on the map; a long one could hold the game up for half a second) */ else get.stock[r] += n; addOp(A.id, B.id, 1.5); for (const [X, Y] of [[A, B], [B, A]]) (X.trades || (X.trades = {}))[Y.id] = ((X.trades || {})[Y.id] || 0) + 0.5; }
@@ -704,6 +708,9 @@ function aiOffers() {
   if (!n.hostile && op > 25 && !treaty('research', n.id) && (n.pers.id === 'scholar' || Math.random() < 0.3)) ideas.push('research');
   if (!n.hostile && op > 50 && !allied('P', n.id) && !(mine && theirs)) ideas.push('ally');
   if (allied('P', n.id)) { const foe = game.nations.find(m => m.alive && atWar(n.id, m.id) && !m.hostile && !allied('P', m.id)); if (foe) ideas.push('help:' + foe.id); }
+  // v90: the new demands, from a strong nation that doesn't like you; and a winning enemy may demand you become its protectorate
+  if (!n.hostile && op < 10 && !backedOff(n.id) && n.units * unitStats(n.R).power > yourStrength() * 1.3 && ['warlord', 'raider', 'opportunist', 'expander'].includes(n.pers.id) && !(protOf(n.id) && protOf(n.id).r === 'P')) ideas.push('dem2');
+  if (n.hostile && !protOf('P') && powerRatio(n.id, 'P') >= 2.2) ideas.push('force');
   if (!ideas.length) return;
   const idea = ideas[(Math.random() * ideas.length) | 0];
   n.offerAt = game.time;
@@ -786,6 +793,8 @@ function aiOffers() {
           else { answered = false; refuse(); }
         } }, { label: 'Refuse', act: refuse }]);
     });
+  } else if (idea === 'dem2') { aiDemandYou(n, C);
+  } else if (idea === 'force') { aiForceProt(n);
   } else if (idea.startsWith('help:')) {
     const foe = game.nations[+idea.slice(5)];
     offerTo(n, 'a call for help', `Your ally ${n.full} is at war with ${foe.full} and asks you to join in.`, () => {

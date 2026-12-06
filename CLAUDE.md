@@ -48,7 +48,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-06 (v89: freezes, fading notices, red ! marks, naming settlements, learning by doing, raider camps and early events, ten nations).
+Last updated: 2026-12-06 (v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, naming, learning by doing, raider camps, ten nations).
 
 ---
 
@@ -218,7 +218,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/34-raiders-events.js`, `game.js` | **The game's code**, about 25,000 lines of plain JavaScript in 34 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/36-protectorates-diplomacy.js`, `game.js` | **The game's code**, about 25,600 lines of plain JavaScript in 36 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds, cut from the owner's own recording. |
@@ -238,7 +238,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **34 parts by subject, one program** (v88; the 34th, raiders and early events, v89). `index.html` loads `js/01-config.js` … `js/34-raiders-events.js`, then
+- **36 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90). `index.html` loads `js/01-config.js` … `js/36-protectorates-diplomacy.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -301,6 +301,11 @@ is a reminder, not a replacement: before changing a system, read its sections in
   you get gouged; goods for goods costs nothing extra; anyone may refuse (gold refused much less often); no price limits
   beyond what really limits a market; standing orders (fire when a party runs low, never give what the giver is low on,
   either side may cancel; nations propose them too).
+- v90: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing (stronger when you are liked),
+  reparations; 7 demands both ways (all, owner); protectorates: agreed when friendly (40+) and 2× stronger, or kept after a
+  surrender; tax 10–90% (owner), limits, rebellion likelier with harsh terms and a close balance of power (owner); aid:
+  wait / send / refuse twice, then no waiting in that war, refusing ends it (owner); you can be one (forced after losing,
+  or agreed) and may defy or break free (owner). Not yet between the two humans in Rivals.
 
 **Research and the university** (decisions: round 30 parts 6 and 7, v84, v88)
 - Research is 2.5× slower; Mechanics and everything after it needs the one university (unlocked by Irrigation), for you
@@ -316,8 +321,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **The early ages** (decisions: "Freezes, notices, the first hours…", v89)
 - Raider camps that belong to nobody until Gunpowder (never on Peaceful); new events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
-  brainstorm page. Coming in v90: settlement styles per age with +15% people per age, new diplomacy options and demands,
-  protectorates (answers recorded in the decisions).
+  brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new
+  look (6 styles × 4 sizes, colour shifts between paired ages).
 
 **The in-game AI (C.A.I.S.)** (decisions: "The in-game AI", rounds 18, 26, "the in-game AI and other worlds")
 - Road restructuring may stretch a road 20% → 50% with compute; spur roads off by default; it may delete little-used

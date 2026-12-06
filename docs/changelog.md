@@ -4,6 +4,17 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v90 (2026-12-06): towns of every age, protectorates and new diplomacy
+- **Each age makes your towns roomier** (15% more people per age, on top of the land rule) and changes their look: six
+  styles from thatched huts to space-age spires, each at every size, with colour changes between neighbouring ages.
+- **New diplomacy:** defence pacts, guarantees of independence, embargoes, technology exchange, gifts, denouncing (it
+  hurts more when you are well liked), and peace with reparations.
+- **Demands both ways:** pull back from the border, hand over a town, break an alliance, stop trading with someone,
+  join a war, share a technology, open borders.
+- **Protectorates:** offer your protection or ask for one when friendly and much stronger (or weaker); keep a beaten
+  nation as a protectorate in its surrender; taxes of 10–90%, limits, rebellions when the rule is harsh, calls for aid
+  (wait, send aid, refuse); a nation beating you may make you its protectorate, and you can break free.
+
 ## v89 (2026-12-06): no more freezes, calmer notices, the early ages livelier
 - **Freezes:** the phone gets breathing room. When nobody is touching the screen and the phone is struggling, the map is
   drawn every second or third frame while the game keeps running; small things vanish as you zoom out, porters first,

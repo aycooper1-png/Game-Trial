@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/29-climate.js · Climate, seasons, weather, disasters and events.
-// Part 29 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 29 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- climate, seasons, weather, natural disasters and events (2026-12-02) ----------

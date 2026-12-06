@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/32-multiplayer.js · Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS.
-// Part 32 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 32 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- multiplayer: two players, one world. The host's game runs the world; the friend's game shows it ----------
 // The host starts a game with Multiplayer, copies the link and sends it however they like. The friend opens it and
@@ -765,7 +765,7 @@ function mpLight(sv) {
   if (!lightWorld(sv)) return false;
   game.nations.forEach((n, k) => { const sn = sv.nations[k]; if (!sn) return; Object.assign(n, { people: sn.people, alive: sn.alive, hostile: !!sn.hostile, units: sn.units || 0, rpts: sn.rpts || 0 }); if (sn.iron != null) n.iron = sn.iron; if (sn.R) n.R = techMigrate(new Set(sn.R)); if (sn.stock) n.stock = sn.stock; });
   const RS = sv.research || {};
-  game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || [];
+  game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.protect = sv.protect || [];
   Object.assign(game, { gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
   game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.alliances = sv.alliances || [];
   const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)));

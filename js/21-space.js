@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/21-space.js · Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card.
-// Part 21 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 21 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- space: rockets, hand flight, space stations and reusable rockets ----------
@@ -1114,6 +1114,7 @@ function aiSpace(dt) {
     }
     if (Math.random() > 0.35) continue;
     const ang = Math.atan2(n.ly - DISK.cy, n.lx - DISK.cx) + (Math.random() - 0.5);
+    if (protOf(n.id) && protOf(n.id).lim.space) continue;   // a protectorate barred from a space program (v90)
     const st = circularStation(CFG.rocket.flight.atm + 30 + Math.random() * 120, ang, { nation: n.id, people: 5 });
     game.orbitals.push(st);
     if (touchesYou(n) || game.research.done.has('spaceflight')) toast(`${n.full} has put a space station into orbit.`);

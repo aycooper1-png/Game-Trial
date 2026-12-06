@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD

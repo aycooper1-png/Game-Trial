@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/07-trade.js · Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders.
-// Part 7 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 7 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- trade: what things are worth to a nation ----------
 const PRICE = { wood: 1, stone: 1, iron: 2.5, oil: 4, wheat: 0.6, uranium: 12, gold: 6, silicon: 9, cobalt: 11, chips: 28, batteries: 24 };

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/27-cutscenes.js · Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes.
-// Part 27 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 27 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- cutscenes: short scenes drawn in the game's own style, with text ----------

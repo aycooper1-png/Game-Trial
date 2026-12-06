@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/09-settlements-buildings.js · Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds.
-// Part 9 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 9 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- settlements: the land holds the capacity, a settlement unlocks what's in its reach ----------
 const servStamp = new Int32Array(N), servD = new Uint16Array(N), servBy = new Int32Array(N);
@@ -77,13 +77,24 @@ function recomputeLand() {
   });
   landKey = { owner, ver: landVer, blds: game.buildings, n: S.length, bv: bldVer, tv: typeVer };
   }
+  // each age a realm reaches, its settlements hold more on the same land (v90; owner: "each age they improve regardless of
+  // size", about 15% an age, twice as much by the space age), for you and the nations alike; on top of the land rule above
+  const kYou = ageGrowth(game.research.done), kN = game.nations.map(n => ageGrowth(n.R));
   S.forEach(b => {
+    b.base *= owner[b.i] ? kYou : aiOf[b.i] ? kN[aiOf[b.i] - 1] || 1 : 1;
     if (WORLD && owner[b.i] && !terraOf().done) b.base += WORLDS[WORLD].dome;   // off home, every settlement is a dome: room inside it
     b.full = b.base;                                 // what it would hold undamaged
     if (b.dmg) b.base *= Math.max(0, 1 - b.dmg / hpOf(b));
   });
   game.landDirty = false;
   roadsDirty = true;
+}
+// how much more a realm's settlements hold for the ages it has reached: AGE_GROW per age past the first (AI's number)
+const AGE_GROW = 0.15;
+function ageGrowth(R) {
+  let e = 0;
+  if (R) for (const id of R) { const t = TECH[id]; if (t && t.era > e) e = t.era; }
+  return 1 + AGE_GROW * e;
 }
 // what a settlement holds right now: the part above `powerAbove` only counts as far as its country has power
 function settlementCap(b) {

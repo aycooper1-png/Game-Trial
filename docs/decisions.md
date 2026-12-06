@@ -1322,8 +1322,31 @@ view. The fading lasts for 4 seconds."** (3) new ideas for the first 2½ hours. 
   disappears (for that war)." **The player as a protectorate:** "yes, but of course you can disobey, and break the
   protectorate. A friendly one must be agreed to, while you must be forced into a subordinate one." In Rivals too.
 - **More nations:** 10 on new maps (was 7); existing games keep theirs.
-*Built in v89 (AI's choices, all adjustable):* see `docs/changelog.md` v89 and `docs/code-map.md`, "v89". *Planned for
-v90:* the styles and growth by age, the diplomacy options, demands and protectorates.
+*Built in v89 (AI's choices, all adjustable):* see `docs/changelog.md` v89 and `docs/code-map.md`, "v89".
+*Built in v90 (AI's choices unless marked):* **growth by age**: +15% room per age past the first (owner accepted ~15%),
+on top of the land rule, for the nations too (by their own techs); a notice at each new age. **Styles:** 6 styles for
+the 10 ages (ancient huts; classical whitewash and tile with a temple; medieval timber and slate with a church; brick
+with chimneys and a clock tower, Industrial in darker brick; concrete and glass towers, Atomic in teal glass;
+space-age domes and spires, Interplanetary in violet, Stellar in purple), each at 4 sizes plus 3 house sizes; dots seen
+from afar take the style's colours. **Diplomacy:** defence pact (15 min; partners join 85% of the time when you are
+attacked); guarantee (20 min; only for nations weaker than you); embargo (15 min); denouncing: the target −30 with you,
+every other nation's opinion of it falls by your popularity / 4 (−6 to +20); technology exchange (only what the other
+can use now; fair by cost, softened by opinion); gifts of gold; peace with reparations (gold first, then iron, stone,
+wood, wheat). **Demands** (all 7, both ways): they give way by fear against pride and opinion; a nation demands of you
+when strong and unfriendly (warlords, raiders, opportunists, expanders); refusing −15 and 35% war (*was 45% for the old
+goods demand, which stays*); accepting "pull back": no attacks on them for 10 min (a promise you can break, −20);
+"stop trading with X": 15 min (breaking it −15 with the nation that asked). **Protectorates:** agreed when opinion ≥ 40
+and the ruler is ≥ 2× stronger (army and people together); subject ones from a surrender (a box in the surrender
+terms: tax slider 10–90% (owner's range), the limits); a winning enemy 2.2× stronger may offer you peace as its
+protectorate (tax 25–60%, no declaring wars, more limits for warlords); tax once a minute (a nation: its income
+estimate, paid in gold then goods; you: that share of each good your territories made that minute); rebellion chance a
+minute = 3% × (tax/50%)^1.5 × (1 + 0.35 per limit) × (their strength / half yours)^1.2, ×0.3 if friendly, softened by
+opinion (shown on their panel); aid: asked when attacked and every 2 min of a war (owner's wait/send/refuse rule, wait −5,
+refuse ends it −25), aid = declare war on the attackers, troops from your nearest garrison, the goods they need;
+a nation ruler defends its protectorate 60% of the time; forbidden buildings are removed when a subject protectorate
+starts; as a protectorate you are asked before you defy (single player; in multiplayer it just happens), and defying
+ends it (−20 friendly / −35, and 20% / 50% war). **Not built:** protectorates between the two human players in Rivals
+(the other human can still only be offered peace or trade), and protectorates between computer nations.
 
 ## Choosing research, the in-game tech tree, the code by subject (2026-12-03, v88)
 The owner: **"You can let players choose what to research, it should be a sideways tech tree moving left to right and

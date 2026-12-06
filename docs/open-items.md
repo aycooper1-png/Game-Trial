@@ -10,6 +10,9 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   a second). The v89 fixes give a struggling phone breathing room (drawing paced, lighter at a distance, shells recounted
   together, saving every 20 s). If it freezes again, the most useful thing is to know what was on screen and to have the
   game sent straight after. A real iPhone was not available.
+- **Protectorates (v90) not built between the two human players in Rivals** (the owner asked for it there too: next), nor
+  between computer nations. The "open borders to us" demand is recorded as a treaty but nations don't yet march through
+  your land because of it. All v90 diplomacy numbers are first guesses (decisions, v90), never played over a long game.
 - **Raider camps** (v89) harass only you, never the computer nations; their numbers and the early events' prices are first
   guesses. In Co-op the host's game runs them (the second player can attack or pay a camp: multiplayer orders).
 - **Early building is slow** now that porters carry only 10 and nothing carries more than it holds. The owner chose

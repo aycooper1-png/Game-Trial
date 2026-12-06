@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/01-config.js · Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds).
-// Part 1 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 1 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them) ----------
 // Without these, an older iPhone threw an error on every frame: the map was drawn only up to the first rounded label

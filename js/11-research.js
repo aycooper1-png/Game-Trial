@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/11-research.js · Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line).
-// Part 11 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 11 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // research: one tech at a time, faster the more people you have (gold you mine speeds it up too).
@@ -192,8 +192,9 @@ function researchPace(uni) {
   return (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? uniBonus() : 1) * (game.research.done.has('printing') ? CFG.research.printing : 1) * climResearchK();
 }
 function completeTech(id, quiet = false) {
-  const RS = game.research, t = TECH[id];
+  const RS = game.research, t = TECH[id], era0 = realmEra();
   RS.done.add(id); RS.cur = null;
+  if (realmEra() > era0) { game.bldDirty = true; if (!quiet && game.started) newAgeNote(realmEra()); }   // a new age: settlements hold more, look new (v90)
   if (RS.q) RS.q = RS.q.filter(x => x !== id);
   graphVer++;
   if (id === 'petroleum') { revealOil('oil'); game.bldDirty = true; }

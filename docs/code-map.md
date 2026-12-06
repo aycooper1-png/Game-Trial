@@ -8,7 +8,7 @@ the bullets for the systems you'll change in full. **To find where a name or a s
 
 Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts in
 the old file's order. **In v88 (owner, 2026-12-03: "regroup by subject … only if it is superior") the same code was
-regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`), then `game.js` (the start: a copy someone
+regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`; since v90 `js/35-age-styles.js` and `js/36-protectorates-diplomacy.js`), then `game.js` (the start: a copy someone
 sent, Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`).
 Each part's second line says what it holds; the list is the table at the top of `docs/code-index.md`.
 How v88 was proved to change nothing: every top-level statement of the old parts is in the new ones exactly once (only
@@ -397,6 +397,34 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   (`BLD_CODE` 34, sprite in `SVG`), new techs `mechanics`, `printing`, `railways`, `refrigeration`, `radio`, `orbital`
   (with `techFx` notes); `station` and the steam train now need `railways`; Radio in the envoy's `wire`; Refrigeration in
   the storage line of the economy step; Orbital in `navList`. Station colours: `myCol` in `drawStations`.
+- **v90 (ages, diplomacy, protectorates):**
+  - *Room by age:* `AGE_GROW` 0.15, `ageGrowth(R)` (1 + 0.15 × the latest era in a tech set); `recomputeLand` multiplies each
+    settlement's `base` by it (yours by `game.research.done`, a nation's by `n.R`) after the cached land count and before
+    the dome; `completeTech` sets `game.bldDirty` and calls `newAgeNote(era)` when the era rises; a nation's discovery of
+    a new era sets `game.bldDirty` too.
+  - *Styles* (`js/35-age-styles.js`): `AGE_STYLE` (age → [style, colour variant]), `AGE_STYLE_NAME`, `AGE_PAL` (palettes),
+    `ageHouse`, `ageLandmark`, `ageShapes(st, v)` (h1–h3 houses, c0–c3 centrepieces), `ageSprite(st, v, kind)` (makes
+    `SVG`/`RAS` entries named `age{st}_{v}_{kind}` on first use; null until the picture has loaded), `ageSpriteFor(b, kind,
+    fallback)` (used by `drawSettlementDetail`), `agePixel(b, type)` (used by `drawSettlementPixels`), `ageOf(b)`,
+    `nationEra(n)`, `newAgeNote(era)`.
+  - *Diplomacy* (`js/36-protectorates-diplomacy.js`): `TREATY.defense`, `.guarantee`, `.embargo` (with `foe`); `aiTreatyMore`
+    (from the end of `aiTreaty`), `signTreatyMore` (from `signTreaty`); `pactsCall(victim, attacker)` (from the top of
+    `callAllies`: pacts, guarantees, a protectorate attacked); `tradeBanned(a, b)` (nation-to-nation trade);
+    `sidePower`, `powerRatio(a, b)`, `popularity(id)`; `denounce`, `sendGift`, `techsFor`, `aiTechSwap`, `doTechSwap`,
+    `aiPeaceRep`, `doPeaceRep`; `DEMANDS`, `demandWhy`, `aiDemand`, `doDemand` (yours of them), `aiDemandYou` (theirs of
+    you, idea `dem2` in `aiOffers`), `keptAway`, `tradeOffWith`, `backedOff`; the panel: `dipMoreHtml(n)` (in
+    `renderDiplomacy`) and `dipMore(n, act, say2, envoy)` (from `dipAction`: every new option is a `dipAction` word, e.g.
+    `t:embargo:3`, `gift:50`, `tech:wheel:masonry`, `rep:100`, `dem:town`, `dem:joinwar:4`, `prot:offer:30:cannon.army40.tr2`,
+    `prot:ask`, `prot:release`, `prot:free`, `prot:help`, `aid:war:4`, `aid:send:20:iron=50`), `pickNation`.
+  - *Protectorates:* `game.protect` [{ r, s, tax, lim: { cannon, missile, space, ally, war, army, trade: [] }, kind, since,
+    next, asks, calm, risk, warned }] (saved at home; the light load copies it), `LIMITS`, `protOf(s)`, `protsBy(r)`,
+    `protForbids(id, type)` (nations' `wants`, `tryBuild` via `protObey`), `protStart`, `protEnd`, `protStep` (from
+    `stepTreaties`: tax, army cap, `protRebel`, `aidCheck`), `protDefied`, `protObey(kind, detail, go)`, `aidAsk`,
+    `aidMenu`, `doAid`, `protWhy`, `aiProtAccept`, `protTermsFrom`, `aiForceProt` (idea `force` in `aiOffers`), `protDialog`,
+    `termsProtHtml`/`termsProtWire`/`protTermsValue` (the surrender dialog; `doSurrender` starts a subject protectorate),
+    `PROT_OP` 40, `PROT_POWER` 2. Nations: a bound nation (`backedOff`, or a protectorate either way) doesn't declare war on
+    you; a protectorate with the war limit (or against its ruler) starts no war; with the ally limit forms no alliance;
+    with the space limit puts up no station. Promises saved as `promises` (`peaceWith`, `noTradeP`, `backoffN`).
 - **v89 (freezes, notices, early ages):**
   - *Frame pacing* (`start` in `game.js`): `stepMs`, `drawMs` (smoothed), `busyMs` = their sum; `drawEvery` = 1, 2 or 3 (busy
     over 26 / 45 ms); the map is drawn only every `drawEvery` frames unless `lively` (a touch, drag, wheel or key in the last

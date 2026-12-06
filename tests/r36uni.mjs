@@ -36,16 +36,17 @@ const res = await page.evaluate(() => {
   nn.stock.gold = 0; E('stepNationUni')(nn, 1); ok('a nation that can\'t pay: closed', !nn.uni);
   E("chooseResearch('mechanics')"); run(1);
   ok('with it, Mechanics is researched', RS.cur === 'mechanics', RS.cur);
-  const r1 = RS.rate; for (let k = 0; k < 20; k++) { A.res.gold = 0; A.res.wheat = 0; G.tick(0.05); }
+  const fill = () => g.countries.forEach(c => { if (c.alive) c.people = c.cap; });   // (v90: a new age raises the room, so people would still be growing)
+  fill(); run(0.2); fill(); run(0.1); const r1 = RS.rate; for (let k = 0; k < 20; k++) { A.res.gold = 0; A.res.wheat = 0; G.tick(0.05); }
   ok('no gold: it closes, research of Mechanics pauses (kept, v88)', !E('uniWorks()') && RS.cur === 'mechanics' && RS.rate === 0 && G.buildingAt(ui).unpaid, RS.cur, E('uniWorks()'), G.buildingAt(ui).unpaid, A.res.gold, E('uniPaidAt'), E('game.time'));
-  A.res.gold = 500; A.res.wheat = 500; run(1);
+  A.res.gold = 500; A.res.wheat = 500; fill(); run(1); fill(); run(0.1);
   ok('paid again: it reopens and research is 15% faster', E('uniWorks()') && RS.cur === 'mechanics' && Math.abs(RS.rate / (r1 / 1.15) - 1.15) < 0.02, (RS.rate / r1).toFixed(3));
   // railways unlock trains; refrigeration; radio
   G.completeTech('mechanics', true); G.completeTech('steam', true);
   ok('Steam alone: no rail station', !E("isUnlocked('station')"));
   G.completeTech('railways', true);
   ok('Railways: rail stations', E("isUnlocked('station')"));
-  run(1); const st0 = A.store.wheat; G.completeTech('electricity', true); G.completeTech('refrigeration', true); run(1);
+  G.completeTech('electricity', true); run(1); const st0 = A.store.wheat; G.completeTech('refrigeration', true); run(1);   // (Electricity first: the same age before and after, v90)
   ok('Refrigeration: 50% more wheat storage', Math.abs(A.store.wheat / st0 - 1.5) < 0.01, st0, A.store.wheat);
   G.completeTech('radio', true);
   const n = g.nations.find(q => q.alive); E(`setWar('P', ${n.id}, true)`); E(`dipAction(game.nations[${n.id}], 'peace')`);

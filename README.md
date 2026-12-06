@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v89**).
+stand. It was checked against the code on 2026-12-03 (game version **v90**).
 
 **Every link**
 
@@ -44,16 +44,16 @@ stand. It was checked against the code on 2026-12-03 (game version **v89**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-06, v89)**
+**Where things stand (2026-12-06, v90)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
   short `CLAUDE.md` plus `docs/`, and `node tests/check.mjs` checks everything in one command), **v88 players choose
   research in an in-game tech tree** (the design page took the same look), and the code regrouped into 33 parts by
   subject (`js/` + `game.js`; proved to play the same), **v89 the freezes, notices that fade, red ! marks, naming
-  settlements, learning by doing, raider camps and early events, ten nations**. **Next (v90, answers recorded in
-  `docs/decisions.md`):** settlement styles for every age (each age also holds more people), new diplomacy options and
-  demands, and protectorates.
+  settlements, learning by doing, raider camps and early events, ten nations**, **v90 settlements styled and roomier
+  in each age, new diplomacy (pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations), demands
+  both ways, and protectorates**. Not yet: protectorates between the two human players in Rivals.
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -184,6 +184,9 @@ stand. It was checked against the code on 2026-12-03 (game version **v89**).
 - **Counter-offers:** an answer is an acceptance, a refusal or a counter-offer (the terms they would take: less in return for your goods, gold to sweeten a treaty, reparations for peace, a smaller tribute). A counter-offer can be accepted, rejected or countered in turn (it opens their panel with their terms filled in). The nations' own offers to you can be countered too, demands included (offer less), and so can your friend's in Rivals.
 - **Ask every nation at once** (Command menu, or any nation's panel): treaties, peace and trades go to all of them, and their answers come back together in one notification.
 - **Trade travels:** whatever is traded (by you or between nations) is carried by the sender's own tech: porters or carts early on, boats of their era over water, and planes only once they can fly. Over water it waits on the quay for the boat, and with your own ports it goes through them: your haulers carry what you send out to your port, and what you receive lands at your port for them to bring in.
+- **More diplomacy** (v90, a "MORE DIPLOMACY" row on a nation's panel): a **defence pact** (15 minutes: if a third nation attacks either of you, the other declares war on it), a **guarantee of their independence** (20 minutes, for nations weaker than you: whoever attacks them is at war with you), an **embargo** (they stop trading with a nation you name), **exchange technology** (swap one each, or give one away; only what the other can use now), **send a gift** of gold, **denounce them** (they hate you for it; every other nation thinks less of them by how well liked *you* are, and if you're disliked it can even win them sympathy), and **peace with reparations** while at war.
+- **Demands, both ways** (v90): pull your troops back from our border, hand over a border town, break your alliance with…, stop trading with…, join our war against…, share a technology, open your borders. They give way if they fear you enough; strong, unfriendly nations make the same demands of you (give way, or refuse: it may mean war).
+- **Protectorates** (v90): with a nation that likes you (40+) and that you are at least twice as strong as, **offer your protection** on your terms (a tax of 10–90% of their income each minute, and limits: no cannons, no missile launchers, no space program, no alliances, no declaring wars, an army cap, no trade with a nation you name); or **ask for their protection** if they are twice as strong (they name their terms). In a surrender, tick **Keep them as your protectorate** to leave them independent under your rule. The harsher the terms, and the closer they are to your strength, the likelier they **rebel** (the chance shows on their panel). When a protectorate is attacked it **asks you for aid**: the first two times you may wait (it sours them a little), send aid (declare war on the attackers, send troops, send the goods they need) or refuse (that ends it); after that, waiting is no longer an option in that war. A nation beating you badly may offer peace if **you** become its protectorate; you pay its tax and keep its terms, can call on it for help, and can **break free** at any time (it angers them, and may mean war). Protectorates between the two human players in Rivals are not in yet.
 
 ### 7. Space
 - **Polar ice caps** at the north and south of the world. **Ice drills** there make rocket fuel; without them, launch pads burn oil.
@@ -250,6 +253,10 @@ https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your sav
 - Every 2½–4 minutes a camp strikes your nearest farm, cabin or camp within 36 tiles. A garrison of yours within 14 tiles that is at least 80% of the band's size beats them off (the band shrinks). If not, they carry off 12% of that territory's wood, stone and wheat (80 of each at most) and wreck the building: it waits for your haulers to mend it.
 - **Tap a camp** to deal with it: **attack** with troops from your nearest fortress or base (it sends up to twice the band's number; more troops than raiders win and bring back gold, wood and stone), **pay them to go** (6 gold per raider), or leave them. A camp your border reaches flees. Once you know **Gunpowder** the bands break up and go home.
 - Bands grow with the age you're in (6 + 4 per age, give or take).
+
+## Settlements through the ages (v90)
+- Each age your realm reaches (from its technologies) makes **every settlement hold 15% more people** on the same land, on top of the usual rule (about twice as many by the space age); the nations' towns grow with their own ages too. A notice marks each new age.
+- Towns change their look with the age: thatched huts, whitewashed stone with tiled roofs and a temple, medieval timber with a church tower, brick with chimneys and a clock tower (darker brick in the Industrial age), concrete and glass towers (teal glass in the Atomic age), then white domes and spires (violet and purple in the later space ages). Each style comes at all four sizes, hamlet to city, with houses to match; zoomed out, the dots take the style's colours.
 
 ## Naming your settlements (v89)
 - A settlement's card has **Name it…** (or **Rename…**): type up to 24 letters. The name shows on its card and under the town on the map from the region view in. Leave it empty to remove it. New settlements are never asked for a name.
@@ -464,7 +471,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (34 parts by subject: `js/01-config.js` … `js/34-raiders-events.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (36 parts by subject: `js/01-config.js` … `js/36-protectorates-diplomacy.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

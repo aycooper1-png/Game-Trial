@@ -143,6 +143,14 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v90: `r55age` (15% more room per age for you and a nation, the new-age notice, the age's picture used once made,
+    pictures of one town in three ages), `r56dip` (the panel's new options; a defence pact drawing you into a war; a
+    guarantee; an embargo blocking trade; denouncing weighted by popularity; a gift; a technology swap; a nation giving way
+    to a demand and a strong one refusing; a nation's demand of you; protectorate conditions, mild terms accepted and harsh
+    refused, forbidden buildings, the tax, calls for aid (wait twice, then not), refusing ends it, harsher terms likelier to
+    rebel, saved; a winning enemy making you its protectorate, your tax, the warning before defying it). `r36uni` updated
+    (it fills the realm to its room before comparing research rates, and completes Electricity before measuring
+    Refrigeration's storage, since a new age now adds room).
   - v89: `r52notes` (news 8 s on screen then a 4 s fade; on a phone the card behind waits; answers after 15 s; offers stay),
     `r53help` (red ! marks without changing the top bar's height, naming a settlement and saving it, the ★ suggested pick,
     learning by doing and its head starts surviving a save), `r54raid` (ten nations; a raider camp pitches outside the
