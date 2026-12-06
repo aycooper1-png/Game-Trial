@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD
@@ -106,6 +106,7 @@ function setCmd(c) {
   game.cmd = c;
   setTool(null); setAiming(false);
   if (c === 'attack') toast(say('Attack: click the land of a nation your border touches', 'Attack: tap the land of a nation your border touches'));
+  if (c === 'explore') toast(say('Explore: click a spot in the haze', 'Explore: tap a spot in the haze'));
   if (c === 'expedition') toast(say('Expedition: click a spot outside your border (or right-click any time)', 'Expedition: tap a spot outside your border'));
   updateCmdMenu();
 }
@@ -280,6 +281,7 @@ function updateCmdMenu() {
   if (!cmdOpen) return;
   if ($('mode-btn')) $('mode-btn').textContent = 'Mode: ' + modeName();
   document.querySelectorAll('#cmdmenu [data-cmd]').forEach(b => b.classList.toggle('on', game.cmd === b.dataset.cmd && !game.aiming));
+  { const xb = $('btn-explore'), done = !fogOn() || fogOf().all; xb.hidden = done; if (!done) $('xp-fill').style.width = Math.round(fogShare() * 100) + '%'; xb.title = done ? '' : `${Math.floor(fogShare() * 100)}% of ${WORLDS[WORLD].name} explored`; }   // Explore and its progress bar (v94)
   const fire = document.querySelector('#cmdmenu [data-act="fire"]');
   fire.classList.toggle('on', !!game.aiming); fire.hidden = !silosOf().length && !(game.research.done.has('ipbm') && ipbmSilos().length);
   const bomb = document.querySelector('#cmdmenu [data-act="bomber"]');

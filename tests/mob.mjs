@@ -8,7 +8,7 @@ await page.goto('http://localhost:8765/?seed=42');
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 90000 });
 await page.evaluate(() => localStorage.clear());
 await page.evaluate(() => {
-  const G = window.__game, g = G.game; G.stopSaving();
+  const G = window.__game, g = G.game; G.stopSaving(); window.__game.knowAll();
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const A = G.activeCountry(), cx = Math.floor(A.lx), cy = Math.floor(A.ly);
   for (const t of ['rocketry', 'electricity', 'spaceflight', 'reusable', 'domes', 'terraform', 'fission']) G.completeTech(t, true);

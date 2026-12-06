@@ -9,7 +9,7 @@ for (const mode of modes) {
   await page.evaluate(() => localStorage.clear());
   const out = await page.evaluate(() => {
     const G = window.__game, g = G.game, log = [], M = G.arrays();
-    G.stopSaving();
+    G.stopSaving(); window.__game.knowAll();
     const bad = [];
     const check = tag => {
       for (const c of g.countries) { if (!Number.isFinite(c.people)) bad.push(tag + ' people NaN ' + c.short); for (const r in c.res) if (!Number.isFinite(c.res[r])) bad.push(tag + ' ' + r + ' NaN ' + c.short); }

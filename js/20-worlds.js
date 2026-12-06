@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/20-worlds.js · Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats.
-// Part 20 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 20 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- worlds: your home, the Moon and Aries. Each is a full map; the one on screen is "swapped in" ----------
@@ -19,7 +19,7 @@ const WORLDS = [
 let WORLD = 0;
 const worldData = [];
 const GAME_KEYS = ['countries', 'active', 'landTiles', 'ownedCount', 'buildings', 'links', 'hubs', 'pushes', 'expeditions', 'floats', 'cars', 'connects', 'walls',
-  'puffs', 'hubJobs', 'idleFleet', 'bridges', 'armies', 'attacks', 'missiles', 'blasts', 'scorch', 'tracers', 'raids', 'lost', 'lostForts', 'netDirty', 'bldDirty', 'landDirty', 'population', 'driving'];
+  'puffs', 'hubJobs', 'idleFleet', 'bridges', 'armies', 'attacks', 'missiles', 'blasts', 'scorch', 'tracers', 'raids', 'lost', 'lostForts', 'fog', 'netDirty', 'bldDirty', 'landDirty', 'population', 'driving'];
 const worldGenerated = w => w === 0 || !!worldData[w];
 function stashWorld() {
   const d = worldData[WORLD] || (worldData[WORLD] = {});

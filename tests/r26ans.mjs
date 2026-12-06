@@ -8,7 +8,7 @@ await page.goto('http://localhost:8765/?seed=42'); await page.waitForFunction(()
 await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForFunction(() => !document.getElementById('loading'));
 const out = await page.evaluate(() => {
   const G = window.__game, g = G.game, E = s => (0, eval)(s), log = [];
-  E('tutEnd()'); G.stopSaving();
+  E('tutEnd()'); G.stopSaving(); window.__game.knowAll();
   document.querySelectorAll('#notes .note').forEach(x => x.remove());
   const n = g.nations.find(m => m.alive && m.tiles);
   E(`openDiplomacy(game.nations[${n.id}])`);

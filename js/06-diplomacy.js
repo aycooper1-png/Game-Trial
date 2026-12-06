@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/06-diplomacy.js · Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers.
-// Part 6 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 6 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
@@ -42,7 +42,8 @@ function callOff(n) {
 }
 function setWar(a, b, on) {
   if (on && !MODE().war) return;                   // peaceful: nobody goes to war
-  if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on && !was) warBegins(n); if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
+  if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
+    if (on && !was) warBegins(n); if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
   if (on) game.dip.wars.add(opKey(a, b)); else game.dip.wars.delete(opKey(a, b));
 }
 const allianceOf = id => game.alliances.find(al => al.members.includes(id)) || null;
@@ -274,7 +275,7 @@ function doSurrender(n, T) {
 // the terms you set, in a dialog (v93: the shared terms window in js/37-surrender.js)
 function surrenderDialog(list) { svOpen(list, 'demand'); }
 // ---------- asking every nation at once ----------
-const knownNations = () => game.nations.filter(n => n.alive && n.tiles);
+const knownNations = () => game.nations.filter(n => n.alive && n.tiles && isKnown(n));   // (v94: only the nations you have discovered)
 // put to every nation at once: envoys go out to all of them, and their answers come back together as a notification
 function askAll(kind, opt = {}) {
   const label = { peace: 'Asking every nation at war with you for peace', truce: 'Proposing a ceasefire to every nation at war with you', trade: 'Offering the same trade to every nation', joint: 'Asking every nation to join your war' }[kind] || `Proposing to every nation: ${(TREATY[kind] || { name: kind }).name.toLowerCase()}`;

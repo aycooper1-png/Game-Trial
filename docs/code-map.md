@@ -8,7 +8,7 @@ the bullets for the systems you'll change in full. **To find where a name or a s
 
 Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts in
 the old file's order. **In v88 (owner, 2026-12-03: "regroup by subject … only if it is superior") the same code was
-regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`; since v93 `js/37-surrender.js`; since v90 `js/35-age-styles.js` and `js/36-protectorates-diplomacy.js`), then `game.js` (the start: a copy someone
+regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`; since v93 `js/37-surrender.js`; since v94 `js/38-explore.js`; since v90 `js/35-age-styles.js` and `js/36-protectorates-diplomacy.js`), then `game.js` (the start: a copy someone
 sent, Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`).
 Each part's second line says what it holds; the list is the table at the top of `docs/code-index.md`.
 How v88 was proved to change nothing: every top-level statement of the old parts is in the new ones exactly once (only
@@ -430,6 +430,29 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `protEnd`, `tax`, `aidAsk`, `aid`, `aidNo`), `rivAidAsk`, `rivAidMenu`, `ptTerms()` (the dialog's terms as `tax:limits`);
     `protStep` skips a human protectorate's tax on the ruler's side (its own game pays and sends it); `protWhy` skips the
     opinion rule for a human. The Rivals branch of `dipAction` lets `protask` and `prot:*` through.
+- **v94 (exploring):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.
+  - *Per world:* `game.fog` { ex (Uint8Array: 1 = explored), n, all, told, d (distance from your land, Uint8, 255 = far;
+    not saved), dv (the `landVer` it was worked out for), cv (a change counter for the picture) } (`'fog'` is in
+    `GAME_KEYS`, so each world keeps its own), `fogNew`, `fogOf`, `fogTotal` (tiles that aren't `VOID`), `fogShare`,
+    `explored(i)`, `fogOn()` (false in creative mode), `fogMark(i)`, `fogReveal(x, y, r)`, `fogCheckDone` (at `FOG.auto`:
+    `all`, `fogCongrats(met)`), `fogDist(cap)` (round distances from your land), `fogNear` (each second when your land
+    changed: marks what's within `FOG.clear`), `fogSeeNations` (every 5 s: a nation's land on explored ground is met).
+  - *Realm-wide:* `game.known` { nid: 1 } (`knownList`, `isKnown(n)`, `discover(n, quiet)` with the notice), `n.knowsP`
+    (saved as `kp`; `fogNations` every 5 s on the home world: sight `FOG.sight` + `FOG.grow` × (time − `game.fogT0`));
+    `setWar` sets `knowsP`. Gates: `commandClick` (unknown nation = haze), `knownNations`, `tradeNations` (or the one whose
+    counter you answer, `TR.p`), `drawCountryLabels`, `aiOffers` (needs `knowsP`), `aiThink`'s `bound` (no war without it).
+  - *Explore:* `game.cmd === 'explore'` (button `#btn-explore`, bar `#xp-fill`, `updateCmdMenu` hides it when `all`),
+    `explorePlan(tx, ty)` (start, port, price, `sea`), `startExplore` (a multiplayer order; people from that territory's
+    free people), `game.explorers` [{ id, w, x, y, tx, ty, n, sea, c }] (not saved), `stepExplorer`, `drawExplorers`,
+    `fogExpedition(e)` (from `stepExpedition`). `fogTick(dt)` from `tickAll` (not on a Co-op friend's side).
+  - *The picture:* `fogPicture()` (half resolution, `FOGC`; rebuilt when it changes, at most ~3 times a second),
+    `fogBlurred()` (the terrain averaged over 8×8 tiles, once per world), `drawFog()` (in `render0`, after `drawWallFx`,
+    before `drawExplorers` and `drawPick`). Other worlds: `FOG.scopeHaze[scopeLevel()]`, grey foreign land from
+    `FOG.scopeNeed[WORLD]`.
+  - *Saving:* `fogSave()` (runs, or `{ all }`) as `fog` in each world's save; home also `fogV: 1`, `known`, `fogT0`.
+    `fogLoad(s)`; `FOG_LEGACY` (a save without `fogV`: worlds with your land fully explored, every nation known and
+    knowing you). Rivals: `rivStart` gives the friend's realm a fresh haze; Co-op: `lightWorld` takes the host's `fog`.
+    Tests: `window.__game.knowAll()`.
 - **v93 (surrender both ways, tribute, vassal states):** all in `js/37-surrender.js` unless named.
   - *Tribute:* `game.tribs` [{ p: payer, r: receiver ('P' or a nation id), amt (gold a minute), until (null = a tributary,
     for good), next, since }] (saved at home with `worldSave`; the Co-op light load copies it), `TRIB_T` 900, `tribAdd`,

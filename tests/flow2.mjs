@@ -8,7 +8,7 @@ await page.goto('http://localhost:8765/?seed=42');
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
 const out = await page.evaluate(() => {
   const G = window.__game, g = G.game, log = [];
-  G.stopSaving();
+  G.stopSaving(); window.__game.knowAll();
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const C0 = G.activeCountry();
   const cx = Math.floor(C0.lx), cy = Math.floor(C0.ly);

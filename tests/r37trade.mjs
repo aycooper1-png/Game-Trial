@@ -13,7 +13,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload(); await page
 const res = await page.evaluate(() => {
   const G = window.__game, g = G.game, E = s => (0, eval)(s), log = [], bad = [];
   const ok = (name, c, ...x) => { log.push([(c ? 'ok   ' : 'FAIL ') + name, ...x]); if (!c) bad.push(name); };
-  E('tutEnd()'); G.stopSaving();
+  E('tutEnd()'); G.stopSaving(); window.__game.knowAll();
   const A = G.activeCountry(), run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const ns = g.nations.filter(n => n.alive && n.tiles);
   ok('there are nations to trade with', ns.length >= 2, ns.length);
@@ -96,7 +96,7 @@ await page.reload(); await page.waitForFunction(() => !document.getElementById('
 const res3 = await page.evaluate(oid => {
   const G = window.__game, g = G.game, E = s => (0, eval)(s), log = [], bad = [];
   const ok = (name, c, ...x) => { log.push([(c ? 'ok   ' : 'FAIL ') + name, ...x]); if (!c) bad.push(name); };
-  E('tutEnd()'); E('CUT.on && cutEnd()'); G.stopSaving();
+  E('tutEnd()'); E('CUT.on && cutEnd()'); G.stopSaving(); window.__game.knowAll();
   ok('the standing order survives a reload', (g.standing || []).some(o => o.id === oid), (g.standing || []).length);
   G.cancelStanding(oid);
   ok('cancelled', !(g.standing || []).some(o => o.id === oid));

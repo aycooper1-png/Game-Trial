@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/10-logistics-imports.js · Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase.
-// Part 10 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 10 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // logistics: every domain keeps its own (hidden) stock. Links join domains: sea routes, rail and air

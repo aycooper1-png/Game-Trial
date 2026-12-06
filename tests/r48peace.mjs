@@ -12,11 +12,11 @@ const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
 const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });
 await page.addInitScript(() => { sessionStorage.setItem('gt-fresh', '1'); });
 await page.goto(`http://localhost:8765/?seed=${seed}`); await load();
-await page.evaluate(s => { window.__game.stopSaving(); localStorage.clear(); localStorage.setItem('game-trial-save-v2', s); }, v);
+await page.evaluate(s => { window.__game.stopSaving(); window.__game.knowAll(); localStorage.clear(); localStorage.setItem('game-trial-save-v2', s); }, v);
 await page.reload(); await load();
 const r = await page.evaluate(() => {
   const E = s => (0, eval)(s), log = [], bad = [], ok = (t, c, ...x) => { log.push([(c ? 'ok   ' : 'FAIL ') + t, ...x]); if (!c) bad.push(t); };
-  window.__game.stopSaving(); E('tutEnd(); CUT.on && cutEnd(); viewWorld(0)');
+  window.__game.stopSaving(); window.__game.knowAll(); E('tutEnd(); CUT.on && cutEnd(); viewWorld(0)');
   if (E('MODE().war') === false || !E('MODE().aggr')) E("setGameMode && setGameMode('normal')");
   const n = E('game.nations').find(q => q.alive && E('touchesYou')(q));
   if (!n) return { log: [['FAIL no nation touches you']], bad: ['none'] };

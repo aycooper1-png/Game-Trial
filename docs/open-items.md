@@ -13,6 +13,12 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - **Protectorates** (v90; between the two players in Rivals since v92, checked in two tabs of one browser, not two devices)
   are not made between computer nations. The "open borders to us" demand is recorded as a treaty but nations don't yet march through
   your land because of it. All v90 diplomacy numbers are first guesses (decisions, v90), never played over a long game.
+- **Exploring** (v94): tested in Chrome at phone size, not on a real iPhone (the haze is one extra picture drawn over the
+  map; worth watching for lag on an older phone). Explorers on their way are lost on a reload. The nations' finding you
+  is a growing circle of sight, not parties you can see; nations don't explore each other. News about nations you
+  haven't met (their wars, their fall) still names them. In Rivals, initiating with the other player is held back only by
+  the map (their land is haze until found); couriers from them always arrive. All numbers are first guesses.
+- **Old tests failing before v94:** `mob` and `r5show2` (their launch-pad set-up no longer fits); not fixed this round.
 - **Surrender** (v93): tested in Chrome at phone size and in two tabs of one browser (Rivals), not on a real iPhone or two
   devices. Computer nations never offer you *their* surrender of their own accord, and never make each other tributaries
   or vassals. Concealing is not offered against the other human player (their map mirrors your land live, so it can't be

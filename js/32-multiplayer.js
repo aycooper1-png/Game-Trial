@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/32-multiplayer.js · Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS.
-// Part 32 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 32 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- multiplayer: two players, one world. The host's game runs the world; the friend's game shows it ----------
 // The host starts a game with Multiplayer, copies the link and sends it however they like. The friend opens it and
@@ -548,6 +548,7 @@ function rivStart(sv) {
   if (RESUME && game.mpNid === MP.nid) { RIV.ready = true; noSave = false; game.nations[MP.nid].human = true; return; }   // back again: their own save already has it all
   noSave = false;
   loadGame(toGuestView(sv, MP.nid));
+  forWorlds(() => { game.fog = fogNew(); }); game.known = {}; game.fogT0 = game.time; for (const n of game.nations) n.knowsP = false;   // a realm of their own: its own haze (v94)
   const C = game.countries[0];
   if (C) {
     C.people = Math.max(C.people, 60);
@@ -752,6 +753,7 @@ function mpApply(sv, first) {
 // the quick update: same land, same buildings; copy stocks, people, units, research and diplomacy
 function mpLight(sv) {
   const lightWorld = w => {
+    if (w.fog) { const k = JSON.stringify(w.fog).length + ':' + (w.fog.all ? 1 : 0); if (!game.fog || game.fog.k !== k) { game.fog = fogLoad(w.fog); game.fog.k = k; } }   // the host's map of what is explored (co-op, v94)
     if (game.countries.length !== w.countries.length || game.buildings.length !== w.buildings.length) return false;
     w.countries.forEach((sc, k) => { const c = game.countries[k]; Object.assign(c, { people: sc.people, alive: sc.alive, short: sc.short, full: sc.full, tier: sc.tier, mergedInto: sc.mergedInto }); if (sc.chip) c.chip = sc.chip; if (sc.hex !== c.hex || sc.sign !== c.sign) setInsignia(c, sc.hex || '#2f7de1', sc.sign || 'bands'); c.res = { ...resBox(), ...sc.res }; });
     for (let k = 0; k < w.buildings.length; k++) {
@@ -766,7 +768,7 @@ function mpLight(sv) {
   if (!lightWorld(sv)) return false;
   game.nations.forEach((n, k) => { const sn = sv.nations[k]; if (!sn) return; Object.assign(n, { people: sn.people, alive: sn.alive, hostile: !!sn.hostile, units: sn.units || 0, rpts: sn.rpts || 0 }); if (sn.iron != null) n.iron = sn.iron; if (sn.R) n.R = techMigrate(new Set(sn.R)); if (sn.stock) n.stock = sn.stock; });
   const RS = sv.research || {};
-  game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || [];
+  game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; if (sv.known) game.known = sv.known;
   Object.assign(game, { gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
   game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.alliances = sv.alliances || [];
   const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)));
@@ -805,7 +807,7 @@ function toGuestView(sv, nid) {
 // ---------- the friend's orders ----------
 // which of your actions are orders (sent to the host): only ones you make with a click or a key, never the world's own
 const MP_ORDERS = ['chooseResearch', 'unqueueResearch', 'attackRaiders', 'bribeRaiders', 'setUniOn', 'missionAdd', 'missionMove', 'missionDrop', 'setRocketFabs', 'vsBuy', 'vsBackOut', 'vsPledge', 'vsSellH', 'vsWhats', 'vsCallHelp', 'vsSeal', 'krAttack', 'megaPause', 'megaResume', 'megaBlowUp', 'megaBringDown', 'setFabKind', 'fabMakeOne', 'fabCancel', 'setChipFabs', 'importAndBuild', 'importAndBuy', 'requestPorter', 'requestVessel', 'razeOrder', 'scrapPlane', 'bridgeConnect', 'bridgeUpgrade', 'bridgeClose', 'roadExpandAt', 'roadDelete', 'roadRebuild', 'transferTroops', 'setFallBack', 'setInsignia', 'tryBuildShipped', 'tryBuild', 'startPush', 'launchAttack', 'launchExpedition', 'buyVehicle', 'orderUpgrade', 'buyShuttle', 'upgradeShuttle', 'orderStation',
-  'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'svApply', 'askAll', 'tradePropose', 'tradeAskAll', 'takeQuote', 'cancelStanding', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
+  'buildBridge', 'connectToRoad', 'connectPick', 'buildWall', 'provoke', 'craft', 'dipAction', 'svApply', 'startExplore', 'askAll', 'tradePropose', 'tradeAskAll', 'takeQuote', 'cancelStanding', 'rushSite', 'hireTroops', 'upgradeComputer', 'buyWallUpgrade',
   'setPct', 'setTroopPct', 'removeBuilding', 'buildDysonRocket', 'launchDyson', 'startMega', 'sendColony', 'setAutoDefend', 'setRecruit', 'setWarhead', 'shuttleAside', 'settleShuttle', 'expandStation', 'aiSet', 'leaveAlliance', 'fireMissile', 'fireIPBM', 'sendBomber', 'setGameMode', 'toggleDebug'];
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call
 function mpRef(x) {

@@ -7,7 +7,7 @@ await page.goto('http://localhost:8765/?seed=42');
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
 const out = await page.evaluate(() => {
   const G = window.__game, g = G.game, log = [];
-  G.stopSaving();
+  G.stopSaving(); window.__game.knowAll();
   for (let k = 0; k < 2400; k++) G.tick(0.5);
   log.push(['after 20 min', g.nations.map(n => `${n.short}(${n.pers.id}) t${n.tiles} u${Math.round(n.units)}${n.alive ? '' : ' DEAD'}`).join(' | ')]);
   log.push(['wars', [...g.dip.wars].join(' '), 'alliances', g.alliances.map(a => a.name + ':' + a.members.join(',')).join(' ; ')]);

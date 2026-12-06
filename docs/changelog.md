@@ -4,6 +4,17 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v94 (2026-12-06): exploring and the haze
+- **New maps start in the haze:** clear round your land, blurring further out, then haze. **Command → Explore** sends a
+  party of explorers (used up, much cheaper than expanding; more over mountains and water, and across water only from a
+  port) to clear a band. Explored land stays clear. The Explore button shows a small progress bar, and leaves the menu
+  with a congratulations notice once a world is charted.
+- **You meet nations by exploring** ("You have discovered …"); only then can you trade, talk or fight. A nation that
+  finds you first can send couriers, which you can only answer.
+- **Telescopes** show other worlds' territories as grey patches (the Moon from a Telescope, Aries from a Radio telescope)
+  and thin those worlds' haze; owners and resources stay hidden.
+- **Your existing games:** every world you already had land on is fully explored and every nation there is known.
+
 ## v93 (2026-12-06): surrendering yourself, tributaries and vassal states
 - **Offer your surrender**, not only demand theirs: a nation's panel at war (and "All nations") has both. One tidy
   window for both: goods and gold, people, soldiers, transport units; land (a strip along the border, border towns,

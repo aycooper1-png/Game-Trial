@@ -143,6 +143,14 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v94: `r60explore` (a new map in the haze, nobody met; Explore and its bar; tapping an unknown nation says to explore;
+    across water needs a port; a party over land: its price, used up, a band explored; costs by ground; "You have
+    discovered"; then tradeable; nations find you in time; at war means known; saved and loaded; an older save: fully
+    explored, everyone known; fully explored: congratulations, no Explore button, everyone met; the Moon through a
+    Telescope: grey, nameless; none without one). The tests that need nations met from the start (`flow2`, `flow6`,
+    `mob`, `r37trade`, `r48peace`, `r13b`, `r14`, `r5show2`, `r6a`, `r26ans`, `s2`, `r30`, `stress7`, `r5dip`, `s6b`) call
+    `window.__game.knowAll()` after `stopSaving()`. Found already failing before v94 (left as they were): `mob` and
+    `r5show2` (their launch-pad set-up no longer finds a spot: "Cannot read properties of null (reading 'site')").
   - v93: `r58surr` (the panel's two buttons; a strong enemy's counter, its own counter acceptable, handing over goods,
     soldiers and a 30-tile strip that isn't land to win back, the peace that follows; accepting a counter from its notice;
     a tributary paying, stopping and the war that may follow; a nation that stops paying you and the war question; a

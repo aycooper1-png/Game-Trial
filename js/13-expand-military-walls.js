@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/13-expand-military-walls.js · Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card).
-// Part 13 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 13 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // pushes (left-click) and expeditions (right-click)
@@ -174,6 +174,7 @@ function stepExpedition(e, dt) {
   const step = CFG.expeditionSpeed * dt;
   if (d <= step) { e.x = e.tx; e.y = e.ty; e.done = true; arrive(e); return; }
   e.x += dx / d * step; e.y += dy / d * step;
+  fogExpedition(e);                                // it sees what it passes (v94)
 }
 // One physics model for every vehicle: thrust along the heading, drag from what's underneath.
 // A truck grips (no sideways slide) and crawls through desert and mountains; a boat drifts and turns wide.

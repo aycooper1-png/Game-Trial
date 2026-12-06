@@ -11,7 +11,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload(); await page
 const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) process.exitCode = 1; };
 // --- bridges
 const b1 = await page.evaluate(() => {
-  const G = window.__game, g = G.game, E = s => (0, eval)(s); E('tutEnd()'); G.stopSaving();
+  const G = window.__game, g = G.game, E = s => (0, eval)(s); E('tutEnd()'); G.stopSaving(); window.__game.knowAll();
   const A = G.activeCountry(), M = G.arrays();
   let coast = -1, far = -1;
   for (let i = 0; i < G.W * G.W && coast < 0; i += 7) { if (!G.isLand(i) || M.aiOf[i] || M.owner[i]) continue; const x = i % G.W, y = (i / G.W) | 0;
@@ -50,7 +50,7 @@ else {
 // --- request a train
 await page.reload(); await page.waitForFunction(() => !document.getElementById('loading'));
 const t1 = await page.evaluate(() => {
-  const G = window.__game, g = G.game, E = s => (0, eval)(s); E('tutEnd()'); G.stopSaving(); localStorage.clear();
+  const G = window.__game, g = G.game, E = s => (0, eval)(s); E('tutEnd()'); G.stopSaving(); window.__game.knowAll(); localStorage.clear();
   const A = G.activeCountry();
   E('debugOn()');
   for (let dy = -60; dy <= 60; dy++) for (let dx = -60; dx <= 60; dx++) { const j = G.idx(Math.round(A.lx) + dx, Math.round(A.ly) + dy); if (dx * dx + dy * dy < 3600 && G.isLand(j) && !G.arrays().owner[j] && !G.arrays().aiOf[j]) G.claim(j, A.id); }

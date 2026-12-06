@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/22-input-camera.js · Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map.
-// Part 22 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 22 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // input
@@ -130,7 +130,9 @@ function clickAt(btn, x, y) {
 }
 // Command mode: what a click on the map does
 function commandClick(t) {
-  const foe = nationAt(t.i);
+  const foe0 = nationAt(t.i), foe = foe0 && isKnown(foe0) ? foe0 : null;   // a nation you haven't discovered is just haze (v94)
+  if (game.cmd === 'explore') { if (owner[t.i]) return toast('Pick a spot in the haze for the explorers to head for.'); startExplore(t.x, t.y); return; }
+  if (foe0 && !foe) return toast(fogOf().all ? 'Unknown land.' : 'Nobody knows what lies there: explore it first (Command → Explore).');
   if (krTap(t)) return;                            // the Kraal Swarm's land
   if (game.cmd === 'expedition') {
     if (owner[t.i]) return toast('Pick a spot outside your border for the expedition to head for.');

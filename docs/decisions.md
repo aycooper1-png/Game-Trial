@@ -1352,6 +1352,57 @@ game keeps a mirror; offers, answers, tax, calls for aid and endings go as messa
 between humans, no opinion; no rebellion dice: the protectorate player breaks free when they choose; "wait" costs
 nothing). **Not built:** protectorates between computer nations.
 
+## Exploring, the haze and discovery (2026-12-06, v94)
+The owner: **"I would like to add another function in the command menu which is explore. Explore will be relatively
+cheap in human cost when compared to expand … On Earth, the further out you get from your territory initially, the
+blurrier things become until everything else is just a haze. The way to see what is there is by exploring. You can only
+interact with another player/ai once you discover them or they discover you. Exploring over water or mountain is
+significantly more expensive in human cost than exploring over regular land, but still decently cheaper than expanding
+territory. Once you discover them, a notice will come up saying that you discovered a territory … (They will have to
+initiate if they see you and you don't see them and you will only be able to respond.)"** Other worlds: **"it depends on
+how advanced the telescope is and how close the other planet is … higher level telescopes will be able to see that there
+is a territory let's say on the moon or on the closest planets, but they will not be able to identify which territory it
+is … it'll come up as a gray territory … Higher level telescopes will let you see whether there are territories further
+away, but will still not be able to identify who it is. For now."** **"The explore function should disappear from the
+command menu on the map when the map of that planet is fully explored. And a notification should come up saying
+congratulations! You have fully explored [name] … I'll leave it up to you for drafting that … If you have other territory
+on another map that's not fully explored, then the option will be there when you are on that planet."** **"The more
+advanced the telescope is, the more detail you can see of the other maps you are on (i.e. it becomes less blurry)."**
+Answers:
+1. Explorers are **used up**, as when expanding (b). 2. Exploring across water sets out **from a port**.
+3. **Older games get the haze too** (b), **"but any planet/moon the player was already on remains fully discovered"**, and on
+   those worlds **every nation counts as discovered**. **"For highest level telescopes the only thing obscured on maps are the
+   resources and the identities of the other players or if far enough other details like size location etc."**
+4. Explored land **stays clear for good**. 5. You get the **"you have discovered" notice when your exploring reaches their
+   territory**. If they discover you first and contact you, **you can only answer their couriers, not send messages back**
+   (no notice then; their land stays in the haze). 6. The telescope suggestion: yes (a Telescope shows grey territories on the
+   Moon, a Radio telescope on Aries too, each level after makes the Moon and Aries clearer; no effect on the home world's haze).
+7. The numbers "generally" yes, **"but show the progress bar on the command button for [explore] and nowhere else"**.
+8. Each Rivals player has their own haze; Co-op shares it.
+*Built in v94 (AI's choices and numbers):* clear within **15 tiles** of your land (and so explored for good), blurred land
+(the terrain averaged over 8×8 tiles: borders and resources lost in it) out to **40**, haze beyond; distances are round
+(each tile remembers its nearest piece of your land). **Explore** (Command menu, after Expedition, blurb "scouts into the
+haze", a thin gold bar along its foot: the share of that world explored; nowhere else) sends a party from your land
+nearest the spot in a straight line; if the line crosses water it sets out from your port nearest the spot (no port:
+"Exploring across water needs one of your ports"). **Price** per tile of the way: land 0.1 people, desert 0.12, mountains
+and polar ice 0.3, water 0.4, ground already explored 0.02 (at least 2 people; expanding grass costs 0.5 a tile); taken
+from that territory's free people, **used up**. **10 tiles a second** on foot, **7** under sail; clears **8 tiles** either
+side of its way and **12** round where it stops. Expeditions clear 8 tiles round them as they go. **Discovering:** when a
+tile with a nation's land is explored (by explorers, your land growing near it, or its border growing into land you've
+explored, checked every 5 s): "🔭 You have discovered …" with Open their panel (no notices in a new game's first 3 s).
+**A nation finds you** when its land comes within its sight of yours: **45 tiles, growing a tile every 12 s** of game time
+(to 255); a nation at war with you knows of you (an ally's war). **Until you've discovered a nation:** no name over its
+land, its land hazed, tapping it says to explore first; it isn't in the trade list, "All nations" or Ask everyone; you can
+still answer its couriers and counters. **A nation that hasn't found you** makes no offers and declares no war. **98%**
+explored: the rest is charted for you, "🧭 … is charted! Congratulations! …" (home: every coast, mountain, desert and sea;
+the Moon: crater to crater, pole to pole; Aries: every canyon, dune and ice cap), naming any nations met by it, and
+Explore leaves the Command menu on that world. **Other worlds:** the haze thins with the telescope (×1, 0.8, 0.6, 0.45,
+0.3, 0 for levels 0–5); unexplored foreign land shows **grey and nameless** from a Telescope on the Moon and a Radio
+telescope on Aries; resources and owners stay hidden at every level. **Creative mode** sees everything. **Older saves:**
+every world you had land on is fully explored and every nation known (and knows you); worlds you reach later start in
+the haze. **Rivals:** each player's game starts the friend's realm with its own haze; **Co-op:** the host's map, sent
+with each update. Explorers on the way are not saved (a reload loses them). The tutorial's diplomacy step mentions Explore.
+
 ## Surrendering yourself, tributaries, vassal states (2026-12-06, v93)
 The owner: **"Please add an option to surrender to other territories that I am at war with. For some reason it does not
 give me an option to do so. It only gives an option to ask for them to surrender."** Answers (close to their words):

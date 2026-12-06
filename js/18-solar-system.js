@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/18-solar-system.js · The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world.
-// Part 18 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 18 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the wider solar system: Aries, Zeus, Poseidon and their moons.
@@ -1231,6 +1231,8 @@ function render0() {
   drawTroops(z);
   drawIdleMarks(z);
   drawWallFx(z);
+  drawFog();                                       // the haze over what you haven't explored (v94)
+  drawExplorers(z);
   drawPick(z);
   drawDiskLabel(z);
 
@@ -1517,6 +1519,7 @@ function drawCountryLabels(z) {
     if (!n.alive) continue;
     const O = WORLD && n.outposts && n.outposts[WORLD];   // off home: only their outposts here
     if (WORLD && !O) continue;
+    if (!isKnown(n)) continue;                     // not yet discovered: no name over their land (v94)
     const span = Math.sqrt(O ? O.tiles : n.tiles) * z;
     if (span < 18) continue;
     const [sx, sy0] = O ? toScreen(O.i % W + 0.5, ((O.i / W) | 0) + 0.5) : toScreen(n.lx, n.ly);

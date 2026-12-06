@@ -48,7 +48,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-06 (v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
+Last updated: 2026-12-06 (v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
 ---
 
@@ -218,7 +218,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/37-surrender.js`, `game.js` | **The game's code**, about 26,300 lines of plain JavaScript in 37 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/38-explore.js`, `game.js` | **The game's code**, about 26,600 lines of plain JavaScript in 38 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds, cut from the owner's own recording. |
@@ -238,7 +238,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **37 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93). `index.html` loads `js/01-config.js` … `js/37-surrender.js`, then
+- **38 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94). `index.html` loads `js/01-config.js` … `js/38-explore.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -316,6 +316,14 @@ is a reminder, not a replacement: before changing a system, read its sections in
   only by total surrender; **total planetary surrender** (the home world only); **concealing** territory the winner can't
   see (they think you fell); found out soon: cheated (opinion falls, likely war); found out late: surprise, opinion up a
   little, more the later; a real total surrender: the banner, you lose. The windows "simple and easy to use" (owner).
+
+**Exploring** (decisions: "Exploring, the haze and discovery", v94)
+- The map beyond your land blurs, then hazes; **Explore** (Command menu) sends people, used up, much cheaper than expanding,
+  more over mountains and water (water only from a port); explored land stays clear. You interact with a nation only once
+  **you** discover it ("You have discovered…" when your exploring reaches its land); one that found you first can send
+  couriers, which you can only answer. Telescopes: grey nameless territories on other worlds, thinner haze there; the best
+  hides only resources and owners. Explore leaves the menu once a world is charted (a congratulations notice); its
+  progress bar only on its button. Older saves: worlds you were on fully explored, every nation known. Rivals: own haze.
 
 **Research and the university** (decisions: round 30 parts 6 and 7, v84, v88)
 - Research is 2.5× slower; Mechanics and everything after it needs the one university (unlocked by Irrigation), for you

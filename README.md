@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v93**).
+stand. It was checked against the code on 2026-12-03 (game version **v94**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v93**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-06, v93)**
+**Where things stand (2026-12-06, v94)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -55,7 +55,8 @@ stand. It was checked against the code on 2026-12-03 (game version **v93**).
   in each age, new diplomacy (pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations), demands
   both ways, and protectorates**. v91 took naming settlements out again (owner), v92 added protectorates between the two
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
-  concealed territory, between the two players too).
+  concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
+  them; telescopes show other worlds' territories grey).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -74,7 +75,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v93**).
 | B / E | Build button | Build menu |
 | Q | Command button | Command menu |
 | Click or drag, then Enter | Tap or drag, then Confirm | Place a building |
-| 1 / 2 / 3 | Command menu | Expand / Attack / Expedition |
+| 1 / 2 / 3 | Command menu | Expand / Attack / Expedition (and Explore, in the menu) |
 | F | Command → Fire | Aim missile silos |
 | Arrows/WASD, Space, X | Steering pad | Drive an expedition, or fly a rocket |
 | Space · W/S · A/D · Enter | Engine · ▲▼ · ◀▶ · button | Rocket: engine · throttle · turn · make a station |
@@ -176,6 +177,9 @@ stand. It was checked against the code on 2026-12-03 (game version **v93**).
 - **Reusable rocket marks:** Mk I reaches only the Moon. Refits (Mk II to IV) carry more, fly faster and go further. An M.C.C.S. multiplies range by six.
 
 ### 6. Diplomacy
+- **Exploring** (v94): on a new map you see only round your own land; further out the land blurs, then turns to haze. **Command → Explore** and tap a spot in the haze: a party of explorers (people, used up, far fewer than expanding would take) heads there and clears a band along the way. Mountains, ice and water cost more; across water they sail from one of your ports. Explored land stays clear. A thin bar on the Explore button shows how much of that world you have explored; when it's all charted, a congratulations notice comes and the button leaves the menu on that world.
+- **Meeting nations:** you can trade, talk or fight with a nation only once **you** have discovered it ("You have discovered …" when your explorers or your land reach its territory). A nation can find you first (it sees further round its land as time goes by) and send couriers, which you can answer, but you can't send it anything until you find it.
+- **Other worlds through the telescope:** a Telescope shows that there are territories on the Moon (grey, with no name), a Radio telescope on Aries too; each level makes those worlds' haze thinner. Even the best never shows whose land it is or what resources lie there.
 - **Click a nation** to see how it feels about you, who it's at war with and who it's allied to. Offer trades (resources, or whole settlements and their land), declare war, make peace, or propose, found or join an alliance.
 - **Allies** come to each other's aid. Attacking an ally is a betrayal: you're warned first, and every member (and every other nation) thinks far worse of you. Leaving or disbanding (Command menu) hurts less.
 - **The nations live their own lives:** opinions drift with borders, shared enemies, common threats and trade. They declare war on each other, fight along their borders or across the sea, make peace when the war costs too much, found alliances (sometimes against you), fall out, and settle overseas when they're boxed in.
@@ -476,7 +480,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (37 parts by subject: `js/01-config.js` … `js/37-surrender.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (38 parts by subject: `js/01-config.js` … `js/38-explore.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

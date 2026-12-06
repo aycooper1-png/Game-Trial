@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/30-tutorial.js · The tutorial.
-// Part 30 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 30 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- the tutorial: a guided tour, step by step ----------
@@ -62,7 +62,7 @@ const TUT_STEPS = {
       text: `Research <b>Warrior Code</b> to build <b>military bases</b>, which train troops. Forts (later) defend your border on their own. To attack, open <b>Command</b>, pick <b>Attack</b>, and ${say('click', 'tap')} a nation's land. <b>Troops per attack</b> sets how many go. Be brave, not reckless.`,
       el: '#btn-cmd' },
     { title: 'Neighbours', pic: ['person', 'goldI'],
-      text: `Other nations share your world. ${say('Click', 'Tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer (or Radio), messages arrive at once and they answer in a few seconds. The answer stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back. To buy and sell, tap your <b>gold</b>: pick a nation or Everyone, what you want and what you give. Prices follow supply and demand, and a <b>standing order</b> sends goods whenever you run low.`,
+      text: `Other nations share your world, hidden in the haze until you find them: send scouts with <b>Command → Explore</b> (cheaper than expanding; across water they sail from a port). Once found, ${say('click', 'tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer (or Radio), messages arrive at once and they answer in a few seconds. The answer stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back. To buy and sell, tap your <b>gold</b>: pick a nation or Everyone, what you want and what you give. Prices follow supply and demand, and a <b>standing order</b> sends goods whenever you run low.`,
       cam: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; if (n) tutLook([n.lx, n.ly], 6); },
       map: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; return n ? [n.lx, n.ly] : null; } },
     { title: "That's the basics!", pic: ['settle1', 'house3', 'rocket'], last: true,

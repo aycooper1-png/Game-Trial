@@ -8,7 +8,7 @@ await page.evaluate(() => localStorage.clear()); await page.reload();
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
 const out = await page.evaluate(async () => {
   const G = window.__game, g = G.game, log = [], E = s => (0, eval)(s);
-  G.stopSaving();
+  G.stopSaving(); window.__game.knowAll();
   const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
   const A = G.activeCountry();
   for (const r of ['wood', 'stone', 'iron', 'wheat', 'oil']) A.res[r] = 5000;

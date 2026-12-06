@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/05-nations.js · Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you.
-// Part 5 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 5 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- AI nations (v1: static civilizations in their own colours) ----------
 const NATION_COLORS = [[214, 64, 69], [156, 89, 209], [232, 140, 40], [38, 166, 154], [219, 90, 160], [150, 115, 70], [120, 170, 60], [200, 190, 60], [92, 108, 228], [64, 196, 230]];   // (two more for ten nations, v89)
@@ -337,7 +337,7 @@ function aiThink(n) {
   // 4) war. Every personality has its own reasons: boxed in, plain aggression, a weak neighbour, a tech lead.
   const touching = touchesYou(n);
   const M = MODE();
-  const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
+  const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id) || (fogOn() && !n.knowsP);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
   if (!n.hostile && touching && !bound && !treaty('nonagg', n.id) && M.war && M.aggr > 0 && !peaceHolds(n)) {
     let why = null;
     // a sharp nation picks its moment: you're already fighting someone else
@@ -691,7 +691,7 @@ function aiOffers() {
   if (!C0 || document.querySelectorAll('#notes .nbtns').length >= 2) return;   // don't pile offers up
   const near = n => game.countries.some(c => c.alive && c.tiles && Math.hypot(c.lx - n.lx, c.ly - n.ly) < 260);
   // on Easy only the nations you've dealt with come to you; on Hard they take the initiative more
-  const live = game.nations.filter(n => n.alive && n.tiles && !n.human && !fooled(n.id) && (MODE().talk > 0 || n.engaged) && (touchesYou(n) || near(n) || Math.abs(getOp('P', n.id)) > 20 || allied('P', n.id)));
+  const live = game.nations.filter(n => n.alive && n.tiles && !n.human && !fooled(n.id) && (n.knowsP || !fogOn()) && (MODE().talk > 0 || n.engaged) && (touchesYou(n) || near(n) || Math.abs(getOp('P', n.id)) > 20 || allied('P', n.id)));
   if (!live.length) return;
   const n = live[(Math.random() * live.length) | 0], op = getOp('P', n.id), C = nearestDomain(n.lx, n.ly) || C0;
   if (game.time - (n.offerAt ?? -999) < 420 / Math.max(0.7, MODE().talk || 1)) return;   // each nation proposes something only every 7 minutes or so

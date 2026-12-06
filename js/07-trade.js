@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/07-trade.js · Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders.
-// Part 7 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 7 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- trade: what things are worth to a nation ----------
 const PRICE = { wood: 1, stone: 1, iron: 2.5, oil: 4, wheat: 0.6, uranium: 12, gold: 6, silicon: 9, cobalt: 11, chips: 28, batteries: 24 };
@@ -315,7 +315,7 @@ function tradeC() {
   if (!WORLD) return activeCountry();
   return onWorld(0, () => game.countries.filter(c => c.alive && c.tiles).sort((a, b) => b.tiles - a.tiles)[0] || null);
 }
-const tradeNations = () => game.nations.filter(n => n.alive && n.tiles);
+const tradeNations = () => game.nations.filter(n => n.alive && n.tiles && (isKnown(n) || (typeof TR !== 'undefined' && TR.p === n.id)));   // (v94: discovered ones, or one whose counter-offer you are answering)
 
 // ---------- a nation weighs a deal: { accept, why } (and a counter-offer in gold when it would do it for more) ----------
 // offer = { give: { res, towns }, ask: { res, towns } } (give = what you give)

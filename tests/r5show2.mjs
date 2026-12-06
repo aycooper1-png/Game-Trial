@@ -8,7 +8,7 @@ for (const [vw, vh, tag, mobile] of [[1300, 820, 'd', false], [390, 844, 'm', tr
   const shot = async (name, fn) => { await page.evaluate(fn); await page.waitForTimeout(600); await page.screenshot({ path: `r5v-${tag}-${name}.png` }); };
   await page.evaluate(() => {
     const G = window.__game, g = G.game;
-    G.stopSaving();
+    G.stopSaving(); window.__game.knowAll();
     const run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
     const A = G.activeCountry();
     for (const t of ['wheel', 'rocketry', 'electricity']) G.completeTech(t, true);

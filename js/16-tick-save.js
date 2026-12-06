@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/16-tick-save.js · The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten).
-// Part 16 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 16 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // simulation tick
@@ -15,7 +15,7 @@ function tickAll(dt) {
   for (let w = 1; w < WORLDS.length; w++) if (worldData[w]) { useWorld(w); tick(dt, false); }
   if (MP.role === 'host') { useWorld(0); mpHostTick(dt); }
   if (MP.role) { useWorld(0); rivTick(dt); }
-  useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt); climTickAll(dt);
+  useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt); climTickAll(dt); fogTick(dt);
   let g = 0;                                       // the treasury: every domain's gold, on every world
   for (const P of WORLDS) { const cs = P.id === WORLD ? game.countries : worldData[P.id] ? worldData[P.id].g.countries : []; for (const c of cs) if (c.alive) g += Math.max(0, c.res.gold || 0); }
   game.goldStock = g;
@@ -420,7 +420,7 @@ function worldSave() {
       }),
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
-        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged })),
+        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
@@ -444,6 +444,7 @@ function worldSave() {
         fabOff: game.fabOffW || {}, uniOff: game.uniOff ? 1 : 0,
       },
       runs, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
+      fog: fogSave(), fogV: WORLD ? undefined : 1, known: WORLD ? undefined : knownList(), fogT0: WORLD ? undefined : game.fogT0 ?? null,   // exploring (v94)
     };
     return data;
   }
@@ -461,6 +462,7 @@ function greenRuns() {
 }
 function loadGame(sv) {
   landVer++;
+  if (!WORLD) { FOG_LEGACY = !sv.fogV; game.known = sv.fogV ? (sv.known || {}) : null; game.fogT0 = sv.fogT0 ?? null; game.explorers = []; }   // exploring (v94)
   if (WORLD === 0) (sv.worlds || []).forEach((sw, w) => { if (sw && w && shrinkOf(w) < 1 && sw.sk !== shrinkOf(w)) migrateShrink(sv, sw, w, shrinkOf(w)); });                                       // (a land count from before the load is never reused)
   // refuse a save that doesn't fit this version of the game (map size, building types), before touching anything
   const tiles = (sv.runs || []).reduce((a, v, k) => (k % 2 ? a + v : a), 0);
@@ -494,6 +496,7 @@ function loadGame(sv) {
     if (sn.trades) n.trades = sn.trades;
     if (sn.war0) n.war0 = sn.war0;
     n.engaged = !!sn.engaged;
+    n.knowsP = sn.kp == null ? !sv.fogV : !!sn.kp;   // (older saves: every nation knows you, v94)
   });
   const RS = sv.research || {};
   if (home) { game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; }
@@ -587,6 +590,8 @@ function loadGame(sv) {
   markNet();
   for (const b of game.buildings) if (b.site) { b.site.car = null; b.site.cars = 0; b.site.claim = 0; b.site.ready = boxSum(b.site.need) < 0.01; }
   for (const b of game.buildings) { b.claim = 0; b.supplying = false; }
+  game.fog = fogLoad(sv.fog);                       // exploring (v94): an older save's worlds you were on are fully explored
+  if (home && !game.known) { game.known = {}; for (const n of game.nations) game.known[n.id] = 1; }   // (and every nation known)
   if (sv.cam && home) Object.assign(cam, sv.cam);
   game.savedAt = game.time;
   if (home) (sv.worlds || []).forEach((sw, w) => { if (sw && WORLDS[w]) { if (!worldGenerated(w)) genWorld(w); onWorld(w, () => loadGame(sw)); } });
