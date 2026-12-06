@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v95 (2026-12-06): walls stay when you reopen the game
+- **Fixed:** every wall disappeared each time the game was reopened. Since v82 (2026-12-03) the walls were simply not
+  written into the save (a note had been left in the middle of the line that saves them, silencing it). Walls built from
+  now on are kept. Walls lost before this fix can't be brought back: rebuild them (with Hadrian's Gambit on, the C.A.I.S.
+  walls its line forts together again over time, paying the stone again).
+
 ## v94 (2026-12-06): exploring and the haze
 - **New maps start in the haze:** clear round your land, blurring further out, then haze. **Command → Explore** sends a
   party of explorers (used up, much cheaper than expanding; more over mountains and water, and across water only from a

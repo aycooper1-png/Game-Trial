@@ -88,7 +88,10 @@ for (const [label, opts] of [['phone', { viewport: { width: 390, height: 844 }, 
       topbar: document.getElementById('topbar').getBoundingClientRect().height > 20, wood: document.getElementById('val-wood').textContent };
   });
   say(`${label}: the game loads (${ms} ms) and two minutes of play run`, r.time >= 119 && r.people > 0 && r.topbar, r);
-  // saving and loading
+  // saving and loading (and the save holds every part the loader reads: in v82 a note left mid-line silenced the walls)
+  const keys = await page.evaluate(() => Object.keys((0, eval)('worldSave()')));
+  const need = ['countries', 'buildings', 'connects', 'walls', 'roads', 'links', 'cars', 'nations', 'fog'], miss = need.filter(k => !keys.includes(k));
+  say(`${label}: the save holds walls, roads, buildings and the rest`, !miss.length, miss.length ? { missing: miss } : undefined);
   await page.evaluate(() => { (0, eval)('saveGame()'); });
   await page.reload(); await loaded(page);
   const back = await page.evaluate(() => Math.round(window.__game.game.time));

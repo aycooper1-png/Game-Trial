@@ -430,6 +430,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `protEnd`, `tax`, `aidAsk`, `aid`, `aidNo`), `rivAidAsk`, `rivAidMenu`, `ptTerms()` (the dialog's terms as `tax:limits`);
     `protStep` skips a human protectorate's tax on the ruler's side (its own game pays and sends it); `protWhy` skips the
     opinion rule for a human. The Rivals branch of `dipAction` lets `protask` and `prot:*` through.
+- **v95:** `worldSave` writes `walls` on its own line again: from v82 to v94 a comment left mid-line after `connects`
+  silenced it, so walls were never saved. Keep comments at the end of a line, never before more code on it.
 - **v94 (exploring):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.
   - *Per world:* `game.fog` { ex (Uint8Array: 1 = explored), n, all, told, d (distance from your land, Uint8, 255 = far;
     not saved), dv (the `landVer` it was worked out for), cv (a change counter for the picture) } (`'fog'` is in

@@ -19,7 +19,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 13 | `js/13-expand-military-walls.js` | 1202 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 14 | `js/14-fleet-porters.js` | 1384 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 15 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 16 | `js/16-tick-save.js` | 639 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 16 | `js/16-tick-save.js` | 640 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 17 | `js/17-render.js` | 860 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 18 | `js/18-solar-system.js` | 1548 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 19 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
@@ -294,11 +294,11 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 - line 6: simulation tick
 - line 318: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
 - line 359: saving
-- line 606: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 607: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `tickAll` 10 · `totalPop` 24 · `tick` 25 · `DEBUG_RES` 319 · `toggleDebug` 320 · `debugOn` 326 · `debugOff` 341 · `noSave` 360 · `saveWarned` 361 · `slowFrames` 362 · `saveGame` 363 · `inHand` 383 · `worldSave` 384 · `greenRuns` 454 · `loadGame` 463 · `newGame` 599 · `WIN_LINES` 610 · `aggression` 620 · `winProgress` 624 · `checkVictory` 630
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `tickAll` 10 · `totalPop` 24 · `tick` 25 · `DEBUG_RES` 319 · `toggleDebug` 320 · `debugOn` 326 · `debugOff` 341 · `noSave` 360 · `saveWarned` 361 · `slowFrames` 362 · `saveGame` 363 · `inHand` 383 · `worldSave` 384 · `greenRuns` 455 · `loadGame` 464 · `newGame` 600 · `WIN_LINES` 611 · `aggression` 621 · `winProgress` 625 · `checkVictory` 631
 
 ## 17. `js/17-render.js`
 
