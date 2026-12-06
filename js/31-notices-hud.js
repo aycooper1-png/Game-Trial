@@ -1,23 +1,41 @@
 'use strict';
 // Game Trial · js/31-notices-hud.js · Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud).
-// Part 31 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 31 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- notifications and questions ----------
-// News fades after NOTE_LIFE seconds; an answer (stay) waits for a tap; an offer (buttons) waits up to 30 s for an answer.
+// News shows for NOTE_LIFE seconds **while it is actually on screen** (on a phone only the top one shows, so the ones
+// waiting behind it keep their time), then fades out over NOTE_FADE seconds (owner, 2026-12-06: 8 s, then a 4 s fade).
+// An answer or reminder (stay) does the same after NOTE_STAY_LIFE seconds on screen (owner: everything but offers fades;
+// 15 s); a tap still closes it at once. An offer (buttons) waits up to 30 s for an answer, as before.
 // The same news again while it still shows (same title) updates that card and starts its clock again, instead of a
 // second card or a flicker of cards pushing each other out; the very same news that went away under NOTE_QUIET seconds
-// ago isn't shown again (only logged). (AI's numbers)
-const NOTE_LIFE = 9, NOTE_QUIET = 15, NOTE_NEWS = 3, NOTE_STAY = 4;
+// ago isn't shown again (only logged). (AI's numbers: NOTE_QUIET, NOTE_NEWS, NOTE_STAY)
+const NOTE_LIFE = 8, NOTE_FADE = 4, NOTE_STAY_LIFE = 15, NOTE_QUIET = 15, NOTE_NEWS = 3, NOTE_STAY = 4;
 const noteSeen = new Map();                         // title + body -> when it last went away (real time, ms)
 function noteGone(el) {
   if (!el.isConnected) return;
   clearTimeout(el._t); el.remove();
   if (el._key) noteSeen.set(el._key, Date.now());
 }
-function noteFade(el, sec) {
-  clearTimeout(el._t); el.classList.remove('fade');
-  el._t = setTimeout(() => { el.classList.add('fade'); el._t = setTimeout(() => noteGone(el), 600); }, sec * 1000);
+// (re)start a card's clock: it counts only while the card is on screen (noteClock)
+function noteFade(el) { clearTimeout(el._t); el.classList.remove('fade'); el._seen = 0; el._fading = false; }
+// every quarter second: each news or answer card that is visible gains time; past its life it fades, then goes
+let noteLast = 0;
+function noteClock() {
+  const now = performance.now(), dt = noteLast ? Math.min(1, (now - noteLast) / 1000) : 0;
+  noteLast = now;
+  const box = $('notes');
+  if (!box || document.hidden) return;
+  for (const el of box.querySelectorAll('.note.news, .note.stay')) {
+    if (el._fading || el.offsetParent === null) continue;   // hidden (behind the top card on a phone, or a sheet is open): its clock waits
+    el._seen = (el._seen || 0) + dt;
+    if (el._seen >= (el.classList.contains('stay') ? NOTE_STAY_LIFE : NOTE_LIFE)) {
+      el._fading = true; el.classList.add('fade');
+      el._t = setTimeout(() => noteGone(el), NOTE_FADE * 1000);
+    }
+  }
 }
+setInterval(noteClock, 250);
 function notify(title, body, buttons = null, onExpire = null, onClick = null, stay = false) {
   const box = $('notes');
   if (!box) return;
@@ -45,7 +63,7 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null, st
     same.querySelector('.nb').innerHTML = body; same._key = key; same._onClick = onClick;
     same.style.cursor = onClick ? 'pointer' : '';
     if (box.firstChild !== same) box.prepend(same);
-    if (!stay) noteFade(same, NOTE_LIFE); else same.classList.remove('fade');
+    noteFade(same);
     return;
   }
   const gone = noteSeen.get(key);
@@ -58,7 +76,7 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null, st
   // old news makes room for new; an offer waiting for your answer is never pushed out by news, nor an answer by news
   for (let plain = [...box.querySelectorAll('.note.news')]; plain.length > NOTE_NEWS;) noteGone(plain.pop());
   for (let st = [...box.querySelectorAll('.note.stay')]; st.length > NOTE_STAY;) noteGone(st.pop());
-  if (!stay) noteFade(el, NOTE_LIFE);
+  noteFade(el);
   game.notes.push({ t: game.time, title, body });
   if (game.notes.length > 200) game.notes.splice(0, game.notes.length - 200);
 }
@@ -99,6 +117,18 @@ function toast(msg) {
 }
 
 const fmtCap = cap => cap >= 10000 ? (cap / 1000).toFixed(1) + 'k' : fmtNum(cap);
+// v89 (owner: "don't make it too obnoxious, more like a small red exclamation mark over the resource in question or the
+// university"): a small red ! in the corner of a box of the top bar (or a button), on or off; it never changes the
+// box's size. What sets them is in updateHud (AI's choices: a stock that runs out within RUNS_OUT seconds at the
+// present rate, people at their limit and not growing, power short, and Mechanics waiting for a university).
+const RUNS_OUT = 120;
+let uniWarn = false, uniWarnAt = 0;
+function warnMark(el, on) {
+  if (!el) return;
+  let m = el.querySelector(':scope > .warn-mark');
+  if (on && !m) { m = document.createElement('span'); m.className = 'warn-mark'; m.textContent = '!'; el.appendChild(m); }
+  else if (!on && m) m.remove();
+}
 function updateHud() {
   ttTick();                                        // the open tech tree's progress (v88)
   colonyHint();
@@ -146,6 +176,10 @@ function updateHud() {
     el.classList.toggle('neg', v < -0.05);
   }
   $('rate-wheat').textContent = (rate.wheat < 0 ? '' : '+') + rate.wheat.toFixed(2) + '/s' + (hungry ? ' HUNGRY' : '');
+  for (const r of RESOURCES) {                     // the small red marks: a stock about to run out
+    const box = document.querySelector(`#topbar .res[data-r="${r}"]`);
+    if (box) warnMark(box, !game.debug && r !== 'gold' && ((rate[r] < -0.05 && tot[r] / -rate[r] < RUNS_OUT) || (r === 'wheat' && hungry)));
+  }
   const gb = goldBoost();
   $('res-gold').title = `Gold: trade with the nations (tap), to rush buildings, hire troops and in diplomacy. Your treasury also speeds research by ${fmtNum(gb.research * 60)} a minute, training by ${Math.round(gb.train * 100)}%, and makes your troops ${Math.round(gb.power * 100)}% stronger.`;
   const noOil = live.some(c => c.noOil);
@@ -161,6 +195,7 @@ function updateHud() {
   const bc = (C.res.batteries || 0) * BATTERY.store;   // batteries: how full, beside the label
   if (bc > 0) $('rate-power').textContent += ` 🔋${Math.round((C.charge || 0) / bc * 100)}%`;
   $('rate-power').classList.toggle('neg', short);
+  warnMark($('val-power').closest('.res'), short && !game.debug);
   $('val-terr').textContent = (game.ownedCount / game.landTiles * 100).toFixed(1) + '%';
   $('val-time').textContent = fmtTime(game.time);
   $('save-note').textContent = game.savedAt != null && game.time - game.savedAt < 2.5 ? 'SAVED' : '';
@@ -173,6 +208,9 @@ function updateHud() {
   $('val-people').textContent = `${fmtNum(C.people)} / ${fmtNum(C.cap)}`;
   const du = unitsIn(C), tu = totalUnits();
   $('val-units').textContent = tu >= 1 || isUnlocked('base') ? `⚔ ${fmtNum(du)} ${unitStats().type.name}${live.length > 1 && tu - du >= 1 ? ` · ${fmtNum(tu)} in all` : ''}` : '';
+  const full = C.cap > 0 && C.people >= C.cap - 0.5 && C.growth <= 0.01;
+  if (!full) C.fullAt = null; else if (C.fullAt == null) C.fullAt = game.time;
+  warnMark($('people'), !game.debug && ((full && game.time - C.fullAt > 60) || C.growth < -0.05));   // no room to grow for a minute (or shrinking)
   $('people-fill').style.width = (C.cap ? clamp(C.people / C.cap, 0, 1) * 100 : 0) + '%';
   if (game.debug) { if (!$('people-rate').querySelector('.dbg-off')) $('people-rate').innerHTML = '<button class="dbg-off">Creative mode ON · tap to switch off</button>'; } else $('people-rate').innerHTML = (cinc.people >= 1 ? `<span class="incoming">+${fmtNum(cinc.people)} arriving</span> ` : '') +
     (C.hungry && C.growth < 0 ? `<span style="color:var(--bad)">Starving: ${C.growth.toFixed(1)}/s</span>`
@@ -187,6 +225,11 @@ function updateHud() {
   const RSb = game.research;
   $('rb-label').textContent = t ? (RSb.blocked ? `${t.name}: university closed` : `${t.name} ${Math.floor(f * 100)}%`) : Object.keys(TECH).every(id => RSb.done.has(id)) ? 'All researched' : RSb.blocked ? (RSb.hasUni ? 'University closed: research stopped' : 'Needs a university (Build menu)') : 'Choose research';
   $('btn-build').classList.toggle('pick', !t && !!RSb.idle);   // nothing chosen: the button asks for a pick (v88)
+  if (!(game.time < (uniWarnAt || 0))) {           // Mechanics can be researched next but there's no university: a red ! on Build (checked every 2 s)
+    uniWarnAt = game.time + 2;
+    uniWarn = !game.debug && [...UNI_GATE].some(id => !RSb.done.has(id) && TECH[id].req.every(q => RSb.done.has(q))) && !anyUni();
+  }
+  warnMark($('btn-build'), uniWarn);
   $('cmd-label').textContent = game.aiming ? 'Fire' : game.mode === 'build' ? 'Back' : { expand: 'Expand', attack: 'Attack', expedition: 'Expedition' }[game.cmd];
   $('send-n').textContent = `= ${sendFrom(C)} people`;
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0);

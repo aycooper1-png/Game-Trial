@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/18-solar-system.js · The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world.
-// Part 18 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 18 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the wider solar system: Aries, Zeus, Poseidon and their moons.
@@ -742,9 +742,23 @@ function cargoBadge(sx, sy, cargo, size = 10) {
   ctx.textAlign = 'center';
 }
 const SHIP_SPRITE = V => V.kind === 'rail' ? null : FLEET[V.kind].tiers[workTier(V)].id;
+// v89 (owner: "obviously stop drawing things from a far out zoom, but everything is relative. Porters shrink away before
+// large cargo vessels and planes"): below these zooms a vehicle is too small to matter and isn't drawn, smallest first.
+// Porters go below 1.2 (as before, in drawTroops), trains below 0.6, boats below 0.4, planes below 0.3. (AI's numbers)
+const SEEN_FROM = { car: 1.2, rail: 0.6, boat: 0.4, plane: 0.3 };
+// your named settlements: the name under the town, from the region view in (v89)
+function drawSettlementNames(z) {
+  if (z < CFG.cityZoom) return;
+  for (const b of byType('settlement')) {
+    if (!b.nm || b.type !== 'settlement' || !owner[b.i]) continue;
+    const [sx, sy] = toScreen(b.i % W + 0.5, ((b.i / W) | 0) + 0.5);
+    if (sx < -80 || sy < -40 || sx > cw + 80 || sy > ch + 40) continue;
+    pill(sx, sy + Math.max(18, z * 1.6), b.nm, { size: 11.5, fg: '#f4f1e6', bg: 'rgba(14,18,28,0.78)', bold: 800 });
+  }
+}
 function drawVehicles(z) {
   for (const V of game.idleFleet || []) {          // boats, trains and planes with no route left (and planes that came down)
-    if (V.kind === 'rail') continue;
+    if (V.kind === 'rail' || z < (SEEN_FROM[V.kind] || 0)) continue;
     const [sx, sy] = toScreen(V.x, V.y), s = Math.max(18, z * 1.6), spr = FLEET[V.kind].tiers[V.tier].id;
     if (sx < -60 || sy < -60 || sx > cw + 60 || sy > ch + 60) continue;
     ctx.save(); ctx.translate(sx, sy); if (V.crashed && !V.towed) ctx.rotate(0.45);
@@ -756,7 +770,9 @@ function drawVehicles(z) {
   // a plane or boat lying almost exactly on top of another one already drawn isn't drawn again: hundreds on one route
   // (a friend's game had 501 planes on one air route) made one long smear that took most of the time of a frame
   const onTop = new Set(), pg = Math.max(5, Math.max(28, z * 2.2) * 0.2), bg = Math.max(4, Math.max(18, z * 1.6) * 0.2);
-  for (const L of game.links) for (const V of L.ships || []) {
+  for (const L of game.links) {
+   if (z < (SEEN_FROM[L.kind === 'sea' ? 'boat' : L.kind === 'air' ? 'plane' : 'rail'] || 0)) continue;   // too far out to see this route's vehicles
+   for (const V of L.ships || []) {
     if (V.transit > 0) continue;                   // (on its way over from another route: not here yet)
     const [wx, wy, ang] = vehiclePos(L, V);
     const [sx, sy] = toScreen(wx, wy);
@@ -776,6 +792,7 @@ function drawVehicles(z) {
     }
     drawTrain(L, V, z);
     if (V.cargo && z >= 2) cargoBadge(sx, sy - Math.max(14, z * 1.2), V.cargo);
+   }
   }
   drawYards(z);
   // routes with nothing on them yet: a note at each end's hub, so you know to buy some
@@ -954,7 +971,7 @@ function drawTroops(z) {
     badge(sx, sy, at.units, { size: 13, bg: 'rgba(40,24,10,0.92)', icon: helm });
   }
   // your cars, at the tier each is working at, with what they carry up close
-  if (z < 1.2) return;
+  if (z < SEEN_FROM.car) return;
   for (const v of game.cars) {
     const [sx, sy] = toScreen(v.x, v.y);
     if (sx < -30 || sy < -30 || sx > cw + 30 || sy > ch + 30) continue;
@@ -1210,6 +1227,7 @@ function render0() {
   drawSites(z);
   drawPuffs(z);
   drawEnvoys(z);
+  drawRaiders(z);
   drawKraal(z); drawHover(z); drawVelshari(z); drawVsRing(z);
   drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
@@ -1226,6 +1244,7 @@ function render0() {
   drawPick(z);
   drawDiskLabel(z);
 
+  drawSettlementNames(z);
   drawCountryLabels(z);
 
 

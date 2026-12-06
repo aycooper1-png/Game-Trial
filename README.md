@@ -6,7 +6,7 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 **Working on the game (people or AI):** start with [CLAUDE.md](CLAUDE.md) (also at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md). It says how to handle a request, which notes to read, how the code is organised, how to test and publish, and the design decisions already made. The rules live there only, so they never disagree.
 
-The game works on phones as well as on desktops. It autosaves in your browser every 10 seconds. Add `?seed=123` to the address to play a specific map.
+The game works on phones as well as on desktops. It autosaves in your browser every 20 seconds (and whenever you leave the page). Add `?seed=123` to the address to play a specific map.
 
 **Contents.** For players: [Controls](#controls) · [What's in the game](#whats-new-compared-with-the-original-prototype) ·
 [Game modes](#game-modes) · [Multiplayer](#multiplayer) · [Sending your game](#sending-your-game-to-someone) ·
@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v88**).
+stand. It was checked against the code on 2026-12-03 (game version **v89**).
 
 **Every link**
 
@@ -42,15 +42,18 @@ stand. It was checked against the code on 2026-12-03 (game version **v88**).
 | Climate, seasons, weather, disasters, events (design + science; built since v79) | https://aycooper1-png.github.io/Game-Trial/weather.html |
 | Galaxy preview (rules in its About panel; the galaxy itself is in the game since v66) | https://aycooper1-png.github.io/Game-Trial/galaxy.html |
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
-| The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
+| The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-03, v88)**
+**Where things stand (2026-12-06, v89)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
   short `CLAUDE.md` plus `docs/`, and `node tests/check.mjs` checks everything in one command), **v88 players choose
   research in an in-game tech tree** (the design page took the same look), and the code regrouped into 33 parts by
-  subject (`js/` + `game.js`; proved to play the same).
+  subject (`js/` + `game.js`; proved to play the same), **v89 the freezes, notices that fade, red ! marks, naming
+  settlements, learning by doing, raider camps and early events, ten nations**. **Next (v90, answers recorded in
+  `docs/decisions.md`):** settlement styles for every age (each age also holds more people), new diplomacy options and
+  demands, and protectorates.
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -80,7 +83,10 @@ stand. It was checked against the code on 2026-12-03 (game version **v88**).
 
 ### 1. Technology research
 - Every player (you and every AI nation) has a research bar that fills faster the more people they have. People on your space stations count double.
-- Each discovery shows a notification. **Notices:** news fades after about 9 seconds (tap to close it sooner); the same news again while it shows just updates that card, and news you just closed doesn't pop straight back; answers from nations wait for a tap; offers with buttons always show. On a phone one piece of news shows at a time, and short messages appear just above the bottom panel. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
+- Each discovery shows a notification. **Notices** (v89): news shows for **8 seconds while it is on screen**, then fades away over 4 seconds (tap to close it sooner); on a phone only one shows at a time, and the ones waiting behind it keep their time. Answers from nations and reminders fade after 15 seconds on screen; offers with buttons always show and wait 30 seconds for your answer. The same news again while it shows just updates that card, and news you just closed doesn't pop straight back. Short messages appear just above the bottom panel on a phone. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
+- **Small red ! marks** (v89) show trouble without a pop-up: on a good in the top bar that will run out within about 2 minutes at the present rate (or when people go hungry), on the power box when power is short, on the people panel when your people have had no room to grow for a minute, on the Build button when Mechanics is next but you have no university, and over your university on the map when it has closed for lack of gold or wheat.
+- **Learning by doing** (v89): doing something that belongs with a technology teaches your scholars. A new miner's camp helps Masonry, Metallurgy and Steam Power; a farm, Irrigation and Mechanized Farming; a new settlement, the Wheel and Equestrianism; pushing your border, Warrior Code; an expedition over the water, Sailing; a trade, Carriages and Trade Caravans; a port, Shipbuilding and Optics; the university, Mechanics and the Printing Press; a research pact, the Printing Press; a war, Gunpowder and Firearms; a fortress, Firearms; a steam plant, Railways, Petroleum and Electricity; a granary, Refrigeration; a station, Radio; an oil derrick, the Automobile. Each time: **+10%** of that technology (straight in if it's the one being researched, else a head start for later), at most **+20%** per technology. A notice says what was learned.
+- **A suggested pick** (v89): for your first few choices (until 6 technologies are known), one circle of the tech tree carries a ★: one of the earliest you can research, suited to what your realm makes (Irrigation when food runs short).
 - **You choose what to research** (since v88). Open the **Build** menu and tap the research box at the top: the **tech
   tree** opens, running left to right through the ages. Each technology is a circle with its picture and name; green
   ones are discovered, the gold ring is the one being researched, blue ones are lined up, bright ones you can start now,
@@ -202,6 +208,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v88**).
 - **Planned:** when the space map grows beyond this solar system, fully upgraded rockets will reach anywhere in the solar system on their own, and the Alcubierre drive will be needed to go beyond it.
 
 ### 10. AI personalities
+A new map has **10 computer nations** (since v89; it had 7, and saved games keep theirs).
 Each nation is dealt a personality, varied a little on every map: **Warlord**, **Expansionist**, **Fortress-builder**, **Scholar**, **Opportunist** and **Raider**. It shapes how they build, research, fight, make friends and hold grudges.
 
 ## Game modes
@@ -237,6 +244,20 @@ https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your sav
 - **Importing for troops and haulers:** if a territory can't afford to **hire troops** or **buy a hauler** and your other territories can send what's missing, the button says "(import…)" and asks you first, just as for buildings. The goods travel like any import, and the troops are hired (at the price shown when you asked) or the hauler bought when the last of them arrives.
 - **Connect to road** is offered on every building that isn't on a road (and, from round 28, as a second road to a spot you pick). The nearest road reaches roads and settlements up to 90 tiles away (the road just costs more stone); when no road can be laid, the button is greyed and says why.
 - Messages fit your situation: with a single territory, nothing talks about goods being "shipped in"; the game says plainly what you're short of.
+
+## Raider camps (early ages, v89)
+- From about 8 minutes into a game, bands of **raiders who belong to nobody** pitch camp in empty land 12–34 tiles beyond your border (at most 3 at a time; never on Peaceful; home world only). A camp shows as a red tent with its number (🏕 12).
+- Every 2½–4 minutes a camp strikes your nearest farm, cabin or camp within 36 tiles. A garrison of yours within 14 tiles that is at least 80% of the band's size beats them off (the band shrinks). If not, they carry off 12% of that territory's wood, stone and wheat (80 of each at most) and wreck the building: it waits for your haulers to mend it.
+- **Tap a camp** to deal with it: **attack** with troops from your nearest fortress or base (it sends up to twice the band's number; more troops than raiders win and bring back gold, wood and stone), **pay them to go** (6 gold per raider), or leave them. A camp your border reaches flees. Once you know **Gunpowder** the bands break up and go home.
+- Bands grow with the age you're in (6 + 4 per age, give or take).
+
+## Naming your settlements (v89)
+- A settlement's card has **Name it…** (or **Rename…**): type up to 24 letters. The name shows on its card and under the town on the map from the region view in. Leave it empty to remove it. New settlements are never asked for a name.
+
+## Smoother on phones (v89)
+- The map is drawn every frame while you touch, drag or zoom; when nobody is touching and the phone is struggling, it is drawn every second or third frame (the game itself still runs every frame), so touches always get through and the phone stays cooler. A phone already slow to draw also gives the game's steps a little less of each frame.
+- Small things drop out first as you zoom out: porters below the region view (as before), trains a little further out, boats further, planes furthest.
+- Shells landing together in a battle share one recount of your realm (each used to recount everything), and the game saves every 20 seconds instead of 10.
 
 ## Taking things down, roads, bridges (round 18)
 - **Deconstruct** (on any building's card): after "Are you sure?" (which shows what you get back), you get **half of everything it cost**, upgrades included. A hauler carries it to the nearest settlement, then the building comes down in a dust cloud (3 s for early buildings, 4 s industrial, 5 s space age). A settlement's goods are carried to your other settlements first and its people move to them if there's room; its roads stay. A territory's last settlement can go too: the land stays yours, empty. A fortress's troops march to the nearest fortress or base (with none, they stay in the settlement nearest your enemies, which then defends with them). Boats, trains and planes of a port, station or airport carry on from your others; with none left they wait, unused. **Planes in the air when your last airport goes** crash-land: 13% survive and wait on the ground (tap one to scrap it), and a porter brings them to the next airport you build.
@@ -315,7 +336,7 @@ Each world has its own climate, worked out as real climate is: from how it spins
   (computers, the C.A.I.S. and self-driving and electric haulers stop for a minute or two) and Aries' planet-wide dust
   storms. **Damaged buildings** stop until your haulers bring a tenth of their price in stone and wood to mend them;
   settlements are hurt and mend; volcanoes and meteors destroy outright. Computer nations suffer them too.
-- **Events** every 8–12 minutes: a bumper harvest, pests, a comet (research +10%), migrants, a strike, a shipwreck,
+- **Events** every 8–12 minutes: (v89, more of them in the early ages) **a travelling merchant** (sells what you have least of, for gold or in a swap), **ancient ruins** near your border (study them: about 15% of a technology; dig for 60–150 gold; or leave them), **a royal wedding** offered by a friendly neighbour (a 40-gold dowry: they like you much more and sign a non-aggression treaty); and a bumper harvest, pests, a comet (research +10%), migrants, a strike, a shipwreck,
   bandits, a gold rush, a nation asking for help after a disaster, and a strange signal (with a great telescope).
 - **New technologies:** Meteorology (forecasts, hurricane paths), Seismology (quake warnings), Quake-proof Building,
   Weather Satellites and Radiation Shielding. The C.A.I.S. fills granaries before winter, and seeds the clouds in a drought.
@@ -443,7 +464,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (33 parts by subject: `js/01-config.js` … `js/33-tech-tree.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (34 parts by subject: `js/01-config.js` … `js/34-raiders-events.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

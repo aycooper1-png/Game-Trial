@@ -237,7 +237,7 @@ body.dip-open #notes { display: none; }
 #notes { position: fixed; right: 14px; top: calc(var(--top-h, 58px) + 10px); z-index: 8; display: flex; flex-direction: column; gap: 8px; width: min(340px, calc(100vw - 28px)); pointer-events: none; }
 .note { pointer-events: auto; background: rgba(18, 30, 48, 0.97); border: 1.5px solid #6fb6ff; border-radius: 12px; padding: 10px 13px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   animation: slidein 0.35s ease-out; transition: opacity 0.6s; cursor: pointer; }
-.note.fade { opacity: 0; }
+.note.fade { opacity: 0; transition: opacity 4s linear; }   /* NOTE_FADE: the owner's 4 s fade */
 .note .nt { font-size: 14px; font-weight: 800; color: #cfe8ff; }
 .note .nb { font-size: 12px; color: var(--text); margin-top: 3px; line-height: 1.4; }
 @keyframes slidein { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -849,3 +849,10 @@ body.tt-on #toast { display: none; }   /* short messages would cover the tree's 
   .tt-card { left: 8px; right: 8px; width: auto; bottom: calc(8px + env(safe-area-inset-bottom)); max-height: 62%; }
   .tt-pic img { aspect-ratio: 2 / 1; }
 }
+
+#btn-build .warn-mark { left: auto; right: 4px; top: 4px; }
+#people .warn-mark { top: 6px; left: 6px; }
+/* v89: the small red ! on a top-bar box or a button when something needs you (warnMark): in the corner, never resizing it */
+#topbar .res, #people, #btn-build { position: relative; }
+.warn-mark { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #e0452f; color: #fff;
+  font: 900 9.5px/13px 'Segoe UI', Arial, sans-serif; text-align: center; pointer-events: none; box-shadow: 0 0 0 1.5px rgba(255,255,255,0.85); z-index: 2; }

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/06-diplomacy.js · Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers.
-// Part 6 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 6 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
@@ -190,6 +190,7 @@ function signTreaty(n, kind, opt = {}) {
   if (kind === 'joint') { setWar(n.id, opt.foe, true); addOp(n.id, opt.foe, -30); callAllies(opt.foe, n.id); addOp('P', n.id, 5); return; }
   if (kind === 'tribute') { addTreaty('tribute', n, { amt: opt.amt || 10, next: game.time + 60 }); addOp('P', n.id, -15); return; }
   addTreaty(kind, n);
+  if (kind === 'research') researchDid('treaty');   // learning by doing (v89)
   addOp('P', n.id, kind === 'nonagg' ? 6 : 3);
 }
 function stepTreaties() {

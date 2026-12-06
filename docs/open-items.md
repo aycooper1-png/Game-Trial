@@ -4,6 +4,14 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **The freeze the owner saw on 2026-12-06** ("completely freeze and I had to turn off my phone") could not be reproduced:
+  on their game, in Chrome, nothing ever stopped for more than a fifth of a second, even two game hours later, with 600
+  more porters, in a big war, or on a CPU four times slower (where the phone was simply busy every frame, about 9 pictures
+  a second). The v89 fixes give a struggling phone breathing room (drawing paced, lighter at a distance, shells recounted
+  together, saving every 20 s). If it freezes again, the most useful thing is to know what was on screen and to have the
+  game sent straight after. A real iPhone was not available.
+- **Raider camps** (v89) harass only you, never the computer nations; their numbers and the early events' prices are first
+  guesses. In Co-op the host's game runs them (the second player can attack or pay a camp: multiplayer orders).
 - **Early building is slow** now that porters carry only 10 and nothing carries more than it holds. The owner chose
   this; upgrading haulers pays off a lot. Watch for complaints and offer options, don't change it unasked.
 - **Multiplayer over the real internet is still untested by an AI**: the new connection code was tested between two

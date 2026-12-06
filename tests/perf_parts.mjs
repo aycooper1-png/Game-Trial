@@ -11,7 +11,7 @@ const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, de
 await ctx.addInitScript(() => { if (sessionStorage.getItem('eq-norf')) window.requestAnimationFrame = () => 0; sessionStorage.setItem('gt-fresh', '1'); });
 const page = await ctx.newPage();
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
-const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });
+const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000, polling: 500 });
 await page.goto(`http://localhost:8765/?seed=${seed}`); await load();
 await page.evaluate(s => { window.__game.stopSaving(); localStorage.clear(); localStorage.setItem('game-trial-save-v2', s); sessionStorage.setItem('eq-norf', '1'); }, v);
 await page.reload(); await load();

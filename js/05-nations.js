@@ -1,9 +1,9 @@
 'use strict';
 // Game Trial · js/05-nations.js · Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you.
-// Part 5 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 5 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- AI nations (v1: static civilizations in their own colours) ----------
-const NATION_COLORS = [[214, 64, 69], [156, 89, 209], [232, 140, 40], [38, 166, 154], [219, 90, 160], [150, 115, 70], [120, 170, 60], [200, 190, 60]];
+const NATION_COLORS = [[214, 64, 69], [156, 89, 209], [232, 140, 40], [38, 166, 154], [219, 90, 160], [150, 115, 70], [120, 170, 60], [200, 190, 60], [92, 108, 228], [64, 196, 230]];   // (two more for ten nations, v89)
 const NATION_FORMS = ['the Empire of {}', 'the {} Horde', 'the Kingdom of {}', 'the {} Sultanate',
   'the Realm of {}', 'the {} Khanate', 'the Theocracy of {}', 'the {} Imperium'];
 function nationName(k) {
@@ -209,6 +209,7 @@ function provoke(n) {
   if (!MODE().war) return;
   breakTreaty(n);                                  // a treaty you break: everyone hears of it
   n.hostile = true; warBegins(n);
+  researchDid('war');                              // learning by doing (v89)
   addOp('P', n.id, -35);
   if (game.started) toast(`${n.full} is now at war with you: its missile silos will fire on your buildings.`);
   callAllies(n.id, 'P');                           // its allies may come to its aid

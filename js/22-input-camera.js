@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/22-input-camera.js · Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map.
-// Part 22 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 22 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // input
@@ -63,6 +63,7 @@ function clickAt(btn, x, y) {
   mouse.x = x; mouse.y = y;
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && GAL.tap(x, y)) return;   // a star or a world of the galaxy
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && vsTap(x, y)) return;      // the Vel'Shari envoy
+  if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && !game.aiming && raidTap(x, y)) return;   // a raider camp (v89)
   if (PK.from >= 0) {                              // picking where a road goes (round 28): before anything else, and generously
     if (btn !== 0 && performance.now() - lastTouch > 1500) { cancelPick(true); return; }
     return pickAt(x, y);

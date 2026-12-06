@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/25-sound.js · Sound (the owner's recordings).
-// Part 25 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 25 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- sound: the owner's own recordings (sounds/*.mp3) ----------

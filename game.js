@@ -73,7 +73,7 @@ function start() {
   if (params.has('shared')) noSave = true;         // someone else's game, opened to look at: never saved
   initUI();
   if (MP.role) mpStart();
-  setInterval(saveGame, 10000);
+  setInterval(saveGame, 20000);                   // every 20 s (v89: was 10; each save writes the whole realm, a noticeable pause on a phone in a big game)
   window.addEventListener('beforeunload', saveGame);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
   window.__game.genMs = Math.round(performance.now() - t0);
@@ -86,7 +86,7 @@ function start() {
   if (params.has('shared')) sharedHint();
   if (MP.role) { /* the waiting room or the join screen says hello */ }
   else if (params.has('shared')) { /* the banner says it all */ }
-  else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 10 s.`);
+  else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 20 s.`);
   else tutStart();                                 // a new world: the tutorial offers itself (one tap to say no thanks)
   if (!params.has('shared')) setTimeout(askResearch, 2500);   // nothing being researched: ask the player to choose (v88)
   // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy
@@ -99,6 +99,15 @@ function start() {
   let last = performance.now(), acc = 0, hudT = 0;
   let slowT = 0, slowN = 0, slowSaid = false;
   const FRAME_BUDGET = 30;                         // ms of game steps per frame, at most (one step always runs)
+  // v89: drawing that fits the phone. Each frame's work (steps + drawing) is timed; when the device is struggling and
+  // nobody is touching the screen, the map is drawn every 2nd or 3rd frame (the game's steps still run every frame),
+  // which leaves the phone time to breathe: touches get through at once and it stays cool. Touching, dragging, zooming
+  // or a moving camera always gets every frame. (AI's numbers: the 26 / 45 ms thresholds, the 1.5 s after a touch)
+  let busyMs = 0, stepMs = 0, drawMs = 0, frameN = 0, inputAt = 0;
+  const poke = () => { inputAt = performance.now(); };
+  for (const ev of ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel', 'keydown']) window.addEventListener(ev, poke, { passive: true, capture: true });
+  window.__game.drawEvery = () => drawEvery;
+  let drawEvery = 1;
   // one bad frame must never stop the game: the next frame is always booked first, and errors are caught (and reported once)
   let errShown = false, errN = 0, errLoud = false;
   const guard = (fn, ...a) => {
@@ -127,11 +136,17 @@ function start() {
     const t0 = performance.now();
     while (acc >= step) {
       guard(tickAll, step); acc -= step;
-      if (acc >= step && performance.now() - t0 > FRAME_BUDGET) { acc = Math.min(acc, step); slowFrames++; break; }
+      // (a phone already slow to draw keeps a little more of each frame free: v89)
+      if (acc >= step && performance.now() - t0 > (drawMs > 40 ? 20 : FRAME_BUDGET)) { acc = Math.min(acc, step); slowFrames++; break; }
     }
     if (!CUT.on) { guard(panKeys, dt); guard(stepCamAnim, dt); guard(applyFollow); guard(GAL.step, dt); guard(keepInScope); }
     guard(cutBefore, dt);                          // a cutscene moves the camera, draws its own pictures over the game
-    if (!CUT.cover) guard(render);
+    frameN++;
+    const lively = CUT.on || cam.anim || cam.follow || game.driving || game.flying || TT.open || performance.now() - inputAt < 1500;
+    drawEvery = busyMs > 45 ? 3 : busyMs > 26 ? 2 : 1;
+    stepMs += ((performance.now() - t0) - stepMs) * 0.05;
+    if (!CUT.cover && (lively || frameN % drawEvery === 0)) { const r0 = performance.now(); guard(render); drawMs += ((performance.now() - r0) - drawMs) * 0.1; }
+    busyMs = stepMs + drawMs;                      // what a frame costs when it draws
     guard(cutAfter);
     guard(stepSound);
     guard(tutFrame);

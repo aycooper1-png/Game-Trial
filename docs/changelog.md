@@ -4,6 +4,23 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v89 (2026-12-06): no more freezes, calmer notices, the early ages livelier
+- **Freezes:** the phone gets breathing room. When nobody is touching the screen and the phone is struggling, the map is
+  drawn every second or third frame while the game keeps running; small things vanish as you zoom out, porters first,
+  then trains, boats and planes; a battle's shells share one recount of your realm; the snow line is no longer worked out
+  again every frame; other worlds' climate pictures are let go; the game saves every 20 seconds. Measured on your game: on
+  a simulated slow phone the screen updates twice as often; a big war runs about 17% faster.
+- **Notices:** news shows 8 seconds while on screen, then fades over 4 seconds; answers and reminders fade after 15
+  seconds; offers still wait 30 seconds.
+- **Small red ! marks** for goods about to run out, short power, people with no room, and the university.
+- **Name your settlements** from their card (shown on the map too).
+- **A suggested pick** (★) in the tech tree for your first choices; **learning by doing** (building, trading, fighting
+  speeds up the matching technologies, up to 20% each).
+- **Raider camps** in the early ages (attack them, pay them off, or keep garrisons near your farms), and new events:
+  a travelling merchant, ancient ruins, a royal wedding.
+- **Ten computer nations** on new maps (was seven).
+- The brainstorm page has a realm chronicle, a recent-news list and royal goals written up.
+
 ## v88 (2026-12-03): you choose your research
 - **A tech tree in the game.** Tap the research box at the top of the Build menu: the tree opens, left to right through
   the ages, every technology a circle with its picture and name. Tap one for its card (a new picture, what it does, what

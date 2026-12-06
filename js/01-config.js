@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/01-config.js · Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds).
-// Part 1 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 1 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them) ----------
 // Without these, an older iPhone threw an error on every frame: the map was drawn only up to the first rounded label
@@ -398,7 +398,8 @@ const CFG = {
   power: { burnerWood: 0.25, rigMult: 3 },
   cobaltCamp: 0.25, cobaltRig: 2,                   // cobalt: a miner's camp digs it slowly, a mining rig 24x faster
   // AI nations (v1: static). Taking a tile of theirs costs extra people: defenseBase + defensePerDensity x (their people per tile)
-  ai: { count: 7, minDist: 75, radius: [8, 14], tilesPerSettlement: 300, fill: [0.6, 0.9], growth: 0.5,
+  ai: { count: 10,   // nations on a new map (owner, 2026-12-06: "increase the overall number of npc players by a few"; was 7; saved games keep theirs)
+         minDist: 75, radius: [8, 14], tilesPerSettlement: 300, fill: [0.6, 0.9], growth: 0.5,
         defenseBase: 0.5, defensePerDensity: 2.5, killShare: 0.6,
         // v2: nations play the game. Every `think` seconds each one may build a weapon, found a settlement and claim land.
         think: 2, expandAt: 0.75, expandShare: 0.05, maxTiles: 5000, settleGain: 40,

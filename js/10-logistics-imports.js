@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/10-logistics-imports.js · Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase.
-// Part 10 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 10 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // logistics: every domain keeps its own (hidden) stock. Links join domains: sea routes, rail and air
@@ -402,6 +402,7 @@ function finishSite(b) {
   planCache.key = null;
   afterBuilt(b.i, S.type, null);                   // a hub links to whatever other hubs stand now (some may have finished meanwhile)
   if (S.type === 'settlement') roadToBridge(b);
+  if (owner[b.i]) researchDid(S.type);            // learning by doing (v89): a new farm, port, camp... teaches your scholars
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `${CFG.buildings[S.type].name} finished`, '#7bd389');
   recomputeBuildings();
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/13-expand-military-walls.js · Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card).
-// Part 13 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 13 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // pushes (left-click) and expeditions (right-click)
@@ -19,6 +19,7 @@ function startPush(tx, ty) {
   if (n < 1) return toast(`${src.short} doesn't have enough people. Wait for them to regrow.`);
   src.people -= n;
   game.pushes.push({ id: pushId++, country: src.id, tx, ty, budget: n, start: n, work: 0, mx: null, my: null, lx: null, ly: null });
+  researchDid('expand');                           // learning by doing (v89)
 }
 
 function stepPush(p, dt) {
@@ -147,6 +148,7 @@ function launchExpedition(tx, ty, { auto = false } = {}) {
     toast(`${kind === 'boat' ? 'Boat' : 'Wagon'} ready with ${n} people${kind !== 'boat' && bySea ? ' (it becomes a boat at the shore)' : ''}. ${say('Arrow keys or WASD to drive, Space to settle, Esc to let go', 'Steer with the pad, and tap Settle when you like the spot')}.`);
   }
   game.expeditions.push(e);
+  if (bySea) researchDid('expedition');            // an expedition over the water teaches sailing (v89)
   if (coop && mpGuest()) toast(`${n} people set out for the spot you picked: they find their own way and settle there.`);
 }
 function takeWheel(e) {
@@ -700,8 +702,13 @@ function explode(x, y, m) {
     if (game.driving === e) game.driving = null;
     toast(foe ? `Your expedition was destroyed by ${foe.full}!` : 'Your expedition was caught in the blast.');
   }
-  if (touched) recomputeBuildings();               // lost settlements: nations lose the people who lived there (a shell on open ground changes nothing to count)
-  const killed = Math.round(before - everyone()) + lost;
+  // lost settlements: nations lose the people who lived there (a shell on open ground changes nothing to count). Shells
+  // landing in one step of the game (a battle: dozens a second) share one recount at the end of that step (v89: each
+  // recount goes over the whole realm, and one per shell froze phones in big wars); the people killed are then shown
+  // once, on the last of them (blastFlush)
+  if (BLAST.on) { if (touched) BLAST.dirty = true; BLAST.list.push({ x, y, R, before, lost }); }
+  else if (touched) recomputeBuildings();
+  const killed = BLAST.on ? 0 : Math.round(before - everyone()) + lost;
   game.blasts.push({ x, y, t: 0, R, life: m.nuke ? 3.2 : m.w === 'missile' ? 1.7 : 1.1, big: m.w === 'missile', nuke: !!m.nuke, seed: (x * 31 + y * 17) | 0 });
   game.scorch.push({ x, y, R, t: 0 });
   const parts = [];
@@ -712,6 +719,17 @@ function explode(x, y, m) {
   if (parts.length) floatText(x, y - R - 1.5, parts.join(' · '), '#ff7a6b');
 }
 
+// shells of one step: recount once, then say how many were killed (all of them together, over the last blast)
+const BLAST = { on: false, dirty: false, list: [] };
+function blastFlush() {
+  BLAST.on = false;
+  const L = BLAST.list; BLAST.list = [];
+  if (!L.length) return;
+  if (BLAST.dirty) recomputeBuildings();
+  BLAST.dirty = false;
+  const killed = Math.round(L[0].before - everyone()) + L.reduce((a, q) => a + q.lost, 0), q = L[L.length - 1];
+  if (killed > 0) floatText(q.x, q.y - q.R - 3, `${killed} killed`, '#ff7a6b');
+}
 function floatText(x, y, text, color) { game.floats.push({ x, y, text, color, t: 0 }); }
 // a nuclear blast: besides wrecking every building in reach, it kills the people and troops of whoever lives there,
 // in proportion to how much of their land it covers, and burns out the land at its centre

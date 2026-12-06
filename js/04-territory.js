@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/04-territory.js · Territory layers; your territories (split, merge, insignia, people, land, power, handing land over).
-// Part 4 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 4 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // territory layers

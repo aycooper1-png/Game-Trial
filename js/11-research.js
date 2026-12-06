@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/11-research.js · Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line).
-// Part 11 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 11 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // research: one tech at a time, faster the more people you have (gold you mine speeds it up too).
@@ -216,7 +216,39 @@ function completeTech(id, quiet = false) {
 // somewhere (it waits in line while the university is closed). Nothing is chosen for the player: with nothing chosen,
 // research stands still. Computer nations still choose for themselves (pickTech).
 const RQ_MAX = 3;
-function researchStarted() { RS_PING.t = game.time; }
+function researchStarted() {
+  RS_PING.t = game.time;
+  const RS = game.research, h = RS.head && RS.cur ? RS.head[RS.cur] : 0;   // a head start earned by doing (v89)
+  if (h) { RS.pts += h * techCost(RS.done, RS.cur); delete RS.head[RS.cur]; }
+}
+// ---------- learning by doing (v89; owner: "ok" to research boosts from doing) ----------
+// Doing something that belongs with a technology teaches your scholars: each time, BOOST of its cost (straight into the
+// research if it's the one being learned, else a head start for when it begins), at most BOOST_MAX per technology.
+// Only for you (and your friend in multiplayer), never the computer nations. (AI's choices: the table and the numbers)
+const BOOST = 0.1, BOOST_MAX = 0.2;
+const LEARN_BY = {
+  settlement: ['wheel', 'horses'], expand: ['warrior'], camp: ['masonry', 'metallurgy', 'steam'], farm: ['irrigation', 'mechfarm'],
+  expedition: ['sailing'], trade: ['carriages', 'caravans'], port: ['shipbuilding', 'optics'], university: ['mechanics', 'printing'],
+  treaty: ['printing'], war: ['gunpowder', 'firearms'], fort: ['firearms'], burner: ['railways', 'petroleum', 'electricity'],
+  granary: ['refrigeration'], station: ['radio'], derrick: ['automobile'],
+};
+const LEARN_WORD = { settlement: 'founding a new settlement', expand: 'pushing your border out', camp: 'your miners', farm: 'your farmers',
+  expedition: 'sailing an expedition', trade: 'trading with a nation', port: 'your new port', university: 'your university', treaty: 'a research pact',
+  war: 'the war', fort: 'your new fortress', burner: 'your steam plant', granary: 'your granary', station: 'your railway', derrick: 'your oil derrick' };
+function researchDid(kind) {
+  const RS = game.research, list = LEARN_BY[kind];
+  if (!list || game.debug) return;
+  if (!RS.got) RS.got = {};
+  if (!RS.head) RS.head = {};
+  const gained = [];
+  for (const id of list) {
+    if (!TECH[id] || RS.done.has(id) || (RS.got[id] || 0) >= BOOST_MAX - 1e-9) continue;
+    RS.got[id] = (RS.got[id] || 0) + BOOST;
+    if (RS.cur === id) RS.pts += BOOST * techCost(RS.done, id); else RS.head[id] = (RS.head[id] || 0) + BOOST;
+    gained.push(TECH[id].name + (RS.cur === id ? '' : ' (a head start)'));
+  }
+  if (gained.length) notify('💡 Learning by doing', `Your scholars learned from ${LEARN_WORD[kind] || kind}: ${gained.join(', ')} +${Math.round(BOOST * 100)}%.`);
+}
 const RS_PING = { t: -99 };
 // why a technology can't be chosen now ('' = it can), for the tree's cards
 function researchWhy(id) {

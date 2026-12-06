@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/09-settlements-buildings.js · Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds.
-// Part 9 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 9 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- settlements: the land holds the capacity, a settlement unlocks what's in its reach ----------
 const servStamp = new Int32Array(N), servD = new Uint16Array(N), servBy = new Int32Array(N);
@@ -282,8 +282,9 @@ function harvestWhy(i, type, have) {
 const idleCollector = b => owner[b.i] && COLLECT_KINDS(b.type) && !underway(b) && !b.site && !(b.toSow && b.toSow.length) && b.work && boxSum(b.work) < 0.5 && !b.field;
 function drawIdleMarks(z) {
   if (z < 1.5) return;
+  const uniDown = !game.uniOff && !uniWorks();      // v89: your university closed (unpaid), not switched off by hand: a red ! over it too
   for (const b of game.buildings) {
-    if (!idleCollector(b)) continue;
+    if (!idleCollector(b) && !(uniDown && b.type === 'university' && owner[b.i] && !underway(b))) continue;
     const [sx, sy] = toScreen(b.i % W + 0.5, ((b.i / W) | 0) - 0.2), r = clamp(z * 0.35, 6, 11);
     if (sx < -20 || sy < -20 || sx > cw + 20 || sy > ch + 20) continue;
     ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fillStyle = '#e0452f'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#fff'; ctx.stroke();

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/03-world-mapgen.js · World state (the game object, tile arrays); map generation; wheat fields.
-// Part 3 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 3 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // world state

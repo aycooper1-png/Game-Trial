@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/33-tech-tree.js · The in-game tech tree: choosing research (owner, 2026-12-03, v88).
-// Part 33 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 33 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- the tech tree (v88): every technology in the game, left to right, as a circle with a picture and a name ----------
 // Opened from the research box at the top of the Build menu (and from the "choose your next research" notice). A tap on
@@ -118,11 +118,23 @@ function ttNow() {
     : `<span class="tt-cur pick">${RS.done.size >= CFG.techs.length ? 'Every technology discovered' : RS.blocked ? 'Waiting for a working university' : 'Choose your next research'}</span>`)
     + (chips ? `<span class="tt-line">Next: ${chips}</span>` : t && RS.done.size < CFG.techs.length - 1 ? `<span class="tt-line d">You can line up ${RQ_MAX} more</span>` : '');
 }
+// v89 (owner: "ok" to a suggested pick): for your first few choices (until SUGGEST_UNTIL technologies are known) one open
+// technology gets a ★: the earliest ones you can research, preferring what uses what your realm makes most, and Irrigation
+// when food runs short. Only while nothing is being researched or lined up. (AI's choices)
+const SUGGEST_UNTIL = 6;
+function ttSuggest() {
+  const RS = game.research;
+  if (RS.done.size >= SUGGEST_UNTIL || RS.cur || (RS.q || []).length) return null;
+  const made = resBox(); let wheat = 0;
+  for (const c of game.countries) if (c.alive) { for (const r in made) made[r] += Math.max(0, (c.rates || {})[r] || 0); wheat += (c.rates || {}).wheat || 0; }
+  const id = pickTech(RS.done, t => t.uses.reduce((a, r) => a + (made[r] || 0), 0) + (t.id === 'irrigation' && wheat < 0 ? 5 : 0), anyUni());
+  return id && !researchWhy(id) ? id : null;
+}
 function ttDraw(scroll) {
   if (!TT.open || !TT.el) return;
   const L = ttLayout(), RS = game.research;
   $('tt-now').innerHTML = ttNow();
-  const sel = TT.sel, near = new Set();
+  const sel = TT.sel, near = new Set(), sug = ttSuggest();
   if (sel) { near.add(sel); TECH[sel].req.forEach(r => near.add(r)); CFG.techs.forEach(t => { if (t.req.includes(sel)) near.add(t.id); }); }
   let lines = '';
   for (const t of CFG.techs) for (const r of t.req) {
@@ -133,7 +145,7 @@ function ttDraw(scroll) {
   const heads = L.heads.map(h => `<div class="tt-era" style="left:${h.c * TT_COLW}px;width:${h.n * TT_COLW}px">${TT_ERAS[h.e] || ''}</div>`).join('');
   const nodes = CFG.techs.map(t => {
     const p = L.pos[t.id], st = ttState(t.id), q = (RS.q || []).indexOf(t.id);
-    const badge = st === 'done' ? '✓' : st === 'queued' ? q + 1 : st === 'locked' && UNI_GATE.has(t.id) && !anyUni() && t.req.every(r => RS.done.has(r)) ? '🔒' : '';
+    const badge = st === 'done' ? '✓' : st === 'queued' ? q + 1 : t.id === sug ? '★' : st === 'locked' && UNI_GATE.has(t.id) && !anyUni() && t.req.every(r => RS.done.has(r)) ? '🔒' : '';
     return `<button class="tt-node ${st}${sel === t.id ? ' sel' : ''}${sel && !near.has(t.id) ? ' far' : ''}" data-tech="${t.id}" style="left:${p.x - TT_COLW / 2}px;top:${p.y - TT_R - 4}px">
       <span class="tt-c">${SVG[techIcon(t.id)]}${st === 'cur' ? ttRing(researchFrac()) : ''}${badge ? `<i>${badge}</i>` : ''}</span><span class="tt-n">${t.name}</span></button>`;
   }).join('');
@@ -163,6 +175,7 @@ function ttCard() {
     <div class="tt-pic"><img src="techs/pics/g_${id}.jpg?v=88" alt="${t.name}" onerror="this.parentNode.style.display='none'"></div>
     <div class="tt-cb"><div class="tt-cn">${t.name}</div>
     <div class="tt-l d">${TT_ERAS[t.era] || ''} · ${TT_BRANCHES[TECH_BRANCH[id]] || ''}</div>
+    ${id === ttSuggest() ? '<div class="tt-l g">★ Suggested: one of the earliest you can research, and it suits what your realm makes.</div>' : ''}
     <div class="tt-st ${st}">${st === 'open' ? (RS.cur ? 'You can line it up' : 'You can research it now') : st === 'cur' ? `Researching now: ${Math.floor(researchFrac() * 100)}%` : why}</div>
     <div class="tt-l">${techSummary(id)}</div>
     <div class="tt-l"><b>Needs:</b> ${needs}${leads ? ` · <b>Leads to:</b> ${leads}` : ''}</div>${uni}

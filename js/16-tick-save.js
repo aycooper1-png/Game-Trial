@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/16-tick-save.js · The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten).
-// Part 16 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 16 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // simulation tick
@@ -192,7 +192,9 @@ function tick(dt, global = true) {
   game.attacks = game.attacks.filter(at => !at.done);
   for (const e of game.expeditions) stepExpedition(e, dt);
   game.expeditions = game.expeditions.filter(e => !e.done);
-  for (const m of game.missiles) { m.t += dt / m.dur; ironWallStep(m); if (m.done) continue; if (m.t >= 1) { m.done = true; explode(m.x1, m.y1, m); } else if (m.t > 0.45) tryIntercept(m); }
+  BLAST.on = true;                                 // shells landing now share one recount (blastFlush)
+  try { for (const m of game.missiles) { m.t += dt / m.dur; ironWallStep(m); if (m.done) continue; if (m.t >= 1) { m.done = true; explode(m.x1, m.y1, m); } else if (m.t > 0.45) tryIntercept(m); } }
+  finally { blastFlush(); }
   for (const tr of game.tracers) tr.t += dt / 0.5;
   game.tracers = game.tracers.filter(tr => tr.t < 1);
   game.missiles = game.missiles.filter(m => !m.done);
@@ -329,7 +331,7 @@ function debugOn() {
     game.debugSnap = {};
     forWorlds(() => { game.debugSnap[WORLD] = game.countries.filter(c => c.alive).map(c => [c.id, { ...c.res }]); });
     for (const t of CFG.techs) if (!game.research.done.has(t.id)) completeTech(t.id, true);   // every technology, at once
-    game.research.cur = null; game.research.pts = 0; game.research.q = [];
+    game.research.cur = null; game.research.pts = 0; game.research.q = []; game.research.head = {};
     forWorlds(() => { for (const c of game.countries) if (c.alive) { for (const r of RESOURCES) c.res[r] = DEBUG_RES; if (c.cap > 0) c.people = Math.max(c.people, c.cap); } });   // filled at once (not only from the next step: the tutorial may be pausing the game)
     if (buildOpen) renderBuildMenu();
     toast('Creative mode on: every resource is infinite, people refill at once and every technology is researched. Press it again to switch it off: your stock goes back to what it was.');
@@ -409,7 +411,7 @@ function worldSave() {
       connects: game.connects.map(c => (c.lanes > 1 ? [c.a, c.b, packLine(c), c.pick ? 1 : 0, c.lanes] : c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])),   // (lanes saved since 2026-11-29: they were lost on reload) walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
-      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [] }, style: game.style || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [],
+      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {} }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, style: game.style || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [],
       clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0,
       countries: game.countries.map(c => {
         const res = {};
@@ -424,7 +426,7 @@ function worldSave() {
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0 } : undefined,
         site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp, ...(b.site.repair ? { repair: true } : {}) } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
-        field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined })),
+        field: b.field != null && deposits[b.field] ? deposits[b.field].tiles : null, sow: b.toSow && b.toSow.length ? b.toSow : undefined, nm: b.nm || undefined })),
       shipments: game.shipments.map(S => ({ res: S.res, to: S.to, w: S.w, troops: S.troops, on: S.on })),
       // (a load in a hauler's hands is saved as goods waiting with no yard: on loading it goes straight on to where it was headed)
       hubJobs: [...game.hubJobs.filter(H => !H.done).map(H => ({ c: H.c, at: H.at, res: H.res, then: H.then })), ...(mpLiveSave ? [] : game.cars.filter(inHand).map(v => ({ c: v.country, at: -1, res: v.cargo, then: v.job.type === 'impSite' ? { type: 'site', site: v.job.site, imp: true } : v.job.then })))], idleFleet: game.idleFleet || [],
@@ -494,7 +496,7 @@ function loadGame(sv) {
     n.engaged = !!sn.engaged;
   });
   const RS = sv.research || {};
-  if (home) { game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; }
+  if (home) { game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
     const v = sv.runs[k], n = sv.runs[k + 1];
@@ -512,7 +514,8 @@ function loadGame(sv) {
     if (sb.inv) b.inv = sb.inv;
     if (sb.sow) b.toSow = sb.sow;
     if (sb.lvl) b.lvl = sb.lvl;
-    if (sb.gl != null) b.gl = sb.gl;               // a fortress of the C.A.I.S.'s border line
+    if (sb.gl != null) b.gl = sb.gl;
+    if (sb.nm) b.nm = sb.nm;                       // a settlement you renamed (v89)               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
     if (sb.fab) b.fab = { kind: sb.fab.kind || 'oneway', q: sb.fab.q || [], cur: sb.fab.cur || null, t: sb.fab.t || 0, st: sb.fab.st || 0 };
     if (sb.sp) { if (sb.sp.rocket != null) b.rocket = { fuel: sb.sp.rocket, told: true }; b.made = sb.sp.made ?? (sb.sp.rocket != null ? 1 : 0); for (const j of sb.sp.jobs || []) mqLegacy.push(j.k === 'colony' ? { k: 'colony', w: WORLD, to: j.w, tx: j.tx, ty: j.ty } : { k: 'station', w: 0 }); }   // (a pad's old job list joins the queue)

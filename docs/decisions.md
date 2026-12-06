@@ -530,7 +530,8 @@ The owner's eight items and answers (close to their words):
 3. **Peace or surrender** calls off every attack (troops march back to the nearest fort); missiles and shells already
    flying still land but **don't restart the war**.
 4. **Answers from nations** (trades, asking for goods, demands, joining a war, treaties: all of them) stay on screen
-   until tapped: yes / no / counter-offer, why, and what follows. **Keep it simple.** A short list of recent replies on
+   until tapped (*changed 2026-12-06, v89: they now fade after 15 s on screen; a short list of replies stays on each
+   nation's panel*): yes / no / counter-offer, why, and what follows. **Keep it simple.** A short list of recent replies on
    each nation's panel: yes.
 5. **Disposable rockets** (*since round 30 part 3 they are built at a rocket factory, not on the pad; the rules below
    still decide which pads get one by themselves*): the first on **each pad** is built automatically; after that each is ordered with a button
@@ -1273,6 +1274,56 @@ the way: every linked file exists; every `MP_ORDERS` name exists in `game.js`; t
 14,800). **Keep the handoff current** whenever you publish.
 Then (owner, 2026-12-03, v86): **"these notes should be updated every time the game is updated"**: written into section 1
 (item 2c), section 0 step 4, section 9 (of CLAUDE.md as it was then), the README handoff and `#ai-notes`.
+
+## Freezes, notices, the first hours, diplomacy and protectorates (2026-12-06, v89 and v90)
+The owner sent their game (`tests/fixtures/owner-dec06.txt`: 2 h 50 min, 42 of 48 techs, 1,288 buildings, 200 porters,
+three worlds) and asked: (1) fix the lag and freezes, **"extrapolate further into the progression of the game based on
+my progress, figure out other things that can become issues in this regard and fix it"**; the freeze: **"it would
+completely freeze and I had to turn off my phone to get out of it"**. (2) **"news should fade after 8 seconds of being in
+view. The fading lasts for 4 seconds."** (3) new ideas for the first 2½ hours. Answers to the questions:
+- **Saving:** "you decide" (*AI's choice: every 20 s, and when the page is left*).
+- **Lighter drawing:** **"make it automatic, but make it make sense: obviously stop drawing things from a far out zoom,
+  but everything is relative. Porters shrink away before large cargo vessels and planes, and so on."**
+- **Notices:** (a): **everything except offers fades** (after 15 s on screen, *AI's number from the question*); offers
+  keep their 30 s. (Replaces v83's "answers wait for a tap".)
+- **The ideas (A–K):** A (a new look for each age) **"love it, please draft a distinct style for them at each level and
+  at each size - the more advanced they are, the more people they should be able to hold"**; B (royal goals) "idk about
+  this yet"; C (wonders) "no, not yet"; D (small events: travelling merchant, raiders at the border, ancient ruins, royal
+  wedding offer) "all good ideas"; E (raiders) **"yes, not only that, would you be able to increase the overall number of
+  npc players by a few without slowing down the game?"**; F (research boosts from doing) "ok"; G (warnings) **"ok, but
+  don't make it too obnoxious, more like a small red exclamation mark over the resource in question or the university"**;
+  H (a realm chronicle) **"add that to the brainstorming link and flesh it out more"**, the recent-news list too; I (first
+  contact) "no. But I do want to add more diplomatic demands"; J (naming settlements) **"I like the idea of being able to
+  rename them if you want, not name them every time you make a new one"**; K (a suggested pick) "ok". The pace of the ages:
+  **"I will decide that independently later"** (unchanged).
+- **Settlement growth by age (A):** **"both. Don't ruin the original rules for the settlement growth. However, I want
+  there to be an additional way they can grow, which is that each age they improve regardless of size."** The AI's
+  suggestion, about 15% more per age reached (about twice by the space age), was accepted ("seems sound"), nations too.
+  **Styles:** neighbouring ages may share drawings, **"but please give [them] changes nonetheless (ie mild color
+  improvement)"**.
+- **New diplomacy options** (defence pact, embargo against a named nation, technology exchange, gift, denouncing,
+  guaranteeing independence, war reparations at peace): accepted; **"denouncing should be more powerful when done by a
+  nation liked by others and less so when that nation is unliked."**
+- **New demands** (pull troops back from the border, hand over a border town, break an alliance with X, stop trading with
+  X, join our war against X, share a technology, open borders): **"all of them"**, both ways.
+- **Protectorates:** owner's request: **"an option where you can become the protectorate of another player or vice
+  versa. This can be done when the territories are sufficiently friendly with one another and one becomes significantly
+  more powerful. There is also an option where when invading another country and they surrender you can allow them to
+  retain their independence but under your rule as a subordinate protectorate. While under your rule they pay you a tax
+  of their income and you are allowed to impose certain limitations on them such as no cannons, no missile launchers, no
+  space program, no trade with xxx and so on."** Answers: **tax 10–90%, "but the harsher the player is, the more likely
+  they are to rebel. Nevertheless this is also affected by the power differential between the two sides."** Limits (no
+  cannons, no missile launchers, no space program, no trade with a named nation, no alliances of its own, no declaring
+  wars, an army cap): **"they all sound good"**. **Aid:** "a ruler will be asked to help [its] protectorate if they need
+  help. The first two times you get three options, wait, send aid, refuse. Each time you pick wait, you slightly harm
+  relations, and refusing breaks the protectorate and harms relations. Accepting will open a menu that gives options:
+  declare war against the enemies of the protectorate that are attacking, send military aid (sends them troops),
+  resources (… the resources they need for their war). After the first two times they request aid, … the wait option
+  disappears (for that war)." **The player as a protectorate:** "yes, but of course you can disobey, and break the
+  protectorate. A friendly one must be agreed to, while you must be forced into a subordinate one." In Rivals too.
+- **More nations:** 10 on new maps (was 7); existing games keep theirs.
+*Built in v89 (AI's choices, all adjustable):* see `docs/changelog.md` v89 and `docs/code-map.md`, "v89". *Planned for
+v90:* the styles and growth by age, the diplomacy options, demands and protectorates.
 
 ## Choosing research, the in-game tech tree, the code by subject (2026-12-03, v88)
 The owner: **"You can let players choose what to research, it should be a sideways tech tree moving left to right and

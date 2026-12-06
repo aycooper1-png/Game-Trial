@@ -8,7 +8,7 @@ the bullets for the systems you'll change in full. **To find where a name or a s
 
 Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts in
 the old file's order. **In v88 (owner, 2026-12-03: "regroup by subject … only if it is superior") the same code was
-regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js`, then `game.js` (the start: a copy someone
+regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`), then `game.js` (the start: a copy someone
 sent, Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`).
 Each part's second line says what it holds; the list is the table at the top of `docs/code-index.md`.
 How v88 was proved to change nothing: every top-level statement of the old parts is in the new ones exactly once (only
@@ -56,8 +56,8 @@ section banners, keep load-time code after what it uses, and prove it the same t
 4. Then, by subject (v88): territories, nations, diplomacy, trade, roads, settlements and buildings, logistics, research,
    bridges, expanding and the military with walls, the fleet, razing, the tick and saving, rendering, the solar system,
    megaprojects and missiles, worlds, space, input, the HUD and cards, computing and C.A.I.S., sound, the galaxy,
-   cutscenes, aliens, climate, the tutorial, notifications, **multiplayer** (`js/32-multiplayer.js`) and the **tech tree**
-   (`js/33-tech-tree.js`).
+   cutscenes, aliens, climate, the tutorial, notifications, **multiplayer** (`js/32-multiplayer.js`), the **tech tree**
+   (`js/33-tech-tree.js`) and the **raider camps and early events** (`js/34-raiders-events.js`, v89).
 5. `game.js` (last): the start, then `window.__game = { ... }` (exports used only by the tests), then `init()`.
 
 **Line numbers change all the time: find things by searching** `docs/code-index.md`, or the code for the names below
@@ -397,6 +397,34 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   (`BLD_CODE` 34, sprite in `SVG`), new techs `mechanics`, `printing`, `railways`, `refrigeration`, `radio`, `orbital`
   (with `techFx` notes); `station` and the steam train now need `railways`; Radio in the envoy's `wire`; Refrigeration in
   the storage line of the economy step; Orbital in `navList`. Station colours: `myCol` in `drawStations`.
+- **v89 (freezes, notices, early ages):**
+  - *Frame pacing* (`start` in `game.js`): `stepMs`, `drawMs` (smoothed), `busyMs` = their sum; `drawEvery` = 1, 2 or 3 (busy
+    over 26 / 45 ms); the map is drawn only every `drawEvery` frames unless `lively` (a touch, drag, wheel or key in the last
+    1.5 s, `cam.anim`, `cam.follow`, `game.driving` / `game.flying`, the tech tree open, a cutscene). Steps still run every
+    frame; their budget is 20 ms instead of `FRAME_BUDGET` (30) when `drawMs` > 40. `window.__game.drawEvery()`.
+  - *Shells:* `BLAST` (`on`, `dirty`, `list`) and `blastFlush()` (in the expand/military part): the missiles loop in `tick`
+    sets `BLAST.on`; `explode` then defers its `recomputeBuildings` and its "N killed" text to `blastFlush` (one recount per
+    step; the killed count of several shells in one step shows once, over the last). Bombers and interplanetary missiles
+    still recount at once.
+  - *Drawing:* `SEEN_FROM` (car 1.2, rail 0.6, boat 0.4, plane 0.3: below these zooms a vehicle isn't drawn); `capEdge`
+    (`CAP_EDGE`, the snow line's edge cached; `drawWorldCap` rounds the latitude to 1/20°); `climMasks` keeps only the world
+    in view's pictures. Saving every 20 s (`setInterval(saveGame, 20000)`).
+  - *Notices:* `NOTE_LIFE` 8, `NOTE_FADE` 4, `NOTE_STAY_LIFE` 15; `noteClock()` (every 250 ms) adds time only to visible
+    cards (`offsetParent`), then `.fade` (a 4 s CSS fade) and `noteGone`; `noteFade(el)` restarts a card's clock.
+  - *Red marks:* `warnMark(el, on)` (`.warn-mark` in `style.css`), `RUNS_OUT` 120 s, `uniWarn` (every 2 s: Mechanics open and
+    no `anyUni()`), people full for 60 s (`C.fullAt`, not saved); a closed university gets the map's red ! (`drawIdleMarks`).
+  - *Naming:* `askRename(b)`, `renameSettlement(i, name)` (in `MP_ORDERS`), `b.nm` (saved as `nm`; the multiplayer light load
+    copies it), `drawSettlementNames(z)` (from `CFG.cityZoom` in).
+  - *Suggested pick:* `ttSuggest()`, `SUGGEST_UNTIL` 6 (a ★ badge and a card line).
+  - *Learning by doing:* `LEARN_BY` (what → techs), `LEARN_WORD`, `BOOST` 0.1, `BOOST_MAX` 0.2, `researchDid(kind)`;
+    `game.research.got` (granted so far) and `.head` (head starts, applied by `researchStarted`), both saved. Called from
+    `finishSite` (your buildings), `startPush`, `launchExpedition` (`bySea`), `doTrade`, `provoke`, `signTreaty` ('research').
+  - *Raiders and early events* (`js/34-raiders-events.js`): `realmEra()`, `RAID` (numbers), `raidStep` (from `climTickAll`,
+    host or Rivals), `raidSpawn`, `raidStrike` (uses `climHit`), `raidCard`, `raidTap` (from `clickAt`), `attackRaiders(id)`,
+    `bribeRaiders(id)` (both in `MP_ORDERS`), `drawRaiders(z)`; `game.raiders` [{ id, x, y, men, next }] and
+    `game.raidNext`, saved at home (the light load copies `raiders`). `earlyEvents(C, E)` adds `merchant`, `ruins`,
+    `wedding` to `evStep`'s list; `EARLY_EV[k](C, go)` runs them (from `evRun`); `weddingNation(C)`.
+  - *Nations:* `CFG.ai.count` 10 (was 7), `NATION_COLORS` has 10.
 - **Choosing research and the tech tree (v88):** `game.research` = `{ done, cur, pts, rate, gold, q }`; `q` is the line
   (saved in `saveGame` / `loadGame` and the multiplayer state; cleared by creative mode). In `js/11-research.js`:
   `researchTick(dt, gold)` never picks for the player: it starts `q[0]` when its requirements are done (and, for a

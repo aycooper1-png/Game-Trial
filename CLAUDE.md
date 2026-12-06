@@ -48,7 +48,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-03 (v88: players choose research in an in-game tech tree; the code regrouped by subject).
+Last updated: 2026-12-06 (v89: freezes, fading notices, red ! marks, naming settlements, learning by doing, raider camps and early events, ten nations).
 
 ---
 
@@ -218,7 +218,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/33-tech-tree.js`, `game.js` | **The game's code**, about 24,500 lines of plain JavaScript in 33 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/34-raiders-events.js`, `game.js` | **The game's code**, about 25,000 lines of plain JavaScript in 34 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds, cut from the owner's own recording. |
@@ -238,7 +238,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **33 parts by subject, one program** (v88). `index.html` loads `js/01-config.js` … `js/33-tech-tree.js`, then
+- **34 parts by subject, one program** (v88; the 34th, raiders and early events, v89). `index.html` loads `js/01-config.js` … `js/34-raiders-events.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -296,7 +296,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 
 **Trade and diplomacy** (decisions: "Trade and diplomacy", round 30 parts 1 and 7)
 - Proposals go by courier (seen on the map; with a computer or Radio, instantly, the reply a few seconds later); every
-  answer is accept, refuse or counter, for everyone. Answers stay until tapped.
+  answer is accept, refuse or counter, for everyone. Answers fade after 15 s on screen (v89; they used to stay until tapped).
 - One trade screen replaced the market: gold goes through at the market price unless at war; at war with most nations
   you get gouged; goods for goods costs nothing extra; anyone may refuse (gold refused much less often); no price limits
   beyond what really limits a market; standing orders (fire when a party runs low, never give what the giver is low on,
@@ -310,7 +310,14 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - **The player chooses research** in the in-game tech tree (v88: left to right, circles with the game's drawing and the
   name, a card with a new picture), opened from the Build menu's research box; a notice asks for the next choice; a line
   of 3 (*AI's*), no switching once started; nothing is picked for you. Only the game's techs are in it; the design page
-  keeps the rest, in the same look. Nations still choose for themselves.
+  keeps the rest, in the same look. Nations still choose for themselves. A ★ suggested pick for the first 6, and
+  learning by doing (+10% per deed, 20% per tech at most) (v89, *AI's numbers*).
+
+**The early ages** (decisions: "Freezes, notices, the first hours…", v89)
+- Raider camps that belong to nobody until Gunpowder (never on Peaceful); new events: merchant, ruins, royal wedding;
+  10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
+  brainstorm page. Coming in v90: settlement styles per age with +15% people per age, new diplomacy options and demands,
+  protectorates (answers recorded in the decisions).
 
 **The in-game AI (C.A.I.S.)** (decisions: "The in-game AI", rounds 18, 26, "the in-game AI and other worlds")
 - Road restructuring may stretch a road 20% → 50% with compute; spur roads off by default; it may delete little-used
@@ -358,9 +365,10 @@ is a reminder, not a replacement: before changing a system, read its sections in
   simple and humorous; creative mode and sound left out; the 📖 button restarts it. Multiplayer: Host / Join with a
   6-character code; stability first; the second player can do everything but creative mode.
 
-**Screens** (decisions: v70, v83)
-- The top bar and the bottom panel keep one height. News fades, offers always show, answers wait for a tap, on a phone
-  one piece of news at a time.
+**Screens** (decisions: v70, v83, v89)
+- The top bar and the bottom panel keep one height. News shows 8 s **while on screen**, then fades over 4 s; answers and
+  reminders fade after 15 s on screen; offers keep 30 s (v89); on a phone one piece of news at a time. Trouble shows as a
+  small red ! on the box or button (not a pop-up).
 
 **Speed work** (decisions: rounds 24, 27; round 30 part 2)
 - Speed work must not sacrifice any game mechanics (owner, round 24). It is checked to leave the game the same

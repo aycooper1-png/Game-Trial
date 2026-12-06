@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/29-climate.js · Climate, seasons, weather, disasters and events.
-// Part 29 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 29 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- climate, seasons, weather, natural disasters and events (2026-12-02) ----------
@@ -354,7 +354,7 @@ function climTickAll(dt) {
     }
     useWorld(0);
     CL.gdustOn = CL.dis.some(d => d.k === 'gdust' && d.st === 'on');
-    if (!mpGuest() || mpRival()) { disStep(step); wxSevere(step); evStep(); }
+    if (!mpGuest() || mpRival()) { disStep(step); wxSevere(step); evStep(); raidStep(step); }
     climFxExpire();
     updateSeason();
   } finally { useWorld(was); }
@@ -911,6 +911,7 @@ function evStep() {
     if (disOn()) E.push(['bandits', 0.8]);
     E.push(['goldrush', 0.6]);
     if (L >= 4) E.push(['signal', 0.4]);
+    earlyEvents(C, E);                             // the early ages' events: merchant, ruins, a royal wedding (v89)
     let tot = 0; for (const e of E) tot += e[1];
     let r = Math.random() * tot, k = E[0][0];
     for (const e of E) { r -= e[1]; if (r <= 0) { k = e[0]; break; } }
@@ -920,6 +921,7 @@ function evStep() {
 function evRun(k, C, X) {
   const t = game.time, S = settlementsOf(C)[0], go = () => { if (S) { cam.anim = null; cam.x = S.i % W + 0.5; cam.y = ((S.i / W) | 0) + 0.5; cam.zoom = Math.max(cam.zoom, 5); } };
   const ev = (title, body, buttons) => notify(title, body, buttons || [{ label: 'Show me', act: go }], null, go, true);
+  if (EARLY_EV[k]) { EARLY_EV[k](C, go); return; }
   if (k === 'bumper') { CL.fx.push({ k, w: 0, c: C.id, farm: 2, until: t + CLIM.season }); ev('🌾 A bumper harvest', `The fields of ${C.short} are heavy with grain: twice the wheat this season.`); }
   else if (k === 'pests') { CL.fx.push({ k, w: 0, c: C.id, farm: 0.7, until: t + CLIM.season }); ev('🐛 Pests in the fields', `Pests have got into ${C.short}'s fields: the harvest there is down by almost a third this season.`); }
   else if (k === 'comet') { CL.comet = t + 240; ev('☄ A comet in the sky', 'A bright comet hangs in the night sky. Everyone is talking about the heavens: research is 10% faster for four minutes.', [{ label: 'Lovely', act: () => {} }]); }
@@ -970,6 +972,7 @@ const struck = cid => !!(CL.strike && game.time < CL.strike.until && CL.strike.c
 const CLMASK = {};
 function climMasks(w) {
   if (CLMASK[w]) return CLMASK[w];
+  for (const k in CLMASK) delete CLMASK[k];       // only the world in view keeps its pictures (12 MB each on a phone; v89)
   const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c; };
   const snow = mk(), fall = mk(), band = mk(), gs = snow.getContext('2d'), gf = fall.getContext('2d'), gb = band.getContext('2d');
   const is = gs.createImageData(W, H), iF = gf.createImageData(W, H), ib = gb.createImageData(W, H), ds = is.data, df = iF.data, db = ib.data;
@@ -1005,19 +1008,32 @@ function drawImgPart(img, yA, yB) {
   const x0 = clamp(Math.floor(VIEW.x0) - 2, 0, W), x1 = clamp(Math.ceil(VIEW.x1) + 2, 0, W), y0 = clamp(Math.max(Math.floor(VIEW.y0) - 2, Math.floor(yA)), 0, H), y1 = clamp(Math.min(Math.ceil(VIEW.y1) + 2, Math.ceil(yB)), 0, H);
   if (x1 > x0 && y1 > y0) ctx.drawImage(img, x0, y0, x1 - x0, y1 - y0, x0, y0, x1 - x0, y1 - y0);
 }
+// the snow's wandering edge as points: worked out once per edge (it was 49 noise sums a cap, every frame) (v89)
+const CAP_EDGE = new Map();
+function capEdge(north, lat, seg, cy, R) {
+  const key = north + ',' + lat + ',' + cy + ',' + R + ',' + SEED;
+  let pts = CAP_EDGE.get(key);
+  if (pts) return pts;
+  pts = [];
+  for (let k = seg; k >= 0; k--) {
+    const x = k / seg * W, l = clamp(lat + (fbm(x / 70, north ? 3 : 9, SEED + 517, 3) - 0.5) * 9, 0, 90);
+    pts.push([x, cy + (north ? -1 : 1) * l / 90 * R]);
+  }
+  if (CAP_EDGE.size > 24) CAP_EDGE.clear();
+  CAP_EDGE.set(key, pts);
+  return pts;
+}
 // the same, from the pole down to a wandering line at latitude `lat` (the snow's edge is never a ruler-straight line)
 function drawWorldCap(img, north, lat, alpha) {
   if (alpha <= 0.01 || lat >= 90) return;
+  lat = Math.round(lat * 20) / 20;                 // the snow line creeps with the seasons: to 1/20 of a degree (a fraction of a tile), so its edge is reused
   const z = cam.zoom, R = DISK.R, cy = DISK.cy, seg = 48, edge = cy + (north ? -1 : 1) * Math.max(0, lat - 5) / 90 * R;
   if (north ? VIEW.y0 > edge : VIEW.y1 < edge) return;   // (the snow is all off screen)
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.translate(cw / 2, ch / 2); ctx.rotate(cam.rot); ctx.translate(-cam.x * z, -cam.y * z); ctx.scale(z, z);
   ctx.beginPath(); ctx.moveTo(0, north ? 0 : H); ctx.lineTo(W, north ? 0 : H);
-  for (let k = seg; k >= 0; k--) {
-    const x = k / seg * W, l = clamp(lat + (fbm(x / 70, north ? 3 : 9, SEED + 517, 3) - 0.5) * 9, 0, 90), y = cy + (north ? -1 : 1) * l / 90 * R;
-    ctx.lineTo(x, y);
-  }
+  for (const [x, y] of capEdge(north, lat, seg, cy, R)) ctx.lineTo(x, y);
   ctx.closePath(); ctx.clip();
   if (north) drawImgPart(img, 0, cy - Math.max(0, lat - 5) / 90 * R + 1); else drawImgPart(img, cy + Math.max(0, lat - 5) / 90 * R - 1, H);
   ctx.restore();

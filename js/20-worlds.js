@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/20-worlds.js · Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats.
-// Part 20 of 34 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 20 of 35 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- worlds: your home, the Moon and Aries. Each is a full map; the one on screen is "swapped in" ----------

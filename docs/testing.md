@@ -143,6 +143,15 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v89: `r52notes` (news 8 s on screen then a 4 s fade; on a phone the card behind waits; answers after 15 s; offers stay),
+    `r53help` (red ! marks without changing the top bar's height, naming a settlement and saving it, the ★ suggested pick,
+    learning by doing and its head starts surviving a save), `r54raid` (ten nations; a raider camp pitches outside the
+    border, raids an undefended collector, is beaten off by a garrison, destroyed by an attack, paid off; camps saved;
+    Gunpowder scatters them; the merchant, ruins and royal wedding events and their buttons). `r49hud` updated (it runs 3 s of
+    the game before the university check, and checks the new 8 + 4 s fade). **Speed tools:** `perf_prof.mjs`,
+    `perf_parts.mjs` and `perf_bench.mjs` now wait for loading with `polling: 500` (they hung with the frame loop off).
+    Ad hoc measurements this round (not kept as tests): a two-hour forward run of `owner-dec06.txt`, 600 extra porters and
+    a shelling war, and the game on a 4× slower CPU in real time with taps and zooms.
   - Choosing research and the tech tree (v88): `r51pick` (desktop and phone: nothing picked for you and no points pile
     up; choosing starts it, a second choice is lined up; the current one can't be swapped; at most 3 lined up and the
     card says the line is full; a tech needing a lined-up one can be lined up, taking one out takes out what needs it;

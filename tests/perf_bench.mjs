@@ -18,7 +18,7 @@ await ctx.addInitScript(() => {
 });
 const page = await ctx.newPage();
 page.on('pageerror', e => console.log('PAGEERROR', e.message));
-const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000 });
+const load = () => page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 240000, polling: 500 });
 await page.goto(`http://localhost:${port}/?seed=${seed}`); await load();
 await page.evaluate(s => { window.__game.stopSaving(); localStorage.clear(); localStorage.setItem(s.k, s.v); sessionStorage.setItem('eq-norf', '1'); }, save);
 await page.reload(); await load();

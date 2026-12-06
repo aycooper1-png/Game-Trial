@@ -33,6 +33,7 @@ const n = await page.evaluate(async () => {
   const E = s => (0, eval)(s), box = document.getElementById('notes'), out = {}, sleep = ms => new Promise(r => setTimeout(r, ms));
   box.innerHTML = '';
   // the university: a realm with no gold closes it once, says so once, and doesn't flick open and shut
+  for (let k = 0; k < 60; k++) E('tickAll(0.05)');   // a few seconds of the game first, so the bill is worked out (it is every 2 s)
   const u = E('myUni()'); let notes = 0; const mo = new MutationObserver(m => m.forEach(x => x.addedNodes.forEach(nd => { if (/university has closed/.test(nd.textContent)) notes++; }))); mo.observe(box, { childList: true });
   u.unpaid = false; E('uniToldAt = -1e9');
   for (const c of E('game.countries')) if (c.alive) c.res.gold = 0;
@@ -50,7 +51,7 @@ const n = await page.evaluate(async () => {
   out.visOffer = [...box.children].filter(x => getComputedStyle(x).display !== 'none').map(x => x.className);
   box.innerHTML = '';
   E("notify('Gone', 'again')"); box.querySelector('.note').click(); E("notify('Gone', 'again')"); out.quiet = box.querySelectorAll('.note').length;
-  E("notify('Fades', 'soon')"); await sleep(10200); out.faded = box.querySelectorAll('.note.news').length;
+  E("notify('Fades', 'soon')"); await sleep(12600); out.faded = [...box.querySelectorAll('.note.news')].filter(x => x._title === 'Fades').length;
   E('toast("hello")'); const t = document.getElementById('toast').getBoundingClientRect(), nb = document.getElementById('bottom').getBoundingClientRect();
   out.toastLow = t.bottom <= nb.top && t.top > innerHeight / 2;
   return out;
@@ -61,7 +62,7 @@ ok('a flood of news keeps at most 3, and the answer waiting for a tap stays', n.
 ok('on a phone one piece of news shows at a time', n.vis === 1, n.vis);
 ok('an offer always shows beside it', n.visOffer.length === 2 && n.visOffer[0].includes('offer'), n.visOffer);
 ok('news tapped away is not shown again a moment later', n.quiet === 0, n.quiet);
-ok('news fades after about 9 s', n.faded === 0, n.faded);
+ok('news fades: 8 s on screen, then a 4 s fade (v89)', n.faded === 0, n.faded);
 ok('on a phone the short message shows above the bottom panel, clear of the notices', n.toastLow);
 for (const l of log) console.log(...l);
 console.log(errs.length ? errs.join('\n') : 'no errors');
