@@ -85,11 +85,12 @@ const r = await page.evaluate(() => {
   // you as a protectorate, forced
   const g2 = window.__game.game, X = g2.nations[D.id]; X.hostile = true; X.units = 99999;
   document.getElementById('notes').innerHTML = '';
-  const forced = E(`aiForceProt(game.nations[${D.id}])`) || E(`aiForceProt(game.nations[${D.id}])`) || E(`aiForceProt(game.nations[${D.id}])`);
-  const note = [...document.querySelectorAll('#notes .note')].find(x => /protectorate/.test(x.textContent));
-  ok('a winning enemy offers peace if you become its protectorate', forced && !!note);
+  const rnd2 = Math.random; Math.random = () => 0.1;   // (it offers half the time: pinned, so the test doesn't fail one run in eight)
+  const forced = E(`aiForceProt(game.nations[${D.id}])`); Math.random = rnd2;
+  const note = [...document.querySelectorAll('#notes .note')].find(x => /vassal state/.test(x.textContent));   // (v93: a subject protectorate is called a vassal state)
+  ok('a winning enemy offers peace if you become its vassal state', forced && !!note);
   if (note) note.querySelector('button').click();
-  ok('accepting: you are its protectorate, at peace', E(`protOf('P') && protOf('P').r === ${D.id}`) && !X.hostile);
+  ok('accepting: you are its vassal state, at peace', E(`protOf('P') && protOf('P').r === ${D.id}`) && !X.hostile);
   if (!E(`protOf('P')`)) { log.push(['DEBUG', forced, note && note.textContent.slice(0, 150), E(`powerRatio(${D.id}, 'P')`), X.hostile, JSON.stringify(E('game.protect'))]); return { log }; }
   const cvBefore = g2.countries[0].res.wood; g2.countries[0].prod = { wood: 1 }; g2.countries[0].res.wood = 500; E(`protOf('P').next = 0; protStep()`);
   ok('you pay your tax', g2.countries[0].res.wood < 500, g2.countries[0].res.wood);

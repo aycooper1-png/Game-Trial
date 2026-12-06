@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/04-territory.js · Territory layers; your territories (split, merge, insignia, people, land, power, handing land over).
-// Part 4 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 4 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // territory layers
@@ -326,7 +326,8 @@ function recomputeNetwork() {
     game.over = true; game.driving = null; game.aiming = false;
     $('toast').classList.add('show'); clearTimeout(toastTimer);
     $('toast').textContent = `Your last country has fallen. ${say('Press N', 'Tap New map in the Command menu')} to start a new map.`;
-    if (!MP.role) setTimeout(() => showModal('<div class="md-title">Your last territory has fallen</div><div class="md-body">Your realm is gone. You can start a new map, or stay and watch what the other nations do with the world.</div>', [{ label: 'New map', cls: 'go', act: askNewGame }, { label: 'Keep watching', act: () => {} }]), 0);
+    const to = game.fellTo;                        // you surrendered it all (v93): the banner says to whom
+    if (!MP.role || mpRival()) setTimeout(() => showModal(`<div class="md-title">🏳 Your realm has fallen</div><div class="md-body">${to ? `You surrendered everything to ${to}. ` : ''}Your last territory is gone: <b>you have lost</b>. You can start a new map, or stay and watch what the others do with the world.</div>`, [{ label: 'New map', cls: 'go', act: askNewGame }, { label: 'Keep watching', act: () => {} }]), 0);
   }
   recomputeBuildings();
 }

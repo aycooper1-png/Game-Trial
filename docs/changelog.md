@@ -4,6 +4,19 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v93 (2026-12-06): surrendering yourself, tributaries and vassal states
+- **Offer your surrender**, not only demand theirs: a nation's panel at war (and "All nations") has both. One tidy
+  window for both: goods and gold, people, soldiers, transport units; land (a strip along the border, border towns,
+  whole territories); and how the loser submits: **tribute** (15 minutes), **tributary** (for good) or **vassal state**
+  (the new name for a protectorate kept after a surrender).
+- A nation answers yes, no, or with the terms it would take; accept those, or change them and send them back.
+- **Total surrender:** the winner decides (annex, or any terms). Yours may be only the home world (total planetary
+  surrender), and you can **conceal** a territory they don't know about: they think you fell, and are angry if they find
+  you soon, impressed if much later. Give up everything and the banner says your realm has fallen: you have lost.
+- **Tribute** shows on the panel either way: stop paying (it may mean war) or let them off; a nation that stops paying
+  you asks whether you want war. **A vassal state** can ask to become its overlord's protectorate once very well liked.
+- All of it works between the two players in Rivals (except concealing: the other player's map shows your land).
+
 ## v92 (2026-12-06): protectorates between players
 - In Rivals the two players can make protectorates with each other: offer or ask, agree or decline, the tax arrives
   each minute, the protectorate can call for aid (wait, send aid, refuse) and can break free.

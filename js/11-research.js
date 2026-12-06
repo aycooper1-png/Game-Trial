@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/11-research.js · Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line).
-// Part 11 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 11 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // research: one tech at a time, faster the more people you have (gold you mine speeds it up too).

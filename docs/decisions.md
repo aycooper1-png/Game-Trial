@@ -1352,6 +1352,65 @@ game keeps a mirror; offers, answers, tax, calls for aid and endings go as messa
 between humans, no opinion; no rebellion dice: the protectorate player breaks free when they choose; "wait" costs
 nothing). **Not built:** protectorates between computer nations.
 
+## Surrendering yourself, tributaries, vassal states (2026-12-06, v93)
+The owner: **"Please add an option to surrender to other territories that I am at war with. For some reason it does not
+give me an option to do so. It only gives an option to ask for them to surrender."** Answers (close to their words):
+1. **What you can offer:** goods and gold, people, soldiers, transport units, towns; **"with handing over towns, you
+   should specifically be able to hand over border towns."** **Territory: "technically both"**: a strip of land (you
+   choose how much; **"the towns that it will offer are largely ones closer to the border"**) and whole territories.
+2. **Ways to submit:** **pay tribute**, become a **vassal state** ("what I was calling a subordinate protectorate
+   beforehand": the name changes), or a **tributary** ("a player that has to pay tribute perpetually - any player has an
+   option to refuse to pay tribute, but if they do so it will ask whether the player that was receiving the tribute wants
+   to declare war, it will also negatively harm relations between the two"). **"Please make sure that the options for
+   this are as streamlined as possible."** **"Total surrender will give all of these options to the winner. If the winner
+   decides to annex whole territory, yes anyone, even a real player will be done for."**
+3. **A vassal may become a protectorate:** "you must request it from the territory in charge. And your affinity with the
+   state that made you a vassal state must become very high. And even then, they might refuse."
+4. Answers to a surrender offer: accept, refuse or counter (yes). 5. In Rivals too, and in "All nations…" (ok).
+6. The surrender windows **"must look nice, aesthetic, and simple and easy to use."**
+7. **Annexing a player:** "each territory for a player will have its own annex option including info such as name size and
+   planet. Territory on another moon or planet can be surrendered voluntarily. Alternatively, the only way to get
+   territory on a planet that you don't have territory on is for them to do total surrender." **"For territory on another
+   planet the total surrender will give an option to offer total planetary surrender for the planet that the bulk of the
+   war was on."** **Concealing:** "if you have territory on a moon/planet that they are not on or don't know about (on
+   opposite sides of a map and have no interaction with one another), if a player clicks on total surrender an option
+   will come up offering to conceal hidden territory … it will appear to the other player like you completely
+   surrendered, but in reality, you still have territories elsewhere. However, if you do give total surrender, the
+   banner does come up and you lose."
+8. **Found out later:** "If it's a couple of minutes" → they feel cheated (a big drop in opinion and a good chance of war).
+   **"The longer it takes the closer it will get to [nothing special] with one notable point: npcs that rediscover you
+   will express surprise at your survival, and their opinion of you will actually go up a little bit. The longer it takes
+   for them to find you, the better that opinion will be."**
+*Built in v93 (AI's choices and numbers unless marked):* **one terms window** for demanding their surrender, offering
+yours, and dictating terms after a total surrender: a "Total surrender" card at the top; "hand over" (each good, people,
+soldiers, transport units, with how much the giver holds); "Land" (a slider for a strip along the border, 0 to 800 tiles
+in tens, saying which towns stand on it; the giver's 8 border towns nearest the other side as chips; for your offer, every
+territory of yours with its world, size and people, greyed where the receiver has no land on that world); "submit as"
+(None / Tribute / Tributary / Vassal state, then its details: gold a minute; or the tax slider 10–90% (owner's range) and
+the limits). **Tribute** lasts 15 minutes; a **tributary** pays for good. Your goods come from your **front-line
+territory** (the one whose land is nearest theirs). **A nation's answer to your offer:** peace score (as for peace) + what
+you hand over ÷ your worth × 1.5 must pass 0.15 (the same bar as peace); your vassal submission weighs 0.45 + tax × 0.6 +
+0.05 a limit of your worth (a nation's to you keeps the old 0.25 + …). **Its counter** is the lightest of: more gold (if
+you have it), becoming its tributary (gold a minute up to 80% of your income), becoming its vassal (tax rising from 35% in
+fives, no declaring wars, no missile launchers from 60%); else "nothing less than your total surrender". **Your total
+surrender to a nation:** it always accepts; it then picks: annex (weight 1, +2 warlord, +1.5 expander, +1 raider), vassal
+state (1.5, +1 turtle or scholar; tax 30–60%, no declaring wars, no missiles, no cannons for a warlord), or tributary (1,
++1.5 opportunist; 35% of your income a minute). **Their total surrender to you:** you choose: Annex them, or Set your terms
+(the window, which they can't refuse). **Hidden:** a territory on a world they aren't on, or on home more than 80 tiles
+from their land and not your front line; **found** when your borders touch, when their land comes within 50 tiles, or when
+you deal with them. **Found after t seconds:** f = 0 until 3 minutes, rising to 1 at 30 minutes; opinion change =
+−45 × (1 − f) + f × (2 + 10 × (t / 2 hours, at most 1)); war chance 60% × (1 − f). **A nation paying you tribute** may
+refuse each minute: 1.2% × (½ for plain tribute) × (its strength against yours ÷ 0.6)^1.4 × (1.6 if it dislikes you,
+0.4 if it likes you over 40); you are asked "Declare war?" (−15 either way). **You stop paying:** −20; war 50%
+(tributary) or 35% (tribute). **Letting them off** pays +12. **A vassal asking to be a protectorate:** at 80+ opinion;
+a nation overlord agrees 35% + 40% × (opinion − 80) ÷ 20 (+15% scholar or turtle, −25% warlord, −15% raider); your own
+vassal nations ask you now and then (at most once in 10 minutes). **Rivals:** offers, demands, counters, total surrender
+(the winner annexes territory by territory, or sets terms), the land itself (each game hands over its own tiles and tells
+the other), tribute and refusals, and vassal → protectorate all work between the two players; **concealment is not
+offered against the other player**, whose map shows your land as it really is. **The defeat banner** ("Your realm has
+fallen … you surrendered everything to …") also shows in Rivals now. Your old "Demand surrender" goes through the same
+window (it still answers at once, as before; offers go by courier).
+
 ## Choosing research, the in-game tech tree, the code by subject (2026-12-03, v88)
 The owner: **"You can let players choose what to research, it should be a sideways tech tree moving left to right and
 every [tech] should be outlined in a little circle with an image and a name underneath. When you click on it, it gives a

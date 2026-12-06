@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/36-protectorates-diplomacy.js · More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates.
-// Part 36 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 36 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v90 (owner, 2026-12-06; the answers are in docs/decisions.md, "Freezes, notices, the first hours, diplomacy and
 // protectorates"). Every number here is the AI's unless the decisions say otherwise (tax 10-90% is the owner's).
@@ -252,6 +252,7 @@ const LIMITS = {
   war:     { name: 'No declaring wars' },
 };
 const protList = () => game.protect || (game.protect = []);
+const protWord = p => (p && p.kind === 'subject' ? 'vassal state' : 'protectorate');   // v93: a subject protectorate is called a vassal state (owner)
 const protOf = id => protList().find(p => p.s === id) || null;
 const protsBy = id => protList().filter(p => p.r === id);
 const limText = lim => [...Object.keys(LIMITS).filter(k => lim[k]).map(k => LIMITS[k].name), ...(lim.army ? [`an army of at most ${lim.army}`] : []), ...((lim.trade || []).length ? [`no trade with ${lim.trade.map(id => shortOf(id)).join(', ')}`] : [])].join(', ') || 'no limits';
@@ -278,7 +279,7 @@ function protStart(r, s, tax, lim, kind) {
 }
 function protEnd(p, why) {
   game.protect = protList().filter(q => q !== p);
-  if (why) notify('📜 A protectorate ends', why);
+  if (why) notify(`📜 A ${protWord(p)} ends`, why);
 }
 // the tax: once a minute the protectorate pays its share of its income to its ruler
 function protIncome(n) { return n.tiles * 0.012 + n.people * 0.004; }     // gold-worth a minute (like the tribute's yardstick)
@@ -287,7 +288,7 @@ function protStep() {
     if (game.time < p.next) continue;
     p.next = game.time + 60;
     const live = id => id === 'P' ? game.countries.some(c => c.alive) : game.nations[id] && game.nations[id].alive && game.nations[id].tiles;
-    if (!live(p.r) || !live(p.s)) { protEnd(p, `${p.s === 'P' ? 'You are' : shortOf(p.s) + ' is'} no longer anyone's protectorate: ${!live(p.r) ? 'its ruler is gone' : 'it is gone'}.`); continue; }
+    if (!live(p.r) || !live(p.s)) { protEnd(p, `${p.s === 'P' ? 'You are' : shortOf(p.s) + ' is'} no longer anyone's ${protWord(p)}: ${!live(p.r) ? 'its ruler is gone' : 'it is gone'}.`); continue; }
     if (p.r === 'P' && rivHuman(p.s)) continue;     // the other player's own game pays its tax (Rivals)
     if (p.s !== 'P') {                             // a nation pays: gold first, then goods
       const n = game.nations[p.s], due = protIncome(n) * p.tax, goods = {};
@@ -306,7 +307,7 @@ function protStep() {
       }
       if (rivHuman(p.r)) { if (boxSum(paid)) mpSend({ t: 'tax', res: paid }); }   // to the other player (Rivals)
       else for (const r in paid) { if (r === 'iron') R.iron = (R.iron || 0) + paid[r]; else R.stock[r] = (R.stock[r] || 0) + paid[r]; }
-      if (boxSum(paid)) notify(`📜 Tax to ${R.short}`, `As their protectorate you paid ${costText(paid)} (${Math.round(p.tax * 100)}% of this minute's income).`);
+      if (boxSum(paid)) notify(`📜 Tax to ${R.short}`, `As their ${protWord(p)} you paid ${costText(paid)} (${Math.round(p.tax * 100)}% of this minute's income).`);
       if (p.lim.army && totalUnits() > p.lim.army) {
         if (!p.warned) { p.warned = game.time; notify(`📜 ${R.short}: your army is too big`, `Your terms allow ${p.lim.army} troops; you have ${Math.floor(totalUnits())}. Within a minute ${R.short} will take it as defiance.`); }
         else if (game.time - p.warned > 60) protDefied(p, 'keeping a bigger army than your terms allow');
@@ -331,8 +332,8 @@ function protRebel(p) {
 // you broke your protector's terms (or broke free): the protectorate ends, they are angry, and may fight
 function protDefied(p, what) {
   const R = game.nations[p.r];
-  if (rivHuman(p.r)) { protEnd(p, `You defied ${R.full} by ${what}: you are no longer its protectorate.`); rivProtEnd(`Your protectorate broke free of your rule (${what}).`); return; }
-  protEnd(p, `You defied ${R.full} by ${what}: you are no longer its protectorate.`);
+  if (rivHuman(p.r)) { protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`); rivProtEnd(`Your ${protWord(p)} broke free of your rule (${what}).`); return; }
+  protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`);
   addOp('P', R.id, p.kind === 'friendly' ? -20 : -35);
   if (MODE().war && Math.random() < (p.kind === 'friendly' ? 0.2 : 0.5) && !R.hostile) { setWar('P', R.id, true); R.warSince = game.time; callAllies('P', R.id); notify(`⚔ ${R.short} declares war`, `${R.full} will not stand for your defiance.`); }
 }
@@ -344,7 +345,7 @@ function protObey(kind, detail, go) {
   if (!bad) return false;
   const what = kind === 'build' ? `building a ${CFG.buildings[detail].name.toLowerCase()}` : kind === 'trade' ? `trading with ${shortOf(detail)}` : kind === 'war' ? 'declaring war' : 'making an alliance';
   if (MP.role) { protDefied(p, what); return false; }
-  showModal(`<div class="md-title">Defy ${game.nations[p.r].short}?</div><div class="md-body">Your terms as ${game.nations[p.r].full}'s protectorate forbid ${what}. Doing it ends the protectorate, angers them${p.kind === 'friendly' ? '' : ', and may well mean war'}.</div>`,
+  showModal(`<div class="md-title">Defy ${game.nations[p.r].short}?</div><div class="md-body">Your terms as ${game.nations[p.r].full}'s ${protWord(p)} forbid ${what}. Doing it ends your ${protWord(p)} status, angers them${p.kind === 'friendly' ? '' : ', and may well mean war'}.</div>`,
     [{ label: 'Do it anyway', cls: 'danger', act: () => { protDefied(p, what); go(); } }, { label: 'Cancel', act: () => {} }]);
   return true;
 }
@@ -366,8 +367,8 @@ function aidAsk(p, attacker, first, foes0) {
   p.calm = game.time + 120;                        // not again for two minutes
   const btns = [{ label: 'Send aid…', cls: 'go', act: () => aidMenu(p, foes) }];
   if (k <= 2) btns.push({ label: 'Wait', act: () => addOp('P', n.id, -5) });
-  btns.push({ label: 'Refuse', act: () => { protEnd(p, `You refused to help ${n.full}: it no longer counts on you, and is no longer your protectorate.`); addOp('P', n.id, -25); } });
-  notify(`🛡 ${n.short} asks for your help`, `Your protectorate ${n.full} is at war with ${foes.map(id => shortOf(id)).join(', ')} and asks its ruler for aid${k > 2 ? ' (it will not take “wait” again)' : ''}.`, btns, () => { if (k <= 2) addOp('P', n.id, -5); });
+  btns.push({ label: 'Refuse', act: () => { protEnd(p, `You refused to help ${n.full}: it no longer counts on you, and is no longer your ${protWord(p)}.`); addOp('P', n.id, -25); } });
+  notify(`🛡 ${n.short} asks for your help`, `Your ${protWord(p)} ${n.full} is at war with ${foes.map(id => shortOf(id)).join(', ')} and asks its ruler for aid${k > 2 ? ' (it will not take “wait” again)' : ''}.`, btns, () => { if (k <= 2) addOp('P', n.id, -5); });
   const el = document.querySelector('#notes .note.offer'); if (el) el.dataset.aid = p.s;
 }
 function aidMenu(p, foes) {
@@ -432,9 +433,9 @@ function aiForceProt(n) {
   const tax = clamp(0.25 + (powerRatio(n.id, 'P') - 2) * 0.05, 0.25, 0.6), lim = { trade: [], war: true };
   if (n.pers.id !== 'scholar') lim.missile = true;
   if (n.pers.id === 'warlord') { lim.cannon = true; lim.army = Math.max(20, Math.floor(totalUnits() * 0.5)); }
-  offerTo(n, 'surrender as our protectorate?', `${n.full} offers peace if you become its <b>protectorate</b>: you keep your land and government, but pay ${Math.round(tax * 100)}% of your income each minute and accept: ${limText(lim)}. Refuse, and the war goes on.`, () => {
+  offerTo(n, 'surrender as our vassal?', `${n.full} offers peace if you become its <b>vassal state</b>: you keep your land and government, but pay ${Math.round(tax * 100)}% of your income each minute and accept: ${limText(lim)}. Refuse, and the war goes on.`, () => {
     protStart(n.id, 'P', tax, lim, 'subject'); addOp('P', n.id, 10);
-    notify(`📜 You are ${n.short}'s protectorate`, `Peace, on their terms: tax ${Math.round(tax * 100)}%, ${limText(lim)}. You may break free at any time from their panel, at a price.`);
+    notify(`📜 You are ${n.short}'s vassal state`, `Peace, on their terms: tax ${Math.round(tax * 100)}%, ${limText(lim)}. You may break free at any time from their panel, at a price.`);
   }, () => addOp('P', n.id, -5), 'Accept their rule', 'Fight on');
   return true;
 }
@@ -442,12 +443,17 @@ function aiForceProt(n) {
 // ---------- the panel: a row of extra buttons, and what each one does (dipAction routes here) ----------
 function dipMoreHtml(n) {
   const p = protOf(n.id), mine = protOf('P');
-  const prot = p && p.r === 'P' ? `<div class="dp-result"><b>📜 Your protectorate</b> (${p.kind === 'friendly' ? 'by agreement' : 'after its surrender'}): tax ${Math.round(p.tax * 100)}%, ${limText(p.lim)}.${p.risk != null ? ` Chance it rebels: about ${Math.max(0.1, Math.round(p.risk * 1000) / 10)}% a minute.` : ''}</div>`
-    : mine && mine.r === n.id ? `<div class="dp-result"><b>📜 Your protector</b>: you pay ${Math.round(mine.tax * 100)}% of your income each minute; terms: ${limText(mine.lim)}.</div>`
-    : p ? `<div class="dp-result d">📜 ${n.short} is ${shortOf(p.r)}'s protectorate.</div>` : '';
-  if (n.hostile) return prot + `<div class="dp-row wrap"><button data-dp="repask">🕊 Peace with reparations…</button></div>`;
+  const prot = p && p.r === 'P' ? `<div class="dp-result"><b>📜 Your ${protWord(p)}</b> (${p.kind === 'friendly' ? 'by agreement' : 'after its surrender'}): tax ${Math.round(p.tax * 100)}%, ${limText(p.lim)}.${p.risk != null ? ` Chance it rebels: about ${Math.max(0.1, Math.round(p.risk * 1000) / 10)}% a minute.` : ''}</div>`
+    : mine && mine.r === n.id ? `<div class="dp-result"><b>📜 Your ${mine.kind === 'subject' ? 'overlord (you are its vassal state)' : 'protector'}</b>: you pay ${Math.round(mine.tax * 100)}% of your income each minute; terms: ${limText(mine.lim)}.</div>`
+    : p ? `<div class="dp-result d">📜 ${n.short} is ${shortOf(p.r)}'s ${protWord(p)}.</div>` : '';
+  // tribute either way, and a nation that thinks your realm fell (v93)
+  const tPay = tribOf('P', n.id), tGet = tribOf(n.id, 'P');
+  const trib = (tPay ? `<div class="dp-result"><b>💰 You pay ${n.short} ${tPay.amt} gold a minute</b>, ${tribWord(tPay)}. <button class="danger dp-inline" data-dp="trib:stop">Stop paying</button></div>` : '')
+    + (tGet ? `<div class="dp-result"><b>💰 ${n.short} pays you ${tGet.amt} gold a minute</b>, ${tribWord(tGet)}. <button class="dp-inline" data-dp="trib:free">Let them off</button></div>` : '')
+    + (fooled(n.id) ? `<div class="dp-result a">🤫 ${n.short} believes your realm fell when you surrendered. Any dealings with them will give you away.</div>` : '');
+  if (n.hostile) return prot + trib + `<div class="dp-row wrap"><button data-dp="repask">🕊 Peace with reparations…</button></div>`;
   const foes = game.nations.filter(m => m.alive && m.id !== n.id && m.tiles);
-  return prot + `<div class="lbl">MORE DIPLOMACY</div><div class="dp-row wrap">
+  return prot + trib + `<div class="lbl">MORE DIPLOMACY</div><div class="dp-row wrap">
     <button data-dp="t:defense" title="${TREATY.defense.desc}">🛡 Defence pact</button>
     <button data-dp="t:guarantee" title="${TREATY.guarantee.desc}">🎖 Guarantee their independence</button>
     ${foes.length ? '<button data-dp="pick:embargo" title="They stop trading with a nation you name">🚫 Embargo…</button>' : ''}
@@ -463,6 +469,14 @@ function pickNation(n, title, kinds, then) {
   showModal(`<div class="md-title">${title}</div><div class="md-body">Choose a nation.</div>`, [...list.map(m => ({ label: m.short, act: () => then(m.id) })), { label: 'Cancel', act: () => {} }]);
 }
 function dipMore(n, act, say2, envoy) {
+  if (act.startsWith('sv:')) { const tell = r => { say2(r); if (dipOf !== n.id) notify(`${r.accept ? '✓' : '✕'} ${n.short}`, r.why); }; svDip(n, JSON.parse(act.slice(3)), tell, envoy); return true; }   // surrender (v93)
+  if (act === 'svoffer') { svOpen([n], 'offer'); return true; }
+  if (act === 'trib:stop' || act === 'trib:free') { const t = act === 'trib:stop' ? tribOf('P', n.id) : tribOf(n.id, 'P'); say2(t ? tribStop(n, t) : { accept: false, why: 'No tribute between you.' }); return true; }
+  if (act === 'prot:up') {                         // your overlord: become its protectorate rather than its vassal (v93)
+    if (rivHuman(n.id)) { mpSend({ t: 'protUp' }); say2({ accept: true, why: 'Asked: they decide.' }); return true; }
+    envoy(`Asking to become ${n.short}'s protectorate, no longer its vassal`, () => aiProtUp(n), 'You are its protectorate now.');
+    return true;
+  }
   const [a, b, c, d] = act.split(':');
   if (a === 'pick' && b === 'embargo') { pickNation(n, `${n.short}: stop trading with…`, null, id => dipAction(n, 't:embargo:' + id)); return true; }
   if (a === 't' && b === 'embargo' && c != null) {
@@ -538,9 +552,14 @@ const protLimStr = lim => [...Object.keys(LIMITS).filter(k => lim[k]), ...(lim.a
 // the protectorate dialog: what you can do with this nation, and the terms if you offer protection
 function protDialog(n) {
   const p = protOf(n.id), mine = protOf('P');
-  if (p && p.r === 'P') return showModal(`<div class="md-title">📜 ${n.short}, your protectorate</div><div class="md-body">Tax ${Math.round(p.tax * 100)}%, ${limText(p.lim)}.</div>`, [{ label: 'Release them', act: () => dipAction(n, 'prot:release') }, { label: 'Close', act: () => {} }]);
-  if (mine && mine.r === n.id) return showModal(`<div class="md-title">📜 ${n.short}, your protector</div><div class="md-body">You pay ${Math.round(mine.tax * 100)}% of your income each minute; terms: ${limText(mine.lim)}. Breaking free ends it at once, and angers them${mine.kind === 'friendly' ? '' : ' (it may mean war)'}.</div>`,
-    [...(game.nations.some(m => m.alive && m.hostile && m.id !== n.id) ? [{ label: 'Call them to your aid', cls: 'go', act: () => dipAction(n, 'prot:help') }] : []), { label: 'Break free', cls: 'danger', act: () => dipAction(n, 'prot:free') }, { label: 'Close', act: () => {} }]);
+  if (p && p.r === 'P') return showModal(`<div class="md-title">📜 ${n.short}, your ${protWord(p)}</div><div class="md-body">Tax ${Math.round(p.tax * 100)}%, ${limText(p.lim)}.</div>`, [{ label: 'Release them', act: () => dipAction(n, 'prot:release') }, { label: 'Close', act: () => {} }]);
+  if (mine && mine.r === n.id) {
+    const vas = mine.kind === 'subject', op = getOp('P', n.id), up = vas && (n.human || op >= VAS_UP);
+    return showModal(`<div class="md-title">📜 ${n.short}, your ${vas ? 'overlord' : 'protector'}</div><div class="md-body">${vas ? 'You are its vassal state. ' : ''}You pay ${Math.round(mine.tax * 100)}% of your income each minute; terms: ${limText(mine.lim)}. Breaking free ends it at once, and angers them${mine.kind === 'friendly' ? '' : ' (it may mean war)'}.
+      ${vas ? `<div class="${up ? 'g' : 'd'}" style="font-size:12px;margin-top:6px">${up ? `You may ask to become its protectorate instead (the same terms, as a friend rather than a subject). ${n.human ? 'They decide.' : 'They may still say no.'}` : `To ask to become its protectorate instead, its opinion of you must reach ${VAS_UP} (now ${Math.round(op)}).`}</div>` : ''}</div>`,
+      [...(up ? [{ label: 'Ask to become its protectorate', cls: 'go', act: () => dipAction(n, 'prot:up') }] : []),
+        ...(game.nations.some(m => m.alive && m.hostile && m.id !== n.id) ? [{ label: 'Call them to your aid', cls: up ? '' : 'go', act: () => dipAction(n, 'prot:help') }] : []), { label: 'Break free', cls: 'danger', act: () => dipAction(n, 'prot:free') }, { label: 'Close', act: () => {} }]);
+  }
   const offerWhy = protWhy('P', n.id), askWhy = protWhy(n.id, 'P');
   const others = game.nations.filter(m => m.alive && m.tiles && m.id !== n.id);
   showModal(`<div class="md-title">📜 Protectorate with ${n.short}</div><div class="md-body">
@@ -563,28 +582,7 @@ function ptTerms() {
   const tr = ($('pt-trade') || {}).value; if (tr !== '' && tr != null) lim.trade.push(+tr);
   return `${tax}:${protLimStr(lim)}`;
 }
-// the surrender dialog's extra: keep them as a protectorate (terms: tax and limits); filled by surrenderDialog
-function termsProtHtml(one) {
-  if (!one) return '';
-  const T = termsDraft.prot || (termsDraft.prot = { on: false, tax: 30, lim: {} });
-  const others = game.nations.filter(m => m.alive && m.tiles && m.id !== one.id);
-  return `<label class="tm-total" style="margin-top:8px"><input type="checkbox" data-pt="on" ${T.on ? 'checked' : ''}> <b>Keep them as your protectorate</b>: they stay independent under your rule and pay you a tax of their income</label>
-    <div style="font-size:12px;margin:4px 0">Tax <input type="range" min="10" max="90" step="5" data-pt="tax" value="${T.tax}" oninput="this.nextElementSibling.textContent=this.value+'%'"> <b>${T.tax}%</b>
-    ${Object.entries(LIMITS).map(([k, L]) => `<label class="dp-town"><input type="checkbox" data-ptl="${k}" ${T.lim[k] ? 'checked' : ''}> ${L.name}</label>`).join('')}
-    <label class="dp-town">Army of at most <input type="number" min="0" step="5" class="dp-small" data-pt="army" value="${T.lim.army || ''}" placeholder="no cap"></label>
-    <label class="dp-town">No trade with <select data-pt="trade"><option value="">(anyone allowed)</option>${others.map(m => `<option value="${m.id}" ${(T.lim.trade || []).includes(m.id) ? 'selected' : ''}>${m.short}</option>`).join('')}</select></label>
-    <span class="d">The harsher the terms, the likelier they rebel (and the closer they are to your strength, the likelier still).</span></div>`;
-}
-function termsProtWire() {
-  const T = termsDraft && termsDraft.prot; if (!T) return;
-  document.querySelectorAll('#md-text [data-pt]').forEach(el => el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
-    const k = el.dataset.pt;
-    if (k === 'on') T.on = el.checked; else if (k === 'tax') T.tax = +el.value; else if (k === 'army') T.lim.army = Math.max(0, Math.floor(+el.value || 0)); else if (k === 'trade') T.lim.trade = el.value === '' ? [] : [+el.value];
-  }));
-  document.querySelectorAll('#md-text [data-ptl]').forEach(el => el.addEventListener('change', () => { T.lim[el.dataset.ptl] = el.checked; }));
-}
-// how heavy keeping them as a protectorate weighs in the surrender terms
-const protTermsValue = (n, P) => (P && P.on ? nationWorth(n) * (0.25 + P.tax / 100 * 0.6 + 0.05 * limCount(P.lim)) : 0);
+// (v93: keeping a beaten nation as a vassal state is now one of the ways to submit in the terms window: js/37-surrender.js)
 
 // ---------- between the two human players in Rivals (v92; owner: "yes" to protectorates there too) ----------
 // Each player's game keeps its own copy of the arrangement (the other player is the nation MP.nid in it): the ruler's

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/06-diplomacy.js · Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers.
-// Part 6 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 6 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
@@ -208,6 +208,7 @@ function stepTreaties() {
   for (const t of game.treaties) if (t.until <= game.time && !t.told) { t.told = true; const n = game.nations[t.n]; if (n && n.alive && t.kind !== 'tribute') toast(`Your ${TREATY[t.kind].name.toLowerCase()} with ${n.short} has run out.`); if (t.kind === 'truce' && n && n.hostile) toast(`The ceasefire with ${n.short} is over: the war resumes.`); }
   game.treaties = game.treaties.filter(t => t.until > game.time - 1);
   protStep();                                      // protectorates: taxes, rebellions, calls for aid (v90)
+  svStep();                                        // tribute and tributaries, vassals asking to be protectorates, concealed land (v93)
   return before;
 }
 // research pacts: how much faster you research
@@ -225,7 +226,8 @@ function termsValue(n, T) {
   let v = 0;
   for (const r in T.res || {}) v += (T.res[r] || 0) * (PRICE[r] || 1);
   for (const t of T.towns || []) { const b = buildingAt(t); if (b) v += settlementValue(b) * 1.3; }
-  return v + (T.people || 0) * 0.3 + (T.soldiers || 0) * 5 + (T.vehicles || 0) * 30 + protTermsValue(n, T.prot);
+  if (T.land) { const st = svStrip(n.id, 'P', T.land); v += st.tiles.length * 3; for (const b of st.towns) if (!(T.towns || []).includes(b.i)) v += settlementValue(b) * 1.3; }   // a strip of their border (v93)
+  return v + (T.people || 0) * 0.3 + (T.soldiers || 0) * 5 + (T.vehicles || 0) * 30 + svSubValue(n.id, T);
 }
 function aiSurrender(n, T) {
   if (!n.hostile) return { accept: false, why: "You're not at war with them." };
@@ -263,44 +265,14 @@ function doSurrender(n, T) {
   if (T.people) { n.people -= T.people; C.people += T.people; }
   if (T.soldiers) { n.units -= T.soldiers; const g = garrisons().sort((p, q) => tileDist(p.i, n.lx, n.ly) - tileDist(q.i, n.lx, n.ly))[0]; if (g) g.units = (g.units || 0) + T.soldiers; }
   if (T.vehicles) { const S = nearestSettlement(C, n.lx, n.ly) || byType('settlement').find(b => b.type === 'settlement' && countryAt(b.i) === C); if (S) for (let k = 0; k < T.vehicles; k++) addCar(C, S); }
-  for (const t of T.towns || []) handOver(t, 'P', C);
+  for (const t of T.towns || []) if (aiOf[t] === n.id + 1) handOver(t, 'P', C);
+  if (T.land) { const st = svStrip(n.id, 'P', T.land); quietClaim++; try { for (const i of st.tiles) if (aiOf[i] === n.id + 1) { const D = nearestDomain(i % W + 0.5, ((i / W) | 0) + 0.5) || C; claim(i, D.id, true); } } finally { quietClaim--; } }   // a strip of their border (v93)
   game.bldDirty = true; game.landDirty = true;
-  if (T.prot && T.prot.on) { const p = protStart('P', n.id, T.prot.tax / 100, { trade: [], ...T.prot.lim }, 'subject'); notify(`📜 ${n.full} is your protectorate`, `It keeps its land under your rule: tax ${Math.round(p.tax * 100)}%, ${limText(p.lim)}.`); return; }
-  notify(`🏳 ${n.full} accepts your terms`, 'The war is over. What they agreed to hand over is on its way.');
+  if (T.sub) svSubStart(n.id, 'P', T);             // tribute, a tributary, or a vassal state (v93)
+  notify(`🏳 ${n.full} accepts your terms`, `The war is over: ${svSummary(T)}.${T.sub === 'vassal' ? ' It is your vassal state now.' : ''}`);
 }
-// the terms you set, in a dialog: goods, people, troops, vehicles, towns, or everything
-let termsDraft = null;
-function surrenderDialog(list) {
-  const one = list.length === 1 ? list[0] : null;
-  termsDraft = termsDraft || { res: {}, people: 0, soldiers: 0, vehicles: 0, towns: [], total: false };
-  const resList = RESOURCES.filter(resKnown);
-  const inp = (k, v, lbl) => `<label class="tm-f"><span>${lbl}</span><input type="number" min="0" step="5" data-t="${k}" value="${v || ''}" placeholder="0"></label>`;
-  const towns = one ? byType('settlement').filter(b => b.type === 'settlement' && aiOf[b.i] === one.id + 1).slice(0, 8)
-    .map(b => `<label class="dp-town"><input type="checkbox" data-town="${b.i}" ${termsDraft.towns.includes(b.i) ? 'checked' : ''}> ${CFG.settlement.levels[settlementLevel(b)].name} · ${settlementLand(b).length} tiles</label>`).join('') : '';
-  const who = one ? one.full : `every nation at war with you (${list.map(n => n.short).join(', ')})`;
-  showModal(`<div class="md-title">Demand surrender</div><div class="md-body">Terms for ${who}. They weigh how badly the war is going for them (land and people lost, troops beaten, how outmatched they are) against how heavy the terms are.
-    <label class="tm-total"><input type="checkbox" data-t="total" ${termsDraft.total ? 'checked' : ''}> <b>Total surrender</b>: all their land, towns, troops and stores</label>
-    <div class="tm-grid">${resList.map(r => inp('res.' + r, termsDraft.res[r], r)).join('')}
-    ${inp('people', termsDraft.people, 'people')}${inp('soldiers', termsDraft.soldiers, 'soldiers')}${inp('vehicles', termsDraft.vehicles, 'transport units')}</div>
-    ${towns ? `<div class="lbl" style="margin-top:8px">THEIR SETTLEMENTS (TERRITORY)</div>${towns}` : ''}${termsProtHtml(one)}</div>`,
-    [{ label: 'Send the terms', cls: 'danger', act: () => sendSurrender(list) }, { label: 'Cancel', act: () => { termsDraft = null; } }]);
-  for (const el of document.querySelectorAll('#md-text [data-t]')) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
-    const k = el.dataset.t;
-    if (k === 'total') termsDraft.total = el.checked;
-    else if (k.startsWith('res.')) termsDraft.res[k.slice(4)] = Math.max(0, Math.floor(+el.value || 0));
-    else termsDraft[k] = Math.max(0, Math.floor(+el.value || 0));
-  });
-  termsProtWire();
-  for (const el of document.querySelectorAll('#md-text [data-town]')) el.addEventListener('change', () => { const t = +el.dataset.town; if (el.checked) termsDraft.towns.push(t); else termsDraft.towns = termsDraft.towns.filter(q => q !== t); });
-}
-function sendSurrender(list) {
-  const T = termsDraft; termsDraft = null;
-  if (!T) return;
-  if (!T.total && !termsValue(list[0], T)) { dipResult(list.map(n => [n, { accept: false, why: 'Put something in the terms first.' }])); return; }
-  const out = [];
-  for (const n of list) { const r = aiSurrender(n, { ...T, towns: T.towns.filter(t => aiOf[t] === n.id + 1) }); if (r.accept) doSurrender(n, { ...T, towns: T.towns.filter(t => aiOf[t] === n.id + 1) }); out.push([n, r]); }
-  dipResult(out);
-}
+// the terms you set, in a dialog (v93: the shared terms window in js/37-surrender.js)
+function surrenderDialog(list) { svOpen(list, 'demand'); }
 // ---------- asking every nation at once ----------
 const knownNations = () => game.nations.filter(n => n.alive && n.tiles);
 // put to every nation at once: envoys go out to all of them, and their answers come back together as a notification
@@ -361,7 +333,7 @@ function renderDiplomacyAll() {
       <button class="go" data-all="research">Research pact</button><button class="go" data-all="open">Open borders</button>
       <button data-all="tribute">Demand tribute <input type="number" min="1" step="5" id="dp-trib" class="dp-small" value="${game.dipTrib || 10}"> gold/min</button>
     </div>
-    ${war.length ? `<div class="lbl">AT WAR WITH ${war.length}</div><div class="dp-row wrap"><button class="go" data-all="peace">🕊 Ask all for peace</button><button data-all="truce">Ceasefire</button><button class="danger" data-all="surrender">Demand surrender…</button></div>` : ''}
+    ${war.length ? `<div class="lbl">AT WAR WITH ${war.length}</div><div class="dp-row wrap"><button class="go" data-all="peace">🕊 Ask all for peace</button><button data-all="truce">Ceasefire</button><button class="danger" data-all="surrender">⚔ Demand surrender…</button><button data-all="svoffer">🏳 Offer surrender…</button></div>` : ''}
     ${war.length ? `<div class="dp-row wrap"><span class="d" style="font-size:12px">Ask all to join your war on</span>${war.map(m => `<button data-joint="${m.id}">${m.short}</button>`).join('')}</div>` : ''}
     <div class="dp-row"><button class="send" data-all="trade">💰 Trade with everyone…</button></div>
     <div class="dp-result">${dipMsg}</div>`;
@@ -378,6 +350,7 @@ function renderDiplomacyAll() {
     if (e.target.tagName === 'INPUT') return;
     const k = el.dataset.all;
     if (k === 'surrender') return surrenderDialog(war);
+    if (k === 'svoffer') return svOpen(war, 'offer');   // (v93)
     if (k === 'trade') { closeDiplomacy(); return showTrade(-1); }
     askAll(k, opt());
   });
@@ -449,7 +422,7 @@ function renderDiplomacy() {
     </div>
     <div class="dp-treat"><div class="lbl">TREATIES${treatiesWith(n.id).length ? '' : ': NONE'}</div>
       ${treatiesWith(n.id).length ? `<div class="dp-chips">${treatiesWith(n.id).map(t => `<span class="tchip" title="${TREATY[t.kind].desc}">${TREATY[t.kind].name}${t.kind === 'tribute' ? ` (${t.amt} gold/min)` : t.kind === 'embargo' && t.foe != null ? ` on ${shortOf(t.foe)}` : t.theirs ? ' (theirs through yours)' : ''} · ${fmtLeft(t)}</span>`).join('')}</div>` : ''}
-      ${n.hostile ? `<div class="dp-row wrap"><button data-dp="truce">Ceasefire (3 min)</button><button class="danger" data-dp="surrender">🏳 Demand surrender…</button></div>
+      ${n.hostile ? `<div class="dp-row wrap"><button data-dp="truce">Ceasefire (3 min)</button><button class="danger" data-dp="surrender">⚔ Demand surrender…</button><button data-dp="svoffer">🏳 Offer your surrender…</button></div>
         <div class="d" style="font-size:11px">How it's going for them: ${(() => { const L = warLosing(n); return L < 0.15 ? 'they think they are winning' : L < 0.5 ? 'they are feeling it' : L < 1 ? 'badly' : 'they are beaten'; })()}.</div>`
       : `<div class="dp-row wrap">
         <button data-dp="t:nonagg" title="${TREATY.nonagg.desc}">Non-aggression treaty</button><button data-dp="t:border" title="${TREATY.border.desc}">Don't expand toward me</button>
@@ -474,6 +447,7 @@ function renderDiplomacy() {
 }
 function dipAction(n, act, tx, ty) {
   const say2 = (r) => { dipMsg = `<span class="${r.accept ? 'g' : 'r'}">${r.accept ? '✓' : '✕'} ${r.why}</span>`; renderDiplomacy(); };
+  if (fooled(n.id)) svContact(n);                  // a nation that thinks your realm fell: any dealings give you away (v93)
   if ((act === 'attack' || act === 'war') && protOf(n.id) && protOf(n.id).r === 'P') protEnd(protOf(n.id), `You turned on your own protectorate ${n.full}: it is no longer yours.`);   // (v90)
   if ((act === 'attack' || act === 'war') && protObey('war', null, () => dipAction(n, act, tx, ty))) return;
   if ((act === 'attack' || act === 'war') && keptAway(n.id)) { addOp('P', n.id, -20); game.peaceWith[n.id] = 0; toast(`You broke your promise to keep away from ${n.short}.`); }
@@ -497,6 +471,8 @@ function dipAction(n, act, tx, ty) {
       return say2({ accept: true, why: 'Offer sent: they decide.' });
     }
     if (act === 'protask' || act.startsWith('prot:')) { const envoy0 = () => {}; if (dipMore(n, act, say2, envoy0)) return; }   // protectorates between players (v92)
+    if (act === 'surrender') return surrenderDialog([n]);   // surrender, tribute and vassals between players (v93)
+    if (act === 'svoffer' || act.startsWith('sv:') || act.startsWith('trib:')) { if (dipMore(n, act, say2, () => {})) return; }
     if (!['war', 'attack', 'expand'].includes(act)) return say2({ accept: false, why: `${n.short} is another player: offer peace or a trade, a protectorate, or go to war.` });
   }
   // a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later
@@ -604,6 +580,10 @@ function showCounter(n, label, r) {
       if (n.hostile) return toast(`You're at war with ${n.short}`);   // (their own terms stand: prices drifting since doesn't undo them)
       for (const q in K.offer.ask.res) if (K.offer.ask.res[q] > natHave(n, q) + 0.01) return toast(`${n.short} no longer has ${K.offer.ask.res[q]} ${q}.`);
       doTrade(n, K.offer); notify(`✓ Trade agreed with ${n.short}`, costText(K.offer.give.res) + ' for ' + costText(K.offer.ask.res));
+    } else if (K.kind === 'surr') {               // your surrender, on the terms they named (v93)
+      if (!n.hostile) return toast(`You're no longer at war with ${n.short}.`);
+      const F = svFront(n); for (const q in K.T.res || {}) if ((K.T.res[q] || 0) > (F.res[q] || 0)) return toast(`${F.short} no longer has ${K.T.res[q]} ${q}.`);
+      const done = svGive(n, K.T); notify(`🏳 Peace with ${n.short}`, `On their terms: ${done.join(', ') || 'nothing but your word'}.`);
     } else if (K.kind === 'peace') {
       if (goldOf(C) < K.gold) return toast(`${C.short} doesn't have ${K.gold} gold.`);
       C.res.gold -= K.gold; shipGoods({ side: 'P', C }, { side: n.id }, { gold: K.gold });
@@ -616,6 +596,7 @@ function showCounter(n, label, r) {
   };
   const counter = () => {                          // their terms into your panel, to change and send back
     if (K.kind === 'trade') { TR.get = { ...K.offer.ask.res }; TR.give = { ...K.offer.give.res }; TR.mkt = false; TR.msg = ''; return showTrade(n.id); }
+    if (K.kind === 'surr') return svOpen([n], 'offer', K.T);   // their terms in the surrender window, to change and send back (v93)
     else if (K.opt && K.opt.gold) game.dipSweet = K.opt.gold;
     if (K.kind === 'tribute') game.dipTrib = K.opt.amt;
     dipMsg = `<span class="d">↔ Their counter-offer: ${K.text} Change it and send it back.</span>`;

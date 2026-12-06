@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v92**).
+stand. It was checked against the code on 2026-12-03 (game version **v93**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v92**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-06, v92)**
+**Where things stand (2026-12-06, v93)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -54,7 +54,8 @@ stand. It was checked against the code on 2026-12-03 (game version **v92**).
   learning by doing, raider camps and early events, ten nations**, **v90 settlements styled and roomier
   in each age, new diplomacy (pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations), demands
   both ways, and protectorates**. v91 took naming settlements out again (owner), v92 added protectorates between the two
-  players in Rivals.
+  players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
+  concealed territory, between the two players too).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -180,14 +181,20 @@ stand. It was checked against the code on 2026-12-03 (game version **v92**).
 - **The nations live their own lives:** opinions drift with borders, shared enemies, common threats and trade. They declare war on each other, fight along their borders or across the sea, make peace when the war costs too much, found alliances (sometimes against you), fall out, and settle overseas when they're boxed in.
 - **They come to you too, now and then:** trade offers for what they actually need, treaties, alliance invitations, peace offers from a losing enemy, calls for help from an ally, and the occasional threat ("pay, or else").
 - **Treaties:** non-aggression (breaking it angers every nation), "don't expand toward my border", research pacts, open borders (strike nations beyond a friend's land), tribute, ceasefires, and asking a nation to join your war. Add gold to sweeten a proposal.
-- **Demand surrender** from a nation at war with you: goods, gold, people, soldiers, transport units, settlements, or total surrender. They weigh how badly the war is going for them against how harsh the terms are.
+- **Surrender, both ways** (v93; one window for both, on a nation's panel while at war, or for all of them at once):
+  - **Demand surrender** of a nation, or **offer your own**. What is handed over: goods and gold, people, soldiers, transport units; **land**: a strip along the border (a slider; the window says which towns stand on it), any of the border towns, and (offering yours) whole territories, listed with their world, size and people. A territory on a world the other side has no land on can only go in a total surrender.
+  - **How the loser submits** (pick one): **tribute** (gold a minute for 15 minutes), **tributary** (gold a minute, for good), or **vassal state** (what used to be called a protectorate after a surrender: a tax of 10–90% of income and limits).
+  - **Answers:** accept, refuse, or a counter-offer: a nation you surrender to says what it would take instead (more gold, becoming its tributary, or its vassal state at a given tax); accept it, or change it and send it back.
+  - **Total surrender:** everything is handed over and the winner decides: annex (territory by territory, against a player), or set any terms. A nation that wins your total surrender may annex you, make you its vassal state or its tributary. With territory on other worlds you can offer a **total planetary surrender** (the home world only). If you hold a territory they know nothing of (far away, or on another world), you can **conceal** it: they think your realm fell. If they find you soon, they feel cheated (much worse relations, likely war); if they find you much later, they are amazed you survived and think a little better of you. Give up everything for real and the banner comes up: **your realm has fallen**, you have lost.
+  - **Tribute either way** shows on the nation's panel: **Stop paying** (it angers them and may mean war) or **Let them off**. A nation paying you may stop: you are asked whether to declare war.
+  - **A vassal state** may ask to become its overlord's **protectorate** (the same terms, as a friend) once the overlord likes it very much (80+); the overlord may still say no. Your own vassal nations may ask you.
 - **Couriers:** peace, treaties, alliances and trades go by courier, shown on the map with a ✉ over it, walking (or sailing) to the nation and back. They decide when it arrives, and their answer comes when it's back. The nation's panel shows where it is and how long is left. With a computer, messages arrive at once and the answer comes a few seconds later.
 - **Counter-offers:** an answer is an acceptance, a refusal or a counter-offer (the terms they would take: less in return for your goods, gold to sweeten a treaty, reparations for peace, a smaller tribute). A counter-offer can be accepted, rejected or countered in turn (it opens their panel with their terms filled in). The nations' own offers to you can be countered too, demands included (offer less), and so can your friend's in Rivals.
 - **Ask every nation at once** (Command menu, or any nation's panel): treaties, peace and trades go to all of them, and their answers come back together in one notification.
 - **Trade travels:** whatever is traded (by you or between nations) is carried by the sender's own tech: porters or carts early on, boats of their era over water, and planes only once they can fly. Over water it waits on the quay for the boat, and with your own ports it goes through them: your haulers carry what you send out to your port, and what you receive lands at your port for them to bring in.
 - **More diplomacy** (v90, a "MORE DIPLOMACY" row on a nation's panel): a **defence pact** (15 minutes: if a third nation attacks either of you, the other declares war on it), a **guarantee of their independence** (20 minutes, for nations weaker than you: whoever attacks them is at war with you), an **embargo** (they stop trading with a nation you name), **exchange technology** (swap one each, or give one away; only what the other can use now), **send a gift** of gold, **denounce them** (they hate you for it; every other nation thinks less of them by how well liked *you* are, and if you're disliked it can even win them sympathy), and **peace with reparations** while at war.
 - **Demands, both ways** (v90): pull your troops back from our border, hand over a border town, break your alliance with…, stop trading with…, join our war against…, share a technology, open your borders. They give way if they fear you enough; strong, unfriendly nations make the same demands of you (give way, or refuse: it may mean war).
-- **Protectorates** (v90): with a nation that likes you (40+) and that you are at least twice as strong as, **offer your protection** on your terms (a tax of 10–90% of their income each minute, and limits: no cannons, no missile launchers, no space program, no alliances, no declaring wars, an army cap, no trade with a nation you name); or **ask for their protection** if they are twice as strong (they name their terms). In a surrender, tick **Keep them as your protectorate** to leave them independent under your rule. The harsher the terms, and the closer they are to your strength, the likelier they **rebel** (the chance shows on their panel). When a protectorate is attacked it **asks you for aid**: the first two times you may wait (it sours them a little), send aid (declare war on the attackers, send troops, send the goods they need) or refuse (that ends it); after that, waiting is no longer an option in that war. A nation beating you badly may offer peace if **you** become its protectorate; you pay its tax and keep its terms, can call on it for help, and can **break free** at any time (it angers them, and may mean war). In Rivals the two players can make protectorates with each other too (v92): the same offer, terms, tax, calls for aid and breaking free.
+- **Protectorates** (v90): with a nation that likes you (40+) and that you are at least twice as strong as, **offer your protection** on your terms (a tax of 10–90% of their income each minute, and limits: no cannons, no missile launchers, no space program, no alliances, no declaring wars, an army cap, no trade with a nation you name); or **ask for their protection** if they are twice as strong (they name their terms). In a surrender they can become your **vassal state** (v93: the window's "submit as"). The harsher the terms, and the closer they are to your strength, the likelier they **rebel** (the chance shows on their panel). When a protectorate is attacked it **asks you for aid**: the first two times you may wait (it sours them a little), send aid (declare war on the attackers, send troops, send the goods they need) or refuse (that ends it); after that, waiting is no longer an option in that war. A nation beating you badly may offer peace if **you** become its vassal state; you pay its tax and keep its terms, can call on it for help, and can **break free** at any time (it angers them, and may mean war). In Rivals the two players can make protectorates with each other too (v92): the same offer, terms, tax, calls for aid and breaking free.
 
 ### 7. Space
 - **Polar ice caps** at the north and south of the world. **Ice drills** there make rocket fuel; without them, launch pads burn oil.
@@ -469,7 +476,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (36 parts by subject: `js/01-config.js` … `js/36-protectorates-diplomacy.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (37 parts by subject: `js/01-config.js` … `js/37-surrender.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

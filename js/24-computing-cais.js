@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/24-computing-cais.js · Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel.
-// Part 24 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 24 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- computing: the central computer of each domain, its upgrades and data centers ----------

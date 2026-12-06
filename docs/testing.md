@@ -143,6 +143,17 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v93: `r58surr` (the panel's two buttons; a strong enemy's counter, its own counter acceptable, handing over goods,
+    soldiers and a 30-tile strip that isn't land to win back, the peace that follows; accepting a counter from its notice;
+    a tributary paying, stopping and the war that may follow; a nation that stops paying you and the war question; a
+    vassal state, asking too early and then becoming a protectorate; their total surrender: the choice, Set your terms,
+    applied once only; the window on a phone with every section, the total-surrender warning; a far territory hidden
+    (never the front line), concealed in a total surrender, found within a minute (cheated, war) and after two hours
+    (surprise, opinion up), dealings giving you away; saving; giving everything: game over and the banner), `r59rivsurr`
+    (Rivals, two tabs: the friend surrenders gold, a 20-tile strip and a tributary; the host accepts; gold, land and peace
+    in both games; the tribute paid; stopping it asks the host about war; the friend's total surrender, the host annexes
+    every territory, the friend has lost). `r56dip` now pins the chance in its "a winning enemy offers" step (it failed
+    about one run in eight) and looks for "vassal state".
   - v92: `r57rivprot` (Rivals, two tabs: the host offers protection, the friend agrees, both games hold it; the friend's
     tax reaches the host; a call for aid offers send / wait / refuse; breaking free ends it in both).
   - v90: `r55age` (15% more room per age for you and a nation, the new-age notice, the age's picture used once made,

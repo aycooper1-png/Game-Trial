@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/16-tick-save.js · The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten).
-// Part 16 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 16 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // simulation tick
@@ -411,7 +411,7 @@ function worldSave() {
       connects: game.connects.map(c => (c.lanes > 1 ? [c.a, c.b, packLine(c), c.pick ? 1 : 0, c.lanes] : c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])),   // (lanes saved since 2026-11-29: they were lost on reload) walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
-      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {} }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [],
+      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {} }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], tribs: WORLD ? undefined : game.tribs || [], hidden: WORLD ? undefined : game.hidden || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [],
       clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0,
       countries: game.countries.map(c => {
         const res = {};
@@ -496,7 +496,7 @@ function loadGame(sv) {
     n.engaged = !!sn.engaged;
   });
   const RS = sv.research || {};
-  if (home) { game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; }
+  if (home) { game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
     const v = sv.runs[k], n = sv.runs[k + 1];

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · game.js · Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
-// Part 30 of 30 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 38 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Is a newer version of the game online than the one running? Then save and reload once, so a phone that kept an old
 // copy (browser cache, a home-screen icon) gets the fixes. The running version is the ?v= of this script's own tag;

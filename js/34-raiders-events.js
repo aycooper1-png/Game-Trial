@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/34-raiders-events.js · Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer.
-// Part 34 of 37 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 34 of 38 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v89 (owner, 2026-12-06: ideas D "all good ideas" and E "yes" for the first hours of a game). All numbers are the AI's.
 

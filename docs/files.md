@@ -7,7 +7,7 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, and an off-screen note for AIs (`#ai-notes`, plus the meta description). Loads `style.css?v=N`, `peerjs.min.js`, every `js/*.js?v=N` part in order, then `game.js?v=N`. |
-| `game.js` + `js/` | **The game's code**: about 25,600 lines of plain JavaScript in 36 parts by subject (`js/01-config.js` … `js/36-protectorates-diplomacy.js`, then `game.js`, which starts the game; regrouped by subject in v88; part 34, the raider camps and early events, added in v89; parts 35, the settlements' styles by age, and 36, protectorates and the new diplomacy, in v90), loaded in order by `index.html`, sharing one global scope (`'use strict'`, no modules, no build step, no frameworks). Until v86 it was one file, `game.js`. See `docs/code-map.md`. |
+| `game.js` + `js/` | **The game's code**: about 25,600 lines of plain JavaScript in 37 parts by subject (`js/01-config.js` … `js/37-surrender.js`, then `game.js`, which starts the game; regrouped by subject in v88; part 34, the raider camps and early events, added in v89; parts 35, the settlements' styles by age, and 36, protectorates and the new diplomacy, in v90), loaded in order by `index.html`, sharing one global scope (`'use strict'`, no modules, no build step, no frameworks). Until v86 it was one file, `game.js`. See `docs/code-map.md`. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see `docs/decisions.md`, Sound). |

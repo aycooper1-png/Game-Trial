@@ -7,9 +7,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 1 | `js/01-config.js` | 488 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 2 | `js/02-helpers-sprites.js` | 1310 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 3 | `js/03-world-mapgen.js` | 399 | World state (the game object, tile arrays); map generation; wheat fields. |
-| 4 | `js/04-territory.js` | 336 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
+| 4 | `js/04-territory.js` | 337 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 5 | `js/05-nations.js` | 821 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
-| 6 | `js/06-diplomacy.js` | 710 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
+| 6 | `js/06-diplomacy.js` | 691 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 7 | `js/07-trade.js` | 796 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 8 | `js/08-roads-paths.js` | 1220 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 9 | `js/09-settlements-buildings.js` | 399 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
@@ -39,8 +39,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 33 | `js/33-tech-tree.js` | 203 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 34 | `js/34-raiders-events.js` | 203 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 35 | `js/35-age-styles.js` | 135 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
-| 36 | `js/36-protectorates-diplomacy.js` | 659 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
-| 37 | `game.js` | 172 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 36 | `js/36-protectorates-diplomacy.js` | 657 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
+| 37 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
+| 38 | `game.js` | 172 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
 
@@ -124,15 +125,15 @@ Diplomacy: opinions between every pair of players, treaties, surrender, asking e
 
 - line 6: diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
 - line 93: diplomacy, part 2: treaties, surrender terms, and asking every nation at once
-- line 221: surrender
-- line 304: asking every nation at once
-- line 385: what a nation needs (it asks only for these, and seldom)
-- line 397: the diplomacy panel: click a nation
-- line 555: counter-offers
+- line 222: surrender
+- line 276: asking every nation at once
+- line 358: what a nation needs (it asks only for these, and seldom)
+- line 370: the diplomacy panel: click a nation
+- line 531: counter-offers
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 48 · `allied` 49 · `ALLIANCE_NAMES` 50 · `makeAlliance` 51 · `joinAlliance` 58 · `styleAdd` 65 · `leaveAlliance` 66 · `callAllies` 76 · `TREATY` 96 · `treaty` 104 · `treatiesWith` 105 · `addTreaty` 106 · `fmtLeft` 110 · `warBegins` 112 · `breakTreaty` 117 · `fearOf` 127 · `warLosing` 129 · `nationWorth` 136 · `sweet` 143 · `aiTreaty` 145 · `signTreaty` 187 · `stepTreaties` 198 · `pactBoost` 214 · `nearYourLand` 216 · `termsValue` 223 · `aiSurrender` 230 · `doSurrender` 243 · `termsDraft` 272 · `surrenderDialog` 273 · `sendSurrender` 296 · `knownNations` 305 · `askAll` 307 · `askAllNow` 315 · `dipResult` 337 · `openDiplomacyAll` 341 · `renderDiplomacyAll` 348 · `aiNeeds` 386 · `dipOf` 398 · `dipDraft` 398 · `opWord` 399 · `openDiplomacy` 400 · `closeDiplomacy` 410 · `renderDiplomacy` 411 · `dipAction` 475 · `envoyTo` 546 · `goldFor` 559 · `withCounter` 560 · `showCounter` 599 · `replyLog` 628 · `COURIER` 629 · `courierAt` 631 · `courierText` 639 · `drawEnvoys` 645 · `stepEnvoys` 655 · `guardedAttack` 689 · `allianceRow` 696
+`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 48 · `allied` 49 · `ALLIANCE_NAMES` 50 · `makeAlliance` 51 · `joinAlliance` 58 · `styleAdd` 65 · `leaveAlliance` 66 · `callAllies` 76 · `TREATY` 96 · `treaty` 104 · `treatiesWith` 105 · `addTreaty` 106 · `fmtLeft` 110 · `warBegins` 112 · `breakTreaty` 117 · `fearOf` 127 · `warLosing` 129 · `nationWorth` 136 · `sweet` 143 · `aiTreaty` 145 · `signTreaty` 187 · `stepTreaties` 198 · `pactBoost` 215 · `nearYourLand` 217 · `termsValue` 224 · `aiSurrender` 232 · `doSurrender` 245 · `surrenderDialog` 275 · `knownNations` 277 · `askAll` 279 · `askAllNow` 287 · `dipResult` 309 · `openDiplomacyAll` 313 · `renderDiplomacyAll` 320 · `aiNeeds` 359 · `dipOf` 371 · `dipDraft` 371 · `opWord` 372 · `openDiplomacy` 373 · `closeDiplomacy` 383 · `renderDiplomacy` 384 · `dipAction` 448 · `envoyTo` 522 · `goldFor` 535 · `withCounter` 536 · `showCounter` 575 · `replyLog` 609 · `COURIER` 610 · `courierAt` 612 · `courierText` 620 · `drawEnvoys` 626 · `stepEnvoys` 636 · `guardedAttack` 670 · `allianceRow` 677
 
 ## 7. `js/07-trade.js`
 
@@ -640,16 +641,36 @@ More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts
 - line 94: denouncing, gifts, technology exchange, reparations
 - line 148: demands (both ways)
 - line 243: protectorates
-- line 352: calls for aid (owner's rules): the first two times a protectorate asks during a war you may wait (it
-- line 401: agreeing a protectorate
-- line 442: the panel: a row of extra buttons, and what each one does (dipAction routes here)
-- line 589: between the two human players in Rivals (v92; owner: "yes" to protectorates there too)
+- line 353: calls for aid (owner's rules): the first two times a protectorate asks during a war you may wait (it
+- line 402: agreeing a protectorate
+- line 443: the panel: a row of extra buttons, and what each one does (dipAction routes here)
+- line 587: between the two human players in Rivals (v92; owner: "yes" to protectorates there too)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/36-protectorates-diplomacy.js`: `PROT_OP` 12 · `PROT_POWER` 12 · `sidePower` 15 · `powerRatio` 20 · `B` 20 · `popularity` 22 · `aiTreatyMore` 28 · `signTreatyMore` 48 · `tradeBanned` 54 · `pactBusy` 62 · `pactsCall` 63 · `denounce` 97 · `sendGift` 104 · `techsFor` 114 · `aiTechSwap` 115 · `doTechSwap` 124 · `aiPeaceRep` 130 · `doPeaceRep` 137 · `DEMANDS` 149 · `borderTown` 159 · `demandWhy` 166 · `settlementsOfN` 176 · `aiDemand` 178 · `doDemand` 185 · `aiDemandYou` 198 · `keptAway` 239 · `tradeOffWith` 240 · `backedOff` 241 · `LIMITS` 247 · `protList` 254 · `protOf` 255 · `protsBy` 256 · `limText` 257 · `limCount` 258 · `protForbids` 260 · `protStart` 264 · `protEnd` 279 · `protIncome` 284 · `protStep` 285 · `protRebel` 319 · `protDefied` 332 · `protObey` 340 · `aidKey` 355 · `aidCheck` 356 · `aidAsk` 362 · `aidMenu` 373 · `doAid` 388 · `protWhy` 403 · `aiProtAccept` 412 · `protTermsFrom` 419 · `aiForceProt` 428 · `dipMoreHtml` 443 · `pickNation` 461 · `dipMore` 465 · `protLimFrom` 536 · `protLimStr` 537 · `protDialog` 539 · `ptTerms` 559 · `termsProtHtml` 567 · `termsProtWire` 578 · `protTermsValue` 587 · `rivHuman` 594 · `rivProtOffer` 595 · `rivOnProtOffer` 601 · `rivOnProtAnswer` 610 · `rivProtEnd` 618 · `rivProtMsg` 620 · `rivAidAsk` 639 · `rivAidMenu` 646
+`js/36-protectorates-diplomacy.js`: `PROT_OP` 12 · `PROT_POWER` 12 · `sidePower` 15 · `powerRatio` 20 · `B` 20 · `popularity` 22 · `aiTreatyMore` 28 · `signTreatyMore` 48 · `tradeBanned` 54 · `pactBusy` 62 · `pactsCall` 63 · `denounce` 97 · `sendGift` 104 · `techsFor` 114 · `aiTechSwap` 115 · `doTechSwap` 124 · `aiPeaceRep` 130 · `doPeaceRep` 137 · `DEMANDS` 149 · `borderTown` 159 · `demandWhy` 166 · `settlementsOfN` 176 · `aiDemand` 178 · `doDemand` 185 · `aiDemandYou` 198 · `keptAway` 239 · `tradeOffWith` 240 · `backedOff` 241 · `LIMITS` 247 · `protList` 254 · `protWord` 255 · `protOf` 256 · `protsBy` 257 · `limText` 258 · `limCount` 259 · `protForbids` 261 · `protStart` 265 · `protEnd` 280 · `protIncome` 285 · `protStep` 286 · `protRebel` 320 · `protDefied` 333 · `protObey` 341 · `aidKey` 356 · `aidCheck` 357 · `aidAsk` 363 · `aidMenu` 374 · `doAid` 389 · `protWhy` 404 · `aiProtAccept` 413 · `protTermsFrom` 420 · `aiForceProt` 429 · `dipMoreHtml` 444 · `pickNation` 467 · `dipMore` 471 · `protLimFrom` 550 · `protLimStr` 551 · `protDialog` 553 · `ptTerms` 578 · `rivHuman` 592 · `rivProtOffer` 593 · `rivOnProtOffer` 599 · `rivOnProtAnswer` 608 · `rivProtEnd` 616 · `rivProtMsg` 618 · `rivAidAsk` 637 · `rivAidMenu` 644
 
-## 37. `game.js`
+## 37. `js/37-surrender.js`
+
+Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory.
+
+**Sections**
+
+- line 18: tribute: gold a minute, for a while (tribute) or for good (a tributary)
+- line 86: a vassal asking to become a protectorate (owner: only when the overlord likes it very much, and even then it may say no)
+- line 111: the land: distances, border strips, your territories on every world
+- line 225: worth: what a surrender hands over, as the nations weigh it
+- line 268: you surrender: a nation's answer (accept, refuse, or the terms it would take)
+- line 331: total surrender
+- line 389: concealed territory (owner: "it will appear to the other player like you completely surrendered")
+- line 425: the terms window: demanding their surrender, offering yours, or (total surrender) dictating
+- line 577: between the two players in Rivals
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/37-surrender.js`: `TRIB_T` 12 · `VAS_UP` 13 · `HIDE_D` 14 · `FIND_D` 15 · `SV_STRIP_MAX` 16 · `tribList` 20 · `tribOf` 21 · `tribAdd` 22 · `tribEnd` 28 · `tribWord` 29 · `yourIncome` 31 · `tribStep` 33 · `tribRefuses` 66 · `tribStop` 72 · `aiProtUp` 87 · `vassalsAskUp` 98 · `svDistFrom` 113 · `sideTile` 126 · `SV_NEAR` 128 · `svNearest` 129 · `svNearest0` 130 · `svStrip` 140 · `svStrip0` 141 · `svTowns` 147 · `svTowns0` 148 · `svMyDomains` 154 · `holdsOn` 160 · `svDomDist` 166 · `svHiddenFrom` 174 · `svFront` 182 · `cedeTile` 189 · `svCede` 198 · `svOnCede` 205 · `domTiles` 223 · `yourWorth` 226 · `svSubValue` 233 · `svOfferValue` 241 · `svSummary` 252 · `aiSurrOffer` 269 · `svGive` 294 · `svGive0` 295 · `svSubStart` 325 · `svAiChoice` 333 · `svLose` 341 · `svLose0` 342 · `svWin` 369 · `svWinChoice` 370 · `svApply` 379 · `hiddenList` 391 · `fooled` 392 · `svConceal` 393 · `svFound` 395 · `hiddenStep` 408 · `svContact` 421 · `svStep` 423 · `svD` 427 · `svNew` 428 · `svOpen` 429 · `svOne` 435 · `svGiver` 436 · `svRecv` 437 · `svHave` 438 · `svShow` 443 · `svTotalHtml` 459 · `svGoodsHtml` 472 · `svLandHtml` 483 · `svLandText` 496 · `svSubHtml` 503 · `svWire` 524 · `svSend` 545 · `svDip` 555 · `svRivGet` 579 · `svRivMsg` 588 · `svRivWinChoice` 645
+
+## 38. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

@@ -8,7 +8,7 @@ the bullets for the systems you'll change in full. **To find where a name or a s
 
 Until v86 the whole game was one file, `game.js` (about 24,100 lines). In v87 it was cut, unchanged, into 30 parts in
 the old file's order. **In v88 (owner, 2026-12-03: "regroup by subject … only if it is superior") the same code was
-regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`; since v90 `js/35-age-styles.js` and `js/36-protectorates-diplomacy.js`), then `game.js` (the start: a copy someone
+regrouped into 33 parts by subject**, `js/01-config.js` … `js/33-tech-tree.js` (since v89 also `js/34-raiders-events.js`; since v93 `js/37-surrender.js`; since v90 `js/35-age-styles.js` and `js/36-protectorates-diplomacy.js`), then `game.js` (the start: a copy someone
 sent, Send my game, the version check, `init`, `start` and its frame loop, `window.__game`, and the call to `init()`).
 Each part's second line says what it holds; the list is the table at the top of `docs/code-index.md`.
 How v88 was proved to change nothing: every top-level statement of the old parts is in the new ones exactly once (only
@@ -421,8 +421,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `protForbids(id, type)` (nations' `wants`, `tryBuild` via `protObey`), `protStart`, `protEnd`, `protStep` (from
     `stepTreaties`: tax, army cap, `protRebel`, `aidCheck`), `protDefied`, `protObey(kind, detail, go)`, `aidAsk`,
     `aidMenu`, `doAid`, `protWhy`, `aiProtAccept`, `protTermsFrom`, `aiForceProt` (idea `force` in `aiOffers`), `protDialog`,
-    `termsProtHtml`/`termsProtWire`/`protTermsValue` (the surrender dialog; `doSurrender` starts a subject protectorate),
-    `PROT_OP` 40, `PROT_POWER` 2. Nations: a bound nation (`backedOff`, or a protectorate either way) doesn't declare war on
+    `protWord(p)` ('vassal state' for kind `subject`, v93), (the old surrender-dialog box `termsProtHtml` and friends were
+    removed in v93: a vassal state is now one of the ways to submit in the terms window), `PROT_OP` 40, `PROT_POWER` 2. Nations: a bound nation (`backedOff`, or a protectorate either way) doesn't declare war on
     you; a protectorate with the war limit (or against its ruler) starts no war; with the ally limit forms no alliance;
     with the space limit puts up no station. Promises saved as `promises` (`peaceWith`, `noTradeP`, `backoffN`).
   - *Between the two players in Rivals (v92):* `rivHuman(id)`, `rivProtOffer(n, role, tax, lim)`, `rivOnProtOffer`,
@@ -430,6 +430,40 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `protEnd`, `tax`, `aidAsk`, `aid`, `aidNo`), `rivAidAsk`, `rivAidMenu`, `ptTerms()` (the dialog's terms as `tax:limits`);
     `protStep` skips a human protectorate's tax on the ruler's side (its own game pays and sends it); `protWhy` skips the
     opinion rule for a human. The Rivals branch of `dipAction` lets `protask` and `prot:*` through.
+- **v93 (surrender both ways, tribute, vassal states):** all in `js/37-surrender.js` unless named.
+  - *Tribute:* `game.tribs` [{ p: payer, r: receiver ('P' or a nation id), amt (gold a minute), until (null = a tributary,
+    for good), next, since }] (saved at home with `worldSave`; the Co-op light load copies it), `TRIB_T` 900, `tribAdd`,
+    `tribEnd`, `tribOf(p, r)`, `tribWord`, `tribStep` (each minute: you pay from your richest territories; a nation pays
+    from its stock; `tribRefuses` may make a nation stop, and you are asked "Declare war?"), `tribStop(n, t)` (you stop
+    paying, or let them off). The old peace-time "Demand tribute" treaty (`TREATY.tribute`, nation → you) is separate and
+    unchanged.
+  - *Vassal → protectorate:* `VAS_UP` 80, `aiProtUp(n)` (your overlord's answer; the `prot:up` word in `dipMore`, a button
+    in `protDialog`), `vassalsAskUp()` (your vassal nations ask you). The kind stays `'subject'` in the data; only the
+    words changed (`protWord`).
+  - *Land:* `svDistFrom(src)` (one sweep of the map: each tile's distance from the marked land), `svNearest(giver, recv)`
+    (the giver's tiles, nearest the receiver first; cached by `landVer` in `SV_NEAR`), `svStrip(giver, recv, k)` (a strip
+    and the towns on it), `svTowns`, `svDomDist(S)` (each home territory's distance), `svFront(n)` (your front-line
+    territory: it pays what a surrender hands over), `svMyDomains()` (every territory on every world), `holdsOn(id, w)`,
+    `svHiddenFrom(n, D)` (`HIDE_D` 80), `cedeTile(n, i)` (like `aiTake`, but not land to win back, and on another world
+    it leaves the nation's home numbers alone), `svCede(nid, w, tiles)` (and a `cede` message to the other player),
+    `svOnCede(m)`, `domTiles(w, id)`. All of these work on the home world (`onWorld(0, …)`).
+  - *Worth and answers:* `yourWorth()`, `yourIncome()`, `svSubValue(giver, T)`, `svOfferValue(n, T)`, `svSummary(T)`,
+    `aiSurrOffer(n, T)` (accept, or a counter `{ kind: 'surr', T }` that `showCounter` accepts or reopens in the window),
+    `svGive(n, T)` (you hand over; peace), `svSubStart(giver, recv, T)`. `termsValue`, `aiSurrender` and `doSurrender`
+    (in diplomacy) take `T.land` and `T.sub` too.
+  - *Total surrender:* `svAiChoice(n)`, `svLose(n, T)` (`T.planet`: only the home world; `T.conceal`), `svWinChoice(n)`
+    (their total surrender: Annex them / Set your terms…), `svWin` (a once-only token), `svApply(nid, dir, T)` (a
+    multiplayer order: dictated terms and annexing), `game.fellTo` (named in the defeat banner, `recomputeNetwork`).
+  - *Concealed:* `game.hidden` [{ n, at, doms }] (saved), `fooled(nid)` (such a nation makes no offers to you and declares
+    no war: `aiOffers`, `aiThink`), `svConceal`, `svFound(h, how)`, `hiddenStep()` (every 5 s; `FIND_D` 50),
+    `svContact(n)` (from the top of `dipAction`). `svStep()` (from `stepTreaties`) runs tribute, vassals asking and this.
+  - *The window:* `svD` { ids, mode: 'demand' | 'offer' | 'dictate', T }, `svNew()`, `svOpen(list, mode, T0)` (the old
+    `surrenderDialog(list)` now just calls it), `svShow`, `svTotalHtml`, `svGoodsHtml`, `svLandHtml`, `svLandText`,
+    `svSubHtml`, `svWire`, `svSend` (each nation gets `dipAction(n, 'sv:' + JSON)`; `dipMore` hands it to `svDip`), `svDip`.
+    Styles: `.sv-*` at the end of `style.css`. Panel words: `svoffer`, `sv:{…}`, `trib:stop`, `trib:free`, `prot:up`.
+  - *Rivals:* `svRivMsg(m)` (from `mpOnMsg` on both sides: `offer`/`answer` of kind `surr`, `svDecide`, `svGoods`,
+    `cede`, `trib`, `tribStop`, `tribFree`, `protUp`, `protUpAns`), `svRivGet(n, T)`, `svRivWinChoice(n, doms)`. The Rivals
+    branch of `dipAction` lets `surrender`, `svoffer`, `sv:` and `trib:` through.
 - **v89 (freezes, notices, early ages):**
   - *Frame pacing* (`start` in `game.js`): `stepMs`, `drawMs` (smoothed), `busyMs` = their sum; `drawEvery` = 1, 2 or 3 (busy
     over 26 / 45 ms); the map is drawn only every `drawEvery` frames unless `lively` (a touch, drag, wheel or key in the last
