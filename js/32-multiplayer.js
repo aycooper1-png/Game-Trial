@@ -678,6 +678,7 @@ function mpOnMsg(m) {
     if (m.t === 'cmd') return mpRunCmd(m);
     if (m.t === 'realm') return rivApplyRealm(m);
     if (m.t === 'war') return rivOnWar(m);
+    if (rivProtMsg(m)) return;                     // protectorates between the two players (v92)
     if (m.t === 'offer') return rivOnOffer(m);
     if (m.t === 'answer') return rivOnAnswer(m);
     return;
@@ -710,6 +711,7 @@ function mpOnMsg(m) {
   if (m.t === 'snap') return mpRival() ? null : mpApply(m.sv, false);
   if (m.t === 'world') return rivApplyWorld(m);
   if (m.t === 'war') return rivOnWar(m);
+  if (rivProtMsg(m)) return;                       // protectorates between the two players (v92)
   if (m.t === 'offer') return rivOnOffer(m);
   if (m.t === 'answer') return rivOnAnswer(m);
   if (m.t === 'note') return notify(m.title, m.body);

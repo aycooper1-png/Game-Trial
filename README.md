@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v91**).
+stand. It was checked against the code on 2026-12-03 (game version **v92**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v91**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-06, v91)**
+**Where things stand (2026-12-06, v92)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -53,7 +53,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v91**).
   subject (`js/` + `game.js`; proved to play the same), **v89 the freezes, notices that fade, red ! marks,
   learning by doing, raider camps and early events, ten nations**, **v90 settlements styled and roomier
   in each age, new diplomacy (pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations), demands
-  both ways, and protectorates**. v91 took naming settlements out again (owner). Not yet: protectorates between the two human
+  both ways, and protectorates**. v91 took naming settlements out again (owner), v92 added protectorates between the two
   players in Rivals.
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -187,7 +187,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v91**).
 - **Trade travels:** whatever is traded (by you or between nations) is carried by the sender's own tech: porters or carts early on, boats of their era over water, and planes only once they can fly. Over water it waits on the quay for the boat, and with your own ports it goes through them: your haulers carry what you send out to your port, and what you receive lands at your port for them to bring in.
 - **More diplomacy** (v90, a "MORE DIPLOMACY" row on a nation's panel): a **defence pact** (15 minutes: if a third nation attacks either of you, the other declares war on it), a **guarantee of their independence** (20 minutes, for nations weaker than you: whoever attacks them is at war with you), an **embargo** (they stop trading with a nation you name), **exchange technology** (swap one each, or give one away; only what the other can use now), **send a gift** of gold, **denounce them** (they hate you for it; every other nation thinks less of them by how well liked *you* are, and if you're disliked it can even win them sympathy), and **peace with reparations** while at war.
 - **Demands, both ways** (v90): pull your troops back from our border, hand over a border town, break your alliance with…, stop trading with…, join our war against…, share a technology, open your borders. They give way if they fear you enough; strong, unfriendly nations make the same demands of you (give way, or refuse: it may mean war).
-- **Protectorates** (v90): with a nation that likes you (40+) and that you are at least twice as strong as, **offer your protection** on your terms (a tax of 10–90% of their income each minute, and limits: no cannons, no missile launchers, no space program, no alliances, no declaring wars, an army cap, no trade with a nation you name); or **ask for their protection** if they are twice as strong (they name their terms). In a surrender, tick **Keep them as your protectorate** to leave them independent under your rule. The harsher the terms, and the closer they are to your strength, the likelier they **rebel** (the chance shows on their panel). When a protectorate is attacked it **asks you for aid**: the first two times you may wait (it sours them a little), send aid (declare war on the attackers, send troops, send the goods they need) or refuse (that ends it); after that, waiting is no longer an option in that war. A nation beating you badly may offer peace if **you** become its protectorate; you pay its tax and keep its terms, can call on it for help, and can **break free** at any time (it angers them, and may mean war). Protectorates between the two human players in Rivals are not in yet.
+- **Protectorates** (v90): with a nation that likes you (40+) and that you are at least twice as strong as, **offer your protection** on your terms (a tax of 10–90% of their income each minute, and limits: no cannons, no missile launchers, no space program, no alliances, no declaring wars, an army cap, no trade with a nation you name); or **ask for their protection** if they are twice as strong (they name their terms). In a surrender, tick **Keep them as your protectorate** to leave them independent under your rule. The harsher the terms, and the closer they are to your strength, the likelier they **rebel** (the chance shows on their panel). When a protectorate is attacked it **asks you for aid**: the first two times you may wait (it sours them a little), send aid (declare war on the attackers, send troops, send the goods they need) or refuse (that ends it); after that, waiting is no longer an option in that war. A nation beating you badly may offer peace if **you** become its protectorate; you pay its tax and keep its terms, can call on it for help, and can **break free** at any time (it angers them, and may mean war). In Rivals the two players can make protectorates with each other too (v92): the same offer, terms, tax, calls for aid and breaking free.
 
 ### 7. Space
 - **Polar ice caps** at the north and south of the world. **Ice drills** there make rocket fuel; without them, launch pads burn oil.

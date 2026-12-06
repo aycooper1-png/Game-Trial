@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v92 (2026-12-06): protectorates between players
+- In Rivals the two players can make protectorates with each other: offer or ask, agree or decline, the tax arrives
+  each minute, the protectorate can call for aid (wait, send aid, refuse) and can break free.
+
 ## v91 (2026-12-06): naming settlements taken out
 - The owner didn't like it: settlements can no longer be named, and names given in v89–v90 are dropped.
 

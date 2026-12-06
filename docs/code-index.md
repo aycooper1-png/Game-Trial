@@ -9,7 +9,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 3 | `js/03-world-mapgen.js` | 399 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 4 | `js/04-territory.js` | 336 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 5 | `js/05-nations.js` | 821 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
-| 6 | `js/06-diplomacy.js` | 709 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
+| 6 | `js/06-diplomacy.js` | 710 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 7 | `js/07-trade.js` | 796 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 8 | `js/08-roads-paths.js` | 1220 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 9 | `js/09-settlements-buildings.js` | 399 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
@@ -35,11 +35,11 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 29 | `js/29-climate.js` | 1357 | Climate, seasons, weather, disasters and events. |
 | 30 | `js/30-tutorial.js` | 158 | The tutorial. |
 | 31 | `js/31-notices-hud.js` | 500 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
-| 32 | `js/32-multiplayer.js` | 859 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
+| 32 | `js/32-multiplayer.js` | 861 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 33 | `js/33-tech-tree.js` | 203 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 34 | `js/34-raiders-events.js` | 203 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 35 | `js/35-age-styles.js` | 135 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
-| 36 | `js/36-protectorates-diplomacy.js` | 574 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
+| 36 | `js/36-protectorates-diplomacy.js` | 659 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 37 | `game.js` | 172 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
@@ -128,11 +128,11 @@ Diplomacy: opinions between every pair of players, treaties, surrender, asking e
 - line 304: asking every nation at once
 - line 385: what a nation needs (it asks only for these, and seldom)
 - line 397: the diplomacy panel: click a nation
-- line 554: counter-offers
+- line 555: counter-offers
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 48 · `allied` 49 · `ALLIANCE_NAMES` 50 · `makeAlliance` 51 · `joinAlliance` 58 · `styleAdd` 65 · `leaveAlliance` 66 · `callAllies` 76 · `TREATY` 96 · `treaty` 104 · `treatiesWith` 105 · `addTreaty` 106 · `fmtLeft` 110 · `warBegins` 112 · `breakTreaty` 117 · `fearOf` 127 · `warLosing` 129 · `nationWorth` 136 · `sweet` 143 · `aiTreaty` 145 · `signTreaty` 187 · `stepTreaties` 198 · `pactBoost` 214 · `nearYourLand` 216 · `termsValue` 223 · `aiSurrender` 230 · `doSurrender` 243 · `termsDraft` 272 · `surrenderDialog` 273 · `sendSurrender` 296 · `knownNations` 305 · `askAll` 307 · `askAllNow` 315 · `dipResult` 337 · `openDiplomacyAll` 341 · `renderDiplomacyAll` 348 · `aiNeeds` 386 · `dipOf` 398 · `dipDraft` 398 · `opWord` 399 · `openDiplomacy` 400 · `closeDiplomacy` 410 · `renderDiplomacy` 411 · `dipAction` 475 · `envoyTo` 545 · `goldFor` 558 · `withCounter` 559 · `showCounter` 598 · `replyLog` 627 · `COURIER` 628 · `courierAt` 630 · `courierText` 638 · `drawEnvoys` 644 · `stepEnvoys` 654 · `guardedAttack` 688 · `allianceRow` 695
+`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 48 · `allied` 49 · `ALLIANCE_NAMES` 50 · `makeAlliance` 51 · `joinAlliance` 58 · `styleAdd` 65 · `leaveAlliance` 66 · `callAllies` 76 · `TREATY` 96 · `treaty` 104 · `treatiesWith` 105 · `addTreaty` 106 · `fmtLeft` 110 · `warBegins` 112 · `breakTreaty` 117 · `fearOf` 127 · `warLosing` 129 · `nationWorth` 136 · `sweet` 143 · `aiTreaty` 145 · `signTreaty` 187 · `stepTreaties` 198 · `pactBoost` 214 · `nearYourLand` 216 · `termsValue` 223 · `aiSurrender` 230 · `doSurrender` 243 · `termsDraft` 272 · `surrenderDialog` 273 · `sendSurrender` 296 · `knownNations` 305 · `askAll` 307 · `askAllNow` 315 · `dipResult` 337 · `openDiplomacyAll` 341 · `renderDiplomacyAll` 348 · `aiNeeds` 386 · `dipOf` 398 · `dipDraft` 398 · `opWord` 399 · `openDiplomacy` 400 · `closeDiplomacy` 410 · `renderDiplomacy` 411 · `dipAction` 475 · `envoyTo` 546 · `goldFor` 559 · `withCounter` 560 · `showCounter` 599 · `replyLog` 628 · `COURIER` 629 · `courierAt` 631 · `courierText` 639 · `drawEnvoys` 645 · `stepEnvoys` 655 · `guardedAttack` 689 · `allianceRow` 696
 
 ## 7. `js/07-trade.js`
 
@@ -585,12 +585,12 @@ Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, M
 - line 291: starting a multiplayer game (from New map): host one, or join one with a code
 - line 343: the host: snapshots out, orders in
 - line 375: Rivals: two whole players
-- line 727: the friend: lay the host's world over this one
-- line 803: the friend's orders
+- line 729: the friend: lay the host's world over this one
+- line 805: the friend's orders
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 67 · `mpOnData` 71 · `mpPeerOpts` 80 · `MP_NETERR` 86 · `mpUp` 88 · `mpWire` 93 · `mpDrop` 104 · `mpPeer` 114 · `mpDial` 156 · `mpWatch` 167 · `mpConnect` 194 · `mpAwake` 225 · `mpBanner` 232 · `mpLost` 240 · `mpStart` 249 · `mpCodeShown` 266 · `mpJoinScreen` 267 · `mpStatusText` 273 · `mpStatus` 274 · `mpWaitingRoom` 275 · `mpSetup` 292 · `mpHostSetup` 301 · `mpJoinSetup` 319 · `mpJoin` 330 · `mpHost` 337 · `mpSnapshot` 344 · `mpLiveSave` 358 · `MP_DROP` 359 · `mpClean` 360 · `mpLive` 361 · `mpHostTick` 367 · `RIV` 383 · `rivals` 384 · `runsOf` 385 · `eachRun` 386 · `aiRelease` 387 · `setTileTo` 395 · `mirrorBuildings` 407 · `rivDestroyed` 425 · `loseUnits` 433 · `myUnits` 437 · `realmSummary` 438 · `rivWorldMsg` 446 · `rivRealmMsg` 461 · `rivApplyRealm` 470 · `rivApplyWorld` 506 · `rivTick` 538 · `rivStart` 547 · `rivSyncWars` 574 · `rivOnWar` 583 · `RIV_HELD` 592 · `rivGiveBack` 593 · `rivOffer` 600 · `rivOnOffer` 614 · `rivOnAnswer` 634 · `mpOnMsg` 653 · `mpPickNation` 719 · `mpApply` 728 · `mpLight` 751 · `toGuestView` 775 · `MP_ORDERS` 805 · `MP_HOST_ONLY` 808 · `mpRef` 809 · `mpDeref` 819 · `MP_FN` 829 · `mpWrap` 830 · `mpRunCmd` 853
+`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 67 · `mpOnData` 71 · `mpPeerOpts` 80 · `MP_NETERR` 86 · `mpUp` 88 · `mpWire` 93 · `mpDrop` 104 · `mpPeer` 114 · `mpDial` 156 · `mpWatch` 167 · `mpConnect` 194 · `mpAwake` 225 · `mpBanner` 232 · `mpLost` 240 · `mpStart` 249 · `mpCodeShown` 266 · `mpJoinScreen` 267 · `mpStatusText` 273 · `mpStatus` 274 · `mpWaitingRoom` 275 · `mpSetup` 292 · `mpHostSetup` 301 · `mpJoinSetup` 319 · `mpJoin` 330 · `mpHost` 337 · `mpSnapshot` 344 · `mpLiveSave` 358 · `MP_DROP` 359 · `mpClean` 360 · `mpLive` 361 · `mpHostTick` 367 · `RIV` 383 · `rivals` 384 · `runsOf` 385 · `eachRun` 386 · `aiRelease` 387 · `setTileTo` 395 · `mirrorBuildings` 407 · `rivDestroyed` 425 · `loseUnits` 433 · `myUnits` 437 · `realmSummary` 438 · `rivWorldMsg` 446 · `rivRealmMsg` 461 · `rivApplyRealm` 470 · `rivApplyWorld` 506 · `rivTick` 538 · `rivStart` 547 · `rivSyncWars` 574 · `rivOnWar` 583 · `RIV_HELD` 592 · `rivGiveBack` 593 · `rivOffer` 600 · `rivOnOffer` 614 · `rivOnAnswer` 634 · `mpOnMsg` 653 · `mpPickNation` 721 · `mpApply` 730 · `mpLight` 753 · `toGuestView` 777 · `MP_ORDERS` 807 · `MP_HOST_ONLY` 810 · `mpRef` 811 · `mpDeref` 821 · `MP_FN` 831 · `mpWrap` 832 · `mpRunCmd` 855
 
 ## 33. `js/33-tech-tree.js`
 
@@ -640,13 +640,14 @@ More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts
 - line 94: denouncing, gifts, technology exchange, reparations
 - line 148: demands (both ways)
 - line 243: protectorates
-- line 349: calls for aid (owner's rules): the first two times a protectorate asks during a war you may wait (it
-- line 398: agreeing a protectorate
-- line 439: the panel: a row of extra buttons, and what each one does (dipAction routes here)
+- line 352: calls for aid (owner's rules): the first two times a protectorate asks during a war you may wait (it
+- line 401: agreeing a protectorate
+- line 442: the panel: a row of extra buttons, and what each one does (dipAction routes here)
+- line 589: between the two human players in Rivals (v92; owner: "yes" to protectorates there too)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/36-protectorates-diplomacy.js`: `PROT_OP` 12 · `PROT_POWER` 12 · `sidePower` 15 · `powerRatio` 20 · `B` 20 · `popularity` 22 · `aiTreatyMore` 28 · `signTreatyMore` 48 · `tradeBanned` 54 · `pactBusy` 62 · `pactsCall` 63 · `denounce` 97 · `sendGift` 104 · `techsFor` 114 · `aiTechSwap` 115 · `doTechSwap` 124 · `aiPeaceRep` 130 · `doPeaceRep` 137 · `DEMANDS` 149 · `borderTown` 159 · `demandWhy` 166 · `settlementsOfN` 176 · `aiDemand` 178 · `doDemand` 185 · `aiDemandYou` 198 · `keptAway` 239 · `tradeOffWith` 240 · `backedOff` 241 · `LIMITS` 247 · `protList` 254 · `protOf` 255 · `protsBy` 256 · `limText` 257 · `limCount` 258 · `protForbids` 260 · `protStart` 264 · `protEnd` 279 · `protIncome` 284 · `protStep` 285 · `protRebel` 317 · `protDefied` 330 · `protObey` 337 · `aidKey` 352 · `aidCheck` 353 · `aidAsk` 359 · `aidMenu` 370 · `doAid` 385 · `protWhy` 400 · `aiProtAccept` 409 · `protTermsFrom` 416 · `aiForceProt` 425 · `dipMoreHtml` 440 · `pickNation` 458 · `dipMore` 462 · `protLimFrom` 525 · `protLimStr` 526 · `protDialog` 528 · `termsProtHtml` 553 · `termsProtWire` 564 · `protTermsValue` 573
+`js/36-protectorates-diplomacy.js`: `PROT_OP` 12 · `PROT_POWER` 12 · `sidePower` 15 · `powerRatio` 20 · `B` 20 · `popularity` 22 · `aiTreatyMore` 28 · `signTreatyMore` 48 · `tradeBanned` 54 · `pactBusy` 62 · `pactsCall` 63 · `denounce` 97 · `sendGift` 104 · `techsFor` 114 · `aiTechSwap` 115 · `doTechSwap` 124 · `aiPeaceRep` 130 · `doPeaceRep` 137 · `DEMANDS` 149 · `borderTown` 159 · `demandWhy` 166 · `settlementsOfN` 176 · `aiDemand` 178 · `doDemand` 185 · `aiDemandYou` 198 · `keptAway` 239 · `tradeOffWith` 240 · `backedOff` 241 · `LIMITS` 247 · `protList` 254 · `protOf` 255 · `protsBy` 256 · `limText` 257 · `limCount` 258 · `protForbids` 260 · `protStart` 264 · `protEnd` 279 · `protIncome` 284 · `protStep` 285 · `protRebel` 319 · `protDefied` 332 · `protObey` 340 · `aidKey` 355 · `aidCheck` 356 · `aidAsk` 362 · `aidMenu` 373 · `doAid` 388 · `protWhy` 403 · `aiProtAccept` 412 · `protTermsFrom` 419 · `aiForceProt` 428 · `dipMoreHtml` 443 · `pickNation` 461 · `dipMore` 465 · `protLimFrom` 536 · `protLimStr` 537 · `protDialog` 539 · `ptTerms` 559 · `termsProtHtml` 567 · `termsProtWire` 578 · `protTermsValue` 587 · `rivHuman` 594 · `rivProtOffer` 595 · `rivOnProtOffer` 601 · `rivOnProtAnswer` 610 · `rivProtEnd` 618 · `rivProtMsg` 620 · `rivAidAsk` 639 · `rivAidMenu` 646
 
 ## 37. `game.js`
 

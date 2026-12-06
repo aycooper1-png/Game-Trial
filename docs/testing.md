@@ -143,6 +143,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v92: `r57rivprot` (Rivals, two tabs: the host offers protection, the friend agrees, both games hold it; the friend's
+    tax reaches the host; a call for aid offers send / wait / refuse; breaking free ends it in both).
   - v90: `r55age` (15% more room per age for you and a nation, the new-age notice, the age's picture used once made,
     pictures of one town in three ages), `r56dip` (the panel's new options; a defence pact drawing you into a war; a
     guarantee; an embargo blocking trade; denouncing weighted by popularity; a gift; a technology swap; a nation giving way

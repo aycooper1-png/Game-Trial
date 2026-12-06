@@ -48,7 +48,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-06 (v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
+Last updated: 2026-12-06 (v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
 ---
 
@@ -305,7 +305,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   reparations; 7 demands both ways (all, owner); protectorates: agreed when friendly (40+) and 2× stronger, or kept after a
   surrender; tax 10–90% (owner), limits, rebellion likelier with harsh terms and a close balance of power (owner); aid:
   wait / send / refuse twice, then no waiting in that war, refusing ends it (owner); you can be one (forced after losing,
-  or agreed) and may defy or break free (owner). Not yet between the two humans in Rivals.
+  or agreed) and may defy or break free (owner); between the two humans in Rivals too (v92). Naming settlements: removed
+  (owner, v91).
 
 **Research and the university** (decisions: round 30 parts 6 and 7, v84, v88)
 - Research is 2.5× slower; Mechanics and everything after it needs the one university (unlocked by Irrigation), for you

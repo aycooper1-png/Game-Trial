@@ -496,7 +496,8 @@ function dipAction(n, act, tx, ty) {
       rivOffer('trade', { give, ask }); dipDraft = { give: { res: {}, towns: [] }, ask: { res: {}, towns: [] } };
       return say2({ accept: true, why: 'Offer sent: they decide.' });
     }
-    if (!['war', 'attack', 'expand'].includes(act)) return say2({ accept: false, why: `${n.short} is another player: offer peace or a trade, or go to war.` });
+    if (act === 'protask' || act.startsWith('prot:')) { const envoy0 = () => {}; if (dipMore(n, act, say2, envoy0)) return; }   // protectorates between players (v92)
+    if (!['war', 'attack', 'expand'].includes(act)) return say2({ accept: false, why: `${n.short} is another player: offer peace or a trade, a protectorate, or go to war.` });
   }
   // a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later
   const envoy = (label, decide, then) => say2(envoyTo(n, label, decide, then));

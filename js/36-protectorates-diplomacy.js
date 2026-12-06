@@ -288,6 +288,7 @@ function protStep() {
     p.next = game.time + 60;
     const live = id => id === 'P' ? game.countries.some(c => c.alive) : game.nations[id] && game.nations[id].alive && game.nations[id].tiles;
     if (!live(p.r) || !live(p.s)) { protEnd(p, `${p.s === 'P' ? 'You are' : shortOf(p.s) + ' is'} no longer anyone's protectorate: ${!live(p.r) ? 'its ruler is gone' : 'it is gone'}.`); continue; }
+    if (p.r === 'P' && rivHuman(p.s)) continue;     // the other player's own game pays its tax (Rivals)
     if (p.s !== 'P') {                             // a nation pays: gold first, then goods
       const n = game.nations[p.s], due = protIncome(n) * p.tax, goods = {};
       let left = due;
@@ -303,7 +304,8 @@ function protStep() {
         const k = Math.floor(Math.min(Math.max(0, c.res[r]), Math.max(0, (c.prod || {})[r] || 0) * 60 * p.tax));
         if (k >= 1) { c.res[r] -= k; paid[r] = (paid[r] || 0) + k; }
       }
-      for (const r in paid) { if (r === 'iron') R.iron = (R.iron || 0) + paid[r]; else R.stock[r] = (R.stock[r] || 0) + paid[r]; }
+      if (rivHuman(p.r)) { if (boxSum(paid)) mpSend({ t: 'tax', res: paid }); }   // to the other player (Rivals)
+      else for (const r in paid) { if (r === 'iron') R.iron = (R.iron || 0) + paid[r]; else R.stock[r] = (R.stock[r] || 0) + paid[r]; }
       if (boxSum(paid)) notify(`📜 Tax to ${R.short}`, `As their protectorate you paid ${costText(paid)} (${Math.round(p.tax * 100)}% of this minute's income).`);
       if (p.lim.army && totalUnits() > p.lim.army) {
         if (!p.warned) { p.warned = game.time; notify(`📜 ${R.short}: your army is too big`, `Your terms allow ${p.lim.army} troops; you have ${Math.floor(totalUnits())}. Within a minute ${R.short} will take it as defiance.`); }
@@ -329,6 +331,7 @@ function protRebel(p) {
 // you broke your protector's terms (or broke free): the protectorate ends, they are angry, and may fight
 function protDefied(p, what) {
   const R = game.nations[p.r];
+  if (rivHuman(p.r)) { protEnd(p, `You defied ${R.full} by ${what}: you are no longer its protectorate.`); rivProtEnd(`Your protectorate broke free of your rule (${what}).`); return; }
   protEnd(p, `You defied ${R.full} by ${what}: you are no longer its protectorate.`);
   addOp('P', R.id, p.kind === 'friendly' ? -20 : -35);
   if (MODE().war && Math.random() < (p.kind === 'friendly' ? 0.2 : 0.5) && !R.hostile) { setWar('P', R.id, true); R.warSince = game.time; callAllies('P', R.id); notify(`⚔ ${R.short} declares war`, `${R.full} will not stand for your defiance.`); }
@@ -402,7 +405,7 @@ function protWhy(ruler, sub) {
   if (other.hostile) return 'Not while you are at war.';
   if (protOf(sub)) return `${sub === 'P' ? 'You are' : sn.short + ' is'} already a protectorate.`;
   if (protOf(ruler)) return `${ruler === 'P' ? 'You are' : rn.short + ' is'} a protectorate itself.`;
-  if (getOp('P', other.id) < PROT_OP) return `You must be on better terms first (opinion ${Math.round(getOp('P', other.id))}, at least ${PROT_OP}).`;
+  if (!other.human && getOp('P', other.id) < PROT_OP) return `You must be on better terms first (opinion ${Math.round(getOp('P', other.id))}, at least ${PROT_OP}).`;
   if (powerRatio(ruler, sub) < PROT_POWER) return `${ruler === 'P' ? 'You are' : rn.short + ' is'} not strong enough for that (at least ${PROT_POWER}× the other's strength).`;
   return '';
 }
@@ -492,6 +495,14 @@ function dipMore(n, act, say2, envoy) {
   if (a === 'dem') { const foe = c != null ? +c : null, why = demandWhy(n, b, foe); if (why) { say2({ accept: false, why }); return true; }
     envoy(`Demanding: ${DEMANDS[b].short}${foe != null ? ` (${shortOf(foe)})` : ''}`, () => { const r = aiDemand(n, b, foe); if (r.accept) doDemand(n, b, foe); else addOp('P', n.id, -5); return r; }, 'They comply.'); return true; }
   if (a === 'protask') { protDialog(n); return true; }
+  if (a === 'prot' && rivHuman(n.id)) {           // the other player (Rivals): offers and endings go to their game
+    if (b === 'offer') say2(rivProtOffer(n, 'ruler', clamp((+c || 10) / 100, 0.1, 0.9), protLimFrom(d)));
+    else if (b === 'ask') say2(rivProtOffer(n, 'sub', clamp((+c || 10) / 100, 0.1, 0.9), protLimFrom(d)));
+    else if (b === 'release') { const p = protOf(n.id); if (p && p.r === 'P') { protEnd(p, `You released ${n.full}.`); rivProtEnd('Your ruler has released you: you are fully independent again.'); } say2({ accept: true, why: `${n.short} is free.` }); }
+    else if (b === 'free') { const p = protOf('P'); if (p && p.r === n.id) protDefied(p, 'breaking free'); say2({ accept: true, why: 'You are your own master again.' }); }
+    else if (b === 'help') { mpSend({ t: 'aidAsk' }); say2({ accept: true, why: 'Your call for aid is on its way.' }); }
+    return true;
+  }
   if (a === 'prot') {
     if (b === 'offer') {                           // prot:offer:tax:limits
       const tax = clamp((+c || 10) / 100, 0.1, 0.9), lim = protLimFrom(d);
@@ -534,20 +545,23 @@ function protDialog(n) {
   const others = game.nations.filter(m => m.alive && m.tiles && m.id !== n.id);
   showModal(`<div class="md-title">📜 Protectorate with ${n.short}</div><div class="md-body">
     <b>Offer them your protection</b> (they must like you, ${PROT_OP}+, and you must be ${PROT_POWER}× their strength): they pay a share of their income each minute, and you must come to their aid.
-    ${offerWhy ? `<div class="r" style="font-size:12px">${offerWhy}</div>` : `<div style="margin:6px 0">Tax <input id="pt-tax" type="range" min="10" max="90" step="5" value="15" oninput="document.getElementById('pt-taxv').textContent=this.value+'%'"> <b id="pt-taxv">15%</b><br>
+    ${offerWhy && !(n.human && !askWhy) ? `<div class="r" style="font-size:12px">${offerWhy}</div>` : `${offerWhy ? `<div class="r" style="font-size:12px">${offerWhy}</div><div class="d" style="font-size:12px">The terms below are the ones you offer to accept:</div>` : ''}<div style="margin:6px 0">Tax <input id="pt-tax" type="range" min="10" max="90" step="5" value="15" oninput="document.getElementById('pt-taxv').textContent=this.value+'%'"> <b id="pt-taxv">15%</b><br>
     ${Object.entries(LIMITS).map(([k, L]) => `<label class="dp-town"><input type="checkbox" data-lim="${k}"> ${L.name}</label>`).join('')}
     <label class="dp-town">Army of at most <input id="pt-army" type="number" min="0" step="5" class="dp-small" placeholder="no cap"></label>
     <label class="dp-town">No trade with <select id="pt-trade"><option value="">(anyone allowed)</option>${others.map(m => `<option value="${m.id}">${m.short}</option>`).join('')}</select></label>
     <span class="d" style="font-size:11px">Heavier terms are harder to agree, and a harsh rule makes a protectorate likelier to rebel.</span></div>`}
     <hr style="border-color:#2a3446"><b>Ask for their protection</b> (the same conditions, the other way round): they name their terms.
-    ${askWhy ? `<div class="r" style="font-size:12px">${askWhy}</div>` : ''}</div>`,
-    [...(offerWhy ? [] : [{ label: 'Offer protection', cls: 'go', act: () => {
-      const tax = +(($('pt-tax') || {}).value || 15), lim = { trade: [] };
-      document.querySelectorAll('[data-lim]').forEach(el => { if (el.checked) lim[el.dataset.lim] = true; });
-      const army = Math.floor(+(($('pt-army') || {}).value) || 0); if (army > 0) lim.army = army;
-      const tr = ($('pt-trade') || {}).value; if (tr !== '' && tr != null) lim.trade.push(+tr);
-      dipAction(n, `prot:offer:${tax}:${protLimStr(lim)}`);
-    } }]), ...(askWhy ? [] : [{ label: 'Ask for protection', act: () => dipAction(n, 'prot:ask') }]), { label: 'Close', act: () => {} }]);
+    ${askWhy ? `<div class="r" style="font-size:12px">${askWhy}</div>` : n.human ? '<div class="d" style="font-size:12px">Another player: they see your terms and decide.</div>' : ''}</div>`,
+    [...(offerWhy ? [] : [{ label: 'Offer protection', cls: 'go', act: () => dipAction(n, `prot:offer:${ptTerms()}`) }]),
+      ...(askWhy ? [] : [{ label: 'Ask for protection', act: () => dipAction(n, n.human ? `prot:ask:${ptTerms()}` : 'prot:ask') }]), { label: 'Close', act: () => {} }]);
+}
+// the terms filled in on the protectorate dialog, as words for dipAction: tax:limits
+function ptTerms() {
+  const tax = +(($('pt-tax') || {}).value || 15), lim = { trade: [] };
+  document.querySelectorAll('[data-lim]').forEach(el => { if (el.checked) lim[el.dataset.lim] = true; });
+  const army = Math.floor(+(($('pt-army') || {}).value) || 0); if (army > 0) lim.army = army;
+  const tr = ($('pt-trade') || {}).value; if (tr !== '' && tr != null) lim.trade.push(+tr);
+  return `${tax}:${protLimStr(lim)}`;
 }
 // the surrender dialog's extra: keep them as a protectorate (terms: tax and limits); filled by surrenderDialog
 function termsProtHtml(one) {
@@ -571,3 +585,74 @@ function termsProtWire() {
 }
 // how heavy keeping them as a protectorate weighs in the surrender terms
 const protTermsValue = (n, P) => (P && P.on ? nationWorth(n) * (0.25 + P.tax / 100 * 0.6 + 0.05 * limCount(P.lim)) : 0);
+
+// ---------- between the two human players in Rivals (v92; owner: "yes" to protectorates there too) ----------
+// Each player's game keeps its own copy of the arrangement (the other player is the nation MP.nid in it): the ruler's
+// copy says { r: 'P', s: MP.nid }, the protectorate's { r: MP.nid, s: 'P' }. Offers and answers, the tax, calls for aid
+// and endings travel as messages. Humans decide for themselves: no opinion needed (only the 2× strength rule), no
+// rebellion dice (the protectorate breaks free when it chooses), and "wait" costs nothing but time.
+const rivHuman = id => id !== 'P' && !!(game.nations[id] && game.nations[id].human) && rivals();
+function rivProtOffer(n, role, tax, lim) {         // role 'ruler': you would rule them; 'sub': you ask to be ruled
+  const why = role === 'ruler' ? protWhy('P', n.id) : protWhy(n.id, 'P');
+  if (why) return { accept: false, why };
+  mpSend({ t: 'offer', kind: 'prot', offer: { role, tax, lim } });
+  return { accept: true, why: 'Offer sent: they decide.' };
+}
+function rivOnProtOffer(m) {                       // their offer reaches you
+  const n = game.nations[MP.nid], o = m.offer, theyRule = o.role === 'ruler';
+  const text = theyRule ? `${n.short} offers you its protection: you would pay ${Math.round(o.tax * 100)}% of your income each minute and accept: ${limText(o.lim)}.`
+    : `${n.short} asks to become your protectorate, paying you ${Math.round(o.tax * 100)}% of its income each minute, on these terms: ${limText(o.lim)}.`;
+  offerTo(n, 'a protectorate?', text, () => {
+    if (theyRule) protStart(n.id, 'P', o.tax, o.lim, 'friendly'); else protStart('P', n.id, o.tax, o.lim, 'friendly');
+    mpSend({ t: 'answer', kind: 'prot', yes: true, offer: o });
+  }, () => mpSend({ t: 'answer', kind: 'prot', yes: false }), 'Agree', 'Decline');
+}
+function rivOnProtAnswer(m) {
+  const n = game.nations[MP.nid];
+  if (!m.yes) return notify(`${n.short} said no`, 'They turned down the protectorate.');
+  const o = m.offer;
+  if (o.role === 'ruler') protStart('P', n.id, o.tax, o.lim, 'friendly'); else protStart(n.id, 'P', o.tax, o.lim, 'friendly');
+  notify(`📜 ${n.short} agreed`, o.role === 'ruler' ? `${n.short} is your protectorate: tax ${Math.round(o.tax * 100)}%, ${limText(o.lim)}.` : `You are under ${n.short}'s protection: tax ${Math.round(o.tax * 100)}%, ${limText(o.lim)}.`);
+}
+// the other player's game is told when it ends (released, broke free, refused aid)
+function rivProtEnd(why) { mpSend({ t: 'protEnd', why }); }
+// messages about protectorates (from mpOnMsg, either side): true when handled
+function rivProtMsg(m) {
+  const n = game.nations[MP.nid];
+  if (!n) return false;
+  if (m.t === 'offer' && m.kind === 'prot') { rivOnProtOffer(m); return true; }
+  if (m.t === 'answer' && m.kind === 'prot') { rivOnProtAnswer(m); return true; }
+  if (m.t === 'protEnd') { const p = protList().find(q => q.r === n.id || q.s === n.id); if (p) protEnd(p, m.why || `The protectorate with ${n.short} has ended.`); return true; }
+  if (m.t === 'tax') { const C = activeCountry(); if (C && m.res) { storeIn(C, m.res); notify(`📜 Tax from ${n.short}`, `Your protectorate paid ${costText(m.res)}.`); } return true; }
+  if (m.t === 'aidAsk') { const p = protOf(n.id); if (p && p.r === 'P') rivAidAsk(p); return true; }
+  if (m.t === 'aid') {
+    const C = activeCountry(), g = garrisons().filter(q => owner[q.i])[0];
+    if (m.troops && g) g.units = (g.units || 0) + m.troops;
+    if (C && m.res && boxSum(m.res)) storeIn(C, m.res);
+    notify(`🛡 Aid from ${n.short}`, `${m.troops ? `${m.troops} troops` : ''}${m.troops && boxSum(m.res || {}) ? ' and ' : ''}${boxSum(m.res || {}) ? costText(m.res) : ''}${m.troops || boxSum(m.res || {}) ? ' arrived' : `${n.short} will wait for now`}.`);
+    return true;
+  }
+  if (m.t === 'aidNo') { const p = protOf('P'); if (p) protEnd(p, `${n.short} refused to help you: you are no longer its protectorate.`); return true; }
+  return false;
+}
+// the protectorate player calls its ruler (prot:help); the ruler gets wait / send aid / refuse, as with a nation
+function rivAidAsk(p) {
+  const n = game.nations[p.s], key = 'human', k = (p.asks[key] || 0) + 1; p.asks[key] = k;
+  const btns = [{ label: 'Send aid…', cls: 'go', act: () => rivAidMenu(p) }];
+  if (k <= 2) btns.push({ label: 'Wait', act: () => mpSend({ t: 'aid', troops: 0, res: {} }) });
+  btns.push({ label: 'Refuse', act: () => { protEnd(p, `You refused to help ${n.short}: it is no longer your protectorate.`); mpSend({ t: 'aidNo' }); } });
+  notify(`🛡 ${n.short} asks for your help`, `Your protectorate ${n.full} is at war and asks its ruler for aid${k > 2 ? ' (it will not take “wait” again)' : ''}.`, btns);
+}
+function rivAidMenu(p) {
+  const n = game.nations[p.s], g = garrisons().filter(b => owner[b.i] && (b.units || 0) >= 2)[0], C = activeCountry();
+  const res = ['iron', 'wheat', 'wood', 'stone'].filter(r => resKnown(r));
+  showModal(`<div class="md-title">Aid for ${n.short}</div><div class="md-body"><div class="lbl">SEND TROOPS</div>${g ? `<input id="ra-t" type="number" min="0" max="${Math.floor(g.units) - 1}" value="${Math.min(20, Math.floor(g.units / 2))}"> of ${Math.floor(g.units)}` : '<span class="d">No troops to spare.</span>'}
+    <div class="lbl" style="margin-top:8px">SEND GOODS</div>${res.map(r => `<label class="tm-f"><span>${r}</span><input type="number" min="0" step="10" data-rar="${r}" placeholder="0"></label>`).join('')}</div>`,
+    [{ label: 'Send', cls: 'go', act: () => {
+      const t = g ? Math.min(Math.floor(g.units) - 1, Math.max(0, Math.floor(+(($('ra-t') || {}).value) || 0))) : 0, gs = {};
+      document.querySelectorAll('[data-rar]').forEach(el => { const q = Math.min(Math.floor(+el.value || 0), Math.max(0, C.res[el.dataset.rar] || 0)); if (q > 0) { gs[el.dataset.rar] = q; C.res[el.dataset.rar] -= q; } });
+      if (g && t > 0) g.units -= t;
+      mpSend({ t: 'aid', troops: t, res: gs });
+      toast(`Aid sent to ${n.short}.`);
+    } }, { label: 'Close', act: () => {} }]);
+}

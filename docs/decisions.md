@@ -1347,8 +1347,10 @@ opinion (shown on their panel); aid: asked when attacked and every 2 min of a wa
 refuse ends it −25), aid = declare war on the attackers, troops from your nearest garrison, the goods they need;
 a nation ruler defends its protectorate 60% of the time; forbidden buildings are removed when a subject protectorate
 starts; as a protectorate you are asked before you defy (single player; in multiplayer it just happens), and defying
-ends it (−20 friendly / −35, and 20% / 50% war). **Not built:** protectorates between the two human players in Rivals
-(the other human can still only be offered peace or trade), and protectorates between computer nations.
+ends it (−20 friendly / −35, and 20% / 50% war). **v92: protectorates between the two human players in Rivals** (each
+game keeps a mirror; offers, answers, tax, calls for aid and endings go as messages; only the 2× strength rule applies
+between humans, no opinion; no rebellion dice: the protectorate player breaks free when they choose; "wait" costs
+nothing). **Not built:** protectorates between computer nations.
 
 ## Choosing research, the in-game tech tree, the code by subject (2026-12-03, v88)
 The owner: **"You can let players choose what to research, it should be a sideways tech tree moving left to right and

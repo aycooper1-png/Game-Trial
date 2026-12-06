@@ -425,6 +425,11 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `PROT_OP` 40, `PROT_POWER` 2. Nations: a bound nation (`backedOff`, or a protectorate either way) doesn't declare war on
     you; a protectorate with the war limit (or against its ruler) starts no war; with the ally limit forms no alliance;
     with the space limit puts up no station. Promises saved as `promises` (`peaceWith`, `noTradeP`, `backoffN`).
+  - *Between the two players in Rivals (v92):* `rivHuman(id)`, `rivProtOffer(n, role, tax, lim)`, `rivOnProtOffer`,
+    `rivOnProtAnswer`, `rivProtEnd(why)`, `rivProtMsg(m)` (from `mpOnMsg` on both sides: `offer`/`answer` of kind `prot`,
+    `protEnd`, `tax`, `aidAsk`, `aid`, `aidNo`), `rivAidAsk`, `rivAidMenu`, `ptTerms()` (the dialog's terms as `tax:limits`);
+    `protStep` skips a human protectorate's tax on the ruler's side (its own game pays and sends it); `protWhy` skips the
+    opinion rule for a human. The Rivals branch of `dipAction` lets `protask` and `prot:*` through.
 - **v89 (freezes, notices, early ages):**
   - *Frame pacing* (`start` in `game.js`): `stepMs`, `drawMs` (smoothed), `busyMs` = their sum; `drawEvery` = 1, 2 or 3 (busy
     over 26 / 45 ms); the map is drawn only every `drawEvery` frames unless `lively` (a touch, drag, wheel or key in the last
