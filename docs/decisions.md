@@ -1610,3 +1610,16 @@ a notice**.
 - **Follow-up (owner, 2026-12-07, after v97):** "I want it to be 85% terraformed before not having to look at the water
   resource anymore and not having to have it transported." Built in v98: Aries needs water until it is **85%** terraformed
   (`WET_ARIES`); its weather still turns Earth-like at 40% as before.
+
+## The Build menu's kinds (2026-12-07, v99)
+Owner: "Please make the building menu more streamlined with options up top for just looking at one type of building (ie
+energy or space etc) or for looking at all of them like you can now. These options will be indicated by small buttons
+below the technology area. There will be an all button followed by a bunch of buttons with little icons for each
+different type of building and when you press on those, the buildings in those categories will show up." Answers: (1)
+**it opens on All every time**; (2) icons "like a little energy icon for energy or a pickaxe icon for resources etc,
+figure it out and make it look good"; (3) **locked buildings still show** in each kind; (4) empty kinds: left to the AI.
+*Built (AI's choices):* a row under the research box: All, then Housing (a house), Food (wheat), Resources (a pickaxe),
+Transport (a wheel), Military (a shield), Energy (a bolt), Computing (a chip), Space (a rocket), Crafting (a wrench), each
+an icon with its name in small letters; the chosen one is gold; the row scrolls sideways on a phone and keeps the chosen
+one in view; a kind with nothing unlocked yet is dimmed but can still be tapped (to see what is coming).
+

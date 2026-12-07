@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v98**).
+stand. It was checked against the code on 2026-12-03 (game version **v99**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v98**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-07, v98)**
+**Where things stand (2026-12-07, v99)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v98**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed. After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -107,6 +107,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v98**).
 - Gold you mine goes straight into research.
 
 ### 2. Build and Command
+- **The Build menu by kind** (v99): under the research box, **All** and then a small icon for each kind of building (Housing, Food, Resources, Transport, Military, Energy, Computing, Space, Crafting). Tap one to see only that kind (locked ones too, with what they need); the menu opens on All every time.
 - **Build:** pick a building, tap or click the map to place it, drag it if you like, then **Confirm**.
 - **Command:** click past your border to spend people on free land. Click a nation to open **diplomacy**; in Attack mode, clicking a nation in reach sends your troops.
 - **Your buildings:** click one to see what it's doing: connect it to a road, build a wall, upgrade it, buy vehicles, fly a rocket.

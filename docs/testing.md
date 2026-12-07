@@ -143,6 +143,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v99: `r64bmfilter` (the Build menu's kinds, phone and desktop: All then one per kind under the research box; one kind
+    alone, locked ones included; Crafting; back on All when reopened).
   - v97: `r63water` (on `owner-lag`: the two water techs given to an older game with colonies; 25 minutes of water on the
     Moon and Aries; -- -- at home and rocket fuel in MATERIALS; recyclers; thirst; ice drills' fuel hauled to the pads'
     stores; a pad with an empty store can't fuel, with fuel it does; the pad card; melters only on polar ice; saving the

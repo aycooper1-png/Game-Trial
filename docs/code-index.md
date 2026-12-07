@@ -26,7 +26,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 20 | `js/20-worlds.js` | 473 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 21 | `js/21-space.js` | 1673 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 22 | `js/22-input-camera.js` | 561 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
-| 23 | `js/23-hud-menus-cards.js` | 386 | The HUD: icons, Build and Command modes, the build menu, building cards. |
+| 23 | `js/23-hud-menus-cards.js` | 419 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 24 | `js/24-computing-cais.js` | 656 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 25 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
 | 26 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
@@ -437,11 +437,11 @@ The HUD: icons, Build and Command modes, the build menu, building cards.
 - line 6: HUD
 - line 99: modes: Build (place buildings) and Command (expand, attack, expeditions, fire)
 - line 201: the build menu: research in progress, and every building (locked ones show the tech they need)
-- line 325: one of your buildings: tap it (in Command mode) to see it and act on it
+- line 358: one of your buildings: tap it (in Command mode) to see it and act on it
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 100 · `setCmd` 105 · `setTool` 115 · `confirmGhost` 144 · `domainCount` 156 · `shortLine` 162 · `updateConfirm` 172 · `buildOpen` 202 · `cmdOpen` 202 · `toggleBuildMenu` 203 · `toggleCmdMenu` 209 · `researchHtml` 215 · `renderBuildMenu` 233 · `updateCmdMenu` 283 · `roadTouch` 328 · `y` 328 · `isConnected` 329 · `roadStop` 331 · `connectPlan` 342 · `connectToRoad` 371
+`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 100 · `setCmd` 105 · `setTool` 115 · `confirmGhost` 144 · `domainCount` 156 · `shortLine` 162 · `updateConfirm` 172 · `buildOpen` 202 · `cmdOpen` 202 · `toggleBuildMenu` 203 · `toggleCmdMenu` 211 · `researchHtml` 217 · `bmKind` 239 · `BM_ICON` 240 · `bmFilterRow` 252 · `renderBuildMenu` 263 · `updateCmdMenu` 316 · `roadTouch` 361 · `y` 361 · `isConnected` 362 · `roadStop` 364 · `connectPlan` 375 · `connectToRoad` 404
 
 ## 24. `js/24-computing-cais.js`
 

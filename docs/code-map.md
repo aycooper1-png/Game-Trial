@@ -787,6 +787,12 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   - **When you add a player action, add it to `MP_ORDERS`** (unless it is host-only), and check it works for the
     guest in both modes.
 
+### The Build menu's kinds (v99, `js/23-hud-menus-cards.js`)
+- `#bm-filter` (in `index.html`, between `#research-box` and `#bm-grid`), `bmKind` (null = All; reset when the menu opens,
+  in `toggleBuildMenu`), `BM_ICON` (24 × 24 SVG per kind, `currentColor`), `bmFilterRow()` (called by `renderBuildMenu`,
+  which skips the other kinds and Crafting when one is chosen). Styles `.bmf`, `.bmf.on`, `.bmf.dim` (end of `style.css`).
+  Test: `tests/r64bmfilter.mjs`.
+
 ### Water and rocket fuel (v97, `js/40-water.js`)
 - **Resources:** `rfuel` (rocket fuel) and `water` were added to `RESOURCES`, `resBox`, `CFG.storage`, `PRICE`, `RES_ICON`
   (`fuelI`, `waterI`), `RES_COLOR`; `resKnown` returns false for both, so they never appear in trade, diplomacy or surrender

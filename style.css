@@ -917,3 +917,16 @@ body.tt-on #toast { display: none; }   /* short messages would cover the tree's 
 .pst svg { flex: none; }
 .pst-bar { flex: 1; max-width: 140px; height: 6px; border-radius: 3px; background: #ffffff1a; overflow: hidden; }
 .pst-bar i { display: block; height: 100%; }
+
+/* v99: the Build menu's kinds: All, then a small icon for each kind of building */
+#bm-filter { display: flex; gap: 6px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 0 0 10px; margin: -2px 0 6px; border-bottom: 1px solid #263248; }
+#bm-filter::-webkit-scrollbar { display: none; }
+.bmf { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 50px; height: 46px; padding: 3px 6px; border-radius: 11px;
+  border: 1px solid #2f3d55; background: #18202e; color: #b9c6d8; font: inherit; font-size: 9.5px; font-weight: 700; letter-spacing: 0.2px; cursor: pointer; }
+.bmf svg { display: block; }
+.bmf.all { font-size: 13px; font-weight: 800; min-width: 46px; letter-spacing: 0.5px; }
+.bmf:hover { border-color: #4a6a94; color: #e6eef8; }
+.bmf.on { background: var(--accent, #f2c14e); border-color: var(--accent, #f2c14e); color: #1a1505; }
+.bmf.dim { opacity: 0.45; }
+.bmf.dim.on { opacity: 1; }
+@media (max-width: 760px) { .bmf { min-width: 44px; height: 42px; font-size: 8.5px; padding: 2px 4px; } }

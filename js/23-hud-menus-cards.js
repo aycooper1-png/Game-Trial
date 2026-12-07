@@ -201,7 +201,9 @@ function updateConfirm() {
 // ---------- the build menu: research in progress, and every building (locked ones show the tech they need) ----------
 let buildOpen = false, cmdOpen = false;
 function toggleBuildMenu(force) {
+  const was = buildOpen;
   buildOpen = force === undefined ? !buildOpen : force;
+  if (buildOpen && !was) bmKind = null;            // it always opens on All (owner, v99)
   $('buildmenu').classList.toggle('show', buildOpen);
   if (buildOpen) { renderBuildMenu(); toggleCmdMenu(false, true); setAiming(false); closeDiplomacy(); showBuildingCard(null); }
   setMode(game.mode);
@@ -230,6 +232,34 @@ function researchHtml() {
     <div class="rs-what">${techSummary(t.id)}</div>
     <div class="rs-why">${fmtNum(RS.rate * 60)} points a minute from your ${fmtNum(game.population)} people${stationPeople() >= 1 ? ` and ${fmtNum(stationPeople())} in space` : ""}${RS.gold > 0 ? ` + ${fmtNum(RS.gold * 60)} from gold` : ''}.</div>${line}${open}`;
 }
+// v99 (owner, 2026-12-07: "make the building menu more streamlined with options up top for just looking at one type of
+// building ... small buttons below the technology area. There will be an all button followed by a bunch of buttons with
+// little icons for each different type of building"): All, then one small icon per kind; opens on All every time (owner);
+// locked buildings still show in each kind (owner); a kind with nothing unlocked yet is dimmed, still tappable (AI's choice).
+let bmKind = null;
+const BM_ICON = {                                  // little icons, drawn for the game (24 × 24)
+  Housing: '<path d="M4 11.5 L12 4.5 L20 11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 10.5 V19.5 H17.5 V10.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10.3" y="14" width="3.4" height="5.5" fill="currentColor"/>',
+  Food: '<path d="M12 21 V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="9.6" cy="9" rx="1.7" ry="3" transform="rotate(-28 9.6 9)"/><ellipse cx="14.4" cy="9" rx="1.7" ry="3" transform="rotate(28 14.4 9)"/><ellipse cx="9.6" cy="13.6" rx="1.7" ry="3" transform="rotate(-28 9.6 13.6)"/><ellipse cx="14.4" cy="13.6" rx="1.7" ry="3" transform="rotate(28 14.4 13.6)"/><ellipse cx="12" cy="4.6" rx="1.5" ry="2.6"/></g>',
+  Resources: '<g transform="rotate(-40 12 12)"><path d="M3.5 9.5 Q12 3 20.5 9.5 Q12 6.2 3.5 9.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5 L12 21.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></g>',
+  Transport: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 4.5 V19.5 M4.5 12 H19.5 M6.7 6.7 L17.3 17.3 M17.3 6.7 L6.7 17.3" stroke="currentColor" stroke-width="1.3"/>',
+  Military: '<path d="M12 3.5 L19 6 V11.5 C19 16 15.8 19 12 20.5 C8.2 19 5 16 5 11.5 V6 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9 L15 15 M15 9 L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  Energy: '<path d="M13.5 2.5 L5.5 13.5 H11 L9.8 21.5 L18.5 10 H13 Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>',
+  Computing: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="9.6" y="9.6" width="4.8" height="4.8" fill="currentColor"/><path d="M9.5 3.5 V6.5 M14.5 3.5 V6.5 M9.5 17.5 V20.5 M14.5 17.5 V20.5 M3.5 9.5 H6.5 M3.5 14.5 H6.5 M17.5 9.5 H20.5 M17.5 14.5 H20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  Space: '<path d="M12 2.5 C15.5 5.5 16.5 10 15.5 15 H8.5 C7.5 10 8.5 5.5 12 2.5 Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="12" cy="9" r="1.7" fill="currentColor"/><path d="M8.5 12.5 L5.5 16.5 L8.8 16 M15.5 12.5 L18.5 16.5 L15.2 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10.5 17.5 L12 21.5 L13.5 17.5" fill="currentColor"/>',
+  Crafting: '<path d="M14.5 4.5 A4 4 0 0 0 10 9.5 L4 15.5 L6.5 18 L12.5 12 A4 4 0 0 0 17.5 7.5 L15 10 L13 9 L12.5 7 Z" fill="currentColor"/><path d="M14 14 L19.5 19.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+};
+// the row of kinds under the research box
+function bmFilterRow() {
+  const row = $('bm-filter');
+  if (!row) return;
+  const sx = row.scrollLeft;
+  const kinds = [...CATEGORIES.filter(c => Object.values(CFG.buildings).some(b => b.cat === c)), 'Crafting'];
+  const anyOpen = c => c === 'Crafting' ? Object.values(CRAFTS).some(K => game.research.done.has(K.tech)) : Object.keys(CFG.buildings).some(t => CFG.buildings[t].cat === c && isUnlocked(t));
+  row.innerHTML = `<button class="bmf all${bmKind ? '' : ' on'}" data-k="" role="tab" aria-selected="${!bmKind}">All</button>` +
+    kinds.map(c => `<button class="bmf${bmKind === c ? ' on' : ''}${anyOpen(c) ? '' : ' dim'}" data-k="${c}" role="tab" aria-selected="${bmKind === c}" title="${c}${anyOpen(c) ? '' : ' (nothing unlocked yet)'}" aria-label="${c}"><svg viewBox="0 0 24 24" width="18" height="18">${BM_ICON[c] || ''}</svg><span>${c}</span></button>`).join('');
+  row.scrollLeft = sx; const onB = row.querySelector('.bmf.on'); if (onB && (onB.offsetLeft < row.scrollLeft || onB.offsetLeft + onB.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = onB.offsetLeft - 8;   // the chosen one stays in view
+  for (const b of row.querySelectorAll('.bmf')) b.addEventListener('click', e => { e.stopPropagation(); bmKind = b.dataset.k || null; renderBuildMenu(); $('bm-grid').scrollTop = 0; const sh = $('buildmenu'); if (sh.scrollTop > row.offsetTop) sh.scrollTop = row.offsetTop - 8; });
+}
 function renderBuildMenu() {
   const C = activeCountry();
   $('bm-sub').textContent = C ? (domainCount() > 1 ? `Building in ${C.short}: it pays, or you can import the rest from your other territories` : `Building in ${C.short}: it pays for what you build`) : '';
@@ -237,7 +267,9 @@ function renderBuildMenu() {
   $('research-box').classList.toggle('lab-x', !labUiOK('research'));
   const grid = $('bm-grid');
   grid.innerHTML = '';
+  bmFilterRow();
   for (const cat of CATEGORIES) {
+    if (bmKind && bmKind !== cat) continue;       // (one kind only: v99)
     const list = Object.entries(CFG.buildings).filter(([, b]) => b.cat === cat)
       .sort((a, b) => (a[1].tech ? TECH[a[1].tech].k + 1 : 0) - (b[1].tech ? TECH[b[1].tech].k + 1 : 0));
     if (!list.length) continue;
@@ -263,6 +295,7 @@ function renderBuildMenu() {
     }
   }
   // crafting: made from your stock on the spot, nothing to place
+  if (bmKind && bmKind !== 'Crafting') return;
   const head = document.createElement('div');
   head.className = 'bm-cat'; head.textContent = 'Crafting';
   grid.appendChild(head);

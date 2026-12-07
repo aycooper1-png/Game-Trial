@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v99 (2026-12-07): the Build menu by kind
+- Under the research box: **All**, then a small icon for each kind of building (Housing, Food, Resources, Transport,
+  Military, Energy, Computing, Space, Crafting). Tap one to see only that kind; the menu opens on All every time.
+
 ## v98 (2026-12-07): Aries needs water until it is 85% terraformed
 - Aries counts as dry (water drunk, shown and carried) until it is 85% terraformed, no longer 40%. Its weather still
   turns Earth-like at 40%.
