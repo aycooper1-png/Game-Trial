@@ -19,7 +19,7 @@ subject comes up):
 | **Brainstorm** of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html | the same page (plain HTML, no script) |
 | **Climate, weather, seasons, disasters and events** (the design with its science; **built in the game since v79**) | https://aycooper1-png.github.io/Game-Trial/weather.html | the same page (plain HTML, no script) |
 | **Galaxy preview** (its rules in the About panel) | https://aycooper1-png.github.io/Game-Trial/galaxy.html | the About panel of the same page |
-| **Test lab** (v96): each feature on its own, in a small ready-made world; bug reports go to GitHub issues labelled `lab-bug` | https://aycooper1-png.github.io/Game-Trial/lab.html | `js/39-labs.js` (`LAB_LIST`); reports: `gh issue list -R aycooper1-png/Game-Trial --label lab-bug` |
+| **Test lab** (v96): each feature on its own, in a small ready-made world; bug reports go to GitHub issues labelled `lab-bug` | https://aycooper1-png.github.io/Game-Trial/lab.html | `js/39-labs.js` (`LAB_LIST`); reports: `gh api "repos/aycooper1-png/Game-Trial/issues?labels=lab-bug&state=open"` |
 
 **Keep them up to date with the game:** whenever you add, change or remove a technology in the game's code (`CFG.techs` in `js/01-config.js`), re-run
 `node tools/render-techs.mjs` (it reads the game's technologies live, so they show green) and commit the result; when a
@@ -29,7 +29,8 @@ designed technology is built into the game, mark it in `techs/data.js` (`have: t
 **The test lab too** (owner, 2026-12-07: it "should update as the game updates"): it runs on the game's own code, so it
 follows every change by itself; but when you add a feature, give it a lab in `LAB_LIST` (`js/39-labs.js`) or add it to
 the lab it belongs to (its buildings, commands, technologies, ⚡ triggers), and keep each lab's short text true. When the
-owner says "check the bug reports", read the issues labelled `lab-bug` (`gh issue list … --label lab-bug`).
+owner says "check the bug reports", read the issues labelled `lab-bug` (`gh api "repos/aycooper1-png/Game-Trial/issues?labels=lab-bug"`; `gh issue list`
+needs GraphQL, which some AI sessions can't use).
 
 The live site is published automatically from `main` by GitHub Pages: pushing to `main` updates the game in a minute
 or two. There is no other server, build step or database.
