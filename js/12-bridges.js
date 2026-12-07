@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/12-bridges.js · Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card.
-// Part 12 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 12 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- bridges: a stone span over the water ----------
 let bridgeAt = new Uint8Array(N);                // bridges over each water tile
@@ -90,6 +90,7 @@ function canBuild(i, type) {
   } else if (hasDep(i) && !isField(i) && (!def.on || def.farm)) return "Can't build on a resource deposit (collectors can go beside it)";
   if (type === 'port' && !isCoastal(i)) return 'Ports must be on the coast';
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
+  if (type === 'melter' && biome[i] !== POLAR) return 'Ice melters go on the polar ice (the Moon has it at its poles too)';
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';
   if (CFG.buildings[type].scope && WORLD) return 'Telescopes are built on your home world';
   if (type === 'telescope' && onWorld(0, () => byTypes(...SCOPES).some(q => owner[q.i]))) return 'Only one telescope: tap it to upgrade it';

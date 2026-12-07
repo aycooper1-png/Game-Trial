@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/17-render.js · The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work.
-// Part 17 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 17 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // terrain image

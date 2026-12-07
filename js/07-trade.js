@@ -1,9 +1,9 @@
 'use strict';
 // Game Trial · js/07-trade.js · Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders.
-// Part 7 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 7 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- trade: what things are worth to a nation ----------
-const PRICE = { wood: 1, stone: 1, iron: 2.5, oil: 4, wheat: 0.6, uranium: 12, gold: 6, silicon: 9, cobalt: 11, chips: 28, batteries: 24 };
+const PRICE = { wood: 1, stone: 1, iron: 2.5, oil: 4, wheat: 0.6, uranium: 12, gold: 6, silicon: 9, cobalt: 11, chips: 28, batteries: 24, rfuel: 5, water: 0.4 };
 // the land a settlement serves: tiles of its owner within its reach, nearer to it than to any other settlement of theirs
 function settlementLand(b) {
   const side = sideOf(b.i), R = CFG.settlement.reach, bx = b.i % W, by = (b.i / W) | 0, others = game.buildings.filter(q => q !== b && q.type === 'settlement' && sideOf(q.i) === side);
@@ -648,6 +648,7 @@ function showStationCard(st) {
   if (n) lines.push(`Run by ${n.full}.`);
   else {
     lines.push(`Stock: ${['wood', 'stone', 'iron'].map(r => `${Math.floor(st.res[r])} ${r}`).join(', ')} · level ${st.level}`);
+    lines.push(`Water: ${fmtNum(st.res.water || 0)}${st.res.water > 0 ? '' : ' · <span class="a">its people are dying of thirst: a supply rocket brings water</span>'}${game.research.done.has('waterloop') ? ' (it recycles 95% of it)' : ''}`);
     lines.push(`Its people are all scientists: each counts ${S.research}x toward your research.`);
     const E = S.expand, can = Object.keys(E).every(r => st.res[r] >= E[r]);
     btns.push({ label: `Expand: +${S.cap} room · ${costText(E)} from its stock`, cls: can ? 'go' : '', act: () => { expandStation(st); refreshCard(true); }, off: !can });
@@ -780,7 +781,7 @@ function showBuildingCard(b) {
     lines.push(`Reusable rockets land here: trucks take the cargo away, then tow the rocket to a launch pad to load and fuel.${n ? ` <b>${n} on the way.</b>` : ''}`);
     for (const sh of here) lines.push(sh.note ? `<span class="a">A rocket waits here: ${sh.note.toLowerCase()}.</span>` : sh.state === 'tow' ? 'A rocket is being towed to the launch pad.' : 'A rocket has just landed.');
   }
-  if (b.type === 'drill' && !underway(b)) lines.push(`Pumps ${(CFG.rocket.drillFuel * (C ? C.sat ?? 1 : 1)).toFixed(2)} fuel/s into the rockets on ${C ? C.short : 'its domain'}'s launch pads${C && C.space && C.space.pads ? '' : ' (no launch pad yet: it waits)'}.`);
+  waterCardLines(b, C, lines);                     // ice drills, ice melters and water recyclers (v97)
   for (const [t, d] of Object.entries(CFG.buildings)) {          // upgrades that sit on this one
     const from = Array.isArray(d.from) ? d.from : [d.from];
     if (!underway(b) && !b.site && from.includes(b.type) && isUnlocked(t)) btns.push({ label: `Upgrade: ${d.name}`, act: () => { showBuildingCard(null); setTool(t); if (game.ghost) { game.ghost.i = b.i; game.ghost.set = true; updateConfirm(); } } });

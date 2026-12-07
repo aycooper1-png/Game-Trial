@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/18-solar-system.js · The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world.
-// Part 18 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 18 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the wider solar system: Aries, Zeus, Poseidon and their moons.
@@ -843,7 +843,7 @@ function drawTrain(L, V, z) {
     }
   }
 }
-const RES_COLOR = { wood: '#8a5a34', stone: '#9aa1a8', iron: '#b4613d', oil: '#2b2f36', wheat: '#e0bc4e', uranium: '#7ee05a', gold: '#f2c14e', silicon: '#d8dde6', cobalt: '#3b62c4', chips: '#2f8f5a', batteries: '#e0e36a' };
+const RES_COLOR = { wood: '#8a5a34', stone: '#9aa1a8', iron: '#b4613d', oil: '#2b2f36', wheat: '#e0bc4e', uranium: '#7ee05a', gold: '#f2c14e', silicon: '#d8dde6', cobalt: '#3b62c4', chips: '#2f8f5a', batteries: '#e0e36a', rfuel: '#dfe8ef', water: '#3a9be0' };
 // yards: goods waiting at a station, port or airport, shown as crates and a badge of what's there
 function drawYards(z) {
   if (z < 2) return;

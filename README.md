@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v96**).
+stand. It was checked against the code on 2026-12-03 (game version **v97**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v96**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-07, v96)**
+**Where things stand (2026-12-07, v97)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v96**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`). After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land). After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -88,7 +88,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v96**).
 
 ### 1. Technology research
 - Every player (you and every AI nation) has a research bar that fills faster the more people they have. People on your space stations count double.
-- Each discovery shows a notification. **Notices** (v89): news shows for **8 seconds while it is on screen**, then fades away over 4 seconds (tap to close it sooner); on a phone only one shows at a time, and the ones waiting behind it keep their time. Answers from nations and reminders fade after 15 seconds on screen; offers with buttons always show and wait 30 seconds for your answer. The same news again while it shows just updates that card, and news you just closed doesn't pop straight back. Short messages appear just above the bottom panel on a phone. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
+- Each discovery shows a notification. **Notices** (v89): news shows for **8 seconds while it is on screen**, then fades away over 4 seconds (tap to close it sooner); on a phone only one shows at a time, and the ones waiting behind it keep their time. Answers from nations and reminders fade after 15 seconds on screen; offers with buttons always show and wait 30 seconds for your answer. **v97, by importance:** weather fades after 4 seconds, warnings and disasters after 10, ordinary news after 8; a notice whose only button is "Show me" is news, not a question (its button still works). The same news again while it shows just updates that card, and news you just closed doesn't pop straight back. Short messages appear just above the bottom panel on a phone. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
 - **Small red ! marks** (v89) show trouble without a pop-up: on a good in the top bar that will run out within about 2 minutes at the present rate (or when people go hungry), on the power box when power is short, on the people panel when your people have had no room to grow for a minute, on the Build button when Mechanics is next but you have no university, and over your university on the map when it has closed for lack of gold or wheat.
 - **Learning by doing** (v89): doing something that belongs with a technology teaches your scholars. A new miner's camp helps Masonry, Metallurgy and Steam Power; a farm, Irrigation and Mechanized Farming; a new settlement, the Wheel and Equestrianism; pushing your border, Warrior Code; an expedition over the water, Sailing; a trade, Carriages and Trade Caravans; a port, Shipbuilding and Optics; the university, Mechanics and the Printing Press; a research pact, the Printing Press; a war, Gunpowder and Firearms; a fortress, Firearms; a steam plant, Railways, Petroleum and Electricity; a granary, Refrigeration; a station, Radio; an oil derrick, the Automobile. Each time: **+10%** of that technology (straight in if it's the one being researched, else a head start for later), at most **+20%** per technology. A notice says what was learned.
 - **A suggested pick** (v89): for your first few choices (until 6 technologies are known), one circle of the tech tree carries a ★: one of the earliest you can research, suited to what your realm makes (Irrigation when food runs short).
@@ -203,7 +203,8 @@ stand. It was checked against the code on 2026-12-03 (game version **v96**).
 - **Protectorates** (v90): with a nation that likes you (40+) and that you are at least twice as strong as, **offer your protection** on your terms (a tax of 10–90% of their income each minute, and limits: no cannons, no missile launchers, no space program, no alliances, no declaring wars, an army cap, no trade with a nation you name); or **ask for their protection** if they are twice as strong (they name their terms). In a surrender they can become your **vassal state** (v93: the window's "submit as"). The harsher the terms, and the closer they are to your strength, the likelier they **rebel** (the chance shows on their panel). When a protectorate is attacked it **asks you for aid**: the first two times you may wait (it sours them a little), send aid (declare war on the attackers, send troops, send the goods they need) or refuse (that ends it); after that, waiting is no longer an option in that war. A nation beating you badly may offer peace if **you** become its vassal state; you pay its tax and keep its terms, can call on it for help, and can **break free** at any time (it angers them, and may mean war). In Rivals the two players can make protectorates with each other too (v92): the same offer, terms, tax, calls for aid and breaking free.
 
 ### 7. Space
-- **Polar ice caps** at the north and south of the world. **Ice drills** there make rocket fuel; without them, launch pads burn oil.
+- **Polar ice caps** at the north and south of the world. **Ice drills** there make **rocket fuel** (v97: a resource of its own, shown beside chips in the MATERIALS box); haulers carry it to your settlements and on to the launch pads.
+- **Each launch pad has its own fuel store** (v97; on its card: rocket fuel up to 800, oil up to 200). Haulers keep it filled, rocket fuel first, oil when there is none (oil burns slowly, as before). A rocket on the pad fuels from that store only: an empty store means a rocket that waits. Pads from games saved before v97 start full.
 - **Launch pads** fuel the rockets the rocket factory makes. With a computer, flying a rocket yourself opens a **navigation menu**: a big yellow countdown from 10, then pick where you're heading (orbit, the Moon; places out of the rocket's reach are greyed) and a faint dotted line shows the way. You start the engine yourself once the countdown reaches zero. Fly it by hand like the original: coast out past the rim, climb, turn and burn. Once it's in orbit, make it a **space station**, or add one with **Build…** on the pad's card and a rocket flies itself up when its mission's turn comes. When you get Spaceflight, the launch pad (and then your pad on the map) glows to show the next step. Stations house scientists and grow with supplies.
 - **Reusable rockets** (made at a rocket factory) are big freighters between worlds. Trucks load them while they fuel; they drop station supplies on the way, land on another world's **landing pad**, trucks unload them, and a truck tows the rocket to that world's launch pad for the trip back. While one loads and fuels on a pad, nothing else can use that pad. Their runs are missions in the launch pads' queue (see Launch pads: missions).
 - **The more advanced AI nations** put up stations of their own.
@@ -215,6 +216,14 @@ stand. It was checked against the code on 2026-12-03 (game version **v96**).
 - **Terraforming a whole world:** once enough terraformers stand on a world and are well powered (the terraformer card shows how many: about 10 on the Moon and 9 on Aries), the whole planet starts turning green, a little at a time and in random places. More than enough makes it go faster. When the whole world is green, its air is breathable: the domes come down.
 - Switch worlds from **Command → Worlds**, or lock onto the Moon or Aries from home and double-click (double-tap) it. Every world keeps running while you look at another.
 - Off home, wheat grows only on land the terraformers have turned green (a landing colony brings a small greenhouse patch).
+- **Water** (v97): on a world with no liquid water (the Moon, and Aries until it is 40% terraformed) your people and the
+  haulers with a driver (porters, carts, trucks: not self-driving haulers) drink water. The **WATER** box in the top bar
+  shows it there, and **-- --** where there is liquid water (water is simply there). A colony starts with 25 minutes of it
+  (colonies from before v97 too). **Ice Harvesting** gives the **Ice melter** (on polar ice, also at the Moon's poles: 0.8
+  water a second); **Closed-loop Water Recycling** gives the **Water recycler** (each looks after 200 people and cuts what
+  they drink by 95%). Rockets bring water from home: there, haulers fill them at the nearest water. Out of water, nobody is
+  born and people leave or die, faster than from hunger. Your space stations drink too (supply rockets bring it; with
+  Closed-loop Water Recycling they recycle 95%). Older games that already had colony ships get both technologies.
 - Advanced nations found outposts on the worlds you reach, and wars can be fought on any world.
 
 ### 9. The late game
@@ -361,7 +370,13 @@ Each world has its own climate, worked out as real climate is: from how it spins
   (rain and roads stop them; send troops from the notice), droughts, hurricanes and tornadoes, **meteors** (on every world,
   far more often on the Moon; they destroy what they hit and leave a crater, sometimes with metal in it), solar storms
   (computers, the C.A.I.S. and self-driving and electric haulers stop for a minute or two) and Aries' planet-wide dust
-  storms. **Damaged buildings** stop until your haulers bring a tenth of their price in stone and wood to mend them;
+  storms. **v97, a new look:** volcanoes have a real cone with a crater (it glows when it stirs), an ash column bending
+  downwind, lava bombs and lightning in the ash; lava pours white-hot, crusts over with glowing cracks and cools to black;
+  wildfires have flames, embers and rolling smoke; floods ripple with foam at their edge, and a tsunami's wave races in;
+  meteors come in as fireballs with smoke trails and leave a glowing crater; tornadoes are twisting funnels with debris.
+  **A great earthquake breaks the ground** along its fault in a jagged, lightning-like line (as real surface ruptures do):
+  the land either pushes up into a new **ridge** (mountain tiles) or drops into a dark **rift**, the map trembles, and
+  sometimes the break lays bare a **vein of ore** (iron, gold, stone, cobalt or silicon). **Damaged buildings** stop until your haulers bring a tenth of their price in stone and wood to mend them;
   settlements are hurt and mend; volcanoes and meteors destroy outright. Computer nations suffer them too.
 - **Events** every 8–12 minutes: (v89, more of them in the early ages) **a travelling merchant** (sells what you have least of, for gold or in a swap), **ancient ruins** near your border (study them: about 15% of a technology; dig for 60–150 gold; or leave them), **a royal wedding** offered by a friendly neighbour (a 40-gold dowry: they like you much more and sign a non-aggression treaty); and a bumper harvest, pests, a comet (research +10%), migrants, a strike, a shipwreck,
   bandits, a gold rush, a nation asking for help after a disaster, and a strange signal (with a great telescope).
@@ -491,7 +506,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (39 parts by subject: `js/01-config.js` … `js/39-labs.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (40 parts by subject: `js/01-config.js` … `js/40-water.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

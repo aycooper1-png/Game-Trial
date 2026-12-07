@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/30-tutorial.js · The tutorial.
-// Part 30 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 30 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- the tutorial: a guided tour, step by step ----------

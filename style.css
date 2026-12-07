@@ -436,7 +436,7 @@ body.sheet-open #notes .note:not(.offer) { display: none; }
 /* tall dialogs (the AI, surrender terms, the market) scroll inside the screen */
 .md-box { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; }
 #md-text { overflow-y: auto; min-height: 0; flex: 1 1 auto; }
-@media (max-width: 640px) { .tech-vals { flex-wrap: wrap; font-size: 11px !important; row-gap: 0; } .tech-vals svg { width: 10px; height: 10px; } }
+@media (max-width: 640px) { .tech-vals { display: grid; grid-template-columns: auto auto; justify-content: start; column-gap: 3px; font-size: 11px !important; row-gap: 0; } .tech-vals svg { width: 10px; height: 10px; } }   /* (v97: four values, rocket fuel too: always two rows of two) */
 /* multiplayer */
 .mode-btn.mp { border-color: #5b8bd8; background: #1b2840; }
 .mode-btn.small { padding: 5px 10px; }
@@ -912,3 +912,8 @@ body.tt-on #toast { display: none; }   /* short messages would cover the tree's 
 .lab-small { margin-top: 10px; font-size: 12px; color: var(--dim); }
 #lab-bug-text, #lab-bug-copy { width: 100%; box-sizing: border-box; margin-top: 8px; background: #0f141d; color: var(--text); border: 1px solid #3a4560; border-radius: 8px; padding: 8px; font: 16px/1.35 inherit; font-family: inherit; }
 #lab-bug-copy { font-size: 12px; }
+/* v97: a launch pad's own fuel store, on its card */
+.pst { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 2px 0; }
+.pst svg { flex: none; }
+.pst-bar { flex: 1; max-width: 140px; height: 6px; border-radius: 3px; background: #ffffff1a; overflow: hidden; }
+.pst-bar i { display: block; height: 100%; }

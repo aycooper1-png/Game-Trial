@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/33-tech-tree.js · The in-game tech tree: choosing research (owner, 2026-12-03, v88).
-// Part 33 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 33 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- the tech tree (v88): every technology in the game, left to right, as a circle with a picture and a name ----------
 // Opened from the research box at the top of the Build menu (and from the "choose your next research" notice). A tap on
@@ -21,7 +21,7 @@ const TECH_BRANCH = {
   printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
   cais: 'sci', meteorology: 'sci', seismology: 'sci',
   spaceflight: 'space', orbital: 'space', reusable: 'space', casimir: 'space', dyson: 'space', weathersat: 'space',
-  domes: 'live', terraform: 'live', quakeproof: 'live', shielding: 'live',
+  domes: 'live', terraform: 'live', quakeproof: 'live', shielding: 'live', iceharvest: 'live', waterloop: 'live',
 };
 const TT_BRANCHES = { econ: 'Economy and industry', trans: 'Transport', mil: 'Military', sci: 'Science and computing', space: 'Space and the stars', live: 'Living on other worlds', soc: 'Society' };
 const TT_ERAS = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern', 'Atomic', 'Space Age', 'Interplanetary', 'Stellar'];

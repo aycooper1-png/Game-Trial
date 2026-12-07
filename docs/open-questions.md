@@ -16,7 +16,7 @@ that section as it is), each with the AI's suggestion:
 
 1. **The survival technologies:** are they right for each kind of world, and are the tiers (where each sits in the
    tree) sensible? *Suggestion: keep them as they are.*
-2. **Water as a resource**, only off your home world? *Suggestion: yes.*
+2. ~~**Water as a resource**, only off your home world?~~ **Answered 2026-12-07** and built in v97 (where there is no liquid water: see decisions, "Water, rocket fuel…").
 3. **Alien technologies:** is the way you get each one right (trade, gift, alliance, wreckage)? Should a few become
    researchable after long contact with that people? *Suggestion: yes for the peoples, never for the monsters.*
 4. **Caged black holes:** never for the player, or a final reward? *Suggestion: a final reward from the Arbiters only.*

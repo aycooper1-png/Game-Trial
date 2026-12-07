@@ -4,6 +4,19 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v97 (2026-12-07): water, rocket fuel, quieter notices, disasters redrawn
+- **Water** on worlds without liquid water (the Moon, Aries until 40% terraformed, space stations): people and haulers with
+  drivers drink it; a WATER box in the top bar (-- -- at home); **Ice melters** (Ice Harvesting) and **Water recyclers**
+  (Closed-loop Water Recycling); rockets from home carry it (haulers fill them at the nearest water); out of water, people
+  leave or die. Colonies already there were given 25 minutes of water, and older games with colonies get both technologies.
+- **Rocket fuel** is now a resource (beside chips): ice drills make it, haulers carry it. **Each launch pad has its own fuel
+  store** (rocket fuel or oil), and a rocket fuels only from it.
+- **Notices fade by importance:** weather after 4 s, warnings after 10 s, news after 8 s; "Show me" notices no longer wait
+  like offers.
+- **Disasters redrawn:** volcano cones, eruptions, glowing lava, flames and smoke, flood water with foam, fireball meteors,
+  twisting tornadoes, cracked drought. **Great earthquakes break the ground** in a jagged line: a new ridge or a rift, and
+  sometimes a vein of ore.
+
 ## Tech tree page made compact (2026-12-07; the game itself unchanged)
 - **techs.html is much smaller:** smaller circles, and crowded eras put 2 or 3 technologies side by side, so the human
   tree is less than half the size it was (no more long columns in Space and Living on other worlds).

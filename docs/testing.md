@@ -143,6 +143,11 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v97: `r63water` (on `owner-lag`: the two water techs given to an older game with colonies; 25 minutes of water on the
+    Moon and Aries; -- -- at home and rocket fuel in MATERIALS; recyclers; thirst; ice drills' fuel hauled to the pads'
+    stores; a pad with an empty store can't fuel, with fuel it does; the pad card; melters only on polar ice; saving the
+    store and the water mark; notices by kind and "Show me" not an offer. The water run into a reusable rocket needs a
+    rocket docked at home: run it with `friend-rockets.txt` in place of `owner-lag.txt` to check that too.)
   - v96: `r62lab` (every lab in lab.html opens at phone size with its text and bar, no errors, never saves; your own
     save untouched; war next door with troops; two fortresses; a second territory; the university; the haze; a pad; a
     computer; nations met; crossed-out controls do nothing but say so; ×4; ⚡ an earthquake, the next age, a raider camp;

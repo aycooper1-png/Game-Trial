@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/11-research.js · Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line).
-// Part 11 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 11 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // research: one tech at a time, faster the more people you have (gold you mine speeds it up too).
@@ -11,7 +11,10 @@ const isUnlocked = type => { const t = CFG.buildings[type].tech; return !t || ga
 // a game saved before round 30's new techs: the ones that now sit inside chains it had already passed are filled in
 // (owner: techs already researched stay), so nothing it had is lost: Steam or Gunpowder bring Mechanics, Steam brings
 // Railways (trains came with it), Reusable Rockets bring Orbital Mechanics
-function techMigrate(R) {
+// (v97) a game from before water: whoever already had colony ships (Bubble Habitats) gets Ice Harvesting and Closed-loop
+// Water Recycling with them, so colonies settled before water mattered aren't left to die of thirst (AI's choice)
+function techMigrate(R, preWater = false) {
+  if (preWater && R.has('domes')) { R.add('iceharvest'); R.add('waterloop'); }
   if (R.has('steam') || R.has('gunpowder')) R.add('mechanics');
   if (R.has('steam')) R.add('railways');
   if (R.has('reusable')) R.add('orbital');
@@ -84,7 +87,7 @@ function stepUniversity(dt) {
     if (game.time - uniToldAt >= UNI_TELL || game.time < uniToldAt) {
       uniToldAt = game.time;
       const why = hg < B.gold * need ? `${perSec(B.gold)} gold a second` : `even half of its ${perSec(B.wheat)} wheat a second`;
-      notify('🎓 Your university has closed', `Your territories${WORLD ? ' here' : ''} can't pay ${why}. Research from Mechanics on stops until they can, then it reopens by itself.`);
+      notify('🎓 Your university has closed', `Your territories${WORLD ? ' here' : ''} can't pay ${why}. Research from Mechanics on stops until they can, then it reopens by itself.`, null, null, null, true, 'warn');
     }
   }
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/01-config.js · Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds).
-// Part 1 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 1 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them) ----------
 // Without these, an older iPhone threw an error on every frame: the map was drawn only up to the first rounded label
@@ -84,7 +84,7 @@ const CFG = {
   // Every resource can only be stockpiled so far: a country stores `base` plus `perCap` for each person its settlements
   // can house. Collectors set how fast a store fills; settlements set how much it holds. Wood and stone are generous
   // (enough for a long building spree); iron is tighter, because it is what war runs on.
-  storage: { wood: { base: 200, perCap: 5 }, stone: { base: 200, perCap: 5 }, iron: { base: 50, perCap: 1 }, oil: { base: 60, perCap: 1 }, wheat: { base: 150, perCap: 2 }, uranium: { base: 40, perCap: 0.2 }, gold: { base: 300, perCap: 2 }, silicon: { base: 80, perCap: 0.5 }, cobalt: { base: 60, perCap: 0.4 }, chips: { base: 60, perCap: 0.4 }, batteries: { base: 40, perCap: 0.3 } },
+  storage: { wood: { base: 200, perCap: 5 }, stone: { base: 200, perCap: 5 }, iron: { base: 50, perCap: 1 }, oil: { base: 60, perCap: 1 }, wheat: { base: 150, perCap: 2 }, uranium: { base: 40, perCap: 0.2 }, gold: { base: 300, perCap: 2 }, silicon: { base: 80, perCap: 0.5 }, cobalt: { base: 60, perCap: 0.4 }, chips: { base: 60, perCap: 0.4 }, batteries: { base: 40, perCap: 0.3 }, rfuel: { base: 400, perCap: 1 }, water: { base: 300, perCap: 3 } },
   // AI nations keep iron under the same rule: they mine the iron in their land, plus a small trickle so none is ever unarmed.
   iron: { aiStart: 30, aiTrickle: 0.15 },
   prodPerTile: { forest: 0.1, stone: 0.12, iron: 0.1, oil: 0.1, gold: 0.05, wheat: 0.065, uranium: 0.02, silicon: 0.04, cobalt: 0.03 },   // stone a bit richer: it's in almost everything   // per owned, connected deposit tile, per second
@@ -133,7 +133,7 @@ const CFG = {
                desc: '1.5 MW, free, forever. Each panel takes a tile you can\'t use for anything else.' },
     // space: rockets fly from launch pads; ice drills on the polar caps make their fuel (oil does too, slower and dearer)
     pad:     { cat: 'Space', name: 'Launch pad', tech: 'spaceflight', cost: { stone: 80, iron: 60, chips: 4 },
-               desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.' },
+               desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them from its own store, which haulers keep filled with rocket fuel from your ice drills (or with oil, slower and dearer): tap it to fly. On any world, reusable rockets load and fuel here.' },
     university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
                desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
     // the granary (2026-12-02): the first answer to winter
@@ -153,7 +153,12 @@ const CFG = {
     rocketfab: { cat: 'Space', name: 'Rocket factory', tech: 'spaceflight', cost: { stone: 100, iron: 120, chips: 6 }, use: 8,
                desc: 'Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds, by itself, the rockets your launch pads\' missions need. Haulers carry the rockets out to the pads. Uses 8 MW.' },
     drill:   { cat: 'Space', name: 'Ice drill', tech: 'spaceflight', cost: { stone: 20, iron: 25 }, use: 6,
-               desc: 'Only on polar ice. Splits ice into rocket fuel, 0.5 a second on full power, straight into the rockets on your launch pads. Uses 6 MW.' },
+               desc: 'Only on polar ice. Splits ice into hydrogen and oxygen: rocket fuel, 0.5 a second on full power. Haulers take it to your settlements and on to the launch pads. Uses 6 MW.' },
+    // v97 (owner, 2026-12-07): water where there is no liquid water, and the buildings that make it last
+    melter:  { cat: 'Space', name: 'Ice melter', tech: 'iceharvest', cost: { stone: 20, iron: 30 }, use: 5,
+               desc: 'Only on polar ice. Melts and filters the ice into drinking water, 0.8 a second on full power; haulers take it to your settlements. On worlds with no liquid water, people (and haulers with drivers) need water to live. Uses 5 MW.' },
+    recycler: { cat: 'Housing', name: 'Water recycler', tech: 'waterloop', cost: { stone: 20, iron: 40, chips: 2 }, use: 2, covers: 200,
+               desc: 'Reclaims almost all the water 200 people use (95%), as the space station\'s own system does. Build enough for your people and a dry world barely drinks. Does nothing where there is liquid water. Uses 2 MW.' },
     receiver: { cat: 'Energy', name: 'Dyson receiver', tech: 'dyson', cost: { stone: 200, iron: 300, silicon: 60, chips: 30 }, gen: 250,
                desc: 'Catches the power the Dyson swarm beams down: 250 MW, on any world, once the swarm is complete (half while it is still being built). Nothing at all before.' },
     terraformer: { cat: 'Space', name: 'Terraformer', tech: 'terraform', cost: { stone: 80, iron: 120, uranium: 10, chips: 10 }, use: 20, reach: 16, rate: 3,
@@ -189,7 +194,16 @@ const CFG = {
   // (drillFuel a second each, on full power) or, with no drills, by burning oil (oilFuel fuel for each oil, padOil oil a second).
   // Flight, in tiles and seconds: gravity pulls toward the middle of the world (mu / r^2 past the rim), air thins out over
   // `atm` tiles past the rim. A full tank is worth ve x ln(4) = 125 tiles/s, enough for orbit with a good gravity turn.
-  rocket: { iron: 100, ironReserve: 20, tank: 400, drillFuel: 0.5, oilFuel: 3, padOil: 1, oilKeep: 30,
+  // v97 (owner, 2026-12-07: "the launch pad should have an inventory that stores fuel of either kind. The rockets fuel
+  // the same way once they are on the pad, but the pad has to have fuel"): haulers bring rocket fuel (from the territory's
+  // stock, made by ice drills) or oil to each pad's own store (storeFuel / storeOil); a rocket on the pad fills from it,
+  // padFill fuel a second, or burns the pad's oil as before. A pad asks for more under padAsk of its store. (AI's numbers)
+  // Water (v97, owner): on a world with no liquid water every person drinks `person` a second and every hauler with a
+  // driver `hauler`; water recyclers (covers people each) cut their people's use by `recycled`; out of water, people leave
+  // or die `thirst` times faster than when wheat runs out; a colony starts with startMin minutes of it. (AI's numbers,
+  // but startMin: the owner's 25 minutes for colonies that were already there.)
+  water: { person: 0.004, hauler: 0.003, recycled: 0.95, thirst: 0.03, startMin: 25, melter: 0.8, station: 0.004 },
+  rocket: { iron: 100, ironReserve: 20, tank: 400, drillFuel: 0.5, oilFuel: 3, padOil: 1, oilKeep: 30, storeFuel: 800, storeOil: 200, padFill: 8, padAsk: 0.6,
     flight: { mu: 1.08e6, atm: 120, scaleH: 35, drag: 0.008, dry: 1, wet: 3, ve: 90, thrust: 24, turn: 1.8, throttleRate: 0.8, lost: 40 } },
   // Space stations: a rocket in orbit becomes one. It houses `cap` people a level (they count toward your research) and
   // keeps a stock; supply rockets (or reusable rockets) bring `people` and `each` of wood, stone and iron per trip.
@@ -245,6 +259,8 @@ const CFG = {
     { id: 'orbital',     name: 'Orbital Mechanics', era: 7, uses: ['iron', 'oil'],   tags: ['trans'], req: ['spaceflight'] },
     { id: 'reusable',    name: 'Reusable Rockets',  era: 7, uses: ['iron', 'cobalt'], tags: ['trans'], req: ['orbital', 'computing'] },
     { id: 'domes',       name: 'Bubble Habitats',   era: 7, uses: ['stone', 'iron'], tags: ['econ'],  req: ['spaceflight'] },
+    { id: 'iceharvest',  name: 'Ice Harvesting',    era: 7, uses: ['iron', 'stone'], tags: ['econ'],  req: ['spaceflight'] },   // v97 (owner: "use your discretion for creating the tech")
+    { id: 'waterloop',   name: 'Closed-loop Water Recycling', era: 7, uses: ['iron', 'chips'], tags: ['econ'], req: ['domes'] },   // v97: the yellow design, now built
     { id: 'terraform',   name: 'Terraforming',      era: 8, uses: ['uranium', 'iron'], tags: ['econ'], req: ['domes', 'fission', 'reusable'] },
     { id: 'bombers',     name: 'Strategic Bombers', era: 7, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['nukes', 'flight'] },
     { id: 'ipbm',        name: 'Interplanetary Missiles', era: 8, uses: ['uranium', 'oil'], tags: ['mil'], req: ['nukes', 'reusable'] },
@@ -293,6 +309,8 @@ const CFG = {
     spaceflight:  { note: 'Launch pads and ice drills: fly rockets by hand into orbit and turn them into space stations' },
     reusable:     { note: 'Landing pads, and reusable rockets that fly themselves between your pads and stations' },
     domes:        { note: 'Colony ships: a launch pad can send settlers to the Moon or Aries, to live in bubble habitats' },
+    iceharvest:   { note: 'Ice melters: drinking water from the polar ice, on any world' },
+    waterloop:    { note: 'Water recyclers: each one reclaims 95% of the water 200 people use on a dry world' },
     terraform:    { note: 'Terraformers slowly turn another world\'s land green and breathable' },
     bombers:      { note: 'Nuclear bombers fly from your airports (Command → Bomber): ruinously expensive, and easy prey for air defenses' },
     ipbm:         { note: 'Missile silos can strike other worlds: aim from the world you want to hit' },

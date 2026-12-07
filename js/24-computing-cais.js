@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/24-computing-cais.js · Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel.
-// Part 24 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 24 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- computing: the central computer of each domain, its upgrades and data centers ----------
@@ -448,7 +448,7 @@ function aiDoWarning(b, C) {
     const bases = byType('base').filter(q => q.type === 'base' && countryAt(q.i) === C && (q.units || 0) > 2);
     let moved = 0;
     if (tgt) for (const q of bases) { const k = Math.floor(q.units * aiState(b).troops); if (k > 0) { q.units -= k; tgt.units = (tgt.units || 0) + k; moved += k; } }
-    notify(`🤖 Early warning: ${n ? n.short : 'an enemy'} is coming`, `${Math.round(r.budget)} troops heading for ${C.short}.${moved ? ` Your AI moved ${moved} troops to the fortress in their way.` : ''}`);
+    notify(`🤖 Early warning: ${n ? n.short : 'an enemy'} is coming`, `${Math.round(r.budget)} troops heading for ${C.short}.${moved ? ` Your AI moved ${moved} troops to the fortress in their way.` : ''}`, null, null, null, true, 'warn');
     aiNote(b, `warned of an attack${moved ? `, moved ${moved} troops` : ''}`);
   }
 }

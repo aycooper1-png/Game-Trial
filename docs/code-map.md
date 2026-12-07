@@ -787,6 +787,39 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   - **When you add a player action, add it to `MP_ORDERS`** (unless it is host-only), and check it works for the
     guest in both modes.
 
+### Water and rocket fuel (v97, `js/40-water.js`)
+- **Resources:** `rfuel` (rocket fuel) and `water` were added to `RESOURCES`, `resBox`, `CFG.storage`, `PRICE`, `RES_ICON`
+  (`fuelI`, `waterI`), `RES_COLOR`; `resKnown` returns false for both, so they never appear in trade, diplomacy or surrender
+  lists. Numbers: `CFG.water` and `CFG.rocket` (`storeFuel`, `storeOil`, `padFill`, `padAsk`).
+- **Water:** `worldWet(w)` (home; Aries when `terraFrac(2) > 0.4`), `drinks(v)` (every car tier but `autohauler`),
+  `recyclersCover(c)`, `waterUse(c)` (drivers counted once a step per world), `waterStep(c, dt)` (called in `tick` right
+  after the food block: wet worlds keep `c.res.water` = `c.store.water`; dry ones drink, `c.wg` marks the 25 minutes given,
+  `c.thirsty`, no births and `-max(0.2, people × thirst)`), `stationWater(dt)` (global; `st.res.water`, `st.wg`),
+  `stationWaterWant` (10 minutes ahead; `stationWants`, `incomingStation`, `launchSupply`, `unloadStation` carry `water`).
+- **Ice:** `iceStep(dt)` (after the harvest loop in `tick`): drills pile `rfuel`, melters `water` (not on wet worlds) in
+  `b.buf` for the usual pickups; sets `b.pumping` (the drill's animation). Placement: `canBuild` (melter: polar ice only).
+- **Pads:** `padStore(b)` = `b.pst { rfuel, oil }` (saved as `sp.pf`; a pad saved before v97 loads full); `stepPads`
+  fills a tank from it (`padFill`/s of rocket fuel, else `padOil` oil burned); `padTopUp` (no haulers in the territory);
+  `padFuelJob(v, C, here, landSettlement)` (hauler job `padFuel`, `b.fueler` = the car's id, acts `loadPadFuel` /
+  `dropPadFuel` in `waterArrive`); `padStoreLine(b, C)` (the card's bars, `.pst` / `.pst-bar` in `style.css`).
+- **Water into rockets at home:** `rocketWaterJob(v, C, here)` (job `rocketWater`, act `loadWater`, then the usual
+  `rocketDrop`), `waterSpot(i)` (the land tile nearest a pad that touches water, cached per world and pad), `sh.wclaim`
+  (water claimed, counted by `shuttleLoadLeft`; the stock job skips water on wet worlds); `waterDropJob(J)` from
+  `dropCarJob`.
+- **Top bar:** `#res-water` (hidden until Spaceflight; "-- --" when `worldWet(WORLD)`; " DRY" and a red ! when a territory
+  is thirsty); rocket fuel in `#val-tech` after chips once Spaceflight is known (phones: a 2 × 2 grid).
+- **Technologies:** `iceharvest` (Ice melter `melter`, code 41) and `waterloop` (Water recycler `recycler`, code 42,
+  `covers`); `techMigrate(R, preWater)`: a save without `wv` that has `domes` gets both. `TECH_BRANCH`: 'live'. Cards:
+  `waterCardLines(b, C, lines)` (drill, melter, recycler).
+- **Notices (v97):** `notify(title, body, buttons, onExpire, onClick, stay, kind)`: `kind` 'weather' | 'warn' (both kept
+  among the answers), `NOTE_KIND` sets the time on screen per kind, `el._kind`; buttons that only show something
+  (`NOTE_LOOK`: "Show me", "Open their panel") make a news/warn card with its button row instead of an offer. The Co-op
+  guest gets the kind (`mpSend({ t: 'note', ..., k })`).
+- **Disasters drawn (in `js/29-climate.js`):** `drawVolcCones`, `drawEruption`, `drawLava`, `drawFire`, `drawFlood`,
+  `drawQuake`, `quakeShake` (CSS transform on `#game`), `drawMeteorIn`, `drawMeteorAfter` (`d.hits` from `meteorHit`),
+  `drawDrought` (`DRY_PAT`), `drawTwister` (a funnel). `quakeRupture(d)` with `RUPT`: `d.rup = { lines, kind, at }`, ridges
+  via `climLand` (biome MOUNTAIN), rifts via `climScar(0, i, 3)` (`SCAR_COL[3]`), veins via `addDeposit` + `CL.deps`.
+
 ### URL parameters
 `?seed=N` (map seed) · `?mode=peaceful|easy|normal|hard|murder` · host: `?mp=host&style=rivals|coop&room=X` ·
 guest: `?join=X&style=...` (X is the game code when the game was started from the Host screen) · `&tr=bc` (tests:

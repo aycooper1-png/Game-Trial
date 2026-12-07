@@ -554,7 +554,7 @@ for (const n of [...N.values()].sort((a, b) => a.era - b.era)) {
   }
   if (n.idea) md += `Does: ${n.idea.does}\nFrom the brainstorm: ${n.idea.from} (${SITE}/future.html)\n`;
 }
-md += `\n## Which worlds need what\n\n${strip(worlds)}\n\n## Water as a resource (proposal)\n\n${strip(water).replace(/^Water as a resource \(proposal\)\s*/, '')}\n\n## Aliens in the galaxy\n\n${strip(galaxy).replace(/^The aliens in the galaxy\s*/, '')}\n\n## Questions\n\n${strip(questions).replace(/^Questions to settle here\s*/, '')}\n`;
+md += `\n## Which worlds need what\n\n${strip(worlds)}\n\n## Water as a resource\n\n${strip(water).replace(/^Water as a resource \([^)]*\)\s*/, '')}\n\n## Aliens in the galaxy\n\n${strip(galaxy).replace(/^The aliens in the galaxy\s*/, '')}\n\n## Questions\n\n${strip(questions).replace(/^Questions to settle here\s*/, '')}\n`;
 fs.writeFileSync(path.join(OUT, 'README.md'), md);
 fs.writeFileSync(path.join(OUT, 'techs-all.txt'), md);
 

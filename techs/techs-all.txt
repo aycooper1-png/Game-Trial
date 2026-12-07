@@ -78,6 +78,8 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Orbital Mechanics [IN GAME] (Space and the stars) · needs Spaceflight
 - Reusable Rockets [IN GAME] (Space and the stars) · needs Orbital Mechanics, Computing
 - Bubble Habitats [IN GAME] (Living on other worlds) · needs Spaceflight
+- Ice Harvesting [IN GAME] (Living on other worlds) · needs Spaceflight
+- Closed-loop Water Recycling [IN GAME] (Living on other worlds) · needs Bubble Habitats
 
 ### Era 9 · Interplanetary
 - Geothermal heating [DESIGNED] (Economy and industry) · needs Bubble Habitats, Electricity
@@ -91,7 +93,6 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Orbital docking station [DESIGNED] (Space and the stars) · needs Reusable Rockets, Orbital Mechanics
 - Radiation Shielding [IN GAME] (Living on other worlds) · needs Mass Central Computation
 - Terraforming [IN GAME] (Living on other worlds) · needs Bubble Habitats, Nuclear Fission, Reusable Rockets
-- Closed-loop water recycling [DESIGNED] (Living on other worlds) · needs Bubble Habitats, Refrigeration
 - Seasteading [DESIGNED] (Living on other worlds) · needs Computing, Bubble Habitats
 - Heat-proof ceramics [DESIGNED] (Living on other worlds) · needs Reusable Rockets
 - Powered exoskeletons [DESIGNED] (Living on other worlds) · needs Batteries, Electronics
@@ -793,9 +794,9 @@ Does: Your missile silos can carry a nuclear warhead (Command → Fire)
 Atomic era · Space and the stars · needs Rocketry, Electricity
 
 Does: Launch pads and ice drills: fly rockets by hand into orbit and turn them into space stations
-- Building: Launch pad (80 stone, 60 iron, 4 chips): Rockets are made at a rocket factory and brought here by haulers; the pad fuels them (from ice drills, or by burning oil): tap it to fly. On any world, reusable rockets load and fuel here.
+- Building: Launch pad (80 stone, 60 iron, 4 chips): Rockets are made at a rocket factory and brought here by haulers; the pad fuels them from its own store, which haulers keep filled with rocket fuel from your ice drills (or with oil, slower and dearer): tap it to fly. On any world, reusable rockets load and fuel here.
 - Building: Rocket factory (100 stone, 120 iron, 6 chips): Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds, by itself, the rockets your launch pads' missions need. Haulers carry the rockets out to the pads. Uses 8 MW.
-- Building: Ice drill (20 stone, 25 iron): Only on polar ice. Splits ice into rocket fuel, 0.5 a second on full power, straight into the rockets on your launch pads. Uses 6 MW.
+- Building: Ice drill (20 stone, 25 iron): Only on polar ice. Splits ice into hydrogen and oxygen: rocket fuel, 0.5 a second on full power. Haulers take it to your settlements and on to the launch pads. Uses 6 MW.
 
 ### Carriers and Fighters [BRAINSTORM]
 Atomic era · Military · needs Naval Warfare, Flight
@@ -851,6 +852,42 @@ Real basis: Inflatable habitats such as Bigelow's BEAM module, tested on the Int
 Pictures:
 - A bubble town on an airless moon (https://aycooper1-png.github.io/Game-Trial/techs/pics/bubbles_ground.jpg): A grey cratered plain under a black starry sky, with a blue Earth-like planet hanging above. A cluster of clear glass bubbles of different sizes stands on the ground, joined by short tunnels; warm yellow lights glow inside, with tiny rooms and plants visible through the glass. A space buggy is parked outside.
 - In the game: a bubble settlement on the Moon (https://aycooper1-png.github.io/Game-Trial/techs/pics/bubbles_game.jpg): The zoomed-in map from above on grey Moon tiles with small craters: a cluster of four round glass bubbles joined by tunnels, the largest in the middle, each with a white shine. A road leads off to a mine. Labels "settlement (bubble habitat)" and "tunnel".
+
+### Ice Harvesting [IN GAME]
+Space Age era · Living on other worlds · needs Spaceflight
+
+Does: Ice melters: drinking water from the polar ice, on any world
+- Building: Ice melter (20 stone, 30 iron): Only on polar ice. Melts and filters the ice into drinking water, 0.8 a second on full power; haulers take it to your settlements. On worlds with no liquid water, people (and haulers with drivers) need water to live. Uses 5 MW.
+
+### Closed-loop Water Recycling [IN GAME]
+Space Age era · Living on other worlds · needs Bubble Habitats
+
+Does: Water recyclers: each one reclaims 95% of the water 200 people use on a dry world
+- Building: Water recycler (20 stone, 40 iron, 2 chips): Reclaims almost all the water 200 people use (95%), as the space station's own system does. Build enough for your people and a dry world barely drinks. Does nothing where there is liquid water. Uses 2 MW.
+
+Proposed additions:
+For: Hot deserts and any dry world
+
+Does: Settlements reuse almost all their water, so a dry world can hold people.
+
+Needs: Bubble Habitats, Refrigeration
+
+Research: ×1
+
+Costs: Water reclaimer (automatic): 20 iron per settlement; 2 MW each
+
+Trade-off: Every settlement on a dry world costs 2 MW forever.
+
+In the game (proposal):
+- Without it, settlements on a dry world get the standard penalty: capped at a quarter of their usual people.
+- With it, each settlement gets a Water reclaimer beside it (built automatically, a little iron and power); they grow normally.
+- If water becomes a resource (see Water below), it cuts a settlement's water use by 90%.
+
+Real basis: The space station's water system recovers about 98% of its water, urine included (NASA, 2023).
+
+Pictures:
+- A desert outpost with its water reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_ground.jpg): Orange sand dunes under a hazy pale sky with a bright sun. A sealed white habitat stands on the sand beside a row of tall silver tanks joined by pipes, and a low building with condensers. A single green plant shows behind a window. Heat shimmer above the dunes.
+- In the game: a desert settlement and its reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_game.jpg): The zoomed-in map from above on desert tiles: a settlement of roofs and, beside it, three round silver tank tops joined by pipes, labelled "Water reclaimer". A small "people 220 / 220" label sits under the settlement.
 
 ### Strategic Bombers [IN GAME]
 Space Age era · Military · needs Nuclear Weapons, Flight
@@ -910,32 +947,6 @@ Pictures:
 - The laser array firing at night (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_ground.jpg): A dark plain at night under a starry sky. A wide field of hundreds of small round emitters on short pillars spreads to the horizon, each glowing blue; in the middle stands a large lens dome. A single brilliant violet-white beam rises from the field straight up into the sky and thins away among the stars. Low hills on the horizon, lit faintly by the beam.
 - In the game: a Laser array next to a settlement (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_game.jpg): The game's zoomed-in map from straight above on grassland tiles: a settlement of red roofs, a road, and beside it a square field of small blue-glowing emitter dots round a large round lens. Labels point to "Laser array", "lens", "emitters" and the settlement. A short bright violet streak rises from the lens.
 - In space: a probe arriving at another star (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_space.jpg): Deep space. A tiny square silver sail, no bigger than a hand, glints in the light of a large orange star at the right. Behind the sail a faint violet beam fades out. Two small planets of the star show as crescents.
-
-### Closed-loop water recycling [DESIGNED]
-Interplanetary era · Living on other worlds · needs Bubble Habitats, Refrigeration
-
-For: Hot deserts and any dry world
-
-Does: Settlements reuse almost all their water, so a dry world can hold people.
-
-Needs: Bubble Habitats, Refrigeration
-
-Research: ×1
-
-Costs: Water reclaimer (automatic): 20 iron per settlement; 2 MW each
-
-Trade-off: Every settlement on a dry world costs 2 MW forever.
-
-In the game (proposal):
-- Without it, settlements on a dry world get the standard penalty: capped at a quarter of their usual people.
-- With it, each settlement gets a Water reclaimer beside it (built automatically, a little iron and power); they grow normally.
-- If water becomes a resource (see Water below), it cuts a settlement's water use by 90%.
-
-Real basis: The space station's water system recovers about 98% of its water, urine included (NASA, 2023).
-
-Pictures:
-- A desert outpost with its water reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_ground.jpg): Orange sand dunes under a hazy pale sky with a bright sun. A sealed white habitat stands on the sand beside a row of tall silver tanks joined by pipes, and a low building with condensers. A single green plant shows behind a window. Heat shimmer above the dunes.
-- In the game: a desert settlement and its reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_game.jpg): The zoomed-in map from above on desert tiles: a settlement of roofs and, beside it, three round silver tank tops joined by pipes, labelled "Water reclaimer". A small "people 220 / 220" label sits under the settlement.
 
 ### Seasteading [DESIGNED]
 Interplanetary era · Living on other worlds · needs Computing, Bubble Habitats
@@ -2044,18 +2055,22 @@ Stripped core | Heat-proof ceramics, deep-core mining |
 
 Gas giant, ice giant | Humans can't land. Floating in their clouds is an alien technology (see below) |
 
-## Water as a resource (proposal)
+## Water as a resource
 
-The owner allowed water to become a resource. My proposal, to keep it simple:
+The owner decided (2026-12-07) and it is now in the game:
 
-- Only off your home world. At home water is everywhere and never counted, so nothing changes there.
+- Only where there is no liquid water: the Moon, Aries until it is 40% terraformed, and your space stations. At home (and
+      anywhere with liquid water) the top bar shows -- --: water is simply there.
 
-- Who uses it: people in habitats (a little each), and greenhouse farms off home (wheat needs water).
+- Who drinks it: people, and haulers with a driver (porters, carts, trucks); self-driving haulers don't.
 
-- Where it comes from: ice mines on ice worlds and polar ice, wells on wet worlds, closed-loop recycling (cuts use),
-      and comet-ice tugs. It's carried by haulers and rockets like any other resource.
+- Where it comes from: Ice melters on polar ice (Ice Harvesting), carried by haulers like any other goods; rockets
+      bring it from home, where haulers fill them at the nearest water. Water recyclers (Closed-loop Water Recycling) save
+      95% of what 200 people drink.
 
-- Why it's fun: dry worlds become hard to hold and icy moons become valuable, like oil on Earth.
+- Running dry: like hunger, but faster: nobody is born, and people leave or die.
+
+- Still ideas (not built): greenhouse farms drinking water, wells on wet worlds, comet-ice tugs.
 
 ## Aliens in the galaxy
 
@@ -2098,7 +2113,7 @@ My suggestion follows each question. The pictures are there to help you judge ea
 
 - The survival technologies: are they right for each kind of world, and are the tiers (where each sits in the tree) sensible? Suggestion: keep them as they are.
 
-- Water as a resource, only off your home world? Suggestion: yes.
+- Water as a resource, only off your home world? Answered (2026-12-07): yes, where there is no liquid water; built in v97.
 
 - Alien technologies: is the way you get each one right (trade, gift, alliance, wreckage)? Should a few become researchable after long contact with that people? Suggestion: yes for the peoples, never for the monsters.
 

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/38-explore.js · Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds.
-// Part 38 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 38 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v94 (owner, 2026-12-06; the answers are in docs/decisions.md, "Exploring, the haze and discovery"). Near your land the
 // map is clear; further out it blurs, then turns to haze. Explorers (people, used up as when expanding, far cheaper) clear

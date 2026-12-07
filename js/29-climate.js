@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/29-climate.js · Climate, seasons, weather, disasters and events.
-// Part 29 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 29 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- climate, seasons, weather, natural disasters and events (2026-12-02) ----------
@@ -150,7 +150,7 @@ function vegColor(v, i, h) {
 }
 // land the climate has changed (home only): 1 cooled lava, 2 burnt forest, 3 crater floor
 let SCAR = null, scarN = 0;
-const SCAR_COL = [null, [[52, 48, 48], [80, 72, 70]], [[58, 52, 40], [88, 78, 58]], null];
+const SCAR_COL = [null, [[52, 48, 48], [80, 72, 70]], [[58, 52, 40], [88, 78, 58]], [[64, 58, 48], [104, 92, 72]]];   // 3: a rift valley a quake dropped (v97)
 // wheat lost or gained on a tile of a biome, the lie of the land: fields are sown only where wheat can grow
 const vegSowable = t => !VEG || WORLD || VEG[t] !== 5;
 
@@ -569,7 +569,8 @@ function disStrike(d) {
     for (const R of roads) if (R.tiles && R.tiles.some(i => Math.hypot(i % W - d.x, ((i / W) | 0) - d.y) < d.r * 0.6)) R.works = Math.max(R.works || 0, t + 45);   // cracked: closed for mending
     const nat = climHurtNations(d.x, d.y, d.r, 0.08);
     d.shake = t;
-    notify(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+    const rup = quakeRupture(d);                   // v97: a big one breaks the surface (a ridge or a rift), and may lay bare a vein
+    notify(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.${rup ? ' ' + rup : ''}`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
     if (d.w === 0 && biome[idx(clamp(Math.floor(d.x), 0, W - 1), clamp(Math.floor(d.y), 0, H - 1))] === OCEAN && d.mag >= 6.8) disStart('tsunami', 0, { x: d.x, y: d.y });
   } else if (d.k === 'flood' || d.k === 'tsunami') {
     floodStrike(d);
@@ -585,11 +586,11 @@ function disStrike(d) {
     if (d.shower) { d.left = d.shower; d.next = t + 5; }
   } else if (d.k === 'solar') {
     d.end = t + d.dur; CL.solar = { until: d.end };
-    if (!shielded()) notify('☀ Solar storm', 'The storm from the Sun has reached us: your computers, the C.A.I.S. and your self-driving and electric haulers have stopped until it passes (a minute or two). Radiation Shielding would protect them.', null, null, null, true);
+    if (!shielded()) notify('☀ Solar storm', 'The storm from the Sun has reached us: your computers, the C.A.I.S. and your self-driving and electric haulers have stopped until it passes (a minute or two). Radiation Shielding would protect them.', null, null, null, true, 'warn');
     else toast('☀ A solar storm: your shielded computers ride it out. Look at the lights over the poles.');
   } else if (d.k === 'gdust') {
     d.end = t + d.dur;
-    notify('🟤 Aries: global dust storm', 'The dust covers the whole planet: everything on Aries moves slowly and the greenhouses get less light until it clears.', null, null, null, true);
+    notify('🟤 Aries: global dust storm', 'The dust covers the whole planet: everything on Aries moves slowly and the greenhouses get less light until it clears.', null, null, null, true, 'weather');
   }
 }
 // a place's name for a message: the nearest territory or nation
@@ -771,6 +772,7 @@ function droughtCreep(d) {
 }
 // ---- meteors: a crater where it lands (the Moon too); what stood there is gone; sometimes metal left in the crater ----
 function meteorHit(d, x, y, R) {
+  (d.hits || (d.hits = [])).push([x, y, R, game.time]);   // (v97: its crater glows a while)
   if (d.shower) { d.left = (d.left || 0) - 1; d.next = game.time + 4 + Math.random() * 6; if (d.left <= 0) d.shower = 0; }
   let wrecked = 0;
   for (const { b, d: dd } of climNear(x, y, R * 1.15, true)) { if (dd <= R * 1.15) { climWreck(b); wrecked++; } }
@@ -844,6 +846,60 @@ function quakeSpot(w) {
   return climSpot(0, (i, x, y) => F.some(f => distToSeg(x, y, f) < 14), 60);
 }
 let FAULTS = null;
+// v97 (owner, 2026-12-07: earthquakes "should also have a more noticeable effect, sometimes creating small mountains or
+// valleys in an earthquake lightning shape (draw inspiration from the form of real earthquakes) sometimes it could unearth
+// a new resource vein as well"). As real surface ruptures do: a big quake breaks the ground along its fault in short
+// straight pieces that step left and right (en echelon), with a few splays branching off; a thrust pushes the ground up
+// into a pressure ridge (new mountain tiles), a normal fault drops it into a rift (a long dark valley). Sometimes the
+// break lays bare a vein of ore along it. (AI's numbers: RUPT.) Returns what to tell the player, or ''.
+const RUPT = { minMag: 5.8, len: 1.1, segMin: 2.5, segMax: 6, jag: 0.55, vein: 0.3 };
+function quakeRupture(d) {
+  if (d.mag < RUPT.minMag || Math.random() > clamp((d.mag - 5.5) / 1.5, 0.2, 1)) return '';
+  return onWorld(d.w, () => {
+    let ang = Math.random() * Math.PI;
+    if (!d.w) {                                    // along the nearest fault
+      let bd = 1e9;
+      for (const f of faults()) { const dd = distToSeg(d.x, d.y, f); if (dd < bd) { bd = dd; ang = Math.atan2(f[3] - f[1], f[2] - f[0]); } }
+    }
+    const L = clamp(d.r * RUPT.len, 10, 70);
+    const walk = (x, y, a, len, jag) => {          // short straight pieces, stepping left and right of the strike
+      const pts = [[x, y]]; let s0 = 0, side = Math.random() < 0.5 ? 1 : -1;
+      while (s0 < len) { const seg = RUPT.segMin + Math.random() * (RUPT.segMax - RUPT.segMin), aa = a + side * (0.15 + Math.random() * jag); side = -side; x += Math.cos(aa) * seg; y += Math.sin(aa) * seg; s0 += seg; pts.push([x, y]); }
+      return pts;
+    };
+    const main = walk(d.x, d.y, ang + Math.PI, L / 2, RUPT.jag).reverse().concat(walk(d.x, d.y, ang, L / 2, RUPT.jag).slice(1));
+    const lines = [main], nb = 1 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < nb; k++) { const p = main[1 + Math.floor(Math.random() * Math.max(1, main.length - 2))]; lines.push(walk(p[0], p[1], ang + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6), L * (0.15 + Math.random() * 0.2), 0.7)); }
+    const kind = d.w || Math.random() < 0.5 ? 'ridge' : 'rift';   // (rifts are drawn as scars, which only home keeps: other worlds get ridges)
+    const tiles = [], seen = new Set(), wide = d.mag >= 7;
+    const add = (x, y) => { if (!inb(Math.floor(x), Math.floor(y))) return; const i = idx(Math.floor(x), Math.floor(y)); if (!seen.has(i)) { seen.add(i); tiles.push(i); } };
+    lines.forEach((ln, li) => { for (let k = 1; k < ln.length; k++) { const [ax, ay] = ln[k - 1], [bx, by] = ln[k], n = Math.ceil(Math.hypot(bx - ax, by - ay) / 0.35); for (let s0 = 0; s0 <= n; s0++) { const x = ax + (bx - ax) * s0 / n, y = ay + (by - ay) * s0 / n; add(x, y); if (wide && li === 0) add(x - Math.sin(ang), y + Math.cos(ang)); } } });
+    let changed = 0, hit = 0;
+    const free = [];
+    for (const i of tiles) {
+      if (!isLand(i) || biome[i] === POLAR || biome[i] === ICE) continue;
+      const b = buildingAt(i);
+      if (b) { if (owner[b.i] && climHit(b, 0.6) === 'damaged') hit++; continue; }   // a building on the break is damaged, the ground under it stays
+      if (NET[i] || WBLK[i] || depositOf[i] >= 0 || owner[i] && countryAt(i) && settlementsOf(countryAt(i)).some(q => q.i === i)) continue;
+      if (kind === 'ridge') { if (biome[i] === MOUNTAIN) continue; biome[i] = MOUNTAIN; elev[i] = Math.max(elev[i], mtnLevel + 1e-3); climLand(d.w, i, MOUNTAIN); repaintTile(i); }
+      else { if (SCAR && SCAR[i]) continue; climScar(0, i, 3); }
+      changed++; free.push(i);
+    }
+    d.rup = { lines, kind, at: game.time };
+    if (changed) landVer++;
+    let vein = '';
+    if (free.length >= 6 && Math.random() < RUPT.vein) {   // the break lays bare a seam of ore along part of it
+      const kinds = (d.w ? WORLDS[d.w].deps : ['iron', 'gold', 'stone', 'cobalt', 'silicon']).filter(k => ['iron', 'gold', 'stone', 'cobalt', 'silicon'].includes(k));
+      const w8 = { iron: 4, gold: 2, stone: 2, cobalt: 1.5, silicon: 1 }, tot = kinds.reduce((a, k) => a + w8[k], 0);
+      let r = Math.random() * tot, type = kinds[0];
+      for (const k of kinds) { r -= w8[k]; if (r <= 0) { type = k; break; } }
+      const at = Math.floor(Math.random() * Math.max(1, free.length - 10)), run = free.slice(at, at + 6 + Math.floor(Math.random() * 7)).filter(i => depositOf[i] < 0 && !building[i]);
+      if (run.length >= 4 && type) { addDeposit(type, run); for (const t of run) repaintTile(t); CL.deps.push([d.w, type, run]); d.vein = type; vein = ` The break has laid bare a vein of ${type} along the fault.`; }
+    }
+    if (!changed && !vein) return '';
+    return `The fault broke the ground open: ${kind === 'ridge' ? 'a new ridge of rock has been pushed up' : 'the ground has dropped into a long rift'} along it${hit ? ` (${hit} building${hit > 1 ? 's' : ''} on the break damaged)` : ''}.${vein}`;
+  });
+}
 function faults() {
   if (FAULTS) return FAULTS;
   FAULTS = [];
@@ -872,7 +928,7 @@ function wxSevere(dt) {
           const i = idx(clamp(Math.floor(p.x), 0, W - 1), clamp(Math.floor(p.y), 0, H - 1));
           if (biome[i] !== OCEAN && game.buildings.some(b => owner[b.i] && Math.hypot(b.i % W - p.x, ((b.i / W) | 0) - p.y) < 40)) {
             s.surged = true;
-            notify('🌀 A hurricane comes ashore', `It has reached the coast near ${placeName(0, p.x, p.y)}: its wind damages what lies in its path, and the storm surge brings the sea over the low coast.`, [{ label: 'Show me', act: () => { cam.x = p.x; cam.y = p.y; cam.zoom = Math.max(cam.zoom, 3); } }], null, null, true);
+            notify('🌀 A hurricane comes ashore', `It has reached the coast near ${placeName(0, p.x, p.y)}: its wind damages what lies in its path, and the storm surge brings the sea over the low coast.`, [{ label: 'Show me', act: () => { cam.x = p.x; cam.y = p.y; cam.zoom = Math.max(cam.zoom, 3); } }], null, null, true, 'weather');
             const d = { id: ++CL.seq, k: 'flood', w: 0, x: p.x, y: p.y, r: 40, at: game.time, st: 'on', t0: game.time };
             CL.dis.push(d); floodStrike(d);
           }
@@ -1151,12 +1207,25 @@ function drawHurricane(sx, sy, r, t, a, north) {
   ctx.fillStyle = `rgba(20,30,50,${0.5 * a})`; ctx.beginPath(); ctx.arc(0, 0, Math.max(2, r * 0.04), 0, Math.PI * 2); ctx.fill();   // the eye
   ctx.restore();
 }
+// a tornado (or a dust devil): a tapering funnel twisting down from the cloud, its stripes turning, debris whirling round
+// its foot (v97: was a stack of rings)
 function drawTwister(sx, sy, r, t, a, col) {
   ctx.save(); ctx.translate(sx, sy);
-  for (let k = 0; k < 6; k++) {
-    const rr = r * (1 - k * 0.14), th = t * 6 + k;
-    ctx.strokeStyle = `rgba(${col},${(0.5 - k * 0.06) * a})`; ctx.lineWidth = Math.max(1, r * 0.12);
-    ctx.beginPath(); ctx.ellipse(Math.cos(th) * r * 0.1, -k * r * 0.18, rr, rr * 0.4, 0, 0, Math.PI * 2); ctx.stroke();
+  const H = r * 2.6, sway = Math.sin(t * 0.9) * r * 0.35, top = r * 0.95, foot = r * 0.14;
+  const g = ctx.createLinearGradient(-top, 0, top, 0);
+  g.addColorStop(0, `rgba(${col},${0.15 * a})`); g.addColorStop(0.5, `rgba(${col},${0.7 * a})`); g.addColorStop(1, `rgba(${col},${0.15 * a})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(-foot, 0);
+  ctx.bezierCurveTo(-foot * 2, -H * 0.4, sway - top * 0.6, -H * 0.75, sway - top, -H);
+  ctx.lineTo(sway + top, -H); ctx.bezierCurveTo(sway + top * 0.6, -H * 0.75, foot * 2, -H * 0.4, foot, 0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = `rgba(255,255,255,${0.22 * a})`; ctx.lineWidth = Math.max(1, r * 0.05);
+  for (let k = 0; k < 6; k++) {                    // its stripes, turning
+    const f = ((k / 6 + t * 0.9) % 1), y = -H * f, w = foot + (top - foot) * Math.pow(f, 1.4), x0 = sway * Math.pow(f, 1.2);
+    ctx.beginPath(); ctx.ellipse(x0, y, w, w * 0.22, 0, 0, Math.PI); ctx.stroke();
+  }
+  ctx.fillStyle = `rgba(70,70,78,${0.5 * a})`; ctx.beginPath(); ctx.ellipse(sway, -H, top * 1.5, top * 0.45, 0, 0, Math.PI * 2); ctx.fill();   // the cloud it hangs from
+  for (let k = 0; k < 14; k++) {                   // debris round its foot
+    const ang = t * 4 + k * 0.9, rr = foot * 2 + (k % 4) * r * 0.12;
+    ctx.fillStyle = `rgba(110,88,60,${0.55 * a})`; ctx.fillRect(Math.cos(ang) * rr, Math.sin(ang) * rr * 0.4 - (k % 3) * r * 0.08, Math.max(1.5, r * 0.06), Math.max(1.5, r * 0.06));
   }
   ctx.restore();
 }
@@ -1168,58 +1237,250 @@ function drawBolt(q) {
   for (let k = 1; k <= 7; k++) { px = x + 30 * (1 - k / 7) + (hash2(k, q.t | 0, 3) - 0.5) * 24; py = y - 160 + k * 160 / 7; ctx.lineTo(px, py); }
   ctx.stroke(); ctx.fillStyle = 'rgba(255,255,220,0.18)'; ctx.fillRect(0, 0, cw, ch); ctx.restore();
 }
+// ---------- v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters") ----------
+// (AI's choices throughout: shapes from the real thing, all drawn with the canvas, nothing heavy per tile when zoomed out)
+const onScr = (x, y, m) => x > -m && x < cw + m && y > -m && y < ch + m;
+// a volcano's cone, always there on the home map once you're close enough: lit flanks with gullies running down, a
+// crater rim at the top; the crater glows while it stirs and erupts
+function drawVolcCones(z) {
+  if (WORLD || z < 1.2) return;
+  const now = performance.now() / 1000;
+  for (const V of volcanoes()) {
+    const [sx, sy] = toScreen(V.x, V.y), R = 4.6 * z;
+    if (!onScr(sx, sy, R * 4)) continue;
+    const d = CL.dis.find(q => q.k === 'volcano' && q.w === 0 && q.st !== 'done' && Math.hypot(q.x - V.x, q.y - V.y) < 1.5);
+    const hot = d && d.st === 'on' ? 1 : d && d.st === 'warn' ? 0.4 : 0;
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(sx + R * 0.18, sy + R * 0.14, R * 1.02, R * 0.96, 0, 0, Math.PI * 2); ctx.fill();   // its shadow
+    const g = ctx.createLinearGradient(sx - R, sy - R, sx + R, sy + R);   // lit from the upper left, in shade on the lower right
+    g.addColorStop(0, '#a29080'); g.addColorStop(0.5, '#6e6058'); g.addColorStop(1, '#3e3430');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
+    const rim = ctx.createRadialGradient(sx, sy, R * 0.6, sx, sy, R);   // the foot of the cone, spreading into the land round it
+    rim.addColorStop(0, 'rgba(60,50,46,0)'); rim.addColorStop(1, 'rgba(60,50,46,0.55)');
+    ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
+    if (z >= 2.2) {                                // gullies down the flanks
+      ctx.strokeStyle = 'rgba(52,42,38,0.45)'; ctx.lineWidth = Math.max(0.8, z * 0.12); ctx.lineCap = 'round';
+      for (let k = 0; k < 14; k++) {
+        const a = k / 14 * Math.PI * 2 + hash2(k, V.i, 5) * 0.35, r0 = R * 0.33, r1 = R * (0.7 + hash2(k, V.i, 6) * 0.25), bend = (hash2(k, V.i, 7) - 0.5) * 0.4;
+        ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * r0, sy + Math.sin(a) * r0);
+        ctx.quadraticCurveTo(sx + Math.cos(a + bend) * (r0 + r1) / 2, sy + Math.sin(a + bend) * (r0 + r1) / 2, sx + Math.cos(a + bend * 1.6) * r1, sy + Math.sin(a + bend * 1.6) * r1); ctx.stroke();
+      }
+    }
+    const cr = R * 0.3, ir = cr * 0.66;
+    if (hot) {                                     // heat over the summit
+      const pulse = 0.8 + 0.2 * Math.sin(now * 5);
+      const h = ctx.createRadialGradient(sx, sy, cr * 0.5, sx, sy, R * 1.25);
+      h.addColorStop(0, `rgba(255,120,30,${0.45 * hot * pulse})`); h.addColorStop(1, 'rgba(255,60,10,0)');
+      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(sx, sy, R * 1.25, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(64,54,50,0.96)'; ctx.beginPath(); ctx.ellipse(sx, sy, cr, cr * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(196,182,166,0.85)'; ctx.lineWidth = Math.max(1, z * 0.22); ctx.stroke();
+    const f = ctx.createRadialGradient(sx, sy, 0, sx, sy, ir);
+    if (hot) { f.addColorStop(0, `rgba(255,246,170,${hot})`); f.addColorStop(0.45, `rgba(255,140,30,${hot})`); f.addColorStop(1, `rgba(120,24,0,${0.9 * hot})`); }
+    else { f.addColorStop(0, 'rgba(26,22,20,0.95)'); f.addColorStop(1, 'rgba(48,40,36,0.9)'); }
+    ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(sx, sy, ir, ir * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+    if (!hot && z >= 3) {                          // a thread of steam even while it sleeps
+      for (let k = 0; k < 3; k++) { const ph = (now * 0.12 + k / 3) % 1; ctx.fillStyle = `rgba(235,235,235,${0.16 * (1 - ph)})`; ctx.beginPath(); ctx.arc(sx + windDir(V.y) * ph * R * 0.8, sy - ph * R * 1.4, cr * (0.4 + ph), 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+}
+// an eruption: the ash column rising and bending downwind, lava bombs thrown out of the crater, lightning in the ash
+function drawEruption(d, sx, sy, z, now) {
+  const u = Math.max(z, 2.2), wd = windDir(d.y), on = d.st === 'on';
+  for (let k = 0; k < (on ? 16 : 8); k++) {        // the column (or, before it blows, a grey plume)
+    const ph = (now * (on ? 0.16 : 0.1) + k / (on ? 16 : 8)) % 1, rr = (1.2 + ph * (on ? 7.5 : 4)) * u;
+    const x = sx + wd * Math.pow(ph, 1.6) * (on ? 24 : 12) * u, y = sy - ph * (on ? 28 : 14) * u;
+    const g = ctx.createRadialGradient(x, y + rr * 0.3, rr * 0.1, x, y, rr);
+    if (on) { g.addColorStop(0, `rgba(${ph < 0.25 ? '150,80,50' : '72,64,62'},${0.62 * (1 - ph)})`); g.addColorStop(1, 'rgba(50,46,46,0)'); }
+    else { g.addColorStop(0, `rgba(150,148,146,${0.4 * (1 - ph)})`); g.addColorStop(1, 'rgba(150,148,146,0)'); }
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.fill();
+  }
+  if (!on) return;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 12; k++) {                   // lava bombs on their arcs
+    const p = (now * 0.75 + k * 0.37) % 1, a = hash2(k, d.id || 1, 9) * Math.PI * 2, dist = p * u * 4.5 * (0.5 + hash2(k, 3, 9)), h = Math.sin(p * Math.PI) * u * 3.5;
+    const x = sx + Math.cos(a) * dist, y = sy + Math.sin(a) * dist * 0.6 - h, r = Math.max(1.5, u * 0.22);
+    ctx.fillStyle = `rgba(255,${Math.round(200 - 120 * p)},60,${1 - p * 0.6})`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+  const jet = ctx.createLinearGradient(sx, sy, sx, sy - u * 3.2);   // the fountain over the vent
+  jet.addColorStop(0, 'rgba(255,240,160,0.9)'); jet.addColorStop(1, 'rgba(255,90,20,0)');
+  ctx.fillStyle = jet; ctx.beginPath(); ctx.moveTo(sx - u * 0.45, sy); ctx.quadraticCurveTo(sx, sy - u * (3 + Math.sin(now * 9) * 0.5), sx + u * 0.45, sy); ctx.fill();
+  ctx.restore();
+  const flash = (now % 1.7) < 0.12;                // volcanic lightning in the ash
+  if (flash) {
+    const bx = sx + wd * 8 * u, by = sy - 18 * u;
+    ctx.strokeStyle = 'rgba(235,235,255,0.95)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(bx, by);
+    for (let k = 1; k <= 5; k++) ctx.lineTo(bx + (hash2(k, Math.floor(now), 11) - 0.5) * u * 3, by + k * u * 1.6);
+    ctx.stroke();
+  }
+}
+// fresh lava: white-yellow where it pours, orange, then a dark crust with glowing cracks, cooling to black rock
+function drawLava(d, z, t, now) {
+  for (const [i, t0] of d.lava || []) {
+    const age = t - t0;
+    if (age > 120) continue;
+    const [x, y] = toScreen(i % W, (i / W) | 0);
+    if (!onScr(x, y, z * 2)) continue;
+    const e = age / 120, fl = 0.85 + 0.15 * Math.sin(now * 6 + i);
+    const c = e < 0.1 ? [255, 214, 70] : e < 0.4 ? [255, Math.round(140 - (e - 0.1) * 300), 16] : [Math.round(130 - (e - 0.4) * 140), 30, 20];
+    ctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(e < 0.4 ? 0.97 * fl : 0.88) * (1 - Math.max(0, e - 0.85) / 0.15)})`;
+    ctx.fillRect(x, y, Math.max(1, z) + 0.5, Math.max(1, z) + 0.5);
+    if (e < 0.35 && z >= 2 && (i & 1) === 0) {      // molten rock glows round itself
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const gg = ctx.createRadialGradient(x + z / 2, y + z / 2, 0, x + z / 2, y + z / 2, z * 1.6);
+      gg.addColorStop(0, `rgba(255,120,30,${0.35 * (1 - e / 0.35)})`); gg.addColorStop(1, 'rgba(255,60,10,0)');
+      ctx.fillStyle = gg; ctx.fillRect(x - z, y - z, z * 3, z * 3); ctx.restore();
+    }
+    if (z >= 4 && e >= 0.3 && e < 0.9) {           // the crust cracks, glowing underneath
+      ctx.strokeStyle = `rgba(255,${Math.round(120 + 80 * fl)},40,${0.8 * (1 - e)})`; ctx.lineWidth = Math.max(1, z * 0.08);
+      const h1 = hash2(i, 1, 13), h2 = hash2(i, 2, 13);
+      ctx.beginPath(); ctx.moveTo(x + z * h1, y); ctx.lineTo(x + z * (0.3 + h2 * 0.4), y + z * 0.5); ctx.lineTo(x + z * h2, y + z); ctx.moveTo(x, y + z * h2); ctx.lineTo(x + z * 0.5, y + z * (0.3 + h1 * 0.4)); ctx.stroke();
+    }
+  }
+}
+// a wildfire: flames on the burning ground, embers, and the smoke rolling away downwind
+function drawFire(d, z, now) {
+  let cx = 0, cy = 0, n = 0;
+  for (const [i] of d.burn) {
+    const tx = i % W, ty = (i / W) | 0; cx += tx; cy += ty; n++;
+    const [x, y] = toScreen(tx, ty);
+    if (!onScr(x, y, z * 3)) continue;
+    const fl = 0.6 + 0.4 * Math.sin(now * 13 + i);
+    ctx.fillStyle = `rgba(255,${Math.round(90 + 70 * fl)},20,0.75)`; ctx.fillRect(x, y, Math.max(1.5, z) + 0.5, Math.max(1.5, z) + 0.5);
+    if (z >= 3) {                                  // a flame on it: a flickering tongue, yellow inside red
+      const h = z * (0.9 + 0.7 * (0.5 + 0.5 * Math.sin(now * 9 + i * 1.7))), bx = x + z / 2, by = y + z * 0.8;
+      const g = ctx.createLinearGradient(bx, by, bx, by - h);
+      g.addColorStop(0, 'rgba(255,90,20,0.9)'); g.addColorStop(0.5, 'rgba(255,190,50,0.85)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(bx - z * 0.42, by);
+      ctx.quadraticCurveTo(bx - z * 0.35, by - h * 0.55, bx + Math.sin(now * 7 + i) * z * 0.2, by - h);
+      ctx.quadraticCurveTo(bx + z * 0.35, by - h * 0.55, bx + z * 0.42, by); ctx.fill();
+      if ((i & 7) === 0) { const p = (now * 0.8 + (i % 13) / 13) % 1; ctx.fillStyle = `rgba(255,200,90,${1 - p})`; ctx.fillRect(bx + Math.sin(i + now) * z, by - h - p * z * 3, Math.max(1, z * 0.1), Math.max(1, z * 0.1)); }
+    }
+  }
+  if (!n) return;
+  const [sx, sy] = toScreen(cx / n + 0.5, cy / n + 0.5), u = Math.max(z, 1.5), wd = windDir(cy / n);
+  for (let k = 0; k < 10; k++) {                   // the smoke
+    const ph = (now * 0.12 + k / 10) % 1, rr = (2 + ph * 9) * u * Math.min(2.5, 0.6 + Math.sqrt(n) * 0.08);
+    const px = sx + wd * ph * 30 * u, py = sy - ph * 18 * u, g = ctx.createRadialGradient(px, py, rr * 0.1, px, py, rr);
+    g.addColorStop(0, `rgba(70,64,60,${0.42 * (1 - ph)})`); g.addColorStop(1, 'rgba(70,64,60,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, py, rr, 0, Math.PI * 2); ctx.fill();
+  }
+  if (z < 2) { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔥', sx, sy); }
+}
+// a flood: water over the land, rippling, with white foam along its edge; a tsunami's wave front races in first
+function drawFlood(d, z, t, now) {
+  const fade = clamp((d.end - t) / 20, 0, 1), [sx, sy] = toScreen(d.x, d.y);
+  if (d.k === 'tsunami' && t - d.at < 8) {         // the wave front coming in from the sea
+    const e = (t - d.at) / 8, r = d.r * z * (0.2 + e);
+    ctx.strokeStyle = `rgba(230,244,255,${0.8 * (1 - e)})`; ctx.lineWidth = Math.max(3, z * 0.8); ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = `rgba(60,120,200,${0.6 * (1 - e)})`; ctx.lineWidth = Math.max(6, z * 2); ctx.beginPath(); ctx.arc(sx, sy, r + Math.max(4, z), 0, Math.PI * 2); ctx.stroke();
+  }
+  if (z < 1.5) { ctx.fillStyle = `rgba(60,120,200,${0.35 * fade})`; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.fill(); return; }
+  const set = d._set && d._set.n === d.tiles.length ? d._set : (d._set = Object.assign(new Set(d.tiles), { n: d.tiles.length }));
+  for (const i of d.tiles) {
+    const tx = i % W, ty = (i / W) | 0, [x, y] = toScreen(tx, ty);
+    if (!onScr(x, y, z)) continue;
+    const sh = 0.64 + 0.1 * Math.sin(now * 2 + tx * 0.7 + ty * 0.5);   // muddy flood water, shimmering
+    ctx.fillStyle = `rgba(74,118,170,${sh * fade})`; ctx.fillRect(x, y, z + 0.5, z + 0.5);
+    if (z >= 4) {
+      if (hash2(tx, ty, 21) < 0.25) {               // a ripple here and there, drifting
+        const o = ((now * 0.4 + hash2(tx, ty, 22)) % 1) * z;
+        ctx.strokeStyle = `rgba(220,238,255,${0.35 * fade})`; ctx.lineWidth = Math.max(1, z * 0.08);
+        ctx.beginPath(); ctx.moveTo(x + z * 0.1, y + o); ctx.quadraticCurveTo(x + z / 2, y + o - z * 0.18, x + z * 0.9, y + o); ctx.stroke();
+      }
+      ctx.strokeStyle = `rgba(250,252,255,${0.7 * fade})`; ctx.lineWidth = Math.max(1.2, z * 0.14);
+      for (const [dx, dy] of DIRS4) if (inb(tx + dx, ty + dy) && !set.has(idx(tx + dx, ty + dy)) && isLand(idx(tx + dx, ty + dy))) {   // foam where the water meets dry land
+        ctx.beginPath(); if (dx) { const ex = dx > 0 ? x + z : x; ctx.moveTo(ex, y); ctx.lineTo(ex, y + z); } else { const ey = dy > 0 ? y + z : y; ctx.moveTo(x, ey); ctx.lineTo(x + z, ey); } ctx.stroke();
+      }
+    }
+  }
+}
+// an earthquake: the ground splits along the rupture in a jagged running line, dust bursts up from the cracks, and the
+// screen shakes for a moment when it's near
+function drawQuake(d, sx, sy, z, t) {
+  const e = (t - d.at) / 6;
+  if (e < 1) for (let k = 0; k < 3; k++) { const r = ((e + k / 3) % 1) * d.r * z; ctx.strokeStyle = `rgba(255,220,160,${0.5 * (1 - e)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke(); }
+  if (!d.rup || t - d.at > 14) return;
+  const grow = clamp((t - d.at) / 1.6, 0, 1), fade = clamp(1 - (t - d.at - 8) / 6, 0, 1);
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  d.rup.lines.forEach((ln, li) => {
+    const pts = ln.map(([x, y]) => toScreen(x, y)), n = pts.length, upto = (li ? clamp(grow * 1.6 - 0.6, 0, 1) : grow) * (n - 1);
+    if (upto <= 0) return;
+    const path = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let k = 1; k <= Math.floor(upto); k++) ctx.lineTo(pts[k][0], pts[k][1]); const f = upto % 1, k = Math.floor(upto); if (f && k + 1 < n) ctx.lineTo(pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f); };
+    path(); ctx.strokeStyle = `rgba(255,214,150,${0.5 * fade})`; ctx.lineWidth = Math.max(4, z * (li ? 0.6 : 0.9)); ctx.stroke();   // the broken edges, freshly exposed
+    path(); ctx.strokeStyle = `rgba(28,20,16,${0.95 * fade})`; ctx.lineWidth = Math.max(2, z * (li ? 0.3 : 0.5)); ctx.stroke();      // the open crack
+    for (let k = 0; k < Math.floor(upto); k++) {   // dust thrown up along it
+      const p = clamp((t - d.at - k * 0.15) / 3, 0, 1);
+      if (p <= 0 || p >= 1) continue;
+      ctx.fillStyle = `rgba(190,170,140,${0.4 * (1 - p)})`; ctx.beginPath(); ctx.arc(pts[k][0], pts[k][1] - p * Math.max(8, z * 2), Math.max(4, z * (0.6 + p * 1.8)), 0, Math.PI * 2); ctx.fill();
+    }
+  });
+  ctx.restore();
+}
+// the whole map trembles for a couple of seconds after a quake near where you're looking (CSS on the canvas: no redraw)
+let shakeOn = false;
+function quakeShake() {
+  const t = game.time, cv = document.getElementById('game');
+  if (!cv) return;
+  const [vx, vy] = toWorld(cw / 2, ch / 2);
+  const q = CL.dis.find(d => d.k === 'quake' && d.w === WORLD && d.st !== 'warn' && t - d.at >= 0 && t - d.at < 2.5 && Math.hypot(d.x - vx, d.y - vy) < d.r * 3);
+  if (q) { const a = Math.max(1, (q.mag - 4) * 2.2) * (1 - (t - q.at) / 2.5); cv.style.transform = `translate(${((Math.random() * 2 - 1) * a).toFixed(1)}px,${((Math.random() * 2 - 1) * a).toFixed(1)}px)`; shakeOn = true; }
+  else if (shakeOn) { cv.style.transform = ''; shakeOn = false; }
+}
+// a meteor coming in: a fireball with a long burning trail and smoke behind; after it lands, the crater glows a while
+function drawMeteorIn(d, sx, sy, t) {
+  const e = 1 - (d.at - t) / 4, fx = sx + (1 - e) * 260, fy = sy - (1 - e) * 340;
+  for (let k = 1; k <= 6; k++) { const q = k / 6; ctx.fillStyle = `rgba(110,100,95,${0.22 * (1 - q)})`; ctx.beginPath(); ctx.arc(fx + q * 120, fy - q * 160, 4 + q * 10, 0, Math.PI * 2); ctx.fill(); }
+  const g = ctx.createLinearGradient(fx + 110, fy - 145, fx, fy); g.addColorStop(0, 'rgba(255,140,60,0)'); g.addColorStop(0.7, 'rgba(255,190,90,0.7)'); g.addColorStop(1, 'rgba(255,250,220,1)');
+  ctx.strokeStyle = g; ctx.lineCap = 'round'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(fx + 110, fy - 145); ctx.lineTo(fx, fy); ctx.stroke();
+  const h = ctx.createRadialGradient(fx, fy, 0, fx, fy, 14 + e * 10); h.addColorStop(0, 'rgba(255,255,240,1)'); h.addColorStop(0.35, 'rgba(255,200,110,0.9)'); h.addColorStop(1, 'rgba(255,100,30,0)');
+  ctx.fillStyle = h; ctx.beginPath(); ctx.arc(fx, fy, 14 + e * 10, 0, Math.PI * 2); ctx.fill();
+}
+function drawMeteorAfter(d, z, t) {
+  for (const [x, y, R, t0] of d.hits || []) {
+    const age = t - t0;
+    if (age < 0 || age > 30) continue;
+    const [sx, sy] = toScreen(x, y), r = Math.max(4, R * z * 1.1), a = 1 - age / 30;
+    const g = ctx.createRadialGradient(sx, sy, r * 0.3, sx, sy, r);
+    g.addColorStop(0, `rgba(255,120,30,${0.55 * a})`); g.addColorStop(1, 'rgba(255,60,10,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+    if (age < 1.2) { ctx.strokeStyle = `rgba(255,240,210,${1 - age / 1.2})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(sx, sy, r * (1 + age * 4), 0, Math.PI * 2); ctx.stroke(); }   // the shock wave
+  }
+}
+// a drought: the ground cracked into plates inside the dry patch (a texture made once)
+let DRY_PAT = null;
+function drawDrought(d, sx, sy, z) {
+  const R = d.r * z;
+  const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, R);
+  g.addColorStop(0, 'rgba(196,136,64,0.22)'); g.addColorStop(1, 'rgba(196,136,64,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
+  if (z >= 2.5) {
+    if (!DRY_PAT) {
+      const c = document.createElement('canvas'); c.width = c.height = 96; const q = c.getContext('2d');
+      q.strokeStyle = 'rgba(90,60,30,0.55)'; q.lineWidth = 1.2;
+      for (let k = 0; k < 26; k++) { const x = hash2(k, 1, 77) * 96, y = hash2(k, 2, 77) * 96; q.beginPath(); q.moveTo(x, y); for (let j = 0; j < 3; j++) q.lineTo(x + (hash2(k, j + 3, 77) - 0.5) * 40, y + (hash2(k, j + 6, 77) - 0.5) * 40); q.stroke(); }
+      DRY_PAT = ctx.createPattern(c, 'repeat');
+    }
+    ctx.save(); ctx.globalAlpha = 0.7; ctx.fillStyle = DRY_PAT; ctx.beginPath(); ctx.arc(sx, sy, R * 0.85, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  if (z < 3) { ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(200,140,60,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); pill(sx, sy - R, '🏜 Drought', { size: 11 }); }
+}
 // the disasters on the world in hand
 function drawDisasters(z) {
   const t = game.time, now = performance.now() / 1000;
+  drawVolcCones(z); quakeShake();                  // (v97)
   for (const d of CL.dis) {
     if (d.w !== WORLD || d.st === 'done' && !(d.k === 'meteor' || d.k === 'quake') ) continue;
     const [sx, sy] = toScreen(d.x, d.y);
     if (d.k === 'volcano') {
-      if (d.st === 'warn' || d.st === 'on') {       // smoke from the summit
-        for (let k = 0; k < 7; k++) {
-          const ph = (now * 0.25 + k / 7) % 1, r = (3 + ph * 14) * Math.max(0.6, z * 0.4) * (d.st === 'on' ? 1.8 : 1);
-          ctx.fillStyle = `rgba(${d.st === 'on' ? '70,60,60' : '140,140,140'},${0.45 * (1 - ph)})`;
-          ctx.beginPath(); ctx.arc(sx + windDir(d.y) * ph * 30 * Math.max(0.6, z * 0.3), sy - ph * 60 * Math.max(0.6, z * 0.3), r, 0, Math.PI * 2); ctx.fill();
-        }
-        if (d.st === 'on') { const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, Math.max(10, z * 3)); g.addColorStop(0, 'rgba(255,180,60,0.9)'); g.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, Math.max(10, z * 3), 0, Math.PI * 2); ctx.fill(); }
-      }
-      for (const [i, t0] of d.lava || []) {         // fresh lava glows, then cools
-        const age = t - t0;
-        if (age > 90) continue;
-        const [x, y] = toScreen(i % W, (i / W) | 0);
-        ctx.fillStyle = `rgba(255,${Math.round(90 + 80 * (1 - age / 90))},20,${0.85 * (1 - age / 90)})`;
-        ctx.fillRect(x, y, Math.max(1, z), Math.max(1, z));
-      }
-    } else if (d.k === 'fire' && d.st === 'on') {
-      for (const [i] of d.burn) {
-        const [x, y] = toScreen(i % W, (i / W) | 0);
-        if (x < -z || x > cw || y < -z || y > ch) continue;
-        const fl = 0.6 + 0.4 * Math.sin(now * 13 + i);
-        ctx.fillStyle = `rgba(255,${Math.round(120 + 100 * fl)},30,${0.8})`; ctx.fillRect(x, y, Math.max(1.5, z), Math.max(1.5, z));
-        if (z > 8 && (i & 3) === 0) { ctx.fillStyle = 'rgba(60,55,50,0.35)'; ctx.beginPath(); ctx.arc(x + z / 2 + Math.sin(now + i) * z, y - z * (1 + (now * 0.7 + i) % 2), z * 0.8, 0, Math.PI * 2); ctx.fill(); }
-      }
-      if (z < 2 && d.burn.length) { ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔥', sx, sy); }
-    } else if ((d.k === 'flood' || d.k === 'tsunami') && d.st === 'on' && d.tiles) {
-      const fade = clamp((d.end - t) / 20, 0, 1);
-      if (z < 1.5) { ctx.fillStyle = `rgba(60,120,200,${0.35 * fade})`; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.fill(); }
-      else {
-        ctx.fillStyle = `rgba(70,130,210,${0.55 * fade})`;
-        for (const i of d.tiles) { const [x, y] = toScreen(i % W, (i / W) | 0); if (x > -z && x < cw && y > -z && y < ch) ctx.fillRect(x, y, z + 0.5, z + 0.5); }
-      }
-    } else if (d.k === 'drought' && d.st === 'on') {
-      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, d.r * z);
-      g.addColorStop(0, 'rgba(190,130,60,0.18)'); g.addColorStop(1, 'rgba(190,130,60,0)');
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.fill();
-      if (z < 3) { ctx.setLineDash([6, 6]); ctx.strokeStyle = 'rgba(200,140,60,0.7)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(sx, sy, d.r * z, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); pill(sx, sy - d.r * z, '🏜 Drought', { size: 11 }); }
-    } else if (d.k === 'quake' && t - d.at < 6 && d.st !== 'warn') {
-      const e = (t - d.at) / 6;
-      for (let k = 0; k < 3; k++) { const r = ((e + k / 3) % 1) * d.r * z; ctx.strokeStyle = `rgba(255,220,160,${0.6 * (1 - e)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.stroke(); }
-    } else if (d.k === 'meteor' && d.st === 'warn' && d.at - t < 4) {   // it comes in
-      const e = 1 - (d.at - t) / 4, fx = sx + (1 - e) * 260, fy = sy - (1 - e) * 340;
-      const g = ctx.createLinearGradient(fx + 60, fy - 80, fx, fy); g.addColorStop(0, 'rgba(255,200,120,0)'); g.addColorStop(1, 'rgba(255,240,200,0.95)');
-      ctx.strokeStyle = g; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(fx + 60, fy - 80); ctx.lineTo(fx, fy); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,250,220,0.95)'; ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fill();
-    }
+      drawLava(d, z, t, now);
+      if (d.st === 'warn' || d.st === 'on') drawEruption(d, sx, sy, z, now);
+    } else if (d.k === 'fire' && d.st === 'on') drawFire(d, z, now);
+    else if ((d.k === 'flood' || d.k === 'tsunami') && d.st === 'on' && d.tiles) drawFlood(d, z, t, now);
+    else if (d.k === 'drought' && d.st === 'on') drawDrought(d, sx, sy, z);
+    else if (d.k === 'quake' && d.st !== 'warn') drawQuake(d, sx, sy, z, t);
+    else if (d.k === 'meteor') { if (d.st === 'warn' && d.at - t < 4) drawMeteorIn(d, sx, sy, t); else drawMeteorAfter(d, z, t); }
     if (d.st === 'warn' && d.k !== 'solar' && d.k !== 'gdust' && z < 4) pill(sx, sy - 16, `${DIS_ICON[d.k]} ${Math.max(0, Math.ceil(d.at - t))} s`, { size: 12, fg: '#ffd27a', border: '#ffb040' });
   }
   for (const f of CL.fx) {                          // ash in the air for its first minute

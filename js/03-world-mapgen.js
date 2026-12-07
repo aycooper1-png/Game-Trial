@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/03-world-mapgen.js · World state (the game object, tile arrays); map generation; wheat fields.
-// Part 3 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 3 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // world state
@@ -264,7 +264,7 @@ function addDeposit(type, tiles) {
 const oilKnown = () => game.research.done.has('petroleum');
 const uraniumKnown = () => game.research.done.has('fission');
 const techKnown = () => game.research.done.has('electronics');   // silicon and cobalt: recognised once you know electronics
-const resKnown = r => (r !== 'oil' || oilKnown()) && (r !== 'uranium' || uraniumKnown()) && (!['silicon', 'cobalt', 'chips', 'batteries'].includes(r) || techKnown());
+const resKnown = r => r !== 'rfuel' && r !== 'water' && (r !== 'oil' || oilKnown()) && (r !== 'uranium' || uraniumKnown()) && (!['silicon', 'cobalt', 'chips', 'batteries'].includes(r) || techKnown());
 const depVisible = d => d >= 0 && (deposits[d].type !== 'oil' || oilKnown()) && (deposits[d].type !== 'uranium' || uraniumKnown()) && (!['silicon', 'cobalt'].includes(deposits[d].type) || techKnown());
 const hasDep = i => depVisible(depositOf[i]);
 const isField = i => depositOf[i] >= 0 && deposits[depositOf[i]].type === 'wheat';

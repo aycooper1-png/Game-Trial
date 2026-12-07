@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/31-notices-hud.js · Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud).
-// Part 31 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 31 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- notifications and questions ----------
 // News shows for NOTE_LIFE seconds **while it is actually on screen** (on a phone only the top one shows, so the ones
@@ -11,6 +11,13 @@
 // second card or a flicker of cards pushing each other out; the very same news that went away under NOTE_QUIET seconds
 // ago isn't shown again (only logged). (AI's numbers: NOTE_QUIET, NOTE_NEWS, NOTE_STAY)
 const NOTE_LIFE = 8, NOTE_FADE = 4, NOTE_STAY_LIFE = 15, NOTE_QUIET = 15, NOTE_NEWS = 3, NOTE_STAY = 4;
+// v97 (owner, 2026-12-07: "notifications should disappear quicker based on how (un)important they are: weather
+// notifications fade away after 3-5 seconds. Stuff you need to respond to still stays longer"; warnings "a bit" shorter
+// than the 12 s offered): a notice's kind sets its time on screen. weather 4 s, news 8 s, warn (disasters, warnings)
+// 10 s, an answer (stay) 15 s; an offer (a real choice) still waits up to 30 s. A card whose only buttons just show
+// you something ("Show me", NOTE_LOOK) is not a question: it fades like its kind, its button still works.
+const NOTE_KIND = { weather: 4, news: NOTE_LIFE, warn: 10, stay: NOTE_STAY_LIFE };
+const NOTE_LOOK = /^(Show me|Open their panel)$/;
 const noteSeen = new Map();                         // title + body -> when it last went away (real time, ms)
 function noteGone(el) {
   if (!el.isConnected) return;
@@ -29,18 +36,22 @@ function noteClock() {
   for (const el of box.querySelectorAll('.note.news, .note.stay')) {
     if (el._fading || el.offsetParent === null) continue;   // hidden (behind the top card on a phone, or a sheet is open): its clock waits
     el._seen = (el._seen || 0) + dt;
-    if (el._seen >= (el.classList.contains('stay') ? NOTE_STAY_LIFE : NOTE_LIFE)) {
+    if (el._seen >= (NOTE_KIND[el._kind] || (el.classList.contains('stay') ? NOTE_STAY_LIFE : NOTE_LIFE))) {
       el._fading = true; el.classList.add('fade');
       el._t = setTimeout(() => noteGone(el), NOTE_FADE * 1000);
     }
   }
 }
 setInterval(noteClock, 250);
-function notify(title, body, buttons = null, onExpire = null, onClick = null, stay = false) {
+function notify(title, body, buttons = null, onExpire = null, onClick = null, stay = false, kind = null) {
   const box = $('notes');
   if (!box) return;
+  let look = null;                                 // "Show me" buttons only: not a question (v97)
+  if (buttons && buttons.length && buttons.every(b => b.look || NOTE_LOOK.test(b.label))) { look = buttons; buttons = null; if (!kind) kind = stay ? 'warn' : 'news'; }
+  if (kind === 'weather' || kind === 'warn') stay = true;   // kept among the answers, so a burst of news doesn't push them out
   const el = document.createElement('div');
   el.className = buttons ? 'note offer' : stay ? 'note stay' : 'note news';
+  el._kind = kind || (stay ? 'stay' : 'news');
   el.innerHTML = `<div class="nt">${title}</div><div class="nb">${body}</div>`;
   if (buttons) {                                   // an offer: it stays until you answer (or it expires)
     const row = document.createElement('div');
@@ -60,7 +71,7 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null, st
   // the same news is already showing: bring it to the top with the new words, and start its clock again
   const same = [...box.children].find(x => !x.classList.contains('offer') && x._title === title && x.classList.contains('stay') === !!stay);
   if (same) {
-    same.querySelector('.nb').innerHTML = body; same._key = key; same._onClick = onClick;
+    same.querySelector('.nb').innerHTML = body; same._key = key; same._onClick = onClick; same._kind = el._kind;
     same.style.cursor = onClick ? 'pointer' : '';
     if (box.firstChild !== same) box.prepend(same);
     noteFade(same);
@@ -68,10 +79,15 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null, st
   }
   const gone = noteSeen.get(key);
   if (!stay && gone && Date.now() - gone < NOTE_QUIET * 1000) return;   // just went away: not again so soon
-  if (MP.role === 'host' && MP.conn && !mpRival()) mpSend({ t: 'note', title, body });   // co-op: your friend sees the news too
+  if (MP.role === 'host' && MP.conn && !mpRival()) mpSend({ t: 'note', title, body, k: el._kind });   // co-op: your friend sees the news too
   el._title = title; el._key = key; el._onClick = onClick;
   el.addEventListener('click', () => { const f = el._onClick; noteGone(el); if (f) f(); });
   if (onClick) el.style.cursor = 'pointer';
+  if (look) {                                      // its buttons only show you something
+    const row = document.createElement('div'); row.className = 'nbtns';
+    for (const b of look) { const x = document.createElement('button'); x.textContent = b.label; if (b.cls) x.className = b.cls; x.onclick = e => { e.stopPropagation(); noteGone(el); b.act(); }; row.appendChild(x); }
+    el.appendChild(row);
+  }
   box.prepend(el);
   // old news makes room for new; an offer waiting for your answer is never pushed out by news, nor an answer by news
   for (let plain = [...box.querySelectorAll('.note.news')]; plain.length > NOTE_NEWS;) noteGone(plain.pop());
@@ -163,22 +179,26 @@ function updateHud() {
   }
   $('res-oil').hidden = !oilKnown();
   $('res-uranium').hidden = !uraniumKnown();
+  const space = game.research.done.has('spaceflight'), wet = worldWet(WORLD);
+  $('res-water').hidden = !space;                  // v97: water shows once you can leave the home world
   for (const r of RESOURCES) {
     if (!$('val-' + r) || !$('rate-' + r)) continue;
+    if (r === 'water' && wet) { $('val-water').innerHTML = '-- --<div class="store"></div>'; $('rate-water').textContent = ''; continue; }   // liquid water here (owner)
     const f = game.debug ? 1 : clamp(tot[r] / cap[r], 0, 1);
     $('val-' + r).innerHTML = (game.debug ? '∞' : fmtNum(tot[r]) + `<span class="capn"> / ${fmtCap(cap[r])}</span>`) +
       (inc[r] >= 1 ? `<span class="incoming" title="on its way between your domains">+${fmtNum(inc[r])}</span>` : '') +
       (here ? `<div class="terrn" title="${here.full}'s own stock">${here.short}: ${game.debug ? '∞' : fmtNum(Math.max(0, here.res[r]))}</div>` : '') +
-      `<div class="store"><div style="width:${(f * 100).toFixed(0)}%;background:${f >= 0.999 ? '#f2c14e' : { wood: '#56963f', stone: '#9aa1a8', iron: '#bd7b56', oil: '#59616b', wheat: '#e0bc4e', uranium: '#7ee05a', gold: '#f2c14e' }[r]}"></div></div>`;
+      `<div class="store"><div style="width:${(f * 100).toFixed(0)}%;background:${f >= 0.999 ? '#f2c14e' : { wood: '#56963f', stone: '#9aa1a8', iron: '#bd7b56', oil: '#59616b', wheat: '#e0bc4e', uranium: '#7ee05a', gold: '#f2c14e', water: '#3a9be0' }[r]}"></div></div>`;
     const el = $('rate-' + r), v = rate[r];
     el.textContent = `${v < 0 ? '' : '+'}${v.toFixed(Math.abs(v) < 1 && v !== 0 ? 2 : 1)}/s`;
     el.classList.toggle('zero', Math.abs(v) < 0.05);
     el.classList.toggle('neg', v < -0.05);
   }
   $('rate-wheat').textContent = (rate.wheat < 0 ? '' : '+') + rate.wheat.toFixed(2) + '/s' + (hungry ? ' HUNGRY' : '');
+  if (!wet && live.some(c => c.thirsty)) $('rate-water').textContent += ' DRY';
   for (const r of RESOURCES) {                     // the small red marks: a stock about to run out
     const box = document.querySelector(`#topbar .res[data-r="${r}"]`);
-    if (box) warnMark(box, !game.debug && r !== 'gold' && ((rate[r] < -0.05 && tot[r] / -rate[r] < RUNS_OUT) || (r === 'wheat' && hungry)));
+    if (box) warnMark(box, !game.debug && r !== 'gold' && !(r === 'water' && wet) && ((rate[r] < -0.05 && tot[r] / -rate[r] < RUNS_OUT) || (r === 'wheat' && hungry) || (r === 'water' && live.some(c => c.thirsty))));
   }
   const gb = goldBoost();
   $('res-gold').title = `Gold: trade with the nations (tap), to rush buildings, hire troops and in diplomacy. Your treasury also speeds research by ${fmtNum(gb.research * 60)} a minute, training by ${Math.round(gb.train * 100)}%, and makes your troops ${Math.round(gb.power * 100)}% stronger.`;
@@ -189,7 +209,7 @@ function updateHud() {
 
   // silicon, cobalt and chips: one box, once you know electronics
   $('res-tech').hidden = !techKnown();
-  if (techKnown()) $('val-tech').innerHTML = ['silicon', 'cobalt', 'chips'].map(r => `<span title="${r}">${SVG[RES_ICON[r]].replace('width="64" height="64"', 'width="13" height="13"')}${game.debug ? '∞' : fmtNum(Math.max(0, tot[r] || 0))}</span>`).join(' ');
+  if (techKnown()) $('val-tech').innerHTML = ['silicon', 'cobalt', 'chips', ...(space ? ['rfuel'] : [])].map(r => `<span title="${r === 'rfuel' ? 'rocket fuel' : r}">${SVG[RES_ICON[r]].replace('width="64" height="64"', 'width="13" height="13"')}${game.debug ? '∞' : fmtNum(Math.max(0, tot[r] || 0))}</span>`).join(' ');
   $('val-power').classList.toggle('short', short);
   $('rate-power').textContent = short ? `${Math.round(C.sat * 100)}%` : M.need ? 'OK' : '';
   const bc = (C.res.batteries || 0) * BATTERY.store;   // batteries: how full, beside the label
@@ -213,7 +233,7 @@ function updateHud() {
   warnMark($('people'), !game.debug && ((full && game.time - C.fullAt > 60) || C.growth < -0.05));   // no room to grow for a minute (or shrinking)
   $('people-fill').style.width = (C.cap ? clamp(C.people / C.cap, 0, 1) * 100 : 0) + '%';
   if (game.debug) { if (!$('people-rate').querySelector('.dbg-off')) $('people-rate').innerHTML = '<button class="dbg-off">Creative mode ON · tap to switch off</button>'; } else $('people-rate').innerHTML = (cinc.people >= 1 ? `<span class="incoming">+${fmtNum(cinc.people)} arriving</span> ` : '') +
-    (C.hungry && C.growth < 0 ? `<span style="color:var(--bad)">Starving: ${C.growth.toFixed(1)}/s</span>`
+    (C.thirsty ? `<span style="color:var(--bad)">No water: dying of thirst ${C.growth.toFixed(1)}/s</span>` : C.hungry && C.growth < 0 ? `<span style="color:var(--bad)">Starving: ${C.growth.toFixed(1)}/s</span>`
       : C.hungry ? `<span style="color:var(--bad)">Not enough food to grow</span>`
       : C.growth > 0 ? `+${C.growth.toFixed(1)} / sec` : C.growth < 0 ? `<span style="color:var(--bad)">Overcrowded: ${C.growth.toFixed(1)} / sec</span>` : (C.people >= C.cap - 0.5 ? 'Full' : ''));
   const left = C.prod.wheat < (C.eat || 0) && C.res.wheat > 0 ? C.res.wheat / ((C.eat || 0) - C.prod.wheat) : Infinity;   // living off the stores

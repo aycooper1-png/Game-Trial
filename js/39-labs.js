@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/39-labs.js · The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
-// Part 39 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 39 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v96 (owner, 2026-12-07; the answers are in docs/decisions.md, "The test lab"). A lab is a small ready-made world
 // where one feature can be used at once and nothing else: its buildings, commands and screens are open, every other
@@ -33,9 +33,9 @@ const LAB_LIST = [
     techs: ['sailing', 'shipbuilding', 'railways', 'flight', 'masonry', 'carriages'], res: { wood: 5000, stone: 5000, iron: 4000, gold: 4000, oil: 2000, wheat: 2000 },
     build: ['port', 'station', 'airport', 'bridge', 'farm', 'cabin', 'camp'], cmd: [], ui: ['drive'], setup: C => { labGrow(C, 30); labSecond(C); } },
   { id: 'space', icon: '🚀', name: 'Rockets and space', blurb: 'A rocket factory, launch pads, missions to the Moon, landing pads and stations.',
-    intro: 'A rocket factory and a launch pad are ready. Tap the pad to plan missions (a colony on the Moon, a space station, supplies), and fly the rocket yourself if you like. Landing pads let rockets come back.',
-    techs: ['spaceflight', 'reusable', 'orbital', 'domes', 'petroleum', 'electricity'], res: { wood: 20000, stone: 20000, iron: 30000, gold: 30000, oil: 20000, wheat: 5000, chips: 3000, silicon: 3000, cobalt: 3000, uranium: 500 },
-    build: ['rocketfab', 'pad', 'lpad', 'drill', 'oilplant', 'settlement'], cmd: [], ui: ['drive'], setup: C => { labGrow(C, 34); labPlace(C, 'oilplant', 6, 14); labPlace(C, 'rocketfab', 8, 18); labPlace(C, 'pad', 10, 22); } },
+    intro: 'A rocket factory and a launch pad are ready. Tap the pad to plan missions (a colony on the Moon, a space station, supplies), and fly the rocket yourself if you like. Each pad has its own fuel store that haulers fill (rocket fuel from ice drills, or oil). On the Moon your people need water: ice melters and water recyclers. Landing pads let rockets come back.',
+    techs: ['spaceflight', 'reusable', 'orbital', 'domes', 'petroleum', 'electricity', 'iceharvest', 'waterloop'], res: { wood: 20000, stone: 20000, iron: 30000, gold: 30000, oil: 20000, wheat: 5000, chips: 3000, silicon: 3000, cobalt: 3000, uranium: 500, rfuel: 1500 },
+    build: ['rocketfab', 'pad', 'lpad', 'drill', 'melter', 'recycler', 'oilplant', 'settlement'], cmd: [], ui: ['drive'], setup: C => { labGrow(C, 34); labPlace(C, 'oilplant', 6, 14); labPlace(C, 'rocketfab', 8, 18); labPlace(C, 'pad', 10, 22); } },
   { id: 'diplomacy', icon: '🤝', name: 'Diplomacy', blurb: 'Treaties, pacts, guarantees, embargoes, gifts, demands, denouncing and protectorates.',
     intro: 'You know every nation: some like you, some don\'t, one is at war with you. Tap a nation\'s land to open its panel and try every treaty, demand and offer. Their replies come by courier.',
     techs: ['printing', 'caravans'], res: { wood: 2000, stone: 2000, iron: 2000, gold: 5000, wheat: 3000 },
@@ -61,10 +61,11 @@ const LAB_LIST = [
     techs: ['sailing', 'shipbuilding'], res: { wood: 2000, stone: 2000, iron: 1000, gold: 2000, wheat: 4000 },
     build: ['port', 'settlement'], cmd: ['expand', 'expedition'], ui: [], setup: C => { labGrow(C, 34); } },
   { id: 'climate', icon: '🌋', name: 'Climate, weather and disasters', blurb: 'Seasons, weather, volcanoes, quakes, floods, fires, droughts, meteors and the year\'s events.',
-    intro: 'Use ⚡ on the lab bar to set off any disaster or event at once, and ×4 to watch the seasons turn. Quake-proofing and farms are open to build.',
+    intro: 'Use ⚡ on the lab bar to set off any disaster or event at once, and ×4 to watch the seasons turn. A great earthquake breaks the ground: a new ridge or a rift along its fault, sometimes a vein of ore. Quake-proofing and farms are open to build.',
     techs: ['meteorology', 'seismology', 'quakeproof'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 3000, wheat: 3000 },
     build: ['farm', 'granary', 'cabin', 'camp'], cmd: [], ui: [], dis: true, ev: true, setup: C => { labGrow(C, 30); labPlace(C, 'farm', 6, 14); labPlace(C, 'camp', 8, 18); labPlace(C, 'settlement', 16, 24); },
     acts: () => [...['volcano', 'quake', 'flood', 'fire', 'drought', 'meteor', 'solar'].map(k => ({ label: { volcano: '🌋 Volcano', quake: '🫨 Earthquake', flood: '🌊 Flood', fire: '🔥 Wildfire', drought: '☀ Drought', meteor: '☄ Meteor', solar: '🌞 Solar storm' }[k], fn: () => labDisaster(k) })),
+      { label: '🫨 Great earthquake (7.5, breaks the ground)', fn: () => { labDisaster('quake'); const d = (CL.dis || []).filter(q => q.k === 'quake').pop(); if (d && d.st === 'warn') { d.mag = 7.5; d.r = 6 * Math.pow(1.6, 2.5); } } },
       ...['bumper', 'pests', 'comet', 'migrants', 'strike', 'goldrush'].map(k => ({ label: { bumper: '🌾 Bumper harvest', pests: '🐛 Pests', comet: '☄ Comet', migrants: '🧳 Migrants', strike: '✊ Haulers\' strike', goldrush: '💰 Gold rush' }[k], fn: () => labEvent(k) }))] },
   { id: 'cais', icon: '🖥', name: 'Computing and the C.A.I.S.', blurb: 'Computers, data centres, chips, power, and the in-game AI that runs parts of your territory.',
     intro: 'A computer and a power plant are ready. Tap the computer to see compute and the C.A.I.S.\'s switches: let it build roads, farms, collectors and Hadrian\'s Gambit, and see what it says about itself.',

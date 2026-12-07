@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/19-megaprojects-missiles.js · The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles.
-// Part 19 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 19 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- the late game: the Dyson swarm, nuclear bombers, interplanetary missiles ----------
@@ -132,7 +132,7 @@ function megaLaunch(k, b, sh) {
   if (sh && (sh.fuel < CFG.shuttle.tank * 0.9 || boxSum(sh.cargo || {}) > 0.5)) return `the reusable rocket is fuelling (${Math.floor(sh.fuel / CFG.shuttle.tank * 100)}%)`;
   for (const r in ch) C.res[r] -= ch[r];
   if (M.run) megaShuttleBack(M);                   // (the last load's rocket, on its way back, lands at once)
-  if (sh) { sh.plan = []; sh.want = {}; sh.claimed = 0; sh.state = 'mega'; sh.mega = k; sh.fuel = 0; sh.mission = null; }
+  if (sh) { sh.plan = []; sh.want = {}; sh.claimed = 0; sh.wclaim = 0; sh.state = 'mega'; sh.mega = k; sh.fuel = 0; sh.mission = null; }
   else b.rocket = null;
   M.pad = b.i; M.padW = WORLD; M.short = null;
   M.run = { leg: 'out', t: 0, T: K.out, ...(sh ? { sh: sh.id } : {}) };

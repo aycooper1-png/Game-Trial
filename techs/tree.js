@@ -28,7 +28,7 @@ const DESIGN_BRANCH_OF = { fusion: 'econ', geothermal: 'econ', growlight: 'econ'
   adapted: 'live' };
 // A designed technology that is the same thing as one of the game's: shown as the game's node (green), with the
 // design's proposed additions in its card.
-const DESIGN_IS_GAME = { bubbles: 'domes' };
+const DESIGN_IS_GAME = { bubbles: 'domes', water: 'waterloop' };   // (v97: Closed-loop Water Recycling is built)
 // The earliest era of each design tier (a technology also comes at least one era after everything it needs).
 const TIER_ERA = { 1: 7, 2: 8, 3: 9, 4: 10 };
 // Alien technologies need contact, which needs a starship.

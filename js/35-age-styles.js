@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/35-age-styles.js · Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match.
-// Part 35 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 35 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v90 (owner, 2026-12-06: "draft a distinct style for them at each level and at each size"; neighbouring ages may share
 // a style "but please give [them] changes nonetheless (ie mild color improvement)"). The ten ages share six styles; the

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/04-territory.js · Territory layers; your territories (split, merge, insignia, people, land, power, handing land over).
-// Part 4 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 4 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // territory layers
@@ -235,7 +235,7 @@ const defenseAt = i => {
 };
 
 const depBox = () => ({ forest: 0, stone: 0, iron: 0, gold: 0, oil: 0, wheat: 0, uranium: 0, silicon: 0, cobalt: 0 });
-const resBox = () => ({ wood: 0, stone: 0, iron: 0, oil: 0, wheat: 0, uranium: 0, gold: 0, silicon: 0, cobalt: 0, chips: 0, batteries: 0 });
+const resBox = () => ({ wood: 0, stone: 0, iron: 0, oil: 0, wheat: 0, uranium: 0, gold: 0, silicon: 0, cobalt: 0, chips: 0, batteries: 0, rfuel: 0, water: 0 });
 const newPower = () => ({ compMW: 0, burners: 0, solar: 0, receivers: 0, oilplants: 0, reactors: 0, need: 0, capPow: 0, workers: 0, fields: 0,
   rigDep: depBox(), colDep: depBox() });
 // people not working a collector: only they can be sent on pushes and expeditions

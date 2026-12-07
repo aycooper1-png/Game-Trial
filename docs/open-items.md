@@ -4,6 +4,15 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **v97, water and fuel:** the numbers (water per person and per driver, the recycler's 200 people, the melter's 0.8/s, the
+  pads' stores, 25 minutes) are first guesses, never played over a long game. Computer nations don't need water (they have
+  no colonies of their own off home). A territory whose people die of thirst keeps its buildings. Real iPhone not checked.
+- **`r47pads` was already failing before v97** (checked on the published v96 code): "an ordinary colony ship lifts off",
+  "the card shows NOW, NEXT and the queue", "dragging the first queued mission onto NEXT", and sometimes "calls back the
+  idle rocket" (it passes or fails from run to run, on v96 too). Left alone; worth a look.
+- **v97, disasters:** the new drawings were checked in Chrome at phone size (screenshots), not on a real iPhone; the screen
+  shake moves the whole map canvas for 2.5 s (CSS), which should be cheap but was not timed on a phone.
+
 - **The freeze the owner saw on 2026-12-06** ("completely freeze and I had to turn off my phone") could not be reproduced:
   on their game, in Chrome, nothing ever stopped for more than a fifth of a second, even two game hours later, with 600
   more porters, in a big war, or on a CPU four times slower (where the phone was simply busy every frame, about 9 pictures

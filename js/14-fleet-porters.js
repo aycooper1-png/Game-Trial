@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/14-fleet-porters.js · The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane).
-// Part 14 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 14 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the fleet: cars on the roads of each domain, boats on sea routes, planes between airports. You buy every one.
@@ -172,12 +172,16 @@ function carNextJob(v, C) {
   // 1c2) a finished rocket at a rocket factory: out to an empty launch pad
   const rk = fabHaulJob(v, C, here);
   if (rk) { v.job = rk; return carGo(v, ...tileCenter(rk.fab), 'loadRk'); }
+  // 1c3) v97: water for a rocket, from the water's edge (a world with liquid water); fuel or oil out to a pad's store
+  if (rocketWaterJob(v, C, here)) return;
+  if (padFuelJob(v, C, here, landSettlement)) return;
   // 1d) a reusable rocket being loaded: fetch part of its load from the domain's stock
   for (const sh of game.shuttles) {
-    if (sh.w !== WORLD || sh.state !== 'docked' || sh.c !== C.id || shuttleLoadLeft(sh) < 0.5) continue;
+    const left = shuttleLoadLeft(sh) - (worldWet(WORLD) ? Math.max(0, ((sh.want || {}).water || 0) - (sh.wclaim || 0)) : 0);   // (water comes from the water's edge there: rocketWaterJob)
+    if (sh.w !== WORLD || sh.state !== 'docked' || sh.c !== C.id || left < 0.5) continue;
     const S = landSettlement(sh.pad);
     if (!S || !here(S.i)) continue;
-    const take = Math.min(carProf(v).cargo, shuttleLoadLeft(sh));
+    const take = Math.min(carProf(v).cargo, left);
     sh.claimed = (sh.claimed || 0) + take;
     v.job = { type: 'rocketLoad', sh, take };
     return carGo(v, ...tileCenter(S.i), 'loadRocket');
@@ -346,6 +350,7 @@ function carArrive(v, C) {
     if (!game.shuttles.includes(sh) || sh.state !== 'docked') { v.job = null; if (sh) sh.claimed = Math.max(0, (sh.claimed || 0) - J.take); return; }
     let room = J.take;
     for (const r of Object.keys(sh.want || {})) {
+      if (r === 'water' && worldWet(WORLD)) continue;   // (fetched from the water's edge instead)
       const t = Math.min(room, sh.want[r], Math.max(0, C.res[r]));
       if (t > 0) { v.cargo[r] = (v.cargo[r] || 0) + t; C.res[r] -= t; sh.want[r] -= t; room -= t; }
       if ((sh.want[r] || 0) < 0.5) delete sh.want[r];
@@ -398,6 +403,7 @@ function carArrive(v, C) {
     return;
   }
   if (act === 'loadMend' || act === 'dropMend') return mendArrive(v, C, act);
+  if (act === 'loadPadFuel' || act === 'dropPadFuel' || act === 'loadWater') return waterArrive(v, C, act);   // (v97)
   if (act === 'loadSupply') {
     const b = buildingAt(J.to), amt = Math.min(20, C.res.oil, carProf(v).cargo);
     if (!b) { v.job = null; return; }
@@ -622,6 +628,7 @@ function dropCarJob(v) {
   if (J.type === 'rocketHaul') { if (J.on) { const f = buildingAt(J.fab), p = buildingAt(J.pad); if (p && p.rkIn != null) p.rkIn = null; if (f && f.fab) f.fab.st++; } else rocketBack(J); }
   if (J.type === 'rocketLoad' && J.sh) J.sh.claimed = Math.max(0, (J.sh.claimed || 0) - J.take);
   if (J.type === 'export' && J.L.oweClaim) J.L.oweClaim[J.e] = Math.max(0, J.L.oweClaim[J.e] - J.claim);
+  waterDropJob(J);
 }
 // a site's goods are all in its domain: a car will fetch them (with no cars, it waits; with no settlement, it's done)
 function startDelivery(b) {

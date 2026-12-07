@@ -1548,3 +1548,62 @@ and buy haulers, Connect to road reaching 90 tiles, messages that fit one or sev
   **AI's**: circles 46 px (were 66), columns 86 px per technology, an era column holds 1, 2 or 3 side by side by how
   crowded its busiest branch is (>6: 3, >2: 2); a toolbar with find, Jump to a branch, dim by colour, zoom − / + / Fit.
   The look (circles with pictures, colours, lines, cards, alien tabs) stays as the owner approved (v88).
+
+## Water, rocket fuel, notices by importance, disasters redrawn (2026-12-07, v97)
+The owner's notes "for the next update": (1) "improve look of volcanos and other natural disasters"; (2) "notifications
+should disappear quicker based on how (un)important they are: weather notifications fade away after 3-5 seconds. Stuff you
+need to respond to still stays longer"; (3) "rocket fuel should be a resource that must be transported: if it's being
+transported as oil, then it's still oil that must be taken to the rocket, but rocket fuel from the ice (ALICE propellant)
+should also come up on the inventory (next to chips)"; (4) "introduce water as an additional resource for survival on
+planets or moons without liquid water. On planets with liquid water, the inventory will show '-- --' as its value. When
+supplying other worlds, porters can put water in the rockets inventory by acquiring it from the closest or most easily
+accessible body of water to them. Water will be consumed based on the amount of people and porters (automatic trucks
+don't consume water) in a settlement on a planet or moon that does not have liquid water. However building the closed
+loop water recycling in that settlement can reduce water consumption to almost nothing for a certain number of people. As
+long as you have enough of them to account for the number of people, your water consumption will be very low. Polar
+icecaps can be harvested for water. Use your discretion for creating the tech that can do that."
+Answers to the questions: (1) **earthquakes should also have a more noticeable effect, "sometimes creating small mountains
+or valleys in an earthquake lightning shape (draw inspiration from the form of real earthquakes) sometimes it could
+unearth a new resource vein as well"**; all the disasters, built straight away (no picture sheet first). (2) the times
+offered (weather 4 s, news 8 s, warnings 12 s, must-respond until answered with offers' 30 s), **"but shorten warnings a
+bit"** (built: 10 s). (3) **"the launch pad should have an inventory that stores fuel of either kind. The rockets fuel the
+same way once they are on the pad, but the pad has to have fuel"**; the fuel's name "I'll leave it up to you". (4) the
+worlds as offered (**the Moon dry; Aries until 40% terraformed; space stations too**); **running out: like hunger but
+faster**; Ice Harvesting and the Water recycler as offered ("good"); **colonies already there: "make it 25 min worth" and
+a notice**.
+*Built (AI's choices unless marked):*
+- **Notices:** `NOTE_KIND` weather 4 s, news 8 s, warn 10 s, stay 15 s (offers 30 s as before). A notice whose only buttons
+  are "Show me" (`NOTE_LOOK`) is not an offer any more (it used to wait 30 s): it fades as its kind and keeps its button.
+  Climate notices with Show me are warnings; the hurricane ashore and Aries' dust storm are weather; the solar storm, the
+  university closing and the C.A.I.S.'s early warning are warnings. Offers with real choices (events, aid) unchanged.
+- **Rocket fuel:** the resource `rfuel`, shown as "rocket fuel" (an H₂ tank) in the MATERIALS box after chips once you know
+  Spaceflight (the owner left the name to the AI; ALICE needs aluminium, which the game doesn't have, so the drill's card
+  says it splits ice into hydrogen and oxygen). Ice drills pile it beside them (0.5/s, as before) for haulers to collect.
+  Storage 400 + 1 a person (AI's). **Each pad has a store** (rocket fuel 800, oil 200, AI's): haulers bring rocket fuel when
+  the store is under 60% and the territory has some, else oil (above the 30 the territory keeps); a rocket fills from the
+  store at 8 fuel/s, or burns the pad's oil slowly as before; with no haulers at all in the territory, the pad takes from
+  the stock directly. Pads from games before v97 start full (AI's choice, so nothing stalls on the first load).
+- **Water:** `water` in every territory's stock. Wet: home, and Aries once `terraFrac(2) > 0.4`; dry: the Moon, Aries
+  before that, space stations. Wet worlds show **-- --** and never run short. A person drinks 0.004 a second, a hauler with
+  a driver 0.003 (every model but the self-driving hauler); a recycler covers 200 people and cuts their use by 95% (all
+  AI's numbers). Out of water: no births, and people leave or die at 3% a second (hunger: 1% of the excess). A new colony,
+  or one from before v97, gets 25 minutes of water (owner's 25 minutes) once (`c.wg`). **Ice Harvesting** (era 7, after
+  Spaceflight; AI's) unlocks the **Ice melter** (polar ice only, 0.8 water/s, 5 MW; rests where there is liquid water);
+  **Closed-loop Water Recycling** (era 7, after Bubble Habitats: the yellow design `water`, now green) unlocks the **Water
+  recycler** (stone 20, iron 40, chips 2; 2 MW). Rockets at home: haulers fetch water at the land tile nearest the pad that
+  touches water (`waterSpot`), not from the stock. Stations: 0.004 a person (95% less with Closed-loop), supply rockets
+  carry 10 minutes' worth. Older games that already had Bubble Habitats get both new technologies, nations too (AI's
+  choice, so their colonies can survive). Computer nations' own colonies don't drink (they have no territories on other
+  worlds; their stations aren't counted).
+- **Disasters, the look:** volcano cones (lit flanks, gullies, a crater rim, glowing when it stirs); the eruption (an ash
+  column bending downwind, lava bombs, a fountain, lightning in the ash); lava white-hot → orange → crust with glowing cracks
+  → black; wildfire flames, embers and soft rolling smoke; floods shimmering with foam where they meet dry land, the
+  tsunami's wave front; meteors as fireballs with smoke trails and a glowing crater with a shock wave; tornadoes and dust
+  devils as twisting funnels with debris; droughts with cracked ground. The map trembles for 2.5 s after a quake near
+  where you're looking.
+- **Great earthquakes reshape the land** (`quakeRupture`, `RUPT`, AI's numbers): from magnitude 5.8, likelier the bigger it
+  is, the ground breaks along the nearest fault (home) in short straight pieces stepping left and right, with 1–3 splays
+  (real surface ruptures run en echelon like this); either a **ridge** (new mountain tiles) or a **rift** (a dark valley,
+  scar 3; home only, so other worlds get ridges); buildings on the break are damaged instead, roads, walls, deposits and
+  settlements are left as they are; 30% of the time a **vein** of iron, gold, stone, cobalt or silicon (by weight) along
+  6–12 tiles of it. Saved with the climate's land changes. The test lab's climate lab has "Great earthquake (7.5)".

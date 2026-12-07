@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/02-helpers-sprites.js · Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear.
-// Part 2 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 2 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // small helpers
@@ -811,6 +811,13 @@ Object.assign(SHAPES, {
   chipI: `<rect x="-9" y="-9" width="18" height="18" rx="2" fill="#1f6b43" stroke="#0e3a22" stroke-width="1.2"/>
     <rect x="-5" y="-5" width="10" height="10" fill="#2b2f36" stroke="#c9d3dd" stroke-width="0.8"/>
     <path d="M-12 -5 H-9 M-12 0 H-9 M-12 5 H-9 M9 -5 H12 M9 0 H12 M9 5 H12 M-5 -12 V-9 M0 -12 V-9 M5 -12 V-9 M-5 9 V12 M0 9 V12 M5 9 V12" stroke="#e0c070" stroke-width="1.4"/>`,
+  // v97: rocket fuel (a frosted cryogenic tank of hydrogen and oxygen) and water (a drop)
+  fuelI: `<rect x="-7" y="-11" width="14" height="22" rx="6" fill="#e9f2f8" stroke="#2b3a46" stroke-width="1.2"/>
+    <path d="M-7 -3 H7 M-7 4 H7" stroke="#7fa8c0" stroke-width="1"/><rect x="-3" y="-14" width="6" height="3.5" rx="1" fill="#9aa1a8" stroke="#2b3a46" stroke-width="0.8"/>
+    <text x="0" y="1.5" font-size="6.5" font-family="sans-serif" font-weight="700" text-anchor="middle" fill="#1d5a7a">H₂</text>
+    <path d="M-4.5 -9 L-4.5 9" stroke="#fff" stroke-width="1.3" opacity="0.8"/><path d="M2 8 L5 8" stroke="#5fc4f0" stroke-width="1.6"/>`,
+  waterI: `<path d="M0 -12 C4 -5 9 0 9 4.5 A9 9 0 0 1 -9 4.5 C-9 0 -4 -5 0 -12 Z" fill="#3a9be0" stroke="#164a78" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M-4.5 3 A5 5 0 0 0 -1 8.5" stroke="#bfe6ff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="-3.5" cy="-1" r="1.1" fill="#dff3ff"/>`,
   batteryI: `<rect x="-7" y="-10" width="14" height="22" rx="2" fill="#2b2f36" stroke="#0f1216" stroke-width="1.2"/>
     <rect x="-3" y="-13" width="6" height="3" fill="#9aa1a8"/><rect x="-5" y="-2" width="10" height="12" fill="#e0e36a"/>
     <path d="M1 -8 L-2 -2 H1 L-1 4" stroke="#e0e36a" stroke-width="1.4" fill="none"/>`,
@@ -978,6 +985,24 @@ Object.assign(SHAPES, {
     <circle cx="0" cy="-2" r="11" fill="#f4f6f8" stroke="#1a1e24" stroke-width="1"/>
     <path d="M-3 -13 L3 -13 L3 9 L-3 9 Z" fill="#1a2030" stroke="#1a1e24" stroke-width="0.8"/><path d="M-3 -13 L3 -13 L3 -8 L-3 -8 Z" fill="#7fc8ff"/>
     <path d="M-11 -2 A11 11 0 0 1 -6 -11.5" stroke="#b8c0c8" stroke-width="1.6" fill="none"/>`,
+  // v97: the ice melter (a rig over a steaming pool on the ice) and the water recycler (three silver tanks with pipes)
+  melter: `<ellipse cx="0.5" cy="8" rx="13" ry="5" fill="#d6eaf5" stroke="#7fa8c0" stroke-width="0.8"/>
+<ellipse cx="1.5" cy="9" rx="11" ry="2.6" fill="#000" opacity="0.18"/>
+<ellipse cx="0" cy="6.5" rx="8" ry="3.4" fill="#2f86c8" stroke="#164a78" stroke-width="0.9"/>
+<ellipse cx="-2" cy="5.8" rx="3.5" ry="1" fill="#9fd8ff" opacity="0.8"/>
+<path d="M-9 7 V-3 H9 V7" fill="none" stroke="#2b3038" stroke-width="1.6" stroke-linejoin="round"/>
+<rect x="-6" y="-8" width="12" height="6" rx="1.2" fill="#e6eef4" stroke="#2b3a46" stroke-width="1"/>
+<rect x="-4.5" y="-6.6" width="4" height="3" rx="0.5" fill="#ff8a3a" stroke="#7a2a0e" stroke-width="0.5"/>
+<rect x="1" y="-6.6" width="3.5" height="3" rx="0.5" fill="#5fc4f0" stroke="#1d5a7a" stroke-width="0.5"/>
+<path d="M0 -2 V5" stroke="#ff8a3a" stroke-width="1.6"/><path d="M0 -2 V5" stroke="#ffd2a0" stroke-width="0.6"/>
+<path d="M-3 -10 C-5 -12 -1 -13 -3 -15 M3 -10 C1 -12 5 -13 3 -15" stroke="#ffffff" stroke-width="1.2" fill="none" opacity="0.8" stroke-linecap="round"/>`,
+  recycler: `<ellipse cx="1" cy="8.5" rx="13" ry="4" fill="#000" opacity="0.2"/>
+<path d="M-8 4 H8 M-8 -1 H8" stroke="#5d6676" stroke-width="1.4"/>
+<path d="M-12 9 V-4 A3.6 1.6 0 0 1 -4.8 -4 V9 Z" fill="#cfd8e2" stroke="#2b3a46" stroke-width="1"/><ellipse cx="-8.4" cy="-4" rx="3.6" ry="1.6" fill="#eef3f7" stroke="#2b3a46" stroke-width="0.8"/>
+<path d="M-3.6 10 V-7 A3.6 1.6 0 0 1 3.6 -7 V10 Z" fill="#dfe6ee" stroke="#2b3a46" stroke-width="1"/><ellipse cx="0" cy="-7" rx="3.6" ry="1.6" fill="#f6f9fb" stroke="#2b3a46" stroke-width="0.8"/>
+<path d="M4.8 9 V-4 A3.6 1.6 0 0 1 12 -4 V9 Z" fill="#cfd8e2" stroke="#2b3a46" stroke-width="1"/><ellipse cx="8.4" cy="-4" rx="3.6" ry="1.6" fill="#eef3f7" stroke="#2b3a46" stroke-width="0.8"/>
+<path d="M-1.6 1 C-1 3 1 3 1.6 1 C1 -1 0 -2.5 0 -2.5 C0 -2.5 -1 -1 -1.6 1 Z" fill="#3a9be0"/>
+<path d="M-10.5 -2 V6 M-2 -5 V7 M6.5 -2 V6" stroke="#ffffff" stroke-width="0.9" opacity="0.7"/>`,
   granary: `<ellipse cx="1.5" cy="5" rx="12" ry="9" fill="#000" opacity="0.22"/>
     <rect x="-9" y="-4" width="18" height="14" rx="2" fill="#d9b277" stroke="#4a3216" stroke-width="1"/>
     <path d="M-9 0 H9 M-9 4 H9" stroke="#a8824c" stroke-width="0.8"/>
@@ -1243,10 +1268,10 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40 };
+  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40, melter: 41, recycler: 42 };
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a' };
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a', melter: '#5fc4f0', recycler: '#cfd8e2' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;
 const bldMaps = new WeakMap();                     // each world's building list → its index (so swapping worlds keeps them)
@@ -1305,5 +1330,5 @@ function ladderSteps(type, have) {
   }
   return have ? null : steps;
 }
-const RES_ICON = { wood: 'tree', stone: 'rock', iron: 'ore', oil: 'oilI', wheat: 'wheat', gold: 'goldI', uranium: 'uranI', silicon: 'siliconI', cobalt: 'cobaltI', chips: 'chipI', batteries: 'batteryI' };
-const RESOURCES = ['wood', 'stone', 'iron', 'oil', 'wheat', 'uranium', 'gold', 'silicon', 'cobalt', 'chips', 'batteries'];   // what a domain stores
+const RES_ICON = { wood: 'tree', stone: 'rock', iron: 'ore', oil: 'oilI', wheat: 'wheat', gold: 'goldI', uranium: 'uranI', silicon: 'siliconI', cobalt: 'cobaltI', chips: 'chipI', batteries: 'batteryI', rfuel: 'fuelI', water: 'waterI' };
+const RESOURCES = ['wood', 'stone', 'iron', 'oil', 'wheat', 'uranium', 'gold', 'silicon', 'cobalt', 'chips', 'batteries', 'rfuel', 'water'];   // (v97: rocket fuel and water)   // what a domain stores

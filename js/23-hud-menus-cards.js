@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD
@@ -18,7 +18,7 @@ function setWarhead(k) { game.warhead = k === 'nuke' ? 'nuke' : 'conventional'; 
 // a docked reusable rocket drops its run: its load back into the territory's stock, the plan forgotten
 function shuttleUnload(sh, C) {
   if (C) for (const r in sh.cargo || {}) if (sh.cargo[r] > 0) C.res[r] = (C.res[r] || 0) + sh.cargo[r];
-  sh.cargo = {}; sh.plan = []; sh.want = {}; sh.claimed = 0; sh.people = 0; sh.wantPeople = 0;
+  sh.cargo = {}; sh.plan = []; sh.want = {}; sh.claimed = 0; sh.wclaim = 0; sh.people = 0; sh.wantPeople = 0;
   if (sh.order) sh.order = null;
   for (const o of game.shipIns) if (o.sh === sh.id) o.sh = null;   // a shipping order it took goes back to the list
 }

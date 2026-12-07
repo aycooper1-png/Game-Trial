@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-07 (tech tree page made compact: smaller circles, 2–3 side by side, find / jump / zoom; game unchanged. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
+Last updated: 2026-12-07 (v97: water on dry worlds, ice melters and water recyclers, rocket fuel hauled to the pads' own stores, notices that fade by importance, disasters redrawn and great quakes that reshape the land. Before it: the tech tree page made compact. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
 ---
 
@@ -224,7 +224,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/39-labs.js`, `game.js` | **The game's code**, about 27,000 lines of plain JavaScript in 39 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/40-water.js`, `game.js` | **The game's code**, about 27,400 lines of plain JavaScript in 40 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds, cut from the owner's own recording. |
@@ -245,7 +245,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **39 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96). `index.html` loads `js/01-config.js` … `js/39-labs.js`, then
+- **40 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97). `index.html` loads `js/01-config.js` … `js/40-water.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -332,6 +332,13 @@ is a reminder, not a replacement: before changing a system, read its sections in
   hides only resources and owners. Explore leaves the menu once a world is charted (a congratulations notice); its
   progress bar only on its button. Older saves: worlds you were on fully explored, every nation known. Rivals: own haze.
 
+**Water and rocket fuel** (decisions: "Water, rocket fuel, notices by importance, disasters redrawn", v97)
+- Water only where there is no liquid water (the Moon, Aries until 40% terraformed, space stations); "-- --" where there is.
+  People and haulers with a driver drink (not self-driving ones); out of water: like hunger but faster. Ice melters (Ice
+  Harvesting), water recyclers (Closed-loop Water Recycling, 200 people each, −95%); rockets at home get water from the
+  nearest water. Colonies got 25 minutes of water (owner). Rocket fuel is a resource (beside chips) that haulers carry; **each
+  pad has its own store of either kind, and a rocket fuels only from it** (owner).
+
 **The test lab** (decisions: "The test lab", v96)
 - `lab.html`: each feature alone in a ready-made world, its technology already researched (unless research is the point),
   resources set per lab; everything else crossed out (✕) with a short note; a lab bar (Restart, ×1/×4, ⚡ triggers, 🐞,
@@ -381,6 +388,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   beyond the solar system can be reached yet**; galaxy cards show facts and resources only (no techs or aliens); no
   Galaxy button. The Moon is 0.83 of home's width for now. A telescope ladder decides how far you can zoom out. The opening
   scene plays once per device, unskippable.
+- v97: disasters redrawn; great quakes break the ground in a jagged line, a new ridge or a rift, sometimes a vein (owner).
 - Climate in bands by latitude, 8-minute seasons that matter, weather per world; disasters never on Peaceful, volcanoes
   and meteors may destroy, the rest damage; only new maps get the new biomes; plague and winter heating are brainstorm only.
 
@@ -403,7 +411,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
 
 **Screens** (decisions: v70, v83, v89)
 - The top bar and the bottom panel keep one height. News shows 8 s **while on screen**, then fades over 4 s; answers and
-  reminders fade after 15 s on screen; offers keep 30 s (v89); on a phone one piece of news at a time. Trouble shows as a
+  reminders fade after 15 s on screen; offers keep 30 s (v89); v97 by importance: weather 4 s, warnings 10 s (owner: "shorten
+  warnings a bit"), "Show me" alone is not an offer; on a phone one piece of news at a time. Trouble shows as a
   small red ! on the box or button (not a pop-up).
 
 **Speed work** (decisions: rounds 24, 27; round 30 part 2)
