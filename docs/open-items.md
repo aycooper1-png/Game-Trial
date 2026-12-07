@@ -13,6 +13,10 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - **Protectorates** (v90; between the two players in Rivals since v92, checked in two tabs of one browser, not two devices)
   are not made between computer nations. The "open borders to us" demand is recorded as a treaty but nations don't yet march through
   your land because of it. All v90 diplomacy numbers are first guesses (decisions, v90), never played over a long game.
+- **The test lab** (v96): tested in Chrome at phone size, not on a real iPhone. Not every action inside each lab was
+  tried (the labs use the game's own code, so they share its gaps). The bug report needs the owner signed in to GitHub
+  in that browser; otherwise the copied text goes into a chat. Labs that pick a "nearest nation" or a far landmass depend
+  on seed 4242's map; a different `&seed=` may set up less well.
 - **Exploring** (v94): tested in Chrome at phone size, not on a real iPhone (the haze is one extra picture drawn over the
   map; worth watching for lag on an older phone). Explorers on their way are lost on a reload. The nations' finding you
   is a growing circle of sight, not parties you can see; nations don't explore each other. News about nations you

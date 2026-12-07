@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/28-aliens.js · The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm.
-// Part 28 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 28 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- the alien encounters (owner, 2026-12-02): the Vel'Shari come to trade, the Kraal Swarm comes to eat ----------
@@ -66,7 +66,7 @@ function stepAliens(dt) {
   if (alTimer >= AL.check) { alTimer = 0; krBadge(); updateWhats(); }
   if (!game.started || game.over || (mpGuest() && !mpRival()) || CUT.on) return;   // (co-op: the host's game decides)
   const A = alState();
-  if (alTimer === 0) {
+  if (alTimer === 0 && !LAB) {                     // (the test lab calls them from ⚡, v96)
     alRoll(A.vs, vsReady());
     if (A.kr.state === 'none' && alRoll(A.kr, krReady())) krPlan(A.kr);
   }

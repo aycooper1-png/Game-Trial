@@ -6,10 +6,10 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 |---|---|---|---|
 | 1 | `js/01-config.js` | 488 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 2 | `js/02-helpers-sprites.js` | 1310 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
-| 3 | `js/03-world-mapgen.js` | 399 | World state (the game object, tile arrays); map generation; wheat fields. |
+| 3 | `js/03-world-mapgen.js` | 400 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 4 | `js/04-territory.js` | 337 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 5 | `js/05-nations.js` | 821 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
-| 6 | `js/06-diplomacy.js` | 692 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
+| 6 | `js/06-diplomacy.js` | 693 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 7 | `js/07-trade.js` | 796 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 8 | `js/08-roads-paths.js` | 1220 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 9 | `js/09-settlements-buildings.js` | 399 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
@@ -25,24 +25,25 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 19 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 20 | `js/20-worlds.js` | 473 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 21 | `js/21-space.js` | 1669 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
-| 22 | `js/22-input-camera.js` | 560 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
-| 23 | `js/23-hud-menus-cards.js` | 383 | The HUD: icons, Build and Command modes, the build menu, building cards. |
+| 22 | `js/22-input-camera.js` | 561 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
+| 23 | `js/23-hud-menus-cards.js` | 386 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 24 | `js/24-computing-cais.js` | 656 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 25 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
 | 26 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 27 | `js/27-cutscenes.js` | 1414 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 28 | `js/28-aliens.js` | 961 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
-| 29 | `js/29-climate.js` | 1357 | Climate, seasons, weather, disasters and events. |
+| 29 | `js/29-climate.js` | 1358 | Climate, seasons, weather, disasters and events. |
 | 30 | `js/30-tutorial.js` | 158 | The tutorial. |
-| 31 | `js/31-notices-hud.js` | 500 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
+| 31 | `js/31-notices-hud.js` | 501 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
 | 32 | `js/32-multiplayer.js` | 863 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
-| 33 | `js/33-tech-tree.js` | 203 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
+| 33 | `js/33-tech-tree.js` | 204 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 34 | `js/34-raiders-events.js` | 203 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 35 | `js/35-age-styles.js` | 135 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
 | 36 | `js/36-protectorates-diplomacy.js` | 657 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 37 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
-| 38 | `js/38-explore.js` | 263 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 39 | `game.js` | 172 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 38 | `js/38-explore.js` | 265 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
+| 39 | `js/39-labs.js` | 296 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `game.js` | 174 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
 
@@ -79,12 +80,12 @@ World state (the game object, tile arrays); map generation; wheat fields.
 **Sections**
 
 - line 6: world state
-- line 110: map generation
-- line 271: wheat fields: a farm turns the plain land around it into fields
+- line 111: map generation
+- line 272: wheat fields: a farm turns the plain land around it into fields
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/03-world-mapgen.js`: `OCEAN` 8 · `GRASS` 8 · `BIOME_NAME` 9 · `BIOME_KEY` 10 · `params` 12 · `SHARED` 16 · `SAVE_KEY` 17 · `SAVE_V` 18 · `SAVED` 19 · `TAB_KEY` 23 · `TAB_ID` 23 · `tabLost` 25 · `tabOwnsSave` 26 · `SEED` 36 · `RESUME` 37 · `W` 38 · `H` 38 · `rng` 39 · `DIRS4` 40 · `DIRS8` 41 · `idx` 42 · `inb` 43 · `elev` 45 · `moist` 45 · `CLIM_NEW` 48 · `v` 48 · `VEG` 49 · `oceanDist` 50 · `iceT` 51 · `biome` 52 · `isLand` 53 · `DISK` 54 · `DISK_R0` 55 · `landmass` 56 · `owner` 57 · `depositOf` 58 · `building` 59 · `aiOf` 60 · `deposits` 61 · `seaLevel` 62 · `mtnLevel` 62 · `spawn` 63 · `capitalTile` 64 · `game` 66 · `frontier` 107 · `generateTerrain` 112 · `terrainFinish` 174 · `chooseSpawn` 211 · `growBlob` 232 · `addDeposit` 254 · `oilKnown` 263 · `uraniumKnown` 264 · `techKnown` 265 · `resKnown` 266 · `depVisible` 267 · `hasDep` 268 · `isField` 269 · `sowFields` 274 · `SOW_EVERY` 293 · `DESERT_WHEAT` 294 · `stepSowing` 295 · `unsowFields` 312 · `generateWorld` 319
+`js/03-world-mapgen.js`: `OCEAN` 8 · `GRASS` 8 · `BIOME_NAME` 9 · `BIOME_KEY` 10 · `params` 12 · `SHARED` 16 · `LAB_ID` 17 · `SAVE_KEY` 18 · `SAVE_V` 19 · `SAVED` 20 · `TAB_KEY` 24 · `TAB_ID` 24 · `tabLost` 26 · `tabOwnsSave` 27 · `SEED` 37 · `RESUME` 38 · `W` 39 · `H` 39 · `rng` 40 · `DIRS4` 41 · `DIRS8` 42 · `idx` 43 · `inb` 44 · `elev` 46 · `moist` 46 · `CLIM_NEW` 49 · `v` 49 · `VEG` 50 · `oceanDist` 51 · `iceT` 52 · `biome` 53 · `isLand` 54 · `DISK` 55 · `DISK_R0` 56 · `landmass` 57 · `owner` 58 · `depositOf` 59 · `building` 60 · `aiOf` 61 · `deposits` 62 · `seaLevel` 63 · `mtnLevel` 63 · `spawn` 64 · `capitalTile` 65 · `game` 67 · `frontier` 108 · `generateTerrain` 113 · `terrainFinish` 175 · `chooseSpawn` 212 · `growBlob` 233 · `addDeposit` 255 · `oilKnown` 264 · `uraniumKnown` 265 · `techKnown` 266 · `resKnown` 267 · `depVisible` 268 · `hasDep` 269 · `isField` 270 · `sowFields` 275 · `SOW_EVERY` 294 · `DESERT_WHEAT` 295 · `stepSowing` 296 · `unsowFields` 313 · `generateWorld` 320
 
 ## 4. `js/04-territory.js`
 
@@ -130,11 +131,11 @@ Diplomacy: opinions between every pair of players, treaties, surrender, asking e
 - line 277: asking every nation at once
 - line 359: what a nation needs (it asks only for these, and seldom)
 - line 371: the diplomacy panel: click a nation
-- line 532: counter-offers
+- line 533: counter-offers
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 49 · `allied` 50 · `ALLIANCE_NAMES` 51 · `makeAlliance` 52 · `joinAlliance` 59 · `styleAdd` 66 · `leaveAlliance` 67 · `callAllies` 77 · `TREATY` 97 · `treaty` 105 · `treatiesWith` 106 · `addTreaty` 107 · `fmtLeft` 111 · `warBegins` 113 · `breakTreaty` 118 · `fearOf` 128 · `warLosing` 130 · `nationWorth` 137 · `sweet` 144 · `aiTreaty` 146 · `signTreaty` 188 · `stepTreaties` 199 · `pactBoost` 216 · `nearYourLand` 218 · `termsValue` 225 · `aiSurrender` 233 · `doSurrender` 246 · `surrenderDialog` 276 · `knownNations` 278 · `askAll` 280 · `askAllNow` 288 · `dipResult` 310 · `openDiplomacyAll` 314 · `renderDiplomacyAll` 321 · `aiNeeds` 360 · `dipOf` 372 · `dipDraft` 372 · `opWord` 373 · `openDiplomacy` 374 · `closeDiplomacy` 384 · `renderDiplomacy` 385 · `dipAction` 449 · `envoyTo` 523 · `goldFor` 536 · `withCounter` 537 · `showCounter` 576 · `replyLog` 610 · `COURIER` 611 · `courierAt` 613 · `courierText` 621 · `drawEnvoys` 627 · `stepEnvoys` 637 · `guardedAttack` 671 · `allianceRow` 678
+`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 49 · `allied` 50 · `ALLIANCE_NAMES` 51 · `makeAlliance` 52 · `joinAlliance` 59 · `styleAdd` 66 · `leaveAlliance` 67 · `callAllies` 77 · `TREATY` 97 · `treaty` 105 · `treatiesWith` 106 · `addTreaty` 107 · `fmtLeft` 111 · `warBegins` 113 · `breakTreaty` 118 · `fearOf` 128 · `warLosing` 130 · `nationWorth` 137 · `sweet` 144 · `aiTreaty` 146 · `signTreaty` 188 · `stepTreaties` 199 · `pactBoost` 216 · `nearYourLand` 218 · `termsValue` 225 · `aiSurrender` 233 · `doSurrender` 246 · `surrenderDialog` 276 · `knownNations` 278 · `askAll` 280 · `askAllNow` 288 · `dipResult` 310 · `openDiplomacyAll` 314 · `renderDiplomacyAll` 321 · `aiNeeds` 360 · `dipOf` 372 · `dipDraft` 372 · `opWord` 373 · `openDiplomacy` 374 · `closeDiplomacy` 385 · `renderDiplomacy` 386 · `dipAction` 450 · `envoyTo` 524 · `goldFor` 537 · `withCounter` 538 · `showCounter` 577 · `replyLog` 611 · `COURIER` 612 · `courierAt` 614 · `courierText` 622 · `drawEnvoys` 628 · `stepEnvoys` 638 · `guardedAttack` 672 · `allianceRow` 679
 
 ## 7. `js/07-trade.js`
 
@@ -417,14 +418,14 @@ Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return 
 
 - line 6: input
 - line 8: any drag pans (or, in build mode, drags the building you're placing) · plain clicks = actions
-- line 268: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
-- line 366: the telescope (2026-12-01): what you can see beyond the solar system
-- line 439: camera follow (lock onto a body)
-- line 524: lost in space: a button to get back to your map
+- line 269: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
+- line 367: the telescope (2026-12-01): what you can see beyond the solar system
+- line 440: camera follow (lock onto a body)
+- line 525: lost in space: a button to get back to your map
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `commandClick` 132 · `askAttack` 159 · `keys` 192 · `cancelAll` 236 · `goHome` 247 · `nextCountry` 254 · `askNewGame` 260 · `lastTouch` 269 · `fingers` 270 · `tch` 271 · `fingerMid` 272 · `liftFinger` 312 · `dropHeld` 324 · `lastTap` 332 · `touchTap` 333 · `enterBody` 344 · `clampCam` 352 · `SCOPES` 370 · `SCOPE_SEE` 371 · `scopeAt` 372 · `scopeLv` 372 · `scopeLevel` 373 · `keepInScope` 383 · `solarReach` 389 · `zoomFloor` 390 · `mapStage` 398 · `orbitZoom` 399 · `systemZoom` 400 · `toggleMapView` 401 · `panKeys` 419 · `followBody` 444 · `followMoon` 457 · `followVulcan` 458 · `followSun` 459 · `lockWorld` 462 · `flyToCountry` 471 · `stepCamAnim` 481 · `stopFollow` 490 · `nudgeCam` 498 · `nudgeScreen` 506 · `applyFollow` 511 · `LOSTVIEW` 527 · `LV` 528 · `viewingWorld` 529 · `stepLostView` 537 · `returnToMap` 545 · `saneCamera` 556
+`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `commandClick` 132 · `askAttack` 160 · `keys` 193 · `cancelAll` 237 · `goHome` 248 · `nextCountry` 255 · `askNewGame` 261 · `lastTouch` 270 · `fingers` 271 · `tch` 272 · `fingerMid` 273 · `liftFinger` 313 · `dropHeld` 325 · `lastTap` 333 · `touchTap` 334 · `enterBody` 345 · `clampCam` 353 · `SCOPES` 371 · `SCOPE_SEE` 372 · `scopeAt` 373 · `scopeLv` 373 · `scopeLevel` 374 · `keepInScope` 384 · `solarReach` 390 · `zoomFloor` 391 · `mapStage` 399 · `orbitZoom` 400 · `systemZoom` 401 · `toggleMapView` 402 · `panKeys` 420 · `followBody` 445 · `followMoon` 458 · `followVulcan` 459 · `followSun` 460 · `lockWorld` 463 · `flyToCountry` 472 · `stepCamAnim` 482 · `stopFollow` 491 · `nudgeCam` 499 · `nudgeScreen` 507 · `applyFollow` 512 · `LOSTVIEW` 528 · `LV` 529 · `viewingWorld` 530 · `stepLostView` 538 · `returnToMap` 546 · `saneCamera` 557
 
 ## 23. `js/23-hud-menus-cards.js`
 
@@ -434,12 +435,12 @@ The HUD: icons, Build and Command modes, the build menu, building cards.
 
 - line 6: HUD
 - line 99: modes: Build (place buildings) and Command (expand, attack, expeditions, fire)
-- line 199: the build menu: research in progress, and every building (locked ones show the tech they need)
-- line 322: one of your buildings: tap it (in Command mode) to see it and act on it
+- line 201: the build menu: research in progress, and every building (locked ones show the tech they need)
+- line 325: one of your buildings: tap it (in Command mode) to see it and act on it
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 100 · `setCmd` 105 · `setTool` 114 · `confirmGhost` 142 · `domainCount` 154 · `shortLine` 160 · `updateConfirm` 170 · `buildOpen` 200 · `cmdOpen` 200 · `toggleBuildMenu` 201 · `toggleCmdMenu` 207 · `researchHtml` 213 · `renderBuildMenu` 231 · `updateCmdMenu` 280 · `roadTouch` 325 · `y` 325 · `isConnected` 326 · `roadStop` 328 · `connectPlan` 339 · `connectToRoad` 368
+`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 100 · `setCmd` 105 · `setTool` 115 · `confirmGhost` 144 · `domainCount` 156 · `shortLine` 162 · `updateConfirm` 172 · `buildOpen` 202 · `cmdOpen` 202 · `toggleBuildMenu` 203 · `toggleCmdMenu` 209 · `researchHtml` 215 · `renderBuildMenu` 233 · `updateCmdMenu` 283 · `roadTouch` 328 · `y` 328 · `isConnected` 329 · `roadStop` 331 · `connectPlan` 342 · `connectToRoad` 371
 
 ## 24. `js/24-computing-cais.js`
 
@@ -541,14 +542,14 @@ Climate, seasons, weather, disasters and events.
 - line 339: the climate's step: every world, once a second
 - line 369: natural disasters
 - line 892: events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten)
-- line 970: drawing: snow, autumn, the climate map, the weather, the disasters
-- line 1248: the top bar's badges (season, Whatchamacallit, Kraal)
-- line 1261: the season badge in the top bar, and the forecast it opens
-- line 1312: saving
+- line 971: drawing: snow, autumn, the climate map, the weather, the disasters
+- line 1249: the top bar's badges (season, Whatchamacallit, Kraal)
+- line 1262: the season badge in the top bar, and the forecast it opens
+- line 1313: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/29-climate.js`: `CLIM` 21 · `CLIMW` 32 · `climOf` 37 · `CL` 39 · `climT` 40 · `latOf` 42 · `isNorth` 43 · `BANDS` 45 · `bandOf` 46 · `SEASONS` 47 · `SEASON_ICON` 47 · `seasonPhase` 49 · `seasonAt` 56 · `warmthAt` 63 · `seasonLeft` 70 · `snowLat` 78 · `SNOW_BAND` 84 · `VEG_NAME` 88 · `VEG_FOREST` 89 · `VEG_HARSH` 90 · `VEG_WHEAT` 91 · `VEG_SPEED` 92 · `VEG_SOW` 93 · `VEG_COL` 94 · `vegAt` 96 · `climDryness` 100 · `climVegetation` 138 · `vegColor` 147 · `SCAR` 152 · `scarN` 152 · `SCAR_COL` 153 · `vegSowable` 155 · `WX` 162 · `WX_MAXLIFE` 177 · `WX_SPAWN` 179 · `wxMake` 182 · `oceanNear` 213 · `y` 213 · `terraFrac` 214 · `wxNow` 217 · `WXS` 228 · `WXG` 229 · `wxStepWorld` 230 · `envK` 273 · `wxCell` 281 · `wxVessel` 283 · `portFrozen` 292 · `SEASON_WHEAT` 301 · `seasonWheat` 302 · `climFxAt` 311 · `climFarm` 319 · `droughtK` 337 · `climTimer` 340 · `climTickAll` 341 · `nationWheat` 363 · `winterWar` 365 · `winterK` 367 · `DIS_NAME` 374 · `DIS_ICON` 376 · `NO_DMG` 379 · `quakeName` 380 · `disOn` 381 · `shielded` 382 · `solarDown` 383 · `climHit` 386 · `climWreck` 407 · `climHurtNations` 415 · `climNear` 431 · `climSpot` 438 · `disChoices` 454 · `disStep` 471 · `disGap` 484 · `scopeWarn` 486 · `disStart` 488 · `disTell` 536 · `disFocus` 537 · `disRun` 543 · `disStrike` 555 · `placeName` 596 · `windDir` 606 · `VOLC` 609 · `volcanoes` 610 · `oceanNearR` 629 · `y` 629 · `volcDist` 630 · `volcStart` 632 · `volcFlow` 633 · `lavaTile` 652 · `COAST` 661 · `coastD` 662 · `floodStrike` 676 · `wallShield` 701 · `y` 701 · `flam` 703 · `fireStep` 711 · `burnOut` 743 · `fireTroops` 748 · `droughtCreep` 759 · `meteorHit` 773 · `stampCrater` 801 · `climScarRaw` 814 · `climScar` 815 · `climLand` 816 · `climEdits` 818 · `stampCraterQuiet` 827 · `climFxExpire` 829 · `quakeSpot` 841 · `FAULTS` 846 · `faults` 847 · `distToSeg` 857 · `wxSevere` 860 · `evStep` 893 · `evRun` 921 · `climResearchK` 967 · `struck` 968 · `CLMASK` 972 · `climMasks` 973 · `drawWorldRows` 996 · `drawImgPart` 1007 · `CAP_EDGE` 1012 · `capEdge` 1013 · `drawWorldCap` 1027 · `CLIMV` 1041 · `drawClimateLayer` 1043 · `drawClimateLabels` 1064 · `WX_COL` 1077 · `drawWeather` 1079 · `drawRain` 1121 · `drawSnow` 1130 · `drawHurricane` 1139 · `drawTwister` 1153 · `drawBolt` 1162 · `drawDisasters` 1171 · `drawAurora` 1233 · `PHONE_BAR` 1251 · `placeBadges` 1252 · `updateSeason` 1262 · `showForecast` 1278 · `portFrozenHere` 1308 · `dirWord` 1309 · `k` 1309 · `toggleClimateMap` 1310 · `climSaveObj` 1313 · `climLoadObj` 1317 · `sowSeason` 1333 · `carHalt` 1338 · `climRemote` 1345
+`js/29-climate.js`: `CLIM` 21 · `CLIMW` 32 · `climOf` 37 · `CL` 39 · `climT` 40 · `latOf` 42 · `isNorth` 43 · `BANDS` 45 · `bandOf` 46 · `SEASONS` 47 · `SEASON_ICON` 47 · `seasonPhase` 49 · `seasonAt` 56 · `warmthAt` 63 · `seasonLeft` 70 · `snowLat` 78 · `SNOW_BAND` 84 · `VEG_NAME` 88 · `VEG_FOREST` 89 · `VEG_HARSH` 90 · `VEG_WHEAT` 91 · `VEG_SPEED` 92 · `VEG_SOW` 93 · `VEG_COL` 94 · `vegAt` 96 · `climDryness` 100 · `climVegetation` 138 · `vegColor` 147 · `SCAR` 152 · `scarN` 152 · `SCAR_COL` 153 · `vegSowable` 155 · `WX` 162 · `WX_MAXLIFE` 177 · `WX_SPAWN` 179 · `wxMake` 182 · `oceanNear` 213 · `y` 213 · `terraFrac` 214 · `wxNow` 217 · `WXS` 228 · `WXG` 229 · `wxStepWorld` 230 · `envK` 273 · `wxCell` 281 · `wxVessel` 283 · `portFrozen` 292 · `SEASON_WHEAT` 301 · `seasonWheat` 302 · `climFxAt` 311 · `climFarm` 319 · `droughtK` 337 · `climTimer` 340 · `climTickAll` 341 · `nationWheat` 363 · `winterWar` 365 · `winterK` 367 · `DIS_NAME` 374 · `DIS_ICON` 376 · `NO_DMG` 379 · `quakeName` 380 · `disOn` 381 · `shielded` 382 · `solarDown` 383 · `climHit` 386 · `climWreck` 407 · `climHurtNations` 415 · `climNear` 431 · `climSpot` 438 · `disChoices` 454 · `disStep` 471 · `disGap` 484 · `scopeWarn` 486 · `disStart` 488 · `disTell` 536 · `disFocus` 537 · `disRun` 543 · `disStrike` 555 · `placeName` 596 · `windDir` 606 · `VOLC` 609 · `volcanoes` 610 · `oceanNearR` 629 · `y` 629 · `volcDist` 630 · `volcStart` 632 · `volcFlow` 633 · `lavaTile` 652 · `COAST` 661 · `coastD` 662 · `floodStrike` 676 · `wallShield` 701 · `y` 701 · `flam` 703 · `fireStep` 711 · `burnOut` 743 · `fireTroops` 748 · `droughtCreep` 759 · `meteorHit` 773 · `stampCrater` 801 · `climScarRaw` 814 · `climScar` 815 · `climLand` 816 · `climEdits` 818 · `stampCraterQuiet` 827 · `climFxExpire` 829 · `quakeSpot` 841 · `FAULTS` 846 · `faults` 847 · `distToSeg` 857 · `wxSevere` 860 · `evStep` 893 · `evRun` 922 · `climResearchK` 968 · `struck` 969 · `CLMASK` 973 · `climMasks` 974 · `drawWorldRows` 997 · `drawImgPart` 1008 · `CAP_EDGE` 1013 · `capEdge` 1014 · `drawWorldCap` 1028 · `CLIMV` 1042 · `drawClimateLayer` 1044 · `drawClimateLabels` 1065 · `WX_COL` 1078 · `drawWeather` 1080 · `drawRain` 1122 · `drawSnow` 1131 · `drawHurricane` 1140 · `drawTwister` 1154 · `drawBolt` 1163 · `drawDisasters` 1172 · `drawAurora` 1234 · `PHONE_BAR` 1252 · `placeBadges` 1253 · `updateSeason` 1263 · `showForecast` 1279 · `portFrozenHere` 1309 · `dirWord` 1310 · `k` 1310 · `toggleClimateMap` 1311 · `climSaveObj` 1314 · `climLoadObj` 1318 · `sowSeason` 1334 · `carHalt` 1339 · `climRemote` 1346
 
 ## 30. `js/30-tutorial.js`
 
@@ -572,7 +573,7 @@ Notifications, toasts and questions (notify, toast, showModal); updating the top
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/31-notices-hud.js`: `NOTE_LIFE` 13 · `NOTE_FADE` 13 · `noteSeen` 14 · `noteGone` 15 · `noteFade` 21 · `noteLast` 23 · `noteClock` 24 · `notify` 39 · `modalOpen` 83 · `showModal` 84 · `closeModal` 96 · `setPct` 102 · `setTroopPct` 106 · `toastTimer` 111 · `toast` 112 · `fmtCap` 119 · `RUNS_OUT` 124 · `uniWarn` 125 · `uniWarnAt` 125 · `warnMark` 126 · `updateHud` 132 · `updateHover` 246 · `WEAPON_RING` 323 · `drawMissiles` 324 · `drawBuildPreview` 463
+`js/31-notices-hud.js`: `NOTE_LIFE` 13 · `NOTE_FADE` 13 · `noteSeen` 14 · `noteGone` 15 · `noteFade` 21 · `noteLast` 23 · `noteClock` 24 · `notify` 39 · `modalOpen` 83 · `showModal` 84 · `closeModal` 96 · `setPct` 102 · `setTroopPct` 106 · `toastTimer` 111 · `toast` 112 · `fmtCap` 119 · `RUNS_OUT` 124 · `uniWarn` 125 · `uniWarnAt` 125 · `warnMark` 126 · `updateHud` 132 · `updateHover` 247 · `WEAPON_RING` 324 · `drawMissiles` 325 · `drawBuildPreview` 464
 
 ## 32. `js/32-multiplayer.js`
 
@@ -604,7 +605,7 @@ The in-game tech tree: choosing research (owner, 2026-12-03, v88).
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/33-tech-tree.js`: `TECH_BRANCH` 14 · `TT_BRANCHES` 26 · `TT_ERAS` 27 · `TECH_ICON` 30 · `techIcon` 36 · `TT` 44 · `TT_COLW` 45 · `TT_ROWH` 45 · `ttLayout` 47 · `ttState` 75 · `openTechTree` 82 · `closeTechTree` 110 · `ttRing` 112 · `ttNow` 113 · `SUGGEST_UNTIL` 124 · `ttSuggest` 125 · `ttDraw` 133 · `ttCard` 161 · `ttTick` 186 · `askResearch` 194
+`js/33-tech-tree.js`: `TECH_BRANCH` 14 · `TT_BRANCHES` 26 · `TT_ERAS` 27 · `TECH_ICON` 30 · `techIcon` 36 · `TT` 44 · `TT_COLW` 45 · `TT_ROWH` 45 · `ttLayout` 47 · `ttState` 75 · `openTechTree` 82 · `closeTechTree` 111 · `ttRing` 113 · `ttNow` 114 · `SUGGEST_UNTIL` 125 · `ttSuggest` 126 · `ttDraw` 134 · `ttCard` 162 · `ttTick` 187 · `askResearch` 195
 
 ## 34. `js/34-raiders-events.js`
 
@@ -678,15 +679,31 @@ Exploring: the haze over the unknown, explorers, discovering nations, what teles
 **Sections**
 
 - line 27: the explored map of one world (game.fog, kept per world)
-- line 138: Explore: send a party at a spot in the haze
-- line 195: the haze, drawn over the map
-- line 242: saving
+- line 140: Explore: send a party at a spot in the haze
+- line 197: the haze, drawn over the map
+- line 244: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/38-explore.js`: `FOG` 13 · `HAZE_RGB` 25 · `fogNew` 29 · `fogOf` 30 · `fogOn` 31 · `fogTotal` 32 · `fogShare` 33 · `explored` 34 · `knownList` 36 · `isKnown` 37 · `discover` 38 · `fogMark` 46 · `fogReveal` 53 · `fogCheckDone` 61 · `fogCongrats` 71 · `fogDist` 80 · `fogNear` 100 · `fogNations` 111 · `fogSeeNations` 119 · `fogT` 128 · `fogNT` 128 · `fogTick` 129 · `exploreCost` 139 · `lineTiles` 141 · `explorePlan` 147 · `startExplore` 162 · `stepExplorer` 174 · `drawExplorers` 183 · `fogExpedition` 193 · `FOGC` 198 · `fogBlurred` 199 · `fogPicture` 208 · `drawFog` 231 · `fogSave` 243 · `FOG_LEGACY` 253 · `fogLoad` 254
+`js/38-explore.js`: `FOG` 13 · `HAZE_RGB` 25 · `fogNew` 29 · `fogOf` 30 · `fogOn` 31 · `fogTotal` 32 · `fogShare` 33 · `explored` 34 · `knownList` 36 · `isKnown` 37 · `discover` 38 · `fogMark` 46 · `fogReveal` 53 · `fogCheckDone` 61 · `fogCongrats` 71 · `fogDist` 80 · `fogNear` 100 · `fogNations` 111 · `fogSeeNations` 120 · `fogT` 130 · `fogNT` 130 · `fogTick` 131 · `exploreCost` 141 · `lineTiles` 143 · `explorePlan` 149 · `startExplore` 164 · `stepExplorer` 176 · `drawExplorers` 185 · `fogExpedition` 195 · `FOGC` 200 · `fogBlurred` 201 · `fogPicture` 210 · `drawFog` 233 · `fogSave` 245 · `FOG_LEGACY` 255 · `fogLoad` 256
 
-## 39. `game.js`
+## 39. `js/39-labs.js`
+
+The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
+
+**Sections**
+
+- line 12: the labs
+- line 103: the ready-made world
+- line 202: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 221: the lab bar
+- line 259: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 95 · `LAB` 96 · `labSpeed` 97 · `labBuildOK` 98 · `labCmdOK` 99 · `labUiOK` 100 · `labNo` 101 · `labTech` 104 · `labGrow` 110 · `labSettle` 118 · `labPlace` 120 · `labTroops` 136 · `labCars` 137 · `labNear` 138 · `labNearWar` 140 · `labMeet` 148 · `labMoods` 149 · `g_op` 150 · `labForts` 152 · `labSecond` 160 · `labDisaster` 187 · `labEvent` 193 · `labNextAge` 194 · `labStart` 203 · `labBar` 222 · `labMarks` 247 · `LABLOG` 260 · `labLog` 261 · `labClock` 262 · `labReport` 270 · `labBugDialog` 278 · `labBugSend` 285
+
+## 40. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

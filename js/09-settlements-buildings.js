@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/09-settlements-buildings.js · Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds.
-// Part 9 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 9 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- settlements: the land holds the capacity, a settlement unlocks what's in its reach ----------
 const servStamp = new Int32Array(N), servD = new Uint16Array(N), servBy = new Int32Array(N);

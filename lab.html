@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Game Trial · Test lab</title>
+<style>
+  body { margin: 0; background: #10151f; color: #e9eef7; font-family: -apple-system, system-ui, 'Segoe UI', sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 22px 16px 40px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .sub { color: #93a0b6; font-size: 14px; line-height: 1.45; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+  a.lab { display: flex; gap: 12px; align-items: flex-start; text-decoration: none; color: inherit; background: #1a2232; border: 1px solid #2d3a52; border-radius: 14px; padding: 12px 14px; }
+  a.lab:active, a.lab:hover { border-color: #f2c14e; }
+  .ic { font-size: 30px; line-height: 1; width: 38px; text-align: center; flex: none; }
+  .nm { font-weight: 800; font-size: 16px; margin-bottom: 3px; }
+  .bl { color: #a9b4c7; font-size: 13px; line-height: 1.4; }
+  .foot { margin-top: 22px; font-size: 13px; color: #93a0b6; line-height: 1.6; }
+  .foot a { color: #f2c14e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🧪 Test lab</h1>
+  <div class="sub">Each part of the game on its own, in a small ready-made world: only that part works, everything else is crossed out (✕). Labs are never saved and never touch your own game. The labs run on the game itself, so they always match the latest version. Found a problem? Tap 🐞 in the lab.</div>
+  <div class="grid" id="labs"></div>
+  <div class="foot">Back to <a href="./">the game</a> · <a href="https://github.com/aycooper1-png/Game-Trial/issues?q=label%3Alab-bug">bug reports sent from the lab</a> · design pages: <a href="techs.html">tech tree</a>, <a href="future.html">brainstorm</a>, <a href="weather.html">climate</a>, <a href="galaxy.html">galaxy</a>, <a href="aliens.html">aliens</a></div>
+</main>
+<script src="js/39-labs.js?v=96"></script>
+<script>
+  document.getElementById('labs').innerHTML = LAB_LIST.map(L => `<a class="lab" href="./?lab=${L.id}"><span class="ic">${L.icon}</span><span><div class="nm">${L.name}</div><div class="bl">${L.blurb}</div></span></a>`).join('');
+</script>
+</body>
+</html>

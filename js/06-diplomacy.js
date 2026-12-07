@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/06-diplomacy.js · Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers.
-// Part 6 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 6 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
@@ -372,6 +372,7 @@ function aiNeeds(n) {
 let dipOf = -1, dipDraft = null, dipMsg = '';
 function opWord(op) { return op >= 60 ? 'Friendly' : op >= 25 ? 'Cordial' : op > -25 ? 'Neutral' : op > -60 ? 'Wary' : 'Hostile'; }
 function openDiplomacy(n, tx = null, ty = null) {
+  if (!labUiOK('diplo') && !(n && n.hostile && labCmdOK('attack'))) return labNo('Diplomacy');   // the test lab (v96)
   engage(n);
   if (!n || !n.alive) return closeDiplomacy();
   if (dipOf !== n.id) { dipDraft = { give: { res: {}, towns: [] }, ask: { res: {}, towns: [] } }; dipMsg = ''; }

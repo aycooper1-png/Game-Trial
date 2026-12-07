@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · game.js · Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
-// Part 39 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 40 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Is a newer version of the game online than the one running? Then save and reload once, so a phone that kept an old
 // copy (browser cache, a home-screen icon) gets the fixes. The running version is the ?v= of this script's own tag;
@@ -71,6 +71,7 @@ function start() {
     if (S) for (let k = 0; k < FLEET.car.start; k++) addCar(C, S, 0);
   }
   if (params.has('shared')) noSave = true;         // someone else's game, opened to look at: never saved
+  if (LAB) noSave = true;                          // the test lab never saves (v96)
   initUI();
   if (MP.role) mpStart();
   setInterval(saveGame, 20000);                   // every 20 s (v89: was 10; each save writes the whole realm, a noticeable pause on a phone in a big game)
@@ -81,14 +82,15 @@ function start() {
   if (ld) ld.remove();
   try { saneCamera(); } catch (e) { console.error(e); }   // a saved camera looking at empty space: back over your land
   setTimeout(checkFresh, 3000);                    // a phone still running an older copy of the game picks up the new one
-  if (introWanted()) introPlay();                 // the opening: once per device (the tutorial's offer and any owed scene wait for it)
+  if (introWanted() && !LAB) introPlay();                 // the opening: once per device (the tutorial's offer and any owed scene wait for it)
   cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
   if (params.has('shared')) sharedHint();
-  if (MP.role) { /* the waiting room or the join screen says hello */ }
+  if (LAB) labStart();                             // the test lab: its ready-made world, its bar, its short text (v96)
+  else if (MP.role) { /* the waiting room or the join screen says hello */ }
   else if (params.has('shared')) { /* the banner says it all */ }
   else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 20 s.`);
   else tutStart();                                 // a new world: the tutorial offers itself (one tap to say no thanks)
-  if (!params.has('shared')) setTimeout(askResearch, 2500);   // nothing being researched: ask the player to choose (v88)
+  if (!params.has('shared') && !LAB) setTimeout(askResearch, 2500);   // nothing being researched: ask the player to choose (v88)
   // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy
   // someone sent, not the friend's side of a multiplayer game: the host's scene comes to them)
   const wasCreative = !!game.debug;               // opened in creative mode (switching it on later is another matter)
@@ -128,7 +130,7 @@ function start() {
     MP.ui = false;                                 // orders only ever start inside a click or key handler, never in the game's own step
     const dt = Math.min(0.25, (now - last) / 1000);
     last = now;
-    acc += dt;
+    acc += dt * labSpeed();                        // (the test lab's ×4, v96)
     if (TUT.on && !MP.role && game.time > 0.5) acc = 0;
     if (CUT.on) acc = 0;                           // a cutscene pauses the game   // the tutorial pauses a single-player game (multiplayer keeps going); a new world gets its first moment so the numbers are filled in
     // the game's steps get at most FRAME_BUDGET ms of each frame: in a very big realm the game then runs slower than

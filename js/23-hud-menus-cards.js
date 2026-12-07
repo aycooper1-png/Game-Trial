@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD
@@ -38,7 +38,7 @@ function initUI() {
     if (e.target.closest('.flag')) return showInsignia(activeCountry());   // the flag: change the domain's sign and colour
     flyToCountry(activeCountry());
   });
-  $('res-gold').addEventListener('click', () => showMarket());
+  $('res-gold').addEventListener('click', () => { if (!labUiOK('trade')) return labNo('Trade'); showMarket(); });
   const mk = (wrap, list, on, suffix = '%') => {
     for (const p of list) {
       const el = document.createElement('button');
@@ -103,6 +103,7 @@ function setMode(m) {
   $('btn-cmd').classList.toggle('on', m === 'command' && !buildOpen);
 }
 function setCmd(c) {
+  if (c && c !== 'none' && !labCmdOK(c)) return labNo(c[0].toUpperCase() + c.slice(1));   // the test lab (v96)
   game.cmd = c;
   setTool(null); setAiming(false);
   if (c === 'attack') toast(say('Attack: click the land of a nation your border touches', 'Attack: tap the land of a nation your border touches'));
@@ -112,6 +113,7 @@ function setCmd(c) {
 }
 // pick a building: it appears in the middle of the screen (or under the mouse) to be moved, then confirmed
 function setTool(t) {
+  if (t && !labBuildOK(t)) return labNo(CFG.buildings[t].name);   // the test lab (v96)
   if (t && !isUnlocked(t)) return toast(`${CFG.buildings[t].name} needs ${TECH[CFG.buildings[t].tech].name}`);
   game.tool = t;
   if (t) {
@@ -232,6 +234,7 @@ function renderBuildMenu() {
   const C = activeCountry();
   $('bm-sub').textContent = C ? (domainCount() > 1 ? `Building in ${C.short}: it pays, or you can import the rest from your other territories` : `Building in ${C.short}: it pays for what you build`) : '';
   $('research-box').innerHTML = researchHtml();
+  $('research-box').classList.toggle('lab-x', !labUiOK('research'));
   const grid = $('bm-grid');
   grid.innerHTML = '';
   for (const cat of CATEGORIES) {
@@ -248,7 +251,7 @@ function renderBuildMenu() {
       const open = isUnlocked(type);
       const el = document.createElement('div');
       const hint = type === 'pad' && open && !WORLD && !myStations().length && !byType('pad').some(q => q.type === 'pad' && owner[q.i]);   // the next step toward a station
-      el.className = 'bm-card' + (open ? '' : ' locked') + (game.tool === type ? ' sel' : '') + (hint ? ' hint' : '');
+      el.className = 'bm-card' + (open ? '' : ' locked') + (game.tool === type ? ' sel' : '') + (hint ? ' hint' : '') + (labBuildOK(type) ? '' : ' lab-x');   // (✕ in the test lab, v96)
       const status = open ? (type === 'settlement' ? `${b.people} settlers` : b.gen ? `+${b.gen} MW` : b.workers ? `${b.workers} workers` : b.link ? LINK_NAME[b.link] : b.base || b.fort ? `holds ${Math.round((b.fort ? CFG.military.fortCap : CFG.military.baseCap) * techFactor(game.research.done))}` : 'Ready')
         : `🔒 needs ${TECH[b.tech].name}${game.research.cur === b.tech ? ' (researching)' : ''}`;
       el.innerHTML = `<div class="tile">${SVG[type]}</div>
@@ -268,7 +271,7 @@ function renderBuildMenu() {
   grid.appendChild(sub);
   for (const [id, K] of Object.entries(CRAFTS)) {
     const open = game.research.done.has(K.tech), el = document.createElement('div');
-    el.className = 'bm-card' + (open ? '' : ' locked');
+    el.className = 'bm-card' + (open ? '' : ' locked') + (LAB ? ' lab-x' : '');
     el.innerHTML = `<div class="bm-ic">${SVG[K.icon]}</div>
       <div class="bm-body"><div class="bm-name">${K.name} <span class="d">· you have ${fmtNum((C && C.res[K.res]) || 0)}</span></div>
       <div class="bm-desc">${K.desc}</div>

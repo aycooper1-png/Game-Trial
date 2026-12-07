@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/34-raiders-events.js · Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer.
-// Part 34 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 34 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v89 (owner, 2026-12-06: ideas D "all good ideas" and E "yes" for the first hours of a game). All numbers are the AI's.
 
@@ -40,7 +40,7 @@ function raidStep(dt) {
     if (c && t > (c.next || 0)) { c.gone = true; notify('🏕 The raiders scatter', 'With firearms in the land, the raider bands break up and go home.'); }
   }
   game.raiders = R.filter(c => !c.gone);
-  if (!raidOn()) return;
+  if (!raidOn() || (LAB && !LAB.raid)) return;     // (the test lab: only from ⚡, v96)
   if (!game.raidNext) game.raidNext = Math.max(t + 60, RAID.first);
   if (t >= game.raidNext) {
     game.raidNext = t + RAID.every[0] + Math.random() * (RAID.every[1] - RAID.every[0]);

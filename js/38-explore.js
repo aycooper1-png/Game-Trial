@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/38-explore.js · Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds.
-// Part 38 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 38 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v94 (owner, 2026-12-06; the answers are in docs/decisions.md, "Exploring, the haze and discovery"). Near your land the
 // map is clear; further out it blurs, then turns to haze. Explorers (people, used up as when expanding, far cheaper) clear
@@ -38,7 +38,7 @@ function isKnown(n) { return !n || !fogOn() || !!knownList()[n.id]; }
 function discover(n, quiet) {
   if (!n || knownList()[n.id]) return;
   knownList()[n.id] = 1;
-  if (quiet || game.time < 3) return;
+  if (quiet || game.time < 3 || (LAB && !LAB.fog)) return;   // (a test lab with the map open: met without a notice each, v96)
   notify(`🔭 You have discovered ${n.full}`, `Your explorers have found the territory of ${n.full}${n.human ? ' (the other player)' : ` (${n.pers.name})`}. You can trade, talk and go to war with them now.`,
     [{ label: 'Open their panel', cls: 'go', act: () => openDiplomacy(n) }]);
 }
@@ -109,6 +109,7 @@ function fogNear() {
 }
 // the nations find you: each sees further round its land as time goes by (its own explorers and traders)
 function fogNations() {
+  if (LAB && !LAB.nations) return;                 // (the test lab: nations stay out of it unless it's about them, v96)
   if (game.nations.every(n => !n.alive || n.knowsP || n.human)) return;
   const d = fogDist(FOG.sightMax - 1), see = Math.min(FOG.sightMax - 1, FOG.sight + Math.max(0, game.time - (game.fogT0 || 0)) * FOG.grow);
   const near = new Map();
@@ -117,6 +118,7 @@ function fogNations() {
 }
 // a nation whose land now lies on ground you have explored is one you've met (its border grew into your sight)
 function fogSeeNations() {
+  if (LAB && !LAB.nations) return;
   if (!fogOn() || game.nations.every(n => !n.alive || knownList()[n.id])) return;
   forWorlds(() => {
     const F = game.fog;

@@ -143,6 +143,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v96: `r62lab` (every lab in lab.html opens at phone size with its text and bar, no errors, never saves; your own
+    save untouched; war next door with troops; two fortresses; a second territory; the university; the haze; a pad; a
+    computer; nations met; crossed-out controls do nothing but say so; ×4; ⚡ an earthquake, the next age, a raider camp;
+    the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
   - v94: `r60explore` (a new map in the haze, nobody met; Explore and its bar; tapping an unknown nation says to explore;

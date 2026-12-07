@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v95**).
+stand. It was checked against the code on 2026-12-03 (game version **v96**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v95**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-06, v95)**
+**Where things stand (2026-12-07, v96)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v95**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82).
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.
@@ -246,6 +246,15 @@ If the connection drops, the game says so in a strip at the top and **reconnects
 - The two browsers connect directly, through the free PeerJS matchmaking service (bundled, no game server). The host's game runs the world, so the host keeps the game open on screen (in a hidden desktop tab the game keeps going, but slower; a phone that is locked or switched to another app freezes the game until you come back, and then reconnects). If the friend drops out, the same code (or link) brings them back. In Rivals their realm waits, unchanged, until they do; after 45 seconds away the computer looks after their nation.
 - **If it won't connect:** both players need the newest version (close the game's tab and open it again). A few networks (some mobile carriers, school or office Wi-Fi) block direct connections between devices; if "Still connecting…" goes on and on, one of you should try a different Wi-Fi or mobile data.
 - **Limits:** the two realms sync every couple of seconds, so the other player's land and buildings can jump a little. Computer nations raid only the host, and their offers go only to the host. Only the host can change the game mode or switch on creative mode.
+
+## The test lab (v96)
+**https://aycooper1-png.github.io/Game-Trial/lab.html** lists 17 labs: war, walls and forts, porters and roads, boats,
+trains and planes, rockets and space, diplomacy, surrender and vassals, trade, research, exploring, expanding, climate and
+disasters, computing and the C.A.I.S., settlements through the ages, alien encounters, raider camps and early events,
+resources and industry. Each opens a small ready-made world where only that part of the game works (everything else is
+crossed out ✕), with a short note on what to try. The lab bar: ↺ restart, ×1 / ×4 speed, ⚡ set something off at once
+(disasters, events, the next age, aliens, a raider camp), 🐞 report a bug (it opens a ready-filled report on the game's
+GitHub page and copies it to paste in a chat), ☰ back to the list. Labs are never saved and never touch your own game.
 
 ## Sending your game to someone
 **Command → 📤 Send my game** makes a link to your game exactly as it is now, to send by WhatsApp, text or anything else
@@ -481,7 +490,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (38 parts by subject: `js/01-config.js` … `js/38-explore.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (39 parts by subject: `js/01-config.js` … `js/39-labs.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

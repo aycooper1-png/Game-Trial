@@ -1352,6 +1352,44 @@ game keeps a mirror; offers, answers, tax, calls for aid and endings go as messa
 between humans, no opinion; no rebellion dice: the protectorate player breaks free when they choose; "wait" costs
 nothing). **Not built:** protectorates between computer nations.
 
+## The test lab (2026-12-07, v96)
+The owner: **"I would like to create an additional link: this link will be a testing link. Where each individual feature of
+the game will be demonstrated in isolation. The player will be able to use that feature but no other. Examples: war:
+allows all war related buildings or units, other examples include: porters, rockets, diplomacy, trade, etc."** **"It
+should update as the game updates (along with the other links such as brainstorming and tech, etc)."** Answers:
+1. The labs: the AI's list (war, walls and forts, porters and roads, boats/trains/planes, rockets and space, diplomacy,
+   trade, research and the university, exploring, expanding, climate and disasters, the C.A.I.S., settlements through
+   the ages, alien encounters) **"as well as any other test features you can think of."**
+2. Resources: **different per lab**, "use ur discretion for when it's important".
+3. **Each lab starts with the technology its feature needs**; "there should be no focus on tech progression unless that in
+   it of itself is what is being tested (or something directly linked with that)".
+4. A ready-made world where the feature can be used at once (an enemy at war next door for War, nations met and friendly
+   for Diplomacy and Trade, a factory and a pad for Rockets…).
+5. **Short text**, "plus every irrelevant part of the controls for that part of the test you will be unable to control and
+   will be **x'ed out** on the menu".
+6. A lab bar: Restart this lab, speed ×1 / ×4, back to the list of labs.
+7. **Labs don't save**, "however I would like there to be a way you can review bugs that occur in my playthroughs of these
+   testings": **(c)** a Report a bug button that opens a ready-filled report on the game's GitHub page, and copies it to
+   paste in a chat as a fallback; errors are recorded quietly while playing.
+8. Single player only.
+*Built in v96 (AI's choices):* **17 labs**: War · Walls and forts · Porters and roads · Boats, trains and planes · Rockets
+and space · Diplomacy · Surrender, tribute and vassals · Trade · Research and the university · Exploring · Expanding and
+expeditions · Climate, weather and disasters · Computing and the C.A.I.S. · Settlements through the ages · Alien
+encounters · Raider camps and early events · Resources and industry (the last five beyond the owner's examples: "any
+other test features you can think of"). Each opens on seed 4242, grows your land as needed, builds what it needs at once
+(a base, a fortress and a mortar for War, two fortresses for Walls, a rocket factory and a pad for Rockets, a computer and
+power for the C.A.I.S., a university for Research…), sets the stock per lab and the people to 95% of room; nations stay
+unaware of you unless the lab is about them; random disasters, events, raider camps and alien visits only where the lab
+is about them (and from ⚡ at once). The haze is cleared except in Exploring. ⚡ triggers: every disaster and six events
+(Climate), Next age (Ages), the Vel'Shari and the Kraal (Aliens), a raider camp, the merchant, ruins and a royal wedding
+(Raiders). Crossed out (✕): Build cards and Command buttons not in the lab, the troop switches, Fire, Drive, the gold box
+(trade), the research box and tech tree, and always Mode, New map, Send my game and creative mode; tapping one says
+"✕ … is not part of this lab". The lab bar sits under the top bar (above notices, hidden while a menu is open). Labs use
+their own storage key and never save. **Bug reports:** what the player wrote, the lab, the version, the device, the
+errors caught behind the scenes (window errors and the game's own error log) and the last 20 moments (lab bar, ⚡,
+notices), the state (people, buildings, haulers, wars, speed); opened as a new GitHub issue (title "Lab bug: <lab>: <first
+words>", label `lab-bug`, cut at 6,000 characters) and copied to the clipboard, shown in a box with Copy again.
+
 ## Exploring, the haze and discovery (2026-12-06, v94)
 The owner: **"I would like to add another function in the command menu which is explore. Explore will be relatively
 cheap in human cost when compared to expand … On Earth, the further out you get from your territory initially, the

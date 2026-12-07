@@ -430,6 +430,18 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `protEnd`, `tax`, `aidAsk`, `aid`, `aidNo`), `rivAidAsk`, `rivAidMenu`, `ptTerms()` (the dialog's terms as `tax:limits`);
     `protStep` skips a human protectorate's tax on the ruler's side (its own game pays and sends it); `protWhy` skips the
     opinion rule for a human. The Rivals branch of `dipAction` lets `protask` and `prot:*` through.
+- **v96 (the test lab):** `js/39-labs.js`. `LAB_ID` (in `js/03-world-mapgen.js`: `?lab=<id>`; the save key becomes
+  `game-trial-lab`, nothing is loaded, the seed is 4242) and `LAB` (the lab's entry in `LAB_LIST`, or null). Each entry:
+  `id, icon, name, blurb, intro, techs ('*' = all), res, build, cmd, ui ('research' 'trade' 'diplo' 'troops' 'drive'
+  'fire'), meet ('all' | 'near'), fog, nations, dis, ev, raid, al, acts(), setup(C)`. Checks used across the game:
+  `labBuildOK` (`setTool`, Build cards), `labCmdOK` (`setCmd`, `commandClick`), `labUiOK` (`openDiplomacy`,
+  `openTechTree`, the gold box, the research box and label), `labSpeed()` (the frame loop's `acc`), `LAB` in `disStep`,
+  `evStep`, `raidStep`, `stepAliens`, `fogNations`, `fogSeeNations`, `discover` (no notice when the map is open). Set-up
+  helpers: `labTech`, `labGrow`, `labPlace` (built and finished at once), `labNearWar`, `labForts`, `labSecond` (a
+  territory on another landmass), `labTroops`, `labCars`, `labMoods`, `labDisaster`, `labEvent`, `labNextAge`.
+  `labStart()` (from `start()` instead of the tutorial), `labBar()`, `labMarks()` (`.lab-x`; a capturing click listener
+  blocks crossed-out controls), `LABLOG` / `labLog` / `labReport` / `labBugDialog` / `labBugSend`. `lab.html` loads this
+  part alone and builds the list from `LAB_LIST`. Tests: `tests/r62lab.mjs`.
 - **v95:** `worldSave` writes `walls` on its own line again: from v82 to v94 a comment left mid-line after `connects`
   silenced it, so walls were never saved. Keep comments at the end of a line, never before more code on it.
 - **v94 (exploring):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.

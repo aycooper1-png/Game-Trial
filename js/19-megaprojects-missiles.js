@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/19-megaprojects-missiles.js · The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles.
-// Part 19 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 19 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- the late game: the Dyson swarm, nuclear bombers, interplanetary missiles ----------

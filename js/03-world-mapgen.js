@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/03-world-mapgen.js · World state (the game object, tile arrays); map generation; wheat fields.
-// Part 3 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 3 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // world state
@@ -14,9 +14,10 @@ const params = new URLSearchParams(location.search);
 // a game someone sent you (save.html unpacks it into this tab's window.name, then opens ?shared=1): it opens as a copy to
 // look at, under a key of its own, and is never saved, so your own game is left as it is
 const SHARED = params.has('shared') ? (() => { try { return window.name.startsWith('gtshared:') ? JSON.parse(window.name.slice(9)) : null; } catch (e) { return null; } })() : null;
-const SAVE_KEY = params.has('shared') ? 'game-trial-shared-view' : params.get('join') ? 'game-trial-mp-' + params.get('join') : 'game-trial-save-v2';   // a friend's realm in a rivals game keeps its own save
+const LAB_ID = params.get('lab') || null;        // the test lab (v96, js/39-labs.js): its own key, never saved, never loads your game
+const SAVE_KEY = LAB_ID ? 'game-trial-lab' : params.has('shared') ? 'game-trial-shared-view' : params.get('join') ? 'game-trial-mp-' + params.get('join') : 'game-trial-save-v2';   // a friend's realm in a rivals game keeps its own save
 const SAVE_V = 1;
-const SAVED = SHARED && SHARED.v === SAVE_V ? SHARED : (() => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); return v && v.v === SAVE_V ? v : null; } catch (e) { return null; } })();
+const SAVED = LAB_ID ? null : SHARED && SHARED.v === SAVE_V ? SHARED : (() => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); return v && v.v === SAVE_V ? v : null; } catch (e) { return null; } })();
 // Only one copy of a game saves (2026-11-29): a tab opened (or reloaded) later claims the save, and an older tab still
 // open stops saving instead of writing its older realm over the newer one (a player lost a night's progress that way).
 // The check is one small read before each save. (No Math.random here: tests fix its numbers.)
@@ -33,7 +34,7 @@ function tabOwnsSave() {
     [{ label: 'Reload', act: () => location.reload() }], null, null, true);
   return false;
 }
-const SEED = params.has('seed') ? (parseInt(params.get('seed'), 10) || 1) : SAVED ? SAVED.seed : ((Math.random() * 1e6) | 0);
+const SEED = params.has('seed') ? (parseInt(params.get('seed'), 10) || 1) : LAB_ID ? 4242 : SAVED ? SAVED.seed : ((Math.random() * 1e6) | 0);
 const RESUME = SAVED && SAVED.seed === SEED && (!params.get('join') || params.get('style') === 'rivals') ? SAVED : null;   // a friend joining a game never loads their own save
 const W = CFG.mapW, H = CFG.mapH, N = W * H;
 let rng = mulberry32(SEED);

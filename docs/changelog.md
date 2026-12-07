@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v96 (2026-12-07): the test lab
+- **A new link, lab.html:** 17 labs, each a small ready-made world where one part of the game works on its own and the
+  rest is crossed out, with a short note on what to try, restart, ×4 speed, ⚡ triggers and a 🐞 bug report that opens on
+  the game's GitHub page (and is copied for a chat). Labs never save and never touch your game.
+- Fixed a small wording slip: "a earthquake is coming" now reads "an earthquake is coming".
+
 ## v95 (2026-12-06): walls stay when you reopen the game
 - **Fixed:** every wall disappeared each time the game was reopened. Since v82 (2026-12-03) the walls were simply not
   written into the save (a note had been left in the middle of the line that saves them, silencing it). Walls built from

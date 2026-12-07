@@ -1,0 +1,295 @@
+'use strict';
+// Game Trial · js/39-labs.js · The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
+// Part 39 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// =====
+// v96 (owner, 2026-12-07; the answers are in docs/decisions.md, "The test lab"). A lab is a small ready-made world
+// where one feature can be used at once and nothing else: its buildings, commands and screens are open, every other
+// control is crossed out (✕). Labs never save. A lab bar: Restart, speed ×1 / ×4, ⚡ the lab's own triggers, 🐞 Report a
+// bug (a ready-filled report on the game's GitHub page, and copied to paste in a chat), ☰ back to the list. The labs use
+// the game's own code, so they change with it. (This part is also loaded by lab.html on its own, for the list: nothing
+// here may use another part while the page loads.)
+
+// ---------- the labs ----------
+// build: building types allowed · cmd: commands allowed · ui: 'research' 'trade' 'diplo' 'troops' (recruit, defence)
+// 'drive' 'fire' · techs: researched at the start (with everything they need) · res: each of your territories' stock ·
+// meet: nations you know at the start ('all', 'near' (the nearest), or none) · fog: keep the haze · nations: nations may
+// find you, offer and declare war · dis / ev / raid / al: random disasters, events, raider camps, alien visits ·
+// acts: the ⚡ menu's triggers · setup(C): the ready-made world
+const LAB_LIST = [
+  { id: 'war', icon: '⚔', name: 'War', blurb: 'Troops, forts, gun nests, mortars, air defence, missile silos and bombers, against a neighbour already at war with you.',
+    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (Command → Attack), fire missiles from a silo (Command → Fire), and send a bomber from an airport.',
+    techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'nukes', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 200, chips: 200 },
+    build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); } },
+  { id: 'walls', icon: '🧱', name: 'Walls and forts', blurb: 'Fortresses and the walls between them, with a hostile neighbour testing them.',
+    intro: 'Two fortresses stand near your border with a hostile neighbour. Tap one, choose Build a wall, then tap the other. Upgrade the walls, and watch raiders and troops meet them.',
+    techs: ['masonry', 'gunpowder', 'warrior'], res: { wood: 3000, stone: 6000, iron: 1500, gold: 1500, wheat: 2000 },
+    build: ['fort', 'base'], cmd: ['attack'], ui: ['troops'], meet: 'near', nations: true, setup: C => { const n = labNearWar(C, 60); labForts(C, n); labPlace(C, 'base', 6, 14); labTroops(40); } },
+  { id: 'porters', icon: '🛒', name: 'Porters and roads', blurb: 'Haulers carrying goods to building sites, roads, bridges, buying and upgrading haulers.',
+    intro: 'Build farms, camps and woodcutters away from your towns and watch the porters carry the goods. Tap a town to buy or upgrade haulers, tap a road to widen it, and connect buildings to the road.',
+    techs: ['wheel', 'carriages', 'masonry', 'automobile'], res: { wood: 400, stone: 300, iron: 200, gold: 800, wheat: 400, oil: 300 },
+    build: ['farm', 'cabin', 'camp', 'granary', 'bridge', 'settlement'], cmd: [], ui: ['drive'], setup: C => { labGrow(C, 34); labPlace(C, 'settlement', 18, 26); labPlace(C, 'camp', 14, 24); labPlace(C, 'cabin', 12, 22); labCars(C, 4); } },
+  { id: 'links', icon: '🚢', name: 'Boats, trains and planes', blurb: 'Ports, stations and airports linking two of your territories across the water.',
+    intro: 'You have a second territory across the water. Build a port in each to start a sea route, stations for a railway on land, and airports for planes. Goods and porters then travel between them.',
+    techs: ['sailing', 'shipbuilding', 'railways', 'flight', 'masonry', 'carriages'], res: { wood: 5000, stone: 5000, iron: 4000, gold: 4000, oil: 2000, wheat: 2000 },
+    build: ['port', 'station', 'airport', 'bridge', 'farm', 'cabin', 'camp'], cmd: [], ui: ['drive'], setup: C => { labGrow(C, 30); labSecond(C); } },
+  { id: 'space', icon: '🚀', name: 'Rockets and space', blurb: 'A rocket factory, launch pads, missions to the Moon, landing pads and stations.',
+    intro: 'A rocket factory and a launch pad are ready. Tap the pad to plan missions (a colony on the Moon, a space station, supplies), and fly the rocket yourself if you like. Landing pads let rockets come back.',
+    techs: ['spaceflight', 'reusable', 'orbital', 'domes', 'petroleum', 'electricity'], res: { wood: 20000, stone: 20000, iron: 30000, gold: 30000, oil: 20000, wheat: 5000, chips: 3000, silicon: 3000, cobalt: 3000, uranium: 500 },
+    build: ['rocketfab', 'pad', 'lpad', 'drill', 'oilplant', 'settlement'], cmd: [], ui: ['drive'], setup: C => { labGrow(C, 34); labPlace(C, 'oilplant', 6, 14); labPlace(C, 'rocketfab', 8, 18); labPlace(C, 'pad', 10, 22); } },
+  { id: 'diplomacy', icon: '🤝', name: 'Diplomacy', blurb: 'Treaties, pacts, guarantees, embargoes, gifts, demands, denouncing and protectorates.',
+    intro: 'You know every nation: some like you, some don\'t, one is at war with you. Tap a nation\'s land to open its panel and try every treaty, demand and offer. Their replies come by courier.',
+    techs: ['printing', 'caravans'], res: { wood: 2000, stone: 2000, iron: 2000, gold: 5000, wheat: 3000 },
+    build: [], cmd: [], ui: ['diplo'], meet: 'all', nations: true, setup: C => { labMoods([70, 45, 20, 0, -30]); const n = labNear(C); if (n) { setWar('P', n.id, true); n.warSince = game.time; } } },
+  { id: 'surrender', icon: '🏳', name: 'Surrender, tribute and vassals', blurb: 'Offering and demanding surrender, tribute, tributaries, vassal states and total surrender.',
+    intro: 'You are at war with a strong nation and a weak one. Offer your surrender to the strong one, demand the weak one\'s, and try tribute, tributaries and vassal states. Total surrender can end the lab: Restart brings it back.',
+    techs: ['gunpowder', 'printing'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 4000, wheat: 3000 },
+    build: [], cmd: ['attack'], ui: ['diplo', 'troops'], meet: 'all', nations: true, setup: C => { const n = labNearWar(C, 900), m = game.nations.filter(x => x.alive && x.tiles && x !== n)[0]; if (m) { setWar('P', m.id, true); m.units = 5; m.warSince = game.time; } } },
+  { id: 'trade', icon: '💰', name: 'Trade', blurb: 'The trade screen, gold and goods, counter-offers and standing orders.',
+    intro: 'Tap your gold in the top bar for the trade screen. Buy, sell and swap goods with the nations you know, haggle with counter-offers, and set standing orders that fire when someone runs low.',
+    techs: ['caravans', 'printing', 'sailing'], res: { wood: 3000, stone: 3000, iron: 3000, gold: 6000, wheat: 3000, oil: 500 },
+    build: [], cmd: [], ui: ['trade', 'diplo'], meet: 'all', nations: true, setup: () => { labMoods([40, 30, 25, 15, 5]); } },
+  { id: 'research', icon: '🎓', name: 'Research and the university', blurb: 'The tech tree, choosing research, the university and its upkeep, learning by doing.',
+    intro: 'Open Build and tap the research box for the tech tree. Choose what to research (a line of three), watch the university\'s bonus and upkeep, and see how building things teaches your scholars.',
+    techs: ['irrigation'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 3000, wheat: 4000 },
+    build: ['university', 'farm', 'cabin', 'camp'], cmd: [], ui: ['research'], setup: C => { labGrow(C, 26); labPlace(C, 'university', 6, 14); setTimeout(askResearch, 1500); } },
+  { id: 'explore', icon: '🧭', name: 'Exploring', blurb: 'The haze, explorers by land and by sea, discovering nations, a charted world.',
+    intro: 'Everything beyond your land is haze. Command → Explore and tap a spot in it: explorers head there and clear a band. Build a port to explore across water. Find a nation to see the "You have discovered" notice.',
+    techs: ['sailing'], res: { wood: 1500, stone: 1000, iron: 500, gold: 1000, wheat: 2000 },
+    build: ['port'], cmd: ['explore'], ui: [], fog: true, nations: true, setup: C => { labGrow(C, 34); } },
+  { id: 'expand', icon: '🗺', name: 'Expanding and expeditions', blurb: 'Spending people on land, the people per tap setting, expeditions that found new territories.',
+    intro: 'Command → Expand and tap beyond your border to spend people on land. Choose how many people go per tap on the people panel. Command → Expedition founds a new territory further away, by sea from a port.',
+    techs: ['sailing', 'shipbuilding'], res: { wood: 2000, stone: 2000, iron: 1000, gold: 2000, wheat: 4000 },
+    build: ['port', 'settlement'], cmd: ['expand', 'expedition'], ui: [], setup: C => { labGrow(C, 34); } },
+  { id: 'climate', icon: '🌋', name: 'Climate, weather and disasters', blurb: 'Seasons, weather, volcanoes, quakes, floods, fires, droughts, meteors and the year\'s events.',
+    intro: 'Use ⚡ on the lab bar to set off any disaster or event at once, and ×4 to watch the seasons turn. Quake-proofing and farms are open to build.',
+    techs: ['meteorology', 'seismology', 'quakeproof'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 3000, wheat: 3000 },
+    build: ['farm', 'granary', 'cabin', 'camp'], cmd: [], ui: [], dis: true, ev: true, setup: C => { labGrow(C, 30); labPlace(C, 'farm', 6, 14); labPlace(C, 'camp', 8, 18); labPlace(C, 'settlement', 16, 24); },
+    acts: () => [...['volcano', 'quake', 'flood', 'fire', 'drought', 'meteor', 'solar'].map(k => ({ label: { volcano: '🌋 Volcano', quake: '🫨 Earthquake', flood: '🌊 Flood', fire: '🔥 Wildfire', drought: '☀ Drought', meteor: '☄ Meteor', solar: '🌞 Solar storm' }[k], fn: () => labDisaster(k) })),
+      ...['bumper', 'pests', 'comet', 'migrants', 'strike', 'goldrush'].map(k => ({ label: { bumper: '🌾 Bumper harvest', pests: '🐛 Pests', comet: '☄ Comet', migrants: '🧳 Migrants', strike: '✊ Haulers\' strike', goldrush: '💰 Gold rush' }[k], fn: () => labEvent(k) }))] },
+  { id: 'cais', icon: '🖥', name: 'Computing and the C.A.I.S.', blurb: 'Computers, data centres, chips, power, and the in-game AI that runs parts of your territory.',
+    intro: 'A computer and a power plant are ready. Tap the computer to see compute and the C.A.I.S.\'s switches: let it build roads, farms, collectors and Hadrian\'s Gambit, and see what it says about itself.',
+    techs: ['cais', 'electricity', 'petroleum', 'steam'], res: { wood: 10000, stone: 10000, iron: 10000, gold: 10000, oil: 6000, wheat: 4000, chips: 3000, silicon: 3000, cobalt: 3000, uranium: 300 },
+    build: ['computer', 'datacenter', 'chipfab', 'burner', 'oilplant', 'solar', 'farm', 'cabin', 'camp', 'fort'], cmd: [], ui: [], setup: C => { labGrow(C, 34); labPlace(C, 'oilplant', 6, 14); labPlace(C, 'solar', 8, 16); labPlace(C, 'computer', 6, 14); } },
+  { id: 'ages', icon: '🏛', name: 'Settlements through the ages', blurb: 'How towns grow, and how every age changes their look and how many they hold.',
+    intro: 'Use ⚡ → Next age to move your realm into each age in turn and watch the towns change style and grow roomier. Found more settlements to see every size.',
+    techs: [], res: { wood: 5000, stone: 5000, iron: 3000, gold: 3000, wheat: 5000 },
+    build: ['settlement', 'farm'], cmd: [], ui: [], setup: C => { labGrow(C, 34); labPlace(C, 'settlement', 16, 24); labPlace(C, 'settlement', 18, 30); },
+    acts: () => [{ label: '⏭ Next age', fn: labNextAge }] },
+  { id: 'aliens', icon: '👽', name: 'Alien encounters', blurb: 'The Vel\'Shari trader and the Kraal Swarm, called at once.',
+    intro: 'Use ⚡ to call the Vel\'Shari trader or the Kraal Swarm straight away. Trade with the Vel\'Shari, keep your deals, or fight the swarm. Their scenes play as in the game.',
+    techs: ['*'], res: { wood: 60000, stone: 60000, iron: 60000, gold: 60000, oil: 20000, wheat: 20000, chips: 5000, silicon: 5000, cobalt: 5000, uranium: 2000 },
+    build: ['fort', 'turret', 'mortar', 'airdef', 'base'], cmd: ['attack'], ui: ['troops', 'fire'], setup: C => { labGrow(C, 34); },
+    acts: () => [{ label: '🛸 The Vel\'Shari arrive', fn: () => { const A = alState(); if (A.vs.state === 'none') vsArrive(); else toast('The Vel\'Shari are already here.'); } },
+      { label: '🪲 The Kraal Swarm lands', fn: () => { const K = alState().kr; if (K.state !== 'none') return toast('The swarm is already here.'); krPlan(K); K.warnAt = game.time; K.at = game.time + 8; } }] },
+  { id: 'raiders', icon: '🏕', name: 'Raider camps and early events', blurb: 'Raider camps that strike your land, bribing or attacking them; the merchant, ruins and royal wedding.',
+    intro: 'Use ⚡ to raise a raider camp beside your border, then tap it to attack or bribe it. ⚡ also calls the travelling merchant, ancient ruins and a royal wedding.',
+    techs: ['warrior', 'masonry'], res: { wood: 2000, stone: 2000, iron: 1000, gold: 2000, wheat: 2000 },
+    build: ['base', 'fort'], cmd: [], ui: ['troops'], raid: true, ev: true, setup: C => { labGrow(C, 26); labPlace(C, 'base', 6, 14); },
+    acts: () => [{ label: '🏕 A raider camp', fn: () => { const n = (game.raiders || []).length; raidSpawn(); toast((game.raiders || []).length > n ? 'A raider camp has risen near your border.' : 'No room for a camp just now: try again.'); } },
+      ...['merchant', 'ruins', 'wedding'].map(k => ({ label: { merchant: '🐪 The merchant', ruins: '🏛 Ancient ruins', wedding: '💍 A royal wedding' }[k], fn: () => labEvent(k) }))] },
+  { id: 'economy', icon: '⛏', name: 'Resources and industry', blurb: 'Farms, woodcutters, quarries and mines, oil, power plants and the stock they make.',
+    intro: 'Build farms, woodcutters, quarries and mines on the right ground, oil derricks and rigs, refineries and power plants. Watch the stock and the rates in the top bar.',
+    techs: ['irrigation', 'mechfarm', 'petroleum', 'electricity', 'electronics', 'steam'], res: { wood: 1500, stone: 1500, iron: 1000, gold: 2000, wheat: 1500, oil: 300 },
+    build: ['farm', 'farm2', 'farm3', 'cabin', 'camp', 'derrick', 'rig', 'refinery', 'burner', 'oilplant', 'solar', 'granary'], cmd: [], ui: [], setup: C => { labGrow(C, 40); } },
+];
+const LAB_ID_ = typeof LAB_ID !== 'undefined' ? LAB_ID : null;
+const LAB = LAB_ID_ ? LAB_LIST.find(L => L.id === LAB_ID_) || null : null;
+const labSpeed = () => (LAB ? LAB.speed || 1 : 1);
+const labBuildOK = t => !LAB || LAB.build.includes(t);
+const labCmdOK = c => !LAB || LAB.cmd.includes(c);
+const labUiOK = k => !LAB || LAB.ui.includes(k);
+function labNo(what) { toast(`✕ ${what || 'That'} is not part of this lab.`); return true; }
+
+// ---------- the ready-made world ----------
+function labTech(id, seen = new Set()) {
+  if (seen.has(id) || !TECH[id]) return; seen.add(id);
+  for (const q of TECH[id].req || []) labTech(q, seen);
+  if (!game.research.done.has(id)) completeTech(id, true);
+}
+// land of yours out to r tiles round the capital (free land only)
+function labGrow(C, r) {
+  const cx = C.lx, cy = C.ly;
+  quietClaim++;
+  try { for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) { if (!inb(x, y) || Math.hypot(x - cx, y - cy) > r) continue; const i = idx(x, y); if (!owner[i] && !aiOf[i] && isLand(i)) claim(i, C.id); } }
+  finally { quietClaim--; }
+  game.netDirty = true; game.landDirty = true; landVer++;
+  labSettle();
+}
+function labSettle() { for (let k = 0; k < 6; k++) tickAll(0.05); }
+// a building of yours, finished at once, somewhere between rmin and rmax tiles from the capital
+function labPlace(C, type, rmin, rmax) {
+  const cx = Math.floor(C.lx), cy = Math.floor(C.ly), keep = { ...C.res }, pp = C.people;
+  for (const r of Object.keys(C.res)) C.res[r] = 1e7;
+  C.people = Math.max(C.people, 400);
+  let done = -1;
+  for (let r = rmin; r <= rmax && done < 0; r++) for (let a = 0; a < 24 && done < 0; a++) {
+    const x = Math.round(cx + Math.cos(a / 24 * 6.283 + r) * r), y = Math.round(cy + Math.sin(a / 24 * 6.283 + r) * r);
+    if (!inb(x, y)) continue;
+    const i = idx(x, y);
+    if (!owner[i] || canBuild(i, type)) continue;
+    if (tryBuild(i, type)) { const b = buildingAt(i); if (b && b.site) finishSite(b); done = i; }
+  }
+  Object.assign(C.res, keep); C.people = pp;
+  return done;
+}
+// troops already trained, in your bases and fortresses
+function labTroops(n) { const G = garrisons(); for (const g of G) g.units = (g.units || 0) + Math.ceil(n / Math.max(1, G.length)); }
+function labCars(C, n) { const S = nearestSettlement(C, C.lx, C.ly); if (S) for (let k = 0; k < n; k++) addCar(C, S, 0); }
+function labNear(C) { return game.nations.filter(n => n.alive && n.tiles).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly))[0] || null; }
+// grow until your border touches the nearest nation, then war with it (units: its army)
+function labNearWar(C, units) {
+  const n = labNear(C);
+  if (!n) return null;
+  for (let r = 20; r <= 160 && !touchesYou(n); r += 6) labGrow(C, r);
+  labMeet(n);
+  setWar('P', n.id, true); n.warSince = game.time; n.units = units;
+  return n;
+}
+function labMeet(n) { knownList()[n.id] = 1; n.knowsP = true; }
+function labMoods(ops) { game.nations.filter(n => n.alive && n.tiles).forEach((n, k) => { g_op(n, ops[k % ops.length]); }); }
+function g_op(n, v) { game.dip.op[opKey('P', n.id)] = v; }
+// two fortresses near the border with nation n, some 22 tiles apart
+function labForts(C, n) {
+  const S = svNearest('P', n.id), cand = S.tiles.filter(i => S.d[i] >= 10 && S.d[i] <= 15);
+  let a = -1, b = -1;
+  for (const i of cand) { if (canBuild(i, 'fort')) continue; if (a < 0) { a = i; continue; } const d = Math.hypot(i % W - a % W, ((i / W) | 0) - ((a / W) | 0)); if (d >= 18 && d <= 26) { b = i; break; } }
+  for (const t of [a, b]) if (t >= 0) { const keep = { ...C.res }; for (const r of Object.keys(C.res)) C.res[r] = 1e7; const D = countryAt(t) || C; for (const r of Object.keys(D.res)) D.res[r] = 1e7; if (tryBuild(t, 'fort')) { const B = buildingAt(t); if (B && B.site) finishSite(B); } Object.assign(C.res, keep); }
+  if (a >= 0) { cam.x = a % W + 0.5; cam.y = ((a / W) | 0) + 0.5; }
+}
+// a second territory across the water, with a town of its own
+function labSecond(C) {
+  const cx = C.lx, cy = C.ly, home = new Uint8Array(N), q = [];   // the landmass you stand on: the new territory must lie off it
+  const s0 = idx(Math.floor(cx), Math.floor(cy)); home[s0] = 1; q.push(s0);
+  while (q.length) { const i = q.pop(), x0 = i % W, y0 = (i / W) | 0; for (const [dx, dy] of DIRS4) { const x = x0 + dx, y = y0 + dy; if (!inb(x, y)) continue; const j = idx(x, y); if (!home[j] && isLand(j)) { home[j] = 1; q.push(j); } } }
+  for (let r = 24; r <= 200; r += 4) for (let a = 0; a < 48; a++) {
+    const x = Math.round(cx + Math.cos(a / 48 * 6.283) * r), y = Math.round(cy + Math.sin(a / 48 * 6.283) * r);
+    if (!inb(x, y)) continue;
+    const i = idx(x, y);
+    if (!isLand(i) || owner[i] || aiOf[i] || home[i]) continue;
+    const line = lineTiles(cx, cy, x + 0.5, y + 0.5);
+    if (line.filter(t => biome[t] === OCEAN).length < 3) continue;   // really across the water
+    let room = 0; for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (inb(x + dx, y + dy) && isLand(idx(x + dx, y + dy)) && !aiOf[idx(x + dx, y + dy)] && !home[idx(x + dx, y + dy)]) room++;
+    if (room < 70) continue;
+    const D = newCountry({ people: 150, res: { wood: 3000, stone: 3000, iron: 2000, gold: 2000, wheat: 1500, oil: 500 } });
+    quietClaim++;
+    try { for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) { const j = idx(x + dx, y + dy); if (inb(x + dx, y + dy) && Math.hypot(dx, dy) <= 9 && isLand(j) && !owner[j] && !aiOf[j] && !home[j]) claim(j, D.id); } }
+    finally { quietClaim--; }
+    const keep = { ...D.res }; for (const q of Object.keys(D.res)) D.res[q] = 1e7;
+    let town = false;                              // its town first (a territory without one doesn't last), then the map settles
+    for (let k = 0; k < 81 && !town; k++) { const j = idx(x + (k % 9) - 4, y + ((k / 9) | 0) - 4); if (owner[j] && !canBuild(j, 'settlement') && tryBuild(j, 'settlement')) { const B = buildingAt(j); if (B && B.site) finishSite(B); town = true; } }
+    Object.assign(D.res, keep);
+    game.netDirty = true; landVer++;
+    if (!town) continue;
+    labSettle();
+    return;
+  }
+}
+function labDisaster(k) {
+  if (!worldGenerated(0)) return;
+  const before = (CL.dis || []).length;
+  disStart(k, 0);
+  toast((CL.dis || []).length > before || k === 'solar' ? 'It begins: watch your land.' : 'It could not happen here just now (no volcano near, perhaps).');
+}
+function labEvent(k) { const C = activeCountry(); if (!C) return; const go = () => {}; if (EARLY_EV[k]) EARLY_EV[k](C, go); else evRun(k, C, { mines: [], coast: settlementsOf(C), hurt: game.nations.filter(n => n.alive).slice(0, 1) }); }
+function labNextAge() {
+  const now = realmEra(), next = CFG.techs.filter(t => (t.era || 0) === now + 1);
+  if (!next.length) return toast('Your realm has reached the last age.');
+  for (const t of next) labTech(t.id);
+  game.bldDirty = true;
+  newAgeNote(realmEra());
+}
+
+// ---------- starting a lab (from start(), instead of the tutorial and the welcome) ----------
+function labStart() {
+  noSave = true;
+  const C = activeCountry();
+  if (LAB.techs[0] === '*') for (const t of CFG.techs) labTech(t.id); else for (const t of LAB.techs) labTech(t);
+  if (C) { C.people = Math.max(C.people, LAB.people || 300); }
+  if (!LAB.fog) forWorlds(() => { fogOf().all = true; fogOf().told = true; });
+  if (LAB.meet === 'all') for (const n of game.nations) labMeet(n);
+  else if (LAB.meet === 'near' && C) { const n = labNear(C); if (n) labMeet(n); }
+  if (C) LAB.setup(C);
+  for (const D of game.countries) if (D.alive) Object.assign(D.res, LAB.res);
+  labSettle();
+  for (const D of game.countries) if (D.alive && D.cap) D.people = Math.floor(D.cap * 0.95);   // full, not overcrowded
+  game.cmd = LAB.cmd[0] || 'none';
+  labBar();
+  labMarks();
+  setTimeout(() => showModal(`<div class="md-title">${LAB.icon} ${LAB.name}</div><div class="md-body">${LAB.intro}<div class="lab-small">This is a test lab: only this part of the game works here (the rest is crossed out ✕). Nothing is saved. Something wrong? Tap 🐞 on the lab bar.</div></div>`, [{ label: 'Start', cls: 'go', act: () => {} }]), 300);
+}
+
+// ---------- the lab bar ----------
+function labBar() {
+  const el = document.createElement('div');
+  el.id = 'labbar';
+  el.innerHTML = `<span class="lb-name">🧪 ${LAB.icon} ${LAB.name}</span>
+    <button data-lb="restart" title="Start this lab again">↺</button>
+    <button data-lb="speed" id="lb-speed" title="Game speed">×1</button>
+    ${LAB.acts ? '<button data-lb="acts" title="Set something off">⚡</button>' : ''}
+    <button data-lb="bug" title="Report a bug">🐞</button>
+    <button data-lb="list" title="Back to the list of labs">☰</button>`;
+  document.body.appendChild(el);
+  const place = () => { const tb = $('topbar'); el.style.top = ((tb ? tb.getBoundingClientRect().bottom : 50) + 6) + 'px'; };   // just under the top bar, however tall it is
+  place(); window.addEventListener('resize', place); setInterval(place, 2000);
+  setInterval(() => { el.style.visibility = document.querySelector('.sheet.show') ? 'hidden' : ''; }, 250);   // out of the way while the Build or Command menu is open
+  el.addEventListener('click', e => {
+    const b = e.target.closest('[data-lb]'); if (!b) return;
+    const k = b.dataset.lb;
+    labLog('lab bar: ' + k);
+    if (k === 'restart') location.reload();
+    if (k === 'speed') { LAB.speed = labSpeed() === 1 ? 4 : 1; b.textContent = '×' + LAB.speed; }
+    if (k === 'acts') showModal(`<div class="md-title">⚡ ${LAB.name}</div><div class="md-body">Set something off at once:</div>`, LAB.acts().map(a => ({ label: a.label, act: () => { labLog('⚡ ' + a.label); a.fn(); } })).concat([{ label: 'Close', act: () => {} }]));
+    if (k === 'bug') labBugDialog();
+    if (k === 'list') location.href = 'lab.html';
+  });
+}
+// cross out (✕) every control that isn't part of this lab
+function labMarks() {
+  const X = (el, on) => { if (el) el.classList.toggle('lab-x', !!on); };
+  document.querySelectorAll('#cmdmenu [data-cmd]').forEach(b => X(b, !labCmdOK(b.dataset.cmd)));
+  document.querySelectorAll('#cmdmenu [data-act]').forEach(b => { const a = b.dataset.act; X(b, ['mode', 'new', 'sendsave', 'debug'].includes(a) || (a === 'fire' || a === 'bomber' ? !labUiOK('fire') : a === 'drive' ? !labUiOK('drive') : false)); });
+  ['recruit', 'autodef', 'fallback'].forEach(id => X($(id), !labUiOK('troops')));
+  X($('res-gold'), !labUiOK('trade'));
+  X($('btn-cmd'), !LAB.cmd.length && !labUiOK('troops') && !labUiOK('fire') && !labUiOK('drive'));
+  X($('btn-build'), !LAB.build.length && !labUiOK('research'));
+}
+// a click on a crossed-out control does nothing but say so
+document.addEventListener('click', e => { if (!LAB) return; const x = e.target.closest && e.target.closest('.lab-x'); if (x) { e.stopPropagation(); e.preventDefault(); labNo(); } }, true);
+
+// ---------- bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat) ----------
+const LABLOG = { errs: [], log: [], t0: Date.now() };
+function labLog(s) { if (!LAB) return; LABLOG.log.push(`[${labClock()}] ${String(s).replace(/<[^>]+>/g, '').slice(0, 160)}`); if (LABLOG.log.length > 40) LABLOG.log.shift(); }
+const labClock = () => { const s = Math.round((Date.now() - LABLOG.t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+if (LAB) {
+  window.addEventListener('error', e => { LABLOG.errs.push(`[${labClock()}] ${e.message} (${String(e.filename || '').split('/').pop()}:${e.lineno})`); });
+  window.addEventListener('unhandledrejection', e => { LABLOG.errs.push(`[${labClock()}] ${(e.reason && e.reason.message) || e.reason}`); });
+  const ce = console.error.bind(console);
+  console.error = (...a) => { LABLOG.errs.push(`[${labClock()}] ${a.map(x => (x && x.stack) ? String(x.stack).split('\n').slice(0, 3).join(' · ') : String(x)).join(' ').slice(0, 400)}`); if (LABLOG.errs.length > 30) LABLOG.errs.shift(); ce(...a); };
+  window.addEventListener('DOMContentLoaded', () => { const box = document.getElementById('notes'); if (box) new MutationObserver(ms => { for (const m of ms) for (const nd of m.addedNodes) if (nd.nodeType === 1 && nd.classList.contains('note')) labLog('notice: ' + nd.innerText.replace(/\s+/g, ' ')); }).observe(box, { childList: true }); });
+}
+function labReport(text) {
+  const C = typeof activeCountry === 'function' ? activeCountry() : null;
+  return [`**Lab:** ${LAB.name} (${LAB.id}) · **version:** ${(document.querySelector('script[src*="game.js"]') || {}).src?.split('v=')[1] || '?'} · **game time:** ${fmtTime(game.time)} · **seed:** ${SEED}`,
+    `**Device:** ${navigator.userAgent}`, '', '**What happened (in the player\'s words):**', text || '(nothing written)', '',
+    `**Errors caught (${LABLOG.errs.length}):**`, LABLOG.errs.length ? LABLOG.errs.slice(-12).map(e => '- ' + e).join('\n') : '- none', '',
+    '**The last moments (lab bar, ⚡, notices):**', LABLOG.log.slice(-20).map(e => '- ' + e).join('\n') || '- nothing', '',
+    `**State:** ${C ? `${C.short}: ${Math.floor(C.people)} people, ${game.buildings.filter(b => owner[b.i]).length} buildings, ${game.cars.length} haulers` : 'no territory'}; at war with ${game.nations.filter(n => n.hostile).map(n => n.short).join(', ') || 'nobody'}; speed ×${labSpeed()}.`].join('\n');
+}
+function labBugDialog() {
+  showModal(`<div class="md-title">🐞 Report a bug</div><div class="md-body">What went wrong? A few words are enough: what you did, and what you expected.
+    <textarea id="lab-bug-text" rows="4" placeholder="e.g. I tapped the fortress, chose Build a wall, and nothing happened"></textarea>
+    <div class="lab-small">The report also carries the lab, any errors the game caught behind the scenes, and its last few moments.</div></div>`,
+    [{ label: 'Send the report', cls: 'go', act: () => labBugSend(($('lab-bug-text') || {}).value || '') }, { label: 'Cancel', act: () => {} }]);
+  setTimeout(() => { const t = $('lab-bug-text'); if (t) t.focus(); }, 50);
+}
+function labBugSend(text) {
+  const body = labReport(text), title = `Lab bug: ${LAB.name}: ${(text || 'no description').replace(/\s+/g, ' ').slice(0, 60)}`;
+  let b = body; if (b.length > 6000) b = b.slice(0, 6000) + '\n…(cut)';
+  const url = `https://github.com/aycooper1-png/Game-Trial/issues/new?labels=lab-bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(b)}`;
+  try { navigator.clipboard && navigator.clipboard.writeText(title + '\n\n' + body); } catch (e) { /* no clipboard here */ }
+  let opened = null; try { opened = window.open(url, '_blank'); } catch (e) { /* blocked */ }
+  labLog('bug report sent');
+  showModal(`<div class="md-title">🐞 Report ready</div><div class="md-body">${opened ? 'The report has opened on the game\'s GitHub page: tap <b>Submit new issue</b> there.' : 'The GitHub page did not open here.'} It is also copied: you can paste it to Claude in a chat instead.
+    <textarea readonly rows="6" id="lab-bug-copy">${(title + '\n\n' + body).replace(/[<&]/g, c => ({ '<': '&lt;', '&': '&amp;' })[c])}</textarea></div>`,
+    [{ label: 'Copy again', act: () => { const t = $('lab-bug-copy'); if (t) { t.select(); try { document.execCommand('copy'); } catch (e) { /* */ } } toast('Copied'); } }, { label: 'Open GitHub', act: () => window.open(url, '_blank') }, { label: 'Close', act: () => {} }]);
+}

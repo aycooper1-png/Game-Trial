@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/29-climate.js · Climate, seasons, weather, disasters and events.
-// Part 29 of 39 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 29 of 40 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- climate, seasons, weather, natural disasters and events (2026-12-02) ----------
@@ -471,7 +471,7 @@ function disChoices() {
 function disStep(dt) {
   const t = game.time;
   if (!CL.next) CL.next = Math.max(t, (CL.t0 || 0) + CLIM.grace) + disGap() * (0.4 + Math.random() * 0.6);
-  if (disOn() && climT() >= CLIM.grace && t >= CL.next && !CL.dis.some(d => d.st === 'warn')) {
+  if (disOn() && (!LAB || LAB.dis) && climT() >= CLIM.grace && t >= CL.next && !CL.dis.some(d => d.st === 'warn')) {
     CL.next = t + disGap() * (0.6 + Math.random() * 0.8);
     const C = disChoices();
     let tot = 0; for (const c of C) tot += c[2];
@@ -498,7 +498,7 @@ function disStart(k, w, at) {
     if (!p) return;
     const mag = w === 0 ? 5.5 + Math.random() * 2.5 : w === 1 ? 4 + Math.random() * 2 : 4.5 + Math.random() * 2;
     Object.assign(d, { x: p.x, y: p.y, mag, r: 6 * Math.pow(1.6, mag - 5), at: game.time + (game.research.done.has('seismology') ? 10 + Math.random() * 20 : 0) });
-    if (d.at > game.time + 1) disTell(d, `🌐 Seismographs: a ${quakeName(w).toLowerCase()} is coming`, `Your seismographs feel the first tremors near ${placeName(w, d.x, d.y)}. It strikes in about ${Math.round(d.at - game.time)} s.`);
+    if (d.at > game.time + 1) disTell(d, `🌐 Seismographs: ${/^[aeiou]/i.test(quakeName(w)) ? 'an' : 'a'} ${quakeName(w).toLowerCase()} is coming`, `Your seismographs feel the first tremors near ${placeName(w, d.x, d.y)}. It strikes in about ${Math.round(d.at - game.time)} s.`);
   } else if (k === 'flood') {
     const p = climSpot(0, i => isLand(i) && coastD(i) <= 3, 40);
     if (!p) return;
@@ -891,6 +891,7 @@ function wxSevere(dt) {
 
 // ---------- events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten) ----------
 function evStep() {
+  if (LAB && !LAB.ev) return;                      // the test lab: only its own (v96)
   const t = game.time;
   if (!CL.evNext) CL.evNext = t + 600 + Math.random() * 240;
   if (t < CL.evNext || TUT.on) return;
