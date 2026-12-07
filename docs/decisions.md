@@ -1541,3 +1541,10 @@ first, other worlds only if none); troop transfers; an iPhone freeze fix (the co
 Expedition, Attack or Fire); diplomacy by envoy; counter-offers; round 18 (2026-11-27, above); round 17 (2026-11-26): multiplayer Host/Join with a 6-character code and
 self-healing connections, Request porter, upgrades of empty haulers at any settlement stop, importing to hire troops
 and buy haulers, Connect to road reaching 90 tiles, messages that fit one or several territories.
+
+## The tech tree page made compact (2026-12-07)
+- Owner: "please make the tech tree link significantly more compact so I don't have to scroll all over the place to find
+  anything" and "No questions, use your discretion- do it". So no questions were asked; the choices below are all the
+  **AI's**: circles 46 px (were 66), columns 86 px per technology, an era column holds 1, 2 or 3 side by side by how
+  crowded its busiest branch is (>6: 3, >2: 2); a toolbar with find, Jump to a branch, dim by colour, zoom − / + / Fit.
+  The look (circles with pictures, colours, lines, cards, alien tabs) stays as the owner approved (v88).

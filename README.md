@@ -57,7 +57,8 @@ stand. It was checked against the code on 2026-12-03 (game version **v96**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`).
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`). After it, the tech tree page was made compact (2–3
+  technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
   Nothing in the brainstorm is decided.

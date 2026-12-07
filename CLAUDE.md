@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-07 (v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
+Last updated: 2026-12-07 (tech tree page made compact: smaller circles, 2–3 side by side, find / jump / zoom; game unchanged. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
 ---
 

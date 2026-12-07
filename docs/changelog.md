@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## Tech tree page made compact (2026-12-07; the game itself unchanged)
+- **techs.html is much smaller:** smaller circles, and crowded eras put 2 or 3 technologies side by side, so the human
+  tree is less than half the size it was (no more long columns in Space and Living on other worlds).
+- **A toolbar over the tree:** 🔎 find a technology (it scrolls to it and flashes it), Jump to a branch, buttons to dim
+  In game / Designed / Ideas, and − / + / Fit zoom (Fit shows the whole tree on one screen).
+
 ## v96 (2026-12-07): the test lab
 - **A new link, lab.html:** 17 labs, each a small ready-made world where one part of the game works on its own and the
   rest is crossed out, with a short note on what to try, restart, ×4 speed, ⚡ triggers and a 🐞 bug report that opens on

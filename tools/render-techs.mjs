@@ -201,10 +201,14 @@ const orderCell = list => { const out = [], ids = new Set(list.map(n => n.id)); 
 const humanTree = () => {
   const eras = TR.ERAS.map((name, e) => ({ name, e })).filter(x => [...N.values()].some(n => n.era === x.e));
   const rows = TR.BRANCHES.filter(([b]) => [...N.values()].some(n => n.br === b));
-  let h = `<div class="tree on" id="tree-human"><div class="grid" style="grid-template-columns: 112px repeat(${eras.length}, 150px)"><div class="corner"></div>`;
+  // compact (owner, 2026-12-07: "significantly more compact so I don't have to scroll all over the place"): an era whose
+  // busiest branch holds many technologies gets 2 or 3 side by side, so no cell is a long column
+  const most = x => Math.max(...rows.map(([b]) => [...N.values()].filter(n => n.era === x.e && n.br === b).length));
+  const across = x => { const m = most(x); return m > 6 ? 3 : m > 2 ? 2 : 1; };
+  let h = `<div class="tree on" id="tree-human"><div class="grid" style="grid-template-columns: var(--lab, 84px) ${eras.map(x => across(x) * 86 + 6 + 'px').join(' ')}"><div class="corner"></div>`;
   h += eras.map(x => `<div class="erah">Era ${x.e + 1}<br><b>${esc(x.name)}</b></div>`).join('');
   for (const [b, title] of rows) {
-    h += `<div class="brh">${esc(title)}</div>` + eras.map(x => `<div class="cell">${orderCell([...N.values()].filter(n => n.era === x.e && n.br === b)).map(n => nodeHtml(n, n.loose)).join('')}</div>`).join('');
+    h += `<div class="brh" id="br-${b}">${esc(title)}</div>` + eras.map(x => `<div class="cell" style="grid-template-columns: repeat(${across(x)}, 86px)">${orderCell([...N.values()].filter(n => n.era === x.e && n.br === b)).map(n => nodeHtml(n, n.loose)).join('')}</div>`).join('');
   }
   return h + '</div><svg class="lines"></svg></div>';
 };
@@ -268,10 +272,29 @@ const html = `<!DOCTYPE html>
   .erah { font-size: 11px; color: var(--dim); text-align: center; padding: 10px 4px 6px; line-height: 1.25; border-bottom: 1px solid var(--line); }
   .erah b { color: var(--gold); font-size: 12.5px; }
   .erah:nth-child(even) { background: rgba(255, 255, 255, 0.02); }
-  .brh { position: sticky; left: 0; z-index: 3; font-size: 11.5px; font-weight: 700; color: var(--dim); padding: 14px 8px 0 0; line-height: 1.25;
+  .brh { position: sticky; left: 0; z-index: 3; font-size: 10.5px; font-weight: 700; color: var(--dim); padding: 10px 6px 0 0; line-height: 1.2;
     background: linear-gradient(90deg, #0e1420 80%, transparent); border-top: 1px solid #1a2334; }
   .cell { display: flex; flex-direction: column; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid #1a2334; min-height: 40px; }
   .node { display: flex; flex-direction: column; align-items: center; width: 132px; text-decoration: none; position: relative; z-index: 2; }
+  #tree-human .cell { display: grid; gap: 8px 0; justify-content: center; align-content: start; justify-items: center; padding: 8px 0; min-height: 24px; }
+  #tree-human .node { width: 86px; }
+  #tree-human .node .c { width: 46px; height: 46px; border-width: 2.5px; }
+  #tree-human .node .c b { font-size: 18px; }
+  #tree-human .node .nm { font-size: 10.5px; margin-top: 3px; max-width: 82px; line-height: 1.15; }
+  /* the toolbar over the tree: find, jump to a branch, show by colour, zoom */
+  .ttbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 8px; }
+  .ttbar input, .ttbar select { font: inherit; font-size: 16px; color: var(--ink); background: #0e1420; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+  .ttbar input { flex: 1 1 180px; min-width: 0; }
+  .ttbar select { font-size: 14px; }
+  .ttbar button { font: inherit; font-size: 13px; color: var(--ink); background: #1b2433; border: 1px solid var(--line); border-radius: 99px; padding: 5px 11px; cursor: pointer; }
+  .ttbar button.off { opacity: 0.4; text-decoration: line-through; }
+  .ttbar [data-show=green] { color: #bff3d2; } .ttbar [data-show=yellow] { color: #fbe7a0; } .ttbar [data-show=red] { color: #ffc4ba; }
+  @media (max-width: 560px) { #tree-human { --lab: 62px; } #tree-human .brh { font-size: 9.5px; padding-right: 3px; } }
+  .ttbar .zm { min-width: 34px; font-weight: 800; }
+  .ttbar #tt-found { font-size: 12px; color: var(--dim); }
+  .tree.no-green .node.green, .tree.no-yellow .node.yellow, .tree.no-red .node.red { opacity: 0.12; }
+  .node.ping .c { animation: ping 1.2s ease-out 2; }
+  @keyframes ping { 0% { box-shadow: 0 0 0 0 #fffc; } 100% { box-shadow: 0 0 0 18px #fff0; } }
   .node .c { width: 66px; height: 66px; border-radius: 50%; border: 3px solid; overflow: hidden; display: flex; align-items: center; justify-content: center;
     background: #1b2433; box-shadow: 0 2px 10px #0008; }
   .node .c img { width: 100%; height: 100%; object-fit: cover; }
@@ -344,6 +367,10 @@ const html = `<!DOCTYPE html>
 <main>
 <section id="tree">
 <div class="tabs" role="tablist"><button data-t="human" class="on">🧑 Humans</button><span class="sep">Aliens:</span>${GR.filter(g => !g.monster).map(g => `<button data-t="${g.race}">${g.icon} ${esc(g.name)}</button>`).join('')}<span class="sep">Monsters:</span>${GR.filter(g => g.monster).map(g => `<button data-t="${g.race}">${g.icon} ${esc(g.name)}</button>`).join('')}</div>
+<div class="ttbar" id="ttbar"><input type="search" id="tt-find" placeholder="🔎 Find a technology…" list="tt-names" autocomplete="off"><datalist id="tt-names">${[...N.values()].map(n => `<option value="${esc(n.name)}">`).join('')}</datalist><span id="tt-found"></span>
+<select id="tt-jump"><option value="">Jump to…</option>${TR.BRANCHES.filter(([b]) => [...N.values()].some(n => n.br === b)).map(([b, t]) => `<option value="${b}">${esc(t)}</option>`).join('')}</select>
+<button data-show="green">● In game</button><button data-show="yellow">● Designed</button><button data-show="red">● Ideas</button>
+<button class="zm" data-zoom="-1" aria-label="Zoom out">−</button><button class="zm" data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="0">Fit</button></div>
 <div class="wrap">
 ${humanTree()}
 ${GR.map(alienTree).join('\n')}
@@ -389,7 +416,8 @@ ${allInfo}
   const back = document.getElementById('back'), body = document.getElementById('popbody');
   let cur = null;
   function draw(tree) {
-    const svg = tree.querySelector('.lines'), box = tree.getBoundingClientRect();
+    const svg = tree.querySelector('.lines'), z = parseFloat(tree.style.zoom) || 1, b0 = tree.getBoundingClientRect();
+    const box = { left: b0.left, top: b0.top };   // (rects come zoomed; the lines live inside the zoom: divided by z below)
     svg.setAttribute('width', tree.scrollWidth); svg.setAttribute('height', tree.scrollHeight);
     const at = {}; tree.querySelectorAll('.node').forEach(n => { at[n.dataset.id] = n; });
     let d = '';
@@ -408,7 +436,7 @@ ${allInfo}
           const sy = (down ? ca.bottom : ca.top) - box.top, ey = (down ? cb.top : cb.bottom) - box.top, k = Math.max(16, Math.abs(ey - sy) * 0.4) * (down ? 1 : -1);
           p = 'M' + sx + ' ' + sy + ' C' + (sx + 30) + ' ' + (sy + k) + ' ' + (ex + 30) + ' ' + (ey - k) + ' ' + ex + ' ' + ey;
         }
-        d += '<path data-a="' + r + '" data-b="' + n.dataset.id + '" d="' + p + '"/>';
+        d += '<path data-a="' + r + '" data-b="' + n.dataset.id + '" d="' + (z === 1 ? p : p.replace(/-?[0-9.]+/g, v => (parseFloat(v) / z).toFixed(1))) + '"/>';
       }
     });
     svg.innerHTML = d;
@@ -447,6 +475,32 @@ ${allInfo}
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => draw(shown()), 120); });
   draw(shown());
   if (document.fonts) document.fonts.ready.then(() => draw(shown()));
+  // the toolbar: find a technology, jump to a branch, show by colour, zoom
+  const wrap = document.querySelector('.wrap'), find = document.getElementById('tt-find'), found = document.getElementById('tt-found');
+  let hits = [], hit = 0;
+  function goTo(n) {
+    const t = shown(), z = parseFloat(t.style.zoom) || 1, wb = wrap.getBoundingClientRect(), nb = n.getBoundingClientRect();
+    wrap.scrollLeft += nb.left - wb.left - wb.width / 2 + nb.width / 2;
+    window.scrollBy({ top: nb.top - innerHeight / 2 + nb.height / 2, behavior: 'smooth' });
+    focus(n.dataset.id); n.classList.remove('ping'); void n.offsetWidth; n.classList.add('ping');
+  }
+  function search(next) {
+    const q = find.value.trim().toLowerCase();
+    if (!q) { hits = []; found.textContent = ''; focus(null); return; }
+    if (!next) { hits = [...shown().querySelectorAll('.node')].filter(n => n.querySelector('.nm').textContent.toLowerCase().includes(q)); hit = 0; } else hit = (hit + 1) % Math.max(1, hits.length);
+    found.textContent = hits.length ? (hits.length > 1 ? (hit + 1) + ' of ' + hits.length + ' (Enter: next)' : '') : 'not found';
+    if (hits.length) goTo(hits[hit]);
+  }
+  find.addEventListener('input', () => search(false));
+  find.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); search(true); } });
+  document.getElementById('tt-jump').addEventListener('change', e => { const h = document.getElementById('br-' + e.target.value); if (h) { tab('human'); window.scrollBy({ top: h.getBoundingClientRect().top - 90, behavior: 'smooth' }); } e.target.value = ''; });
+  document.querySelectorAll('[data-show]').forEach(b => b.addEventListener('click', () => { b.classList.toggle('off'); document.querySelectorAll('.tree').forEach(t => t.classList.toggle('no-' + b.dataset.show, b.classList.contains('off'))); }));
+  function zoomTo(z) { const t = shown(); t.style.zoom = z === 1 ? '' : z; draw(t); }
+  document.querySelectorAll('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+    const t = shown(), z = parseFloat(t.style.zoom) || 1, k = +b.dataset.zoom;
+    if (k === 0) { t.style.zoom = ''; zoomTo(z < 1 ? 1 : Math.max(0.15, Math.min(1, (wrap.clientWidth - 4) / t.scrollWidth))); b.textContent = z < 1 ? 'Fit' : '100%'; return; }
+    zoomTo(Math.max(0.15, Math.min(1.6, +(z + k * 0.15).toFixed(2))));
+  }));
   const h = location.hash.match(/^#t-(.+)/); if (h) open(decodeURIComponent(h[1]));
 })();
 </script>
