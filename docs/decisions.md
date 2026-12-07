@@ -1623,3 +1623,12 @@ Transport (a wheel), Military (a shield), Energy (a bolt), Computing (a chip), S
 an icon with its name in small letters; the chosen one is gold; the row scrolls sideways on a phone and keeps the chosen
 one in view; a kind with nothing unlocked yet is dimmed but can still be tapped (to see what is coming).
 
+## A smaller top bar on phones (2026-12-07, v100)
+Owner: "Can you please figure out a way to make the inventory up top smaller, without losing any of the important
+information or making the prints smaller or making it less clear." Shown a before-and-after picture, then: "Do it."
+*Built (AI's design, approved by the owner from the picture):* on a phone (760 px wide or less) the territory's name and the
+season badge move into the gold and power row, into the space that was empty, so their own row goes: 155 → 125 px tall
+(several territories 191 → 161). The word "DOMAIN" is dropped (the flag shows it; "3 of 3" stays); a long name ends with
+"…"; the power box is a little wider so its numbers fit; the fill bars 3 px instead of 4. Every number, rate, capacity and
+territory line is still there; no text is smaller. Tablets and desktop unchanged.
+

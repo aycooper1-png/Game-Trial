@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v99**).
+stand. It was checked against the code on 2026-12-03 (game version **v100**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v99**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-07, v99)**
+**Where things stand (2026-12-07, v100)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v99**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind. After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -89,6 +89,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v99**).
 ### 1. Technology research
 - Every player (you and every AI nation) has a research bar that fills faster the more people they have. People on your space stations count double.
 - Each discovery shows a notification. **Notices** (v89): news shows for **8 seconds while it is on screen**, then fades away over 4 seconds (tap to close it sooner); on a phone only one shows at a time, and the ones waiting behind it keep their time. Answers from nations and reminders fade after 15 seconds on screen; offers with buttons always show and wait 30 seconds for your answer. **v97, by importance:** weather fades after 4 seconds, warnings and disasters after 10, ordinary news after 8; a notice whose only button is "Show me" is news, not a question (its button still works). The same news again while it shows just updates that card, and news you just closed doesn't pop straight back. Short messages appear just above the bottom panel on a phone. **The top bar keeps one height** on phones and tablets (the season badge sits in the domain's row), so it no longer jumps as goods run short or badges change.
+- **On a phone the top bar is compact** (v100): your territory's name and the season sit in the row with gold and power; tap the name to switch territory as before.
 - **Small red ! marks** (v89) show trouble without a pop-up: on a good in the top bar that will run out within about 2 minutes at the present rate (or when people go hungry), on the power box when power is short, on the people panel when your people have had no room to grow for a minute, on the Build button when Mechanics is next but you have no university, and over your university on the map when it has closed for lack of gold or wheat.
 - **Learning by doing** (v89): doing something that belongs with a technology teaches your scholars. A new miner's camp helps Masonry, Metallurgy and Steam Power; a farm, Irrigation and Mechanized Farming; a new settlement, the Wheel and Equestrianism; pushing your border, Warrior Code; an expedition over the water, Sailing; a trade, Carriages and Trade Caravans; a port, Shipbuilding and Optics; the university, Mechanics and the Printing Press; a research pact, the Printing Press; a war, Gunpowder and Firearms; a fortress, Firearms; a steam plant, Railways, Petroleum and Electricity; a granary, Refrigeration; a station, Radio; an oil derrick, the Automobile. Each time: **+10%** of that technology (straight in if it's the one being researched, else a head start for later), at most **+20%** per technology. A notice says what was learned.
 - **A suggested pick** (v89): for your first few choices (until 6 technologies are known), one circle of the tech tree carries a ★: one of the earliest you can research, suited to what your realm makes (Irrigation when food runs short).

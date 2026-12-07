@@ -787,6 +787,12 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   - **When you add a player action, add it to `MP_ORDERS`** (unless it is host-only), and check it works for the
     guest in both modes.
 
+### The top bar on phones (v100, `style.css`)
+- The last `@media (max-width: 760px)` block of `style.css`: `#topbar .res.country` gets `order: 9` (after gold and power)
+  and a two-row grid (flag; name; `#tb-badges` under it), `.lbl` font-size 0 (only `#country-count` shows); the power box
+  has `id="res-power"` (in `index.html`) and a wider flex; `.store` 3 px. The phone bar's own earlier rules (the fixed
+  heights, 38 / 50 px) still apply. Things below the bar follow its height through `--top-h` (`updateHud`).
+
 ### The Build menu's kinds (v99, `js/23-hud-menus-cards.js`)
 - `#bm-filter` (in `index.html`, between `#research-box` and `#bm-grid`), `bmKind` (null = All; reset when the menu opens,
   in `toggleBuildMenu`), `BM_ICON` (24 × 24 SVG per kind, `currentColor`), `bmFilterRow()` (called by `renderBuildMenu`,

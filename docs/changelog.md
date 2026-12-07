@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v100 (2026-12-07): a shorter top bar on phones
+- The territory name and the season badge moved into the gold and power row: the bar is about 30 pixels shorter, with
+  every number still there and no text made smaller. Tablets and desktop are unchanged.
+
 ## v99 (2026-12-07): the Build menu by kind
 - Under the research box: **All**, then a small icon for each kind of building (Housing, Food, Resources, Transport,
   Military, Energy, Computing, Space, Crafting). Tap one to see only that kind; the menu opens on All every time.
