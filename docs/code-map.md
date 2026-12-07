@@ -791,7 +791,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **Resources:** `rfuel` (rocket fuel) and `water` were added to `RESOURCES`, `resBox`, `CFG.storage`, `PRICE`, `RES_ICON`
   (`fuelI`, `waterI`), `RES_COLOR`; `resKnown` returns false for both, so they never appear in trade, diplomacy or surrender
   lists. Numbers: `CFG.water` and `CFG.rocket` (`storeFuel`, `storeOil`, `padFill`, `padAsk`).
-- **Water:** `worldWet(w)` (home; Aries when `terraFrac(2) > 0.4`), `drinks(v)` (every car tier but `autohauler`),
+- **Water:** `worldWet(w)` (home; Aries when `terraFrac(2) > WET_ARIES` (0.85, owner)), `drinks(v)` (every car tier but `autohauler`),
   `recyclersCover(c)`, `waterUse(c)` (drivers counted once a step per world), `waterStep(c, dt)` (called in `tick` right
   after the food block: wet worlds keep `c.res.water` = `c.store.water`; dry ones drink, `c.wg` marks the 25 minutes given,
   `c.thirsty`, no births and `-max(0.2, people × thirst)`), `stationWater(dt)` (global; `st.res.water`, `st.wg`),

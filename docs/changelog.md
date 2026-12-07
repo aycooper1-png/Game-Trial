@@ -4,8 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v98 (2026-12-07): Aries needs water until it is 85% terraformed
+- Aries counts as dry (water drunk, shown and carried) until it is 85% terraformed, no longer 40%. Its weather still
+  turns Earth-like at 40%.
+
 ## v97 (2026-12-07): water, rocket fuel, quieter notices, disasters redrawn
-- **Water** on worlds without liquid water (the Moon, Aries until 40% terraformed, space stations): people and haulers with
+- **Water** on worlds without liquid water (the Moon, Aries until 85% terraformed, space stations): people and haulers with
   drivers drink it; a WATER box in the top bar (-- -- at home); **Ice melters** (Ice Harvesting) and **Water recyclers**
   (Closed-loop Water Recycling); rockets from home carry it (haulers fill them at the nearest water); out of water, people
   leave or die. Colonies already there were given 25 minutes of water, and older games with colonies get both technologies.

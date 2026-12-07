@@ -43,7 +43,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 37 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 38 | `js/38-explore.js` | 265 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
 | 39 | `js/39-labs.js` | 297 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
-| 40 | `js/40-water.js` | 192 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
+| 40 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 41 | `game.js` | 174 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
@@ -711,12 +711,12 @@ Water and rocket fuel (v97): water on dry worlds, ice melters and water recycler
 
 **Sections**
 
-- line 64: the launch pads' own stores
-- line 169: space stations drink too (they recycle most of it once you know Closed-loop Water Recycling)
+- line 67: the launch pads' own stores
+- line 172: space stations drink too (they recycle most of it once you know Closed-loop Water Recycling)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/40-water.js`: `WT` 15 · `worldWet` 17 · `drinks` 19 · `recyclersCover` 21 · `wDrv` 27 · `wDrvKey` 27 · `waterUse` 28 · `waterStep` 36 · `iceStep` 50 · `padStore` 65 · `padTopUp` 67 · `padFuelJob` 73 · `rocketWaterJob` 92 · `wSpots` 109 · `waterSpot` 110 · `waterArrive` 127 · `waterDropJob` 158 · `padStoreLine` 163 · `stationWater` 170 · `stationWaterWant` 181 · `waterCardLines` 183
+`js/40-water.js`: `WT` 15 · `WET_ARIES` 19 · `worldWet` 20 · `drinks` 22 · `recyclersCover` 24 · `wDrv` 30 · `wDrvKey` 30 · `waterUse` 31 · `waterStep` 39 · `iceStep` 53 · `padStore` 68 · `padTopUp` 70 · `padFuelJob` 76 · `rocketWaterJob` 95 · `wSpots` 112 · `waterSpot` 113 · `waterArrive` 130 · `waterDropJob` 161 · `padStoreLine` 166 · `stationWater` 173 · `stationWaterWant` 184 · `waterCardLines` 186
 
 ## 41. `game.js`
 

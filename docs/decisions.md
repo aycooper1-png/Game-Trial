@@ -1568,7 +1568,7 @@ unearth a new resource vein as well"**; all the disasters, built straight away (
 offered (weather 4 s, news 8 s, warnings 12 s, must-respond until answered with offers' 30 s), **"but shorten warnings a
 bit"** (built: 10 s). (3) **"the launch pad should have an inventory that stores fuel of either kind. The rockets fuel the
 same way once they are on the pad, but the pad has to have fuel"**; the fuel's name "I'll leave it up to you". (4) the
-worlds as offered (**the Moon dry; Aries until 40% terraformed; space stations too**); **running out: like hunger but
+worlds as offered (**the Moon dry; Aries until terraformed far enough; space stations too**; the threshold: see the follow-up below); **running out: like hunger but
 faster**; Ice Harvesting and the Water recycler as offered ("good"); **colonies already there: "make it 25 min worth" and
 a notice**.
 *Built (AI's choices unless marked):*
@@ -1583,7 +1583,7 @@ a notice**.
   the store is under 60% and the territory has some, else oil (above the 30 the territory keeps); a rocket fills from the
   store at 8 fuel/s, or burns the pad's oil slowly as before; with no haulers at all in the territory, the pad takes from
   the stock directly. Pads from games before v97 start full (AI's choice, so nothing stalls on the first load).
-- **Water:** `water` in every territory's stock. Wet: home, and Aries once `terraFrac(2) > 0.4`; dry: the Moon, Aries
+- **Water:** `water` in every territory's stock. Wet: home, and Aries once `terraFrac(2) > WET_ARIES` (**85%**, owner's follow-up below; was 40%); dry: the Moon, Aries
   before that, space stations. Wet worlds show **-- --** and never run short. A person drinks 0.004 a second, a hauler with
   a driver 0.003 (every model but the self-driving hauler); a recycler covers 200 people and cuts their use by 95% (all
   AI's numbers). Out of water: no births, and people leave or die at 3% a second (hunger: 1% of the excess). A new colony,
@@ -1607,3 +1607,6 @@ a notice**.
   scar 3; home only, so other worlds get ridges); buildings on the break are damaged instead, roads, walls, deposits and
   settlements are left as they are; 30% of the time a **vein** of iron, gold, stone, cobalt or silicon (by weight) along
   6–12 tiles of it. Saved with the climate's land changes. The test lab's climate lab has "Great earthquake (7.5)".
+- **Follow-up (owner, 2026-12-07, after v97):** "I want it to be 85% terraformed before not having to look at the water
+  resource anymore and not having to have it transported." Built in v98: Aries needs water until it is **85%** terraformed
+  (`WET_ARIES`); its weather still turns Earth-like at 40% as before.

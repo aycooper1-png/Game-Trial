@@ -7,14 +7,17 @@
 // water in the rockets inventory by acquiring it from the closest or most easily accessible body of water to them. Water
 // will be consumed based on the amount of people and porters (automatic trucks don't consume water) ... building the
 // closed loop water recycling in that settlement can reduce water consumption to almost nothing for a certain number of
-// people ... Polar icecaps can be harvested for water." Answers: the Moon is dry, Aries until it is 40% terraformed (when it
-// gets Earth's weather), space stations too; out of water it goes like hunger, but faster; colonies already there get
+// people ... Polar icecaps can be harvested for water." Answers: the Moon is dry, Aries until it is 85% terraformed (owner's
+// change; first 40%, when it gets Earth's weather), space stations too; out of water it goes like hunger, but faster; colonies already there get
 // 25 minutes of water. And: "rocket fuel should be a resource that must be transported ... the launch pad should have an
 // inventory that stores fuel of either kind. The rockets fuel the same way once they are on the pad, but the pad has to
 // have fuel." The numbers are in CFG.water and CFG.rocket (AI's, but the 25 minutes).
 const WT = CFG.water;
-// does world w have liquid water (home always; Aries once terraformed past 40%; the Moon never)
-const worldWet = w => w === 0 || (w === 2 && terraFrac(2) > 0.4);
+// does world w have liquid water (home always; Aries once terraformed past WET_ARIES; the Moon never). Owner, 2026-12-07:
+// "I want it to be 85% terraformed before not having to look at the water resource anymore and not having to have it
+// transported" (was 40%, when Aries gets Earth's weather; the weather still turns at 40%)
+const WET_ARIES = 0.85;
+const worldWet = w => w === 0 || (w === 2 && terraFrac(2) > WET_ARIES);
 // a hauler with a driver (or a porter on foot) drinks; a self-driving one doesn't
 const drinks = v => tierOf(v).id !== 'autohauler';
 // how many people one territory's water recyclers look after (on full power)
@@ -181,7 +184,7 @@ function stationWater(dt) {
 const stationWaterWant = (st, inc) => Math.max(0, Math.max(0, st.people) * WT.station * (game.research.done.has('waterloop') ? 1 - WT.recycled : 1) * 600 - (st.res.water || 0) - (inc.water || 0));
 // what a building of these kinds says on its card
 function waterCardLines(b, C, lines) {
-  if (b.type === 'melter' && !underway(b)) lines.push(worldWet(WORLD) ? 'There is liquid water on this world: the melter rests (it works on the Moon, and on Aries until it is terraformed).'
+  if (b.type === 'melter' && !underway(b)) lines.push(worldWet(WORLD) ? 'There is liquid water on this world: the melter rests (it works on the Moon, and on Aries until it is 85% terraformed).'
     : `Melts ${(WT.melter * (C ? C.sat ?? 1 : 1)).toFixed(2)} water a second; haulers take it to ${C ? C.short : 'its territory'}'s settlements.`);
   if (b.type === 'recycler' && !underway(b)) {
     if (worldWet(WORLD)) lines.push('There is liquid water on this world: nothing to recycle here.');
