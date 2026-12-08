@@ -1595,7 +1595,7 @@ a notice**.
   carry 10 minutes' worth. Older games that already had Bubble Habitats get both new technologies, nations too (AI's
   choice, so their colonies can survive). Computer nations' own colonies don't drink (they have no territories on other
   worlds; their stations aren't counted).
-- **Disasters, the look:** volcano cones (lit flanks, gullies, a crater rim, glowing when it stirs); the eruption (an ash
+- **Disasters, the look:** volcano cones (lit flanks, gullies, a crater rim, glowing when it stirs; **removed in v101**: now a small crater ring, see below); the eruption (an ash
   column bending downwind, lava bombs, a fountain, lightning in the ash); lava white-hot → orange → crust with glowing cracks
   → black; wildfire flames, embers and soft rolling smoke; floods shimmering with foam where they meet dry land, the
   tsunami's wave front; meteors as fireballs with smoke trails and a glowing crater with a shock wave; tornadoes and dust
@@ -1631,4 +1631,11 @@ season badge move into the gold and power row, into the space that was empty, so
 (several territories 191 → 161). The word "DOMAIN" is dropped (the flag shows it; "3 of 3" stays); a long name ends with
 "…"; the power box is a little wider so its numbers fit; the fill bars 3 px instead of 4. Every number, rate, capacity and
 territory line is still there; no text is smaller. Tablets and desktop unchanged.
+
+## The volcano cones removed (2026-12-07, v101)
+The owner sent a phone screenshot of two huge brown discs covering the map ("What the fuck is this?"): the volcano cones
+added in v97 (`drawVolcCones`) were 4.6 tiles across, solid, grew with the zoom and were drawn over the land and
+buildings. A bug of the AI's design, fixed without questions: a volcano now shows only a small see-through crater ring on
+its summit tile (at most about a tile, capped in pixels), a wisp of steam while asleep and a glow while it stirs or erupts.
+The eruption's ash column and the wildfire smoke are capped in size too, so zoomed right in they don't fill the screen.
 

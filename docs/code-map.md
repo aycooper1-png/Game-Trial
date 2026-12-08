@@ -827,7 +827,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   among the answers), `NOTE_KIND` sets the time on screen per kind, `el._kind`; buttons that only show something
   (`NOTE_LOOK`: "Show me", "Open their panel") make a news/warn card with its button row instead of an offer. The Co-op
   guest gets the kind (`mpSend({ t: 'note', ..., k })`).
-- **Disasters drawn (in `js/29-climate.js`):** `drawVolcCones`, `drawEruption`, `drawLava`, `drawFire`, `drawFlood`,
+- **Disasters drawn (in `js/29-climate.js`):** `drawVolcCones` (v101: a small crater ring on the summit tile, capped at 16 px), `drawEruption` (size capped), `drawLava`, `drawFire`, `drawFlood`,
   `drawQuake`, `quakeShake` (CSS transform on `#game`), `drawMeteorIn`, `drawMeteorAfter` (`d.hits` from `meteorHit`),
   `drawDrought` (`DRY_PAT`), `drawTwister` (a funnel). `quakeRupture(d)` with `RUPT`: `d.rup = { lines, kind, at }`, ridges
   via `climLand` (biome MOUNTAIN), rifts via `climScar(0, i, 3)` (`SCAR_COL[3]`), veins via `addDeposit` + `CL.deps`.

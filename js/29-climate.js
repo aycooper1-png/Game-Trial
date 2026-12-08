@@ -1240,54 +1240,42 @@ function drawBolt(q) {
 // ---------- v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters") ----------
 // (AI's choices throughout: shapes from the real thing, all drawn with the canvas, nothing heavy per tile when zoomed out)
 const onScr = (x, y, m) => x > -m && x < cw + m && y > -m && y < ch + m;
-// a volcano's cone, always there on the home map once you're close enough: lit flanks with gullies running down, a
-// crater rim at the top; the crater glows while it stirs and erupts
+// a volcano's mark on the home map once you're close enough: a small crater ring on its summit tile (never bigger than
+// about a tile, capped in pixels, and see-through, so nothing under it is hidden), a thread of steam while it sleeps, a
+// glow while it stirs and erupts. (v101: v97 drew a cone 4.6 tiles wide, solid, growing with the zoom, which covered the
+// land and buildings round it; the owner sent a screenshot: removed.)
 function drawVolcCones(z) {
-  if (WORLD || z < 1.2) return;
+  if (WORLD || z < 2) return;
   const now = performance.now() / 1000;
   for (const V of volcanoes()) {
-    const [sx, sy] = toScreen(V.x, V.y), R = 4.6 * z;
-    if (!onScr(sx, sy, R * 4)) continue;
+    const [cx, cy] = toScreen(V.x + 0.5, V.y + 0.5), cr = Math.min(z * 0.55, 16);
+    if (!onScr(cx, cy, 60)) continue;
     const d = CL.dis.find(q => q.k === 'volcano' && q.w === 0 && q.st !== 'done' && Math.hypot(q.x - V.x, q.y - V.y) < 1.5);
-    const hot = d && d.st === 'on' ? 1 : d && d.st === 'warn' ? 0.4 : 0;
+    const hot = d && d.st === 'on' ? 1 : d && d.st === 'warn' ? 0.45 : 0;
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(sx + R * 0.18, sy + R * 0.14, R * 1.02, R * 0.96, 0, 0, Math.PI * 2); ctx.fill();   // its shadow
-    const g = ctx.createLinearGradient(sx - R, sy - R, sx + R, sy + R);   // lit from the upper left, in shade on the lower right
-    g.addColorStop(0, '#a29080'); g.addColorStop(0.5, '#6e6058'); g.addColorStop(1, '#3e3430');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
-    const rim = ctx.createRadialGradient(sx, sy, R * 0.6, sx, sy, R);   // the foot of the cone, spreading into the land round it
-    rim.addColorStop(0, 'rgba(60,50,46,0)'); rim.addColorStop(1, 'rgba(60,50,46,0.55)');
-    ctx.fillStyle = rim; ctx.beginPath(); ctx.arc(sx, sy, R, 0, Math.PI * 2); ctx.fill();
-    if (z >= 2.2) {                                // gullies down the flanks
-      ctx.strokeStyle = 'rgba(52,42,38,0.45)'; ctx.lineWidth = Math.max(0.8, z * 0.12); ctx.lineCap = 'round';
-      for (let k = 0; k < 14; k++) {
-        const a = k / 14 * Math.PI * 2 + hash2(k, V.i, 5) * 0.35, r0 = R * 0.33, r1 = R * (0.7 + hash2(k, V.i, 6) * 0.25), bend = (hash2(k, V.i, 7) - 0.5) * 0.4;
-        ctx.beginPath(); ctx.moveTo(sx + Math.cos(a) * r0, sy + Math.sin(a) * r0);
-        ctx.quadraticCurveTo(sx + Math.cos(a + bend) * (r0 + r1) / 2, sy + Math.sin(a + bend) * (r0 + r1) / 2, sx + Math.cos(a + bend * 1.6) * r1, sy + Math.sin(a + bend * 1.6) * r1); ctx.stroke();
-      }
-    }
-    const cr = R * 0.3, ir = cr * 0.66;
     if (hot) {                                     // heat over the summit
-      const pulse = 0.8 + 0.2 * Math.sin(now * 5);
-      const h = ctx.createRadialGradient(sx, sy, cr * 0.5, sx, sy, R * 1.25);
-      h.addColorStop(0, `rgba(255,120,30,${0.45 * hot * pulse})`); h.addColorStop(1, 'rgba(255,60,10,0)');
-      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(sx, sy, R * 1.25, 0, Math.PI * 2); ctx.fill();
+      const pulse = 0.8 + 0.2 * Math.sin(now * 5), R = cr * 2.6;
+      const h = ctx.createRadialGradient(cx, cy, cr * 0.4, cx, cy, R);
+      h.addColorStop(0, `rgba(255,120,30,${0.4 * hot * pulse})`); h.addColorStop(1, 'rgba(255,60,10,0)');
+      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
     }
-    ctx.fillStyle = 'rgba(64,54,50,0.96)'; ctx.beginPath(); ctx.ellipse(sx, sy, cr, cr * 0.86, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(196,182,166,0.85)'; ctx.lineWidth = Math.max(1, z * 0.22); ctx.stroke();
-    const f = ctx.createRadialGradient(sx, sy, 0, sx, sy, ir);
-    if (hot) { f.addColorStop(0, `rgba(255,246,170,${hot})`); f.addColorStop(0.45, `rgba(255,140,30,${hot})`); f.addColorStop(1, `rgba(120,24,0,${0.9 * hot})`); }
-    else { f.addColorStop(0, 'rgba(26,22,20,0.95)'); f.addColorStop(1, 'rgba(48,40,36,0.9)'); }
-    ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(sx, sy, ir, ir * 0.86, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = Math.max(1, cr * 0.22); ctx.strokeStyle = 'rgba(70,58,52,0.75)';   // the crater's rim
+    ctx.beginPath(); ctx.ellipse(cx, cy, cr, cr * 0.82, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(205,190,172,0.55)'; ctx.lineWidth = Math.max(0.8, cr * 0.1);
+    ctx.beginPath(); ctx.ellipse(cx, cy - cr * 0.06, cr * 0.98, cr * 0.8, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+    const f = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr * 0.75);   // inside: dark, or molten
+    if (hot) { f.addColorStop(0, `rgba(255,246,170,${hot})`); f.addColorStop(0.5, `rgba(255,140,30,${0.9 * hot})`); f.addColorStop(1, 'rgba(120,24,0,0)'); }
+    else { f.addColorStop(0, 'rgba(26,22,20,0.55)'); f.addColorStop(1, 'rgba(48,40,36,0)'); }
+    ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(cx, cy, cr * 0.75, cr * 0.62, 0, 0, Math.PI * 2); ctx.fill();
     if (!hot && z >= 3) {                          // a thread of steam even while it sleeps
-      for (let k = 0; k < 3; k++) { const ph = (now * 0.12 + k / 3) % 1; ctx.fillStyle = `rgba(235,235,235,${0.16 * (1 - ph)})`; ctx.beginPath(); ctx.arc(sx + windDir(V.y) * ph * R * 0.8, sy - ph * R * 1.4, cr * (0.4 + ph), 0, Math.PI * 2); ctx.fill(); }
+      for (let k = 0; k < 3; k++) { const ph = (now * 0.12 + k / 3) % 1; ctx.fillStyle = `rgba(235,235,235,${0.18 * (1 - ph)})`; ctx.beginPath(); ctx.arc(cx + windDir(V.y) * ph * cr * 1.5, cy - ph * cr * 3, cr * (0.25 + ph * 0.5), 0, Math.PI * 2); ctx.fill(); }
     }
     ctx.restore();
   }
 }
 // an eruption: the ash column rising and bending downwind, lava bombs thrown out of the crater, lightning in the ash
 function drawEruption(d, sx, sy, z, now) {
-  const u = Math.max(z, 2.2), wd = windDir(d.y), on = d.st === 'on';
+  const u = clamp(z, 2.2, 7), wd = windDir(d.y), on = d.st === 'on';   // (capped, so zoomed right in it doesn't fill the screen: v101)
   for (let k = 0; k < (on ? 16 : 8); k++) {        // the column (or, before it blows, a grey plume)
     const ph = (now * (on ? 0.16 : 0.1) + k / (on ? 16 : 8)) % 1, rr = (1.2 + ph * (on ? 7.5 : 4)) * u;
     const x = sx + wd * Math.pow(ph, 1.6) * (on ? 24 : 12) * u, y = sy - ph * (on ? 28 : 14) * u;
@@ -1359,7 +1347,7 @@ function drawFire(d, z, now) {
     }
   }
   if (!n) return;
-  const [sx, sy] = toScreen(cx / n + 0.5, cy / n + 0.5), u = Math.max(z, 1.5), wd = windDir(cy / n);
+  const [sx, sy] = toScreen(cx / n + 0.5, cy / n + 0.5), u = clamp(z, 1.5, 6), wd = windDir(cy / n);
   for (let k = 0; k < 10; k++) {                   // the smoke
     const ph = (now * 0.12 + k / 10) % 1, rr = (2 + ph * 9) * u * Math.min(2.5, 0.6 + Math.sqrt(n) * 0.08);
     const px = sx + wd * ph * 30 * u, py = sy - ph * 18 * u, g = ctx.createRadialGradient(px, py, rr * 0.1, px, py, rr);

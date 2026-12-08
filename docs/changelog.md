@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v101 (2026-12-07): volcanoes no longer cover the map
+- The big brown volcano discs from v97, which grew with the zoom and hid land and buildings, are gone: a volcano is now a
+  small crater mark on its summit, glowing when it stirs. Eruption smoke and wildfire smoke no longer swell when zoomed in.
+
 ## v100 (2026-12-07): a shorter top bar on phones
 - The territory name and the season badge moved into the gold and power row: the bar is about 30 pixels shorter, with
   every number still there and no text made smaller. Tablets and desktop are unchanged.
