@@ -417,7 +417,7 @@ function worldSave() {
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
       research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {} }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], tribs: WORLD ? undefined : game.tribs || [], hidden: WORLD ? undefined : game.hidden || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [],
       wv: WORLD ? undefined : 1,                   // (v97: saved after water came in)
-      clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0,
+      clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0, volcMap: WORLD ? undefined : VOLC_NEW ? 1 : 0,
       countries: game.countries.map(c => {
         const res = {};
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];

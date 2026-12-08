@@ -4,6 +4,11 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **v102, volcanoes in the land:** checked on three new maps in Chrome at phone size (screenshots) and by `r65volc`; not on a
+  real iPhone, and never played through a long game (how often a cone erupts near you, how far the lava reaches). The Moon
+  and Aries have none (Aries' extinct shields, like Mars' Olympus Mons, left for later). On older maps the old unseen
+  volcano spots still erupt (as before); only quake-born ones are drawn there.
+
 - **v97, water and fuel:** the numbers (water per person and per driver, the recycler's 200 people, the melter's 0.8/s, the
   pads' stores, 25 minutes) are first guesses, never played over a long game. Computer nations don't need water (they have
   no colonies of their own off home). A territory whose people die of thirst keeps its buildings. Real iPhone not checked.

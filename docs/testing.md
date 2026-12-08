@@ -143,6 +143,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - The university (v84): `r50uni` (the owner's game: the bill on the wheat to spare; plenty → +15%; 70% of the wheat →
     open with a smaller bonus; 30% → closed; no gold → closed; the notice once a minute; the switch: no upkeep, research
     stops, the card says so, saved, on again).
+  - v102: `r65volc` (a new map's volcanoes: kinds, near the faults, slopes mountain, deposits round not on them, the start
+    clear, the caldera lake; lava down the channels; the save mark; an older game: none in its land, a quake may raise one,
+    saved and shaped back in on loading).
   - v99: `r64bmfilter` (the Build menu's kinds, phone and desktop: All then one per kind under the research box; one kind
     alone, locked ones included; Crafting; back on All when reopened).
   - v97: `r63water` (on `owner-lag`: the two water techs given to an older game with colonies; 25 minutes of water on the

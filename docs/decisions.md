@@ -1639,3 +1639,34 @@ buildings. A bug of the AI's design, fixed without questions: a volcano now show
 its summit tile (at most about a tile, capped in pixels), a wisp of steam while asleep and a glow while it stirs or erupts.
 The eruption's ash column and the wildfire smoke are capped in size too, so zoomed right in they don't fill the screen.
 
+## Volcanoes in the land (2026-12-07/08, v102)
+Owner (on v101's small crater mark): "tbh ur new version for volcanos is pretty bad too. Please come up with a few drafts of
+what you will do in future gameplay (for every new world from now on)". Four drafts were shown (a picture sheet: A tall
+cone, B caldera with a crater lake, C wide lava shield, D cinder cone in an ash field; extras offered: lava following the
+channels, the ground round them holding a resource, kinds mixed by place). Answers: (1) **"include all of them in different
+capacities, good job on the design, please make them make sense geographically, or they are often on/next to mountains /
+mountain ranges. Or whatever is accurate to actual volcanos in real life, exercise your own discretion"**; (2) **"yeah, add
+the extras, but make sure it looks good in the game visually"**; (3) **"don't bother with worlds already playing, don't
+bother putting ones in, however, there is a small chance they can appear with an earthquake"**.
+*Built (AI's choices and numbers unless marked):*
+- **New maps only** (`VOLC_NEW`, saved as `volcMap`; a game saved before keeps its land, owner). Home world only (the Moon
+  and Aries have none; Aries' extinct shields were left for later).
+- **Where:** like real ones. Tall cones (`strato`) and calderas (35% of them) on the highest mountains within 34 tiles of a
+  fault line and 5–38 tiles from the sea (an arc), at least 46 tiles apart, up to 5 (else the highest coastal peaks, 3); lava
+  shields over hot spots: the middle of an island (a landmass of 140–7,000 tiles), up to 2, else one on lowland over 60 tiles
+  from any fault; cinder cones 1–3 round each cone or caldera (13–25 tiles off, on lower ground); 12 at most.
+- **Shape:** each has an uneven outline (never a circle); its slopes are mountain (nothing is built there), raised into a
+  cone so lava runs down it; a crater (a lake on a caldera); 1–4 **old lava channels**, unevenly spaced, wandering, of
+  different lengths, darker streaks on the slopes that run on past the foot as dark basalt fading into the ground (that
+  ground can be built on: the danger zone shows); a cinder cone's ring of ash and sulphur (open ground). Sizes: cone 7, caldera
+  7.5, shield 9.5 (its slopes 62% of that, then a basalt apron), cinder 3.6 (ash to 2.3×) tiles, ±.
+- **Eruptions:** on a volcano's own slopes lava keeps to the channels (only round the vent may it cross the open slope), then
+  spreads downhill past the foot as before; the crater glows, a caldera's lake turns to lava, a shield's channels glow; a
+  shield pours lava with little ash, a cinder cone some, a cone or caldera a tall column. Asleep: a thread of steam.
+- **Deposits** (extra): about 80% of volcanoes have one round their foot: cones stone (pumice, obsidian), calderas gold
+  (45%) or stone, shields iron, cinder cones iron or stone; none on slopes or channels. The start is never at a volcano's foot.
+- **Quakes** (owner): on any map (older ones too), a quake of 6+ at home has a 6% chance to open a new **cinder cone** within
+  25 tiles (as Parícutin, 1943), in open country (no buildings, roads or walls within 6 tiles), named, saved (`CL.born`),
+  erupting 40 s later; at most 6.
+- v101's crater mark and v97's cone (both drawn over the map) are gone.
+

@@ -4,6 +4,13 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v102 (2026-12-08): volcanoes in the land (new worlds)
+- On new worlds volcanoes are part of the land, of four kinds, where real ones stand: **tall snow-capped cones** and
+  **calderas with a crater lake** on the mountain ranges along the fault lines near the coast, **cinder cones** in fields
+  of ash round them, **lava shields** on islands. Their old lava channels show where lava will run, and an eruption's lava
+  does run down them; stone, iron or gold lies round their foot.
+- Worlds you are already playing keep their land, but a strong earthquake may now and then raise a new volcano.
+
 ## v101 (2026-12-07): volcanoes no longer cover the map
 - The big brown volcano discs from v97, which grew with the zoom and hid land and buildings, are gone: a volcano is now a
   small crater mark on its summit, glowing when it stirs. Eruption smoke and wildfire smoke no longer swell when zoomed in.

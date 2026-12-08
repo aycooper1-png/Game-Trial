@@ -6,7 +6,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 |---|---|---|---|
 | 1 | `js/01-config.js` | 506 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 2 | `js/02-helpers-sprites.js` | 1335 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
-| 3 | `js/03-world-mapgen.js` | 400 | World state (the game object, tile arrays); map generation; wheat fields. |
+| 3 | `js/03-world-mapgen.js` | 405 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 4 | `js/04-territory.js` | 337 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 5 | `js/05-nations.js` | 821 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 6 | `js/06-diplomacy.js` | 693 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
@@ -20,7 +20,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 14 | `js/14-fleet-porters.js` | 1391 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 15 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 16 | `js/16-tick-save.js` | 647 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
-| 17 | `js/17-render.js` | 860 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
+| 17 | `js/17-render.js` | 861 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 18 | `js/18-solar-system.js` | 1548 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 19 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 20 | `js/20-worlds.js` | 473 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
@@ -32,17 +32,17 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 26 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 27 | `js/27-cutscenes.js` | 1414 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 28 | `js/28-aliens.js` | 961 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
-| 29 | `js/29-climate.js` | 1607 | Climate, seasons, weather, disasters and events. |
+| 29 | `js/29-climate.js` | 1834 | Climate, seasons, weather, disasters and events. |
 | 30 | `js/30-tutorial.js` | 158 | The tutorial. |
 | 31 | `js/31-notices-hud.js` | 521 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
-| 32 | `js/32-multiplayer.js` | 863 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
+| 32 | `js/32-multiplayer.js` | 866 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 33 | `js/33-tech-tree.js` | 204 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 34 | `js/34-raiders-events.js` | 203 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 35 | `js/35-age-styles.js` | 135 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
 | 36 | `js/36-protectorates-diplomacy.js` | 657 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 37 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 38 | `js/38-explore.js` | 265 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 39 | `js/39-labs.js` | 297 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 39 | `js/39-labs.js` | 298 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 40 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 41 | `game.js` | 174 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -81,12 +81,12 @@ World state (the game object, tile arrays); map generation; wheat fields.
 **Sections**
 
 - line 6: world state
-- line 111: map generation
-- line 272: wheat fields: a farm turns the plain land around it into fields
+- line 114: map generation
+- line 276: wheat fields: a farm turns the plain land around it into fields
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/03-world-mapgen.js`: `OCEAN` 8 · `GRASS` 8 · `BIOME_NAME` 9 · `BIOME_KEY` 10 · `params` 12 · `SHARED` 16 · `LAB_ID` 17 · `SAVE_KEY` 18 · `SAVE_V` 19 · `SAVED` 20 · `TAB_KEY` 24 · `TAB_ID` 24 · `tabLost` 26 · `tabOwnsSave` 27 · `SEED` 37 · `RESUME` 38 · `W` 39 · `H` 39 · `rng` 40 · `DIRS4` 41 · `DIRS8` 42 · `idx` 43 · `inb` 44 · `elev` 46 · `moist` 46 · `CLIM_NEW` 49 · `v` 49 · `VEG` 50 · `oceanDist` 51 · `iceT` 52 · `biome` 53 · `isLand` 54 · `DISK` 55 · `DISK_R0` 56 · `landmass` 57 · `owner` 58 · `depositOf` 59 · `building` 60 · `aiOf` 61 · `deposits` 62 · `seaLevel` 63 · `mtnLevel` 63 · `spawn` 64 · `capitalTile` 65 · `game` 67 · `frontier` 108 · `generateTerrain` 113 · `terrainFinish` 175 · `chooseSpawn` 212 · `growBlob` 233 · `addDeposit` 255 · `oilKnown` 264 · `uraniumKnown` 265 · `techKnown` 266 · `resKnown` 267 · `depVisible` 268 · `hasDep` 269 · `isField` 270 · `sowFields` 275 · `SOW_EVERY` 294 · `DESERT_WHEAT` 295 · `stepSowing` 296 · `unsowFields` 313 · `generateWorld` 320
+`js/03-world-mapgen.js`: `OCEAN` 8 · `GRASS` 8 · `BIOME_NAME` 9 · `BIOME_KEY` 10 · `params` 12 · `SHARED` 16 · `LAB_ID` 17 · `SAVE_KEY` 18 · `SAVE_V` 19 · `SAVED` 20 · `TAB_KEY` 24 · `TAB_ID` 24 · `tabLost` 26 · `tabOwnsSave` 27 · `SEED` 37 · `RESUME` 38 · `W` 39 · `H` 39 · `rng` 40 · `DIRS4` 41 · `DIRS8` 42 · `idx` 43 · `inb` 44 · `elev` 46 · `moist` 46 · `CLIM_NEW` 49 · `v` 49 · `VOLC_NEW` 52 · `v` 52 · `VEG` 53 · `oceanDist` 54 · `iceT` 55 · `biome` 56 · `isLand` 57 · `DISK` 58 · `DISK_R0` 59 · `landmass` 60 · `owner` 61 · `depositOf` 62 · `building` 63 · `aiOf` 64 · `deposits` 65 · `seaLevel` 66 · `mtnLevel` 66 · `spawn` 67 · `capitalTile` 68 · `game` 70 · `frontier` 111 · `generateTerrain` 116 · `terrainFinish` 179 · `chooseSpawn` 216 · `growBlob` 237 · `addDeposit` 259 · `oilKnown` 268 · `uraniumKnown` 269 · `techKnown` 270 · `resKnown` 271 · `depVisible` 272 · `hasDep` 273 · `isField` 274 · `sowFields` 279 · `SOW_EVERY` 298 · `DESERT_WHEAT` 299 · `stepSowing` 300 · `unsowFields` 317 · `generateWorld` 324
 
 ## 4. `js/04-territory.js`
 
@@ -309,19 +309,19 @@ The terrain picture, the camera and drawing the map (render); outer space, the M
 **Sections**
 
 - line 6: terrain image
-- line 84: camera + rendering
-- line 146: what the camera can see (world tiles): drawing skips lines that lie wholly outside it
-- line 193: outer space
-- line 247: the moon
-- line 366: the sun
-- line 411: Vulcan: a lava hellscape between the sun and your world
-- line 714: machines at work: rigs (and ice drills) hammer away, as in the original
-- line 767: people at work: they walk out from farms, cabins and camps to the tiles they work, work a while, and back
-- line 792: construction crews: scaffolding and builders at every site, a cloud of dust when it's done
+- line 85: camera + rendering
+- line 147: what the camera can see (world tiles): drawing skips lines that lie wholly outside it
+- line 194: outer space
+- line 248: the moon
+- line 367: the sun
+- line 412: Vulcan: a lava hellscape between the sun and your world
+- line 715: machines at work: rigs (and ice drills) hammer away, as in the original
+- line 768: people at work: they walk out from farms, cabins and camps to the tiles they work, work a while, and back
+- line 793: construction crews: scaffolding and builders at every site, a cloud of dust when it's done
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/17-render.js`: `terrainCanvas` 8 · `terrainCtx` 9 · `SHALLOW` 10 · `DEEP_SEA` 10 · `GR_LO` 11 · `GR_HI` 11 · `DS_A` 12 · `DS_B` 12 · `MT_LO` 13 · `MT_HI` 13 · `FOREST_A` 14 · `FOREST_B` 14 · `tileColor` 15 · `paintTerrain` 60 · `px1` 71 · `repaintTile` 72 · `revealOil` 79 · `canvas` 86 · `ctx` 87 · `patchBeginPath` 91 · `setDashOff` 93 · `clipSeg` 95 · `cumCache` 105 · `tileCum` 106 · `cw` 114 · `ch` 114 · `cam` 117 · `setCamRot` 118 · `savedView` 119 · `resize` 121 · `toScreen` 127 · `toWorld` 131 · `drawWorldImage` 136 · `tileCenter` 143 · `fitZoom` 144 · `VIEW` 147 · `setView` 148 · `inView` 154 · `boxCache` 155 · `tilesBox` 156 · `ptsBox` 164 · `lineSeen` 172 · `skyFar` 173 · `pill` 174 · `STAR_TILE` 194 · `starCanvas` 195 · `starPattern` 196 · `makeStars` 197 · `drawSpace` 229 · `MOON` 248 · `moonCanvas` 253 · `moonBiome` 255 · `MOON_BIOME_NAME` 256 · `paintMoon` 261 · `SUN` 367 · `sunCanvas` 371 · `paintSun` 373 · `sunPos` 402 · `overSun` 406 · `VULCAN` 412 · `vulcanCanvas` 419 · `vulcanGlow` 420 · `vulcanBiome` 421 · `VB` 422 · `VULCAN_BIOME_NAME` 423 · `paintVulcan` 425 · `vulcanPos` 540 · `overVulcan` 545 · `vulcanBiomeAt` 549 · `drawVulcan` 559 · `WORLD_LOCK_ZOOM` 608 · `worldLockable` 609 · `overWorld` 610 · `drawSun` 614 · `moonBiomeAt` 642 · `moonPos` 651 · `drawMoon` 656 · `drawDiskLabel` 701 · `overMoon` 708 · `DRILL_ANIM` 715 · `CHIP` 719 · `drillEffort` 720 · `drillStroke` 725 · `drillJolt` 732 · `drawDrill` 733 · `WORKER` 768 · `drawWorkers` 769 · `crewPos` 794 · `drawCrew` 801 · `drawPuffs` 820 · `GEAR_STEPS` 834 · `gearFrames` 834 · `gearFrame` 835 · `drawSites` 845
+`js/17-render.js`: `terrainCanvas` 8 · `terrainCtx` 9 · `SHALLOW` 10 · `DEEP_SEA` 10 · `GR_LO` 11 · `GR_HI` 11 · `DS_A` 12 · `DS_B` 12 · `MT_LO` 13 · `MT_HI` 13 · `FOREST_A` 14 · `FOREST_B` 14 · `tileColor` 15 · `paintTerrain` 61 · `px1` 72 · `repaintTile` 73 · `revealOil` 80 · `canvas` 87 · `ctx` 88 · `patchBeginPath` 92 · `setDashOff` 94 · `clipSeg` 96 · `cumCache` 106 · `tileCum` 107 · `cw` 115 · `ch` 115 · `cam` 118 · `setCamRot` 119 · `savedView` 120 · `resize` 122 · `toScreen` 128 · `toWorld` 132 · `drawWorldImage` 137 · `tileCenter` 144 · `fitZoom` 145 · `VIEW` 148 · `setView` 149 · `inView` 155 · `boxCache` 156 · `tilesBox` 157 · `ptsBox` 165 · `lineSeen` 173 · `skyFar` 174 · `pill` 175 · `STAR_TILE` 195 · `starCanvas` 196 · `starPattern` 197 · `makeStars` 198 · `drawSpace` 230 · `MOON` 249 · `moonCanvas` 254 · `moonBiome` 256 · `MOON_BIOME_NAME` 257 · `paintMoon` 262 · `SUN` 368 · `sunCanvas` 372 · `paintSun` 374 · `sunPos` 403 · `overSun` 407 · `VULCAN` 413 · `vulcanCanvas` 420 · `vulcanGlow` 421 · `vulcanBiome` 422 · `VB` 423 · `VULCAN_BIOME_NAME` 424 · `paintVulcan` 426 · `vulcanPos` 541 · `overVulcan` 546 · `vulcanBiomeAt` 550 · `drawVulcan` 560 · `WORLD_LOCK_ZOOM` 609 · `worldLockable` 610 · `overWorld` 611 · `drawSun` 615 · `moonBiomeAt` 643 · `moonPos` 652 · `drawMoon` 657 · `drawDiskLabel` 702 · `overMoon` 709 · `DRILL_ANIM` 716 · `CHIP` 720 · `drillEffort` 721 · `drillStroke` 726 · `drillJolt` 733 · `drawDrill` 734 · `WORKER` 769 · `drawWorkers` 770 · `crewPos` 795 · `drawCrew` 802 · `drawPuffs` 821 · `GEAR_STEPS` 835 · `gearFrames` 835 · `gearFrame` 836 · `drawSites` 846
 
 ## 18. `js/18-solar-system.js`
 
@@ -542,16 +542,16 @@ Climate, seasons, weather, disasters and events.
 - line 298: what the climate does to your farms (worked out every second for each farm)
 - line 339: the climate's step: every world, once a second
 - line 369: natural disasters
-- line 948: events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten)
-- line 1027: drawing: snow, autumn, the climate map, the weather, the disasters
-- line 1240: v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters")
-- line 1498: the top bar's badges (season, Whatchamacallit, Kraal)
-- line 1511: the season badge in the top bar, and the forecast it opens
-- line 1562: saving
+- line 1169: events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten)
+- line 1248: drawing: snow, autumn, the climate map, the weather, the disasters
+- line 1461: v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters")
+- line 1724: the top bar's badges (season, Whatchamacallit, Kraal)
+- line 1737: the season badge in the top bar, and the forecast it opens
+- line 1788: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/29-climate.js`: `CLIM` 21 · `CLIMW` 32 · `climOf` 37 · `CL` 39 · `climT` 40 · `latOf` 42 · `isNorth` 43 · `BANDS` 45 · `bandOf` 46 · `SEASONS` 47 · `SEASON_ICON` 47 · `seasonPhase` 49 · `seasonAt` 56 · `warmthAt` 63 · `seasonLeft` 70 · `snowLat` 78 · `SNOW_BAND` 84 · `VEG_NAME` 88 · `VEG_FOREST` 89 · `VEG_HARSH` 90 · `VEG_WHEAT` 91 · `VEG_SPEED` 92 · `VEG_SOW` 93 · `VEG_COL` 94 · `vegAt` 96 · `climDryness` 100 · `climVegetation` 138 · `vegColor` 147 · `SCAR` 152 · `scarN` 152 · `SCAR_COL` 153 · `vegSowable` 155 · `WX` 162 · `WX_MAXLIFE` 177 · `WX_SPAWN` 179 · `wxMake` 182 · `oceanNear` 213 · `y` 213 · `terraFrac` 214 · `wxNow` 217 · `WXS` 228 · `WXG` 229 · `wxStepWorld` 230 · `envK` 273 · `wxCell` 281 · `wxVessel` 283 · `portFrozen` 292 · `SEASON_WHEAT` 301 · `seasonWheat` 302 · `climFxAt` 311 · `climFarm` 319 · `droughtK` 337 · `climTimer` 340 · `climTickAll` 341 · `nationWheat` 363 · `winterWar` 365 · `winterK` 367 · `DIS_NAME` 374 · `DIS_ICON` 376 · `NO_DMG` 379 · `quakeName` 380 · `disOn` 381 · `shielded` 382 · `solarDown` 383 · `climHit` 386 · `climWreck` 407 · `climHurtNations` 415 · `climNear` 431 · `climSpot` 438 · `disChoices` 454 · `disStep` 471 · `disGap` 484 · `scopeWarn` 486 · `disStart` 488 · `disTell` 536 · `disFocus` 537 · `disRun` 543 · `disStrike` 555 · `placeName` 597 · `windDir` 607 · `VOLC` 610 · `volcanoes` 611 · `oceanNearR` 630 · `y` 630 · `volcDist` 631 · `volcStart` 633 · `volcFlow` 634 · `lavaTile` 653 · `COAST` 662 · `coastD` 663 · `floodStrike` 677 · `wallShield` 702 · `y` 702 · `flam` 704 · `fireStep` 712 · `burnOut` 744 · `fireTroops` 749 · `droughtCreep` 760 · `meteorHit` 774 · `stampCrater` 803 · `climScarRaw` 816 · `climScar` 817 · `climLand` 818 · `climEdits` 820 · `stampCraterQuiet` 829 · `climFxExpire` 831 · `quakeSpot` 843 · `FAULTS` 848 · `RUPT` 855 · `quakeRupture` 856 · `faults` 903 · `distToSeg` 913 · `wxSevere` 916 · `evStep` 949 · `evRun` 978 · `climResearchK` 1024 · `struck` 1025 · `CLMASK` 1029 · `climMasks` 1030 · `drawWorldRows` 1053 · `drawImgPart` 1064 · `CAP_EDGE` 1069 · `capEdge` 1070 · `drawWorldCap` 1084 · `CLIMV` 1098 · `drawClimateLayer` 1100 · `drawClimateLabels` 1121 · `WX_COL` 1134 · `drawWeather` 1136 · `drawRain` 1178 · `drawSnow` 1187 · `drawHurricane` 1196 · `drawTwister` 1212 · `drawBolt` 1232 · `onScr` 1242 · `drawVolcCones` 1247 · `drawEruption` 1277 · `drawLava` 1307 · `drawFire` 1331 · `drawFlood` 1360 · `drawQuake` 1389 · `shakeOn` 1410 · `quakeShake` 1411 · `drawMeteorIn` 1420 · `drawMeteorAfter` 1428 · `DRY_PAT` 1440 · `drawDrought` 1441 · `drawDisasters` 1458 · `drawAurora` 1483 · `PHONE_BAR` 1501 · `placeBadges` 1502 · `updateSeason` 1512 · `showForecast` 1528 · `portFrozenHere` 1558 · `dirWord` 1559 · `k` 1559 · `toggleClimateMap` 1560 · `climSaveObj` 1563 · `climLoadObj` 1567 · `sowSeason` 1583 · `carHalt` 1588 · `climRemote` 1595
+`js/29-climate.js`: `CLIM` 21 · `CLIMW` 32 · `climOf` 37 · `CL` 39 · `climT` 40 · `latOf` 42 · `isNorth` 43 · `BANDS` 45 · `bandOf` 46 · `SEASONS` 47 · `SEASON_ICON` 47 · `seasonPhase` 49 · `seasonAt` 56 · `warmthAt` 63 · `seasonLeft` 70 · `snowLat` 78 · `SNOW_BAND` 84 · `VEG_NAME` 88 · `VEG_FOREST` 89 · `VEG_HARSH` 90 · `VEG_WHEAT` 91 · `VEG_SPEED` 92 · `VEG_SOW` 93 · `VEG_COL` 94 · `vegAt` 96 · `climDryness` 100 · `climVegetation` 138 · `vegColor` 147 · `SCAR` 152 · `scarN` 152 · `SCAR_COL` 153 · `vegSowable` 155 · `WX` 162 · `WX_MAXLIFE` 177 · `WX_SPAWN` 179 · `wxMake` 182 · `oceanNear` 213 · `y` 213 · `terraFrac` 214 · `wxNow` 217 · `WXS` 228 · `WXG` 229 · `wxStepWorld` 230 · `envK` 273 · `wxCell` 281 · `wxVessel` 283 · `portFrozen` 292 · `SEASON_WHEAT` 301 · `seasonWheat` 302 · `climFxAt` 311 · `climFarm` 319 · `droughtK` 337 · `climTimer` 340 · `climTickAll` 341 · `nationWheat` 363 · `winterWar` 365 · `winterK` 367 · `DIS_NAME` 374 · `DIS_ICON` 376 · `NO_DMG` 379 · `quakeName` 380 · `disOn` 381 · `shielded` 382 · `solarDown` 383 · `climHit` 386 · `climWreck` 407 · `climHurtNations` 415 · `climNear` 431 · `climSpot` 438 · `disChoices` 454 · `disStep` 471 · `disGap` 484 · `scopeWarn` 486 · `disStart` 488 · `disTell` 536 · `disFocus` 537 · `disRun` 543 · `disStrike` 555 · `placeName` 598 · `windDir` 608 · `VOLC` 611 · `VKIND` 619 · `VNAMES` 625 · `VGEN` 626 · `VPART` 627 · `VROLE` 627 · `VR_CORE` 628 · `VR_CRATER` 628 · `volcGeom` 630 · `volcStamp` 637 · `volcGen` 678 · `volcanoes` 741 · `volcTileColor` 764 · `volcAll` 800 · `volcDeposits` 803 · `oceanNearR` 818 · `y` 818 · `volcDist` 819 · `volcStart` 821 · `volcFlow` 822 · `lavaTile` 845 · `COAST` 854 · `coastD` 855 · `floodStrike` 869 · `wallShield` 894 · `y` 894 · `flam` 896 · `fireStep` 904 · `burnOut` 936 · `fireTroops` 941 · `droughtCreep` 952 · `meteorHit` 966 · `stampCrater` 995 · `climScarRaw` 1008 · `climScar` 1009 · `climLand` 1010 · `climEdits` 1012 · `stampCraterQuiet` 1022 · `climFxExpire` 1024 · `quakeSpot` 1036 · `FAULTS` 1041 · `RUPT` 1048 · `quakeRupture` 1049 · `VBORN` 1099 · `quakeVolcano` 1100 · `faults` 1124 · `distToSeg` 1134 · `wxSevere` 1137 · `evStep` 1170 · `evRun` 1199 · `climResearchK` 1245 · `struck` 1246 · `CLMASK` 1250 · `climMasks` 1251 · `drawWorldRows` 1274 · `drawImgPart` 1285 · `CAP_EDGE` 1290 · `capEdge` 1291 · `drawWorldCap` 1305 · `CLIMV` 1319 · `drawClimateLayer` 1321 · `drawClimateLabels` 1342 · `WX_COL` 1355 · `drawWeather` 1357 · `drawRain` 1399 · `drawSnow` 1408 · `drawHurricane` 1417 · `drawTwister` 1433 · `drawBolt` 1453 · `onScr` 1463 · `drawVolcCones` 1468 · `drawEruption` 1502 · `drawLava` 1533 · `drawFire` 1557 · `drawFlood` 1586 · `drawQuake` 1615 · `shakeOn` 1636 · `quakeShake` 1637 · `drawMeteorIn` 1646 · `drawMeteorAfter` 1654 · `DRY_PAT` 1666 · `drawDrought` 1667 · `drawDisasters` 1684 · `drawAurora` 1709 · `PHONE_BAR` 1727 · `placeBadges` 1728 · `updateSeason` 1738 · `showForecast` 1754 · `portFrozenHere` 1784 · `dirWord` 1785 · `k` 1785 · `toggleClimateMap` 1786 · `climSaveObj` 1789 · `climLoadObj` 1793 · `sowSeason` 1810 · `carHalt` 1815 · `climRemote` 1822
 
 ## 30. `js/30-tutorial.js`
 
@@ -590,12 +590,12 @@ Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, M
 - line 291: starting a multiplayer game (from New map): host one, or join one with a code
 - line 343: the host: snapshots out, orders in
 - line 375: Rivals: two whole players
-- line 730: the friend: lay the host's world over this one
-- line 807: the friend's orders
+- line 733: the friend: lay the host's world over this one
+- line 810: the friend's orders
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 67 · `mpOnData` 71 · `mpPeerOpts` 80 · `MP_NETERR` 86 · `mpUp` 88 · `mpWire` 93 · `mpDrop` 104 · `mpPeer` 114 · `mpDial` 156 · `mpWatch` 167 · `mpConnect` 194 · `mpAwake` 225 · `mpBanner` 232 · `mpLost` 240 · `mpStart` 249 · `mpCodeShown` 266 · `mpJoinScreen` 267 · `mpStatusText` 273 · `mpStatus` 274 · `mpWaitingRoom` 275 · `mpSetup` 292 · `mpHostSetup` 301 · `mpJoinSetup` 319 · `mpJoin` 330 · `mpHost` 337 · `mpSnapshot` 344 · `mpLiveSave` 358 · `MP_DROP` 359 · `mpClean` 360 · `mpLive` 361 · `mpHostTick` 367 · `RIV` 383 · `rivals` 384 · `runsOf` 385 · `eachRun` 386 · `aiRelease` 387 · `setTileTo` 395 · `mirrorBuildings` 407 · `rivDestroyed` 425 · `loseUnits` 433 · `myUnits` 437 · `realmSummary` 438 · `rivWorldMsg` 446 · `rivRealmMsg` 461 · `rivApplyRealm` 470 · `rivApplyWorld` 506 · `rivTick` 538 · `rivStart` 547 · `rivSyncWars` 575 · `rivOnWar` 584 · `RIV_HELD` 593 · `rivGiveBack` 594 · `rivOffer` 601 · `rivOnOffer` 615 · `rivOnAnswer` 635 · `mpOnMsg` 654 · `mpPickNation` 722 · `mpApply` 731 · `mpLight` 754 · `toGuestView` 779 · `MP_ORDERS` 809 · `MP_HOST_ONLY` 812 · `mpRef` 813 · `mpDeref` 823 · `MP_FN` 833 · `mpWrap` 834 · `mpRunCmd` 857
+`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 67 · `mpOnData` 71 · `mpPeerOpts` 80 · `MP_NETERR` 86 · `mpUp` 88 · `mpWire` 93 · `mpDrop` 104 · `mpPeer` 114 · `mpDial` 156 · `mpWatch` 167 · `mpConnect` 194 · `mpAwake` 225 · `mpBanner` 232 · `mpLost` 240 · `mpStart` 249 · `mpCodeShown` 266 · `mpJoinScreen` 267 · `mpStatusText` 273 · `mpStatus` 274 · `mpWaitingRoom` 275 · `mpSetup` 292 · `mpHostSetup` 301 · `mpJoinSetup` 319 · `mpJoin` 330 · `mpHost` 337 · `mpSnapshot` 344 · `mpLiveSave` 358 · `MP_DROP` 359 · `mpClean` 360 · `mpLive` 361 · `mpHostTick` 367 · `RIV` 383 · `rivals` 384 · `runsOf` 385 · `eachRun` 386 · `aiRelease` 387 · `setTileTo` 395 · `mirrorBuildings` 407 · `rivDestroyed` 425 · `loseUnits` 433 · `myUnits` 437 · `realmSummary` 438 · `rivWorldMsg` 446 · `rivRealmMsg` 461 · `rivApplyRealm` 470 · `rivApplyWorld` 506 · `rivTick` 538 · `rivStart` 547 · `rivSyncWars` 575 · `rivOnWar` 584 · `RIV_HELD` 593 · `rivGiveBack` 594 · `rivOffer` 601 · `rivOnOffer` 615 · `rivOnAnswer` 635 · `mpOnMsg` 654 · `mpPickNation` 725 · `mpApply` 734 · `mpLight` 757 · `toGuestView` 782 · `MP_ORDERS` 812 · `MP_HOST_ONLY` 815 · `mpRef` 816 · `mpDeref` 826 · `MP_FN` 836 · `mpWrap` 837 · `mpRunCmd` 860
 
 ## 33. `js/33-tech-tree.js`
 
@@ -696,14 +696,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 104: the ready-made world
-- line 203: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 222: the lab bar
-- line 260: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 105: the ready-made world
+- line 204: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 223: the lab bar
+- line 261: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 96 · `LAB` 97 · `labSpeed` 98 · `labBuildOK` 99 · `labCmdOK` 100 · `labUiOK` 101 · `labNo` 102 · `labTech` 105 · `labGrow` 111 · `labSettle` 119 · `labPlace` 121 · `labTroops` 137 · `labCars` 138 · `labNear` 139 · `labNearWar` 141 · `labMeet` 149 · `labMoods` 150 · `g_op` 151 · `labForts` 153 · `labSecond` 161 · `labDisaster` 188 · `labEvent` 194 · `labNextAge` 195 · `labStart` 204 · `labBar` 223 · `labMarks` 248 · `LABLOG` 261 · `labLog` 262 · `labClock` 263 · `labReport` 271 · `labBugDialog` 279 · `labBugSend` 286
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 97 · `LAB` 98 · `labSpeed` 99 · `labBuildOK` 100 · `labCmdOK` 101 · `labUiOK` 102 · `labNo` 103 · `labTech` 106 · `labGrow` 112 · `labSettle` 120 · `labPlace` 122 · `labTroops` 138 · `labCars` 139 · `labNear` 140 · `labNearWar` 142 · `labMeet` 150 · `labMoods` 151 · `g_op` 152 · `labForts` 154 · `labSecond` 162 · `labDisaster` 189 · `labEvent` 195 · `labNextAge` 196 · `labStart` 205 · `labBar` 224 · `labMarks` 249 · `LABLOG` 262 · `labLog` 263 · `labClock` 264 · `labReport` 272 · `labBugDialog` 280 · `labBugSend` 287
 
 ## 40. `js/40-water.js`
 

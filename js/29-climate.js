@@ -489,9 +489,9 @@ function disStart(k, w, at) {
   const d = { id: ++CL.seq, k, w, st: 'warn', t0: game.time };
   const wn = WORLDS[w].name, Wn = wn[0].toUpperCase() + wn.slice(1);
   if (k === 'volcano') {
-    const V = volcanoes().sort((a, b) => volcDist(a) - volcDist(b))[Math.random() < 0.7 ? 0 : (Math.random() * volcanoes().length) | 0];
+    const V = at ? volcanoes().slice().sort((a, b) => Math.hypot(a.x - at.x, a.y - at.y) - Math.hypot(b.x - at.x, b.y - at.y))[0] : volcanoes().sort((a, b) => volcDist(a) - volcDist(b))[Math.random() < 0.7 ? 0 : (Math.random() * volcanoes().length) | 0];
     if (!V) return;
-    Object.assign(d, { x: V.x, y: V.y, r: 45, name: V.name, at: game.time + 120 + Math.random() * 180 });
+    Object.assign(d, { x: V.x, y: V.y, r: 45, name: V.name, vk: V.kind || null, vi: volcAll().indexOf(V), at: game.time + (at && at.soon ? at.soon : 120 + Math.random() * 180) });
     disTell(d, `🌋 ${V.name} is smoking`, `Smoke and small tremors round <b>${V.name}</b>. It may erupt within minutes: lava will run down its slopes and ash will fall downwind. Don't build on its slopes.`);
   } else if (k === 'quake') {
     const p = quakeSpot(w);
@@ -570,7 +570,8 @@ function disStrike(d) {
     const nat = climHurtNations(d.x, d.y, d.r, 0.08);
     d.shake = t;
     const rup = quakeRupture(d);                   // v97: a big one breaks the surface (a ridge or a rift), and may lay bare a vein
-    notify(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.${rup ? ' ' + rup : ''}`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+    const nv = quakeVolcano(d);                    // v102: now and then a new volcano rises where it struck
+    notify(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.${rup ? ' ' + rup : ''}${nv ? ' ' + nv : ''}`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
     if (d.w === 0 && biome[idx(clamp(Math.floor(d.x), 0, W - 1), clamp(Math.floor(d.y), 0, H - 1))] === OCEAN && d.mag >= 6.8) disStart('tsunami', 0, { x: d.x, y: d.y });
   } else if (d.k === 'flood' || d.k === 'tsunami') {
     floodStrike(d);
@@ -608,8 +609,139 @@ const windDir = y => (latOf(y) < 30 || latOf(y) > 60 ? -1 : 1);   // which way t
 
 // ---- volcanoes: a few on the home map, where real ones are: chains along coasts and ranges, a hot spot or two at sea ----
 let VOLC = null;
+// ---- v102 (owner, 2026-12-07): on maps made from now on (VOLC_NEW) volcanoes are part of the land itself, of four kinds,
+// where real ones stand: tall cones and calderas on the mountain ranges along the fault lines near the coast (as on the
+// Pacific's ring of fire), cinder cones scattered round them and along the faults, lava shields over hot spots, out on
+// islands where there are any (as Hawaii). Owner: "include all of them in different capacities ... make them make sense
+// geographically ... exercise your own discretion"; with the extras: old lava channels down each volcano show where lava
+// will run, and the ground round them holds stone, iron or gold. Older maps keep their own (unseen) volcanoes, but a quake
+// may now and then raise a new cinder cone (owner: "a small chance they can appear with an earthquake"). (AI's numbers.)
+const VKIND = {
+  strato:  { name: 'cone', R: 7, wide: 1.0 },      // A: a tall cone, snow on its top
+  caldera: { name: 'caldera', R: 7.5, wide: 1.0 }, // B: a ring of peaks round a crater lake
+  shield:  { name: 'lava shield', R: 9.5, wide: 1.0 },   // C: a broad low dome of black basalt
+  cinder:  { name: 'cinder cone', R: 3.6, wide: 2.3 },   // D: a small black cone in a field of ash
+};
+const VNAMES = ['Mount Kessra', 'Mount Ombru', 'Tarrovan', 'Mount Velik', 'Skarhold', 'Mount Ashlar', 'Pyrrha', 'Mount Calder', 'Emberfell', 'Cinderhal', 'Mount Oro', 'Basalt Crown', 'Mount Sere', 'Ashfen', 'Mount Ilun'];
+let VGEN = [];                                     // home's volcanoes on a new map (made with the terrain, the same after a reload)
+let VPART = null, VROLE = null;                    // home, tile by tile: which volcano (index + 1) and what part of it
+const VR_CORE = 1, VR_CRATER = 2, VR_TONGUE = 3, VR_ASH = 4, VR_SULPH = 5, VR_APRON = 6;
+// a volcano's own measure of how far a tile is from its summit: its outline is uneven, never a perfect circle
+function volcGeom(V, x, y) {
+  const dx = x - V.cx, dy = y - V.cy, a = Math.atan2(dy, dx), s = V.seed;
+  const wob = 1 + 0.07 * Math.sin(2 * a + s * 2.1) + 0.07 * Math.sin(3 * a + s) + 0.06 * Math.sin(5 * a + s * 1.7) + 0.05 * Math.sin(7 * a + s * 0.3);   // (each volcano its own shape)
+  return { r: Math.hypot(dx, dy) / wob + (hash2(x, y, 31 + s) - 0.5) * 0.5, a };
+}
+// shape a volcano into the land: its slopes become mountain (nothing is built there), raised into a cone so lava runs down
+// it; its old lava channels run on past its foot (the danger zone); a cinder cone's ash and sulphur lie round it
+function volcStamp(V, k) {
+  const K = VKIND[V.kind], R = V.R, reach = Math.ceil(R * 2.2) + 2;
+  if (!VPART) { VPART = new Int16Array(N); VROLE = new Uint8Array(N); }
+  const top = mtnLevel + (maxElev - mtnLevel) * (V.kind === 'shield' ? 0.45 : V.kind === 'cinder' ? 0.35 : 0.85);
+  const core = V.kind === 'shield' ? R * 0.62 : R;
+  for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+    const x = V.cx + dx, y = V.cy + dy;
+    if (!inb(x, y)) continue;
+    const i = idx(x, y);
+    if (!isLand(i) || biome[i] === POLAR || biome[i] === ICE || VPART[i] && VPART[i] !== k + 1) continue;
+    const { r } = volcGeom(V, x, y);
+    let role = 0;
+    if (r < core) role = (V.kind === 'caldera' ? r < 3.2 : r < 1.1) ? VR_CRATER : VR_CORE;
+    else if (V.kind === 'shield' && r < R) role = VR_APRON;
+    else if (V.kind === 'cinder' && r < R * K.wide) role = hash2(x, y, 8 + V.seed) < 1 - (r - core) / (R * K.wide - core) ? (r < core + 0.8 && hash2(x, y, 7) < 0.3 ? VR_SULPH : VR_ASH) : 0;
+    if (!role) continue;
+    VPART[i] = k + 1; VROLE[i] = role;
+    if (role === VR_CORE || role === VR_CRATER) {
+      biome[i] = MOUNTAIN;
+      const h = role === VR_CRATER && V.kind === 'caldera' ? 0.55 : 1 - clamp(r / core, 0, 1) * 0.9;
+      elev[i] = Math.max(elev[i] * 0.2 + top * 0.8 * h + mtnLevel * 0.2 * (1 - h), mtnLevel + 1e-4);
+      if (role === VR_CRATER && V.kind !== 'caldera') elev[i] = top * 1.02;   // the vent: lava starts here and runs down
+    }
+  }
+  V.ch.forEach((ang, c) => {                       // the old lava flows: thin streaks down the slopes, on past the foot, of
+    const len = core + R * (0.3 + hash2(c, 1, V.seed * 100) * 0.35), ph = hash2(c, 2, V.seed * 100) * 6.283;   // different lengths, each wandering its own way
+    for (let s = core * 0.3; s < len; s += 0.35) {
+      const a = ang + 0.12 * Math.sin(s * 0.7 + ph) + 0.06 * Math.sin(s * 1.9 + ph * 2), x = V.cx + Math.cos(a) * s, y = V.cy + Math.sin(a) * s;
+      const lobe = s > len - 1.5 && hash2(c, 3, V.seed * 100) < 0.5;   // sometimes it spreads a little where it stopped
+      for (const [ox, oy] of lobe ? [[0, 0], [1, 0], [0, 1]] : [[0, 0]]) {
+        const tx = Math.round(x) + ox, ty = Math.round(y) + oy;
+        if (!inb(tx, ty)) continue;
+        const i = idx(tx, ty);
+        if (!isLand(i) || biome[i] === POLAR || VPART[i] && VPART[i] !== k + 1 || VROLE[i] === VR_CRATER) continue;
+        if (VROLE[i] !== VR_TONGUE) elev[i] -= 0.006;   // a channel: lava finds it first
+        VPART[i] = k + 1; VROLE[i] = VR_TONGUE;   // (on the slopes it stays mountain; past the foot, open ground)
+      }
+    }
+  });
+}
+// make the volcanoes of a new home map (from generateTerrain, after the landmasses; hash dice only, so nothing else moves)
+function volcGen() {
+  VGEN = []; VPART = null; VROLE = null;
+  if (WORLD || !VOLC_NEW) return;
+  FAULTS = null;
+  const F = faults(), nearFault = (x, y) => Math.min(...F.map(f => distToSeg(x, y, f)));
+  const dSea = new Uint8Array(N).fill(255), q = [];   // how far each land tile is from the sea (to 40)
+  for (let i = 0; i < N; i++) if (biome[i] === OCEAN) { dSea[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = (i / W) | 0; if (dSea[i] >= 40) continue; for (const [dx, dy] of DIRS4) { if (!inb(x + dx, y + dy)) continue; const j = idx(x + dx, y + dy); if (dSea[j] === 255 && isLand(j)) { dSea[j] = dSea[i] + 1; q.push(j); } } }
+  const lmSize = {};
+  for (let i = 0; i < N; i++) if (isLand(i)) lmSize[landmass[i]] = (lmSize[landmass[i]] || 0) + 1;
+  const far = (x, y, d) => VGEN.every(V => Math.hypot(V.cx - x, V.cy - y) > d);
+  const add = (kind, x, y) => {
+    const s = hash2(x, y, SEED + 4242) * 6.283, n = (kind === 'cinder' ? 1 : 2) + Math.floor(hash2(x, y, SEED + 4243) * (kind === 'shield' ? 3 : 2));
+    const ch = []; let a0 = s;                    // unevenly spaced round the summit, never a neat star
+    for (let c = 0; c < n; c++) { ch.push(a0); a0 += 1.1 + hash2(c, x, y) * (6.283 / n * 1.4); }
+    VGEN.push({ kind, cx: x, cy: y, x: x + 0.5, y: y + 0.5, i: idx(x, y), R: VKIND[kind].R * (0.9 + hash2(x, y, SEED + 4244) * 0.25), seed: s, ch, name: VNAMES[VGEN.length % VNAMES.length] });
+  };
+  // A and B: the highest peaks of the ranges along the faults, near enough to the sea (an arc), well apart
+  const peaks = [];
+  for (let y = 4; y < H - 4; y += 3) for (let x = 4; x < W - 4; x += 3) {
+    const i = idx(x, y);
+    if (biome[i] !== MOUNTAIN || dSea[i] > 38 || dSea[i] < 5) continue;
+    const f = nearFault(x, y);
+    if (f > 34) continue;
+    peaks.push([x, y, elev[i] - f * 0.004]);
+  }
+  peaks.sort((a, b) => b[2] - a[2]);
+  for (const [x, y] of peaks) { if (VGEN.length >= 5) break; if (far(x, y, 46)) add(hash2(x, y, SEED + 4245) < 0.35 ? 'caldera' : 'strato', x, y); }
+  if (VGEN.length < 2) {                           // no ranges along the faults: the highest coastal peaks
+    const alt = [];
+    for (let y = 4; y < H - 4; y += 3) for (let x = 4; x < W - 4; x += 3) { const i = idx(x, y); if (biome[i] === MOUNTAIN && dSea[i] >= 5 && dSea[i] <= 38) alt.push([x, y, elev[i]]); }
+    alt.sort((a, b) => b[2] - a[2]);
+    for (const [x, y] of alt) { if (VGEN.length >= 3) break; if (far(x, y, 46)) add('strato', x, y); }
+  }
+  const arcs = VGEN.length;
+  // C: hot spots: the middle of an island (a landmass well smaller than the main ones), else lowland far from any fault
+  const isl = Object.keys(lmSize).map(Number).filter(m => lmSize[m] >= 140 && lmSize[m] < 7000).sort((a, b) => hash2(a, 1, SEED + 4246) - hash2(b, 1, SEED + 4246));
+  for (const m of isl) {
+    if (VGEN.length - arcs >= 2) break;
+    let best = -1, bd = -1;
+    for (let i = 0; i < N; i += 2) if (landmass[i] === m && biome[i] !== POLAR && dSea[i] > bd) { bd = dSea[i]; best = i; }
+    if (best >= 0 && bd >= 5 && far(best % W, (best / W) | 0, 30)) add('shield', best % W, (best / W) | 0);
+  }
+  if (VGEN.length === arcs) {
+    for (let t = 0; t < 400; t++) {
+      const x = 10 + Math.floor(hash2(t, 2, SEED + 4247) * (W - 20)), y = 10 + Math.floor(hash2(t, 3, SEED + 4247) * (H - 20)), i = idx(x, y);
+      if (isLand(i) && biome[i] !== MOUNTAIN && biome[i] !== POLAR && dSea[i] >= 10 && nearFault(x, y) > 60 && far(x, y, 50)) { add('shield', x, y); break; }
+    }
+  }
+  // D: cinder cones round the tall volcanoes and along the faults, on lower ground
+  const base = VGEN.slice(0, arcs);
+  for (const [k, V] of base.entries()) {
+    const n = 1 + Math.floor(hash2(k, 5, SEED + 4248) * 3);
+    for (let c = 0; c < n; c++) {
+      const a = hash2(k, c, SEED + 4249) * 6.283, d = 13 + hash2(c, k, SEED + 4250) * 12, x = Math.round(V.cx + Math.cos(a) * d), y = Math.round(V.cy + Math.sin(a) * d);
+      if (!inb(x, y)) continue;
+      const i = idx(x, y);
+      if (isLand(i) && biome[i] !== MOUNTAIN && biome[i] !== POLAR && dSea[i] >= 3 && far(x, y, 10) && VGEN.length < 12) add('cinder', x, y);
+    }
+  }
+  for (const [k, V] of VGEN.entries()) volcStamp(V, k);
+}
+// the volcanoes there are: a new map's own and any a quake has raised; an older map keeps its old (unseen) ones
 function volcanoes() {
   if (VOLC) return VOLC;
+  const born = (CL.born || []).map(V => V);
+  if (VOLC_NEW) return (VOLC = VGEN.concat(born));
   VOLC = [];
   return onWorld(0, () => {
     const B = 70, names = ['Mount Kessra', 'Mount Ombru', 'Tarrovan', 'Mount Velik', 'Skarhold', 'Mount Ashlar', 'Pyrrha', 'Mount Calder', 'Emberfell'];
@@ -624,8 +756,64 @@ function volcanoes() {
       VOLC.push({ i: best, x: best % W + 0.5, y: ((best / W) | 0) + 0.5, name: names[VOLC.length % names.length] });
       if (VOLC.length >= 9) break;
     }
+    VOLC.push(...born);
     return VOLC;
   });
+}
+// the colour of a volcano's tile on the map (from tileColor; the land's own colour comes in as c)
+function volcTileColor(i, c, asRole) {
+  const k = VPART[i] - 1, V = volcAll()[k], role = asRole || VROLE[i];
+  if (!V) return c;
+  const x = i % W, y = (i / W) | 0, { r, a } = volcGeom(V, x, y), K = V.kind, H2 = s => hash2(x, y, s + V.seed * 10);
+  const lit = 0.5 + 0.5 * Math.cos(a + 2.36);       // lit from the upper left
+  const shade = (col, s) => col.map(v => Math.min(255, Math.max(0, Math.round(v * s))));
+  if (role === VR_TONGUE) {                        // old lava: a darker streak down the slopes, then dark basalt fading into the ground
+    const core = K === 'shield' ? V.R * 0.62 : V.R, rock = mix([70, 62, 58], [52, 46, 44], H2(1));
+    if (biome[i] === MOUNTAIN && r < core) return mix(volcTileColor(i, c, VR_CORE), rock, 0.5);   // (the slope's own colour, darker)
+    return mix(c, rock, clamp(0.85 - (r - core) / (V.R * 0.7) * 0.5, 0.35, 0.85));
+  }
+  if (role === VR_ASH) return mix(c, mix([70, 64, 62], [96, 90, 80], H2(2)), 0.55 + 0.4 * (1 - r / (V.R * VKIND.cinder.wide)));
+  if (role === VR_SULPH) return mix([222, 200, 70], [196, 170, 50], H2(3));
+  if (role === VR_APRON) return shade(mix([84, 80, 82], [74, 76, 70], r / V.R), 0.9 + 0.15 * lit * (1 - r / V.R) + (H2(4) - 0.5) * 0.1);
+  if (K === 'strato') {
+    if (role === VR_CRATER) return [48, 40, 38];
+    if (r < 1.9) return mix([168, 154, 140], [120, 108, 98], 1 - lit);
+    const gully = Math.sin(a * 9 + V.seed) > 0.75 ? 0.82 : 1;
+    let col = mix([150, 136, 124], [92, 84, 78], r / V.R);
+    const snow = 2.6 + 1.8 * Math.max(0, Math.sin(a * 6 + V.seed)) * (0.6 + 0.4 * Math.sin(a * 2.3));
+    if (r < snow && !worldPal()) col = mix([238, 242, 247], col, Math.max(0, (r - 1.9) / (snow - 1.9) * 0.7));
+    return shade(col, (0.75 + 0.45 * lit) * gully);
+  }
+  if (K === 'caldera') {
+    if (role === VR_CRATER) return mix([70, 150, 160], [40, 110, 130], clamp(r / 3.2, 0, 1));
+    if (r < 4.2) return mix([170, 156, 140], [110, 98, 90], 1 - lit);
+    return shade(mix([112, 100, 92], [100, 96, 84], (r - 4.2) / (V.R - 4.2)), 0.8 + 0.38 * lit * (1 - (r - 4.2) / (V.R - 4.2)));
+  }
+  if (K === 'shield') {
+    if (role === VR_CRATER) return [30, 26, 26];
+    return shade(mix([86, 80, 82], [72, 72, 68], r / V.R), 0.85 + 0.25 * lit * (1 - r / V.R) + (H2(5) - 0.5) * 0.12);
+  }
+  if (role === VR_CRATER) return [26, 22, 22];      // cinder
+  return shade(mix([84, 74, 72], [52, 46, 46], 1 - lit), 0.9 + (H2(6) - 0.5) * 0.2);
+}
+// every volcano that is part of the land, in the order VPART numbers them: a new map's own, then those a quake raised
+const volcAll = () => (VOLC_NEW ? VGEN : []).concat(CL.born || []);
+// a volcano's own deposits round its foot: pumice and obsidian (stone), iron in basalt, gold by a caldera; and nothing
+// left on its slopes (from generateWorld, after the scattered deposits; hash dice only)
+function volcDeposits() {
+  if (WORLD || !VPART) return;
+  for (const dp of deposits) if (dp.tiles.some(t => VPART[t] && (VROLE[t] === VR_CORE || VROLE[t] === VR_CRATER || VROLE[t] === VR_TONGUE))) {
+    dp.tiles = dp.tiles.filter(t => { const off = VPART[t] && (VROLE[t] === VR_CORE || VROLE[t] === VR_CRATER || VROLE[t] === VR_TONGUE); if (off) depositOf[t] = -1; return !off; });
+  }
+  for (const [k, V] of volcAll().entries()) {
+    if (hash2(k, 9, SEED + 4251) > 0.8) continue;
+    const roll = hash2(k, 10, SEED + 4251);
+    const type = V.kind === 'caldera' ? (roll < 0.45 ? 'gold' : 'stone') : V.kind === 'shield' ? 'iron' : V.kind === 'cinder' ? (roll < 0.5 ? 'iron' : 'stone') : 'stone';
+    const a = hash2(k, 11, SEED + 4251) * 6.283, d = V.R * (V.kind === 'cinder' ? 1.4 : 1.15), sx = Math.round(V.cx + Math.cos(a) * d), sy = Math.round(V.cy + Math.sin(a) * d);
+    const ok = j => isLand(j) && biome[j] !== POLAR && biome[j] !== OCEAN && depositOf[j] < 0 && !(VPART[j] && (VROLE[j] === VR_CORE || VROLE[j] === VR_CRATER || VROLE[j] === VR_TONGUE)) && !building[j];
+    if (!inb(sx, sy) || !ok(idx(sx, sy))) continue;
+    addDeposit(type, growBlob(sx, sy, 6 + Math.floor(hash2(k, 12, SEED + 4251) * 7), ok));
+  }
 }
 const oceanNearR = (i, r) => { const x = i % W, y = (i / W) | 0; for (let a = 0; a < 16; a++) { const nx = Math.round(x + Math.cos(a / 16 * 6.283) * r), ny = Math.round(y + Math.sin(a / 16 * 6.283) * r); if (inb(nx, ny) && biome[idx(nx, ny)] === OCEAN) return true; } return false; };
 function volcDist(V) { let bd = 1e9; for (const c of game.countries) if (c.alive && Number.isFinite(c.lx)) bd = Math.min(bd, Math.hypot(c.lx - V.x, c.ly - V.y)); return bd; }
@@ -645,6 +833,10 @@ function volcFlow(d) {
       if (!inb(nx, ny)) continue;
       const j = idx(nx, ny);
       if (F.seen.has(j) || !isLand(j) || biome[j] === POLAR || elev[j] > elev[i] + 0.004) continue;   // downhill (or nearly level)
+      if (d.vi >= 0 && VPART && VPART[j] === d.vi + 1 && VROLE[j] === VR_CORE) {   // (v102) on its own slopes lava keeps to the channels; only round the vent may it cross the open slope
+        const V = volcAll()[d.vi];
+        if (!V || Math.hypot(nx - V.cx, ny - V.cy) > Math.max(2, V.R * 0.35)) continue;
+      }
       F.seen.add(j); F.front.push(j);
     }
   }
@@ -821,6 +1013,7 @@ function climEdits(w) {
   onWorld(w, () => {
     for (const [w2, x, y, R] of CL.craters) if (w2 === w) stampCraterQuiet(x, y, R);
     for (const [w2, i, b, v, until] of CL.landEd) if (w2 === w) { biome[i] = b; if (!w && v && (!until || until > game.time)) climScarRaw(i, v); }
+    if (!w) (CL.born || []).forEach((V, j) => volcStamp(V, (VOLC_NEW ? VGEN.length : 0) + j));   // volcanoes a quake raised (v102)
     for (const [w2, type, tiles] of CL.deps) if (w2 === w) { const ft = tiles.filter(t => depositOf[t] < 0); if (ft.length) addDeposit(type, ft); }
     if (!w) VOLC = null, COAST = null;
     if (terrainCtx) paintTerrain();
@@ -898,6 +1091,34 @@ function quakeRupture(d) {
     }
     if (!changed && !vein) return '';
     return `The fault broke the ground open: ${kind === 'ridge' ? 'a new ridge of rock has been pushed up' : 'the ground has dropped into a long rift'} along it${hit ? ` (${hit} building${hit > 1 ? 's' : ''} on the break damaged)` : ''}.${vein}`;
+  });
+}
+// v102 (owner: "there is a small chance they can appear with an earthquake", on any map, older ones too): a strong quake at
+// home may open a new vent nearby, as Paricutin rose out of a Mexican cornfield in 1943 after weeks of tremors: a cinder
+// cone in open country (never on buildings, roads or a town), which erupts soon after. (AI's numbers: VBORN.)
+const VBORN = { minMag: 6, chance: 0.06, near: 25, soon: 40 };
+function quakeVolcano(d) {
+  if (d.w || d.mag < VBORN.minMag || Math.random() > VBORN.chance || (CL.born || []).length >= 6) return '';
+  return onWorld(0, () => {
+    const used = new Set(volcanoes().map(V => V.name)), name = VNAMES.find(n => !used.has(n)) || 'Mount Nova';
+    for (let t = 0; t < 60; t++) {
+      const a = Math.random() * 6.283, r = 4 + Math.random() * VBORN.near, x = Math.round(d.x + Math.cos(a) * r), y = Math.round(d.y + Math.sin(a) * r);
+      if (!inb(x, y) || volcanoes().some(V => Math.hypot(V.x - x, V.y - y) < 14)) continue;
+      const i = idx(x, y);
+      if (!isLand(i) || biome[i] === MOUNTAIN || biome[i] === POLAR) continue;
+      let clear = true;
+      for (let dy = -6; dy <= 6 && clear; dy++) for (let dx = -6; dx <= 6 && clear; dx++) { if (!inb(x + dx, y + dy)) { clear = false; break; } const j = idx(x + dx, y + dy); if (dx * dx + dy * dy <= 36 && (building[j] || NET[j] || WBLK[j] || !isLand(j))) clear = false; }
+      if (!clear) continue;
+      const s = Math.random() * 6.283, V = { kind: 'cinder', cx: x, cy: y, x: x + 0.5, y: y + 0.5, i, R: VKIND.cinder.R * (0.9 + Math.random() * 0.25), seed: s, ch: [s, s + 2.4, s + 4.1], name, born: game.time };
+      if (!CL.born) CL.born = [];
+      CL.born.push(V);
+      volcStamp(V, volcAll().length - 1);
+      for (let dy = -10; dy <= 10; dy++) for (let dx = -10; dx <= 10; dx++) if (inb(x + dx, y + dy)) repaintTile(idx(x + dx, y + dy));
+      VOLC = null; landVer++;
+      disStart('volcano', 0, { x: V.x, y: V.y, soon: VBORN.soon });
+      return `<b>The ground has split open in the fields nearby: a new volcano, ${name}, is rising out of it.</b> It will erupt soon.`;
+    }
+    return '';
   });
 }
 function faults() {
@@ -1240,45 +1461,50 @@ function drawBolt(q) {
 // ---------- v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters") ----------
 // (AI's choices throughout: shapes from the real thing, all drawn with the canvas, nothing heavy per tile when zoomed out)
 const onScr = (x, y, m) => x > -m && x < cw + m && y > -m && y < ch + m;
-// a volcano's mark on the home map once you're close enough: a small crater ring on its summit tile (never bigger than
-// about a tile, capped in pixels, and see-through, so nothing under it is hidden), a thread of steam while it sleeps, a
-// glow while it stirs and erupts. (v101: v97 drew a cone 4.6 tiles wide, solid, growing with the zoom, which covered the
-// land and buildings round it; the owner sent a screenshot: removed.)
+// the volcanoes in the land (v102; on a map made before, only those a quake raised): a thread of steam from each summit
+// while it sleeps; while it stirs and erupts, its crater (a cone), its lake (a caldera) or its channels (a shield) glow, tile
+// by tile on its own tiles, so it never covers anything but itself. (v101's small crater mark, and v97's big cone before
+// it, are gone: the owner didn't like either.)
 function drawVolcCones(z) {
-  if (WORLD || z < 2) return;
-  const now = performance.now() / 1000;
-  for (const V of volcanoes()) {
-    const [cx, cy] = toScreen(V.x + 0.5, V.y + 0.5), cr = Math.min(z * 0.55, 16);
-    if (!onScr(cx, cy, 60)) continue;
+  if (WORLD || !VPART || z < 1.2) return;
+  const now = performance.now() / 1000, all = volcAll();
+  for (const [k, V] of all.entries()) {
+    const [cx, cy] = toScreen(V.cx + 0.5, V.cy + 0.5);
+    if (!onScr(cx, cy, V.R * z * 2.5 + 40)) continue;
     const d = CL.dis.find(q => q.k === 'volcano' && q.w === 0 && q.st !== 'done' && Math.hypot(q.x - V.x, q.y - V.y) < 1.5);
-    const hot = d && d.st === 'on' ? 1 : d && d.st === 'warn' ? 0.45 : 0;
-    ctx.save();
-    if (hot) {                                     // heat over the summit
-      const pulse = 0.8 + 0.2 * Math.sin(now * 5), R = cr * 2.6;
-      const h = ctx.createRadialGradient(cx, cy, cr * 0.4, cx, cy, R);
-      h.addColorStop(0, `rgba(255,120,30,${0.4 * hot * pulse})`); h.addColorStop(1, 'rgba(255,60,10,0)');
-      ctx.fillStyle = h; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+    const hot = d && d.st === 'on' ? 1 : d && d.st === 'warn' ? 0.35 : 0;
+    if (!hot) {
+      if (z < 3) continue;
+      const u = Math.min(z, 10);
+      for (let n = 0; n < 3; n++) { const ph = (now * 0.12 + n / 3 + k * 0.17) % 1; ctx.fillStyle = `rgba(235,235,235,${0.2 * (1 - ph)})`; ctx.beginPath(); ctx.arc(cx + windDir(V.cy) * ph * u * 1.6, cy - ph * u * 3.2, u * (0.3 + ph * 0.6), 0, 6.283); ctx.fill(); }
+      continue;
     }
-    ctx.lineWidth = Math.max(1, cr * 0.22); ctx.strokeStyle = 'rgba(70,58,52,0.75)';   // the crater's rim
-    ctx.beginPath(); ctx.ellipse(cx, cy, cr, cr * 0.82, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(205,190,172,0.55)'; ctx.lineWidth = Math.max(0.8, cr * 0.1);
-    ctx.beginPath(); ctx.ellipse(cx, cy - cr * 0.06, cr * 0.98, cr * 0.8, 0, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
-    const f = ctx.createRadialGradient(cx, cy, 0, cx, cy, cr * 0.75);   // inside: dark, or molten
-    if (hot) { f.addColorStop(0, `rgba(255,246,170,${hot})`); f.addColorStop(0.5, `rgba(255,140,30,${0.9 * hot})`); f.addColorStop(1, 'rgba(120,24,0,0)'); }
-    else { f.addColorStop(0, 'rgba(26,22,20,0.55)'); f.addColorStop(1, 'rgba(48,40,36,0)'); }
-    ctx.fillStyle = f; ctx.beginPath(); ctx.ellipse(cx, cy, cr * 0.75, cr * 0.62, 0, 0, Math.PI * 2); ctx.fill();
-    if (!hot && z >= 3) {                          // a thread of steam even while it sleeps
-      for (let k = 0; k < 3; k++) { const ph = (now * 0.12 + k / 3) % 1; ctx.fillStyle = `rgba(235,235,235,${0.18 * (1 - ph)})`; ctx.beginPath(); ctx.arc(cx + windDir(V.y) * ph * cr * 1.5, cy - ph * cr * 3, cr * (0.25 + ph * 0.5), 0, Math.PI * 2); ctx.fill(); }
+    const reach = Math.ceil(V.R * 1.8) + 1, fl = 0.8 + 0.2 * Math.sin(now * 5);
+    ctx.save();
+    for (let dy = -reach; dy <= reach; dy++) for (let dx = -reach; dx <= reach; dx++) {
+      const x = V.cx + dx, y = V.cy + dy;
+      if (!inb(x, y)) continue;
+      const i = idx(x, y);
+      if (VPART[i] !== k + 1) continue;
+      const role = VROLE[i];
+      let col = null;
+      if (role === VR_CRATER) col = V.kind === 'caldera' ? mix([255, 214, 90], [210, 56, 12], clamp(volcGeom(V, x, y).r / 3.2 + (hash2(x, y, 4) - 0.5) * 0.3, 0, 1)) : [255, 200, 80];
+      else if (role === VR_TONGUE && V.kind === 'shield' && hot > 0.9) { const r = volcGeom(V, x, y).r; if (r < V.R * 1.2) col = mix([255, 232, 120], [232, 72, 12], clamp(r / (V.R * 1.2), 0, 1)); }
+      if (!col) continue;
+      const [sx, sy] = toScreen(x, y);
+      ctx.globalAlpha = (role === VR_CRATER ? 0.95 : 0.9) * (hot < 1 ? 0.55 : fl);
+      ctx.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`; ctx.fillRect(sx, sy, z + 0.6, z + 0.6);
     }
     ctx.restore();
   }
 }
 // an eruption: the ash column rising and bending downwind, lava bombs thrown out of the crater, lightning in the ash
 function drawEruption(d, sx, sy, z, now) {
-  const u = clamp(z, 2.2, 7), wd = windDir(d.y), on = d.st === 'on';   // (capped, so zoomed right in it doesn't fill the screen: v101)
+  const ash = d.vk === 'shield' ? 0.35 : d.vk === 'cinder' ? 0.65 : 1;   // (v102) a shield pours lava with little ash; a cone or a caldera blows a tall column
+  const u = clamp(z, 2.2, 7) * (d.vk === 'shield' ? 0.8 : 1), wd = windDir(d.y), on = d.st === 'on';   // (capped, so zoomed right in it doesn't fill the screen: v101)
   for (let k = 0; k < (on ? 16 : 8); k++) {        // the column (or, before it blows, a grey plume)
-    const ph = (now * (on ? 0.16 : 0.1) + k / (on ? 16 : 8)) % 1, rr = (1.2 + ph * (on ? 7.5 : 4)) * u;
-    const x = sx + wd * Math.pow(ph, 1.6) * (on ? 24 : 12) * u, y = sy - ph * (on ? 28 : 14) * u;
+    const ph = (now * (on ? 0.16 : 0.1) + k / (on ? 16 : 8)) % 1, rr = (1.2 + ph * (on ? 7.5 : 4) * ash) * u;
+    const x = sx + wd * Math.pow(ph, 1.6) * (on ? 24 : 12) * u * ash, y = sy - ph * (on ? 28 : 14) * u * ash;
     const g = ctx.createRadialGradient(x, y + rr * 0.3, rr * 0.1, x, y, rr);
     if (on) { g.addColorStop(0, `rgba(${ph < 0.25 ? '150,80,50' : '72,64,62'},${0.62 * (1 - ph)})`); g.addColorStop(1, 'rgba(50,46,46,0)'); }
     else { g.addColorStop(0, `rgba(150,148,146,${0.4 * (1 - ph)})`); g.addColorStop(1, 'rgba(150,148,146,0)'); }
@@ -1562,14 +1788,15 @@ function toggleClimateMap() { CLIMV = !CLIMV; toast(CLIMV ? '🌡 Climate map on
 // ---------- saving ----------
 function climSaveObj() {
   return { v: 1, t0: CL.t0, dis: CL.dis.filter(d => d.st !== 'done').map(d => ({ ...d, flow: null, burn: d.burn ? d.burn.slice(0, 300) : undefined, burnt: undefined, lava: undefined, tiles: undefined })),
-    next: CL.next, evNext: CL.evNext, landEd: CL.landEd, craters: CL.craters, deps: CL.deps, fx: CL.fx, seq: CL.seq, comet: CL.comet || 0 };
+    next: CL.next, evNext: CL.evNext, landEd: CL.landEd, craters: CL.craters, deps: CL.deps, fx: CL.fx, seq: CL.seq, comet: CL.comet || 0, born: CL.born && CL.born.length ? CL.born : undefined };
 }
 function climLoadObj(o) {
-  CL = { t0: 0, dis: [], next: 0, evNext: 0, landEd: [], craters: [], deps: [], fx: [], seq: 0, warned: {} };
+  CL = { t0: 0, dis: [], next: 0, evNext: 0, landEd: [], craters: [], deps: [], fx: [], seq: 0, warned: {}, born: [] };
   for (const k in WXS) delete WXS[k];
   SCAR = null; scarN = 0;
   if (!o) { CL.t0 = game.time; return; }       // a game saved before the climate came: its clock starts now, in spring
   Object.assign(CL, { t0: o.t0 || 0, dis: o.dis || [], next: o.next || 0, evNext: o.evNext || 0, landEd: o.landEd || [], craters: o.craters || [], deps: o.deps || [], fx: o.fx || [], seq: o.seq || 0, comet: o.comet || 0 });
+  CL.born = Array.isArray(o.born) ? o.born : [];   // volcanoes a quake raised (v102)
   for (const d of CL.dis) {                        // what was in the middle of happening carries on, or ends
     if (d.k === 'volcano' && d.st === 'on') d.st = 'done';
     if (d.k === 'fire') { d.burnt = []; if (!d.burn || !d.burn.length) d.st = 'done'; }

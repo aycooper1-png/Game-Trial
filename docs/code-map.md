@@ -787,6 +787,23 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   - **When you add a player action, add it to `MP_ORDERS`** (unless it is host-only), and check it works for the
     guest in both modes.
 
+### Volcanoes in the land (v102, `js/29-climate.js`)
+- `VOLC_NEW` (`js/03-world-mapgen.js`, beside `CLIM_NEW`; saved as `volcMap`; a Co-op guest takes the host's through
+  `hello` and localStorage `gt-volc-<room>`). `volcGen()` (end of `generateTerrain`, home only): `VGEN` (each `{ kind, cx, cy,
+  x, y, i, R, seed, ch, name }`, hash dice only), then `volcStamp(V, k)` for each: `VPART` (Int16, volcano index + 1) and
+  `VROLE` (`VR_CORE`, `VR_CRATER`, `VR_TONGUE`, `VR_ASH`, `VR_SULPH`, `VR_APRON`), biome MOUNTAIN on slopes and crater, `elev`
+  raised into a cone and lowered along the channels. `volcGeom(V, x, y)` (its uneven distance), `VKIND`, `VNAMES`.
+  `volcDeposits()` (in `generateWorld`, after the scattered deposits). `chooseSpawn` keeps away from them.
+- `volcAll()` = `VGEN` (new maps) + `CL.born` (quake-born, saved in the climate's save as `born`, re-stamped in `climEdits(0)`):
+  the order `VPART` numbers them. `volcanoes()` (what eruptions choose from): new maps `volcAll()`; older maps their old peaks
+  plus `CL.born`.
+- Colour: `tileColor` → `volcTileColor(i, c, asRole)` (home, `VPART[i]`). Drawing: `drawVolcCones(z)` (steam asleep; crater,
+  caldera lake and shield channels glowing tile by tile while it erupts), `drawEruption` (`d.vk`: ash by kind).
+- Eruption: `disStart('volcano', 0, at)` takes the volcano nearest `at` (`at.soon`: seconds to the eruption); `d.vi` (its
+  index in `volcAll()`); `volcFlow` keeps lava off the volcano's own slopes except its channels and round the vent.
+- Quake-born: `quakeVolcano(d)` from the quake's strike (`VBORN`: magnitude 6+, 6%, within 25 tiles, erupts after 40 s).
+- Test: `tests/r65volc.mjs`.
+
 ### The top bar on phones (v100, `style.css`)
 - The last `@media (max-width: 760px)` block of `style.css`: `#topbar .res.country` gets `order: 9` (after gold and power)
   and a two-row grid (flag; name; `#tb-badges` under it), `.lbl` font-size 0 (only `#country-count` shows); the power box

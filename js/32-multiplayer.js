@@ -698,6 +698,9 @@ function mpOnMsg(m) {
     toast('Reconnected: the host is back.');
     return;
   }
+  if (m.t === 'hello' && m.sv && !!m.sv.volcMap !== VOLC_NEW && params.get('join')) {   // (v102) the host's map has (or hasn't) the new volcanoes: ours the same
+    try { localStorage.setItem('gt-volc-' + params.get('join'), m.sv.volcMap ? '1' : '0'); location.reload(); return; } catch (e) { /* storage blocked: carry on */ }
+  }
   if (m.t === 'hello' && m.sv && !!m.sv.climMap !== CLIM_NEW && params.get('join')) {   // the host's map was made by the other rules: make ours the same way
     try { localStorage.setItem('gt-clim-' + params.get('join'), m.sv.climMap ? '1' : '0'); location.reload(); return; } catch (e) { /* storage blocked: carry on */ }
   }

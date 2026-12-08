@@ -47,6 +47,9 @@ let elev = new Float32Array(N), moist = new Float32Array(N), detail = new Float3
 // climate (2026-12-02): home maps made from now on (CLIM_NEW) lay out deserts and biomes by the climate bands; a game
 // saved before keeps its map exactly as it was (owner, answer 1b). A friend joining is told the host's (mpOnMsg, 'hello').
 const CLIM_NEW = (() => { try { const j = params.get('join'), v = j && localStorage.getItem('gt-clim-' + j); if (j && v != null) return v === '1'; } catch (e) { /* storage blocked */ } return RESUME ? !!RESUME.climMap : true; })();
+// volcanoes (v102): home maps made from now on (VOLC_NEW) have them in the land itself (volcGen); a game saved before keeps
+// its land as it was (owner: "don't bother with worlds already playing"). A friend joining is told the host's ('hello').
+const VOLC_NEW = (() => { try { const j = params.get('join'), v = j && localStorage.getItem('gt-volc-' + j); if (j && v != null) return v === '1'; } catch (e) { /* storage blocked */ } return RESUME ? !!RESUME.volcMap : true; })();
 let VEG = null;                                    // home's biome inside grassland, new maps only (VEG_NAME); null on older maps
 let oceanDist = new Uint8Array(N);
 let iceT = new Float32Array(N);          // 0 = inner face of the ice wall, 1 = outer edge
@@ -170,6 +173,7 @@ function generateTerrain() {
   if (newClim) climVegetation(dry.D, dryCut); else if (!WORLD) VEG = null;
 
   terrainFinish();
+  if (!WORLD) volcGen();                           // (v102) a new map's volcanoes, shaped into the land
 }
 // the layers worked out from the biomes: distance from land (ocean shading) and landmass ids
 function terrainFinish() {
@@ -222,7 +226,7 @@ function chooseSpawn() {
         tot++; if (biome[idx(x + dx, y + dy)] === GRASS) grass++;
       }
       // mostly "how much grass around", with a small nudge toward the exact centre
-      const score = grass / tot - (r / DISK.R) * 0.05 - (VEG && VEG_HARSH[VEG[idx(x, y)]] ? 0.3 : 0);   // (new maps: a temperate or savanna start)
+      const score = grass / tot - (r / DISK.R) * 0.05 - (VEG && VEG_HARSH[VEG[idx(x, y)]] ? 0.3 : 0) - (VGEN.some(V => Math.hypot(V.cx - x, V.cy - y) < V.R * 2.6 + 6) ? 0.5 : 0);   // (not at a volcano's foot)   // (new maps: a temperate or savanna start)
       if (score > bestScore) { bestScore = score; best = { x, y }; }
     }
     if (bestScore > 0.85) break;
@@ -367,6 +371,7 @@ function generateWorld() {
     }
   }
   rng = mainRng;
+  volcDeposits();                                  // (v102) the volcanoes' own stone, iron and gold; nothing on their slopes
 
   // your home country: claim the start circle, place the first settlement
   const home = newCountry({ res: { ...CFG.startResources } });

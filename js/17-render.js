@@ -40,6 +40,7 @@ function tileColor(i) {
     const h = clamp((elev[i] - mtnLevel) / (maxElev - mtnLevel + 1e-6), 0, 1), P = worldPal();
     c = P ? mix(P.mtn[0], P.mtn[1], clamp(h * 1.2 + (detail[i] - 0.5) * 0.5, 0, 1)) : mix(MT_LO, MT_HI, clamp(h * 1.2 + (detail[i] - 0.5) * 0.5, 0, 1));
   }
+  if (VPART && !WORLD && VPART[i]) c = volcTileColor(i, c);   // (v102) a volcano in the land
   if (SCAR && !WORLD && SCAR[i] && SCAR_COL[SCAR[i]]) { const P2 = SCAR_COL[SCAR[i]]; c = mix(P2[0], P2[1], clamp(detail[i] * 1.4 - 0.2, 0, 1)); }   // cooled lava, burnt forest
   const dep = depositOf[i];
   if (depVisible(dep)) {
