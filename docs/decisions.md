@@ -1670,3 +1670,25 @@ bother putting ones in, however, there is a small chance they can appear with an
   erupting 40 s later; at most 6.
 - v101's crater mark and v97's cone (both drawn over the map) are gone.
 
+## The graphics review (2026-12-08, v103)
+The owner asked for a review of **every** graphic by an "AI committee" that decides whether each can be improved or should be
+replaced, with proposals that are significant improvements, chosen by committee selection, shown side by side before
+anything is built. Answers: (1) "literally everything", but **settlements left out** (aliens too: parked); (2) **style A**
+(the current clean flat look made much better), with a **sample of style B** (detailed, shaded) to look at only; (3) the
+committee plan approved (3 reviewers per item: clarity at phone size, art quality, realism and consistency; designers
+redraw what 2 of 3 flag; 3 different judges compare old and new **blind**; kept only with 2 of 3 votes); (4) one big
+review at the end; (5) a numbered page, old and new side by side, the owner answers with numbers.
+- *What happened:* 121 items reviewed, 90 flagged and redrawn, 79 beat the original (72 unanimously): 75 drawings and 4
+  map changes (the land, roads/rails/bridges, army markers, Build menu kind icons). The review page (artifact
+  "Game graphics review", private to the owner) is the record.
+- **The owner picked 57** (numbers 1, 2, 3, 5–9, 11, 13, 14, 19–21, 23–27, 29–49, 51, 52, 54, 61–71, 73–75): derrick, trading post (not shown in the game), airport, fort, coal burner, mine rig, mining camp, missile silo, air defence, data centre, computer, radio telescope, radio array, great telescope, water recycler, granary, observatory, terraformer, bridge; the space-gear handcart, carriage, caravan, truck and electric truck; propeller plane, expedition boat, handcart, pack horse, carriage, caravan, rowboat, diesel freighter, self-driving hauler, wide-body freighter, jet, shuttle; soldier, the iron, steel and modern helmets; trees A, B, C (oak, grove, conifer); farm, irrigated farm, the wheat field on the map; the resource icons for wheat, wood, stone, iron, gold, oil, machine parts, silicon, hydrogen fuel, battery and uranium.
+  **Not picked** (left as they are): military base, machine-gun turret, port, reactor, nuclear weapon, launch pad,
+  telescope, ice melter, computer level 2, the people icon, the birch tree (treeD), the map rocks and iron ores, cobalt, and
+  **none of the four map changes** (land, roads, army markers, menu icons).
+- **Space gear (changes the round 18 look for these):** the space carriage and caravan are pulled by robot pack mules (a
+  sealed pod; a domed wagon), the space handcart's puller wears a suit, the space truck and electric truck are sealed rovers.
+  The owner picked them knowing the space porter and space horse proposals had lost (the page said so): those two keep the
+  round 18 glass helmets; the self-driving space hauler keeps its v-old buggy.
+- The iron helmet (Cavalry and Musketeers) is now a Norman nasal helm: the page warned it suits Cavalry better; picked.
+- The style B sample was for looking only: whether to do a set in it later is open.
+

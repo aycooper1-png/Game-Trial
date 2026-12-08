@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v102**).
+stand. It was checked against the code on 2026-12-03 (game version **v103**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v102**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-08, v102)**
+**Where things stand (2026-12-08, v103)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v102**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds. After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page). After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -305,7 +305,7 @@ https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your sav
 - **Roads:** tap a road (zoomed in) and it lights up green: **Expand** adds a lane (up to a three-lane highway, half a stone a tile per lane), **Delete** removes it. A deleted road between settlements doesn't come back until you rebuild it from either settlement's card; a road out to a building gives back half its stone. A C.A.I.S. with Road restructuring and at least 75% of the power may take away little-used roads that have a way round.
 - **Resource buildings** can only be placed where they have something to harvest that no other collector (even one still being built) already claims; farms need green land or desert. A collector left with nothing to work gets a red **!**. **Desert fields** spread three times more slowly and give half the wheat (terraforming turns them green).
 - **Bridges** (tap one): a basic bridge takes road haulers or trains, not both at once: they take turns (whoever has waited 20 s goes next), and both give way to troops, who pause every 20 s to let the others across. **Upgrade** it (its stone again, plus 2 iron a tile) and everything crosses at once, both ways. **Connect to road** lays a road over it from your nearest settlement (paid in stone); a brand-new settlement whose nearest neighbour is a bridge gets a road over it for free. **Deconstruct** gives back half its stone, once the traffic on it has crossed.
-- **Airless worlds** (until they're terraformed): your porters and horses wear little space helmets, carts get metal wheels and trucks become space buggies. Same speed and loads.
+- **Airless worlds** (until they're terraformed): your porters and pack horses wear little space helmets, the handcart's puller wears a suit, carriages and caravans are pulled by robot pack mules with sealed pods, and trucks become sealed rovers (the electric one with a solar roof; the self-driving one a buggy). Same speed and loads.
 
 ## Launch pads: missions and one shared queue (2026-12-02)
 The launch pad's card was rebuilt to be much simpler. **There are no pad modes any more** (no Launch / Freight switch, no

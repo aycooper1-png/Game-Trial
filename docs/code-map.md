@@ -45,7 +45,8 @@ section banners, keep load-time code after what it uses, and prove it the same t
    (including `feed`, the troops' wheat upkeep), `fleet` (all vehicles and their models), `personalities`, `weapons`,
    `drive`, `moon`, `sun`, `vulcan`, `planets`. Some newer systems keep their numbers in a named const beside the
    code instead (`LANE`, `SCHED`, `QUAY_MAX`, `QUAY_WAIT`). Put new tuning numbers in one of those two places.
-2. Small helpers; sprites (`SVG`, `RAS`, `SPR`: every building, vehicle and unit is drawn as SVG, then turned into
+2. Small helpers; sprites (v103: 57 drawings in `SHAPES` redrawn after the graphics review, each marked `// redrawn v103`;
+   `SVG`, `RAS`, `SPR`: every building, vehicle and unit is drawn as SVG, then turned into
    images) (`js/02-helpers-sprites.js`).
 3. World state (`js/03-world-mapgen.js`): `const game = { ... }` holds almost everything: `countries` (your territories), `nations` (computer
    nations), `buildings`, `links`, `cars` (haulers), `hubJobs` (goods waiting in yards for a hauler), `shipments`
@@ -111,7 +112,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
 - **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
-- **Space gear:** `airless()`, `v.space`, sprites `sp_porter`, `sp_handcart`, `sp_horse`, `sp_carriage`, `sp_caravan`,
+- **Space gear:** (v103: `sp_handcart`, `sp_carriage`, `sp_caravan`, `sp_truck`, `sp_etruck` are drawings of their own; `sp_porter` and
+  `sp_horse` are still the ground drawing plus `helmet()`, the horse's placed for the v103 horse) `airless()`, `v.space`, sprites `sp_porter`, `sp_handcart`, `sp_horse`, `sp_carriage`, `sp_caravan`,
   `sp_truck`, `sp_etruck`, `sp_autohauler` (made right after the last `Object.assign(SHAPES, ...)`).
 - **Trade (round 30 part 7; replaced the market and the diplomacy trade boxes):** `TRADE` (numbers), `natHave`, `natWant`,
   `rarity(r)` (per world, from `deposits`), `lowOf(C, r)` / `natLow(n, r)` ("running low"), `mktPrices()` / `mktPrice(r)` /

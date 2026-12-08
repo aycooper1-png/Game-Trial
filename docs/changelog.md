@@ -4,6 +4,14 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v103 (2026-12-08): 57 drawings redrawn (the graphics review)
+- After a review of every drawing in the game (by an AI committee, judged blind), the owner picked **57 new drawings**:
+  derrick, trading post (not shown in the game), airport, fort, coal burner, mine rig, mining camp, missile silo, air defence, data centre, computer, radio telescope, radio array, great telescope, water recycler, granary, observatory, terraformer, bridge; the space-gear handcart, carriage, caravan, truck and electric truck; propeller plane, expedition boat, handcart, pack horse, carriage, caravan, rowboat, diesel freighter, self-driving hauler, wide-body freighter, jet, shuttle; soldier, the iron, steel and modern helmets; trees A, B, C (oak, grove, conifer); farm, irrigated farm, the wheat field on the map; the resource icons for wheat, wood, stone, iron, gold, oil, machine parts, silicon, hydrogen fuel, battery and uranium.
+- On airless worlds the carriage and caravan are now pulled by **robot pack mules** and carry sealed pods; the space
+  handcart's puller wears a full suit; the space trucks are sealed rovers (one with a solar roof). The space porter and the
+  space pack horse keep their glass helmets.
+- Nothing else changed: the game plays exactly the same.
+
 ## v102 (2026-12-08): volcanoes in the land (new worlds)
 - On new worlds volcanoes are part of the land, of four kinds, where real ones stand: **tall snow-capped cones** and
   **calderas with a crater lake** on the mountain ranges along the fault lines near the coast, **cinder cones** in fields

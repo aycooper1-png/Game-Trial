@@ -2059,7 +2059,7 @@ Gas giant, ice giant | Humans can't land. Floating in their clouds is an alien t
 
 The owner decided (2026-12-07) and it is now in the game:
 
-- Only where there is no liquid water: the Moon, Aries until it is 40% terraformed, and your space stations. At home (and
+- Only where there is no liquid water: the Moon, Aries until it is 85% terraformed, and your space stations. At home (and
       anywhere with liquid water) the top bar shows -- --: water is simply there.
 
 - Who drinks it: people, and haulers with a driver (porters, carts, trucks); self-driving haulers don't.

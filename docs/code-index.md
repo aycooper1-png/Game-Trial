@@ -5,7 +5,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | # | File | Lines | What it holds |
 |---|---|---|---|
 | 1 | `js/01-config.js` | 506 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
-| 2 | `js/02-helpers-sprites.js` | 1335 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
+| 2 | `js/02-helpers-sprites.js` | 1722 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 3 | `js/03-world-mapgen.js` | 405 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 4 | `js/04-territory.js` | 337 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 5 | `js/05-nations.js` | 821 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
@@ -68,11 +68,11 @@ Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then 
 - line 6: small helpers
 - line 84: sprites (same item models as the concept art)
 - line 86: little front-on buildings, reused to draw settlements at each level
-- line 1216: airless worlds: haulers in space gear
+- line 1455: airless worlds: haulers in space gear
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/02-helpers-sprites.js`: `$` 8 · `TOUCH` 10 · `say` 11 · `clamp` 12 · `lerp` 13 · `mix` 14 · `mulberry32` 16 · `hash2` 24 · `vnoise` 30 · `fbm` 36 · `fmtTime` 41 · `fmtNum` 45 · `addCost` 46 · `MinHeap` 52 · `cot` 87 · `roof` 87 · `blk` 92 · `SHADOW` 97 · `SETTLE_ART` 98 · `ring` 108 · `ox` 108 · `star` 112 · `rot` 112 · `TSHADOW` 116 · `broadleaf` 118 · `chunk` 121 · `at` 127 · `fleck` 128 · `GREY` 129 · `PALE` 129 · `RUST` 130 · `DEEP` 130 · `SHAPES` 131 · `pix` 516 · `K` 527 · `SVG` 1251 · `SPR` 1251 · `DEP_SPRITE` 1266 · `DEP_RES` 1267 · `DEP_KINDS` 1268 · `DEP_COLOR` 1269 · `BLD_CODE` 1270 · `BLD_COLOR` 1272 · `bldVer` 1276 · `bldMaps` 1277 · `buildingAt` 1278 · `siteKey` 1289 · `siteArr` 1289 · `siteBlds` 1290 · `typeVer` 1298 · `byTypeArr` 1298 · `byTypeIdx` 1299 · `NO_BLDS` 1299 · `byType` 1300 · `byTypes` 1314 · `ladderSteps` 1322 · `RES_ICON` 1333 · `RESOURCES` 1334
+`js/02-helpers-sprites.js`: `$` 8 · `TOUCH` 10 · `say` 11 · `clamp` 12 · `lerp` 13 · `mix` 14 · `mulberry32` 16 · `hash2` 24 · `vnoise` 30 · `fbm` 36 · `fmtTime` 41 · `fmtNum` 45 · `addCost` 46 · `MinHeap` 52 · `cot` 87 · `roof` 87 · `blk` 92 · `SHADOW` 97 · `SETTLE_ART` 98 · `ring` 108 · `ox` 108 · `star` 112 · `rot` 112 · `TSHADOW` 116 · `broadleaf` 118 · `chunk` 121 · `at` 127 · `fleck` 128 · `GREY` 129 · `PALE` 129 · `RUST` 130 · `DEEP` 130 · `SHAPES` 131 · `pix` 700 · `K` 711 · `SVG` 1638 · `SPR` 1638 · `DEP_SPRITE` 1653 · `DEP_RES` 1654 · `DEP_KINDS` 1655 · `DEP_COLOR` 1656 · `BLD_CODE` 1657 · `BLD_COLOR` 1659 · `bldVer` 1663 · `bldMaps` 1664 · `buildingAt` 1665 · `siteKey` 1676 · `siteArr` 1676 · `siteBlds` 1677 · `typeVer` 1685 · `byTypeArr` 1685 · `byTypeIdx` 1686 · `NO_BLDS` 1686 · `byType` 1687 · `byTypes` 1701 · `ladderSteps` 1709 · `RES_ICON` 1720 · `RESOURCES` 1721
 
 ## 3. `js/03-world-mapgen.js`
 

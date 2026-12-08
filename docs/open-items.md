@@ -4,6 +4,11 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **v103, the 57 redrawn drawings:** checked side by side at 16–40 px, in the owner's game at phone size (screenshots) and
+  with `node tests/check.mjs --compare` (IDENTICAL: drawings only); not on a real iPhone. The jet's exhaust flames are drawn by
+  `drawPlane` at fixed spots that were made for the old jet: they may not sit exactly on the new engines. The self-driving
+  space hauler (old buggy) still puffs exhaust in a vacuum (its redraw lost the vote). The wheat field (wheatTile) is drawn
+  twice per tile and is denser than before; watch whether it feels busy.
 - **v102, volcanoes in the land:** checked on three new maps in Chrome at phone size (screenshots) and by `r65volc`; not on a
   real iPhone, and never played through a long game (how often a cone erupts near you, how far the lava reaches). The Moon
   and Aries have none (Aries' extinct shields, like Mars' Olympus Mons, left for later). On older maps the old unseen
