@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/06-diplomacy.js · Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers.
-// Part 6 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 6 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),

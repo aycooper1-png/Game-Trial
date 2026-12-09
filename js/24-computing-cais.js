@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/24-computing-cais.js · Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel.
-// Part 24 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 24 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- computing: the central computer of each domain, its upgrades and data centers ----------
@@ -92,6 +92,7 @@ function setChipFabs(cid, key, value) {
 function chipHalt(C, was) {                       // (a little slack before starting again, so it doesn't flicker)
   const S = chipSet(C), L = compLvl(C);
   if (S.off) return 'off';
+  if (C.store && C.res.chips + chipsWaiting(C) >= C.store.chips + saleLeft(C, 'chips') - (was === 'full' ? 1 : 0.01)) return 'full';   // v104: a full store stops it (unless the excess is sold)
   if (L >= 0 && S.stop.on && C.res.chips + chipsWaiting(C) >= S.stop.n - (was === 'stop' ? 1 : 0.01)) return 'stop';
   if (L >= 1 && S.keep.on && C.res.silicon <= S.keep.n + (was === 'keep' ? 2 : 0.01)) return 'keep';
   return null;
@@ -114,7 +115,7 @@ function stepChipFabs(dt) {
     const S = chipSet(C), L = compLvl(C);
     if (!b.buf) b.buf = {};
     const room = FLEET.car.store - boxSum(b.buf), held = C.res.chips + chipsWaiting(C);   // a full yard stops the work, as at a mine
-    let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips : 1e9) - held, room));
+    let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips + saleLeft(C, 'chips') : 1e9) - held, room));
     if (L >= 0 && S.stop.on) k = Math.min(k, Math.max(0, S.stop.n - held));
     if (L >= 1 && S.keep.on) k = Math.min(k, Math.max(0, (C.res.silicon - S.keep.n) / 2));
     b.full = room <= 0.01;
@@ -127,6 +128,7 @@ function chipCard(b, C, lines, btns) {
   const S = chipSet(C), L = compLvl(C), halt = b.halt, n = byType('chipfab').filter(q => q.type === 'chipfab' && !underway(q) && countryAt(q.i) === C).length;
   lines.push(halt === 'off' ? `<span class="a">Switched off</span> (all ${n > 1 ? n + ' chip factories' : 'chip factories'} in ${C.short}): silicon piles up.`
     : halt === 'stop' ? `<span class="g">Paused: ${fmtNum(S.stop.n)} chips reached.</span> It starts again when you use some.`
+    : halt === 'full' ? `<span class="a">Paused: ${C.short}'s chip store is full.</span> A chip store holds more; Sell excess (tap Materials in the top bar) keeps it working.`
     : halt === 'keep' ? `<span class="g">Paused: keeping ${fmtNum(S.keep.n)} silicon in reserve.</span>`
     : b.full ? '<span class="a">Stopped: its yard is full until a hauler comes.</span>'
     : b.idle ? `<span class="a">Idle: needs silicon (2 a chip) and gold (0.5 a chip)${(C.sat ?? 1) < 1 ? ', and power' : ''}.</span>` : '<span class="g">Making chips.</span>');

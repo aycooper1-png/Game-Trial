@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/14-fleet-porters.js · The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane).
-// Part 14 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 14 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the fleet: cars on the roads of each domain, boats on sea routes, planes between airports. You buy every one.
@@ -59,8 +59,9 @@ function nearestSettlement(C, x, y) {
 function storeIn(C, cargo) {
   for (const r in cargo) {
     if (!cargo[r]) continue;
-    const cap = C.store ? C.store[r] : Infinity;
-    C.res[r] += Math.max(0, Math.min(cargo[r], cap - C.res[r]));
+    const cap = C.store ? C.store[r] : Infinity, put = Math.max(0, Math.min(cargo[r], cap - C.res[r]));
+    C.res[r] += put;
+    if (cargo[r] - put > 0.01) saleTake(C, r, cargo[r] - put);   // v104: what doesn't fit waits to be sold (Sell excess on)
   }
 }
 // a new car rolls out of a settlement
@@ -591,6 +592,7 @@ function stepCars(dt) {
   // a yard nobody can empty (no cars left in that domain): straight into stock
   for (const H of game.hubJobs) if (!H.done && !(H.cars > 0) && !game.cars.some(v => v.country === H.c)) { const C = liveCountry(H.c); if (C) yardDone(C, H.res, H.then); H.done = true; }
   let thinkMs = 0;                                 // time spent this step on haulers choosing their next job
+  const free = new Map();                          // v104: free haulers by territory, for the dispatcher
   for (const v of game.cars) {
     const C = liveCountry(v.country);
     if (!C) { v.gone = true; continue; }
@@ -601,18 +603,28 @@ function stepCars(dt) {
     if (T.fuel && C.noOil) v.down = true;
     if (v.pts && v.reroute && v.act && thinkMs < CAR_THINK_MS) { v.reroute = false; const t0 = performance.now(); carGo(v, ...v.pts[v.pts.length - 1], v.act); thinkMs += performance.now() - t0; }
     if (v.pts) {
-      const onRoad = v.via && v.via[v.k];
-      moveAlong(v, dt * (v.ride && v.ride[v.k] ? 1 : loadSpeed(carFull(v)) * (onRoad ? jam(onRoad) : 1)), v.ride && v.ride[v.k] ? null : 'road');   // laden: slower; empty: faster; in traffic: slower
-      v.moving = true; v.riding = !!(v.ride && v.ride[v.k]);
-      if (v.done) carArrive(v, C);
+      if (!v.done) {
+        const onRoad = v.via && v.via[v.k];
+        moveAlong(v, dt * (v.ride && v.ride[v.k] ? 1 : loadSpeed(carFull(v)) * (onRoad ? jam(onRoad) : 1)), v.ride && v.ride[v.k] ? null : 'road');   // laden: slower; empty: faster; in traffic: slower
+        v.moving = true; v.riding = !!(v.ride && v.ride[v.k]);
+      }
+      if (v.done) {
+        if (PORTER_MODE === 'old') carArrive(v, C);
+        // v104: arrivals share the thinking time too (each one plans its next leg): past it, a hauler waits at its stop
+        // for the next step, so many arriving at once can't stall one step
+        else if (thinkMs < CAR_THINK_MS) { const t0 = performance.now(); carArrive(v, C); thinkMs += performance.now() - t0; }
+        else v.moving = false;
+      }
       continue;
     }
     v.moving = false;
     v.idle += dt;
+    if (PORTER_MODE !== 'old') { if (v.idle > DISPATCH.ready) { let a = free.get(v.country); if (!a) free.set(v.country, a = []); a.push(v); } continue; }   // v104: the dispatcher gives it a job (js/41-dispatch.js)
     // with hundreds of haulers free at once, only so many choose a job each step (the rest choose in the next one),
     // or one step could take seconds and freeze the game
     if (v.idle > 0.4 && thinkMs < CAR_THINK_MS) { v.idle = 0; const t0 = performance.now(); carNextJob(v, C); thinkMs += performance.now() - t0; }
   }
+  if (free.size) dispatchAll(free, CAR_THINK_MS);            // (its own thinking time: arrivals have theirs)
   game.cars = game.cars.filter(v => !v.gone);
 }
 // what a job leaves behind if its car is lost (its land taken)

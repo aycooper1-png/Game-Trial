@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/01-config.js · Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds).
-// Part 1 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 1 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them) ----------
 // Without these, an older iPhone threw an error on every frame: the map was drawn only up to the first rounded label
@@ -503,3 +503,39 @@ const CFG = {
   detailZoom: 10,              // >= this: full sprites
   cityZoom: 5,                 // <  this: map view (city icons + deposit markers)
 };
+
+// ---------- storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
+// capacity for that resource, just like we do now for wheat"; chips and batteries their own, the tank farm split up
+// completely; "each one should have 2 upgrades", by "a significant margin", and the basic one "increased by a decent
+// amount"). Each holds more of its goods in its territory; tap one to enlarge it as you research (the farm's way:
+// `from`). (AI's numbers: each level holds 2, 5 and 12 times the territory's starting storage of that good; the costs
+// and technologies.) The granary (wheat) joins them in the Storage kind of the Build menu.
+const STORE_LVL = [2, 5, 12];
+const STORE_BLD = [
+  // id, name, goods, technology for each level, cost of each level
+  ['lumberyard', 'Lumber yard', ['wood'], [null, 'mechanics', 'railways'], [{ wood: 30, stone: 10 }, { wood: 60, stone: 40 }, { wood: 60, stone: 60, iron: 30 }]],
+  ['stoneyard', 'Stone yard', ['stone'], [null, 'mechanics', 'railways'], [{ wood: 20, stone: 20 }, { wood: 40, stone: 60 }, { stone: 80, iron: 30 }]],
+  ['warehouse', 'Warehouse', ['iron', 'cobalt', 'silicon'], ['metallurgy', 'railways', 'electricity'], [{ wood: 30, stone: 40 }, { stone: 80, iron: 30 }, { stone: 120, iron: 80 }]],
+  ['chipstore', 'Chip store', ['chips'], ['electronics', 'computing', 'qca'], [{ stone: 30, iron: 30, silicon: 5 }, { stone: 50, iron: 50, chips: 5 }, { stone: 80, iron: 80, chips: 15 }]],
+  ['batterystore', 'Battery store', ['batteries'], ['batteries', 'computing', 'qca'], [{ stone: 30, iron: 30, cobalt: 5 }, { stone: 50, iron: 60, cobalt: 10 }, { stone: 80, iron: 90, chips: 10 }]],
+  ['oiltanks', 'Oil tanks', ['oil'], ['petroleum', 'automobile', 'electronics'], [{ stone: 20, iron: 30 }, { stone: 30, iron: 60 }, { stone: 40, iron: 100 }]],
+  ['fueltanks', 'Rocket fuel tanks', ['rfuel'], ['spaceflight', 'orbital', 'reusable'], [{ stone: 30, iron: 50 }, { stone: 40, iron: 90, chips: 4 }, { stone: 60, iron: 140, chips: 10 }]],
+  ['watertower', 'Water tower', ['water'], ['spaceflight', 'iceharvest', 'waterloop'], [{ stone: 30, iron: 30 }, { stone: 40, iron: 60 }, { stone: 60, iron: 100, chips: 4 }]],
+  ['vault', 'Vault', ['gold'], [null, 'printing', 'electricity'], [{ stone: 50, gold: 20 }, { stone: 80, iron: 30, gold: 40 }, { stone: 120, iron: 60, gold: 60 }]],
+  ['uraniumstore', 'Uranium store', ['uranium'], ['fission', 'spaceflight', 'shielding'], [{ stone: 60, iron: 40 }, { stone: 100, iron: 80 }, { stone: 150, iron: 120, chips: 10 }]],
+];
+const STORE_WORD = { wood: 'wood', stone: 'stone', iron: 'iron', cobalt: 'cobalt', silicon: 'silicon', chips: 'chips', batteries: 'batteries', oil: 'oil', rfuel: 'rocket fuel', water: 'water', gold: 'gold', uranium: 'uranium' };
+for (const [id, name, goods, techs, costs] of STORE_BLD) for (let L = 0; L < 3; L++) {
+  const k = L ? id + (L + 1) : id, store = {};
+  for (const r of goods) store[r] = CFG.storage[r].base * STORE_LVL[L];
+  const holds = goods.map(r => `${store[r]} ${STORE_WORD[r]}`).join(', ');
+  CFG.buildings[k] = { cat: 'Storage', name: L === 0 ? name : (L === 1 ? 'Large ' : 'Great ') + name.charAt(0).toLowerCase() + name.slice(1), tech: techs[L], cost: costs[L], store, ...(L ? { from: L === 1 ? id : id + '2' } : {}),
+    desc: L === 0 ? `Holds ${holds} more in its territory. Any number. Tap it to enlarge it as you research.` : `Tap a ${L === 1 ? name.toLowerCase() : 'large ' + name.toLowerCase()} to enlarge it: holds ${holds} more in its territory.` };
+}
+CFG.buildings.granary.cat = 'Storage';
+// selling what you have too much of (v104, owner: "an option for each resource to 'sell excess' where the resource
+// buildings will continue to produce"; porters carry it to a nation as with other trades and the gold comes back with
+// them; the price "always follows the rules of supply and demand"). (AI's numbers) seconds between a territory's
+// sales; the smallest lot worth sending; the most in one lot; what waits for a buyer, at most, beside a full store
+// (times the store); on another world, a rocket flies only when the load is worth this many times the flight's fuel
+const SELL = { every: 5, min: 10, lot: 200, pile: 1, rocket: 2 };

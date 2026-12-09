@@ -533,6 +533,7 @@ Does: Ports, and boats to buy for them
 Classical era · Military · needs Warrior Code
 
 Does: Iron armour: units are 80% tougher · Iron axles and fittings: carts and boats carry 10% more
+- Building: Warehouse (30 wood, 40 stone): Holds 100 iron, 120 cobalt, 160 silicon more in its territory. Any number. Tap it to enlarge it as you research.
 - Troops: Swordsmen
 
 ### Equestrianism [IN GAME]
@@ -558,6 +559,8 @@ Does: Carriages for your cars
 Medieval era · Economy and industry · needs Carriages, Metallurgy
 
 Does: Gears, levers and clockwork: the way out of the middle ages (Steam Power and Gunpowder build on it)
+- Building: Large lumber yard (60 wood, 40 stone): Tap a lumber yard to enlarge it: holds 1000 wood more in its territory.
+- Building: Large stone yard (40 wood, 60 stone): Tap a stone yard to enlarge it: holds 1000 stone more in its territory.
 
 ### Shipbuilding [IN GAME]
 Medieval era · Transport · needs Sailing
@@ -582,6 +585,7 @@ From the brainstorm: Taxes and a real treasury (https://aycooper1-png.github.io/
 Renaissance era · Science and computing · needs Mechanics
 
 Does: Books for everyone: research 10% faster
+- Building: Large vault (80 stone, 30 iron, 40 gold): Tap a vault to enlarge it: holds 1500 gold more in its territory.
 
 ### Optics [IN GAME]
 Renaissance era · Science and computing · needs Printing Press
@@ -614,6 +618,9 @@ Renaissance era · Transport · needs Steam Power
 
 Does: Rail stations and steam trains
 - Building: Rail station (15 wood, 10 stone, 10 iron): Lays rail to your nearest station on the same land. Trains are fast and carry a lot.
+- Building: Great lumber yard (60 wood, 60 stone, 30 iron): Tap a large lumber yard to enlarge it: holds 2400 wood more in its territory.
+- Building: Great stone yard (80 stone, 30 iron): Tap a large stone yard to enlarge it: holds 2400 stone more in its territory.
+- Building: Large warehouse (80 stone, 30 iron): Tap a warehouse to enlarge it: holds 250 iron, 300 cobalt, 400 silicon more in its territory.
 - Vehicles: Steam trains (carry 220)
 
 ### Petroleum [IN GAME]
@@ -622,6 +629,7 @@ Renaissance era · Economy and industry · needs Steam Power
 Does: Oil deposits appear on the map
 - Building: Oil derrick (15 stone, 20 iron): Pumps the oil within 4 tiles of it. Oil is only found once you research Petroleum.
 - Building: Oil power plant (30 stone, 20 iron): Burns oil for 14 MW, up to 0.3 oil/s. Only burns what the domain needs. No oil, no power.
+- Building: Oil tanks (20 stone, 30 iron): Holds 120 oil more in its territory. Any number. Tap it to enlarge it as you research.
 - Vehicles: Diesel freighters (carry 650)
 
 ### Workshops [BRAINSTORM]
@@ -635,6 +643,8 @@ Industrial era · Science and computing · needs Steam Power
 
 Does: Bases and fortresses hold more · Electric signalling: trains 8% faster
 - Building: Mining rig (20 wood, 10 stone, 10 iron): Tap a cabin, camp or derrick to upgrade it: 3x the output (cobalt 6x, and 24x what a camp gets) and frees its workers, but runs on 4 MW. No power, no output.
+- Building: Great warehouse (120 stone, 80 iron): Tap a large warehouse to enlarge it: holds 600 iron, 720 cobalt, 960 silicon more in its territory.
+- Building: Great vault (120 stone, 60 iron, 60 gold): Tap a large vault to enlarge it: holds 3600 gold more in its territory.
 - Vehicles: Electric bullet trains (carry 1750)
 
 ### Refrigeration [IN GAME]
@@ -667,6 +677,7 @@ Industrial era · Economy and industry · needs Irrigation, Petroleum
 Industrial era · Transport · needs Petroleum
 
 Does: Trucks for your cars, motorized infantry: much faster, but they burn oil
+- Building: Large oil tanks (30 stone, 60 iron): Tap a oil tanks to enlarge it: holds 300 oil more in its territory.
 - Troops: Motorized infantry
 - Vehicles: Trucks (carry 250)
 - Vehicles: Diesel trains (carry 1100)
@@ -737,6 +748,8 @@ Does: Silicon and cobalt deposits appear on the map · silicon refineries, chip 
 - Building: Solar panel (10 stone, 5 iron, 4 silicon): 1.5 MW, free, forever. Each panel takes a tile you can't use for anything else.
 - Building: Radio array (80 stone, 100 iron, 10 chips): Tap your radio telescope to upgrade it: a field of dishes working as one. Every star in the galaxy, planets in the nearer half of the systems, full detail for the nearest.
 - Building: Chip factory (40 stone, 40 iron, 10 silicon): Turns silicon (2 each) and a little gold (0.5 each) into computer chips, about one every 12 seconds on full power. Uses 6 MW.
+- Building: Chip store (30 stone, 30 iron, 5 silicon): Holds 120 chips more in its territory. Any number. Tap it to enlarge it as you research.
+- Building: Great oil tanks (40 stone, 100 iron): Tap a large oil tanks to enlarge it: holds 720 oil more in its territory.
 - Troops: Mechanized infantry
 
 ### Quake-proof Building [IN GAME]
@@ -748,6 +761,7 @@ Does: Earthquakes do 70% less damage on your home world
 Modern era · Economy and industry · needs Electronics
 
 Does: Craft batteries in the Build menu: they store spare power and cover shortfalls · Electric motors: road vehicles 4% faster
+- Building: Battery store (30 stone, 30 iron, 5 cobalt): Holds 80 batteries more in its territory. Any number. Tap it to enlarge it as you research.
 - Vehicles: Electric trucks (carry 400)
 
 ### Nuclear Fission [IN GAME]
@@ -755,6 +769,7 @@ Modern era · Economy and industry · needs Electricity
 
 Does: Uranium deposits appear on the map
 - Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power.
+- Building: Uranium store (60 stone, 40 iron): Holds 80 uranium more in its territory. Any number. Tap it to enlarge it as you research.
 
 ### Ecology [BRAINSTORM]
 Modern era · Economy and industry · needs Mechanized Farming
@@ -781,6 +796,8 @@ Does: Central computers and data centers · rockets that fly themselves · Battl
 - Building: Great telescope (120 stone, 120 iron, 20 chips, 20 silicon): Tap your radio array to upgrade it: a giant mirror whose shape a computer corrects a thousand times a second. Every planet in the galaxy, full detail for the nearer half.
 - Building: Data center (30 stone, 30 iron, 15 chips): Feeds the domain's central computer: each one makes it 1% more effective. Once it is an AI, data centers are its brain: more of them (and more power) make it smarter. Uses 8 MW.
 - Building: Central computer (120 stone, 100 iron, 40 chips, 30 silicon, 40 gold): One per domain, and power-hungry (30 MW). In its domain: everything else uses 25% less power, wheat +10%, troops train 30% faster, research 25% faster. Rockets need one to fly themselves. Upgrades: M.C.C.S., Q.C.A., and finally an AI (C.A.I.S.).
+- Building: Large chip store (50 stone, 50 iron, 5 chips): Tap a chip store to enlarge it: holds 300 chips more in its territory.
+- Building: Large battery store (50 stone, 60 iron, 10 cobalt): Tap a battery store to enlarge it: holds 200 batteries more in its territory.
 - Troops: Networked brigades
 - Vehicles: Container ships (carry 1500)
 - Vehicles: Wide-body freighters (carry 550)
@@ -797,6 +814,9 @@ Does: Launch pads and ice drills: fly rockets by hand into orbit and turn them i
 - Building: Launch pad (80 stone, 60 iron, 4 chips): Rockets are made at a rocket factory and brought here by haulers; the pad fuels them from its own store, which haulers keep filled with rocket fuel from your ice drills (or with oil, slower and dearer): tap it to fly. On any world, reusable rockets load and fuel here.
 - Building: Rocket factory (100 stone, 120 iron, 6 chips): Builds the rockets: one-way rockets and, with Reusable Rockets, reusable ones. Pick the kind and press Make one; it also builds, by itself, the rockets your launch pads' missions need. Haulers carry the rockets out to the pads. Uses 8 MW.
 - Building: Ice drill (20 stone, 25 iron): Only on polar ice. Splits ice into hydrogen and oxygen: rocket fuel, 0.5 a second on full power. Haulers take it to your settlements and on to the launch pads. Uses 6 MW.
+- Building: Rocket fuel tanks (30 stone, 50 iron): Holds 800 rocket fuel more in its territory. Any number. Tap it to enlarge it as you research.
+- Building: Water tower (30 stone, 30 iron): Holds 600 water more in its territory. Any number. Tap it to enlarge it as you research.
+- Building: Large uranium store (100 stone, 80 iron): Tap a uranium store to enlarge it: holds 200 uranium more in its territory.
 
 ### Carriers and Fighters [BRAINSTORM]
 Atomic era · Military · needs Naval Warfare, Flight
@@ -818,12 +838,14 @@ Does: Weather satellites: exact forecasts, how long each storm will last
 Space Age era · Space and the stars · needs Spaceflight
 
 Does: Better flight paths: rockets you fly yourself reach twice as far
+- Building: Large rocket fuel tanks (40 stone, 90 iron, 4 chips): Tap a rocket fuel tanks to enlarge it: holds 2000 rocket fuel more in its territory.
 
 ### Reusable Rockets [IN GAME]
 Space Age era · Space and the stars · needs Orbital Mechanics, Computing
 
 Does: Landing pads, and reusable rockets that fly themselves between your pads and stations
 - Building: Landing pad (50 stone, 30 iron, 3 chips): Reusable rockets land here, on any world. Trucks take the cargo away, then tow the rocket to a launch pad to load and fuel for its next run.
+- Building: Great rocket fuel tanks (60 stone, 140 iron, 10 chips): Tap a large rocket fuel tanks to enlarge it: holds 4800 rocket fuel more in its territory.
 
 ### Bubble Habitats [IN GAME]
 Space Age era · Living on other worlds · needs Spaceflight
@@ -858,12 +880,14 @@ Space Age era · Living on other worlds · needs Spaceflight
 
 Does: Ice melters: drinking water from the polar ice, on any world
 - Building: Ice melter (20 stone, 30 iron): Only on polar ice. Melts and filters the ice into drinking water, 0.8 a second on full power; haulers take it to your settlements. On worlds with no liquid water, people (and haulers with drivers) need water to live. Uses 5 MW.
+- Building: Large water tower (40 stone, 60 iron): Tap a water tower to enlarge it: holds 1500 water more in its territory.
 
 ### Closed-loop Water Recycling [IN GAME]
 Space Age era · Living on other worlds · needs Bubble Habitats
 
 Does: Water recyclers: each one reclaims 95% of the water 200 people use on a dry world
 - Building: Water recycler (20 stone, 40 iron, 2 chips): Reclaims almost all the water 200 people use (95%), as the space station's own system does. Build enough for your people and a dry world barely drinks. Does nothing where there is liquid water. Uses 2 MW.
+- Building: Great water tower (60 stone, 100 iron, 4 chips): Tap a large water tower to enlarge it: holds 3600 water more in its territory.
 
 Proposed additions:
 For: Hot deserts and any dry world
@@ -905,11 +929,14 @@ Interplanetary era · Science and computing · needs Mass Central Computation
 
 Does: Upgrade an M.C.C.S. to the Q.C.A.: research +50% more
 - Building: Observatory (150 stone, 150 iron, 40 chips, 30 silicon, 60 gold): Tap your great telescope to upgrade it: every instrument at once, read by a quantum computer. Every star and full detail on every planet in the galaxy.
+- Building: Great chip store (80 stone, 80 iron, 15 chips): Tap a large chip store to enlarge it: holds 720 chips more in its territory.
+- Building: Great battery store (80 stone, 90 iron, 10 chips): Tap a large battery store to enlarge it: holds 480 batteries more in its territory.
 
 ### Radiation Shielding [IN GAME]
 Interplanetary era · Living on other worlds · needs Mass Central Computation
 
 Does: Solar storms no longer stop your computers, the C.A.I.S. or your self-driving and electric haulers
+- Building: Great uranium store (150 stone, 120 iron, 10 chips): Tap a large uranium store to enlarge it: holds 480 uranium more in its territory.
 
 ### Terraforming [IN GAME]
 Interplanetary era · Living on other worlds · needs Bubble Habitats, Nuclear Fission, Reusable Rockets

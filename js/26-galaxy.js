@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/26-galaxy.js · The galaxy (GAL).
-// Part 26 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 26 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- the galaxy (2026-12-01): ~1,000 stars round your solar system, made from the map's seed ----------

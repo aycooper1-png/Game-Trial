@@ -288,3 +288,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
 - **Timing:** tests give the game a fixed amount of time. Since real loads, building takes longer, and some loops were
   lengthened. An error like "Cannot read properties of undefined" right after a build loop usually means the building
   wasn't finished in time. Check that before assuming a bug.
+- v104: `r104porters.mjs <save> [seconds]` (the old and the new porter ways on the same saved game with the same random
+  numbers: goods delivered, loaded and empty driving, idle time, sites waiting, full yards, step time; `ORDER=new,old`
+  to swap the order, `EVERY=` to try another dispatcher pace); `r104storage.mjs` (a lumber yard and its two upgrades,
+  a full store stopping a cabin and its card, Sell excess: lots shipped and paid, the price moving, the switch and pile
+  saved, the resource card and its button).
+

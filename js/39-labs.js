@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/39-labs.js · The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
-// Part 39 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 39 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v96 (owner, 2026-12-07; the answers are in docs/decisions.md, "The test lab"). A lab is a small ready-made world
 // where one feature can be used at once and nothing else: its buildings, commands and screens are open, every other
@@ -89,10 +89,10 @@ const LAB_LIST = [
     build: ['base', 'fort'], cmd: [], ui: ['troops'], raid: true, ev: true, setup: C => { labGrow(C, 26); labPlace(C, 'base', 6, 14); },
     acts: () => [{ label: '🏕 A raider camp', fn: () => { const n = (game.raiders || []).length; raidSpawn(); toast((game.raiders || []).length > n ? 'A raider camp has risen near your border.' : 'No room for a camp just now: try again.'); } },
       ...['merchant', 'ruins', 'wedding'].map(k => ({ label: { merchant: '🐪 The merchant', ruins: '🏛 Ancient ruins', wedding: '💍 A royal wedding' }[k], fn: () => labEvent(k) }))] },
-  { id: 'economy', icon: '⛏', name: 'Resources and industry', blurb: 'Farms, woodcutters, quarries and mines, oil, power plants and the stock they make.',
-    intro: 'Build farms, woodcutters, quarries and mines on the right ground, oil derricks and rigs, refineries and power plants. Watch the stock and the rates in the top bar.',
-    techs: ['irrigation', 'mechfarm', 'petroleum', 'electricity', 'electronics', 'steam'], res: { wood: 1500, stone: 1500, iron: 1000, gold: 2000, wheat: 1500, oil: 300 },
-    build: ['farm', 'farm2', 'farm3', 'cabin', 'camp', 'derrick', 'rig', 'refinery', 'burner', 'oilplant', 'solar', 'granary'], cmd: [], ui: [], setup: C => { labGrow(C, 40); } },
+  { id: 'economy', icon: '⛏', name: 'Resources and industry', blurb: 'Farms, woodcutters, quarries and mines, oil, power plants, storage buildings, and selling what you can\'t store.',
+    intro: 'Build farms, woodcutters, quarries and mines on the right ground, oil derricks and rigs, refineries and power plants. Watch the stock and the rates in the top bar. A full store stops its collectors: build storage (tap one to enlarge it), or tap a resource in the top bar and switch on Sell excess.',
+    techs: ['irrigation', 'mechfarm', 'petroleum', 'electricity', 'electronics', 'steam', 'metallurgy', 'mechanics', 'railways', 'printing', 'automobile'], res: { wood: 1500, stone: 1500, iron: 1000, gold: 2000, wheat: 1500, oil: 300 },
+    build: ['farm', 'farm2', 'farm3', 'cabin', 'camp', 'derrick', 'rig', 'refinery', 'burner', 'oilplant', 'solar', 'granary', 'lumberyard', 'lumberyard2', 'lumberyard3', 'stoneyard', 'stoneyard2', 'stoneyard3', 'warehouse', 'warehouse2', 'warehouse3', 'vault', 'vault2', 'vault3', 'oiltanks', 'oiltanks2', 'oiltanks3'], cmd: [], ui: [], setup: C => { labGrow(C, 40); const n = labNear(C); if (n) labMeet(n); } },
 ];
 const LAB_ID_ = typeof LAB_ID !== 'undefined' ? LAB_ID : null;
 const LAB = LAB_ID_ ? LAB_LIST.find(L => L.id === LAB_ID_) || null : null;

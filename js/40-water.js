@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/40-water.js · Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them.
-// Part 40 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 40 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Owner, 2026-12-07: "introduce water as an additional resource for survival on planets or moons without liquid water. On
 // planets with liquid water, the inventory will show '-- --' as its value. When supplying other worlds, porters can put
@@ -59,7 +59,7 @@ function iceStep(dt) {
     const r = t === 'drill' ? 'rfuel' : 'water';
     if (r === 'water' && worldWet(WORLD)) continue;   // there's water here already: a melter rests
     if (!b.buf) b.buf = {};
-    if (boxSum(b.buf) >= FLEET.car.store) { b.full = true; continue; }
+    if (boxSum(b.buf) >= FLEET.car.store) { b.full = true; b.stopFull = yardStopped(b, C); if (b.stopFull) C.stopMW += CFG.buildings[t].use || 0; continue; }   // (v104: a full store too: no power)
     const rate = (t === 'drill' ? CFG.rocket.drillFuel : WT.melter) * (C.sat ?? 1);
     b.buf[r] = (b.buf[r] || 0) + rate * dt; C.prod[r] += rate; b.pumping = rate > 0;
   }

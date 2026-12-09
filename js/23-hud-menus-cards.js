@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD
@@ -8,7 +8,7 @@
 function iconFill() {
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = SVG[el.dataset.icon]; });
 }
-const CATEGORIES = ['Housing', 'Food', 'Resources', 'Transport', 'Military', 'Energy', 'Computing', 'Space'];
+const CATEGORIES = ['Housing', 'Food', 'Resources', 'Storage', 'Transport', 'Military', 'Energy', 'Computing', 'Space'];   // (v104: Storage)
 const costHtml = (cost, C) => Object.entries(cost).map(([r, n]) =>
   `<span class="${C && C.res[r] < n ? 'no' : ''}">${SVG[RES_ICON[r]]}${n}</span>`).join('');
 // settings that are orders too (in co-op the second player's choice has to reach the host's game)
@@ -241,6 +241,7 @@ const BM_ICON = {                                  // little icons, drawn for th
   Housing: '<path d="M4 11.5 L12 4.5 L20 11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 10.5 V19.5 H17.5 V10.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10.3" y="14" width="3.4" height="5.5" fill="currentColor"/>',
   Food: '<path d="M12 21 V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="9.6" cy="9" rx="1.7" ry="3" transform="rotate(-28 9.6 9)"/><ellipse cx="14.4" cy="9" rx="1.7" ry="3" transform="rotate(28 14.4 9)"/><ellipse cx="9.6" cy="13.6" rx="1.7" ry="3" transform="rotate(-28 9.6 13.6)"/><ellipse cx="14.4" cy="13.6" rx="1.7" ry="3" transform="rotate(28 14.4 13.6)"/><ellipse cx="12" cy="4.6" rx="1.5" ry="2.6"/></g>',
   Resources: '<g transform="rotate(-40 12 12)"><path d="M3.5 9.5 Q12 3 20.5 9.5 Q12 6.2 3.5 9.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 6.5 L12 21.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></g>',
+  Storage: '<path d="M3.5 8 L12 3.8 L20.5 8 V19.5 H3.5 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="7.5" y="11" width="9" height="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 13.8 H16.5 M7.5 16.6 H16.5" stroke="currentColor" stroke-width="1.4"/>',   // (v104: a storehouse)
   Transport: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><path d="M12 4.5 V19.5 M4.5 12 H19.5 M6.7 6.7 L17.3 17.3 M17.3 6.7 L6.7 17.3" stroke="currentColor" stroke-width="1.3"/>',
   Military: '<path d="M12 3.5 L19 6 V11.5 C19 16 15.8 19 12 20.5 C8.2 19 5 16 5 11.5 V6 Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 9 L15 15 M15 9 L9 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   Energy: '<path d="M13.5 2.5 L5.5 13.5 H11 L9.8 21.5 L18.5 10 H13 Z" fill="currentColor" stroke="currentColor" stroke-width="0.8" stroke-linejoin="round"/>',

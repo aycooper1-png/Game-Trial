@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/09-settlements-buildings.js · Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds.
-// Part 9 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 9 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- settlements: the land holds the capacity, a settlement unlocks what's in its reach ----------
 const servStamp = new Int32Array(N), servD = new Uint16Array(N), servBy = new Int32Array(N);
@@ -211,6 +211,7 @@ function recomputeBuildings() {
     if (b.type === 'computer') c.pw.compMW += COMP[b.lvl || 0].mw;   // the computer itself is exempt from its own saving
     const zap = b.zapped > game.time;             // struck by lightning: out for half a minute
     if (b.type === 'granary' && !underway(b)) c.pw.granaries = (c.pw.granaries || 0) + 1;
+    if (def.store) { const S = c.pw.store || (c.pw.store = {}), box = typeof def.store === 'number' ? { wheat: def.store } : def.store; for (const r in box) S[r] = (S[r] || 0) + box[r]; }   // v104: what its storage buildings hold
     if (b.type === 'burner' && !zap) c.pw.burners++;
     if (b.type === 'solar' && !zap) c.pw.solar++;
     if (b.type === 'receiver' && !zap) c.pw.receivers++;

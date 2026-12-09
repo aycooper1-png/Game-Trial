@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/10-logistics-imports.js · Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase.
-// Part 10 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 10 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // logistics: every domain keeps its own (hidden) stock. Links join domains: sea routes, rail and air
@@ -118,7 +118,8 @@ function boardLink(C, then, q, v = null) {
 function tradeFromPort(C, then, res) {
   const to = then.to.side === 'P' ? { side: 'P', C: liveCountry(then.to.c) } : { side: then.to.side };
   if ((to.side === 'P' && !to.C) || (to.side !== 'P' && !(game.nations[to.side] || {}).alive)) return storeIn(C, res);
-  shipGoods({ side: 'P', C }, to, res, { a: buildingAt(then.port) ? then.port : undefined, fromPort: true });
+  const pay = then.pay ? { c: then.pay.c, gold: then.pay.gold * Math.min(1, boxSum(res) / Math.max(1e-9, then.pay.n)) } : null;   // (v104: goods sold go in loads: each brings back its share of the gold)
+  shipGoods({ side: 'P', C }, to, res, { a: buildingAt(then.port) ? then.port : undefined, fromPort: true, ...(pay ? { pay } : {}) });
 }
 // goods waiting on a quay for a boat (train, plane) that can't run: after LINK_DEAD seconds with nothing able to move
 // on the route, goods for a building site on the same land are taken on by road instead (round 28; AI's number 20 s).

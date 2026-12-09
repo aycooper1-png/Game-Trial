@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/21-space.js · Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card.
-// Part 21 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 21 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- space: rockets, hand flight, space stations and reusable rockets ----------
@@ -103,6 +103,7 @@ function mqName(m) {
   if (m.k === 'station') return 'Build a space station';
   if (m.k === 'colony') return `${m.big ? 'Big settler ship' : 'Colony ship'} to ${WORLDS[m.to].name}`;
   if (m.k === 'supply') return `Supply Station ${m.st}`;
+  if (m.k === 'freight' && m.sale != null) return `Goods for sale, to ${WORLDS[m.to].name}`;
   if (m.k === 'freight') return m.order != null ? `Materials to ${WORLDS[m.to].name}` : m.recall ? `Rocket back to ${WORLDS[m.to].name}` : `Supply ${WORLDS[m.to].name}`;
   return `${MEGA[m.m].name} construction · load ${m.n || '?'}/${MEGA[m.m].runs}`;
 }
@@ -113,6 +114,7 @@ function mqDetail(m) {
   if (m.k === 'station') return `${costText(STATION_ORDER.cost)} · one-way rocket`;
   if (m.k === 'colony') return m.big ? `${SETTLE.people} settlers and a full hold · uses up a reusable rocket` : `${COLONY.people} settlers and a starter kit · one-way rocket`;
   if (m.k === 'supply') return 'people and goods up to the station';
+  if (m.k === 'freight' && m.sale != null) return 'what your stores here can\'t hold, to be sold at home (worth the flight) · reusable rocket';
   if (m.k === 'freight') return m.order != null ? 'what a building site there ordered · reusable rocket' : m.recall ? 'a launch pad there waits for a reusable rocket; it takes what they need' : m.bal ? 'too many idle rockets here: one goes, with what they\'re short of' : `what it's low on and this world has plenty of · reusable rocket`;
   const others = mqWorlds(m).filter(w => w !== WORLD).map(w => WORLDS[w].short);
   return `one of its ${MEGA[m.m].runs} loads (${k10(megaChunk(m.m))})${others.length ? ` · shared with ${others.join(', ')}` : ''}`;
@@ -227,7 +229,7 @@ function missionStep(b, C) {
 }
 // a docked reusable rocket starts a run: its plan and load (trucks bring the load; with none, straight from stock)
 function shStart(sh, P, C) {
-  sh.plan = P.plan; sh.want = P.load; sh.claimed = 0; sh.wclaim = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel; sh.wantPeople = P.people; sh.since = game.time;
+  sh.plan = P.plan; sh.want = P.load; sh.sale = P.sale || null; sh.claimed = 0; sh.wclaim = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel; sh.wantPeople = P.people; sh.since = game.time;
   if (!game.cars.some(v => v.country === C.id)) {
     for (const r in sh.want) { const k = Math.min(sh.want[r], Math.max(0, C.res[r])); C.res[r] -= k; sh.cargo[r] = k; }
     sh.want = {};
@@ -848,6 +850,13 @@ function planShuttle(sh, m) {
     fillScarce(load, room, C, worldCountry(ord.to, ord.c));   // the rest of the hold: what that territory is short of
     return { plan: [{ w: ord.to, i: ord.lpad, leg: 'trip', order: ord.id, ...(sh.w ? { from: sh.w } : {}), ...(ord.to === 0 ? { home: true } : {}), ...(worldGap(sh.w, ord.to || 0) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
   }
+  if (m.sale != null) {                            // v104: goods for sale, home to be sold (only when worth a flight)
+    const pads = [...worldBuildings(0, 'lpad'), ...worldBuildings(0, 'pad')];
+    if (sh.w === 0 || !pads.length || !reachFrom(sh, sh.w, 0)) return null;
+    const sale = saleLoad(liveCountry(m.sale) || C, room);
+    if (boxSum(sale) < 1) return null;
+    return { plan: [{ w: 0, i: pads[0].b.i, leg: 'trip', from: sh.w, home: true, ...(worldGap(sh.w, 0) > shRange(sh) ? { warp: true } : {}) }], load, sale, people: 0, fuel: L.trip };
+  }
   let col = bestDelivery(sh, C, m.to);             // the territory there most short of what this one can spare
   if (!col && (m.recall || m.bal)) {               // called back, or evening out the rockets: it goes anyway, with what's scarcest there
     if (!reachFrom(sh, sh.w, m.to)) return null;
@@ -859,7 +868,8 @@ function planShuttle(sh, m) {
   for (const [r, n] of shortages(col.D)) { const k = Math.floor(Math.min(n, room, Math.max(0, C.res[r] - 80) * 0.8)); if (k >= 5) { load[r] = (load[r] || 0) + k; room -= k; } if (room < 5) break; }
   room = fillScarce(load, room, C, col.D);         // round 29: it goes full
   if (boxSum(load) < 1 && !m.recall && !m.bal) return null;
-  return { plan: [{ w: col.w, i: col.i, leg: 'trip', ...(sh.w ? { from: sh.w } : {}), ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
+  const sale = col.w === 0 && sh.w !== 0 ? saleLoad(C, room) : null;   // v104: flying home anyway: goods for sale ride along
+  return { ...(sale && boxSum(sale) >= 1 ? { sale } : {}), plan: [{ w: col.w, i: col.i, leg: 'trip', ...(sh.w ? { from: sh.w } : {}), ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
 }
 // loading: trucks bring each part of the load from the domain's stock (no cars: it's simply loaded)
 function shuttleLoadLeft(sh) { return boxSum(sh.want || {}) - (sh.claimed || 0) - (sh.wclaim || 0); }
@@ -1068,9 +1078,10 @@ function stepShuttlesAir(dt) {
         }
         if (boxSum(goods)) { toYard(D, stop.i, goods, { type: 'stock' }); floatText(stop.i % W + 0.5, ((stop.i / W) | 0) - 1.5, `Landed: ${Object.entries(goods).map(([r, n]) => `${Math.round(n)} ${r}`).join(', ')}`, '#7bd389'); }
         D.people += sh.people || 0;
+        if (sh.sale) saleLanded(D, sh.sale);       // v104: goods for sale: sold from here
       } else sh.dead = true;                       // nowhere to land: it's lost
     });
-    sh.cargo = {}; sh.people = 0; sh.plan = [];
+    sh.cargo = {}; sh.sale = null; sh.people = 0; sh.plan = [];
   }
   if (game.shuttles.some(sh => sh.dead)) game.shuttles = game.shuttles.filter(sh => !sh.dead);
 }

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/37-surrender.js · Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory.
-// Part 37 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 37 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v93 (owner, 2026-12-06; the answers are in docs/decisions.md, "Surrendering yourself, tributaries, vassal states").
 // What the owner decided: you can offer your surrender as well as demand theirs; what is handed over (goods and gold,

@@ -7,8 +7,11 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, and an off-screen note for AIs (`#ai-notes`, plus the meta description). Loads `style.css?v=N`, `peerjs.min.js`, every `js/*.js?v=N` part in order, then `game.js?v=N`. |
-| `game.js` + `js/` | **The game's code**: about 27,400 lines of plain JavaScript in 40 parts by subject (`js/01-config.js` … `js/40-water.js`, then `game.js`, which starts the game; regrouped by subject in v88; part 34, the raider camps and early events, added in v89; parts 35, the settlements' styles by age, and 36, protectorates and the new diplomacy, in v90), loaded in order by `index.html`, sharing one global scope (`'use strict'`, no modules, no build step, no frameworks). Until v86 it was one file, `game.js`. See `docs/code-map.md`. |
+| `game.js` + `js/` | **The game's code**: about 27,400 lines of plain JavaScript in 42 parts by subject (`js/01-config.js` … `js/42-storage-sales.js`, then `game.js`, which starts the game; regrouped by subject in v88; part 34, the raider camps and early events, added in v89; parts 35, the settlements' styles by age, and 36, protectorates and the new diplomacy, in v90), loaded in order by `index.html`, sharing one global scope (`'use strict'`, no modules, no build step, no frameworks). Until v86 it was one file, `game.js`. See `docs/code-map.md`. |
 | `js/40-water.js` | (v97) Water on dry worlds, ice melters and water recyclers, the launch pads' fuel stores and the haulers that fill them (`docs/code-map.md`, "Water and rocket fuel"). |
+| `js/41-dispatch.js` | (v104) The haulers' dispatcher: each territory's jobs to its nearest free hauler; idle haulers spread out (`docs/code-map.md`, "The haulers' dispatcher"). |
+| `js/42-storage-sales.js` | (v104) Full stores stop the work; Sell excess (lots to the nations, rockets home from other worlds); the resource card (`docs/code-map.md`, "Full stores, storage buildings, selling"). |
+| `tests/r104porters.mjs`, `tests/r104storage.mjs` | (v104) The old and new porter ways side by side on a saved game; storage buildings, full stores and selling. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see `docs/decisions.md`, Sound). |

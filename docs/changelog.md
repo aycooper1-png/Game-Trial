@@ -4,6 +4,18 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v104 (2026-12-09): haulers dispatched, full stores, storage buildings, selling excess
+- **A dispatcher for each territory:** every job goes to the nearest free hauler, most important first; pickups are matched
+  by load against distance across the whole territory; idle haulers move on to settlements with work and none waiting.
+  Tested side by side on four saved games: building sites wait about 45% less, collectors sit full about 40% less, less
+  driving empty, and the game runs as fast or faster (twice as fast with 1,788 haulers).
+- **Full stores stop the work:** collectors fill their own yard, then stop (no power, no haulers sent). Gold too.
+- **Storage buildings** (a new Storage kind in the Build menu): lumber yard, stone yard, warehouse (iron, cobalt,
+  silicon), chip store, battery store, oil tanks, rocket fuel tanks, water tower, vault, uranium store, with the granary;
+  each enlarges twice (large, great) as you research.
+- **Sell excess:** tap a resource in the top bar; with the switch on, what your stores can't hold is carried to the nation
+  that pays best and the gold comes back; from other worlds by rocket only when it's worth the flight.
+
 ## v103 (2026-12-08): 57 drawings redrawn (the graphics review)
 - After a review of every drawing in the game (by an AI committee, judged blind), the owner picked **57 new drawings**:
   derrick, trading post (not shown in the game), airport, fort, coal burner, mine rig, mining camp, missile silo, air defence, data centre, computer, radio telescope, radio array, great telescope, water recycler, granary, observatory, terraformer, bridge; the space-gear handcart, carriage, caravan, truck and electric truck; propeller plane, expedition boat, handcart, pack horse, carriage, caravan, rowboat, diesel freighter, self-driving hauler, wide-body freighter, jet, shuttle; soldier, the iron, steel and modern helmets; trees A, B, C (oak, grove, conifer); farm, irrigated farm, the wheat field on the map; the resource icons for wheat, wood, stone, iron, gold, oil, machine parts, silicon, hydrogen fuel, battery and uranium.

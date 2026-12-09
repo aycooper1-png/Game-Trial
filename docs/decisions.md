@@ -1692,3 +1692,44 @@ review at the end; (5) a numbered page, old and new side by side, the owner answ
 - The iron helmet (Cavalry and Musketeers) is now a Norman nasal helm: the page warned it suits Cavalry better; picked.
 - The style B sample was for looking only: whether to do a set in it later is open.
 
+
+## Porters: a dispatcher, spreading out, full stores, storage buildings, selling excess (2026-12-09, v104)
+The owner asked for the porter rules (all of them were listed in the conversation), then: (a) idle porters "just sit";
+**"if there are frequently 1+ porters resting at any time by a settlement, those porters will disburse further outwards,
+moving towards other areas or settlements with a higher need for porters"**; (b) the idea of **"a hidden decision system
+where tasks are assigned to each porter in that territory as soon as they become available ... based off of their
+proximity to the task"**, and **"please test how the movement would be different. Compare each version to how real life
+trucking and transportation works ... compare and contrast the behaviors of each"**; (c) **when a store is full, the
+collectors of that resource stop using power or whatever else they use and stop producing once their own yard is full,
+and porters are not sent for it**; (d) **storage buildings for each resource**, like the granary for wheat, drafted first;
+(e) **"sell excess"**; "minimize lag and make this game easy to run for any device".
+First answers: (1) spreading **only inside the territory** (the no-automatic-transfer rule stays); (2) the dispatcher:
+**yes**, and porters take a load back instead of driving empty where they can: **yes**; (3) full stores stop the work,
+gold too: **"yes, why should the work get eaten on nothing?"**; (4) storage grouped, but **chips and batteries get their
+own**, and **the tank farm split completely**; (5) no Sell button and no "sell above X%": instead **"an option for each
+resource to 'sell excess' where the resource buildings will continue to produce"**; (6) other worlds sell too, **"but
+rockets will only be used if necessary and the trade is significant in some way"**.
+The test (shown to the owner): old and new ways on four saved games, compared with real haulage (the old way like
+drivers picking loads off a board, the new like a firm's dispatch desk: nearest truck to each load, idle trucks moved to
+where the work comes up; the new way is closer). Second answers (2026-12-09): spreading: **"they should also move to
+areas that have no porters but need stuff done there"**; the storage drafts: **"refine their look significantly"**,
+**"make the water tank a water tower"**, fix the uranium store's icon; (1) the new way **"if it's better, yes"**; (3)
+**"make the storage capacity of these things upgradable by a significant margin (each one should have 2 upgrades) the
+basic storage should be increased by a decent amount as well"**; (4) sold goods are **carried by porters to a nation as
+with other trades, the gold arriving with them**; (5) no price floor: **"it always follows the rules of supply and demand,
+if you are the only one with access to the resource, the price will work more in your favor"**; (6) a rocket only when
+the excess waiting is worth at least twice the flight: **ok**; (7) the switch on the resource's card, one per resource
+for all territories: **ok**.
+- **The dispatcher** (`js/41-dispatch.js`): each territory hands every open job, most important first, to its nearest free hauler; pickups matched by load over distance across the territory *(AI's numbers: a round every 0.25 s; a hauler
+  is free 0.2 s after a job; the rarer jobs looked at every 2 s; idle haulers averaged over 60 s, one or more on average
+  sends one on, one move per territory every 10 s, to a settlement with none resting and the most work: jobs lately
+  (half-life 120 s) plus 0.5 for each collector working round it)*. The old way stays in the code behind `PORTER_MODE`
+  for the comparison test only. A newly bought hauler no longer serves its own settlement's sites first: being nearest,
+  it gets them anyway.
+- **Full stores** (`js/42-storage-sales.js`): `storeFull`, `yardStopped`; collectors (and ice drills, melters) stop with a
+  full yard while their store is full, drawing no power; chip factories pause ('full'); no hauler is sent.
+- **Storage buildings** (`js/01-config.js`, `STORE_BLD`): *(AI's numbers: each level holds 2, 5 and 12 times the
+  territory's starting storage of its goods; the costs and technologies in the table)*; the granary joins the Storage kind.
+- **Sell excess** (`js/42-storage-sales.js`): *(AI's numbers: a territory sells every 5 s, lots of 10 to 200, the excess
+  waits up to one more store's worth (then the collectors stop as without the switch), the flight valued at its rocket
+  fuel's base worth)*. Gold and water are never sold. The other player in Rivals is not a buyer (trade with them in person).

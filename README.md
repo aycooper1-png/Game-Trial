@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v103**).
+stand. It was checked against the code on 2026-12-03 (game version **v104**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v103**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-08, v103)**
+**Where things stand (2026-12-09, v104)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v103**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page). After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -118,6 +118,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v103**).
 - **Roads** link a domain's settlements by themselves and curve naturally. Each road is laid out once and stays put: only an enemy who conquers the land tears it up (your crews relay it if you win it back).
 - **Roads matter:** off the road, cars, carts and troops crawl, and mountains slow them further unless they're on a road or a wall. Vehicles leave the road only to reach a building that isn't on one.
 - **Cars:** you buy them (at a settlement) and the game puts them where they're needed most. They drive on roads, turn off at the nearest point to a collector, crawl across to it, load up and crawl back. Construction deliveries come first, then the biggest loads waiting.
+- **A dispatcher for each territory (v104):** as at a real haulage firm, each job goes to the **nearest free hauler**, the most important first (building sites, goods waiting at a port or station, rockets, repairs, then pickups and exports, each matched by load against distance). A hauler that has just delivered gets the nearest next job, often a load back instead of an empty run. Where haulers keep standing idle at a settlement, one at a time moves on to a settlement of the same territory and land with work around it and none waiting. Haulers never move to another territory by themselves.
 - **Boats and planes** are bought at ports and airports and carry goods, people and troops between domains, and inside one big domain too (airports far apart). Planes are drawn as planes, with their shadow on the ground, and fly a straight line at whatever angle the route takes. With more than one territory, the top bar shows the selected territory's own stock in small type under each total (zoomed in: the territory you're looking at).
 - **Trains** come free with a rail line and carry huge loads, fast. Upgrade them at any rail station: steam trains (burn wood), then diesel trains (oil, with Automobiles), then electric bullet trains (power, with Electricity). Each train is refitted, and paid for, the next time it pulls in at a station. Short of oil or power, a train runs on the tier below until the fuel comes back. Trucks bring goods to the station, where they wait in its yard for the train; at the far end trucks take them on. A long haul inside a domain goes by train whenever a station is reasonably close. Lines that share a station form a network: goods change trains and get off at the station closest to where they're needed, and wait in that station's inventory (shown on its card) until a hauler takes them on. Goods for your stock are dropped at a station by a settlement and go straight into stock there.
 - **Heavy loads:** a full car, cart or boat is 30% slower than an empty one. A full train burns twice the fuel (or power), and full planes and rockets burn more too.
@@ -164,6 +165,9 @@ stand. It was checked against the code on 2026-12-03 (game version **v103**).
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
 - **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads.
 - **Wheat:** farms turn plain land (never mountains) into fields. Nobody goes hungry while there's wheat in store, even if you eat more than you grow; the people bar shows how long the stores will last.
+- **Full stores (v104):** when a territory's store of something is full, its collectors fill their own yard and then stop (no power used, no haulers sent); their card says so. Gold too.
+- **Storage buildings (v104, the Storage kind in the Build menu):** lumber yard (wood), stone yard (stone), warehouse (iron, cobalt, silicon), chip store, battery store, oil tanks, rocket fuel tanks, water tower, vault (gold), uranium store, and the granary (wheat). Each holds twice a territory's starting storage of its goods; tap one to enlarge it as you research: a large one holds 5 times, a great one 12 times (a badge of gold bars shows the size).
+- **Sell excess (v104):** tap a resource in the top bar (Materials for silicon, cobalt, chips, batteries and rocket fuel) for its card: stock, storage, market price, and a **Sell excess** switch for all your territories. With it on, the collectors keep working when the store is full, and what it can't hold is carried to the nation that pays best, as in any trade (by boat across water); the gold comes back with the goods' arrival. The price follows supply and demand: selling lowers it, and a good only you have fetches more. On another world the excess waits there and rides home on a reusable rocket already going, or gets one of its own only when the load is worth at least twice the flight's fuel. Gold and water aren't sold.
 
 ### 5b. Silicon, cobalt and computing
 - **Silicon and cobalt** appear with Electronics. They're rare at home (a few small deposits, if any) and common on the Moon and Aries. Silicon refineries dig and refine silicon; miner's camps dig cobalt. You can also buy them from nations that have them.
@@ -508,7 +512,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (40 parts by subject: `js/01-config.js` … `js/40-water.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (42 parts by subject: `js/01-config.js` … `js/42-storage-sales.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

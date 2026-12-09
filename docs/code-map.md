@@ -856,3 +856,35 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 guest: `?join=X&style=...` (X is the game code when the game was started from the Host screen) · `&tr=bc` (tests:
 connect two tabs of one browser instead of over the internet) · `&ps=host:port` (tests: use a PeerJS matchmaking
 server of your own, see `tests/r17mp.mjs`).
+
+### The haulers' dispatcher (v104, `js/41-dispatch.js`)
+- `stepCars` (js/14) collects each territory's free haulers (no route, `v.idle > DISPATCH.ready`) into a map and calls
+  `dispatchAll(free, CAR_THINK_MS)`; each territory's round (`dispatch(C, F, budget)`) is due every `DISPATCH.every` s
+  (`dispAt`, not saved). In order: `carPrelude` (off the water, refit, a call), building sites (source settlement as
+  before, nearest free hauler to it), `game.hubJobs` yards, `carRareJob` (tow, `fabHaulJob`, `rocketWaterJob`,
+  `padFuelJob`, rocket loading, `repairHaulJob`, oil for a base; every `DISPATCH.rare` s, skipping land with none),
+  pickups and exports (a heap of [load over distance, job, hauler]; a job whose hauler went elsewhere is offered again;
+  collectors with `yardStopped` skipped), then parking and spreading (`C.idleAvg` per settlement tile, `C.heat` jobs
+  lately via `heatAdd`/`heatOf`, `C.spreadAt`; none saved). `nearestFree` uses `freeGrid` (cells when more than 48 free,
+  a count per land so unreachable spots cost nothing). Arrivals in `stepCars` share `CAR_THINK_MS` (past it a hauler
+  waits a step at its stop); the dispatcher has its own. `PORTER_MODE = 'old'` brings back `carNextJob` (tests only).
+  `DISPATCH.moved` counts spreading moves (tests). Test: `tests/r104porters.mjs`.
+
+### Full stores, storage buildings, selling (v104, `js/42-storage-sales.js`, `js/01-config.js`)
+- **Storage buildings:** `STORE_BLD`, `STORE_LVL`, generated into `CFG.buildings` (`id`, `id2`, `id3`, `cat: 'Storage'`,
+  `store: {good: amount}`, `from`); `recomputeBuildings` adds them to `c.pw.store` (the granary's numeric `store` counts
+  as wheat); `tick` adds `c.pw.store[r]` to `c.store[r]`. Drawings `SHAPES.<id>`, levels 2 and 3 = the drawing plus
+  `lvlBadge(n)`; `BLD_CODE` 43–72. `CATEGORIES` has 'Storage' (icon `BM_ICON.Storage`).
+- **Full stores:** `storeFull(C, r)`, `yardStopped(b, C)`; in `tick`'s harvest loop a collector with `b.full` and
+  `yardStopped` sets `b.stopFull`, produces nothing and adds its `use` to `c.stopMW` (taken off `P.need`); `iceStep` the
+  same; `chipHalt` returns 'full'. Card lines in `showBuildingCard` and `chipCard`.
+- **Selling:** `game.sellX` (saved, home), `C.sale` (saved per territory), `C.sold` (last lot, not saved);
+  `setSellExcess(r, on)` (in `MP_ORDERS`); `storeIn` passes overflow to `saleTake`; `stepSales()` (per world, from
+  `tick` after `stepCars`, every `SELL.every` s): `sellLot` picks the known, peaceful, computer nation with the best
+  `natPrice` and the gold, takes the gold off it, and `shipGoods(..., { pay })`; the shipment (saved with `pay`) pays
+  through `salePaid` on arrival; via a port the hub job's `then.pay` gives each load its share (`tradeFromPort`). Other
+  worlds: `saleRocket` adds a freight mission `{ sale: C.id }` when `saleValue(C.sale) >= SELL.rocket ×` the trip's fuel at
+  `PRICE.rfuel`; `planShuttle` loads it with `saleLoad` (and any rocket flying home takes some along: `P.sale` → `sh.sale`),
+  `saleLanded` on landing (a saved rocket's sale goods are saved in its cargo). The resource card: `showResCard`, bound
+  by `bindResCards` (from `start`); gold keeps opening the market. Test: `tests/r104storage.mjs`.
+

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/22-input-camera.js · Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map.
-// Part 22 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 22 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // input

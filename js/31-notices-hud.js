@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/31-notices-hud.js · Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud).
-// Part 31 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 31 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- notifications and questions ----------
 // News shows for NOTE_LIFE seconds **while it is actually on screen** (on a phone only the top one shows, so the ones

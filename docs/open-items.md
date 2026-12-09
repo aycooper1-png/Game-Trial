@@ -4,6 +4,12 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **v104, porters and storage:** not checked on a real iPhone or two real devices. Goods for sale on another world going
+  home by rocket: the mission is made (checked on the owner's game), but a whole flight with a sale load was not watched
+  (no reusable rocket in the saved games). Nations barely want chips (`natWant` 0), so chips sell cheaply. The old
+  porter code (`carNextJob`, `PORTER_MODE`) is kept only for the comparison test; it could be removed later. Spreading
+  rarely triggers in the owner's games (haulers are seldom idle long), and was checked in a staged test. The figures
+  in the comparison are from 45–120 s runs: long games may differ.
 - **v103, the 57 redrawn drawings:** checked side by side at 16–40 px, in the owner's game at phone size (screenshots) and
   with `node tests/check.mjs --compare` (IDENTICAL: drawings only); not on a real iPhone. The jet's exhaust flames are drawn by
   `drawPlane` at fixed spots that were made for the old jet: they may not sit exactly on the new engines. The self-driving

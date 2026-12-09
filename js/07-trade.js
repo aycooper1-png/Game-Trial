@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/07-trade.js · Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders.
-// Part 7 of 41 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 7 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- trade: what things are worth to a nation ----------
 const PRICE = { wood: 1, stone: 1, iron: 2.5, oil: 4, wheat: 0.6, uranium: 12, gold: 6, silicon: 9, cobalt: 11, chips: 28, batteries: 24, rfuel: 5, water: 0.4 };
@@ -116,7 +116,7 @@ function shipGoods(from, to, res, opt = {}) {
       if (from.side === 'P' && opt.a == null) {
         const port = portOn(from.C, a, b);
         if (port >= 0 && hasCarOn(from.C, a)) {
-          game.hubJobs.push({ c: from.C.id, at: a, res: { ...res }, then: { type: 'tradeOut', port, to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side } }, car: null, since: game.time });
+          game.hubJobs.push({ c: from.C.id, at: a, res: { ...res }, then: { type: 'tradeOut', port, to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side }, ...(opt.pay ? { pay: { ...opt.pay, n: boxSum(res) } } : {}) }, car: null, since: game.time });
           return;
         }
       }
@@ -155,7 +155,7 @@ function shipGoods(from, to, res, opt = {}) {
   }
   if (!legs.length) legs.push(legOf('sea', boat, straightLeg(ax, ay, bx, by), tierSpeed(boat)));   // no way at all: straight over, by boat
   if (opt.troops) for (const L of legs) if (L.kind === 'land') L.speed = Math.max(L.speed, unitStats().speed * 0.6);   // soldiers march (or ride their own trucks)
-  game.shipments.push({ legs, li: 0, d: 0, res: { ...res }, w: WORLD, ...(opt.troops ? { troops: opt.troops } : {}), ...(opt.on ? { on: opt.on } : {}), to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side } });
+  game.shipments.push({ legs, li: 0, d: 0, res: { ...res }, w: WORLD, ...(opt.pay ? { pay: opt.pay } : {}), ...(opt.troops ? { troops: opt.troops } : {}), ...(opt.on ? { on: opt.on } : {}), to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side } });
 }
 function nearestCoast(t) {
   const x0 = t % W, y0 = (t / W) | 0;
@@ -184,7 +184,7 @@ function stepShipments(dt) {
       if (S.on && S.on.kind === 'troopsLanded') { const C = liveCountry(S.on.c); if (C) troopLeg(S.on.q, C, S.on.hub); else arriveTroops(S.on.q.on, L.pts[L.pts.length - 1]); return; }
       if (S.on) return arriveTroops(S.on, L.pts[L.pts.length - 1]);
       if (S.to.side === 'P') { const C = liveCountry(S.to.c) || nearestDomain(...L.pts[L.pts.length - 1]); if (C) storeIn(C, S.res); }
-      else { const n = game.nations[S.to.side]; if (n) for (const r in S.res) { if (r === 'iron') n.iron = (n.iron || 0) + S.res[r]; else n.stock[r] = (n.stock[r] || 0) + S.res[r]; } }
+      else { const n = game.nations[S.to.side]; if (n) for (const r in S.res) { if (r === 'iron') n.iron = (n.iron || 0) + S.res[r]; else n.stock[r] = (n.stock[r] || 0) + S.res[r]; } if (S.pay) salePaid(S); }   // (v104: goods you sold: their gold comes back)
     };
     if (S.w && S.w !== WORLD && worldGenerated(S.w)) onWorld(S.w, arrive); else arrive();
   }
@@ -703,6 +703,7 @@ function showBuildingCard(b) {
     const w = DEP_KINDS.filter(k => b.work[k]).map(k => `${b.work[k]} ${k === 'wheat' ? 'field' : k} tiles`).join(', ');
     const load = boxSum(b.buf || {});
     lines.push(`Works ${w || 'nothing in reach'}${load >= 0.5 ? ` · ${fmtNum(load)} waiting for a hauler` : ''}`);
+    if (b.stopFull || (b.full && C && yardStopped(b, C))) lines.push(`<span class="a">Stopped: ${C.short}'s store of ${Object.keys(b.buf).filter(r => b.buf[r] >= 0.01).map(saleWord).join(' and ')} is full.</span> A storage building holds more; Sell excess (tap it in the top bar) keeps it working.`);
   }
   if (b.type !== 'settlement' && !underway(b)) {
     if (isConnected(b)) lines.push('<span class="g">On the road network: haulers and troops move fast from here.</span>');
