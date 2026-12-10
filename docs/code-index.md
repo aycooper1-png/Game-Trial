@@ -26,7 +26,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 20 | `js/20-worlds.js` | 473 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 21 | `js/21-space.js` | 1710 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 22 | `js/22-input-camera.js` | 591 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
-| 23 | `js/23-hud-menus-cards.js` | 457 | The HUD: icons, Build and Command modes, the build menu, building cards. |
+| 23 | `js/23-hud-menus-cards.js` | 456 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 24 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 25 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
 | 26 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
@@ -46,7 +46,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 40 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 41 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 42 | `js/42-storage-sales.js` | 161 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 43 | `js/43-updates.js` | 168 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 43 | `js/43-updates.js` | 169 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 44 | `game.js` | 176 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
@@ -449,7 +449,7 @@ The HUD: icons, Build and Command modes, the build menu, building cards.
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 107 · `setCmd` 112 · `setTool` 122 · `confirmGhost` 151 · `domainCount` 163 · `shortLine` 169 · `updateConfirm` 179 · `buildOpen` 209 · `cmdOpen` 209 · `toggleBuildMenu` 210 · `toggleCmdMenu` 218 · `researchHtml` 224 · `bmKind` 242 · `BM_ICON` 243 · `bmFilterRow` 256 · `renderBuildMenu` 267 · `updateCmdMenu` 322 · `roadTouch` 364 · `y` 364 · `isConnected` 365 · `roadStop` 367 · `connectPlan` 378 · `connectToRoad` 407 · `gmOpen` 424 · `toggleGameMenu` 425 · `updateGameMenu` 431 · `placeMapNav` 439 · `strikeChoice` 444
+`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 107 · `setCmd` 112 · `setTool` 122 · `confirmGhost` 151 · `domainCount` 163 · `shortLine` 169 · `updateConfirm` 179 · `buildOpen` 209 · `cmdOpen` 209 · `toggleBuildMenu` 210 · `toggleCmdMenu` 218 · `researchHtml` 224 · `bmKind` 242 · `BM_ICON` 243 · `bmFilterRow` 256 · `renderBuildMenu` 267 · `updateCmdMenu` 322 · `roadTouch` 364 · `y` 364 · `isConnected` 365 · `roadStop` 367 · `connectPlan` 378 · `connectToRoad` 407 · `gmOpen` 424 · `toggleGameMenu` 425 · `updateGameMenu` 431 · `placeMapNav` 438 · `strikeChoice` 443
 
 ## 24. `js/24-computing-cais.js`
 
@@ -762,7 +762,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 126 · `SEEN_KEY` 127 · `updateIdx` 129 · `isTweak` 135 · `showUpdateLog` 148 · `updateNotice` 155
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 127 · `SEEN_KEY` 128 · `updateIdx` 130 · `isTweak` 136 · `showUpdateLog` 149 · `updateNotice` 156
 
 ## 44. `game.js`
 

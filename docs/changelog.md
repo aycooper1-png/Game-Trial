@@ -4,6 +4,9 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.55.1 (v110, 2026-12-10)
+- The Next domain button is gone from the map's corner; tap one of your domains to switch to it.
+
 ## 1.55 (v109, 2026-12-10): simpler controls
 - Tapping the map expands, explores, or (at war) offers Attack / Talk; the Command menu has Expedition, Strike, one Send
   per tap row; ☰ with Next domain and ⌂ in the map's corner; the Map button is gone.

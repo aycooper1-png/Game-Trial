@@ -31,7 +31,7 @@ const R = {};
   await p.click('#gmenu [data-act="gmclose"]'); await p.waitForTimeout(200);
   R.gmenuClosed = !(await E(`document.getElementById('gmenu').classList.contains('show')`));
   // Next domain
-  const a0 = await E('game.active'); await p.click('#mapnav [data-act="next"]'); await p.waitForTimeout(400); R.nextDomain = [a0, await E('game.active')];
+  R.noNextButton = !(await E(`!!document.querySelector('#mapnav [data-act="next"]')`));   // (1.55.1: removed, owner)
   // a nation at war: the choice where you tap
   const spot = await E(`(()=>{ const n = game.nations.find(n=>n.alive&&n.hostile&&isKnown(n)); if(!n) return null; for (let i=0;i<N;i++) if (aiOf[i]===n.id+1 && owner[i]===0) { return {n:n.id, x:i%W, y:(i/W)|0}; } return null })()`).catch(e => 'err ' + e.message);
   R.enemy = spot;

@@ -1833,4 +1833,6 @@ every idea. **Answers so far:**
   "Nations may propose new ones": Ask me / Never. Build list: 44 short lines (the AI's wording, owner-approved in draft 2;
   the refinery line rewritten in draft 3); upgrades out. Top bar: icons only; on middle-sized computer screens a small
   icon sits where the word was (the numbers keep their room).
+- **1.55.1 (owner, 2026-12-10): "Remove the next domain button."** Done; tapping one of your domains' land still makes it
+  the one you're viewing (it always did), and the Tab key is unchanged. This replaces idea 7's "Next domain beside ☰".
 

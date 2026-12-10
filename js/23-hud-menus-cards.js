@@ -427,14 +427,13 @@ function toggleGameMenu(force) {
   $('gmenu').classList.toggle('show', gmOpen);
   if (gmOpen) { if (buildOpen) toggleBuildMenu(false); if (cmdOpen) toggleCmdMenu(false, true); updateGameMenu(); }
 }
-// the ☰ menu's labels, and the corner's buttons (Next domain only with two domains or more); its place under the top bar
+// the ☰ menu's labels; its place under the top bar (Next domain left the corner in 1.55.1: tap a domain's land to switch to it)
 function updateGameMenu() {
   const dbg = document.querySelector('#gmenu [data-act="debug"]');
   dbg.textContent = game.debug ? '⚠ Creative mode: ON' : '⚠ Do not touch'; dbg.classList.toggle('on', !!game.debug);
   const mb = document.querySelector('#gmenu button[data-act="mute"]');
   mb.textContent = SND.muted ? '🔇 Sound off' : '🔊 Sound on'; mb.title = SND.muted ? 'Sound is off: tap to turn it on' : 'Sound is on: tap to mute'; mb.classList.toggle('on', !SND.muted);
   $('mode-btn').textContent = '⚙ Mode: ' + modeName();
-  document.querySelector('#mapnav [data-act="next"]').hidden = game.countries.filter(c => c.alive && c.tiles).length < 2;
 }
 function placeMapNav() {
   const tb = $('topbar'), y = tb ? Math.round(tb.getBoundingClientRect().bottom) + 8 : 8;

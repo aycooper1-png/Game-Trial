@@ -915,7 +915,7 @@ server of your own, see `tests/r17mp.mjs`).
   buttons are kept **hidden** (`class="gone"`); `#btn-strike` (`data-act="strike"` → `strikeChoice()`: missile,
   nuclear missile, bomber; one choice starts at once); Drive in the action row; one `#pct-buttons` row (`setPct` sets
   `sendPct` and `troopPct`; `loadGame` aligns them); `#army-info` in its own row; toggles row hidden. The bottom row
-  moved: `#mapnav` (⌂ `home`, `next`, ☰ `gmenu`) and `#gmenu` (`toggleGameMenu`, `updateGameMenu`, placed under the
+  moved: `#mapnav` (⌂ `home`, ☰ `gmenu`; `next` removed in 1.55.1) and `#gmenu` (`toggleGameMenu`, `updateGameMenu`, placed under the
   top bar by `placeMapNav` from `updateHud`; hidden under `body.dip-open` on a phone and in the tech tree). One click
   handler (`onAct`) serves `#cmdmenu`, `#gmenu`, `#mapnav`. The bottom Command button's label: '' / Strike / Expedition.
 - **Cards** (`fillCard`, `js/21-space.js`): button kinds `trash` (🗑 in `#bc-tools`), `more` (under ⋯, `.bc-more`),

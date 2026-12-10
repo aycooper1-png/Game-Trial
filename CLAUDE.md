@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-10 (v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+Last updated: 2026-12-10 (v110 = **1.55.1**: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
 thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
 short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
 itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
@@ -436,7 +436,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **Screens** (decisions: v70, v83, v89)
 - **Simpler controls (1.55, owner; decisions: "The controls review")**: a tap expands, explores (haze), or at war offers
   Attack / Talk (then 20 s of taps that attack, *AI's*); the Command menu holds Expedition, 🎯 Strike, one Send per tap
-  row, the army and alliances; ☰ with Next domain and ⌂ in the map's corner (no Map button); cards: 🗑, ⋯ More, On / Off
+  row, the army and alliances; ☰ with ⌂ in the map's corner (no Map button; **no Next domain button**, 1.55.1, owner: tap a domain's land); cards: 🗑, ⋯ More, On / Off
   switches, "Buy 1 … · costs"; **Connect to road stays on every building but settlements, Request porter stays** (owner);
   diplomacy: Talk · Deals · Pressure, reasons, chances, agreed treaties with ✕, Make peace window; trade: Buy / Sell,
   "every time I run low", Sell what won't fit, standing deals with switches and a permission switch, **trade never works
