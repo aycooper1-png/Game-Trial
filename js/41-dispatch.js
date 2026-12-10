@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/41-dispatch.js · Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up.
-// Part 41 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 41 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Until v103 every free hauler looked through all of its territory's jobs by itself and took the one nearest to it
 // (`carNextJob`). Now each territory has a dispatcher, as a real haulage firm does: twice a second it goes through the

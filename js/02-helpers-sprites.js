@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/02-helpers-sprites.js · Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear.
-// Part 2 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 2 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // small helpers

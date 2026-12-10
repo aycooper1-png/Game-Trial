@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/16-tick-save.js · The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten).
-// Part 16 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 16 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // simulation tick

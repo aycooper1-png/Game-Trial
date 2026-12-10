@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/15-raze.js · Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down.
-// Part 15 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 15 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // taking buildings down: Deconstruct (a finished building) and Abort (one under construction)

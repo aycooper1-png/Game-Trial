@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD
@@ -78,6 +78,7 @@ function initUI() {
     else if (act === 'debug') toggleDebug();
     else if (act === 'mute') toggleMute();
     else if (act === 'tutorial') { tutStart(); return; }
+    else if (act === 'updates') { showUpdateLog(); return; }   // v105: the update log
     else if (act === 'climate') { showForecast(); return; }
     else if (act === 'sendsave') { sendMyGame(); return; }
     else if (act === 'bomber') { toggleCmdMenu(false, true); setBombing(!bombing); }

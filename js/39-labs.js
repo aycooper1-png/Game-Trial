@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/39-labs.js · The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
-// Part 39 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 39 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v96 (owner, 2026-12-07; the answers are in docs/decisions.md, "The test lab"). A lab is a small ready-made world
 // where one feature can be used at once and nothing else: its buildings, commands and screens are open, every other

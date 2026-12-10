@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v104**).
+stand. It was checked against the code on 2026-12-03 (game version **v105**).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v104**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-09, v104)**
+**Where things stand (2026-12-09, v105)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v104**).
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**. After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -439,6 +439,9 @@ The first time you open the game on a device, it shows you where you are: out to
 Earth, with words from Blaise Pascal across the bottom of the screen.
 Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
 
+## Update log (v105)
+The 📜 button in the Command menu (beside the tutorial's 📖; hover over either on a computer to see what it does) lists every update since version 1, newest first, each with its date and one sentence. The first time you open the game after an update, a notice says what's new; if you missed several, it names them and shows the latest (the rest are in the log).
+
 ## Tutorial
 Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
 
@@ -512,7 +515,7 @@ unless the owner asks for a change.
 
 ## Files
 
-`index.html`, `style.css`, the game's code (42 parts by subject: `js/01-config.js` … `js/42-storage-sales.js`, then `game.js`,
+`index.html`, `style.css`, the game's code (43 parts by subject: `js/01-config.js` … `js/43-updates.js`, then `game.js`,
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).

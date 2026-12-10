@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/32-multiplayer.js · Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS.
-// Part 32 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 32 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- multiplayer: two players, one world. The host's game runs the world; the friend's game shows it ----------
 // The host starts a game with Multiplayer, copies the link and sends it however they like. The friend opens it and

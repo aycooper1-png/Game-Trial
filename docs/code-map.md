@@ -888,3 +888,12 @@ server of your own, see `tests/r17mp.mjs`).
   `saleLanded` on landing (a saved rocket's sale goods are saved in its cargo). The resource card: `showResCard`, bound
   by `bindResCards` (from `start`); gold keeps opening the market. Test: `tests/r104storage.mjs`.
 
+### The update log (v105, `js/43-updates.js`)
+- `UPDATES` ([version, 'YYYY-MM-DD', sentence], newest first; **add a line with every update**), `GAME_VERSION` (its
+  first), `SEEN_KEY` ('gt-seen-update' in localStorage: the last version this browser was told of; written at page load
+  the first time: `GAME_VERSION`, or 104 when a saved game (`game-trial-save-v2` or `game-trial-mp-*`) was already there).
+  `showUpdateLog()` (a `showModal` list, styles `.ul-*` in `style.css`); `updateNotice()` (from `start` in `game.js`, 4 s
+  in, not with `?shared` or in a lab: a `notify` with Update log / OK, listing missed numbers when more than one).
+  The button: `data-act="updates"` in `#cmdmenu` (`.icon-pair` with the tutorial's button, both `.mute.half`, `title`
+  tips), handled in `bindMenus` (js/23). Test: `tests/r105updates.mjs`.
+

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/12-bridges.js · Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card.
-// Part 12 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 12 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- bridges: a stone span over the water ----------
 let bridgeAt = new Uint8Array(N);                // bridges over each water tile

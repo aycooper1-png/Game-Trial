@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/18-solar-system.js · The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world.
-// Part 18 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 18 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the wider solar system: Aries, Zeus, Poseidon and their moons.

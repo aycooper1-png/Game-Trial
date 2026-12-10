@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/33-tech-tree.js · The in-game tech tree: choosing research (owner, 2026-12-03, v88).
-// Part 33 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 33 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- the tech tree (v88): every technology in the game, left to right, as a circle with a picture and a name ----------
 // Opened from the research box at the top of the Build menu (and from the "choose your next research" notice). A tap on

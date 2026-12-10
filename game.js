@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · game.js · Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
-// Part 43 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 44 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Is a newer version of the game online than the one running? Then save and reload once, so a phone that kept an old
 // copy (browser cache, a home-screen icon) gets the fixes. The running version is the ?v= of this script's own tag;
@@ -91,7 +91,8 @@ function start() {
   else if (params.has('shared')) { /* the banner says it all */ }
   else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 20 s.`);
   else tutStart();                                 // a new world: the tutorial offers itself (one tap to say no thanks)
-  if (!params.has('shared') && !LAB) setTimeout(askResearch, 2500);   // nothing being researched: ask the player to choose (v88)
+  if (!params.has('shared') && !LAB) setTimeout(askResearch, 2500);
+  if (!params.has('shared') && !LAB) setTimeout(updateNotice, 4000);   // v105: once after an update, what is new   // nothing being researched: ask the player to choose (v88)
   // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy
   // someone sent, not the friend's side of a multiplayer game: the host's scene comes to them)
   const wasCreative = !!game.debug;               // opened in creative mode (switching it on later is another matter)

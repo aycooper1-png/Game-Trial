@@ -293,4 +293,4 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   to swap the order, `EVERY=` to try another dispatcher pace); `r104storage.mjs` (a lumber yard and its two upgrades,
   a full store stopping a cabin and its card, Sell excess: lots shipped and paid, the price moving, the switch and pile
   saved, the resource card and its button).
-
+- v105: `r105updates.mjs` (the update log newest first back to version 1, 📖 and 📜 side by side with their tips, the notice for a player who missed three updates, none the second time, none for a new player, this update only for a player who had a save).

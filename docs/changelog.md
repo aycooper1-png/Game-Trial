@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v105 (2026-12-09): the update log
+- **📜 Update log** in the Command menu (beside the tutorial's 📖): every update since version 1, with its date and one
+  sentence, newest first. After an update, a one-time notice shows what's new (and the numbers of any others you missed).
+
 ## v104 (2026-12-09): haulers dispatched, full stores, storage buildings, selling excess
 - **A dispatcher for each territory:** every job goes to the nearest free hauler, most important first; pickups are matched
   by load against distance across the whole territory; idle haulers move on to settlements with work and none waiting.

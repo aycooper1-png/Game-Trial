@@ -26,7 +26,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 20 | `js/20-worlds.js` | 473 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 21 | `js/21-space.js` | 1684 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 22 | `js/22-input-camera.js` | 561 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
-| 23 | `js/23-hud-menus-cards.js` | 420 | The HUD: icons, Build and Command modes, the build menu, building cards. |
+| 23 | `js/23-hud-menus-cards.js` | 421 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 24 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 25 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
 | 26 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
@@ -46,7 +46,8 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 40 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 41 | `js/41-dispatch.js` | 283 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 42 | `js/42-storage-sales.js` | 160 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 43 | `game.js` | 175 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 43 | `js/43-updates.js` | 146 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `game.js` | 176 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
 
@@ -439,13 +440,13 @@ The HUD: icons, Build and Command modes, the build menu, building cards.
 **Sections**
 
 - line 6: HUD
-- line 99: modes: Build (place buildings) and Command (expand, attack, expeditions, fire)
-- line 201: the build menu: research in progress, and every building (locked ones show the tech they need)
-- line 359: one of your buildings: tap it (in Command mode) to see it and act on it
+- line 100: modes: Build (place buildings) and Command (expand, attack, expeditions, fire)
+- line 202: the build menu: research in progress, and every building (locked ones show the tech they need)
+- line 360: one of your buildings: tap it (in Command mode) to see it and act on it
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 100 · `setCmd` 105 · `setTool` 115 · `confirmGhost` 144 · `domainCount` 156 · `shortLine` 162 · `updateConfirm` 172 · `buildOpen` 202 · `cmdOpen` 202 · `toggleBuildMenu` 203 · `toggleCmdMenu` 211 · `researchHtml` 217 · `bmKind` 239 · `BM_ICON` 240 · `bmFilterRow` 253 · `renderBuildMenu` 264 · `updateCmdMenu` 317 · `roadTouch` 362 · `y` 362 · `isConnected` 363 · `roadStop` 365 · `connectPlan` 376 · `connectToRoad` 405
+`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 101 · `setCmd` 106 · `setTool` 116 · `confirmGhost` 145 · `domainCount` 157 · `shortLine` 163 · `updateConfirm` 173 · `buildOpen` 203 · `cmdOpen` 203 · `toggleBuildMenu` 204 · `toggleCmdMenu` 212 · `researchHtml` 218 · `bmKind` 240 · `BM_ICON` 241 · `bmFilterRow` 254 · `renderBuildMenu` 265 · `updateCmdMenu` 318 · `roadTouch` 363 · `y` 363 · `isConnected` 364 · `roadStop` 366 · `connectPlan` 377 · `connectToRoad` 406
 
 ## 24. `js/24-computing-cais.js`
 
@@ -748,7 +749,19 @@ Full stores stop the work; "sell excess": goods your stores can't hold go to the
 
 `js/42-storage-sales.js`: `sellOn` 19 · `saleLeft` 21 · `storeFull` 26 · `yardStopped` 30 · `saleTake` 37 · `setSellExcess` 43 · `saleWord` 49 · `stepSales` 52 · `storeIn0` 69 · `sellLot` 71 · `salePaid` 91 · `saleValue` 96 · `saleRocket` 97 · `saleLoad` 111 · `saleLanded` 123 · `showResCard` 128 · `resLabel` 145 · `bindResCards` 147
 
-## 43. `game.js`
+## 43. `js/43-updates.js`
+
+The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update.
+
+**Sections**
+
+- (none)
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/43-updates.js`: `UPDATES` 11 · `GAME_VERSION` 116 · `SEEN_KEY` 117 · `showUpdateLog` 130 · `updateNotice` 136
+
+## 44. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

@@ -1733,3 +1733,18 @@ for all territories: **ok**.
 - **Sell excess** (`js/42-storage-sales.js`): *(AI's numbers: a territory sells every 5 s, lots of 10 to 200, the excess
   waits up to one more store's worth (then the collectors stop as without the switch), the flight valued at its rocket
   fuel's base worth)*. Gold and water are never sold. The other player in Rivals is not a buyer (trade with them in person).
+
+## The update log (2026-12-09, v105)
+The owner: **"an update log in the game itself, where it says every update since version 1 and summarizes the update with a
+single sentence"**, its button **next to Send my game in the Command menu**, **"start with the most recent update and as
+you scroll down it goes further and further back"**. Answers: (1) a date beside each version: **"sure"**; (2) a notice:
+**"If anything is new or there's a new update, there should be a one-time notification showing that update. If a player
+joins after multiple updates have occurred, then just add a small thing saying that updates numbers x y and z have
+occurred and only list the latest update, they would have to go into the actual update log to see what else is new"**;
+(3) **"do two small icons side by side"** (the tutorial's 📖 and the log's 📜), **"On the computer, hovering over either
+should show you more"**.
+- *AI's choices:* the sentences (from the game's whole history: every published version, 1 to 105; 2 and 4 were never
+  published; versions that only changed notes or design pages say "Behind the scenes"); the notice comes 4 s after the
+  game opens, never in the test lab or a shared copy; a brand-new player gets no notice; a player who already had a saved
+  game when the log arrived is treated as having seen v104. **Every update adds its own line** (CLAUDE.md, section 0, Step 4).
+

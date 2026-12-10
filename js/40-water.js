@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/40-water.js · Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them.
-// Part 40 of 43 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 40 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Owner, 2026-12-07: "introduce water as an additional resource for survival on planets or moons without liquid water. On
 // planets with liquid water, the inventory will show '-- --' as its value. When supplying other worlds, porters can put
