@@ -4,6 +4,9 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## v106 (2026-12-09): a friendlier update log
+- The update log reads like friendly news now: short, fun lines instead of technical details.
+
 ## v105 (2026-12-09): the update log
 - **📜 Update log** in the Command menu (beside the tutorial's 📖): every update since version 1, with its date and one
   sentence, newest first. After an update, a one-time notice shows what's new (and the numbers of any others you missed).

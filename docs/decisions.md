@@ -1747,4 +1747,9 @@ should show you more"**.
   published; versions that only changed notes or design pages say "Behind the scenes"); the notice comes 4 s after the
   game opens, never in the test lab or a shared copy; a brand-new player gets no notice; a player who already had a saved
   game when the log arrived is treated as having seen v104. **Every update adds its own line** (CLAUDE.md, section 0, Step 4).
+- **v106, the style (owner, 2026-12-09):** the first sentences were **"too detailed and too technical. It should be more like
+  a advert or a friendly PSA"**: e.g. **"porters are now more efficient or porters waste less time, porters will cause less
+  lag"**; **"When new buildings are added it should say what the new buildings added are and that's about it. It should
+  sound interesting and fun, and it should not be super specific or technical."** Every line was rewritten that way;
+  versions that only changed notes or design pages read "Behind the scenes" or "A behind-the-scenes tidy-up".
 

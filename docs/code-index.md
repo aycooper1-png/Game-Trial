@@ -46,7 +46,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 40 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 41 | `js/41-dispatch.js` | 283 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 42 | `js/42-storage-sales.js` | 160 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 43 | `js/43-updates.js` | 146 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 43 | `js/43-updates.js` | 149 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 44 | `game.js` | 176 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
@@ -759,7 +759,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 11 · `GAME_VERSION` 116 · `SEEN_KEY` 117 · `showUpdateLog` 130 · `updateNotice` 136
+`js/43-updates.js`: `UPDATES` 13 · `GAME_VERSION` 119 · `SEEN_KEY` 120 · `showUpdateLog` 133 · `updateNotice` 139
 
 ## 44. `game.js`
 
