@@ -889,9 +889,10 @@ server of your own, see `tests/r17mp.mjs`).
   by `bindResCards` (from `start`); gold keeps opening the market. Test: `tests/r104storage.mjs`.
 
 ### The update log (v105, `js/43-updates.js`)
-- `UPDATES` ([version, 'YYYY-MM-DD', sentence], newest first; **add a line with every update**, short and fun, never technical (owner, v106)), `GAME_VERSION` (its
+- `UPDATES` (['1.54.2', 'YYYY-MM-DD', sentence, build], newest first; names big.normal.small since v107, the 4th field the
+  old build number = `?v=`, read by `updateIdx` for marks saved before v107 (104-106); `isTweak` = three numbers: no pop-up; **add a line with every update**, short and fun, never technical (owner, v106)), `GAME_VERSION` (its
   first), `SEEN_KEY` ('gt-seen-update' in localStorage: the last version this browser was told of; written at page load
-  the first time: `GAME_VERSION`, or 104 when a saved game (`game-trial-save-v2` or `game-trial-mp-*`) was already there).
+  the first time: `GAME_VERSION`, or '1.53' (old 104) when a saved game (`game-trial-save-v2` or `game-trial-mp-*`) was already there).
   `showUpdateLog()` (a `showModal` list, styles `.ul-*` in `style.css`); `updateNotice()` (from `start` in `game.js`, 4 s
   in, not with `?shared` or in a lab: a `notify` with Update log / OK, listing missed numbers when more than one).
   The button: `data-act="updates"` in `#cmdmenu` (`.icon-pair` with the tutorial's button, both `.mute.half`, `title`

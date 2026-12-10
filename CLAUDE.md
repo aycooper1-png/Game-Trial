@@ -54,7 +54,8 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-09 (v106: the update log rewritten short and friendly, like an advert (owner). v105: the update log in the game (📜 beside 📖 in the Command menu) and a one-time notice after each update; **every update now adds its line to `UPDATES`**. v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job; idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, Sell excess. v103: 57 drawings redrawn, picked by the owner after a graphics review by an AI committee (blind judging); none of the map changes. v102: volcanoes in the land on new maps, four kinds where real ones stand; a quake may raise one on any map. v101: the v97 volcano cones, which covered the map, replaced by a small crater mark. v100: a shorter top bar on phones (the territory and season join the gold and power row). v99: the Build menu's kinds (All, then an icon per kind). v98: Aries needs water until 85% terraformed (owner). v97: water on dry worlds, ice melters and water recyclers, rocket fuel hauled to the pads' own stores, notices that fade by importance, disasters redrawn and great quakes that reshape the land. Before it: the tech tree page made compact. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
+Last updated: 2026-12-09 (v107 = **1.54.2**: version names big.normal.small, every old version renumbered (owner); the
+`?v=` build number stays a plain counter. v106: the update log rewritten short and friendly, like an advert (owner). v105: the update log in the game (📜 beside 📖 in the Command menu) and a one-time notice after each update; **every update now adds its line to `UPDATES`**. v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job; idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, Sell excess. v103: 57 drawings redrawn, picked by the owner after a graphics review by an AI committee (blind judging); none of the map changes. v102: volcanoes in the land on new maps, four kinds where real ones stand; a quake may raise one on any map. v101: the v97 volcano cones, which covered the map, replaced by a small crater mark. v100: a shorter top bar on phones (the territory and season join the gold and power row). v99: the Build menu's kinds (All, then an icon per kind). v98: Aries needs water until 85% terraformed (owner). v97: water on dry worlds, ice melters and water recyclers, rocket fuel hauled to the pads' own stores, notices that fade by importance, disasters redrawn and great quakes that reshape the land. Before it: the tech tree page made compact. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
 ---
 
@@ -143,7 +144,11 @@ small bug fix). When in doubt, ask.
    tell the owner plainly, even if your change didn't cause it** (owner, 2026-12-03: "please do update me if something
    happens").
 2. Raise the cache tag on every line of `index.html` (section 6), **add the new version's line at the top of `UPDATES`
-   in `js/43-updates.js`** (the version, the date, one sentence for players: the in-game update log, owner
+   in `js/43-updates.js`** (its name, the date, one sentence for players, the new build number. **Names are
+   big.normal.small** (owner, 2026-12-09): anything new raises the middle number (1.55); fine-tuning or fixing an earlier
+   update, even an old one, or behind-the-scenes work raises the last (1.54.3; its line names what it fixes, "Fixes the
+   volcanoes from 1.48"); **the first number only when the owner says so: ask whenever an update might be big enough**
+   (the lower numbers reset: 2.0); small tweaks bring no pop-up. The sentence: the in-game update log, owner
    2026-12-09; **written like a friendly advert, fun and short, never technical**: "porters waste less time", new
    buildings just named), update the notes (section 9: this file, the `docs/`
    files whose subject changed, `README.md` with its handoff, `docs/changelog.md` when players see a change), re-run
@@ -422,6 +427,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   6-character code; stability first; the second player can do everything but creative mode.
 
 **Screens** (decisions: v70, v83, v89)
+- Version names (v107, owner): **big.normal.small** (now 1.54.2; every old version renumbered by that rule; the first
+  number rises only when the owner agrees, then the rest reset; small tweaks get a log line but no pop-up).
 - The update log (v105, owner): 📜 beside 📖 in the Command menu (two small icons side by side; hovering shows more on a
   computer), every version since 1 with its date and one short, fun, non-technical sentence (v106, owner: "like a advert or a friendly PSA"), newest first; once after an update a notice shows the
   latest (a player who missed several is told their numbers, only the latest is shown); a new player gets none.
@@ -467,7 +474,7 @@ Then the tests for what you changed (`docs/testing.md` lists which test covers w
 ```bash
 node tests/check.mjs                           # all must pass, or tell the owner what failed
 sed -i 's/?v=87"/?v=88"/g' index.html lab.html # raise N on every line of index.html (style.css and every script) and lab.html
-# and add [N, 'date', 'one short, fun, non-technical sentence'] at the top of UPDATES in js/43-updates.js (the update log)
+# and add ['1.X.Y', 'date', 'one short, fun sentence', N] at the top of UPDATES in js/43-updates.js (the update log)
 node tools/code-index.mjs                      # if names or sections changed
 git add -A && git commit -m "Short summary of the request" && git push origin main   # live in a minute or two
 ```

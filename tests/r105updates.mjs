@@ -24,13 +24,18 @@ await p.screenshot({ path: '/tmp/ul/cmd.png' });
 R.buttons = await p.evaluate(() => { const a = document.querySelector('[data-act="tutorial"]').getBoundingClientRect(), c = document.querySelector('[data-act="updates"]').getBoundingClientRect(); return { sideBySide: Math.abs(a.top - c.top) < 4, tipTutorial: document.querySelector('[data-act="tutorial"]').title, tipLog: document.querySelector('[data-act="updates"]').title }; });
 await p.click('[data-act="updates"]'); await p.waitForTimeout(500);
 await p.screenshot({ path: '/tmp/ul/log.png' });
-R.log = await p.evaluate(() => { const rows = [...document.querySelectorAll('.ul-row .ul-v')].map(x => parseInt(x.textContent)); return { first: rows[0], last: rows[rows.length - 1], count: rows.length }; });
+R.log = await p.evaluate(() => { const rows = [...document.querySelectorAll('.ul-row .ul-v')].map(x => x.firstChild.textContent); return { first: rows[0], last: rows[rows.length - 1], count: rows.length }; });
 await p.evaluate(() => { const l = document.querySelector('.ul-list'); l.scrollTop = l.scrollHeight; }); await p.waitForTimeout(300);
 await p.screenshot({ path: '/tmp/ul/log-end.png' });
 R.errors1 = errs; await ctx.close();
-// the same player again: no notice
+// the same player again (last saw 1.54, old build 105): only small tweaks since, so no notice
 ({ p, ctx, errs } = await open('105'));
 R.secondTime = await p.evaluate(() => [...document.querySelectorAll('#notes .note')].some(n => /Updated to version/.test(n.innerText)));
+await ctx.close();
+// a player who last saw 1.52: told of 1.53 to the newest, with the latest normal update's news
+({ p, ctx, errs } = await open('1.52'));
+R.fromNewName = await p.evaluate(() => [...document.querySelectorAll('#notes .note')].map(n => n.innerText).find(t => /Updated to version/.test(t)) || null);
+R.tweakRows = await p.evaluate(() => (0, eval)('UPDATES').filter(u => u[0].split('.').length > 2).length);
 await ctx.close();
 // brand-new player: no notice
 ({ p, ctx, errs } = await open(null, false));

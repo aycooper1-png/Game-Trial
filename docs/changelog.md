@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.54.2 (v107, 2026-12-09): new version numbers
+- Versions are named big.normal.small (now 1.54.2); every old update renumbered. Small tweaks show in the update log
+  but bring no pop-up. (Older entries below keep their old build numbers; the update log lists both.)
+
 ## v106 (2026-12-09): a friendlier update log
 - The update log reads like friendly news now: short, fun lines instead of technical details.
 

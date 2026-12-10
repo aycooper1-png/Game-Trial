@@ -1752,4 +1752,19 @@ should show you more"**.
   lag"**; **"When new buildings are added it should say what the new buildings added are and that's about it. It should
   sound interesting and fun, and it should not be super specific or technical."** Every line was rewritten that way;
   versions that only changed notes or design pages read "Behind the scenes" or "A behind-the-scenes tidy-up".
+- **v107, version names (owner, 2026-12-09):** "When I make quick successive updates on a couple of specific ideas ... it
+  will only be a decimal point update"; "large categorical update numbers ... The number in front will move up when there
+  is a very large update that changes the game a significant amount. The rest of the updates happen in the middle one, and
+  very minor updates, especially to an update that I'm just trying to fine-tune will happen after the last point."
+  Answers: (1) **renumber everything all the way back to the beginning, "do it properly"**; a follow-up to an older update
+  takes a decimal on the number already reached (not on the old one) and its line says what it fixes; (2) everything so
+  far stays 1 ("this rule is only moving forward"); (3) the AI decides normal or small by the rule (new = middle;
+  fine-tuning or fixing = last), **but asks the owner whenever an update might be big enough for the first number**;
+  lower numbers reset when a higher one rises (2.0); (5) small tweaks get their own log line but **no pop-up**; the next
+  pop-up names them among the missed updates.
+  *AI's choices:* the first version is 1.0; behind-the-scenes versions (notes, design pages, previews) are small tweaks;
+  bug-fix and tune-up rounds are small (e.g. old 31 "big debug" = 1.19.1, old 40 = 1.22.1, old 82 peace = 1.41.1, old 84
+  university = 1.41.3); speed rounds asked for on their own are normal (old 35 = 1.21, old 42 = 1.23); old 92
+  (protectorates in Rivals) = 1.44.2, old 100 (shorter top bar) = 1.50. Old 106 = 1.54.1; v107 = 1.54.2. Tweak lines
+  are drawn a little quieter in the log.
 

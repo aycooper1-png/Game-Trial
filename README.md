@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **v106**).
+stand. It was checked against the code on 2026-12-03 (game version **1.54.2**, build v107).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **v106**).
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-09, v106)**
+**Where things stand (2026-12-09, 1.54.2 / build v107)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -440,7 +440,8 @@ Earth, with words from Blaise Pascal across the bottom of the screen.
 Preview page with the rules written out: https://aycooper1-png.github.io/Game-Trial/galaxy.html
 
 ## Update log (v105)
-The 📜 button in the Command menu (beside the tutorial's 📖; hover over either on a computer to see what it does) lists every update since version 1, newest first, each with its date and a short, friendly line about what's new. The first time you open the game after an update, a notice says what's new; if you missed several, it names them and shows the latest (the rest are in the log).
+The 📜 button in the Command menu (beside the tutorial's 📖; hover over either on a computer to see what it does) lists every update since version 1, newest first, each with its date and a short, friendly line about what's new. Versions read big.normal.small:
+the first number for very big updates, the middle for new features, the last for small tweaks (tweaks bring no pop-up). The first time you open the game after an update, a notice says what's new; if you missed several, it names them and shows the latest (the rest are in the log).
 
 ## Tutorial
 Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.

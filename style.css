@@ -957,3 +957,6 @@ body.tt-on #toast { display: none; }   /* short messages would cover the tree's 
 /* v105: the tutorial and the update log, two small icons side by side in one button's room */
 #cmdmenu .icon-pair { display: inline-flex; gap: 4px; flex: 0 0 auto; }
 #cmdmenu button.mute.half { padding-left: 6px; padding-right: 6px; font-size: 13px; }
+/* v107: small tweaks are quieter in the update log */
+.ul-tweak .ul-v { font-weight: 600; color: #c9a85a; font-size: 13px; }
+.ul-tweak .ul-s { font-size: 13px; color: #c3ccd5; }
