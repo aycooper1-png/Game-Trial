@@ -117,6 +117,28 @@ function techSummary(id) {
 // How a computer nation picks its next tech (the player chooses in the tech tree since v88). The open techs are
 // those whose requirements it knows. Only the earliest era (and the one after it) are in reach, so progress follows
 // history. Among those, the best-scoring wins (the nation's own preference, with a little chance).
+// how much a player leans on each resource: its output (and a little of its stock), as shares of the total
+// (brought back in 1.54.3 for automatic research: owner, 2026-12-10)
+function resourceProfile() {
+  const p = resBox();
+  for (const c of game.countries) if (c.alive) for (const r in p) p[r] += (c.prod[r] || 0) + Math.max(0, c.res[r] || 0) * 0.002;
+  const tot = boxSum(p) || 1;
+  for (const r in p) p[r] /= tot;
+  return p;
+}
+// automatic research picks the open tech that uses what your realm makes most (as before v88)
+function playerTechScore() {
+  const P = resourceProfile();
+  return t => Math.max(...t.uses.map(r => P[r] || 0));
+}
+// research picks itself unless the player has taken control (owner, 2026-12-10: "revert to automatic like in earlier
+// versions for the time being with a small toggle option in the tech menu for taking manual control")
+const researchAuto = () => !game.research.manual;
+function setResearchManual(on) {
+  game.research.manual = !!on;
+  if (TT.open) ttDraw();
+  if (buildOpen) renderBuildMenu();
+}
 function pickTech(R, score, uni = true) {
   const open = CFG.techs.filter(t => !R.has(t.id) && t.req.every(q => R.has(q)) && (uni || !UNI_GATE.has(t.id)));
   if (!open.length) return null;
@@ -174,6 +196,12 @@ function researchTick(dt, gold) {
     else if (TECH[nx].req.every(q => RS.done.has(q)) && (uni || !UNI_GATE.has(nx))) { RS.cur = RS.q.shift(); researchStarted(); }
   }
   const gated = id => id && UNI_GATE.has(id) && !uni;
+  // automatic (1.54.3): with nothing lined up, the game picks, as before v88; with no working university it turns to
+  // what can be learned without one (the progress made so far is kept for it)
+  if (researchAuto() && !RS.q.length) {
+    if (gated(RS.cur) && pickTech(RS.done, () => 0, false)) RS.cur = null;
+    if (!RS.cur) { const p = pickTech(RS.done, playerTechScore(), uni); if (p) { RS.cur = p; researchStarted(); } }
+  }
   RS.pace = researchPace(uni) + goldBoost(gold).research;   // what research would run at now (the tree's time estimates)
   if (!RS.cur || gated(RS.cur)) {                   // nothing chosen, or waiting for a working university (progress kept)
     RS.rate = 0; RS.gold = 0;
@@ -207,8 +235,11 @@ function completeTech(id, quiet = false) {
   // the next one lined up starts at once; with none, the player is asked to choose (a lasting notice: tap it for the tree)
   const nx = RS.q && RS.q[0], left = CFG.techs.some(x => !RS.done.has(x.id));
   if (nx && TECH[nx].req.every(q => RS.done.has(q)) && (uniWorks() || !UNI_GATE.has(nx))) { RS.cur = RS.q.shift(); researchStarted(); }
+  else if (!nx && researchAuto()) { const p = pickTech(RS.done, playerTechScore(), uniWorks()); if (p) { RS.cur = p; researchStarted(); } }   // (automatic: the game picks)
   notify(`🔬 ${t.name} discovered`, techSummary(id) + (RS.cur ? `<br>Now researching <b>${TECH[RS.cur].name}</b>.` : left ? `<br><b>Choose your next research:</b> tap here for the tech tree.` : ''),
     null, null, RS.cur || !left ? null : () => openTechTree(), !RS.cur && left);
+  // 1.54.3 (owner): Radio switches the haulers to the dispatcher (js/41-dispatch.js, porterOld)
+  if (id === 'radio' && PORTER_MODE === 'auto') setTimeout(() => notify('📻 Porters get their jobs by radio', 'From now on each job goes to the nearest free porter, and porters with nothing to do head to where the work is. Less waiting around!'), 700);
   if (id === 'spaceflight' && !myStations().length) setTimeout(() => notify('★ Next step: a space station', byType('pad').some(b => b.type === 'pad' && owner[b.i]) ? 'Open your launch pad (it is glowing) and press “Build a space station”. Its rocket flies itself into orbit.' : 'Build a launch pad (Build menu, Space). Once its rocket is fuelled, press “Build a space station” on the pad. It flies itself into orbit.'), 600);
   if (buildOpen) renderBuildMenu();
   if (TT.open) ttDraw();

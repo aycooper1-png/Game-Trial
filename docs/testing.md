@@ -293,4 +293,5 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   to swap the order, `EVERY=` to try another dispatcher pace); `r104storage.mjs` (a lumber yard and its two upgrades,
   a full store stopping a cabin and its card, Sell excess: lots shipped and paid, the price moving, the switch and pile
   saved, the resource card and its button).
+- 1.54.3 (v108): `r1543.mjs` (research picks itself on a new game with no Choose notice; porters the old way before Radio and the dispatcher's after, with the 📻 notice; the tree's Auto / I choose switch; I choose leaves nothing picked and asks; saved; back to Auto picks again). `r51pick.mjs` now switches to I choose first (it tests choosing). `r104porters.mjs` forces each way with `PORTER_MODE`.
 - v105: `r105updates.mjs` (the update log newest first back to version 1, 📖 and 📜 side by side with their tips, the notice for a player who missed three updates, none the second time, none for a new player, this update only for a player who had a save).

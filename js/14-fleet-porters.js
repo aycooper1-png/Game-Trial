@@ -593,6 +593,7 @@ function stepCars(dt) {
   for (const H of game.hubJobs) if (!H.done && !(H.cars > 0) && !game.cars.some(v => v.country === H.c)) { const C = liveCountry(H.c); if (C) yardDone(C, H.res, H.then); H.done = true; }
   let thinkMs = 0;                                 // time spent this step on haulers choosing their next job
   const free = new Map();                          // v104: free haulers by territory, for the dispatcher
+  const old = porterOld();                         // 1.54.3: before Radio, each hauler picks its own job (the old way)
   for (const v of game.cars) {
     const C = liveCountry(v.country);
     if (!C) { v.gone = true; continue; }
@@ -609,7 +610,7 @@ function stepCars(dt) {
         v.moving = true; v.riding = !!(v.ride && v.ride[v.k]);
       }
       if (v.done) {
-        if (PORTER_MODE === 'old') carArrive(v, C);
+        if (old) carArrive(v, C);
         // v104: arrivals share the thinking time too (each one plans its next leg): past it, a hauler waits at its stop
         // for the next step, so many arriving at once can't stall one step
         else if (thinkMs < CAR_THINK_MS) { const t0 = performance.now(); carArrive(v, C); thinkMs += performance.now() - t0; }
@@ -619,7 +620,7 @@ function stepCars(dt) {
     }
     v.moving = false;
     v.idle += dt;
-    if (PORTER_MODE !== 'old') { if (v.idle > DISPATCH.ready) { let a = free.get(v.country); if (!a) free.set(v.country, a = []); a.push(v); } continue; }   // v104: the dispatcher gives it a job (js/41-dispatch.js)
+    if (!old) { if (v.idle > DISPATCH.ready) { let a = free.get(v.country); if (!a) free.set(v.country, a = []); a.push(v); } continue; }   // v104: the dispatcher gives it a job (js/41-dispatch.js)
     // with hundreds of haulers free at once, only so many choose a job each step (the rest choose in the next one),
     // or one step could take seconds and freeze the game
     if (v.idle > 0.4 && thinkMs < CAR_THINK_MS) { v.idle = 0; const t0 = performance.now(); carNextJob(v, C); thinkMs += performance.now() - t0; }

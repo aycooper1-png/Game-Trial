@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.54.3 (v108, 2026-12-10): porters before Radio; research picks itself again
+- Until Radio, porters find their own work (the nearest job each) and wait at their settlement when idle; with Radio the
+  dispatcher hands out the jobs and idle porters move to where the work is (a notice says so).
+- Research picks itself again, as before 1.42; the tech tree's 🤖 Auto / ✋ I choose switch lets you choose instead.
+
 ## 1.54.2 (v107, 2026-12-09): new version numbers
 - Versions are named big.normal.small (now 1.54.2); every old update renumbered. Small tweaks show in the update log
   but bring no pop-up. (Older entries below keep their old build numbers; the update log lists both.)

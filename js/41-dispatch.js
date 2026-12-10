@@ -13,8 +13,14 @@
 // porters"); never to another territory (owner's rule since 2026-11-26: no automatic transfer of haulers between them).
 // Arrivals and the dispatcher each have the haulers' thinking time (`CAR_THINK_MS`) per step, so a huge fleet can't stall
 // a step (js/14-fleet-porters.js, stepCars).
-// PORTER_MODE 'old' brings back the pre-v104 way (kept for the comparison test, tests/r104porters.mjs).
-let PORTER_MODE = 'new';
+// Until Radio (owner, 2026-12-10, 1.54.3) haulers still work the old way (v103's): each free one looks through the jobs
+// itself and takes the nearest (`carNextJob`), and idle ones stay at their settlement: with no radio, nobody can hand
+// out jobs or send a hauler elsewhere. Once Radio is discovered the dispatcher and the spreading take over, for every
+// territory at once (research is shared by all of a player's worlds; in Rivals each browser has its own).
+// PORTER_MODE: 'auto' (the game: by Radio), or 'old' / 'new' to force one way (the comparison test, tests/r104porters.mjs).
+let PORTER_MODE = 'auto';
+// whether a territory's haulers still work the old way (no Radio yet)
+const porterOld = () => PORTER_MODE === 'old' || (PORTER_MODE === 'auto' && !game.research.done.has('radio'));
 const DISPATCH = { every: 0.25, ready: 0.2, rare: 2, idleMem: 60, spreadIdle: 1, spreadEvery: 10, spreadHeat: 1, perCollector: 0.5, heatHalf: 120, cell: 16 };   // (AI's numbers) seconds between rounds; seconds a hauler stands after a job before it is free; seconds between looks at the rarer jobs (rockets, pads, repairs, oil for a base); seconds over which resting haulers are averaged; average resting at a settlement that sends one on; seconds between two moves in a territory; the least work lately (jobs, fading) that draws one; what each collector working round a settlement adds to it; how fast old work is forgotten (half-life, s); grid cell (tiles)
 const dispAt = new Map();                          // world:territory → when its next round is due (not saved: a round comes within half a second anyway)
 

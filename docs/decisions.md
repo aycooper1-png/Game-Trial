@@ -1521,7 +1521,8 @@ notification will come up telling you that you can select your next research."**
 *Built (AI's choices, all adjustable):* the line holds **3** technologies after the one being researched (`RQ_MAX`); a
 technology can be lined up once each thing it needs is discovered, being researched or lined up; taking one out of the
 line takes out what needs it; technologies from Mechanics on can't be chosen or lined up until a university exists, and
-pause (progress kept) while it is closed; **nothing is picked for you**: with nothing chosen research stands still (it
+pause (progress kept) while it is closed; **nothing is picked for you** *(replaced 2026-12-10, 1.54.3: research picks itself
+again unless the player switches to ✋ I choose; what follows holds with I choose)*: with nothing chosen research stands still (it
 used to pick automatically); the computer nations still choose for themselves as before. When a technology is
 discovered and nothing is lined up, a lasting notice says "Choose your next research" (tap it for the tree); a new game
 gives the same notice ("Choose your first research") 2.5 s after the start; the Build button glows gold and says
@@ -1767,4 +1768,46 @@ should show you more"**.
   university = 1.41.3); speed rounds asked for on their own are normal (old 35 = 1.21, old 42 = 1.23); old 92
   (protectorates in Rivals) = 1.44.2, old 100 (shorter top bar) = 1.50. Old 106 = 1.54.1; v107 = 1.54.2. Tweak lines
   are drawn a little quieter in the log.
+
+## Porters before Radio; research automatic again (2026-12-10, 1.54.3)
+- **Porters (owner):** "if a player has not unlocked the radio technology, then the way porters move and behave will be
+  closer to the way they used to prior to the porter update, and once radio is out they will behave how they do now."
+  Answers: (1) **both** go back before Radio: how jobs are handed out (each free porter looks for its own nearest job, as
+  in v103) **and** spreading out (idle porters stay at their settlement); (2) when Radio is discovered they switch at once,
+  with a notice: **ok**; (3) Rivals: each player by their own research; Co-op shared; nations have no porters; creative
+  mode (every tech) always the new way: **yes**. Full stores, the storage buildings and Sell excess are not affected.
+- **Research (owner):** "please make the tech selection process for picking what to research revert to automatic like in
+  earlier versions for the time being with a small toggle option in the tech menu for taking manual control." Built now
+  (Q2 "yes"). *(AI's choices: the old chooser brought back as it was (`pickTech` with `playerTechScore`: the open tech of
+  the earliest ages that uses what the realm makes most); every game, old saves too, starts on Auto; a line the player
+  made is still researched first on Auto, and the game picks only when the line is empty; on Auto, a tech waiting for a
+  university gives way to one that needs none (as before v88); the switch is a multiplayer order; the tutorial's research
+  step reworded.)*
+
+## The controls review (2026-12-10, drafts 1–3; not built yet)
+The owner asked to make the game "much more streamlined and simplified" in its **controls and options** (not the drawings),
+shown as before/after first. The review page (private artifact, "Simpler controls: before and after", draft 3) numbers
+every idea. **Answers so far:**
+- A: tapping does the obvious thing (free land: expand; haze: explore; a nation at peace: diplomacy); **an enemy at war:
+  1a, a small Attack / Talk choice where you tap, then taps nearby attack straight away during the battle**. Expand and
+  Explore merged: "will work wonderfully".
+- B: one Send-per-tap row, army switches on the bases' and forts' cards, one Strike button, a ☰ menu for the game itself:
+  approved. Idea 7: **no zoom buttons** ("I don't like the zoom in or zoom out to the whole map feature. That already
+  exists"), **the domain box kept as it was**, and **Next domain beside the ☰**. Map and Home: see open questions.
+- C: building cards: **keep the settlement's full store with names and how full each good is**; the buy button must say
+  plainly it buys one vehicle and that the number is the cost of one (ports the same); **Connect to road stays on every
+  building except settlements, which connect by themselves ("Do not make that automatic")**; **Request porter stays**;
+  ideas 11–14 approved (vehicles in one clear row, Trade only from the gold box and diplomacy, ⋯ More, on/off switches);
+  🗑 for Deconstruct kept (no comment). **The launch pad rework: rejected.**
+- D: diplomacy in three tabs, only what fits now, one Make peace window, treaties in force on top, why they feel that
+  way, how likely a yes: **"love it"**.
+- E: simple Buy / Sell, swaps behind a button, **Sell what won't fit** on the trade screen and **standing deals** with a
+  permission switch; repeating only **"running low or excess of the storage capacity"** (no timed choice); the owner asked
+  that trade never get confusing with diplomacy (example: an embargo means no deals with that nation): idea 35 (see open
+  questions).
+- F: research one line, details only on tap; short, informative, humorous descriptions with an ⓘ; upgrades out of the
+  Build list: **yes**. One-tap placing with Undo: **no**. The silicon refinery's line not about a beach (now "Refines
+  quartz into silicon for chips and solar panels. Every computer starts as a rock. 4 MW.").
+- G: the top bar **without the words, icons only** (on a computer the icons take the words' place): the owner's idea.
+  The one-number top bar (26) and the news inbox (27): **no**.
 

@@ -1,4 +1,4 @@
-// v88: the player chooses research in the tech tree. Nothing is picked for you; a finished tech says "choose your next
+// v88 (since 1.54.3 with "✋ I choose" switched on): the player chooses research in the tech tree. Nothing is picked for you; a finished tech says "choose your next
 // research"; up to 3 lined up after the current one; no switching once started; taking a tech out of the line takes out
 // what needs it; university techs pause while it is closed; the line survives a save; the tree opens from the Build
 // menu's research box and its card can research or line up. node r51pick.mjs
@@ -15,6 +15,7 @@ for (const vp of [{ width: 1400, height: 850 }, { width: 390, height: 844, isMob
     const G = window.__game, g = G.game, E = s => (0, eval)(s), log = [], bad = [];
     const ok = (name, c, ...x) => { log.push([(c ? 'ok   ' : 'FAIL ') + name, ...x]); if (!c) bad.push(name); };
     E('tutEnd()'); G.stopSaving();
+    E('setResearchManual(true); game.research.cur = null; game.research.pts = 0');   // 1.54.3: research picks itself unless the player chooses; this test is about choosing
     const RS = g.research, run = s => { for (let k = 0; k < s * 20; k++) G.tick(0.05); };
     run(2);
     ok('nothing is picked for you at the start', RS.cur === null && RS.idle, RS.cur);

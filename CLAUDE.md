@@ -54,7 +54,9 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-09 (v107 = **1.54.2**: version names big.normal.small, every old version renumbered (owner); the
+Last updated: 2026-12-10 (v108 = **1.54.3**: porters work the old way until Radio, then the dispatcher's (owner); research picks
+itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner). A controls review is waiting for answers: `docs/open-questions.md`.
+v107 = 1.54.2: version names big.normal.small, every old version renumbered (owner); the
 `?v=` build number stays a plain counter. v106: the update log rewritten short and friendly, like an advert (owner). v105: the update log in the game (📜 beside 📖 in the Command menu) and a one-time notice after each update; **every update now adds its line to `UPDATES`**. v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job; idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, Sell excess. v103: 57 drawings redrawn, picked by the owner after a graphics review by an AI committee (blind judging); none of the map changes. v102: volcanoes in the land on new maps, four kinds where real ones stand; a quake may raise one on any map. v101: the v97 volcano cones, which covered the map, replaced by a small crater mark. v100: a shorter top bar on phones (the territory and season join the gold and power row). v99: the Build menu's kinds (All, then an icon per kind). v98: Aries needs water until 85% terraformed (owner). v97: water on dry worlds, ice melters and water recyclers, rocket fuel hauled to the pads' own stores, notices that fade by importance, disasters redrawn and great quakes that reshape the land. Before it: the tech tree page made compact. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
 ---
@@ -309,6 +311,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   for every good (chips, batteries, oil, rocket fuel, water each their own), each with **two upgrades**. **Sell excess**:
   one switch per good; porters carry the excess to the best-paying nation, gold back on arrival; price by supply and
   demand only (no floor); from other worlds a rocket only when worth twice the flight.
+- 1.54.3 (owner): **before Radio, porters work the old way** (each free one takes its own nearest job; idle ones stay at their
+  settlement); **with Radio, the dispatcher and spreading** (a notice says so). Per player (Rivals: each their own research).
 
 **War, troops, peace** (decisions: "Troops", rounds 18, 20, 26, v82)
 - Troops cross water on real boats; mechanized troops (Electronics) may convert only when no boat is free (green, slow).
@@ -365,9 +369,10 @@ is a reminder, not a replacement: before changing a system, read its sections in
   and the nations alike ("the playing field should always be equal"). Its upkeep is proportional to size, income and
   progress, charged on the wheat to spare; less wheat = a smaller bonus; it closes only without its gold or under half
   its wheat; the closed notice at most once a minute; an on/off switch on its card.
-- **The player chooses research** in the in-game tech tree (v88: left to right, circles with the game's drawing and the
-  name, a card with a new picture), opened from the Build menu's research box; a notice asks for the next choice; a line
-  of 3 (*AI's*), no switching once started; nothing is picked for you. Only the game's techs are in it; the design page
+- **Research picks itself** (1.54.3, owner: "revert to automatic like in earlier versions for the time being"), as before
+  v88, unless the player switches the tech tree's **🤖 Auto / ✋ I choose** to I choose. The in-game tech tree (v88: left to
+  right, circles with the game's drawing and the name, a card with a new picture), opened from the Build menu's research
+  box; with I choose, a notice asks for the next choice, a line of 3 (*AI's*), no switching once started, nothing picked. Only the game's techs are in it; the design page
   keeps the rest, in the same look. Nations still choose for themselves. A ★ suggested pick for the first 6, and
   learning by doing (+10% per deed, 20% per tech at most) (v89, *AI's numbers*).
 

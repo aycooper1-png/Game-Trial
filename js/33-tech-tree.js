@@ -84,12 +84,13 @@ function openTechTree(sel) {
   if (!TT.el) {
     TT.el = document.createElement('div');
     TT.el.id = 'techtree';
-    TT.el.innerHTML = `<div class="tt-head"><div class="tt-title">Tech tree</div><div class="tt-now" id="tt-now"></div><button class="x" id="tt-close" aria-label="Close">✕</button></div>
+    TT.el.innerHTML = `<div class="tt-head"><div class="tt-title">Tech tree</div><div class="tt-now" id="tt-now"></div><div class="tt-auto" id="tt-auto" role="group" aria-label="Who picks research"><button data-m="auto" title="The game picks your next research for you">🤖 Auto</button><button data-m="manual" title="You pick and line up your research yourself">✋ I choose</button></div><button class="x" id="tt-close" aria-label="Close">✕</button></div>
       <div class="tt-legend"><span class="lg done">discovered</span><span class="lg cur">researching</span><span class="lg queued">lined up</span><span class="lg open">can research</span><span class="lg locked">not yet</span><span class="tt-hint">${say('Click', 'Tap')} a circle</span></div>
       <div class="tt-scroll" id="tt-scroll"><div class="tt-inner" id="tt-inner"></div></div>
       <div class="tt-card" id="tt-card"></div>`;
     document.body.appendChild(TT.el);
     $('tt-close').onclick = closeTechTree;
+    $('tt-auto').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setResearchManual(b.dataset.m === 'manual'); ttDraw(); });
     $('tt-inner').addEventListener('click', e => { const n = e.target.closest('[data-tech]'); if (n) { TT.sel = n.dataset.tech; ttDraw(); } else if (TT.sel) { TT.sel = null; ttDraw(); } });
     $('tt-card').addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -132,6 +133,7 @@ function ttSuggest() {
   return id && !researchWhy(id) ? id : null;
 }
 function ttDraw(scroll) {
+  { const am = $('tt-auto'); if (am) for (const b of am.children) b.classList.toggle('on', (b.dataset.m === 'manual') === !!game.research.manual); }   // the Auto / I choose switch (1.54.3)
   if (!TT.open || !TT.el) return;
   const L = ttLayout(), RS = game.research;
   $('tt-now').innerHTML = ttNow();
@@ -194,7 +196,7 @@ function ttTick() {
 // player to choose (a lasting notice; tap it for the tree). Not on a co-op friend's screen (the host's game asks).
 function askResearch() {
   const RS = game.research;
-  if (RS.cur || (RS.q || []).length || RS.done.size >= CFG.techs.length || (MP.role === 'guest' && !mpRival())) return;
+  if (researchAuto() || RS.cur || (RS.q || []).length || RS.done.size >= CFG.techs.length || (MP.role === 'guest' && !mpRival())) return;   // (automatic: the game picks)
   const first = !RS.done.size;
   notify(first ? '🔬 Choose your first research' : '🔬 Choose your next research', `Your scientists are waiting. Open <b>Build</b> and ${say('click', 'tap')} the research box, or tap here, to open the tech tree.`, null, null, () => openTechTree(), true);
 }

@@ -960,3 +960,7 @@ body.tt-on #toast { display: none; }   /* short messages would cover the tree's 
 /* v107: small tweaks are quieter in the update log */
 .ul-tweak .ul-v { font-weight: 600; color: #c9a85a; font-size: 13px; }
 .ul-tweak .ul-s { font-size: 13px; color: #c3ccd5; }
+/* 1.54.3: who picks research, at the top of the tech tree */
+.tt-auto { display: flex; gap: 2px; background: var(--panel-hi); border: 1px solid #3d4a6a; border-radius: 999px; padding: 2px; flex: none; }
+.tt-auto button { border: 0; background: none; color: var(--dim); font: inherit; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.tt-auto button.on { background: var(--accent); color: #2a1f05; }

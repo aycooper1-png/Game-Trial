@@ -14,10 +14,10 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 8 | `js/08-roads-paths.js` | 1220 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 9 | `js/09-settlements-buildings.js` | 400 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
 | 10 | `js/10-logistics-imports.js` | 736 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
-| 11 | `js/11-research.js` | 295 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
+| 11 | `js/11-research.js` | 326 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 12 | `js/12-bridges.js` | 395 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 13 | `js/13-expand-military-walls.js` | 1202 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
-| 14 | `js/14-fleet-porters.js` | 1403 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
+| 14 | `js/14-fleet-porters.js` | 1404 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 15 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 16 | `js/16-tick-save.js` | 653 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 17 | `js/17-render.js` | 861 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
@@ -36,17 +36,17 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 30 | `js/30-tutorial.js` | 158 | The tutorial. |
 | 31 | `js/31-notices-hud.js` | 521 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
 | 32 | `js/32-multiplayer.js` | 866 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
-| 33 | `js/33-tech-tree.js` | 204 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
+| 33 | `js/33-tech-tree.js` | 206 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 34 | `js/34-raiders-events.js` | 203 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 35 | `js/35-age-styles.js` | 135 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
 | 36 | `js/36-protectorates-diplomacy.js` | 657 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 37 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 38 | `js/38-explore.js` | 265 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 39 | `js/39-labs.js` | 298 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 39 | `js/39-labs.js` | 299 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 40 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
-| 41 | `js/41-dispatch.js` | 283 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
+| 41 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 42 | `js/42-storage-sales.js` | 160 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 43 | `js/43-updates.js` | 166 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 43 | `js/43-updates.js` | 167 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 44 | `game.js` | 176 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `js/01-config.js`
@@ -221,13 +221,13 @@ Research: technologies and their costs, the university, fuel-burning techs, choo
 **Sections**
 
 - line 6: research: one tech at a time, faster the more people you have (gold you mine speeds it up too).
-- line 132: fuel: a domain with no oil can't use the techs that burn it
-- line 216: choosing research (owner, 2026-12-03, v88): the player picks; a short line of what comes next
-- line 228: learning by doing (v89; owner: "ok" to research boosts from doing)
+- line 154: fuel: a domain with no oil can't use the techs that burn it
+- line 247: choosing research (owner, 2026-12-03, v88): the player picks; a short line of what comes next
+- line 259: learning by doing (v89; owner: "ok" to research boosts from doing)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/11-research.js`: `TECH` 9 · `isUnlocked` 10 · `techMigrate` 16 · `techCost` 23 · `UNI_GATE` 25 · `myUni` 28 · `uniPaidAt` 30 · `uniWorks` 31 · `anyUni` 32 · `UNI_COST` 38 · `TECH_N` 39 · `uniShare` 40 · `uniBillAt` 47 · `uniBillV` 47 · `uniBill` 48 · `perSec` 56 · `UNI_REOPEN` 62 · `UNI_TELL` 62 · `uniToldAt` 63 · `uniWheatK` 63 · `uniBonus` 64 · `setUniOn` 65 · `stepUniversity` 66 · `stepNationUni` 97 · `techSummary` 107 · `pickTech` 120 · `FUEL_TECHS` 134 · `techCache` 135 · `techIn` 136 · `empireOil` 151 · `unitTech` 152 · `treasury` 160 · `goldBoost` 161 · `researchTick` 166 · `researchPace` 194 · `completeTech` 197 · `RQ_MAX` 222 · `researchStarted` 223 · `BOOST` 232 · `BOOST_MAX` 232 · `LEARN_BY` 233 · `LEARN_WORD` 239 · `researchDid` 242 · `RS_PING` 256 · `researchWhy` 258 · `chooseResearch` 272 · `unqueueResearch` 283 · `researchFrac` 294
+`js/11-research.js`: `TECH` 9 · `isUnlocked` 10 · `techMigrate` 16 · `techCost` 23 · `UNI_GATE` 25 · `myUni` 28 · `uniPaidAt` 30 · `uniWorks` 31 · `anyUni` 32 · `UNI_COST` 38 · `TECH_N` 39 · `uniShare` 40 · `uniBillAt` 47 · `uniBillV` 47 · `uniBill` 48 · `perSec` 56 · `UNI_REOPEN` 62 · `UNI_TELL` 62 · `uniToldAt` 63 · `uniWheatK` 63 · `uniBonus` 64 · `setUniOn` 65 · `stepUniversity` 66 · `stepNationUni` 97 · `techSummary` 107 · `resourceProfile` 122 · `playerTechScore` 130 · `researchAuto` 136 · `setResearchManual` 137 · `pickTech` 142 · `FUEL_TECHS` 156 · `techCache` 157 · `techIn` 158 · `empireOil` 173 · `unitTech` 174 · `treasury` 182 · `goldBoost` 183 · `researchTick` 188 · `researchPace` 222 · `completeTech` 225 · `RQ_MAX` 253 · `researchStarted` 254 · `BOOST` 263 · `BOOST_MAX` 263 · `LEARN_BY` 264 · `LEARN_WORD` 270 · `researchDid` 273 · `RS_PING` 287 · `researchWhy` 289 · `chooseResearch` 303 · `unqueueResearch` 314 · `researchFrac` 325
 
 ## 12. `js/12-bridges.js`
 
@@ -271,12 +271,12 @@ The fleet: haulers, boats, trains and planes; Request porter; Request boat (trai
 **Sections**
 
 - line 6: the fleet: cars on the roads of each domain, boats on sea routes, planes between airports. You buy every one.
-- line 687: calling a hauler to a settlement ("Request porter" on a settlement's card)
-- line 830: round 30: Request boat (train, plane) at a port (station, airport)
+- line 688: calling a hauler to a settlement ("Request porter" on a settlement's card)
+- line 831: round 30: Request boat (train, plane) at a port (station, airport)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `carNextJob` 126 · `siteHaul` 245 · `helpersFor` 252 · `takeUpTo` 253 · `siteCheck` 259 · `siteArrived` 264 · `carArrive` 266 · `trainTier` 446 · `carRefit` 459 · `atHub` 469 · `tileOf` 505 · `stationNearSettlement` 506 · `viaLink` 511 · `loadSpeed` 567 · `LANE` 570 · `roadCap` 571 · `jam` 572 · `stepTraffic` 573 · `CAR_THINK_MS` 588 · `stepCars` 589 · `dropCarJob` 631 · `startDelivery` 646 · `carNeed` 653 · `buyVehicle` 658 · `carWord` 693 · `PORTER_WAY` 694 · `porterHop` 696 · `porterChoose` 712 · `porterPick` 732 · `PORTER_BY` 757 · `askPorter` 759 · `requestPorter` 774 · `porterGo` 784 · `porterArrive` 807 · `HUB_LINK` 834 · `VESSEL_WORD` 835 · `railNet` 837 · `vesselPlan` 843 · `requestVessel` 859 · `porterLands` 870 · `fleetSummary` 878 · `costText` 889 · `multCost` 890 · `orderUpgrade` 891 · `moveAlong` 898 · `sendArmy` 914 · `stepArmy` 920 · `armyArrives` 926 · `transferTimer` 937 · `militaryTick` 938 · `garRouteMemo` 981 · `garRouteSig` 982 · `graphSig` 985 · `garrisonRoute` 998 · `nationStats` 1009 · `frontWith` 1014 · `attackId` 1028 · `strikeReach` 1030 · `strikePlan` 1038 · `waterBetween` 1067 · `seaCrossing` 1075 · `launchAttack` 1098 · `stepAttack` 1150 · `defendTimer` 1222 · `autoDefend` 1223 · `WALL_OUT` 1303 · `beyondWall` 1304 · `wallGroups` 1354 · `wallTimer` 1362 · `wallGarrisons` 1363 · `nearestFrontierOwned` 1397
+`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `carNextJob` 126 · `siteHaul` 245 · `helpersFor` 252 · `takeUpTo` 253 · `siteCheck` 259 · `siteArrived` 264 · `carArrive` 266 · `trainTier` 446 · `carRefit` 459 · `atHub` 469 · `tileOf` 505 · `stationNearSettlement` 506 · `viaLink` 511 · `loadSpeed` 567 · `LANE` 570 · `roadCap` 571 · `jam` 572 · `stepTraffic` 573 · `CAR_THINK_MS` 588 · `stepCars` 589 · `dropCarJob` 632 · `startDelivery` 647 · `carNeed` 654 · `buyVehicle` 659 · `carWord` 694 · `PORTER_WAY` 695 · `porterHop` 697 · `porterChoose` 713 · `porterPick` 733 · `PORTER_BY` 758 · `askPorter` 760 · `requestPorter` 775 · `porterGo` 785 · `porterArrive` 808 · `HUB_LINK` 835 · `VESSEL_WORD` 836 · `railNet` 838 · `vesselPlan` 844 · `requestVessel` 860 · `porterLands` 871 · `fleetSummary` 879 · `costText` 890 · `multCost` 891 · `orderUpgrade` 892 · `moveAlong` 899 · `sendArmy` 915 · `stepArmy` 921 · `armyArrives` 927 · `transferTimer` 938 · `militaryTick` 939 · `garRouteMemo` 982 · `garRouteSig` 983 · `graphSig` 986 · `garrisonRoute` 999 · `nationStats` 1010 · `frontWith` 1015 · `attackId` 1029 · `strikeReach` 1031 · `strikePlan` 1039 · `waterBetween` 1068 · `seaCrossing` 1076 · `launchAttack` 1099 · `stepAttack` 1151 · `defendTimer` 1223 · `autoDefend` 1224 · `WALL_OUT` 1304 · `beyondWall` 1305 · `wallGroups` 1355 · `wallTimer` 1363 · `wallGarrisons` 1364 · `nearestFrontierOwned` 1398
 
 ## 15. `js/15-raze.js`
 
@@ -612,7 +612,7 @@ The in-game tech tree: choosing research (owner, 2026-12-03, v88).
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/33-tech-tree.js`: `TECH_BRANCH` 14 · `TT_BRANCHES` 26 · `TT_ERAS` 27 · `TECH_ICON` 30 · `techIcon` 36 · `TT` 44 · `TT_COLW` 45 · `TT_ROWH` 45 · `ttLayout` 47 · `ttState` 75 · `openTechTree` 82 · `closeTechTree` 111 · `ttRing` 113 · `ttNow` 114 · `SUGGEST_UNTIL` 125 · `ttSuggest` 126 · `ttDraw` 134 · `ttCard` 162 · `ttTick` 187 · `askResearch` 195
+`js/33-tech-tree.js`: `TECH_BRANCH` 14 · `TT_BRANCHES` 26 · `TT_ERAS` 27 · `TECH_ICON` 30 · `techIcon` 36 · `TT` 44 · `TT_COLW` 45 · `TT_ROWH` 45 · `ttLayout` 47 · `ttState` 75 · `openTechTree` 82 · `closeTechTree` 112 · `ttRing` 114 · `ttNow` 115 · `SUGGEST_UNTIL` 126 · `ttSuggest` 127 · `ttDraw` 135 · `ttCard` 164 · `ttTick` 189 · `askResearch` 197
 
 ## 34. `js/34-raiders-events.js`
 
@@ -701,14 +701,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 105: the ready-made world
-- line 204: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 223: the lab bar
-- line 261: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 106: the ready-made world
+- line 205: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 224: the lab bar
+- line 262: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 97 · `LAB` 98 · `labSpeed` 99 · `labBuildOK` 100 · `labCmdOK` 101 · `labUiOK` 102 · `labNo` 103 · `labTech` 106 · `labGrow` 112 · `labSettle` 120 · `labPlace` 122 · `labTroops` 138 · `labCars` 139 · `labNear` 140 · `labNearWar` 142 · `labMeet` 150 · `labMoods` 151 · `g_op` 152 · `labForts` 154 · `labSecond` 162 · `labDisaster` 189 · `labEvent` 195 · `labNextAge` 196 · `labStart` 205 · `labBar` 224 · `labMarks` 249 · `LABLOG` 262 · `labLog` 263 · `labClock` 264 · `labReport` 272 · `labBugDialog` 280 · `labBugSend` 287
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 98 · `LAB` 99 · `labSpeed` 100 · `labBuildOK` 101 · `labCmdOK` 102 · `labUiOK` 103 · `labNo` 104 · `labTech` 107 · `labGrow` 113 · `labSettle` 121 · `labPlace` 123 · `labTroops` 139 · `labCars` 140 · `labNear` 141 · `labNearWar` 143 · `labMeet` 151 · `labMoods` 152 · `g_op` 153 · `labForts` 155 · `labSecond` 163 · `labDisaster` 190 · `labEvent` 196 · `labNextAge` 197 · `labStart` 206 · `labBar` 225 · `labMarks` 250 · `LABLOG` 263 · `labLog` 264 · `labClock` 265 · `labReport` 273 · `labBugDialog` 281 · `labBugSend` 288
 
 ## 40. `js/40-water.js`
 
@@ -733,7 +733,7 @@ Porters (v104): a dispatcher hands out each territory's jobs to its nearest free
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/41-dispatch.js`: `PORTER_MODE` 17 · `DISPATCH` 18 · `dispAt` 19 · `heatAdd` 22 · `heatOf` 28 · `freeGrid` 32 · `freeTaken` 41 · `nearestFree` 43 · `carPrelude` 67 · `dispatch` 74 · `carRareJob` 239 · `dispatchAll` 271
+`js/41-dispatch.js`: `PORTER_MODE` 21 · `porterOld` 23 · `DISPATCH` 24 · `dispAt` 25 · `heatAdd` 28 · `heatOf` 34 · `freeGrid` 38 · `freeTaken` 47 · `nearestFree` 49 · `carPrelude` 73 · `dispatch` 80 · `carRareJob` 245 · `dispatchAll` 277
 
 ## 42. `js/42-storage-sales.js`
 
@@ -759,7 +759,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 124 · `SEEN_KEY` 125 · `updateIdx` 127 · `isTweak` 133 · `showUpdateLog` 146 · `updateNotice` 153
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 125 · `SEEN_KEY` 126 · `updateIdx` 128 · `isTweak` 134 · `showUpdateLog` 147 · `updateNotice` 154
 
 ## 44. `game.js`
 

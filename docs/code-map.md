@@ -532,7 +532,11 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   - *Nations:* `CFG.ai.count` 10 (was 7), `NATION_COLORS` has 10.
 - **Choosing research and the tech tree (v88):** `game.research` = `{ done, cur, pts, rate, gold, q }`; `q` is the line
   (saved in `saveGame` / `loadGame` and the multiplayer state; cleared by creative mode). In `js/11-research.js`:
-  `researchTick(dt, gold)` never picks for the player: it starts `q[0]` when its requirements are done (and, for a
+  **Since 1.54.3 research picks itself unless `game.research.manual`** (saved in `saveGame` / `loadGame`; `researchAuto()`,
+  `setResearchManual(on)` in `MP_ORDERS`, the tree's `#tt-auto` switch drawn in `ttDraw`): on Auto, with nothing lined
+  up, `researchTick` and `completeTech` pick with `pickTech(RS.done, playerTechScore(), uni)` (`playerTechScore`,
+  `resourceProfile` brought back from before v88), and a university-gated tech gives way when there is none; `askResearch`
+  says nothing on Auto. With I choose: `researchTick(dt, gold)` never picks for the player: it starts `q[0]` when its requirements are done (and, for a
   `UNI_GATE` tech, a university works); with nothing chosen, or a gated tech and no working university, `RS.rate` is 0
   and progress is kept (`RS.idle`, `RS.blocked`); `RS.pace` = what research would run at now (the tree's estimates);
   `researchPace(uni)`; `completeTech(id, quiet)` takes it off `q`, starts the next, and notifies (a `stay` notice "Choose
@@ -867,7 +871,10 @@ server of your own, see `tests/r17mp.mjs`).
   collectors with `yardStopped` skipped), then parking and spreading (`C.idleAvg` per settlement tile, `C.heat` jobs
   lately via `heatAdd`/`heatOf`, `C.spreadAt`; none saved). `nearestFree` uses `freeGrid` (cells when more than 48 free,
   a count per land so unreachable spots cost nothing). Arrivals in `stepCars` share `CAR_THINK_MS` (past it a hauler
-  waits a step at its stop); the dispatcher has its own. `PORTER_MODE = 'old'` brings back `carNextJob` (tests only).
+  waits a step at its stop); the dispatcher has its own. **Since 1.54.3 the old way runs until Radio**: `porterOld()` (true while `game.research.done` lacks `'radio'`, with
+  `PORTER_MODE` 'auto', the default) is read once per `stepCars`; then free haulers call `carNextJob` themselves and no
+  spreading happens (the dispatcher only gets haulers of the new way). `PORTER_MODE` 'old' / 'new' forces one way (the
+  comparison test). `completeTech('radio')` posts the 📻 notice. The porter lab has ⚡ Discover Radio.
   `DISPATCH.moved` counts spreading moves (tests). Test: `tests/r104porters.mjs`.
 
 ### Full stores, storage buildings, selling (v104, `js/42-storage-sales.js`, `js/01-config.js`)

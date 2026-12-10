@@ -5,6 +5,15 @@ answer and nothing waits on them unseen. **When the owner answers one, record th
 (and the digest in `CLAUDE.md`, section 4 when it is a standing rule) and take it off this list.** When you ask the
 owner something that stays unanswered at the end of a round, add it here.
 
+## The controls review (asked 2026-12-10)
+The answers so far are in `docs/decisions.md`, "The controls review". Before building it, two points are open:
+- **Map and Home:** asked "remove both? Home is handy … I could keep it as a small ⌂ beside Next domain"; the owner
+  answered "nah", which could mean either; ask again.
+- **Idea 35 (trade never works against diplomacy):** the owner asked "what was that again?". The proposal: an embargo
+  pauses that nation's standing deals and Sell what won't fit skips it (lifting it restarts them); war ends them (as now);
+  an embargo on you or a nation at −40 or worse pauses theirs; new deals with an embargoed nation can't be made; each
+  paused deal says why. Explained to the owner on 2026-12-10; waiting for a yes.
+
 ## The next big projects (asked 2026-12-01)
 
 The owner chose the next projects: (1) the technologies (the yellow ones on the tech tree), (2) the aliens in the game,
