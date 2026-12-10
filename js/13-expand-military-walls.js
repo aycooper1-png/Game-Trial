@@ -559,9 +559,11 @@ function yourMortars() {
     theirs = theirs || game.buildings.filter(q => aiOf[q.i] && game.nations[aiOf[q.i] - 1].hostile && !isRuin(q));
     const bx = b.i % W, by = (b.i / W) | 0;
     let tgt = null, best = Infinity;
+    const rng = shellRange(b);
     for (const q of theirs) {
+      if (Math.abs(q.i % W - bx) > rng || Math.abs(((q.i / W) | 0) - by) > rng) continue;   // (1.56: out of range along one axis: out of range)
       const d = tileDist(q.i, bx, by);
-      if (d > shellRange(b)) continue;
+      if (d > rng) continue;
       const def = CFG.buildings[q.type], score = d + (def.weapon || def.defense || def.gun ? 0 : q.type === 'settlement' ? 200 : 100);
       if (score < best) { best = score; tgt = q; }
     }

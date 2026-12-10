@@ -20,7 +20,9 @@ const AGE_PAL = [
   [['#eef3f8', '#bfd2e6', '#3a4a5e', '#5fb8ff', '#9fe6ff'], ['#eef1fb', '#c4c8ee', '#3c3e66', '#8f8bff', '#c8c4ff'], ['#f4f6ff', '#d6c8f2', '#3e2f66', '#c07cff', '#f0d0ff']],
 ];
 const ageOf = b => owner[b.i] ? realmEra() : aiOf[b.i] ? nationEra(game.nations[aiOf[b.i] - 1]) : 0;
-function nationEra(n) { let e = 0; if (n && n.R) for (const id of n.R) { const t = TECH[id]; if (t && t.era > e) e = t.era; } return e; }
+// (1.56: remembered beside the nation's research, kept apart from the game so saves don't change, until it changes)
+const ERA_MEMO = new WeakMap();
+function nationEra(n) { if (!n || !n.R) return 0; const m = ERA_MEMO.get(n.R); if (m && m.n === n.R.size) return m.e; let e = 0; for (const id of n.R) { const t = TECH[id]; if (t && t.era > e) e = t.era; } ERA_MEMO.set(n.R, { n: n.R.size, e }); return e; }
 
 const ASH = '<ellipse cx="0" cy="10.5" rx="13" ry="2.8" fill="#000" opacity="0.22"/>';
 // one building, by style: x = centre, y = ground line, w = width, h = wall height

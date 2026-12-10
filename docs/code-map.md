@@ -354,6 +354,27 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
   - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
     switched off in turn: what it costs).
+- **1.56 (less lag; checked IDENTICAL):**
+  - *Settlements:* `drawSettlementPixels` is a `cachedLayer` (`settleLayer`) keyed on the camera and a hash of every
+    settlement's tile, `_n`, `_lvl`, age and ruin; the old body is `drawSettlementPixels0`. Its far-zoom dots were drawn
+    inside the per-settlement loop (O(n²)): now once, after it.
+  - *Roads:* `drawRoads` draws the lines through `cachedLayer(roadLayer, …)` (`drawRoadLines(z)`), keyed on the camera
+    and a hash of each road's ends, lanes, works, side, length and points, `game.connects` and the realms' tech counts
+    (their look); road works, selection, walls and nation traffic stay live.
+  - *Land:* `drawWorldImage` draws only the visible part of the world image (2-tile margin). `drawSpace`'s rim glow fills
+    only the ring 0.9R–1.1R.
+  - *Ages:* `realmEra` and `nationEra` remember their answer until the realm's research set grows (`ERA_MEMO`, a
+    WeakMap, so nothing new is saved).
+  - *Road planning:* `buildRoads` compares only settlements in neighbouring squares of a 40-tile grid, sorts pairs by
+    (length, first, second) — the order the full comparison gave — and keeps each side's plan in `roadPlans` (WeakMap by
+    `game`, per side) until the side's settlements, the set of road keys or `game.noRoad` change.
+  - *Harvest:* `recomputeHarvest`'s two reach loops are written out (like `recomputeLand`'s), skip tiles with no deposit
+    first and ask `depVisible` once per kind.
+  - *Aiming and goods:* `aiFire` and `yourMortars` skip targets further than the best / the range along one axis before
+    working out the distance; `invPull` does the same with `nearInv`.
+  - Tools: `perf_vis.mjs` (old vs new pictures, pixel counts and diff images in /tmp/ui), `perf_spikes.mjs` (each step
+    part's total and worst, and what the longest steps held; `NAMES=a,b` adds functions), `perf_prof.mjs` now takes
+    `PAN=…`, `LINES=fn,…` (hottest lines) and `CALLERS=fn`.
 - **Round 28:**
   - *Connect to road:* `PICK_REACH` (30), `besideRoad(b)`, `connectChoices(b)` (the dialog's two choices), `askConnect`,
     `pickTargets(b)`, `pickPlan(b, to)`, `PK` (picking state: `from`, `to`, `P`, `T`; not saved), `startPick`, `pickAt(x, y)`

@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.56 (v111, 2026-12-10): less lag
+- The map draws about twice as fast zoomed out and at middle zoom (settlements and roads are kept as ready pictures while
+  nothing about them changes; only the part of the land on screen is drawn), and the game's busiest moments stutter less
+  (road planning, harvest counting, enemy mortars aiming, where goods gather). The game plays exactly the same.
+
 ## 1.55.1 (v110, 2026-12-10)
 - The Next domain button is gone from the map's corner; tap one of your domains to switch to it.
 

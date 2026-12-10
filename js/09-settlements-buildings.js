@@ -144,24 +144,37 @@ function recomputeHarvest() {
   harvN++;
   const R = CFG.collectorReach, list = game.buildings.filter(b => HARVESTS[b.type] && sideOf(b.i) && !underway(b));
   if (!WORLD) for (const n of game.nations) n.ironTiles = 0;   // the nations' mines are counted at home (another world's recount must not zero them)
+  // (1.56) the reach loops are written out, tiles with no deposit are passed over first, and whether a kind of deposit
+  // can be seen is worked out once per kind: the same tiles in the same order as before
+  const o = reachOf(R), no = o.length, seen = {};
+  const canSee = d => { const ty = deposits[d].type; return seen[ty] !== undefined ? seen[ty] : (seen[ty] = depVisible(d)); };
   list.forEach((b, k) => {
     const side = sideOf(b.i), kinds = HARVESTS[b.type];
     b.work = depBox(); b.sample = [];             // a few of the tiles it works, for its workers to walk out to
-    eachInReach(b.i, (t, d2) => {
-      if (!harvestable(t, side, kinds)) return;
+    const cx = b.i % W, cy = (b.i / W) | 0;
+    for (let q = 0; q < no; q += 3) {
+      const x = cx + o[q], y = cy + o[q + 1];
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const t = y * W + x, d = depositOf[t];
+      if (d < 0 || !canSee(d) || sideOf(t) !== side || !kinds.includes(deposits[d].type) || !(!scarN || WORLD || SCAR[t] !== 2 || deposits[d].type !== 'forest')) continue;
+      const d2 = o[q + 2];
       if (harvStamp[t] !== harvN || d2 < harvD[t]) { harvStamp[t] = harvN; harvD[t] = d2; harvBy[t] = k; }
-    }, R);
+    }
   });
   list.forEach((b, k) => {
     const mine = owner[b.i], pw = mine ? game.countries[countryOf[b.i]].pw : null, into = mine ? (b.type === 'rig' ? pw.rigDep : pw.colDep) : null;
-    eachInReach(b.i, t => {
-      if (harvStamp[t] !== harvN || harvBy[t] !== k || depositOf[t] < 0) return;
+    const cx = b.i % W, cy = (b.i / W) | 0;
+    for (let q = 0; q < no; q += 3) {
+      const x = cx + o[q], y = cy + o[q + 1];
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const t = y * W + x;
+      if (harvStamp[t] !== harvN || harvBy[t] !== k || depositOf[t] < 0) continue;
       const kind = deposits[depositOf[t]].type;
       b.work[kind]++;
       if (b.sample.length < 6 && (b.work[kind] * 7) % 5 < 2) b.sample.push(t);
       if (mine) { into[kind] += kind === 'wheat' && biome[t] === DESERT ? DESERT_WHEAT.harvest : 1; if (kind === 'wheat') pw.fields += CFG.buildings[b.type].farm || 1; }
       else if (kind === 'iron' && !WORLD) game.nations[aiOf[b.i] - 1].ironTiles++;
-    }, R);
+    }
   });
 }
 // what a new collector of this type on tile i would work: tiles nobody works yet, by kind, and tiles already taken
@@ -314,6 +327,8 @@ const INV = { drift: 0.012, every: 1, near: 15 };
 let invTimer = 0;
 const settlementsOf = C => byType('settlement').filter(b => b.type === 'settlement' && !underway(b) && owner[b.i] && countryAt(b.i) === C);
 // how strongly a settlement draws goods to itself, and why (for its card)
+// (1.56) a quick look before the distance: more than INV.near away along either axis is too far
+const nearInv = (i, x0, y0) => Math.abs(i % W - x0 - 0.5) < INV.near && Math.abs(((i / W) | 0) - y0 - 0.5) < INV.near;
 function invPull(b, C) {
   const x0 = b.i % W, y0 = (b.i / W) | 0, why = [];
   // A) safety: far from enemy land (nations at war with you count fully, others a little), behind walls and forts
@@ -321,20 +336,20 @@ function invPull(b, C) {
   for (const n of game.nations) if (n.alive && n.tiles) { const d = Math.hypot(n.lx - x0, n.ly - y0) - Math.sqrt(n.tiles / Math.PI); foe = Math.min(foe, n.hostile ? d : d + 60); }
   let safe = clamp(foe / 80, 0.25, 1.4);
   let def = 0;
-  for (const q of byTypes('fort', 'base')) if (owner[q.i] && (q.type === 'fort' || q.type === 'base') && tileDist(q.i, x0 + 0.5, y0 + 0.5) < INV.near) def += 0.25 + Math.min(0.5, (q.units || 0) / 80);
+  for (const q of byTypes('fort', 'base')) if (nearInv(q.i, x0, y0) && owner[q.i] && (q.type === 'fort' || q.type === 'base') && tileDist(q.i, x0 + 0.5, y0 + 0.5) < INV.near) def += 0.25 + Math.min(0.5, (q.units || 0) / 80);
   def += (DEFM[b.i] || 0) / 60;
   safe *= 1 + Math.min(1, def);
   why.push(safe >= 1.2 ? 'safe and well defended' : safe >= 0.8 ? 'fairly safe' : 'exposed to the enemy');
   // B) traffic: stations, ports, airports and launch pads nearby; roads running through
   let traffic = 0;
-  for (const q of byTypes(...Object.keys(CFG.buildings).filter(t => linkKind(t)), 'pad')) if (owner[q.i] && (linkKind(q.type) || q.type === 'pad') && tileDist(q.i, x0 + 0.5, y0 + 0.5) < INV.near) traffic += 0.6;
+  for (const q of byTypes(...Object.keys(CFG.buildings).filter(t => linkKind(t)), 'pad')) if (nearInv(q.i, x0, y0) && owner[q.i] && (linkKind(q.type) || q.type === 'pad') && tileDist(q.i, x0 + 0.5, y0 + 0.5) < INV.near) traffic += 0.6;
   let rd = 0;
   for (const [dx, dy] of DIRS8) { const x = x0 + dx * 2, y = y0 + dy * 2; if (inb(x, y) && (NET[idx(x, y)] & 1)) rd++; }
   traffic += rd * 0.12;
   if (traffic >= 0.6) why.push('a busy crossroads');
   // C) production: collectors nearby
   let prod = 0;
-  for (const q of byTypes(...Object.keys(HARVESTS))) if (owner[q.i] && HARVESTS[q.type] && !underway(q) && tileDist(q.i, x0 + 0.5, y0 + 0.5) < INV.near) prod += 0.2;
+  for (const q of byTypes(...Object.keys(HARVESTS))) if (nearInv(q.i, x0, y0) && owner[q.i] && HARVESTS[q.type] && !underway(q) && tileDist(q.i, x0 + 0.5, y0 + 0.5) < INV.near) prod += 0.2;
   if (prod >= 0.6) why.push(`near ${Math.round(prod / 0.2)} producers`);
   return { w: safe * (0.4 + traffic + prod) * (0.5 + settlementLevel(b) * 0.25), why };
 }

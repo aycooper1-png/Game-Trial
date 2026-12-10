@@ -138,7 +138,11 @@ function drawWorldImage(img) {
   const z = cam.zoom;
   ctx.save();
   ctx.translate(cw / 2, ch / 2); ctx.rotate(cam.rot);
-  ctx.drawImage(img, -cam.x * z, -cam.y * z, W * z, H * z);
+  // (1.56) only the part of the picture on screen (with a 2-tile margin, so the edges blend exactly as before)
+  const sw = img.width / W, sh = img.height / H;   // picture pixels per tile
+  const x0 = Math.max(0, Math.floor(VIEW.x0) - 2), y0 = Math.max(0, Math.floor(VIEW.y0) - 2), x1 = Math.min(W, Math.ceil(VIEW.x1) + 2), y1 = Math.min(H, Math.ceil(VIEW.y1) + 2);
+  if (VIEW.x0 > -1e8 && x1 > x0 && y1 > y0 && (x1 - x0 < W || y1 - y0 < H)) ctx.drawImage(img, x0 * sw, y0 * sh, (x1 - x0) * sw, (y1 - y0) * sh, (x0 - cam.x) * z, (y0 - cam.y) * z, (x1 - x0) * z, (y1 - y0) * z);
+  else if (x1 > x0 && y1 > y0) ctx.drawImage(img, -cam.x * z, -cam.y * z, W * z, H * z);
   ctx.restore();
 }
 const tileCenter = i => [i % W + 0.5, ((i / W) | 0) + 0.5];
@@ -232,6 +236,46 @@ function drawSpace(z) {
   // Locked onto the moon, they hold still: you're standing in the moon's frame,
   // so only your own panning around it moves them.
   const S = STAR_TILE;
+  starCanvas.width = starCanvas.height = S;
+  const g = starCanvas.getContext('2d');
+  g.fillStyle = '#04050b'; g.fillRect(0, 0, S, S);
+  const r = mulberry32(SEED + 999);
+  // faint nebulae (each drawn 9 times so the tile repeats seamlessly)
+  const tints = ['96,64,170', '40,96,180', '150,56,128', '30,120,150'];
+  for (let k = 0; k < 6; k++) {
+    const x = r() * S, y = r() * S, rad = 140 + r() * 260, tint = tints[k % tints.length], a = 0.07 + r() * 0.08;
+    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
+      const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad);
+      gr.addColorStop(0, `rgba(${tint},${a})`); gr.addColorStop(1, `rgba(${tint},0)`);
+      g.fillStyle = gr; g.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
+    }
+  }
+  // stars: mostly tiny and dim, a few bright ones with a halo
+  for (let k = 0; k < 1300; k++) {
+    const x = (r() * S) | 0, y = (r() * S) | 0, b = r();
+    const warm = r() < 0.15;
+    g.fillStyle = warm ? `rgba(255,226,190,${0.3 + b * 0.7})` : `rgba(215,228,255,${0.2 + b * 0.8})`;
+    const sz = b > 0.96 ? 2 : 1;
+    g.fillRect(x, y, sz, sz);
+    if (b > 0.985) {
+      const gr = g.createRadialGradient(x + 1, y + 1, 0, x + 1, y + 1, 6);
+      gr.addColorStop(0, 'rgba(220,232,255,0.45)'); gr.addColorStop(1, 'rgba(220,232,255,0)');
+      g.fillStyle = gr; g.fillRect(x - 6, y - 6, 14, 14);
+    }
+  }
+  starPattern = ctx.createPattern(starCanvas, 'repeat');
+}
+
+function drawSpace(z) {
+  // stars drift slowly as you pan (parallax), so they feel far away.
+  // Locked onto the moon, they hold still: you're standing in the moon's frame,
+  // so only your own panning around it moves them.
+  // (1.56) when the map's disk covers the whole screen, neither the stars nor the glow round its rim can be seen: skip both
+  {
+    const [dx, dy] = toScreen(DISK.cx, DISK.cy), r = DISK.R * z * 0.88;
+    if (Math.hypot(dx, dy) < r && Math.hypot(cw - dx, dy) < r && Math.hypot(dx, ch - dy) < r && Math.hypot(cw - dx, ch - dy) < r) return;
+  }
+  const S = STAR_TILE;
   const px = cam.follow ? cam.offX : cam.x, py = cam.follow ? cam.offY : cam.y;
   const ox = (((-px * z * 0.1) % S) + S) % S, oy = (((-py * z * 0.1) % S) + S) % S;
   ctx.save(); ctx.translate(ox, oy);
@@ -242,7 +286,8 @@ function drawSpace(z) {
   const gr = ctx.createRadialGradient(dx, dy, R * 0.97, dx, dy, R * 1.1);
   gr.addColorStop(0, 'rgba(170,210,255,0.42)'); gr.addColorStop(0.35, 'rgba(120,170,255,0.14)'); gr.addColorStop(1, 'rgba(120,170,255,0)');
   ctx.fillStyle = gr;
-  ctx.beginPath(); ctx.arc(dx, dy, R * 1.1, 0, Math.PI * 2); ctx.fill();
+  // (1.56) only the ring round the rim: inside it the map covers everything, and a whole-screen gradient was slow
+  ctx.beginPath(); ctx.arc(dx, dy, R * 1.1, 0, Math.PI * 2); ctx.arc(dx, dy, R * 0.9, 0, Math.PI * 2, true); ctx.fill();
 }
 
 // ---------- the moon ----------

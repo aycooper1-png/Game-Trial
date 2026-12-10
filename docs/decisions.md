@@ -1836,3 +1836,16 @@ every idea. **Answers so far:**
 - **1.55.1 (owner, 2026-12-10): "Remove the next domain button."** Done; tapping one of your domains' land still makes it
   the one you're viewing (it always did), and the Tab key is unchanged. This replaces idea 7's "Next domain beside ☰".
 
+## Less lag, the same game (2026-12-10, 1.56)
+- Owner: "minimize lag wherever possible while not changing gameplay at all … refine the game, refine the code, do
+  whatever" (permission to build without questions). The round-24 rule held: **the same game**. `perf_eq.mjs` gives
+  IDENTICAL on both of the owner's saved games (`owner-dec06`, `owner-lag`), and `check.mjs --compare` too.
+- Pictures: compared old against new with the new `tests/perf_vis.mjs` at zooms 0.3, 1, 3 and 8. Zooms 3 and 8 differ
+  only as much as the old code differs from itself (moving vehicles); zoom 1 by at most 4/255 on about 100 pixels
+  (rounding from drawing only the visible part of the land); zoom 0.3 on about 1,000 pixels: **a bug fixed** — zoomed far
+  out, every settlement's town dots were drawn once per settlement (hundreds of times over), so their soft edges came out
+  a little darker. Nothing else looks different.
+- Measured on this machine (`perf_bench.mjs`, the owner's latest game; noisy, two runs each): frames zoomed out 56 → 28 ms,
+  middle zoom 89 → 44 ms, zoom 3 30 → 20 ms, panning at zoom 1 78 → 60 ms; game steps about 10% quicker on average and the
+  worst steps shorter (100 → 60–75 ms). What was done: `docs/code-map.md`, "Speed, 1.56".
+

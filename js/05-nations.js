@@ -452,7 +452,7 @@ function aiFire() {
     for (const e of game.expeditions) { const d = Math.hypot(e.x - bx, e.y - by); if (!e.done && d < bd) { bd = d; tgt = [e.x, e.y]; } }
     if (!tgt) {
       yours = yours || game.buildings.filter(q => owner[q.i]);
-      for (const q of yours) { const d = tileDist(q.i, bx, by); if (d < bd && !isRuin(q)) { bd = d; tgt = tileCenter(q.i); } }
+      for (const q of yours) { if (Math.abs(q.i % W - bx) >= bd || Math.abs(((q.i / W) | 0) - by) >= bd) continue; const d = tileDist(q.i, bx, by); if (d < bd && !isRuin(q)) { bd = d; tgt = tileCenter(q.i); } }   // (1.56: anything further than the best so far along either axis is skipped before working out its distance)
     }
     if (!tgt) continue;
     launchShot(b, tgt[0], tgt[1], def.weapon, n);

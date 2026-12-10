@@ -293,6 +293,7 @@ function cutRoad(r) {
     return { pts, cum, len: cum[cum.length - 1], tiles, key: r.key, side: r.side, kind: 'road', a: r.a, b: r.b, cut: game.time, lanes: r.lanes };
   });
 }
+const roadPlans = new WeakMap();
 function buildRoads() {
   // 1. conquest: tear up whatever now sits on enemy land
   let changed = false;
@@ -309,28 +310,50 @@ function buildRoads() {
   const bySide = new Map();
   for (const b of S) { const sd = sideOf(b.i); if (!bySide.has(sd)) bySide.set(sd, []); bySide.get(sd).push(b); }
   const RC = CFG.roads;
+  let haveSig = '';
   let budget = 40;                                 // new roads worked out per pass, so a big change can't stall a frame
   for (const [side, list] of bySide) {
     // a minimum spanning tree (every settlement joined) plus a second link where it's short
-    const pos = list.map(b => [b.i % W, (b.i / W) | 0]);
-    const pairs = [];
-    for (let k = 0; k < list.length; k++) for (let j = k + 1; j < list.length; j++) {
-      const d = Math.hypot(pos[k][0] - pos[j][0], pos[k][1] - pos[j][1]);
-      if (d <= RC.max) pairs.push([d, k, j]);
-    }
-    pairs.sort((p, q) => p[0] - q[0]);
-    const root = list.map((_, k) => k), find = k => (root[k] === k ? k : (root[k] = find(root[k])));
-    const deg = list.map(() => 0), chosen = [];
-    // pairs that already have a road count first, so an old road is never second-guessed
-    for (const [d, k, j] of pairs) {
-      const key = Math.min(list[k].i, list[j].i) + ':' + Math.max(list[k].i, list[j].i);
-      if (have.has(key)) { root[find(k)] = find(j); deg[k]++; deg[j]++; }
-    }
-    const gone = new Set(game.noRoad || []), pk = (k, j) => Math.min(list[k].i, list[j].i) + ':' + Math.max(list[k].i, list[j].i);
-    for (const [d, k, j] of pairs) {
-      if (gone.has(pk(k, j))) continue;            // a road the player deleted stays deleted until they rebuild it
-      if (find(k) !== find(j)) { root[find(k)] = find(j); chosen.push([k, j]); deg[k]++; deg[j]++; }
-      else if (deg[k] < RC.links && deg[j] < RC.links && d < RC.max * 0.6) { chosen.push([k, j]); deg[k]++; deg[j]++; }
+    // (1.56) the plan of which settlements to join is worked out again only when something it depends on changed (the
+    // settlements of this side, the roads there are, the roads the player deleted); it is the same plan either way
+    const plans = roadPlans.get(game) || (roadPlans.set(game, new Map()), roadPlans.get(game));
+    const sig = WORLD + '|' + list.map(b => b.i).join(',') + '|' + (haveSig || (haveSig = [...have.keys()].sort().join())) + '|' + (game.noRoad || []).join();
+    const memo = plans.get(side);
+    let chosen;
+    if (memo && memo.sig === sig) chosen = memo.chosen;
+    else {
+      // (1.56) only settlements in the same or a neighbouring square of a grid as wide as the longest road are compared
+      // (a nation with 400 settlements used to compare 80,000 pairs every second); the pairs are put in the very order the
+      // full comparison gave (by length, then first, then second settlement), so the same roads come out
+      const pos = list.map(b => [b.i % W, (b.i / W) | 0]);
+      const pairs = [], G = RC.max, grid = new Map(), gk = (x, y) => x * 100003 + y;
+      for (let k = 0; k < list.length; k++) { const c = gk(Math.floor(pos[k][0] / G), Math.floor(pos[k][1] / G)); let a = grid.get(c); if (!a) grid.set(c, a = []); a.push(k); }
+      for (let k = 0; k < list.length; k++) {
+        const gx = Math.floor(pos[k][0] / G), gy = Math.floor(pos[k][1] / G);
+        for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+          const a = grid.get(gk(gx + ox, gy + oy)); if (!a) continue;
+          for (const j of a) {
+            if (j <= k) continue;
+            const d = Math.hypot(pos[k][0] - pos[j][0], pos[k][1] - pos[j][1]);
+            if (d <= RC.max) pairs.push([d, k, j, Math.min(list[k].i, list[j].i) + ':' + Math.max(list[k].i, list[j].i)]);
+          }
+        }
+      }
+      pairs.sort((p, q) => p[0] - q[0] || p[1] - q[1] || p[2] - q[2]);
+      const root = list.map((_, k) => k), find = k => (root[k] === k ? k : (root[k] = find(root[k])));
+      const deg = list.map(() => 0);
+      chosen = [];
+      // pairs that already have a road count first, so an old road is never second-guessed
+      for (const [d, k, j, key] of pairs) {
+        if (have.has(key)) { root[find(k)] = find(j); deg[k]++; deg[j]++; }
+      }
+      const gone = new Set(game.noRoad || []);
+      for (const [d, k, j, key] of pairs) {
+        if (gone.has(key)) continue;                 // a road the player deleted stays deleted until they rebuild it
+        if (find(k) !== find(j)) { root[find(k)] = find(j); chosen.push([k, j]); deg[k]++; deg[j]++; }
+        else if (deg[k] < RC.links && deg[j] < RC.links && d < RC.max * 0.6) { chosen.push([k, j]); deg[k]++; deg[j]++; }
+      }
+      plans.set(side, { sig, chosen });
     }
     for (const [k, j] of chosen) {
       const a = list[k].i, b = list[j].i, key = Math.min(a, b) + ':' + Math.max(a, b);
@@ -733,9 +756,8 @@ function drawRoadWorks(r, z) {
   }
   if (z >= 3) { const m = r.pts[(r.pts.length / 2) | 0], [sx, sy] = toScreen(...m); pill(sx, sy + Math.max(14, z * 0.9), `Road works · open in ${Math.ceil(r.works - game.time)} s`, { size: 10, fg: '#f2a14e' }); }
 }
-function drawRoads(z) {
-  if (z < 1) return;
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+// the road lines (1.56: drawn through roadLayer)
+function drawRoadLines(z) {
   const groups = new Map();
   const look = side => side > 0 ? roadLook(game.research.done) : roadLook(game.nations[-side - 1].R);
   for (const r of roads) { if (roadWorks(r) || !lineSeen(r, z)) continue; const k = r.side > 0 ? 'me' : 'n' + r.side; if (!groups.has(k)) groups.set(k, { L: look(r.side), lines: [] }); groups.get(k).lines.push(r); }
@@ -749,6 +771,22 @@ function drawRoads(z) {
     if (L.dash && z >= 4) for (const r of lines) { traceLine(r); ctx.setLineDash([z * 0.35, z * 0.45]); ctx.lineWidth = Math.max(1, z * 0.04); ctx.strokeStyle = L.dash; ctx.stroke(); ctx.setLineDash([]); }
     if (L.cobble && z >= 6) for (const r of lines) { traceLine(r); ctx.setLineDash([z * 0.08, z * 0.14]); ctx.lineWidth = w * 0.55; ctx.strokeStyle = 'rgba(120,116,106,0.5)'; ctx.stroke(); ctx.setLineDash([]); }
   }
+}
+// (1.56) the road lines themselves only change when the camera moves or a road is built, removed, widened or changes
+// look: while neither happens they are one still picture (cachedLayer); works, walls and traffic are drawn live
+const roadLayer = { c: null, g: null, key: '', last: '' };
+function drawRoads(z) {
+  if (z < 1) return;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  let h = 0;
+  for (const r of roads) h = (Math.imul(h, 31) + r.a * 3 + r.b * 5 + (r.lanes || 1) * 7 + (roadWorks(r) ? 11 : 0) + r.side * 13 + Math.round((r.len || 0) * 8) + (r.pts ? r.pts.length : 0) * 17) | 0;
+  for (const r of game.connects) h = (Math.imul(h, 31) + r.a * 3 + r.b * 5 + (r.lanes || 1) * 7) | 0;
+  let looks = game.research.done.size;
+  for (const n of game.nations) looks = (Math.imul(looks, 31) + (n.R ? n.R.size : 0)) | 0;
+  cachedLayer(roadLayer, [cam.x, cam.y, z, cam.rot, cw, ch, dpr, WORLD, roads.length, game.connects.length, h, looks].join(), () => {
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round'; drawRoadLines(z);
+  });
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   for (const r of roads) if (roadWorks(r) && lineSeen(r, z)) drawRoadWorks(r, z);
   drawRoadSel(z);
   // walls: thick stone, with battlements up close (concrete once you have Electricity)

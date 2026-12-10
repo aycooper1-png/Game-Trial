@@ -5,7 +5,8 @@
 // v89 (owner, 2026-12-06: ideas D "all good ideas" and E "yes" for the first hours of a game). All numbers are the AI's.
 
 // the realm's age: the latest era among the technologies you know (0 = Ancient)
-const realmEra = () => { let e = 0; for (const id of game.research.done) if (TECH[id] && TECH[id].era > e) e = TECH[id].era; return e; };
+// (1.56: remembered until research changes: it is asked for every house drawn zoomed out)
+const realmEra = () => { const D = game.research.done; if (realmEra.d === D && realmEra.n === D.size) return realmEra.e; let e = 0; for (const id of D) if (TECH[id] && TECH[id].era > e) e = TECH[id].era; realmEra.d = D; realmEra.n = D.size; return (realmEra.e = e); };
 
 // ---------- raider camps ----------
 // Bands of raiders that belong to nobody pitch camp in empty land near your border during the early ages (until you know

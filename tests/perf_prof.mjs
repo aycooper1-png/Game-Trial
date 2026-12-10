@@ -17,12 +17,13 @@ await page.evaluate(s => { window.__game.stopSaving(); localStorage.clear(); loc
 await page.reload(); await load();
 await page.evaluate(() => { const E = s => (0, eval)(s); window.__game.stopSaving(); E('tutEnd()'); for (let k = 0; k < 40; k++) E('tickAll(0.05)'); });
 const cdp = await ctx.newCDPSession(page);
+if (process.env.PAN) await page.evaluate(p => { window.__PAN = +p; }, process.env.PAN);
 await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 });
 await cdp.send('Profiler.start');
 const t = await page.evaluate(([what, zoom]) => {
   const G = window.__game, E = s => (0, eval)(s), C = G.activeCountry();
   const t0 = performance.now(); const times = [];
-  if (what === 'render') { G.cam.zoom = +zoom; G.cam.x = C.lx; G.cam.y = C.ly; for (let k = 0; k < 30; k++) { G.cam.x += 0.0; const a = performance.now(); E('render()'); E('ctx').getImageData(0, 0, 1, 1); times.push(performance.now() - a); } }
+  if (what === 'render') { G.cam.zoom = +zoom; G.cam.x = C.lx; G.cam.y = C.ly; for (let k = 0; k < 30; k++) { G.cam.x += (window.__PAN || 0); const a = performance.now(); E('render()'); E('ctx').getImageData(0, 0, 1, 1); times.push(performance.now() - a); } }
   else { for (let k = 0; k < 600; k++) { const a = performance.now(); E('tickAll(0.05)'); times.push(performance.now() - a); } }
   times.sort((p, q) => q - p);
   return { total: performance.now() - t0, worst: times.slice(0, 8).map(x => Math.round(x)) };
@@ -39,3 +40,17 @@ console.log(JSON.stringify(t));
 console.log('SELF', [...self].sort((a, b) => b[1] - a[1]).slice(0, 18).map(([k, v]) => k + ' ' + v.toFixed(0)).join('\n'));
 console.log('INCL', [...incl].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([k, v]) => k + ' ' + v.toFixed(0)).join('\n'));
 await browser.close();
+// LINES=fn1,fn2: the lines inside those functions that took the most samples (file:line count)
+if (process.env.LINES) {
+  const want = new Set(process.env.LINES.split(',')), L = new Map();
+  for (const n of profile.nodes) if (want.has(n.callFrame.functionName) && n.positionTicks) for (const p of n.positionTicks) { const k = n.callFrame.url.split('/').pop().split('?')[0] + ':' + p.line; L.set(k, (L.get(k) || 0) + p.ticks); }
+  console.log('LINES', [...L].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, v]) => k + ' ' + v).join('\n'));
+}
+// CALLERS=fn: who calls that function, by samples spent in it (file:line of the caller's function)
+if (process.env.CALLERS) {
+  const par = new Map(); for (const n of profile.nodes) for (const c of n.children || []) par.set(c, n);
+  const tot = n => (n.hitCount || 0) + (n.children || []).reduce((a, c) => a + tot(profile.nodes.find(q => q.id === c)), 0);
+  const C = new Map();
+  for (const n of profile.nodes) if (n.callFrame.functionName === process.env.CALLERS) { const p = par.get(n.id), k = p ? p.callFrame.functionName + '@' + p.callFrame.url.split('/').pop().split('?')[0] + ':' + p.callFrame.lineNumber : '?'; C.set(k, (C.get(k) || 0) + n.hitCount); }
+  console.log('CALLERS', [...C].sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, v]) => k + ' ' + v).join('\n'));
+}

@@ -92,7 +92,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the test; the nearest settlement equals a look at all of them; a reused land count always equals a full one through
     a minute of shelling and building; a changed tile forces a full count; each world's building index matches a full
     scan across world swaps; the still picture of the route lines follows a new route; off-screen labels aren't drawn).
-    Tools for speed work: `perf_eq.mjs` (old vs new, prints IDENTICAL or the differences) and `perf_bench.mjs`
+    Tools for speed work: `perf_eq.mjs` (old vs new, prints IDENTICAL or the differences), `perf_vis.mjs` (1.56: old vs
+    new pictures at several zooms; run it old against old first to see the natural noise of moving vehicles: set
+    `NEWPORT=8766`), `perf_spikes.mjs` (1.56: which parts make the long steps) and `perf_bench.mjs`
     (ms per step and per frame); both take a `{k, v}` save file or a Send-my-game payload such as the fixture.
   - Round 25: `r25` (phone size: the stern question and both answers; the warning scene, paused, once per game; reopening:
     kings with 7 rivals → Murder, all allied and at war, saved first; kings2 (easy → hard); kings3 → doomed; the update

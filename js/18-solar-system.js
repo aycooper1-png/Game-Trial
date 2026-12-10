@@ -1361,8 +1361,16 @@ function drawSettlementDetail(b, z) {
 // spots as its houses up close. Red roofs for houses, blue for apartments, pale grey for city blocks, and a bright
 // block at the centre. A hamlet is a few specks; a city is a patch you can't miss. No icons to cover the map.
 const PIXEL = { house: '#d9694a', house2: '#6f97c4', house3: '#d3dbe4' };
+// (1.56) the dots only change when the camera moves or a settlement grows, shrinks, ages or falls: while neither happens
+// they are one still picture (cachedLayer), not thousands of little squares a frame
+const settleLayer = { c: null, g: null, key: '', last: '' };
 function drawSettlementPixels(z) {
   if (z < 0.15) return;                            // from orbit the whole disk is only a few pixels
+  let h = 0, n = 0;
+  for (const b of game.buildings) if (b.type === 'settlement') { sprawlOf(b); h = (Math.imul(h, 31) + b.i * 7 + b._n * 13 + b._lvl * 17 + ageOf(b) * 19 + (isRuin(b) ? 5 : 0)) | 0; n++; }
+  cachedLayer(settleLayer, [cam.x, cam.y, z, cam.rot, cw, ch, dpr, WORLD, n, h].join(), () => drawSettlementPixels0(z));
+}
+function drawSettlementPixels0(z) {
   const px = Math.max(z * 0.82, 1.7), edge = px >= 4 ? 1 : 0.5;
   // zoomed far out, a settlement's houses pile up on a few pixels: only the top one on each half-pixel spot is drawn
   // (it covers the ones under it), so a big realm isn't thousands of tiny squares a frame
@@ -1379,8 +1387,9 @@ function drawSettlementPixels(z) {
     if (cx < -60 || cy < -60 || cx > cw + 60 || cy > ch + 60) continue;
     for (const h of sprawlOf(b)) dot(h.x, h.y, px, agePixel(b, h.type) || PIXEL[h.type]);   // the age's colours (v90)
     dot(b.i % W, (b.i / W) | 0, px * 1.5, isRuin(b) ? '#6b6258' : '#f2d98a');
-    if (far) { for (const [sx, sy, size, color] of top.values()) { ctx.fillStyle = 'rgba(20,26,37,0.85)'; ctx.fillRect(sx - size / 2 - edge, sy - size / 2 - edge, size + edge * 2, size + edge * 2); ctx.fillStyle = color; ctx.fillRect(sx - size / 2, sy - size / 2, size, size); } top.clear(); }
   }
+  // (1.56) the gathered dots are drawn once, after every settlement is in (it ran inside the loop: once per settlement)
+  if (far) { for (const [sx, sy, size, color] of top.values()) { ctx.fillStyle = 'rgba(20,26,37,0.85)'; ctx.fillRect(sx - size / 2 - edge, sy - size / 2 - edge, size + edge * 2, size + edge * 2); ctx.fillStyle = color; ctx.fillRect(sx - size / 2, sy - size / 2, size, size); } top.clear(); }
 }
 function reachRing(i, color, z, dash = [7, 6], R = CFG.settlement.reach) {
   const [sx, sy] = toScreen(...tileCenter(i));
