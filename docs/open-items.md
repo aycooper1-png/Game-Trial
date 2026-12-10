@@ -191,3 +191,10 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - Boats, trains, planes, the electric truck, buildings and missiles have no sound yet (owner's choice for now).
 - The tutorial was checked on desktop and phone sizes in Chrome, not on a real iPhone. It explains things in words
   and rings buttons; it doesn't wait for the player to actually do each thing.
+- **1.55 (simpler controls), untested or first guesses:** a real iPhone (the Attack / Talk choice's place near the
+  screen's edges, the ☰ corner under the top bar on every phone, the trade slider with a finger); two real devices
+  (Strike, ending treaties, the standing-deal switches and ask-first answers are multiplayer orders, tested only in one
+  browser); the AI's numbers: 20 s of battle taps, −10 for ending a treaty, "maybe" bands, peace bought at +0.1 per 100
+  gold (at most +0.5), +0.5 opinion per lot of excess sold. The hidden old buttons (expand / attack / explore / fire /
+  bomber) stay in the page for the code that still uses their modes.
+

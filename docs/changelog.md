@@ -4,6 +4,15 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.55 (v109, 2026-12-10): simpler controls
+- Tapping the map expands, explores, or (at war) offers Attack / Talk; the Command menu has Expedition, Strike, one Send
+  per tap row; ☰ with Next domain and ⌂ in the map's corner; the Map button is gone.
+- Building cards: 🗑, ⋯ More, On / Off switches, a clear "Buy 1 …" button with the price of one; no Trade on settlements.
+- Diplomacy in three tabs with reasons, chances and agreed treaties (✕ ends one); a Make peace window (you can pay too).
+- Trade: Buy / Sell with a slider; repeat when you run low; Sell what won't fit; standing deals with switches and a
+  permission switch; embargoes pause deals; each trade warms relations.
+- Build menu: one-line research, short funny descriptions with ⓘ, no upgrades in the list. Top bar: icons only.
+
 ## 1.54.3 (v108, 2026-12-10): porters before Radio; research picks itself again
 - Until Radio, porters find their own work (the nearest job each) and wait at their settlement when idle; with Radio the
   dispatcher hands out the jobs and idle porters move to where the work is (a notice says so).

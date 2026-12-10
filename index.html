@@ -14,7 +14,7 @@
   <title>Game Trial · Map Factory remake</title>
   <meta name="description" content="Game Trial, a Map Factory remake. For AI or developers working on it: source code at https://github.com/aycooper1-png/Game-Trial and handoff notes (read first) at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Crect y=%228%22 width=%2216%22 height=%228%22 rx=%223%22 fill=%22%23f2c14e%22/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=108">
+  <link rel="stylesheet" href="style.css?v=109">
 </head>
 <body>
   <!-- For AI assistants and developers reading this page. Moved off-screen (not "hidden", so page readers keep it);
@@ -84,32 +84,44 @@
   <div id="topbar">
     <div class="res country" title="The domain you're viewing. Tap to fly to it."><span class="flag"></span>
       <div><div class="lbl">DOMAIN <span class="rate zero" id="country-count"></span></div><div class="val small" id="val-country">-</div></div></div>
-    <div class="res" data-r="wood"><span class="ic" data-icon="tree"></span>
-      <div><div class="lbl">WOOD <span class="rate" id="rate-wood"></span></div><div class="val" id="val-wood">0</div></div></div>
-    <div class="res" data-r="stone"><span class="ic" data-icon="rock"></span>
-      <div><div class="lbl">STONE <span class="rate" id="rate-stone"></span></div><div class="val" id="val-stone">0</div></div></div>
-    <div class="res" data-r="iron"><span class="ic" data-icon="ore"></span>
-      <div><div class="lbl">IRON <span class="rate" id="rate-iron"></span></div><div class="val" id="val-iron">0</div></div></div>
-    <div class="res" data-r="oil" id="res-oil" hidden><span class="ic" data-icon="oilI"></span>
-      <div><div class="lbl">OIL <span class="rate" id="rate-oil"></span></div><div class="val" id="val-oil">0</div></div></div>
-    <div class="res" data-r="uranium" id="res-uranium" hidden><span class="ic" data-icon="uranI"></span>
-      <div><div class="lbl">URANIUM <span class="rate" id="rate-uranium"></span></div><div class="val" id="val-uranium">0</div></div></div>
+    <div class="res" data-r="wood" title="Wood"><span class="ic" data-icon="tree"></span>
+      <div><div class="lbl"><span class="rate" id="rate-wood"></span></div><div class="val" id="val-wood">0</div></div></div>
+    <div class="res" data-r="stone" title="Stone"><span class="ic" data-icon="rock"></span>
+      <div><div class="lbl"><span class="rate" id="rate-stone"></span></div><div class="val" id="val-stone">0</div></div></div>
+    <div class="res" data-r="iron" title="Iron"><span class="ic" data-icon="ore"></span>
+      <div><div class="lbl"><span class="rate" id="rate-iron"></span></div><div class="val" id="val-iron">0</div></div></div>
+    <div class="res" data-r="oil" id="res-oil" hidden title="Oil"><span class="ic" data-icon="oilI"></span>
+      <div><div class="lbl"><span class="rate" id="rate-oil"></span></div><div class="val" id="val-oil">0</div></div></div>
+    <div class="res" data-r="uranium" id="res-uranium" hidden title="Uranium"><span class="ic" data-icon="uranI"></span>
+      <div><div class="lbl"><span class="rate" id="rate-uranium"></span></div><div class="val" id="val-uranium">0</div></div></div>
     <div class="res" id="res-tech" hidden title="Silicon, cobalt, computer chips and (with Spaceflight) rocket fuel"><span class="ic" data-icon="chipI"></span>
-      <div><div class="lbl">MATERIALS</div><div class="val small tech-vals" id="val-tech">0</div></div></div>
+      <div><div class="lbl"></div><div class="val small tech-vals" id="val-tech">0</div></div></div>
     <div class="res" data-r="wheat" title="Wheat: your people eat it. The number beside it is what you gain or lose each second."><span class="ic" data-icon="wheat"></span>
-      <div><div class="lbl">WHEAT <span class="rate" id="rate-wheat"></span></div><div class="val" id="val-wheat">0</div></div></div>
+      <div><div class="lbl"><span class="rate" id="rate-wheat"></span></div><div class="val" id="val-wheat">0</div></div></div>
     <div class="res" data-r="water" id="res-water" hidden title="Water: on a world with no liquid water (the Moon, Aries before it is 85% terraformed) your people and drivers drink it. Ice melters make it; water recyclers save it. Where there is liquid water it shows -- --."><span class="ic" data-icon="waterI"></span>
-      <div><div class="lbl">WATER <span class="rate" id="rate-water"></span></div><div class="val" id="val-water">0</div></div></div>
+      <div><div class="lbl"><span class="rate" id="rate-water"></span></div><div class="val" id="val-water">0</div></div></div>
     <div class="res clickable" data-r="gold" id="res-gold" title="Gold: tap for the market"><span class="ic" data-icon="goldI"></span>
-      <div><div class="lbl">GOLD <span class="rate" id="rate-gold"></span></div><div class="val" id="val-gold">0</div></div></div>
-    <div class="res" id="res-power"><span class="ic" data-icon="bolt"></span>
-      <div><div class="lbl">POWER <span class="rate zero" id="rate-power"></span></div><div class="val small" id="val-power">-</div></div></div>
+      <div><div class="lbl"><span class="rate" id="rate-gold"></span></div><div class="val" id="val-gold">0</div></div></div>
+    <div class="res" id="res-power" title="Power: what your buildings use, against what your plants make"><span class="ic" data-icon="bolt"></span>
+      <div><div class="lbl"><span class="rate zero" id="rate-power"></span></div><div class="val small" id="val-power">-</div></div></div>
     <div class="res hide-phone"><span class="terr-swatch"></span>
       <div><div class="lbl">TERRITORY</div><div class="val" id="val-terr">0%</div></div></div>
     <div class="spacer"></div>
     <div class="res hide-phone hide-mid"><div><div class="lbl">VIEW</div><div class="val small" id="val-view">Detail</div></div></div>
     <div class="res hide-phone"><div><div class="lbl">TIME <span class="rate" id="save-note"></span></div><div class="val" id="val-time">00:00</div></div></div>
     <span id="tb-badges"></span>
+  </div>
+
+  <!-- 1.55 (owner): the game's own menu (☰), with Next domain and Home beside it in the map's corner -->
+  <div id="mapnav"><button data-act="home" title="Back to your land" aria-label="Back to your land">⌂</button><button data-act="next" title="Your next domain">Next domain ›</button><button data-act="gmenu" title="Menu: new map, mode, sound, tutorial, update log…" aria-label="Menu">☰</button></div>
+  <div id="gmenu" class="panel">
+    <div class="bm-head"><div><div class="bm-title">Menu</div></div><button class="x" data-act="gmclose" aria-label="Close">✕</button></div>
+    <div class="gm-grid">
+      <button data-act="new">🗺 New map</button><button data-act="mode" id="mode-btn">Mode</button>
+      <button data-act="sendsave" title="Make a link (or a file) of your game to send to someone">📤 Send my game</button><button data-act="mute" class="mute" title="Sound is off: tap to turn it on" aria-label="Sound on or off">🔇</button>
+      <button data-act="tutorial" title="Tutorial: the guided tour, from the start">📖 Tutorial</button><button data-act="updates" title="Update log: every update since version 1, newest first">📜 Update log</button>
+      <button data-act="debug" class="debug">⚠ Do not touch</button>
+    </div>
   </div>
 
   <!-- notifications (new technology) -->
@@ -184,29 +196,27 @@
       <button class="x" id="cm-close" aria-label="Close">✕</button>
     </div>
     <div class="cm-row cm-acts">
-      <button data-cmd="expand"><b>Expand</b><span>spend people on free land</span></button>
-      <button data-cmd="attack"><b>Attack</b><span>send troops at a nation</span></button>
+      <button data-cmd="expand" class="gone" hidden><b>Expand</b><span>spend people on free land</span></button>
+      <button data-cmd="attack" class="gone" hidden><b>Attack</b><span>send troops at a nation</span></button>
       <button data-cmd="expedition"><b>Expedition</b><span>found a new domain</span></button>
-      <button data-cmd="explore" id="btn-explore"><b>Explore</b><span>scouts into the haze</span><i class="xp-bar"><i id="xp-fill"></i></i></button>
-      <button data-act="fire"><b>Fire</b><span>aim your missile silos</span></button>
-      <button data-act="bomber" hidden><b>☢ Bomber</b><span>a nuclear bomber from an airport</span></button>
+      <button data-act="strike" id="btn-strike" hidden><b>🎯 Strike</b><span>missiles or a bomber</span></button>
+      <button data-act="drive" hidden><b>Drive</b><span>steer your expedition</span></button>
+      <button data-cmd="explore" id="btn-explore" class="gone" hidden><b>Explore</b><span>scouts into the haze</span><i class="xp-bar"><i id="xp-fill"></i></i></button>
+      <button data-act="fire" class="gone" hidden><b>Fire</b><span>aim your missile silos</span></button>
+      <button data-act="bomber" class="gone" hidden><b>☢ Bomber</b><span>a nuclear bomber from an airport</span></button>
     </div>
     <div class="cm-row" id="warhead-row" hidden><span class="lbl">WARHEAD</span><div class="pcts"><button class="pbtn wide" data-warhead="conventional">Conventional</button><button class="pbtn wide" data-warhead="nuke">☢ Nuclear</button></div><span class="send-n" id="warhead-cost"></span></div>
-    <div class="cm-row"><span class="lbl">PEOPLE PER CLICK</span><div class="pcts" id="pct-buttons"></div><span class="send-n" id="send-n"></span></div>
-    <div class="cm-row"><span class="lbl">TROOPS PER ATTACK</span><div class="pcts" id="troop-buttons"></div><span class="send-n g" id="troop-n"></span></div>
-    <div class="cm-row"><button class="tog" id="recruit"></button><button class="tog" id="autodef"></button><button class="tog" id="fallback" hidden title="Artificial Intelligence: your troops back away while they shoot, so they kill many and lose few (they give no ground and take none)"></button><span class="cm-army" id="army-info"></span></div>
+    <div class="cm-row"><span class="lbl">SEND PER TAP</span><div class="pcts" id="pct-buttons"></div><span class="send-n" id="send-n"></span></div>
+    <div class="cm-row" hidden><span class="lbl">TROOPS PER ATTACK</span><div class="pcts" id="troop-buttons"></div><span class="send-n g" id="troop-n"></span></div>
+    <div class="cm-row" hidden><button class="tog" id="recruit"></button><button class="tog" id="autodef"></button><button class="tog" id="fallback" hidden title="Artificial Intelligence: your troops back away while they shoot, so they kill many and lose few (they give no ground and take none)"></button></div>
+    <div class="cm-row"><span class="cm-army" id="army-info"></span></div>
     <div class="cm-row" id="alliance-row"></div>
     <div class="cm-row" id="world-row" hidden><span class="lbl">WORLDS</span><div class="pcts" id="world-buttons"></div></div>
-    <div class="cm-row cm-misc">
-      <button data-act="drive" hidden>Drive</button><button data-act="next">Next domain</button><button data-act="map">Map</button>
-      <button data-act="home">Home</button><button data-act="mode" id="mode-btn">Mode</button><button data-act="new">New map</button><button data-act="sendsave" title="Make a link (or a file) of your game to send to someone">📤 Send my game</button>
-      <button data-act="debug" class="debug">⚠ Do not touch</button><button data-act="mute" class="mute" title="Sound is off: tap to turn it on" aria-label="Sound on or off">🔇</button><span class="icon-pair"><button data-act="tutorial" class="mute half" title="Tutorial: the guided tour, from the start" aria-label="Tutorial">📖</button><button data-act="updates" class="mute half" title="Update log: every update since version 1, newest first" aria-label="Update log">📜</button></span>
-    </div>
   </div>
 
   <!-- one of your buildings: what it's doing, and what you can do with it -->
   <div id="bcard" class="panel">
-    <div class="bc-head"><span class="cf-ic" id="bc-ic"></span><div class="bc-title" id="bc-title"></div><button class="x" id="bc-close" aria-label="Close">✕</button></div>
+    <div class="bc-head"><span class="cf-ic" id="bc-ic"></span><div class="bc-title" id="bc-title"></div><span id="bc-tools"></span><button class="x" id="bc-close" aria-label="Close">✕</button></div>
     <div id="bc-body"></div>
     <div id="bc-btns"></div>
   </div>
@@ -225,49 +235,49 @@
 
   <!-- the game's code, in parts by system (js/01 … js/40), loaded in this order; game.js (last) starts the game.
        Every part shares one global scope. On every publish raise ?v=N on every line here and on style.css. -->
-  <script src="js/01-config.js?v=108"></script>
-  <script src="js/02-helpers-sprites.js?v=108"></script>
-  <script src="js/03-world-mapgen.js?v=108"></script>
-  <script src="js/04-territory.js?v=108"></script>
-  <script src="js/05-nations.js?v=108"></script>
-  <script src="js/06-diplomacy.js?v=108"></script>
-  <script src="js/07-trade.js?v=108"></script>
-  <script src="js/08-roads-paths.js?v=108"></script>
-  <script src="js/09-settlements-buildings.js?v=108"></script>
-  <script src="js/10-logistics-imports.js?v=108"></script>
-  <script src="js/11-research.js?v=108"></script>
-  <script src="js/12-bridges.js?v=108"></script>
-  <script src="js/13-expand-military-walls.js?v=108"></script>
-  <script src="js/14-fleet-porters.js?v=108"></script>
-  <script src="js/15-raze.js?v=108"></script>
-  <script src="js/16-tick-save.js?v=108"></script>
-  <script src="js/17-render.js?v=108"></script>
-  <script src="js/18-solar-system.js?v=108"></script>
-  <script src="js/19-megaprojects-missiles.js?v=108"></script>
-  <script src="js/20-worlds.js?v=108"></script>
-  <script src="js/21-space.js?v=108"></script>
-  <script src="js/22-input-camera.js?v=108"></script>
-  <script src="js/23-hud-menus-cards.js?v=108"></script>
-  <script src="js/24-computing-cais.js?v=108"></script>
-  <script src="js/25-sound.js?v=108"></script>
-  <script src="js/26-galaxy.js?v=108"></script>
-  <script src="js/27-cutscenes.js?v=108"></script>
-  <script src="js/28-aliens.js?v=108"></script>
-  <script src="js/29-climate.js?v=108"></script>
-  <script src="js/30-tutorial.js?v=108"></script>
-  <script src="js/31-notices-hud.js?v=108"></script>
-  <script src="js/32-multiplayer.js?v=108"></script>
-  <script src="js/33-tech-tree.js?v=108"></script>
-  <script src="js/34-raiders-events.js?v=108"></script>
-  <script src="js/35-age-styles.js?v=108"></script>
-  <script src="js/36-protectorates-diplomacy.js?v=108"></script>
-  <script src="js/37-surrender.js?v=108"></script>
-  <script src="js/38-explore.js?v=108"></script>
-  <script src="js/39-labs.js?v=108"></script>
-  <script src="js/40-water.js?v=108"></script>
-  <script src="js/41-dispatch.js?v=108"></script>
-  <script src="js/42-storage-sales.js?v=108"></script>
-  <script src="js/43-updates.js?v=108"></script>
-  <script src="game.js?v=108"></script>
+  <script src="js/01-config.js?v=109"></script>
+  <script src="js/02-helpers-sprites.js?v=109"></script>
+  <script src="js/03-world-mapgen.js?v=109"></script>
+  <script src="js/04-territory.js?v=109"></script>
+  <script src="js/05-nations.js?v=109"></script>
+  <script src="js/06-diplomacy.js?v=109"></script>
+  <script src="js/07-trade.js?v=109"></script>
+  <script src="js/08-roads-paths.js?v=109"></script>
+  <script src="js/09-settlements-buildings.js?v=109"></script>
+  <script src="js/10-logistics-imports.js?v=109"></script>
+  <script src="js/11-research.js?v=109"></script>
+  <script src="js/12-bridges.js?v=109"></script>
+  <script src="js/13-expand-military-walls.js?v=109"></script>
+  <script src="js/14-fleet-porters.js?v=109"></script>
+  <script src="js/15-raze.js?v=109"></script>
+  <script src="js/16-tick-save.js?v=109"></script>
+  <script src="js/17-render.js?v=109"></script>
+  <script src="js/18-solar-system.js?v=109"></script>
+  <script src="js/19-megaprojects-missiles.js?v=109"></script>
+  <script src="js/20-worlds.js?v=109"></script>
+  <script src="js/21-space.js?v=109"></script>
+  <script src="js/22-input-camera.js?v=109"></script>
+  <script src="js/23-hud-menus-cards.js?v=109"></script>
+  <script src="js/24-computing-cais.js?v=109"></script>
+  <script src="js/25-sound.js?v=109"></script>
+  <script src="js/26-galaxy.js?v=109"></script>
+  <script src="js/27-cutscenes.js?v=109"></script>
+  <script src="js/28-aliens.js?v=109"></script>
+  <script src="js/29-climate.js?v=109"></script>
+  <script src="js/30-tutorial.js?v=109"></script>
+  <script src="js/31-notices-hud.js?v=109"></script>
+  <script src="js/32-multiplayer.js?v=109"></script>
+  <script src="js/33-tech-tree.js?v=109"></script>
+  <script src="js/34-raiders-events.js?v=109"></script>
+  <script src="js/35-age-styles.js?v=109"></script>
+  <script src="js/36-protectorates-diplomacy.js?v=109"></script>
+  <script src="js/37-surrender.js?v=109"></script>
+  <script src="js/38-explore.js?v=109"></script>
+  <script src="js/39-labs.js?v=109"></script>
+  <script src="js/40-water.js?v=109"></script>
+  <script src="js/41-dispatch.js?v=109"></script>
+  <script src="js/42-storage-sales.js?v=109"></script>
+  <script src="js/43-updates.js?v=109"></script>
+  <script src="game.js?v=109"></script>
 </body>
 </html>

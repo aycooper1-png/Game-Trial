@@ -398,6 +398,18 @@ function takeQuote(id) {
   trDraw();
 }
 
+// ---------- 1.55 (owner): trade never works against your diplomacy (idea 35) ----------
+// why you can't trade with a nation now (null: you can): at war; you promised another nation not to trade with it; an
+// embargo between you (or a protectorate's terms); it has come to dislike you badly (−40 or worse)
+function tradeBlock(n) {
+  if (!n || !n.alive) return 'it is gone';
+  if (n.hostile) return "you're at war";
+  const T = tradeOffWith(n.id);
+  if (T) return `you promised ${shortOf(T.by)} not to trade with them`;
+  if (tradeBanned('P', n.id)) return 'an embargo';
+  if (getOp('P', n.id) < -40) return 'they dislike you too much';
+  return null;
+}
 // ---------- standing orders ----------
 // { id, n, C, get (what you receive each time), give (what you pay; with mkt the gold is worked out at the market price
 //   each time), mkt, when: 'you' (fires when you run low on what you get) | 'them' (when they run low on what you give),
@@ -421,33 +433,59 @@ function cancelStanding(id) {
   if (trOpen()) trDraw();
 }
 // every 2 s on the home world: an order whose receiving side has run low delivers once (then waits TRADE.standGap)
+// every 2 s on the home world: an order whose receiving side has run low delivers once (then waits TRADE.standGap).
+// 1.55 (owner): war still ends it; an embargo, a promise or a nation that dislikes you pauses it (it says why, and goes on
+// once that's over); you can switch one off; with "Let deals run by themselves" off, each delivery asks you first.
 function stepStanding() {
   if (WORLD || !(game.standing || []).length || game.time - (stepStanding.t || 0) < 2) return;
   stepStanding.t = game.time;
   for (const o of game.standing.slice()) {
     const n = game.nations[o.n], C = liveCountry(o.C);
-    // either side may cancel: a nation calls it off at war, or when it has come to dislike you
     if (!n || !n.alive || !C) { game.standing = game.standing.filter(x => x !== o); continue; }
-    if (n.hostile || getOp('P', n.id) < -40) {
+    if (n.hostile) {                               // war ends it (as before 1.55)
       game.standing = game.standing.filter(x => x !== o);
-      notify(`✕ ${n.short} cancels a standing order`, `${standLabel(o)}: ${n.hostile ? "you're at war" : 'they no longer want to deal with you'}.`, null, null, null, true);
+      notify(`✕ ${n.short} cancels a standing order`, `${standLabel(o)}: you're at war.`, null, null, null, true);
       continue;
     }
-    if (game.time < o.next) continue;
-    const low = o.when === 'you' ? Object.keys(o.get).some(r => (C.res[r] || 0) < lowOf(C, r)) : Object.keys(o.give).some(r => natHave(n, r) < natLow(n, r));
-    if (!low) continue;
-    const pay = { ...o.give }, get = { ...o.get };
-    if (o.mkt) { const d = mktValue(get) - mktValue(pay); if (d > 0) pay.gold = (pay.gold || 0) + Math.round(d * 10) / 10; else if (d < 0) get.gold = (get.gold || 0) + Math.round(-d * 10) / 10; }
-    // nobody gives what they're low on themselves
-    if (Object.keys(pay).some(r => (C.res[r] || 0) - pay[r] < (r === 'gold' ? 0 : lowOf(C, r)))) continue;
-    if (Object.keys(get).some(r => natHave(n, r) - get[r] < (r === 'gold' ? 0 : natLow(n, r)))) continue;
-    doTrade(n, { give: { res: pay, towns: [] }, ask: { res: get, towns: [] } }, C);
+    o.why = tradeBlock(n) || null;                 // paused, and why
+    if (o.why || o.off || o.asked || game.time < o.next) continue;
+    const deal = standDeal(o, n, C);
+    if (!deal) continue;
+    if (game.standAuto === false) {                // you asked to be asked first
+      o.asked = true;
+      notify(`🔁 A standing deal is due`, `${standLabel(o)}.`, [{ label: 'Go ahead', act: () => standingGo(o.id) }, { label: 'Skip this time', act: () => standingSkip(o.id) }], () => standingSkip(o.id), null, true);
+      continue;
+    }
+    doTrade(n, deal, C);
     o.next = game.time + TRADE.standGap; o.sent++;
   }
 }
+// what a standing order would hand over now (null when nobody needs it, or a side would go low)
+function standDeal(o, n, C) {
+  const low = o.when === 'you' ? Object.keys(o.get).some(r => (C.res[r] || 0) < lowOf(C, r)) : Object.keys(o.give).some(r => natHave(n, r) < natLow(n, r));
+  if (!low) return null;
+  const pay = { ...o.give }, get = { ...o.get };
+  if (o.mkt) { const d = mktValue(get) - mktValue(pay); if (d > 0) pay.gold = (pay.gold || 0) + Math.round(d * 10) / 10; else if (d < 0) get.gold = (get.gold || 0) + Math.round(-d * 10) / 10; }
+  // nobody gives what they're low on themselves
+  if (Object.keys(pay).some(r => (C.res[r] || 0) - pay[r] < (r === 'gold' ? 0 : lowOf(C, r)))) return null;
+  if (Object.keys(get).some(r => natHave(n, r) - get[r] < (r === 'gold' ? 0 : natLow(n, r)))) return null;
+  return { give: { res: pay, towns: [] }, ask: { res: get, towns: [] } };
+}
+// your answers to "a standing deal is due", and the switches (multiplayer orders)
+function standingGo(id) {
+  const o = (game.standing || []).find(x => x.id === id); if (!o) return;
+  o.asked = false;
+  const n = game.nations[o.n], C = liveCountry(o.C), deal = n && C && !tradeBlock(n) && standDeal(o, n, C);
+  if (!deal) return toast('That deal is no longer due.');
+  doTrade(n, deal, C); o.next = game.time + TRADE.standGap; o.sent++;
+}
+function standingSkip(id) { const o = (game.standing || []).find(x => x.id === id); if (o) { o.asked = false; o.next = game.time + TRADE.standGap; } }
+function setStandingOn(id, on) { const o = (game.standing || []).find(x => x.id === id); if (o) { o.off = !on; o.asked = false; } if (trOpen()) trDraw(); }
+function setStandAuto(on) { game.standAuto = !!on; if (on) for (const o of game.standing || []) o.asked = false; if (trOpen()) trDraw(); }
+function setStandAsk(v) { game.standAsk = v === 'never' ? 'never' : 'ask'; if (trOpen()) trDraw(); }
 
 // ---------- the trade screen ----------
-const TR = { p: -1, get: {}, give: {}, side: 'get', pick: 'wood', mkt: true, stand: false, towns: { give: [], ask: [] }, custom: false, msg: '' };
+const TR = { p: -1, get: {}, give: {}, side: 'get', pick: 'wood', mkt: true, stand: false, towns: { give: [], ask: [] }, custom: false, msg: '', swap: false, amt: 100 };
 const trOpen = () => !!$('tr');
 function showTrade(p) {
   if (p != null) { if (p !== TR.p) { TR.towns = { give: [], ask: [] }; TR.stand = false; } TR.p = p; }
@@ -470,9 +508,11 @@ function trDeal() {
   }
   return { give: { res: give, towns: TR.towns.give.slice() }, ask: { res: ask, towns: TR.towns.ask.slice() }, bal };
 }
-function trDraw() {
+// the swap screen (goods for goods, settlements): the trade screen as it was before 1.55, behind "Swap goods ▸"
+function trDrawSwap() {
   const el = $('tr');
   if (!el) return;
+  TR.mkt = true;                                   // (1.55: the difference is always settled in gold at the market price)
   const C = tradeC();
   if (!C) { el.innerHTML = '<div class="md-title">Trade</div><div class="md-body">You have no territory on your home world to trade from.</div>'; return; }
   const list = MK_ORDER.filter(r => resKnown(r) || TR.get[r] || TR.give[r]);
@@ -508,7 +548,7 @@ function trDraw() {
     <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · ${r === 'gold' ? '' : `market ${fmtG(mv(r))} gold each · `}you have ${fmtNum(have)}</div>
     <div class="mk-sizes">${TRADE.sizes.map(k => `<button class="mk-chip" data-n="${k}">+${k}</button>`).join('')}<button class="mk-chip${TR.custom ? ' sel' : ''}" data-n="c">✎</button></div>
     ${TR.custom ? `<div class="tr-custom"><input id="tr-n" type="number" min="0" step="1" placeholder="how many"><button data-n="set">Set</button></div>` : ''}
-    <label class="tr-opt"><input type="checkbox" id="tr-mkt" ${TR.mkt ? 'checked' : ''}> Settle the difference in gold at the market price</label>
+    <div class="tr-back"><button data-swap="0">‹ Back to Buy and Sell</button><span class="d">The difference is settled in gold at the market price.</span></div>
     ${n && !human ? `<label class="tr-opt${canStand ? '' : ' off'}"><input type="checkbox" id="tr-stand" ${TR.stand ? 'checked' : ''} ${canStand ? '' : 'disabled'}> Standing order: repeat whenever ${C.short} runs low on what it gets</label>` : ''}
     <button class="mk-buy tr-go" id="tr-go">${go}</button>
     <div class="mk-msg${TR.msg ? ' on' : ''}">${TR.msg || '&nbsp;'}</div>
@@ -527,7 +567,7 @@ function trDraw() {
     if (v === 'set') { const k = Math.max(0, Math.floor(+($('tr-n') || {}).value || 0)); if (k) box[TR.pick] = k; else delete box[TR.pick]; TR.custom = false; return trDraw(); }
     box[TR.pick] = (box[TR.pick] || 0) + +v; trDraw();
   };
-  if ($('tr-mkt')) $('tr-mkt').onchange = () => { TR.mkt = $('tr-mkt').checked; trDraw(); };
+  for (const b of el.querySelectorAll('[data-swap]')) b.onclick = () => { TR.swap = b.dataset.swap === '1'; trDraw(); };
   if ($('tr-stand')) $('tr-stand').onchange = () => { TR.stand = $('tr-stand').checked; trDraw(); };
   for (const b of el.querySelectorAll('[data-q]')) b.onclick = () => takeQuote(+b.dataset.q);
   for (const b of el.querySelectorAll('[data-cancel]')) b.onclick = () => cancelStanding(+b.dataset.cancel);
@@ -541,6 +581,78 @@ function trDraw() {
     if (res && res.accept) { TR.get = {}; TR.give = {}; TR.towns = { give: [], ask: [] }; TR.stand = false; }
     trDraw();
   };
+}
+// the trade screen (1.55, owner): tap a good, pick how much, Buy or Sell; "every time I run low" makes a buy a standing
+// deal; "Sell what won't fit" per good; your standing deals with their switches. Swapping goods for goods is a button away.
+function trDraw() {
+  if (TR.swap) return trDrawSwap();
+  const el = $('tr');
+  if (!el) return;
+  const C = tradeC();
+  if (!C) { el.innerHTML = '<div class="md-title">Trade</div><div class="md-body">You have no territory on your home world to trade from.</div>'; return; }
+  const list = MK_ORDER.filter(r => r !== 'gold' && resKnown(r));
+  if (!list.includes(TR.pick)) TR.pick = list[0];
+  const ns = tradeNations(), n = TR.p >= 0 ? game.nations[TR.p] : null, human = n && n.human && rivals();
+  const r = TR.pick, have = Math.floor(Math.max(0, C.res[r] || 0)), cap = C.store && C.store[r] != null ? Math.floor(C.store[r]) : null;
+  const block = n && !human ? tradeBlock(n) : null;
+  const price = mktPrice(r) * (n ? gouge(n) : 1), gold = goldOf(C);
+  const maxBuy = price > 0 ? Math.floor(gold / price) : 0, top = Math.max(10, have, maxBuy);
+  TR.amt = clamp(Math.round(TR.amt || 0), 0, top);
+  const amt = TR.amt, cost = amt * price;
+  const coin = `<span class="mk-coin">${SVG.goldI}</span>`;
+  const quotes = (game.quotes || []).filter(q => q.until > game.time && game.nations[q.n] && game.nations[q.n].alive);
+  const asking = (game.envoys || []).filter(e => e.quoteG).length;
+  const stand = (game.standing || []).filter(o => game.nations[o.n]);
+  const selling = MK_ORDER.filter(sellOn);
+  const sw = (on, attr) => `<span class="tsw"><button class="${on ? 'on' : ''}" ${attr}="1">On</button><button class="${on ? '' : 'on off'}" ${attr}="0">Off</button></span>`;
+  const canRepeat = n && !human && !block;
+  el.innerHTML = `
+    <div class="mk-head"><b>Trade</b><span class="mk-gold">${coin}${fmtNum(gold)}<small>${C.short}</small></span></div>
+    <div class="tr-who"><button class="tr-p${TR.p === -1 ? ' sel' : ''}" data-p="-1">🌐 Everyone</button>${ns.map(m => `<button class="tr-p${TR.p === m.id ? ' sel' : ''}${m.hostile || tradeBlock(m) ? ' war' : ''}" data-p="${m.id}" title="${m.full}${tradeBlock(m) ? ': ' + tradeBlock(m) : ''}"><i style="background:${m.hex}"></i>${m.short}${m.hostile ? ' ⚔' : tradeBlock(m) ? ' 🚫' : ''}</button>`).join('')}</div>
+    ${block ? `<div class="mk-why">🚫 You can't trade with ${n.short} now: ${block}.</div>` : ''}
+    ${gouge(n) > 1.01 ? `<div class="mk-why">At war with most nations: prices to you are ${Math.round((gouge(n) - 1) * 100)}% worse.</div>` : ''}
+    <div class="mk-grid">${list.map(k => `<button class="mk-tile${k === r ? ' sel' : ''}" data-r="${k}"><span class="mk-ic">${SVG[RES_ICON[k]]}</span><span class="tr-price">${fmtG(mktPrice(k))} g</span></button>`).join('')}</div>
+    <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · ${fmtG(price)} gold each · you have ${fmtNum(have)}${cap != null ? ` of ${fmtNum(cap)}` : ''}</div>
+    <div class="tr-amt"><input type="range" id="tr-range" min="0" max="${top}" step="${top > 2000 ? 10 : 1}" value="${amt}"><input type="number" id="tr-num" min="0" value="${amt}"></div>
+    <div class="tr-amt-row"><span><b>${fmtNum(amt)} ${r}</b> ≈ ${fmtG(cost)} gold</span><span><button class="mk-chip" data-set="${have}">All I have</button><button class="mk-chip" data-set="${maxBuy}">All I can buy</button></span></div>
+    ${n ? `<div class="lbl">HOW OFTEN (BUYING)</div><div class="tr-rep"><button class="${TR.stand ? '' : 'sel'}" data-rep="0">Once</button><button class="${TR.stand ? 'sel' : ''}${canRepeat ? '' : ' off'}" data-rep="1" ${canRepeat ? '' : 'disabled'}>Every time I run low</button></div>` : '<div class="d tr-hint">Pick a nation to make a buy repeat every time you run low.</div>'}
+    <div class="tr-go2"><button class="mk-buy" id="tr-buy" ${amt < 1 || cost > gold + 0.01 || block ? 'disabled' : ''}>Buy · ${fmtG(cost)} gold</button><button class="mk-sell" id="tr-sell" ${amt < 1 || amt > have || block ? 'disabled' : ''}>Sell · +${fmtG(cost)} gold</button></div>
+    <div class="mk-msg${TR.msg ? ' on' : ''}">${TR.msg || '&nbsp;'}</div>
+    ${r !== 'water' ? `<div class="tr-sx"><span><b>Sell what won't fit</b><br><span class="d">When your ${r} stores are full, the extra goes to whoever pays most</span></span>${sw(sellOn(r), 'data-sx')}</div>` : ''}
+    <div class="tr-swap"><button data-swap="1">Swap goods for goods ▸</button></div>
+    ${TR.p === -1 && (quotes.length || asking) ? `<div class="lbl">THEIR PRICES${asking ? ` · ${asking} answer${asking > 1 ? 's' : ''} still on the way` : ''}</div>
+      <div class="tr-quotes">${quotes.map(q => `<div class="tr-q"><i style="background:${game.nations[q.n].hex}"></i><b>${game.nations[q.n].short}</b> <span>${q.why}</span> <span class="d">${Math.max(0, Math.ceil(q.until - game.time))} s</span><button data-q="${q.id}">Take it</button></div>`).join('')}</div>` : ''}
+    <div class="tr-stand">
+      <div class="lbl">🔁 STANDING DEALS${stand.length + selling.length ? ` (${stand.length + selling.length})` : ''}</div>
+      <div class="tr-srow"><span><b>Let deals run by themselves</b><br><span class="d">Off: each one asks you first</span></span>${sw(game.standAuto !== false, 'data-sa')}</div>
+      ${stand.map(o => `<div class="tr-srow${o.off || o.why ? ' paused' : ''}"><i style="background:${game.nations[o.n].hex}"></i><span>${standLabel(o)}<br><span class="d">${o.why ? `paused: ${o.why}` : o.off ? 'switched off' : `${o.sent || 0} time${o.sent === 1 ? '' : 's'} so far`}</span></span>${sw(!o.off, `data-so="${o.id}" data-v`)}<button class="tr-x" data-cancel="${o.id}" title="Cancel it">✕</button></div>`).join('')}
+      ${selling.map(k => `<div class="tr-srow"><span class="ri">${SVG[RES_ICON[k]]}</span><span><b>Sell ${saleWord(k)} that won't fit</b><br><span class="d">to whoever pays most${(() => { const s = (C.sold || {})[k]; return s ? ` · last: ${fmtNum(s.n)} for ${fmtG(s.gold)} gold` : ''; })()}</span></span>${sw(true, `data-sxk="${k}" data-v`)}</div>`).join('')}
+      ${!stand.length && !selling.length ? '<div class="d" style="font-size:12px">None yet. Buy with "Every time I run low", or switch on "Sell what won\'t fit".</div>' : ''}
+      <div class="tr-srow"><span><b>Nations may propose new ones</b></span><span class="tsw"><button class="${game.standAsk === 'never' ? '' : 'on'}" data-sk="ask">Ask me</button><button class="${game.standAsk === 'never' ? 'on off' : ''}" data-sk="never">Never</button></span></div>
+    </div>`;
+  for (const b of el.querySelectorAll('[data-p]')) b.onclick = () => { const p = +b.dataset.p; if (p !== TR.p) { TR.stand = false; } TR.p = p; TR.msg = ''; trDraw(); };
+  for (const b of el.querySelectorAll('[data-r]')) b.onclick = () => { TR.pick = b.dataset.r; TR.msg = ''; trDraw(); };
+  const setAmt = v => { TR.amt = Math.max(0, Math.floor(+v || 0)); trDraw(); };
+  $('tr-range').oninput = () => { $('tr-num').value = $('tr-range').value; TR.amt = +$('tr-range').value; };
+  $('tr-range').onchange = () => setAmt($('tr-range').value);
+  $('tr-num').onchange = () => setAmt($('tr-num').value);
+  for (const b of el.querySelectorAll('[data-set]')) b.onclick = () => setAmt(b.dataset.set);
+  for (const b of el.querySelectorAll('[data-rep]')) b.onclick = () => { if (!b.disabled) { TR.stand = b.dataset.rep === '1'; trDraw(); } };
+  for (const b of el.querySelectorAll('[data-swap]')) b.onclick = () => { TR.swap = b.dataset.swap === '1'; trDraw(); };
+  for (const b of el.querySelectorAll('[data-sx]')) b.onclick = () => { setSellExcess(r, b.dataset.sx === '1'); trDraw(); };
+  for (const b of el.querySelectorAll('[data-sxk]')) b.onclick = () => { setSellExcess(b.dataset.sxk, b.dataset.v === '1'); trDraw(); };
+  for (const b of el.querySelectorAll('[data-sa]')) b.onclick = () => setStandAuto(b.dataset.sa === '1');
+  for (const b of el.querySelectorAll('[data-so]')) b.onclick = () => setStandingOn(+b.dataset.so, b.dataset.v === '1');
+  for (const b of el.querySelectorAll('[data-sk]')) b.onclick = () => setStandAsk(b.dataset.sk);
+  for (const b of el.querySelectorAll('[data-q]')) b.onclick = () => takeQuote(+b.dataset.q);
+  for (const b of el.querySelectorAll('[data-cancel]')) b.onclick = () => cancelStanding(+b.dataset.cancel);
+  const go = (get, give, stand) => {
+    const res = TR.p === -1 ? tradeAskAll(get, give, C.id) : tradePropose(TR.p, get, give, { mkt: true, stand: stand && !human, C: C.id });
+    TR.msg = (res && res.why) || ''; if (res && res.accept) TR.stand = false;
+    trDraw();
+  };
+  $('tr-buy').onclick = () => { if (amt >= 1) go({ [r]: amt }, {}, TR.stand); };
+  $('tr-sell').onclick = () => { if (amt >= 1) go({}, { [r]: amt }, false); };
 }
 // refresh the open screen now and then (countdowns, answers arriving)
 function stepTradeUI() { if (trOpen() && game.time - (stepTradeUI.t || 0) > 1 && !document.activeElement?.closest?.('#tr')) { stepTradeUI.t = game.time; trDraw(); } }
@@ -558,6 +670,7 @@ function tradePropose(nid, get, give, opt = {}) {
   for (const r in deal.give.res) if (!opt.stand && deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} only has ${fmtNum(Math.max(0, C.res[r] || 0))} ${r}.` };
   if (rivals() && n.human) { rivOffer('trade', { give: deal.give.res, ask: deal.ask.res }); return { accept: true, why: 'Offer sent: they decide.' }; }
   if (n.hostile) return { accept: false, why: `You're at war with ${n.short}.` };
+  { const why = tradeBlock(n); if (why) return { accept: false, why: `Embargoed: ${why}.` }; }   // (1.55: idea 35)
   if (opt.stand) {
     const label = `Proposing a standing order: ${costText(get)} whenever ${C.short} runs low`;
     return envoyTo(n, label, () => {
@@ -577,7 +690,7 @@ function tradePropose(nid, get, give, opt = {}) {
 }
 // ask every nation for its price: a courier (or message) to each; the prices come back one by one into the trade screen
 function tradeAskAll(get, give, cid) {
-  const C = onWorld(0, () => liveCountry(cid)) || tradeC(), ns = tradeNations().filter(n => !n.human);
+  const C = onWorld(0, () => liveCountry(cid)) || tradeC(), ns = tradeNations().filter(n => !n.human && !tradeBlock(n));   // (1.55: not those you may not trade with)
   if (!C || !ns.length) return { accept: false, why: 'No nation to ask.' };
   if ((game.envoys || []).some(e => e.quoteG)) return { accept: false, why: 'Your couriers are still out: wait for their answers.' };
   const g = { id: (game.quoteSeq = (game.quoteSeq || 0) + 1), left: 0, yes: 0, all: 0 };
@@ -682,8 +795,8 @@ function showBuildingCard(b) {
   else if (b.site) lines.push(`<span class="a">${(b.site.cars || 0) > 0 ? `Materials on their way: ${b.site.cars} hauler${b.site.cars > 1 ? 's' : ''}${boxSum(siteHaul(b.site)) - (b.site.claim || 0) >= 0.5 ? `, ${Math.ceil(boxSum(siteHaul(b.site)) - (b.site.claim || 0))} more to carry` : ''}` : (b.site.pending || 0) > 0.5 ? 'Materials on their way by train' : b.site.ready ? 'Waiting for a free car (buy more at any settlement)' : 'Waiting for ' + (Object.entries(b.site.need).filter(([, v]) => v >= 0.5).map(([r, v]) => `${Math.ceil(v)} ${r}`).join(', ') || 'a delivery')}</span>`);
   if (b.type === 'settlement') lines.push(`Holds ${Math.round(settlementCap(b))} people from ${b.tiles} tiles in reach. Roads join it to the other settlements of ${C ? C.short : 'its domain'} by themselves, and haulers bring harvests here.`);
   if ((b.type === 'base' || b.type === 'fort') && !underway(b) && C && unitStats().type) btns.push({ label: `Hire ${MERC.n} troops · ${mercCost()} gold${goldOf(C) < mercCost() && buyImportPlan(b, { gold: mercCost() }) ? ' (import…)' : ''}`, act: () => { hireTroops(b); refreshCard(true); }, off: (goldOf(C) < mercCost() && !buyImportPlan(b, { gold: mercCost() })) || (b.units || 0) >= garrisonCap(b) - 0.5 });
-  if (b.type === 'settlement' && !underway(b)) btns.push({ label: `Trade · ${fmtNum(goldOf(C))} gold`, tip: 'Buy, sell and swap with the nations', act: () => showMarket() });
-  if (b.type === 'settlement') for (const key of (game.noRoad || []).filter(k => k.split(':').map(Number).includes(b.i))) btns.push({ label: 'Rebuild the deleted road', act: () => { roadRebuild(key); refreshCard(true); } });
+  // (1.55, owner: the settlement's Trade button is gone: trade opens from the gold in the top bar and from diplomacy)
+  if (b.type === 'settlement') for (const key of (game.noRoad || []).filter(k => k.split(':').map(Number).includes(b.i))) btns.push({ kind: 'more', label: 'Rebuild the deleted road', act: () => { roadRebuild(key); refreshCard(true); } });
   if (b.type === 'settlement' && !underway(b) && C) {     // its share of the domain's stock
     const inv = invOf(b), list = RESOURCES.filter(r => (inv[r] || 0) >= 0.5 && resKnown(r));
     const P = invPull(b, C);
@@ -693,6 +806,12 @@ function showBuildingCard(b) {
     lines.push(list.length ? `<div class="inv-grid" title="Goods gather here because it is ${P.why.join(', ')}. Whoever captures it takes what is stored in it.">${list.map(box).join('')}</div>` : '<span class="d">Nothing stored here yet.</span>');
   }
   if (b.type === 'base' || b.type === 'fort') lines.push(`<b class="g">${Math.floor(b.units || 0)} / ${garrisonCap(b)} ${unitStats().type.name}</b>${b.training ? ' · training' : ''}${b.incoming ? ` · ${b.incoming} on the way` : ''}${b.oil != null && unitStats().type.oil ? ` · ${fmtNum(b.oil)} oil` : ''}`);
+  // 1.55 (owner): the army switches moved here from the Command menu; each still applies to every base or fort
+  if (b.type === 'base' && !underway(b)) btns.push({ kind: 'switch', label: 'All bases train troops', on: !!game.recruit, act: on => { setRecruit(on); toast(on ? 'Your bases are training troops' : 'Your bases have stopped training troops'); } });
+  if (b.type === 'fort' && !underway(b)) {
+    btns.push({ kind: 'switch', label: 'All forts defend by themselves', tip: 'Off: they hold back and wait for your orders', on: !!game.autoDefend, act: on => setAutoDefend(on) });
+    if (game.research.done.has('cais')) btns.push({ kind: 'switch', label: 'Fighting withdrawal', tip: 'Your troops back away while they shoot', on: !!game.fallback, act: on => { if (setFallBack(on)) game.fallback = on; } });
+  }
   if (b.type === 'fort' && !underway(b)) {
     const st = fortState(b), ws = fortWalls(b.i);
     lines.push(st === 'breached' ? '<span class="r">Breached: it shelters no one until your soldiers mend it.</span>' : `Land within ${CFG.walls.fortReach} tiles is ${(CFG.walls.fortDefense * wallDefTech() * (st === 'cracked' ? 0.6 : 1)).toFixed(1)}x harder for raiders to take${st === 'cracked' ? ' (cracked: weaker until mended)' : ''}.`);
@@ -714,7 +833,7 @@ function showBuildingCard(b) {
     // Connect to road (round 28): two choices, the nearest road or a spot you pick within 30 tiles; one of each
     if (!isConnected(b) || connectChoices(b).some(o => !o.off)) btns.push({ label: 'Connect to road…', cls: isConnected(b) ? '' : 'go', act: () => askConnect(b) });
   }
-  if ((b.type === 'fort' || b.type === 'base' || b.type === 'settlement') && !underway(b) && (b.units || 0) >= 1) btns.push({ label: 'Transfer troops…', act: () => showTransfer(b) });
+  if ((b.type === 'fort' || b.type === 'base' || b.type === 'settlement') && !underway(b) && (b.units || 0) >= 1) btns.push({ kind: 'more', label: 'Transfer troops…', act: () => showTransfer(b) });
   if (b.type === 'settlement' && (b.units || 0) >= 1) lines.push(`<b>${Math.floor(b.units)} troops</b> stay here: this territory has no fortress or base left.`);
   if (b.type === 'fort' && !underway(b) && isUnlocked('fort')) btns.push({ label: 'Build a wall…', act: () => { game.wallFrom = b.i; showBuildingCard(null); wallHint(); } });
   // a settlement, port or airport: your cars, boats or planes. Buy more; order the whole fleet upgraded.
@@ -723,8 +842,11 @@ function showBuildingCard(b) {
     const F = fleetSummary(fk), T = FLEET[fk].tiers[Math.max(0, F.tgt)], busy = fk === 'car' ? F.list.filter(v => v.job).length : F.list.filter(v => v.cargo).length;
     const tiers = {};
     for (const v of F.list) { const n = FLEET[fk].tiers[workTier(v)].name; tiers[n] = (tiers[n] || 0) + 1; }
-    lines.push(`<b>${F.count} ${FLEET[fk].name}</b>${F.count ? ` (${Object.entries(tiers).map(([n, k]) => `${k} ${n.toLowerCase()}`).join(', ')}) · ${busy} busy` : ''}${fk === 'car' ? ` · carrying ${T.cargo} each` : ''}`);
-    btns.push({ label: `Buy ${T.name.toLowerCase().replace(/s$/, '')} · ${costText(T.cost)}${fk === 'car' && C && missingFor(T.cost, C) && buyImportPlan(b, T.cost) ? ' (import…)' : ''}`, cls: 'go', act: () => { buyVehicle(fk, b.i); if (!modalOpen) showBuildingCard(b); } });
+    // 1.55 (owner: "much more clear that the button ... is for buying porters, and ... that is the cost of a porter")
+    const one = T.name.toLowerCase().replace(/s$/, ''), mix = Object.keys(tiers).length > 1;
+    lines.push(`<div class="fleet-line"><span class="fl-ic">${SVG[T.id] || ''}</span><span><b>${F.count} ${mix ? FLEET[fk].name : (F.count === 1 ? one : T.name.toLowerCase())}</b>${mix ? ` (${Object.entries(tiers).map(([n, k]) => `${k} ${n.toLowerCase()}`).join(', ')})` : ''}${F.count ? ` · ${busy} busy` : ''}${fk === 'car' ? ` · carry ${T.cargo} each` : ''}</span></div>`);
+    const imp = fk === 'car' && C && missingFor(T.cost, C) && buyImportPlan(b, T.cost);
+    btns.push({ label: `Buy 1 ${one} · ${costText(T.cost)}`, html: `<span class="buy-plus">＋</span><span class="buy-t"><b>Buy 1 ${one}</b><span class="buy-c">costs ${costHtml(T.cost, C)}${imp ? ' (import…)' : ''}</span></span>`, cls: 'go buy', act: () => { buyVehicle(fk, b.i); if (!modalOpen) showBuildingCard(b); } });
     if (fk === 'car' && C) {                         // call one over from where your haulers have least to do
       const coming = game.cars.filter(v => !v.gone && v.call && v.call.to === b.i && (v.call.w || 0) === WORLD).length;
       if (coming) lines.push(`<span class="g">${coming} hauler${coming > 1 ? 's' : ''} on the way here, as you asked.</span>`);
@@ -732,7 +854,7 @@ function showBuildingCard(b) {
     }
     if (fk !== 'car') vesselBtn(b, lines, btns);   // round 30: Request boat / plane
     if (F.behind && F.tgt > 0) lines.push(`<span class="a">Upgrading to ${FLEET[fk].tiers[F.tgt].name.toLowerCase()}: ${F.behind} still to refit (${costText(F.leftCost)} left), each as it next calls in.</span>`);
-    if (F.up) btns.push({ label: `Upgrade all to ${F.up.name.toLowerCase()} · ${costText(F.upCost)}`, act: () => { orderUpgrade(fk); showBuildingCard(b); } });
+    if (F.up) btns.push({ label: `Upgrade all to ${F.up.name.toLowerCase()} · ${costText(F.upCost)}`, html: `<span class="buy-plus">⬆</span><span class="buy-t"><b>Upgrade all</b><span class="buy-c">to ${F.up.name.toLowerCase()} · ${boxSum(F.upCost) ? costHtml(F.upCost, C) : 'free'}</span></span>`, cls: 'buy', act: () => { orderUpgrade(fk); showBuildingCard(b); } });
   }
   // a rail station: upgrade every train (steam, diesel, electric bullet trains)
   if (b.type === 'station' && !underway(b) && tierOpen('rail') >= 0) {
@@ -767,7 +889,7 @@ function showBuildingCard(b) {
     const B = uniBill();
     lines.push(game.uniOff ? '<b class="a">Closed by you:</b> no upkeep, and no research from Mechanics on.' : b.unpaid ? `<b class="r">Closed:</b> your territories${WORLD ? ' here' : ''} can't pay its gold, or even half its wheat. Research from Mechanics on has stopped; it reopens by itself once they can.` : uniWheatK < 0.98 ? `<b>Open:</b> research is ${Math.round((uniBonus() - 1) * 100)}% faster <span class="a">(short of wheat: only ${Math.round(uniWheatK * 100)}% of it paid; all of it makes it 15%)</span>.` : '<b>Open:</b> research is 15% faster.');
     lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold income and of its wheat to spare). It grows with your realm's size, income and progress. Gold must be paid in full; with less than half the wheat it closes.`);
-    btns.push(game.uniOff ? { label: '🎓 Open the university', tip: 'Start paying its upkeep again', act: () => setUniOn(true) } : { label: '🎓 Close the university', tip: 'Stops the upkeep and research from Mechanics on', act: () => setUniOn(false) });
+    btns.push({ kind: 'switch', label: '🎓 University open', tip: 'Off: no upkeep, and no research from Mechanics on', on: !game.uniOff, act: on => setUniOn(on) });   // (1.55: a switch)
   }
   if (b.type === 'pad' && !underway(b)) padCard(b, C, lines, btns);   // missions, the queue, Build…, Colony ship…, Fly the rocket
   if (b.type === 'receiver' && !underway(b)) lines.push(dysonStage() === 'done' ? `<span class="g">Receiving ${CFG.buildings.receiver.gen} MW from the Dyson swarm round the sun.</span>` : dysonStage() === 'building' ? `Receiving ${Math.round(CFG.buildings.receiver.gen * dysonPower())} MW: the swarm is still being built.` : '<span class="a">Idle: there is no Dyson swarm yet. Start it from a launch pad at home. (Receivers can only draw on the nearest star: your sun.)</span>');
@@ -791,7 +913,7 @@ function showBuildingCard(b) {
   if (owner[b.i] && C) {                           // taking it down
     if (b.raze) lines.push(b.raze.stage === 'haul' ? `<span class="a">${b.raze.abort ? 'Aborted' : 'Being taken down'}: waiting for a hauler to carry ${b.raze.h && boxSum(b.raze.h.res) >= 0.5 ? costText(Object.fromEntries(Object.entries(b.raze.h.res).map(([r, n]) => [r, Math.round(n)]))) : 'the materials'} to the nearest settlement.</span>` : '<span class="a">Coming down…</span>');
     else if (b.site) btns.push({ label: b.site.type !== b.type ? 'Abort upgrade' : 'Abort construction', act: () => askAbort(b) });
-    else btns.push({ label: 'Deconstruct', act: () => askRaze(b) });
+    else btns.push({ kind: 'trash', label: 'Deconstruct', act: () => askRaze(b) });   // (1.55: a 🗑 in the card's corner)
   }
   fillCard(lines, btns);
 }

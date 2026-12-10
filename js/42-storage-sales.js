@@ -71,7 +71,7 @@ function storeIn0(C, r, n) { const cap = C.store ? C.store[r] : Infinity; C.res[
 function sellLot(C, r) {
   let best = null, bp = 0, amt = Math.min(C.sale[r], SELL.lot);
   for (const n of tradeNations()) {
-    if (n.hostile || n.human) continue;          // at war: no trade; the other player trades with you in person
+    if (n.hostile || n.human || tradeBlock(n)) continue;   // at war, embargoed (1.55): no trade; the other player trades with you in person
     const p = natPrice(n, r, amt, false), gold = natHave(n, 'gold');
     if (gold < p * SELL.min) continue;           // can't pay for even a small lot
     if (p > bp) { bp = p; best = n; }
@@ -85,6 +85,7 @@ function sellLot(C, r) {
   shipGoods({ side: 'P', C }, { side: best.id }, { [r]: amt }, { pay: { c: C.id, gold: pay } });
   mktAt = -99;                                     // the price moves with what changed hands
   (C.sold || (C.sold = {}))[r] = { n: amt, gold: pay, to: best.id, t: game.time };
+  addOp('P', best.id, SELL.warm);                  // 1.55 (owner): every trade warms relations a little
   return true;
 }
 // a shipment of sold goods reaches its buyer: the gold is paid into the territory that sold it

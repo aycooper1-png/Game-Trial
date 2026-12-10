@@ -7,7 +7,7 @@
 // Offered whenever a new world starts (and to the second player when they join). Each step is a card (a picture,
 // a few plain and slightly silly sentences) and, where it helps, a glowing ring around the real button or spot on the
 // map it's talking about. Next, Back, and Skip tutorial (which asks first) on every step. The core tour covers the
-// early game; at its end you're offered the Advanced part. The 📖 button in the Command panel starts it again from
+// early game; at its end you're offered the Advanced part. The 📖 Tutorial button in the ☰ menu (1.55) starts it again from
 // step 1. In single player the game is paused while the tutorial is open; in multiplayer it keeps running.
 // =====================================================================================================
 const TUT = { on: false, part: 'core', i: 0, asking: false };
@@ -26,7 +26,7 @@ const TUT_STEPS = {
       text: `The land inside the coloured border is yours. Everything starts at your settlement: people live near it, and goods end up there. Treat it nicely.`,
       map: () => tutHome(), cam: () => tutLook(tutHome(), 14) },
     { title: 'Growing your border', pic: ['person'],
-      text: `Open <b>Command</b>, pick <b>Expand</b>, then ${say('click', 'tap')} just past your border: some of your people walk out and claim the land. The <b>People per click</b> buttons decide how many go. More land = more room for people.`,
+      text: `${say('Click', 'Tap')} just past your border: some of your people walk out and claim the land. No buttons needed! <b>Send per tap</b> in the <b>Command</b> menu decides how many go. More land = more room for people.`,
       el: '#btn-cmd' },
     { title: 'People', pic: ['person', 'house'],
       text: `This bar shows your people and your limit. The limit comes from your land, but only land within 12 tiles of a settlement counts (grass holds the most, mountains and ice hardly any). People regrow by themselves, fastest when you're about half full. So spend them, they'll be back.`,
@@ -50,7 +50,7 @@ const TUT_STEPS = {
       text: `Porters carry everything: from your settlement to building sites, and from cabins and camps back home. Each one carries only so much, so big jobs take several trips. ${say('Click', 'Tap')} a settlement to <b>buy more</b> or <b>upgrade</b> them (one model at a time: handcarts, horses, carriages... trucks). Better haulers stick to the roads.`,
       map: () => { const v = game.cars.find(v => countryAt(tileAt(v.x, v.y)) === activeCountry()) || game.cars[0]; return v ? [v.x, v.y] : tutHome(); }, cam: () => tutLook(tutHome(), 20) },
     { title: 'More porters', pic: ['settle1', 'porter', 'porter'],
-      text: `Need more porters? ${say('Click', 'Tap')} your <b>settlement</b> (the town in the middle of your land). Its card has <b>Buy porter</b>, and <b>Upgrade</b> for better haulers. That's also where you find <b>Trade</b> (also behind the gold in the top bar), and <b>Request porter</b> to call one over from another settlement.`,
+      text: `Need more porters? ${say('Click', 'Tap')} your <b>settlement</b> (the town in the middle of your land). Its card has <b>Buy 1 porter</b> (the price of one is right on the button), <b>Upgrade all</b> for better haulers, and <b>Request porter</b> to call one over from another settlement. Trading lives behind the gold in the top bar.`,
       map: () => { const C = activeCountry(), S = C && nearestSettlement(C, C.lx, C.ly); return S ? tileCenter(S.i) : tutHome(); }, cam: () => tutLook(tutHome(), 22) },
     { title: 'Research', pic: ['research', 'gear'],
       text: `Your scientists pick what to invent next by themselves. Open <b>Build</b> and ${say('click', 'tap')} the research box at the top to see the <b>tech tree</b>. Want to be the boss? Switch it from <b>🤖 Auto</b> to <b>✋ I choose</b>, ${say('click', 'tap')} a circle, then <b>Research this</b> (up to three more can wait in line; once one has started it can't be swapped). New tech unlocks buildings, better haulers, soldiers and much more. To get past the middle ages you'll need a <b>university</b> (just one, and it eats gold and wheat).`,
@@ -59,14 +59,14 @@ const TUT_STEPS = {
       text: `A settlement holds its first 170 people for free. Past that, the extra room only works with power: build a <b>Steam plant</b> once you've researched it. No power, no big city.`,
       el: '#val-power' },
     { title: 'Soldiers', pic: ['base', 'soldier', 'fort'],
-      text: `Research <b>Warrior Code</b> to build <b>military bases</b>, which train troops. Forts (later) defend your border on their own. To attack, open <b>Command</b>, pick <b>Attack</b>, and ${say('click', 'tap')} a nation's land. <b>Troops per attack</b> sets how many go. Be brave, not reckless.`,
+      text: `Research <b>Warrior Code</b> to build <b>military bases</b>, which train troops. Forts (later) defend your border on their own. To attack a nation you're at war with, ${say('click', 'tap')} its land and pick <b>⚔ Attack</b> (declare war first in its panel). While the battle lasts, each ${say('click', 'tap')} attacks again. <b>Send per tap</b> sets how many go. Be brave, not reckless.`,
       el: '#btn-cmd' },
     { title: 'Neighbours', pic: ['person', 'goldI'],
-      text: `Other nations share your world, hidden in the haze until you find them: send scouts with <b>Command → Explore</b> (cheaper than expanding; across water they sail from a port). Once found, ${say('click', 'tap')} their land (in Expand) to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer (or Radio), messages arrive at once and they answer in a few seconds. The answer stays until you tap it: yes, no, or a counter-offer you can accept, reject or counter back. To buy and sell, tap your <b>gold</b>: pick a nation or Everyone, what you want and what you give. Prices follow supply and demand, and a <b>standing order</b> sends goods whenever you run low.`,
+      text: `Other nations share your world, hidden in the haze until you find them: ${say('click', 'tap')} the haze and scouts head there (cheaper than expanding; across water they sail from a port). Once found, ${say('click', 'tap')} their land to open their panel: ask for peace, sign treaties, trade, or form alliances. A courier carries your message: you can watch it walk (or sail) there with a ✉ over it, and their answer comes when it's back. Once you have a computer (or Radio), messages arrive at once and they answer in a few seconds. The answer is yes, no, or a counter-offer you can accept, reject or counter back, and each proposal shows how likely a yes is. To buy and sell, tap your <b>gold</b>: pick a good, slide how much, then <b>Buy</b> or <b>Sell</b>. A buy can repeat every time you run low, and <b>Sell what won't fit</b> turns full stores into gold. Prices follow supply and demand.`,
       cam: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; if (n) tutLook([n.lx, n.ly], 6); },
       map: () => { const C = activeCountry(), n = game.nations.filter(n => n.alive).sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0]; return n ? [n.lx, n.ly] : null; } },
     { title: "That's the basics!", pic: ['settle1', 'house3', 'rocket'], last: true,
-      text: `You now know enough to build a realm (and probably to lose one). There's an <b>Advanced</b> part about new territories, ports, moving troops, the central computer and space. Want it now? You can always come back: the 📖 book in the Command panel starts the tour again.`,
+      text: `You now know enough to build a realm (and probably to lose one). There's an <b>Advanced</b> part about new territories, ports, moving troops, the central computer and space. Want it now? You can always come back: the 📖 Tutorial in the ☰ menu starts the tour again.`,
       cam: () => tutLook(tutHome(), 14) },
   ],
   adv: [
@@ -78,7 +78,7 @@ const TUT_STEPS = {
     { title: 'Boats, trains and planes', pic: ['port', 'station', 'airport'],
       text: `Build two ports (stations, airports) and they're linked: buy a boat (train, plane) at either one. They keep a timetable, but wait a few seconds for goods that are on the way. Upgrade them like haulers.` },
     { title: 'Moving troops', pic: ['fort', 'soldier', 'boat'],
-      text: `${say('Click', 'Tap')} a base or fort and choose <b>Transfer troops</b> to move them to another territory. Over water they march to the port and take a boat. Modern mechanised troops can cross on their own if no boat is free: slowly, and a bit green.` },
+      text: `${say('Click', 'Tap')} a base or fort, then <b>⋯</b> in its corner and <b>Transfer troops</b> to move them to another territory. Over water they march to the port and take a boat. Modern mechanised troops can cross on their own if no boat is free: slowly, and a bit green.` },
     { title: 'Seasons, weather and disasters', pic: ['granary', 'farm'],
       text: `The badge at the top shows the season (the top and bottom halves of the world have opposite ones). Winter starves the cold north of wheat, snow slows haulers and frozen ports stop old boats: fill a <b>granary</b> before it comes. Storms, quakes, floods, fires and meteors can damage buildings: your haulers bring a little stone and wood to mend them. ${say('Click', 'Tap')} the badge for the forecast.`,
       el: '#season' },
@@ -87,7 +87,7 @@ const TUT_STEPS = {
     { title: 'The central computer', pic: ['computer', 'computerAI', 'datacenter'],
       text: `Later on, a <b>central computer</b> speeds up research and saves power. Upgrade it far enough and it becomes an AI that can run things for you: building, trade, war, even reshaping roads. Data centers and power make it smarter. Keep an eye on it.` },
     { title: 'Missiles and walls', pic: ['silo', 'mortar', 'fort'],
-      text: `Cannons and machine guns fire by themselves. Missile silos you aim: <b>Command → Fire</b>. With Masonry you can build walls between two fortresses (${say('click', 'tap')} a fortress and choose <b>Build a wall</b>). Walls stop haulers too: they go through the fortresses, so think where your roads run.` },
+      text: `Cannons and machine guns fire by themselves. Missile silos and bombers you aim: <b>Command → 🎯 Strike</b>. With Masonry you can build walls between two fortresses (${say('click', 'tap')} a fortress and choose <b>Build a wall</b>). Walls stop haulers too: they go through the fortresses, so think where your roads run.` },
     { title: 'Space', pic: ['rocketfab', 'rocket', 'pad'],
       text: `Far up the research tree: launch pads, rockets and colonies on the Moon and beyond. Every rocket job is a <b>mission</b>: add them on a launch pad's card with <b>Build…</b> (space stations, megaprojects) and <b>Colony ship…</b>. Each pad shows the mission it's working on (green) and its next one (yellow); the rest wait in a queue all your pads on that world share. Drag them to change the order. Rockets come from a <b>rocket factory</b>, by themselves, as the missions need them.` },
     { title: 'Reusable rockets', pic: ['pad', 'shuttle', 'lpad'],
@@ -95,7 +95,7 @@ const TUT_STEPS = {
     { title: 'Playing with a friend', pic: ['person', 'person'],
       text: `<b>New map → Multiplayer</b>: one of you taps <b>Host a game</b> and gets a code; the other taps <b>Join a game</b> and types it. <b>Rivals</b>: you each run your own realm, as neighbours (friendly or not). <b>Co-op</b>: you run one empire together.` },
     { title: 'All done!', pic: ['rocket', 'settle1'], last: true,
-      text: `That's everything. Go forth and rule wisely (or at least loudly). The 📖 book in the Command panel brings this tour back any time.` },
+      text: `That's everything. Go forth and rule wisely (or at least loudly). The 📖 Tutorial in the ☰ menu brings this tour back any time.` },
   ],
 };
 function tutStart(part = 'core', i = 0) {
@@ -132,9 +132,9 @@ function tutAct(t) {
   else if (t === 'back') { if (TUT.i > 0) TUT.i--; else if (TUT.part === 'adv') { TUT.part = 'core'; TUT.i = TUT_STEPS.core.length - 1; } }
   else if (t === 'ask') TUT.asking = true;
   else if (t === 'noskip') TUT.asking = false;
-  else if (t === 'skip' || t === 'skipnow') { tutEnd(); toast('Tutorial skipped. The 📖 book in the Command panel brings it back.'); return; }
+  else if (t === 'skip' || t === 'skipnow') { tutEnd(); toast('Tutorial skipped. The 📖 Tutorial in the ☰ menu brings it back.'); return; }
   else if (t === 'adv') { TUT.part = 'adv'; TUT.i = 0; }
-  else if (t === 'end') { tutEnd(); toast('Have fun! The 📖 book in the Command panel brings the tour back.'); return; }
+  else if (t === 'end') { tutEnd(); toast('Have fun! The 📖 Tutorial in the ☰ menu brings the tour back.'); return; }
   tutShow();
 }
 // every frame: the ring around what the step is about, and the card out of its way

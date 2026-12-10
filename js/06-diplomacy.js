@@ -375,12 +375,80 @@ function openDiplomacy(n, tx = null, ty = null) {
   if (!labUiOK('diplo') && !(n && n.hostile && labCmdOK('attack'))) return labNo('Diplomacy');   // the test lab (v96)
   engage(n);
   if (!n || !n.alive) return closeDiplomacy();
-  if (dipOf !== n.id) { dipDraft = { give: { res: {}, towns: [] }, ask: { res: {}, towns: [] } }; dipMsg = ''; }
+  if (dipOf !== n.id) { dipDraft = { give: { res: {}, towns: [] }, ask: { res: {}, towns: [] } }; dipMsg = ''; dipTab = 'talk'; }
   dipOf = n.id;
   game.dipTarget = tx != null ? [tx, ty] : game.dipTarget;
   toggleCmdMenu(false, true); toggleBuildMenu(false); showBuildingCard(null);
   renderDiplomacy();
   $('diplo').classList.add('show'); document.body.classList.add('dip-open');
+}
+// ---------- 1.55 (owner): the panel's tabs, how likely a yes is, why they feel as they do, ending a treaty ----------
+let dipTab = 'talk';
+// how likely they are to say yes: the same weighing the nation uses, rounded to a word (null: no guess for that one)
+function dipOdds(n, k) {
+  if (!n || !n.alive || n.human) return null;
+  if (k === 'ally') {                              // (aiAlly's test, without its side effects)
+    if (n.hostile) return 'unlikely';
+    const op = getOp('P', n.id), need = n.pers.id === 'warlord' ? 55 : n.pers.id === 'turtle' ? 25 : 35;
+    const common = game.nations.some(m => m !== n && m.hostile && atWar(n.id, m.id)) ? 20 : 0, d = op + common - need;
+    return d >= 0 ? 'likely' : d > -12 ? 'maybe' : 'unlikely';
+  }
+  if (k === 'peace') { const s = aiPeaceScore(n); return s > 0.15 ? 'likely' : s > -0.1 ? 'maybe' : 'unlikely'; }
+  if (k.startsWith('t:') || k === 'truce') {
+    const kind = k === 'truce' ? 'truce' : k.slice(2);
+    if (!TREATY[kind] && kind !== 'truce') return null;
+    try { const r = aiTreaty(n, kind, { gold: Math.max(0, Math.floor(game.dipSweet || 0)), amt: Math.max(1, Math.floor(game.dipTrib || 10)) }); return r.accept ? 'likely' : 'unlikely'; } catch (e) { return null; }
+  }
+  return null;
+}
+// why they feel as they do: the facts their opinion drifts toward (opTarget's parts) and, when it is still far from them,
+// what has happened lately (gifts, wars, insults...), biggest first
+function opReasons(n) {
+  const L = opParts('P', n.id).filter(([, v]) => Math.abs(v) >= 1);
+  const lately = getOp('P', n.id) - opTarget('P', n.id);
+  if (Math.abs(lately) >= 5) L.push([lately > 0 ? 'recent goodwill, fading' : 'recent grudges, fading', lately]);
+  return L.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+}
+// ending a treaty of yours early (the ✕ on its label): they think less of you; a non-aggression treaty broken counts as
+// breaking it (every nation hears). (AI's number: −10 with them for the others.)
+const TREATY_ENDABLE = ['nonagg', 'border', 'research', 'open', 'defense', 'guarantee', 'embargo'];
+function askEndTreaty(n, kind) {
+  const nonagg = kind === 'nonagg';
+  showModal(`<div class="md-title">End the ${TREATY[kind].name.toLowerCase()} with ${n.short}?</div><div class="md-body">${nonagg ? '<b class="r">Breaking a non-aggression treaty angers them badly, and every nation hears of it.</b>' : `${n.short} will think a little less of you.`}</div>`,
+    [{ label: 'End it', cls: 'danger', act: () => endTreaty(n.id, kind) }, { label: 'Keep it', act: () => {} }]);
+}
+function endTreaty(nid, kind) {
+  const n = game.nations[nid], t = n && treaty(kind, nid);
+  if (!t || t.theirs || !TREATY_ENDABLE.includes(kind)) return;
+  if (kind === 'nonagg') breakTreaty(n);
+  else { game.treaties = game.treaties.filter(q => q !== t); addOp('P', nid, -10); toast(`The ${TREATY[kind].name.toLowerCase()} with ${n.short} is over.`); }
+  if (dipOf === nid) renderDiplomacy();
+}
+// the Make peace window: plain peace, a ceasefire, reparations either way, or surrender, each with its chances
+function peaceWindow(n) {
+  const c = k => { const o = dipOdds(n, k); return o ? ` · ${o}` : ''; };
+  const g = Math.max(0, Math.floor(game.dipPeaceGold || 100)), C = nearestDomain(n.lx, n.ly);
+  showModal(`<div class="md-title">🕊 Make peace with ${n.short}</div><div class="md-body">How it's going for them: ${(() => { const L = warLosing(n); return L < 0.15 ? 'they think they are winning' : L < 0.5 ? 'they are feeling it' : L < 1 ? 'badly' : 'they are beaten'; })()}.<br>
+    <span class="d">To pay them: </span><input id="pw-gold" type="number" min="10" step="10" value="${g}" class="dp-small"> <span class="d">gold (${C.short} has ${fmtNum(goldOf(C))})</span></div>`,
+    [{ label: `Plain peace${c('peace')}`, cls: 'go', act: () => dipAction(n, 'peace') },
+     { label: `Ceasefire, 3 minutes${c('truce')}`, act: () => dipAction(n, 'truce') },
+     { label: 'They pay you…', act: () => dipAction(n, 'repask') },
+     { label: `You pay them${(() => { const v = Math.floor(+(($('pw-gold') || {}).value) || g); return ` · ${dipOddsPay(n, v)}`; })()}`, act: () => { const v = Math.max(10, Math.floor(+(($('pw-gold') || {}).value) || 0)); game.dipPeaceGold = v; dipAction(n, 'peacepay:' + v); } },
+     { label: 'Offer your surrender…', act: () => dipAction(n, 'svoffer') },
+     { label: 'Cancel', act: () => {} }]);
+}
+// peace bought with gold (1.55): each 100 gold makes them a little readier, up to a point; paid only if they agree
+// (AI's numbers: +0.1 per 100 gold, at most +0.5)
+const PEACE_PAY = { per100: 0.1, max: 0.5 };
+const peacePayK = g => Math.min(PEACE_PAY.max, (g / 100) * PEACE_PAY.per100);
+function dipOddsPay(n, g) { const s = aiPeaceScore(n) + peacePayK(g); return s > 0.15 ? 'likely' : s > -0.1 ? 'maybe' : 'unlikely'; }
+// the Treaties window: the four treaties, each with its chances, and gold to sweeten it
+function treatiesWindow(n) {
+  const kinds = ['nonagg', 'border', 'research', 'open'];
+  showModal(`<div class="md-title">📜 Treaties with ${n.short}</div><div class="md-body">${kinds.map(k => `<div style="margin:3px 0"><b>${TREATY[k].name}</b>: <span class="d">${TREATY[k].desc}</span></div>`).join('')}
+    <div style="margin-top:8px">Gold to sweeten it: <input id="tw-gold" type="number" min="0" step="5" class="dp-small" value="${game.dipSweet || ''}" placeholder="0"></div></div>`,
+    [...kinds.map(k => treaty(k, n.id) ? { label: `${TREATY[k].name}: already agreed`, off: true, act: () => {} } : { label: `${k === 'border' ? "Don't expand toward me" : TREATY[k].name}${(o => o ? ' · ' + o : '')(dipOdds(n, 't:' + k))}`, act: () => { game.dipSweet = Math.max(0, Math.floor(+(($('tw-gold') || {}).value) || 0)); dipAction(n, 't:' + k); } }),
+     { label: 'Cancel', act: () => {} }]);
 }
 function closeDiplomacy() { dipOf = -1; $('diplo').classList.remove('show'); document.body.classList.remove('dip-open'); }
 function renderDiplomacy() {
@@ -402,7 +470,28 @@ function renderDiplomacy() {
     return list.map(b => `<label class="dp-town"><input type="checkbox" data-side="${side}" data-town="${b.i}" ${dipDraft[side].towns.includes(b.i) ? 'checked' : ''}>
       ${CFG.settlement.levels[settlementLevel(b)].name} · ${settlementLand(b).length} tiles</label>`).join('') || '<div class="d" style="font-size:11px">none near</div>';
   };
-  const resList = RESOURCES.filter(resKnown);
+  // 1.55 (owner, "love it"): three tabs (Talk · Deals · Pressure), only what fits right now; what's agreed on top (✕ ends
+  // it), why they feel as they do, and how likely each proposal is
+  const tab = n.hostile ? 'talk' : dipTab, mine2 = allianceOf('P');
+  const chip = k => { const o = dipOdds(n, k); return o ? `<span class="odds ${o}">${o}</span>` : ''; };
+  const why = opReasons(n).slice(0, 3).map(([w, v]) => `<b>${w}</b> (${v > 0 ? '+' : '−'}${Math.abs(Math.round(v))})`).join(' · ');
+  const agreed = treatiesWith(n.id).map(t => `<span class="tchip${t.theirs ? '' : ' mine'}" title="${TREATY[t.kind].desc}">✓ ${TREATY[t.kind].name}${t.kind === 'tribute' ? ` (${t.amt} gold/min)` : t.kind === 'embargo' && t.foe != null ? ` on ${shortOf(t.foe)}` : ''} <span class="d">${fmtLeft(t)}</span>${!t.theirs && TREATY_ENDABLE.includes(t.kind) ? ` <button class="tx" data-end="${t.kind}" title="End it early" aria-label="End it early">✕</button>` : ''}</span>`).join('');
+  const allyBtn = allied('P', n.id) ? (mine2 && mine2.leader === 'P' ? '<button data-dp="kick">Remove from alliance</button>' : '')
+    : mine2 ? `<button class="go" data-dp="invite">Invite to ${mine2.name}${chip('ally')}</button>` : al ? `<button class="go" data-dp="join">Ask to join ${al.name}${chip('ally')}</button>` : `<button class="go" data-dp="ally">🤝 Propose an alliance${chip('ally')}</button>`;
+  const joint = !n.hostile && game.nations.some(m => m !== n && m.alive && m.hostile) ? `<div class="dp-row wrap"><span class="d" style="font-size:12px">Ask them to join your war on</span>${game.nations.filter(m => m !== n && m.alive && m.hostile).map(m => `<button data-joint="${m.id}">${m.short}</button>`).join('')}</div>` : '';
+  const foes = game.nations.filter(m => m.alive && m.id !== n.id && m.tiles);
+  const panes = n.hostile ? {
+    talk: `<div class="dp-row wrap"><button class="go" data-dp="peacewin">🕊 Make peace…<small>plain peace · ceasefire · they pay · you pay · surrender</small></button></div>
+      <div class="dp-row wrap"><button class="danger" data-dp="surrender">⚔ Demand surrender…</button>${plan ? `<button class="danger" data-dp="attack">⚔ Attack${allied('P', n.id) ? ' (betrayal)' : ''}</button>` : ''}</div>
+      <div class="d" style="font-size:11px">How it's going for them: ${(() => { const L = warLosing(n); return L < 0.15 ? 'they think they are winning' : L < 0.5 ? 'they are feeling it' : L < 1 ? 'badly' : 'they are beaten'; })()}.</div>` } : {
+    talk: `<div class="dp-row wrap">${allyBtn}<button data-dp="treaties">📜 Treaties…${(() => { const k = ['nonagg', 'border', 'research', 'open'].filter(x => !treaty(x, n.id)), y = k.filter(x => dipOdds(n, 't:' + x) === 'likely').length; return k.length ? `<span class="odds ${y ? 'likely' : 'unlikely'}">${y} of ${k.length} likely</span>` : ''; })()}</button></div>
+      <div class="dp-row wrap"><button class="send" data-dp="trade">💰 Trade…</button>${MODE().war ? '<button class="danger" data-dp="war">Declare war</button>' : '<button disabled>Peaceful mode: no wars</button>'}</div>${joint}`,
+    deals: `<div class="dp-row wrap"><button data-dp="t:defense" title="${TREATY.defense.desc}">🛡 Defence pact${chip('t:defense')}</button><button data-dp="t:guarantee" title="${TREATY.guarantee.desc}">🎖 Guarantee their independence${chip('t:guarantee')}</button>
+      <button data-dp="techask" title="Swap a technology with them, or give one">🔬 Exchange technology…</button><button data-dp="giftask" title="Send them gold: they like you more">🎁 Send a gift…</button></div>`,
+    pressure: `<div class="dp-row wrap"><button data-dp="demandask" title="Demand something of them: they give way if they fear you">⚖ Demand…</button><button data-dp="t:tribute" title="${TREATY.tribute.desc}">Demand tribute: <input type="number" min="1" step="5" id="dp-trib1" class="dp-small" value="${game.dipTrib || 10}"> gold/min${chip('t:tribute')}</button>
+      ${foes.length ? '<button data-dp="pick:embargo" title="They stop trading with a nation you name">🚫 Embargo…</button>' : ''}<button data-dp="denounce" title="Speak against them before every nation: how much it hurts them depends on how well liked you are">📢 Denounce them</button>
+      <button data-dp="protask" title="Protectorates: protect them, ask for their protection, release or break free">📜 Protectorate…</button></div>` };
+  const count = k => (panes[k] || '').split('data-dp=').length - 1;
   $('diplo').innerHTML = `
     <div class="dp-head"><span class="dp-flag" style="background:${n.hex}"></span><div style="flex:1"><div class="dp-name">${n.full}</div>
       <div class="dp-sub">${n.pers.name} · ${fmtNum(n.people)} people · ${fmtNum(n.units)} ${us.type.name} · ${n.R.size} techs${al ? ` · in ${al.name}` : ''}</div></div>
@@ -410,32 +499,16 @@ function renderDiplomacy() {
     <div class="dp-status">${st}${wars.length ? ` <span class="d">· at war with ${wars.join(', ')}</span>` : ''}</div>
     ${dipMsg ? `<div class="dp-result top">${dipMsg}</div>` : ''}
     ${(game.envoys || []).filter(e => e.n === n.id).map(e => `<div class="dp-result top envoy-prog"><b>${e.label}</b><br><span class="a" data-et="${e.n}:${e.t0}">${e.leg != null ? courierText(e) : '✉ Waiting for their answer'}</span></div>`).join('')}
-    <div class="lbl">THEIR OPINION OF YOU: ${opWord(op).toUpperCase()} (${Math.round(op)})</div>
+    <div class="lbl">THEY THINK YOU'RE ${opWord(op).toUpperCase()} (${Math.round(op)})</div>
     <div class="op-bar"><i style="left:${(op + 100) / 2}%"></i></div>
+    ${why ? `<div class="dp-why">Why: ${why}</div>` : ''}
+    ${agreed ? `<div class="dp-chips agreed">${agreed}</div>` : ''}
     ${(n.replies || []).length ? `<div class="lbl">THEIR RECENT ANSWERS</div><div class="dp-replies">${n.replies.map(x => `<div><span class="${x.ok === 'yes' ? 'g' : x.ok === 'no' ? 'r' : 'a'}">${x.ok === 'yes' ? '✓' : x.ok === 'no' ? '✕' : '↔'}</span> ${x.label}: ${x.why} <span class="d">→ ${x.then}</span></div>`).join('')}</div>` : ''}
-    <div class="dp-row">
-      ${plan ? `<button class="danger" data-dp="attack">⚔ Attack${allied('P', n.id) ? ' (betrayal)' : ''}</button>` : `<button disabled>Out of reach (${strikeReach()} tiles)</button>`}
-      <button data-dp="expand">Expand to their border</button>
-    </div>
-    <div class="dp-row">
-      ${n.hostile ? '<button class="go" data-dp="peace">🕊 Ask for peace</button>' : MODE().war ? `<button class="danger" data-dp="war">Declare war</button>` : '<button disabled>Peaceful mode: no wars</button>'}
-      ${allied('P', n.id) ? (mine && mine.leader === 'P' ? '<button data-dp="kick">Remove from alliance</button>' : '') :
-        mine ? `<button class="go" data-dp="invite">Invite to ${mine.name}</button>` : al ? `<button class="go" data-dp="join">Ask to join ${al.name}</button>` : '<button class="go" data-dp="ally">🤝 Propose an alliance</button>'}
-    </div>
-    <div class="dp-treat"><div class="lbl">TREATIES${treatiesWith(n.id).length ? '' : ': NONE'}</div>
-      ${treatiesWith(n.id).length ? `<div class="dp-chips">${treatiesWith(n.id).map(t => `<span class="tchip" title="${TREATY[t.kind].desc}">${TREATY[t.kind].name}${t.kind === 'tribute' ? ` (${t.amt} gold/min)` : t.kind === 'embargo' && t.foe != null ? ` on ${shortOf(t.foe)}` : t.theirs ? ' (theirs through yours)' : ''} · ${fmtLeft(t)}</span>`).join('')}</div>` : ''}
-      ${n.hostile ? `<div class="dp-row wrap"><button data-dp="truce">Ceasefire (3 min)</button><button class="danger" data-dp="surrender">⚔ Demand surrender…</button><button data-dp="svoffer">🏳 Offer your surrender…</button></div>
-        <div class="d" style="font-size:11px">How it's going for them: ${(() => { const L = warLosing(n); return L < 0.15 ? 'they think they are winning' : L < 0.5 ? 'they are feeling it' : L < 1 ? 'badly' : 'they are beaten'; })()}.</div>`
-      : `<div class="dp-row wrap">
-        <button data-dp="t:nonagg" title="${TREATY.nonagg.desc}">Non-aggression treaty</button><button data-dp="t:border" title="${TREATY.border.desc}">Don't expand toward me</button>
-        <button data-dp="t:research" title="${TREATY.research.desc}">Research pact</button><button data-dp="t:open" title="${TREATY.open.desc}">Open borders</button>
-        <button data-dp="t:tribute" title="${TREATY.tribute.desc}">Demand tribute: <input type="number" min="1" step="5" id="dp-trib1" class="dp-small" value="${game.dipTrib || 10}"> gold/min</button></div>
-        ${game.nations.some(m => m !== n && m.alive && m.hostile) ? `<div class="dp-row wrap"><span class="d" style="font-size:12px">Ask them to join your war on</span>${game.nations.filter(m => m !== n && m.alive && m.hostile).map(m => `<button data-joint="${m.id}">${m.short}</button>`).join('')}</div>` : ''}`}
-      <div class="lbl">GOLD TO SWEETEN A PROPOSAL: <input type="number" min="0" step="5" id="dp-sweet1" class="dp-small" value="${game.dipSweet || ''}" placeholder="0"> <span class="d">(${C.short} has ${fmtNum(goldOf(C))})</span></div>
-    </div>
-    ${dipMoreHtml(n)}
-    <div class="dp-row"><button class="send" data-dp="trade">💰 Trade with ${n.short}…</button></div>
-    <div class="dp-row"><button data-dp="all">Ask every nation at once…</button></div>`;
+    ${dipMoreHtml(n, 'info')}
+    ${n.hostile ? '' : `<div class="dp-tabs" role="tablist">${['talk', 'deals', 'pressure'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" role="tab">${{ talk: 'Talk', deals: 'Deals', pressure: 'Pressure' }[k]}${k !== 'talk' ? ` <em>${count(k)}</em>` : ''}</button>`).join('')}</div>`}
+    <div class="dp-pane">${panes[tab] || panes.talk}</div>`;
+  $('diplo').querySelectorAll('button[data-tab]').forEach(el => el.onclick = () => { dipTab = el.dataset.tab; renderDiplomacy(); });
+  $('diplo').querySelectorAll('button[data-end]').forEach(el => el.onclick = e => { e.stopPropagation(); askEndTreaty(n, el.dataset.end); });
   $('dp-close').onclick = closeDiplomacy;
   if ($('dp-sweet1')) $('dp-sweet1').oninput = () => { game.dipSweet = Math.max(0, +$('dp-sweet1').value || 0); };
   if ($('dp-trib1')) { $('dp-trib1').oninput = () => { game.dipTrib = Math.max(1, +$('dp-trib1').value || 10); }; $('dp-trib1').onclick = e => e.stopPropagation(); }
@@ -480,6 +553,20 @@ function dipAction(n, act, tx, ty) {
   // a proposal goes by envoy: it's sent now, and their answer comes back as a notification a few seconds later
   const envoy = (label, decide, then) => say2(envoyTo(n, label, decide, then));
   if (dipMore(n, act, say2, envoy)) return;        // the v90 options: pacts, embargo, technology, gifts, denouncing, demands, reparations, protectorates
+  if (act === 'peacewin') return peaceWindow(n);
+  if (act === 'treaties') return treatiesWindow(n);
+  if (act.startsWith('peacepay:')) {               // (1.55) peace, with gold paid to them if they agree
+    const g = Math.max(10, Math.floor(+act.slice(9) || 0)), C = nearestDomain(n.lx, n.ly);
+    if (goldOf(C) < g) return say2({ accept: false, why: `${C.short} doesn't have ${g} gold.` });
+    return envoy(`Asking for peace, offering ${g} gold`, () => {
+      if (!n.hostile) return { accept: true, why: "You're not at war." };
+      if (goldOf(C) < g) return { accept: false, why: `You no longer have ${g} gold.` };
+      if (aiPeaceScore(n) + peacePayK(g) <= 0.15) return { accept: false, why: 'Not for that price.' };
+      C.res.gold -= g; shipGoods({ side: 'P', C }, { side: n.id }, { gold: g });   // (carried to them, as a gift is)
+      setWar('P', n.id, false); addOp('P', n.id, 10); n.lost = 0;
+      return { accept: true, why: `Peace, for ${g} gold.` };
+    }, 'The war is over: your attacks are called off and your troops head home.');
+  }
   if (act === 'peace') return envoy('Asking for peace', () => { const r = aiPeace(n); return r.accept ? r : withCounter(n, r, 'peace', {}); }, 'The war is over: your attacks are called off and your troops head home.');
   if (act === 'all') return openDiplomacyAll();
   if (act === 'surrender') return surrenderDialog([n]);

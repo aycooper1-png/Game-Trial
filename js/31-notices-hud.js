@@ -115,9 +115,11 @@ function closeModal() {
   setTimeout(() => { if (modalOpen) return; if (MP.waiting) mpWaitingRoom(); else if (mpGuest() && !MP.joined) mpJoinScreen(); }, 0);
 }
 
+// 1.55 (owner): one "Send per tap" row: the same share of your people to expand and of your troops to attack
 function setPct(p) {
-  game.sendPct = p;
+  game.sendPct = p; game.troopPct = p;
   document.querySelectorAll('#pct-buttons .pbtn').forEach(el => el.classList.toggle('on', +el.dataset.p === p));
+  document.querySelectorAll('#troop-buttons .pbtn').forEach(el => el.classList.toggle('on', +el.dataset.p === p));
 }
 function setTroopPct(p) {
   game.troopPct = p;
@@ -251,12 +253,13 @@ function updateHud() {
     uniWarn = !game.debug && [...UNI_GATE].some(id => !RSb.done.has(id) && TECH[id].req.every(q => RSb.done.has(q))) && !anyUni();
   }
   warnMark($('btn-build'), uniWarn && labUiOK('research'));
-  $('cmd-label').textContent = game.aiming ? 'Fire' : game.mode === 'build' ? 'Back' : { expand: 'Expand', attack: 'Attack', expedition: 'Expedition' }[game.cmd];
-  $('send-n').textContent = `= ${sendFrom(C)} people`;
+  $('cmd-label').textContent = game.aiming || bombing ? 'Strike' : game.mode === 'build' ? 'Back' : game.cmd === 'expedition' ? 'Expedition' : '';   // (1.55: no modes to name)
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0);
+  $('send-n').textContent = `= ${fmtNum(sendFrom(C))} people · ${fmtNum(Math.floor(avail * game.sendPct / 100))} troops`;
   $('troop-n').textContent = `= ${Math.floor(avail * game.troopPct / 100)} troops`;
   if (buildOpen) { $('research-box').innerHTML = researchHtml(); }
   if (cmdOpen) updateCmdMenu();
+  placeMapNav();                                   // (1.55: the corner buttons sit just under the top bar)
   if (game.ghost) updateConfirm();
   if (!game.driving && !game.flying) for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) if (TOUCH) keys.delete(k);
   document.body.style.setProperty('--bottom-h', $('bottom').offsetHeight + 'px');

@@ -19,7 +19,7 @@ let { p, ctx, errs } = await open('102');
 R.notice = await p.evaluate(() => [...document.querySelectorAll('#notes .note')].map(n => n.innerText).find(t => /Updated to version/.test(t)) || null);
 await p.screenshot({ path: '/tmp/ul/notice.png' });
 R.seenNow = await p.evaluate(() => localStorage.getItem('gt-seen-update'));
-await p.evaluate(() => (0, eval)('toggleCmdMenu(true)')); await p.waitForTimeout(400);
+await p.evaluate(() => (0, eval)('toggleGameMenu(true)')); await p.waitForTimeout(400);   // (1.55: 📖 and 📜 are in the ☰ menu)
 await p.screenshot({ path: '/tmp/ul/cmd.png' });
 R.buttons = await p.evaluate(() => { const a = document.querySelector('[data-act="tutorial"]').getBoundingClientRect(), c = document.querySelector('[data-act="updates"]').getBoundingClientRect(); return { sideBySide: Math.abs(a.top - c.top) < 4, tipTutorial: document.querySelector('[data-act="tutorial"]').title, tipLog: document.querySelector('[data-act="updates"]').title }; });
 await p.click('[data-act="updates"]'); await p.waitForTimeout(500);

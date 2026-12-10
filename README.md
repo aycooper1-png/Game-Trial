@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.54.3**, build v108).
+stand. It was checked against the code on 2026-12-03 (game version **1.55**, build v109).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.54.3**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-10, 1.54.3 / build v108)**
+**Where things stand (2026-12-10, 1.55 / build v109)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.54.3**, b
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update; v106: its lines rewritten short and friendly, like an advert (owner); 1.54.2 (v107): version names big.normal.small; 1.54.3 (v108): porters the old way until Radio, research automatic again with an I choose switch. A controls review (drafts 1–3) waits for two answers (`docs/open-questions.md`). After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update; v106: its lines rewritten short and friendly, like an advert (owner); 1.54.2 (v107): version names big.normal.small; 1.54.3 (v108): porters the old way until Radio, research automatic again with an I choose switch. 1.55 (v109): the simpler controls (see "Simpler controls" below), built after a three-draft review. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -70,19 +70,48 @@ stand. It was checked against the code on 2026-12-03 (game version **1.54.3**, b
 
 | Desktop | Phone | Action |
 |---|---|---|
-| Click past your border | Tap | Expand (Command mode) |
-| Click a nation | Tap a nation | Diplomacy (or attack, in Attack mode) |
+| Click past your border | Tap | Expand (no mode to pick, 1.55) |
+| Click the haze | Tap the haze | Explore there (1.55) |
+| Click a nation | Tap a nation | Diplomacy; at war, a small **Attack / Talk** choice (then taps attack while the battle lasts) |
 | Right-click | Long-press, or Command → Expedition | Send an expedition (steer it, then Settle) |
 | Click your building | Tap your building | Its card: roads, walls, upgrades, vehicles, rockets |
 | B / E | Build button | Build menu |
 | Q | Command button | Command menu |
 | Click or drag, then Enter | Tap or drag, then Confirm | Place a building |
-| 1 / 2 / 3 | Command menu | Expand / Attack / Expedition (and Explore, in the menu) |
-| F | Command → Fire | Aim missile silos |
+| 1 / 2 / 3 | Command menu | Expand / Attack / Expedition (keys still work; the menu has only Expedition) |
+| F | Command → 🎯 Strike | Missiles (conventional or nuclear) or a bomber |
 | Arrows/WASD, Space, X | Steering pad | Drive an expedition, or fly a rocket |
 | Space · W/S · A/D · Enter | Engine · ▲▼ · ◀▶ · button | Rocket: engine · throttle · turn · make a station |
 | Drag · scroll | Drag · pinch | Pan · zoom |
-| Tab · M · H · Esc | Command menu | Next domain · map view · home · cancel |
+| Tab · M · H · Esc | ⌂ · Next domain · ☰ (the map's corner) | Next domain · map view (key only) · home · cancel |
+
+## Simpler controls (1.55)
+The owner asked for the controls and options to be "much more streamlined and simplified" (not the drawings); every
+change was shown before and after first, in three drafts.
+- **Tapping the map does the obvious thing:** free land expands, the haze explores, a nation at peace opens diplomacy,
+  a nation at war offers **⚔ Attack / 💬 Talk** where you tapped (after Attack, taps on that nation attack straight away
+  for 20 seconds). Holding a finger down still sends an expedition.
+- **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
+  **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.
+  The army switches moved to the base's and fortress's cards. **☰** (the map's top-right corner) holds New map, Mode,
+  Send my game, Sound, Tutorial, Update log and Do not touch; **Next domain** and **⌂** (home) sit beside it.
+- **Building cards:** **🗑** in the corner (still asks first), rarer actions under **⋯**, On / Off switches (bases
+  training, forts defending, the university), and a buy button that says plainly what you buy and what **one** costs
+  ("＋ Buy 1 truck · costs 25 iron 5 oil"). Settlements keep their full store; Connect to road and Request truck stay.
+  Trade opens from the gold in the top bar (and from diplomacy).
+- **Diplomacy:** three tabs (**Talk · Deals · Pressure**), only what fits right now; what's agreed shows on top (✕ ends
+  it early: they think less of you; breaking a non-aggression treaty angers everyone); **why** they feel as they do;
+  how **likely** each proposal is (likely / maybe / unlikely). At war: **🕊 Make peace…** (plain peace, a ceasefire,
+  they pay, **you pay** in gold, or surrender) and Demand surrender.
+- **Trade:** tap a good, slide how much, **Buy** or **Sell** (to one nation, or ask everyone for prices). A buy can
+  repeat **every time you run low** (a standing deal); **Sell what won't fit** per good; **🔁 Standing deals** lists them
+  all with switches, **Let deals run by themselves** (off: each delivery asks you first) and whether nations may propose
+  new ones. **Trade never works against your diplomacy:** an embargo, a promise not to trade, or a nation that dislikes
+  you badly pauses its deals (they say why) and refuses new ones; war ends them. Each trade warms relations a little.
+  Goods for goods: **Swap goods ▸**.
+- **The Build menu:** research is one line (tap it for the tech tree); each building has a short, funny line with an
+  **ⓘ** for the full text; upgrades are only on their building's card.
+- **The top bar:** no words on the resources, only their icons (on a computer too).
 
 ## What's new compared with the original prototype
 
@@ -112,7 +141,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.54.3**, b
 ### 2. Build and Command
 - **The Build menu by kind** (v99): under the research box, **All** and then a small icon for each kind of building (Housing, Food, Resources, Transport, Military, Energy, Computing, Space, Crafting). Tap one to see only that kind (locked ones too, with what they need); the menu opens on All every time.
 - **Build:** pick a building, tap or click the map to place it, drag it if you like, then **Confirm**.
-- **Command:** click past your border to spend people on free land. Click a nation to open **diplomacy**; in Attack mode, clicking a nation in reach sends your troops.
+- **Command:** click past your border to spend people on free land, or the haze to explore. Click a nation to open **diplomacy**; at war, a small Attack / Talk choice (1.55).
 - **Your buildings:** click one to see what it's doing: connect it to a road, build a wall, upgrade it, buy vehicles, fly a rocket.
 
 ### 3. Roads, vehicles and logistics
@@ -188,7 +217,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.54.3**, b
 - **Reusable rocket marks:** Mk I reaches only the Moon. Refits (Mk II to IV) carry more, fly faster and go further. An M.C.C.S. multiplies range by six.
 
 ### 6. Diplomacy
-- **Exploring** (v94): on a new map you see only round your own land; further out the land blurs, then turns to haze. **Command → Explore** and tap a spot in the haze: a party of explorers (people, used up, far fewer than expanding would take) heads there and clears a band along the way. Mountains, ice and water cost more; across water they sail from one of your ports. Explored land stays clear. A thin bar on the Explore button shows how much of that world you have explored; when it's all charted, a congratulations notice comes and the button leaves the menu on that world.
+- **Exploring** (v94): on a new map you see only round your own land; further out the land blurs, then turns to haze. **Tap a spot in the haze** (1.55; it was Command → Explore): a party of explorers (people, used up, far fewer than expanding would take) heads there and clears a band along the way. Mountains, ice and water cost more; across water they sail from one of your ports. Explored land stays clear. A thin bar on the Explore button shows how much of that world you have explored; when it's all charted, a congratulations notice comes and the button leaves the menu on that world.
 - **Meeting nations:** you can trade, talk or fight with a nation only once **you** have discovered it ("You have discovered …" when your explorers or your land reach its territory). A nation can find you first (it sees further round its land as time goes by) and send couriers, which you can answer, but you can't send it anything until you find it.
 - **Other worlds through the telescope:** a Telescope shows that there are territories on the Moon (grey, with no name), a Radio telescope on Aries too; each level makes those worlds' haze thinner. Even the best never shows whose land it is or what resources lie there.
 - **Click a nation** to see how it feels about you, who it's at war with and who it's allied to. Offer trades (resources, or whole settlements and their land), declare war, make peace, or propose, found or join an alliance.

@@ -184,7 +184,7 @@ const CFG = {
     airdef:  { cat: 'Military', name: 'Air defense', tech: 'flight', cost: { stone: 30, iron: 30 }, use: 2, defense: true,
                desc: 'Shoots down shells and missiles aimed at anything within 14 tiles of it. Each interception costs 8 iron. Uses 2 MW.' },
     silo:    { cat: 'Military', name: 'Missile silo', tech: 'rocketry', cost: { stone: 30, iron: 20, oil: 20 }, use: 3, weapon: 'missile',
-               desc: 'Use Fire in the Command menu, then pick a target up to 110 tiles away. Each missile costs 10 oil and 60 iron. Uses 3 MW.' },
+               desc: 'Use 🎯 Strike in the Command menu, then pick a target up to 110 tiles away. Each missile costs 10 oil and 60 iron. Uses 3 MW.' },
   },
   // ---------- technology ----------
   // Every player researches one tech at a time. Speed = perPerson x population (gold adds goldPts per unit mined).
@@ -299,13 +299,13 @@ const CFG = {
     computing: { note: 'Central computers and data centers · rockets that fly themselves', unit: { hp: 1.1, atk: 1.1 }, veh: { car: { cargo: 1.15 }, boat: { cargo: 1.15 }, plane: { cargo: 1.15 }, rail: { cargo: 1.15 } }, vnote: 'Battlefield computers; containerised loads: every vehicle carries 15% more' },
     mccs: { note: 'Upgrade a central computer to the M.C.C.S.: stronger bonuses, research +40%, rocket range x6', veh: { car: { speed: 1.08 }, boat: { speed: 1.08 }, plane: { speed: 1.08 }, rail: { speed: 1.08 } }, vnote: 'Route planning: every vehicle 8% faster' },
     qca:          { note: 'Upgrade an M.C.C.S. to the Q.C.A.: research +50% more' },
-    cais: { note: 'Upgrade a Q.C.A. to C.A.I.S.: an AI that can run parts of the domain for you · troops can fall back while firing (Command menu) · range +2', unit: { hp: 1.2, atk: 1.3 }, vnote: 'AI-guided drones: troops 20% tougher, 30% stronger' },
+    cais: { note: 'Upgrade a Q.C.A. to C.A.I.S.: an AI that can run parts of the domain for you · troops can fall back while firing (a fortress\'s card) · range +2', unit: { hp: 1.2, atk: 1.3 }, vnote: 'AI-guided drones: troops 20% tougher, 30% stronger' },
     automobile:   { unit: { speed: 1.8 }, fuel: true, note: 'Trucks for your cars, motorized infantry: much faster, but they burn oil' },
     flight:       { note: 'Planes to buy: they fly between your airports' },
     armor:        { unit: { hp: 2, atk: 1.5 }, capMult: 0.25, fuel: true, note: 'Tanks: far tougher and stronger, but they burn oil' },
     rocketry:     { note: 'Jets for your planes' },
     fission:      { note: 'Uranium deposits appear on the map' },
-    nukes:        { note: 'Your missile silos can carry a nuclear warhead (Command → Fire)' },
+    nukes:        { note: 'Your missile silos can carry a nuclear warhead (Command → 🎯 Strike)' },
     spaceflight:  { note: 'Launch pads and ice drills: fly rockets by hand into orbit and turn them into space stations' },
     reusable:     { note: 'Landing pads, and reusable rockets that fly themselves between your pads and stations' },
     domes:        { note: 'Colony ships: a launch pad can send settlers to the Moon or Aries, to live in bubble habitats' },
@@ -402,7 +402,7 @@ const CFG = {
   fuel: { truck: 0.03, plane: 0.3, ship: 0.1, shipWood: 0.12, motor: 0.004, tank: 0.01, oilplant: 0.3, reactor: 0.03 },
   // how far beyond your own land troops can strike (tiles), by tech
   reach: { base: 14, horses: 14, automobile: 30, flight: 25, armor: 10 },
-  // a nuclear warhead on one of your missiles: Command → Fire, switch to Nuclear
+  // a nuclear warhead on one of your missiles: Command → Strike → Nuclear missile
   nuke: { radius: 11, damage: 40, cost: { uranium: 25, iron: 60, oil: 10 } },
   // AI personalities: each nation draws one (with a little random variation) so every game plays differently.
   personalities: [
@@ -533,9 +533,58 @@ for (const [id, name, goods, techs, costs] of STORE_BLD) for (let L = 0; L < 3; 
     desc: L === 0 ? `Holds ${holds} more in its territory. Any number. Tap it to enlarge it as you research.` : `Tap a ${L === 1 ? name.toLowerCase() : 'large ' + name.toLowerCase()} to enlarge it: holds ${holds} more in its territory.` };
 }
 CFG.buildings.granary.cat = 'Storage';
+// 1.55 (owner, 2026-12-10): the Build menu's one-line descriptions, "very concise and informative as well as humorous where
+// possible"; the full text (desc) opens with the card's ⓘ. Upgrades (anything with from) are not in the Build list.
+const BLD_SHORT = {
+  settlement: 'Home for everyone the land around it can feed. Spread them out: land only counts once.',
+  farm: 'Wheat from the plains nearby. No wheat, no people. No pressure.',
+  cabin: 'Chops the forest nearby. Two side by side squabble over the same trees.',
+  camp: 'Digs stone, iron and gold nearby (uranium and cobalt later). Cobalt? Slowly. Very slowly.',
+  refinery: 'Refines quartz into silicon for chips and solar panels. Every computer starts as a rock. 4 MW.',
+  derrick: 'Pumps the oil nearby. Needs Petroleum, and a strong stomach.',
+  bridge: 'Pick your shore, then the other one. Every tile of water costs more stone than the last.',
+  port: 'Ships carry goods, people and troops to your nearest port. Coast only, obviously.',
+  station: 'Rails to your nearest station on the same land. Fast, and carries a lot.',
+  airport: 'Planes fly straight to all your other airports. Over land, over sea, over traffic.',
+  burner: '8 MW from burning wood. Smells like a campfire, works like one too.',
+  oilplant: '14 MW from burning oil. No oil, no power.',
+  reactor: "45 MW from a pinch of uranium. Please don't lick the glowing bits.",
+  solar: '1.5 MW from sunshine, free, forever. Takes up its tile.',
+  pad: 'Fuels rockets from its own tank and sends them up. Rockets come from the rocket factory.',
+  university: "Research 15% faster. Only one: it's very exclusive.",
+  granary: '+150 wheat stored, for winters, droughts and other surprises.',
+  telescope: 'See past the solar system. Upgrade it to see the whole galaxy. Only one.',
+  rocketfab: 'Builds the rockets your launch pads need. 8 MW.',
+  drill: 'Polar ice into rocket fuel. Polar ice only. 6 MW.',
+  melter: 'Polar ice into drinking water, for worlds with nothing to drink. 5 MW.',
+  recycler: "Gives back 95% of the water 200 people use. Don't ask how. 2 MW.",
+  receiver: 'Catches 250 MW beamed down from your Dyson swarm. Sunglasses recommended.',
+  terraformer: 'Turns dust green within 16 tiles. Deserts hate it. 20 MW.',
+  lpad: 'Where reusable rockets come home to land, on any world.',
+  chipfab: 'Silicon and a pinch of gold become computer chips. 6 MW.',
+  datacenter: 'Makes your central computer 1% smarter. Stack them: brains are cheap. 8 MW.',
+  computer: 'One per domain: less power, more wheat, faster troops and research. 30 MW.',
+  base: 'Turns people into soldiers. They wait here until a fortress has room.',
+  fort: 'Holds your troops, and attacks set out from here. Makes raiders think twice.',
+  mortar: 'Shells enemy buildings up to 22 tiles away, all by itself. 5 iron a shot.',
+  turret: 'Stops troops pushing into your land within 9 tiles. Hungry for iron.',
+  airdef: 'Shoots down shells and missiles within 14 tiles. 8 iron per catch. 2 MW.',
+  silo: 'Missiles up to 110 tiles away: fire them with Strike. 10 oil and 60 iron each.',
+  lumberyard: '+400 wood storage. Upgrade it twice to hold more.',
+  stoneyard: '+400 stone storage. Upgrade it twice to hold more.',
+  warehouse: '+100 iron, 120 cobalt, 160 silicon storage. Upgrade it twice to hold more.',
+  chipstore: '+120 chips. Upgrade it twice to hold more.',
+  batterystore: '+80 batteries. Upgrade it twice to hold more.',
+  oiltanks: '+120 oil. Upgrade it twice to hold more.',
+  fueltanks: '+800 rocket fuel. No smoking nearby.',
+  watertower: '+600 water. A classic.',
+  vault: '+600 gold. Keep it locked.',
+  uraniumstore: '+80 uranium. Lead-lined, naturally.',
+};
+for (const k in BLD_SHORT) if (CFG.buildings[k]) CFG.buildings[k].short = BLD_SHORT[k];
 // selling what you have too much of (v104, owner: "an option for each resource to 'sell excess' where the resource
 // buildings will continue to produce"; porters carry it to a nation as with other trades and the gold comes back with
 // them; the price "always follows the rules of supply and demand"). (AI's numbers) seconds between a territory's
 // sales; the smallest lot worth sending; the most in one lot; what waits for a buyer, at most, beside a full store
 // (times the store); on another world, a rocket flies only when the load is worth this many times the flight's fuel
-const SELL = { every: 5, min: 10, lot: 200, pile: 1, rocket: 2 };
+const SELL = { warm: 0.5, every: 5, min: 10, lot: 200, pile: 1, rocket: 2 };

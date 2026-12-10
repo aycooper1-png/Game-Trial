@@ -441,7 +441,7 @@ function aiForceProt(n) {
 }
 
 // ---------- the panel: a row of extra buttons, and what each one does (dipAction routes here) ----------
-function dipMoreHtml(n) {
+function dipMoreHtml(n, part) {
   const p = protOf(n.id), mine = protOf('P');
   const prot = p && p.r === 'P' ? `<div class="dp-result"><b>📜 Your ${protWord(p)}</b> (${p.kind === 'friendly' ? 'by agreement' : 'after its surrender'}): tax ${Math.round(p.tax * 100)}%, ${limText(p.lim)}.${p.risk != null ? ` Chance it rebels: about ${Math.max(0.1, Math.round(p.risk * 1000) / 10)}% a minute.` : ''}</div>`
     : mine && mine.r === n.id ? `<div class="dp-result"><b>📜 Your ${mine.kind === 'subject' ? 'overlord (you are its vassal state)' : 'protector'}</b>: you pay ${Math.round(mine.tax * 100)}% of your income each minute; terms: ${limText(mine.lim)}.</div>`
@@ -451,6 +451,7 @@ function dipMoreHtml(n) {
   const trib = (tPay ? `<div class="dp-result"><b>💰 You pay ${n.short} ${tPay.amt} gold a minute</b>, ${tribWord(tPay)}. <button class="danger dp-inline" data-dp="trib:stop">Stop paying</button></div>` : '')
     + (tGet ? `<div class="dp-result"><b>💰 ${n.short} pays you ${tGet.amt} gold a minute</b>, ${tribWord(tGet)}. <button class="dp-inline" data-dp="trib:free">Let them off</button></div>` : '')
     + (fooled(n.id) ? `<div class="dp-result a">🤫 ${n.short} believes your realm fell when you surrendered. Any dealings with them will give you away.</div>` : '');
+  if (part === 'info') return prot + trib;          // (1.55: the panel's tabs hold the buttons)
   if (n.hostile) return prot + trib + `<div class="dp-row wrap"><button data-dp="repask">🕊 Peace with reparations…</button></div>`;
   const foes = game.nations.filter(m => m.alive && m.id !== n.id && m.tiles);
   return prot + trib + `<div class="lbl">MORE DIPLOMACY</div><div class="dp-row wrap">

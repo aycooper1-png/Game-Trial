@@ -54,8 +54,10 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-10 (v108 = **1.54.3**: porters work the old way until Radio, then the dispatcher's (owner); research picks
-itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner). A controls review is waiting for answers: `docs/open-questions.md`.
+Last updated: 2026-12-10 (v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
+short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
+itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
 v107 = 1.54.2: version names big.normal.small, every old version renumbered (owner); the
 `?v=` build number stays a plain counter. v106: the update log rewritten short and friendly, like an advert (owner). v105: the update log in the game (📜 beside 📖 in the Command menu) and a one-time notice after each update; **every update now adds its line to `UPDATES`**. v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job; idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, Sell excess. v103: 57 drawings redrawn, picked by the owner after a graphics review by an AI committee (blind judging); none of the map changes. v102: volcanoes in the land on new maps, four kinds where real ones stand; a quake may raise one on any map. v101: the v97 volcano cones, which covered the map, replaced by a small crater mark. v100: a shorter top bar on phones (the territory and season join the gold and power row). v99: the Build menu's kinds (All, then an icon per kind). v98: Aries needs water until 85% terraformed (owner). v97: water on dry worlds, ice melters and water recyclers, rocket fuel hauled to the pads' own stores, notices that fade by importance, disasters redrawn and great quakes that reshape the land. Before it: the tech tree page made compact. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
 
@@ -344,12 +346,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
   little, more the later; a real total surrender: the banner, you lose. The windows "simple and easy to use" (owner).
 
 **Exploring** (decisions: "Exploring, the haze and discovery", v94)
-- The map beyond your land blurs, then hazes; **Explore** (Command menu) sends people, used up, much cheaper than expanding,
+- The map beyond your land blurs, then hazes; **Explore** (since 1.55: tap the haze; it was a Command menu button) sends people, used up, much cheaper than expanding,
   more over mountains and water (water only from a port); explored land stays clear. You interact with a nation only once
   **you** discover it ("You have discovered…" when your exploring reaches its land); one that found you first can send
   couriers, which you can only answer. Telescopes: grey nameless territories on other worlds, thinner haze there; the best
-  hides only resources and owners. Explore leaves the menu once a world is charted (a congratulations notice); its
-  progress bar only on its button. Older saves: worlds you were on fully explored, every nation known. Rivals: own haze.
+  hides only resources and owners. Once a world is charted, a congratulations notice (the
+  Command menu's hint line shows the % explored until then). Older saves: worlds you were on fully explored, every nation known. Rivals: own haze.
 
 **Water and rocket fuel** (decisions: "Water, rocket fuel, notices by importance, disasters redrawn", v97)
 - Water only where there is no liquid water (the Moon, Aries until 85% terraformed, space stations); "-- --" where there is.
@@ -432,10 +434,18 @@ is a reminder, not a replacement: before changing a system, read its sections in
   6-character code; stability first; the second player can do everything but creative mode.
 
 **Screens** (decisions: v70, v83, v89)
+- **Simpler controls (1.55, owner; decisions: "The controls review")**: a tap expands, explores (haze), or at war offers
+  Attack / Talk (then 20 s of taps that attack, *AI's*); the Command menu holds Expedition, 🎯 Strike, one Send per tap
+  row, the army and alliances; ☰ with Next domain and ⌂ in the map's corner (no Map button); cards: 🗑, ⋯ More, On / Off
+  switches, "Buy 1 … · costs"; **Connect to road stays on every building but settlements, Request porter stays** (owner);
+  diplomacy: Talk · Deals · Pressure, reasons, chances, agreed treaties with ✕, Make peace window; trade: Buy / Sell,
+  "every time I run low", Sell what won't fit, standing deals with switches and a permission switch, **trade never works
+  against diplomacy** (embargo / promise / dislike pause, war ends) and every trade warms relations a little (owner);
+  Build list: short funny lines with ⓘ, no upgrades; top bar icons only (owner). The launch pad, one-tap placing, the
+  one-number top bar and a news inbox were turned down.
 - Version names (v107, owner): **big.normal.small** (now 1.54.2; every old version renumbered by that rule; the first
   number rises only when the owner agrees, then the rest reset; small tweaks get a log line but no pop-up).
-- The update log (v105, owner): 📜 beside 📖 in the Command menu (two small icons side by side; hovering shows more on a
-  computer), every version since 1 with its date and one short, fun, non-technical sentence (v106, owner: "like a advert or a friendly PSA"), newest first; once after an update a notice shows the
+- The update log (v105, owner): 📜 beside 📖 (in the ☰ menu since 1.55; hovering shows more on a computer), every version since 1 with its date and one short, fun, non-technical sentence (v106, owner: "like a advert or a friendly PSA"), newest first; once after an update a notice shows the
   latest (a player who missed several is told their numbers, only the latest is shown); a new player gets none.
 - The top bar and the bottom panel keep one height. News shows 8 s **while on screen**, then fades over 4 s; answers and
   reminders fade after 15 s on screen; offers keep 30 s (v89); v97 by importance: weather 4 s, warnings 10 s (owner: "shorten

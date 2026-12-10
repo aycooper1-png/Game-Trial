@@ -61,6 +61,7 @@ window.addEventListener('mouseup', e => {
 // a click (or a tap: btn 0; a long press: btn 2) at a screen point
 function clickAt(btn, x, y) {
   mouse.x = x; mouse.y = y;
+  tapChoiceClose();                                // (1.55: the Attack / Talk choice goes with any other tap)
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && GAL.tap(x, y)) return;   // a star or a world of the galaxy
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && vsTap(x, y)) return;      // the Vel'Shari envoy
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && !game.aiming && raidTap(x, y)) return;   // a raider camp (v89)
@@ -124,16 +125,21 @@ function clickAt(btn, x, y) {
   }
   const t = hoverTile();
   if (!t) return;
-  if (game.over) return toast(`Your last domain has fallen. Start a new map from the Command menu.`);
+  if (game.over) return toast(`Your last domain has fallen. Start a new map from the ☰ menu.`);
   if (btn === 2) { launchExpedition(t.x, t.y); return; }
   commandClick(t);
 }
 // Command mode: what a click on the map does
 function commandClick(t) {
-  if (LAB && !buildingAt(t.i) && !labCmdOK(game.cmd) && !(nationAt(t.i) && labUiOK('diplo'))) return labNo('Commanding');   // the test lab (v96)
   const foe0 = nationAt(t.i), foe = foe0 && isKnown(foe0) ? foe0 : null;   // a nation you haven't discovered is just haze (v94)
+  // the test lab (v96) allows some commands per lab; since 1.55 the tap itself says which (haze: explore; at war: attack)
+  const hazeTap = fogOn() && !fogOf().all && !owner[t.i] && !explored(t.i) && game.cmd !== 'expedition' && game.cmd !== 'attack';
+  const intent = hazeTap ? 'explore' : foe && foe.hostile && game.cmd === 'expand' ? 'attack' : game.cmd;
+  if (LAB && !buildingAt(t.i) && !owner[t.i] && !labCmdOK(intent) && !(foe0 && labUiOK('diplo')) && !(intent === 'attack' && labCmdOK('attack'))) return labNo('Commanding');
   if (game.cmd === 'explore') { if (owner[t.i]) return toast('Pick a spot in the haze for the explorers to head for.'); startExplore(t.x, t.y); return; }
-  if (foe0 && !foe) return toast(fogOf().all ? 'Unknown land.' : 'Nobody knows what lies there: explore it first (Command → Explore).');
+  // 1.55 (owner): a tap on the haze sends explorers there (no Explore button), unless an expedition or an attack is being aimed
+  if (hazeTap) { startExplore(t.x, t.y); return; }
+  if (foe0 && !foe) return toast(fogOf().all ? 'Unknown land.' : `Nobody knows what lies there: ${say('click', 'tap')} the haze to explore it.`);
   if (krTap(t)) return;                            // the Kraal Swarm's land
   if (game.cmd === 'expedition') {
     if (owner[t.i]) return toast('Pick a spot outside your border for the expedition to head for.');
@@ -153,9 +159,33 @@ function commandClick(t) {
     else if (c && c.id !== game.active) { game.active = c.id; toast(`Viewing ${c.full}`); }
     return;
   }
+  if (foe && foe.hostile) return enemyTap(foe, t); // 1.55 (owner, 1a): at war, a small choice: Attack or Talk
   if (foe) return openDiplomacy(foe, t.x, t.y);   // a nation: diplomacy (attack, war, peace, alliances, trade)
   startPush(t.x, t.y);
 }
+// a nation you're at war with, tapped: Attack or Talk, right where you tapped. Once you attack, more taps on that nation
+// attack straight away for BATTLE_KEEP seconds (each attack starts the count again), so a battle doesn't take two taps
+// each time (owner: 1a). (AI's number: 20 s.)
+const BATTLE_KEEP = 20;
+function enemyTap(n, t) {
+  if (game.battle && game.battle.n === n.id && game.time < game.battle.until) { game.battle.until = game.time + BATTLE_KEEP; return guardedAttack(n, t.x, t.y); }
+  tapChoiceClose();
+  const el = document.createElement('div'); el.id = 'tapchoice';
+  const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0), send = Math.floor(avail * game.troopPct / 100);
+  el.innerHTML = `<div class="tc-t">${n.full} · at war</div><div class="tc-b"><button class="danger" data-a="attack">⚔ Attack<small>${send >= 1 ? fmtNum(send) + ' troops' : 'no troops ready'}</small></button><button data-a="talk">💬 Talk<small>diplomacy</small></button></div>`;
+  document.body.appendChild(el);
+  const w = el.offsetWidth, h = el.offsetHeight;
+  el.style.left = clamp(mouse.x - w / 2, 6, innerWidth - w - 6) + 'px';
+  el.style.top = (mouse.y - h - 14 < 60 ? mouse.y + 16 : mouse.y - h - 14) + 'px';
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    tapChoiceClose();
+    if (b.dataset.a === 'attack') { game.battle = { n: n.id, until: game.time + BATTLE_KEEP }; guardedAttack(n, t.x, t.y); }
+    else openDiplomacy(n, t.x, t.y);
+  });
+  tapChoiceClose.t = setTimeout(tapChoiceClose, 6000);
+}
+function tapChoiceClose() { clearTimeout(tapChoiceClose.t); const el = $('tapchoice'); if (el) el.remove(); }
 // you clicked a neighbour's land: attack it, or just push your border up to theirs?
 function askAttack(n, tx, ty) {
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0), send = Math.floor(avail * game.troopPct / 100), us = unitStats();
@@ -259,7 +289,7 @@ function nextCountry(dir) {
   flyToCountry(alive[(j + (dir < 0 ? alive.length - 1 : 1)) % alive.length]);
 }
 function askNewGame() {
-  modePicker('Start a new map?', 'This deletes your saved game. Pick how the other nations play (you can change it later from the Command menu):', m => newGame(m));
+  modePicker('Start a new map?', 'This deletes your saved game. Pick how the other nations play (you can change it later from the ☰ menu):', m => newGame(m));
   const b = document.createElement('button');      // or play with a friend
   b.className = 'mode-btn mp'; b.innerHTML = '<b>🎮 Multiplayer</b><span>Play with a friend: host a game and give them the code, or join theirs. Rivals or co-op.</span>';
   b.onclick = () => { closeModal(); mpSetup(); };

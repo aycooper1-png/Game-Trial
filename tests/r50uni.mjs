@@ -42,7 +42,7 @@ const r = await page.evaluate(async () => {
   // the switch: off = no upkeep, not working; card button
   setG(1e6); setW(1e6); step(5); const g0 = live.reduce((t, c) => t + c.res.gold, 0);
   E('setUniOn(false)'); step(100); out.offPaid = g0 - live.reduce((t, c) => t + c.res.gold, 0); E('game.time += 1'); out.offWorks = E('uniWorks()');
-  E('cardOf = ' + u.i); E('refreshCard(true)'); out.cardBtn = [...document.querySelectorAll('#bc-btns button')].map(b => b.textContent).find(t => /university/i.test(t));
+  E('cardOf = ' + u.i); E('refreshCard(true)'); out.cardBtn = [...document.querySelectorAll('#bc-btns .bc-switch')].map(b => b.textContent + (b.querySelector('button.on') || {}).textContent).find(t => /university/i.test(t));   // (1.55: an On / Off switch)
   out.cardLine = document.getElementById('bcard').textContent.match(/Closed by you[^.]*/);
   E('noSave = false'); E('saveGame()'); E('noSave = true'); const sv = JSON.parse(localStorage.getItem('game-trial-save-v2')); out.saved = sv.space && sv.space.uniOff;
   E('setUniOn(true)'); step(5); out.onAgain = E('uniWorks()');
@@ -58,7 +58,7 @@ if (r.low !== undefined) ok('30% of the wheat: closed', r.low === true);
 ok('no gold: closed', r.goldShort === true);
 ok('the closed notice once within a minute, again after a minute', r.notes1 === 1 && r.notes2 === 2, [r.notes1, r.notes2]);
 ok('closed by hand: no upkeep, research past the middle ages stops', r.offPaid === 0 && !r.offWorks, [r.offPaid, r.offWorks]);
-ok('the card has the switch and says so', /Open the university/.test(r.cardBtn || '') && !!r.cardLine, [r.cardBtn, r.cardLine && r.cardLine[0]]);
+ok('the card has the switch and says so', /University open.*Off$/.test(r.cardBtn || '') && !!r.cardLine, [r.cardBtn, r.cardLine && r.cardLine[0]]);
 ok('saved', r.saved === 1);
 ok('opened again: it works', r.onAgain === true);
 console.log('nations\' university shares', JSON.stringify(r.nat));

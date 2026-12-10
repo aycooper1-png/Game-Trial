@@ -17,7 +17,7 @@
 // acts: the ⚡ menu's triggers · setup(C): the ready-made world
 const LAB_LIST = [
   { id: 'war', icon: '⚔', name: 'War', blurb: 'Troops, forts, gun nests, mortars, air defence, missile silos and bombers, against a neighbour already at war with you.',
-    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (Command → Attack), fire missiles from a silo (Command → Fire), and send a bomber from an airport.',
+    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport.',
     techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'nukes', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 200, chips: 200 },
     build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); } },
   { id: 'walls', icon: '🧱', name: 'Walls and forts', blurb: 'Fortresses and the walls between them, with a hostile neighbour testing them.',
@@ -54,7 +54,7 @@ const LAB_LIST = [
     techs: ['irrigation'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 3000, wheat: 4000 },
     build: ['university', 'farm', 'cabin', 'camp'], cmd: [], ui: ['research'], setup: C => { labGrow(C, 26); labPlace(C, 'university', 6, 14); setTimeout(askResearch, 1500); } },
   { id: 'explore', icon: '🧭', name: 'Exploring', blurb: 'The haze, explorers by land and by sea, discovering nations, a charted world.',
-    intro: 'Everything beyond your land is haze. Command → Explore and tap a spot in it: explorers head there and clear a band. Build a port to explore across water. Find a nation to see the "You have discovered" notice.',
+    intro: 'Everything beyond your land is haze. Tap a spot in it: explorers head there and clear a band. Build a port to explore across water. Find a nation to see the "You have discovered" notice.',
     techs: ['sailing'], res: { wood: 1500, stone: 1000, iron: 500, gold: 1000, wheat: 2000 },
     build: ['port'], cmd: ['explore'], ui: [], fog: true, nations: true, setup: C => { labGrow(C, 34); } },
   { id: 'expand', icon: '🗺', name: 'Expanding and expeditions', blurb: 'Spending people on land, the people per tap setting, expeditions that found new territories.',

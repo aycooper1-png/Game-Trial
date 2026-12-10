@@ -1663,21 +1663,47 @@ function fabCard(b, C, lines, btns) {
   if (F.q.length) btns.push({ label: 'Cancel one', tip: 'the last one ordered', act: () => { fabCancel(b.i); refreshCard(true); } });
 }
 // the card's text and buttons (left alone when nothing changed, so a refresh never swallows a tap)
+// a card's buttons (1.55, owner): most are plain buttons; kind 'trash' is the 🗑 in the card's corner (Deconstruct),
+// kind 'more' goes in the list under ⋯, kind 'switch' is an On / Off switch (on: its state; act(on)); html: what the
+// button shows (label stays its name: tests and the card's key use it)
 function fillCard(lines, btns) {
   game.cardAt = game.time;
   if (MQD || (CARD_HELD && Date.now() - CARD_HELD < 4000)) return;   // (a finger is on the card: rebuilding it now would swallow the tap or the drag)
-  const key = cardOf + '@' + lines.join('|') + '#' + btns.map(x => x.label + (x.tip || '') + !!x.off).join('|');
+  const key = cardOf + '@' + lines.join('|') + '#' + btns.map(x => x.label + (x.tip || '') + !!x.off + (x.on == null ? '' : x.on ? '1' : '0')).join('|');
   if ($('bcard').dataset.key === key && $('bcard').classList.contains('show')) return;
   $('bcard').dataset.key = key;
   $('bc-body').innerHTML = lines.map(l => `<div>${l}</div>`).join('');
-  const wrap = $('bc-btns');
-  wrap.innerHTML = '';
-  for (const x of btns) {
+  const wrap = $('bc-btns'), tools = $('bc-tools');
+  wrap.innerHTML = ''; tools.innerHTML = '';
+  const more = btns.filter(x => x.kind === 'more');
+  const make = x => {
     const el = document.createElement('button');
-    el.textContent = x.label; if (x.cls) el.className = x.cls; el.disabled = !!x.off;
+    if (x.html) el.innerHTML = x.html; else el.textContent = x.label;
+    if (x.cls) el.className = x.cls; el.disabled = !!x.off;
     if (x.tip) { const t = document.createElement('small'); t.textContent = x.tip; el.appendChild(t); el.classList.add('tipped'); }   // what it does, in small print on the button
     el.addEventListener('click', x.act);
-    wrap.appendChild(el);
+    return el;
+  };
+  for (const x of btns) {
+    if (x.kind === 'trash') {                       // 🗑 in the corner (it still asks first)
+      const el = document.createElement('button'); el.className = 'bc-tool'; el.textContent = '🗑'; el.title = x.label; el.setAttribute('aria-label', x.label); el.disabled = !!x.off;
+      el.addEventListener('click', x.act); tools.appendChild(el); continue;
+    }
+    if (x.kind === 'more') continue;
+    if (x.kind === 'switch') {                      // label, small print, then On / Off
+      const row = document.createElement('div'); row.className = 'bc-switch';
+      row.innerHTML = `<span class="sw-l">${x.label}${x.tip ? `<small>${x.tip}</small>` : ''}</span><span class="sw"><button class="${x.on ? 'on' : ''}" data-v="1">On</button><button class="${x.on ? '' : 'on'}" data-v="0">Off</button></span>`;
+      for (const b of row.querySelectorAll('button')) b.addEventListener('click', () => { const v = b.dataset.v === '1'; if (v !== !!x.on) { x.act(v); delete $('bcard').dataset.key; if (cardOf) refreshCard(true); } });
+      wrap.appendChild(row); continue;
+    }
+    wrap.appendChild(make(x));
+  }
+  if (more.length) {                                // ⋯: the rarer actions, in a little list under the buttons
+    const el = document.createElement('button'); el.className = 'bc-tool'; el.textContent = '⋯'; el.title = 'More'; el.setAttribute('aria-label', 'More');
+    const list = document.createElement('div'); list.className = 'bc-more'; list.hidden = true;
+    for (const x of more) list.appendChild(make(x));
+    el.addEventListener('click', () => { list.hidden = !list.hidden; el.classList.toggle('on', !list.hidden); });
+    tools.insertBefore(el, tools.firstChild); wrap.appendChild(list);
   }
   $('bcard').classList.add('show');
 }

@@ -49,7 +49,7 @@ function initUI() {
   };
   mk('pct-buttons', [10, 25, 50, 100], setPct);
   mk('troop-buttons', [25, 50, 75, 100], setTroopPct);
-  setPct(game.sendPct); setTroopPct(game.troopPct);
+  setPct(game.sendPct);                             // (1.55: one share for people and troops)
   $('btn-build').addEventListener('click', () => toggleBuildMenu());
   $('btn-cmd').addEventListener('click', () => { setTool(null); if (game.mode === 'command') toggleCmdMenu(); else setMode('command'); });
   $('bm-close').addEventListener('click', () => toggleBuildMenu(false));
@@ -61,14 +61,19 @@ function initUI() {
   $('recruit').addEventListener('click', () => { setRecruit(!game.recruit); toast(game.recruit ? 'Your bases are training troops' : 'Your bases have stopped training troops'); updateCmdMenu(); });
   $('people-rate').addEventListener('click', e => { if (game.debug && e.target.closest('.dbg-off')) toggleDebug(); });
   $('lost-view').addEventListener('click', returnToMap);
-  $('cmdmenu').addEventListener('click', e => {
+  // the Command menu, the ☰ menu and the buttons in the map's corner share one set of actions (1.55)
+  const onAct = e => {
     const b = e.target.closest('button');
     if (!b) return;
     // on a phone the panel covers the map: once you've picked what a tap does, it gets out of the way
-    const covers = () => { const r = $('cmdmenu').getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * 0.35; };
+    const covers = () => { if (!cmdOpen) return false; const r = $('cmdmenu').getBoundingClientRect(); return r.width * r.height > innerWidth * innerHeight * 0.35; };
     if (b.dataset.cmd) { setCmd(b.dataset.cmd); if (covers()) toggleCmdMenu(false); }
     const act = b.dataset.act;
-    if (act === 'fire') { setAiming(!game.aiming); if (game.aiming && covers()) toggleCmdMenu(false); }
+    if (act !== 'gmenu' && act && e.currentTarget.id === 'gmenu' && !['mute', 'mode'].includes(act)) toggleGameMenu(false);   // (the ☰ menu closes once you've picked)
+    if (act === 'gmenu') { toggleGameMenu(); return; }
+    else if (act === 'gmclose') { toggleGameMenu(false); return; }
+    else if (act === 'strike') { strikeChoice(); if (covers()) toggleCmdMenu(false, true); }
+    else if (act === 'fire') { setAiming(!game.aiming); if (game.aiming && covers()) toggleCmdMenu(false); }
     else if (act === 'next') { nextCountry(1); if (covers()) toggleCmdMenu(false, true); }
     else if (act === 'map') { toggleMapView(); if (covers()) toggleCmdMenu(false, true); }
     else if (act === 'home') { goHome(); if (covers()) toggleCmdMenu(false, true); }
@@ -82,8 +87,9 @@ function initUI() {
     else if (act === 'climate') { showForecast(); return; }
     else if (act === 'sendsave') { sendMyGame(); return; }
     else if (act === 'bomber') { toggleCmdMenu(false, true); setBombing(!bombing); }
-    updateCmdMenu();
-  });
+    updateCmdMenu(); updateGameMenu();
+  };
+  for (const id of ['cmdmenu', 'gmenu', 'mapnav']) $(id).addEventListener('click', onAct);
   $('modal').addEventListener('click', e => { if (e.target.id === 'modal') closeModal(); });
   $('bc-close').addEventListener('click', () => showBuildingCard(null));
   document.querySelectorAll('[data-warhead]').forEach(b => b.addEventListener('click', () => { setWarhead(b.dataset.warhead); updateCmdMenu(); }));
@@ -216,22 +222,18 @@ function toggleCmdMenu(force, keepMode) {
     if (!keepMode && dipOf !== -1) closeDiplomacy(); if (!keepMode) { setTool(null); setMode('command'); } updateCmdMenu(); }
 }
 function researchHtml() {
+  // 1.55 (owner): one line; what it does, points a minute and the line ahead only show once you tap it (the tech tree)
   const RS = game.research, t = RS.cur && TECH[RS.cur], known = RS.done.size, all = CFG.techs.length, q = RS.q || [];
-  const open = '<div class="rs-open">Tap here for the tech tree ›</div>';
-  const line = q.length ? `<div class="rs-why">Next: ${q.map(id => TECH[id].name).join(' → ')}</div>` : '';
+  const ic = `<span class="rs-ic">${SVG.research}</span>`, go = '<span class="rs-go">›</span>';
   if (!t) {
-    if (known >= all) return `<div class="rs-top">🔬 <b>Every technology discovered</b> (${known} of ${all})</div>`;
+    if (known >= all) return `<div class="rs-line">${ic}<div class="rs-txt"><b>Every technology discovered</b></div></div>`;
     const wait = q.length && RS.blocked;
-    return `<div class="rs-top"><span class="rs-ic">${SVG.research}</span><div class="rs-txt"><div class="lbl">TECHNOLOGY RESEARCH · ${known} OF ${all} KNOWN</div>
-      <div class="rs-name">${wait ? 'Waiting for a working university' : 'Choose your next research'}</div></div></div>${line}
-      <div class="rs-what">${wait ? `${TECH[q[0]].name} needs the university open.` : 'Nothing is being researched: your scientists are waiting for you to pick.'}</div>${open}`;
+    return `<div class="rs-line">${ic}<div class="rs-txt"><b>${wait ? 'Waiting for a working university' : researchAuto() ? 'Nothing left to research yet' : 'Choose your next research'}</b></div>${go}</div>`;
   }
   const cost = techCost(RS.done, RS.cur), f = researchFrac(), rate = RS.rate + RS.gold, eta = rate > 0 ? (cost - RS.pts) / rate : Infinity;
-  return `<div class="rs-top"><span class="rs-ic">${SVG.research}</span><div class="rs-txt"><div class="lbl">TECHNOLOGY RESEARCH IN PROGRESS · ${known} OF ${all} KNOWN</div>
-    <div class="rs-name">${t.name} <span class="rs-pct">${Math.floor(f * 100)}%</span><span class="rs-eta">${RS.blocked ? 'paused: the university is closed' : eta < 1e6 ? '~' + fmtTime(eta) + ' left' : 'paused: no people'}</span></div></div></div>
-    <div class="rbar big"><span style="width:${(f * 100).toFixed(1)}%"></span></div>
-    <div class="rs-what">${techSummary(t.id)}</div>
-    <div class="rs-why">${fmtNum(RS.rate * 60)} points a minute from your ${fmtNum(game.population)} people${stationPeople() >= 1 ? ` and ${fmtNum(stationPeople())} in space` : ""}${RS.gold > 0 ? ` + ${fmtNum(RS.gold * 60)} from gold` : ''}.</div>${line}${open}`;
+  const when = RS.blocked ? 'paused: university closed' : eta < 1e6 ? '~' + fmtTime(eta) : 'paused: no people';
+  return `<div class="rs-line">${ic}<div class="rs-txt"><div><b>${t.name}</b> <span class="rs-pct">${Math.floor(f * 100)}%</span> <span class="rs-eta">· ${when}${researchAuto() ? ' · <span class="rs-auto">auto</span>' : ''}</span></div>
+    <div class="rbar"><span style="width:${(f * 100).toFixed(1)}%"></span></div></div>${go}</div>`;
 }
 // v99 (owner, 2026-12-07: "make the building menu more streamlined with options up top for just looking at one type of
 // building ... small buttons below the technology area. There will be an all button followed by a bunch of buttons with
@@ -272,7 +274,7 @@ function renderBuildMenu() {
   bmFilterRow();
   for (const cat of CATEGORIES) {
     if (bmKind && bmKind !== cat) continue;       // (one kind only: v99)
-    const list = Object.entries(CFG.buildings).filter(([, b]) => b.cat === cat)
+    const list = Object.entries(CFG.buildings).filter(([, b]) => b.cat === cat && !b.from)   // (1.55: upgrades only on their building's card)
       .sort((a, b) => (a[1].tech ? TECH[a[1].tech].k + 1 : 0) - (b[1].tech ? TECH[b[1].tech].k + 1 : 0));
     if (!list.length) continue;
     const head = document.createElement('div');
@@ -288,10 +290,12 @@ function renderBuildMenu() {
       el.className = 'bm-card' + (open ? '' : ' locked') + (game.tool === type ? ' sel' : '') + (hint ? ' hint' : '') + (labBuildOK(type) ? '' : ' lab-x');   // (✕ in the test lab, v96)
       const status = open ? (type === 'settlement' ? `${b.people} settlers` : b.gen ? `+${b.gen} MW` : b.workers ? `${b.workers} workers` : b.link ? LINK_NAME[b.link] : b.base || b.fort ? `holds ${Math.round((b.fort ? CFG.military.fortCap : CFG.military.baseCap) * techFactor(game.research.done))}` : 'Ready')
         : `🔒 needs ${TECH[b.tech].name}${game.research.cur === b.tech ? ' (researching)' : ''}`;
-      el.innerHTML = `<div class="tile">${SVG[type]}</div>
+      el.innerHTML = `${b.short && b.desc ? '<button class="bm-i" title="More about it" aria-label="More about it">i</button>' : ''}<div class="tile">${SVG[type]}</div>
         <div class="bm-body"><div class="bm-name">${hint ? '★ ' : ''}${b.name}${hint ? ' <span class="bm-next">next step: a space station</span>' : ''}</div>
-        <div class="bm-desc">${b.desc || ''}</div>
+        <div class="bm-desc">${b.short || b.desc || ''}</div>${b.short && b.desc ? `<div class="bm-more">${b.desc}</div>` : ''}
         <div class="bm-foot"><div class="cost">${costHtml(b.cost, C)}</div><div class="bm-status">${status}</div></div></div>`;
+      const iB = el.querySelector('.bm-i');            // ⓘ: the full description opens right there (1.55)
+      if (iB) iB.addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('info'); });
       if (open) el.addEventListener('click', () => { toggleBuildMenu(false); setTool(type); });
       sub.appendChild(el);
     }
@@ -319,12 +323,10 @@ function updateCmdMenu() {
   if (!cmdOpen) return;
   if ($('mode-btn')) $('mode-btn').textContent = 'Mode: ' + modeName();
   document.querySelectorAll('#cmdmenu [data-cmd]').forEach(b => b.classList.toggle('on', game.cmd === b.dataset.cmd && !game.aiming));
-  { const xb = $('btn-explore'), done = !fogOn() || fogOf().all; xb.hidden = done; if (!done) $('xp-fill').style.width = Math.round(fogShare() * 100) + '%'; xb.title = done ? '' : `${Math.floor(fogShare() * 100)}% of ${WORLDS[WORLD].name} explored`; }   // Explore and its progress bar (v94)
-  const fire = document.querySelector('#cmdmenu [data-act="fire"]');
-  fire.classList.toggle('on', !!game.aiming); fire.hidden = !silosOf().length && !(game.research.done.has('ipbm') && ipbmSilos().length);
-  const bomb = document.querySelector('#cmdmenu [data-act="bomber"]');
-  bomb.hidden = !game.research.done.has('bombers') || !bomberAirports().length; bomb.classList.toggle('on', bombing);
-  $('warhead-row').hidden = !game.research.done.has('nukes') || !silosOf().length;
+  // 1.55: no Expand / Attack / Explore buttons (a tap does the obvious thing); Fire and Bomber are one Strike button
+  const canFire = silosOf().length || (game.research.done.has('ipbm') && ipbmSilos().length), canBomb = game.research.done.has('bombers') && bomberAirports().length;
+  $('btn-strike').hidden = !canFire && !canBomb; $('btn-strike').classList.toggle('on', !!game.aiming || bombing);
+  $('warhead-row').hidden = true;                  // (the warhead is chosen with Strike)
   document.querySelectorAll('[data-warhead]').forEach(b => b.classList.toggle('on', game.warhead === b.dataset.warhead));
   $('warhead-cost').textContent = game.warhead === 'nuke' ? Object.entries(CFG.nuke.cost).map(([r, n]) => `${n} ${r}`).join(' · ') : '';
   const ws = WORLDS.filter(P => P.id === WORLD || worldsWithYou().includes(P) || game.colonyShips.some(s => s.w === P.id));
@@ -334,13 +336,10 @@ function updateCmdMenu() {
     wb.dataset.key = wkey; wb.innerHTML = '';
     for (const P of ws) { const el = document.createElement('button'); el.className = 'pbtn wide' + (P.id === WORLD ? ' on' : ''); el.textContent = P.short; el.addEventListener('click', () => viewWorld(P.id)); wb.appendChild(el); }
   }
-  const dbg = document.querySelector('#cmdmenu [data-act="debug"]');
-  dbg.textContent = game.debug ? '⚠ Creative mode: ON' : '⚠ Do not touch'; dbg.classList.toggle('on', !!game.debug);
-  const mb = document.querySelector('#cmdmenu button[data-act="mute"]');
-  if (mb) { mb.textContent = SND.muted ? '🔇' : '🔊'; mb.title = SND.muted ? 'Sound is off: tap to turn it on' : 'Sound is on: tap to mute'; mb.classList.toggle('on', !SND.muted); }
+  updateGameMenu();
   const anyOut = game.expeditions.some(e => !e.auto && !e.done) || game.flights.some(f => !f.done);
   document.querySelector('#cmdmenu [data-act="drive"]').hidden = !(anyOut && !game.driving && !game.flying);
-  document.querySelector('#cmdmenu [data-act="next"]').hidden = game.countries.filter(c => c.alive && c.tiles).length < 2;
+  // (Next domain is in the map's corner since 1.55: updateGameMenu)
   $('recruit').textContent = game.recruit ? '✓ Bases training troops' : '✕ Bases not training';
   $('recruit').classList.toggle('on', game.recruit);
   $('autodef').textContent = game.autoDefend ? '✓ Forts defend by themselves' : '✕ Forts hold back';
@@ -352,9 +351,11 @@ function updateCmdMenu() {
   allianceRow();
   const us = unitStats(), g = garrisons(), bases = g.filter(b => b.type === 'base').length, forts = g.length - bases;
   const marching = game.armies.reduce((a, q) => a + q.n, 0), fighting = game.attacks.reduce((a, q) => a + q.units, 0);
-  $('army-info').innerHTML = isUnlocked('base') ? `<b class="g">${fmtNum(totalUnits())} ${us.type.name}</b> · reach ${strikeReach()} tiles · ${bases} base${bases === 1 ? '' : 's'}, ${forts} fortress${forts === 1 ? '' : 'es'}${marching >= 1 ? ` · ${fmtNum(marching)} marching` : ''}${fighting >= 1 ? ` · ${fmtNum(fighting)} fighting` : ''}<br><span class="d">attack ${us.atk.toFixed(1)} · toughness ${us.hp.toFixed(1)} · speed ${us.speed.toFixed(1)}${us.range ? ` · range ${us.range} tile${us.range === 1 ? '' : 's'}` : ''}</span>`
+  $('army-info').innerHTML = isUnlocked('base') ? `<b class="g">${fmtNum(totalUnits())} ${us.type.name}</b> · reach ${strikeReach()} tiles · ${bases} base${bases === 1 ? '' : 's'}, ${forts} fortress${forts === 1 ? '' : 'es'}${marching >= 1 ? ` · ${fmtNum(marching)} marching` : ''}${fighting >= 1 ? ` · ${fmtNum(fighting)} fighting` : ''}<br><span class="d">attack ${us.atk.toFixed(1)} · toughness ${us.hp.toFixed(1)} · speed ${us.speed.toFixed(1)}${us.range ? ` · range ${us.range} tile${us.range === 1 ? '' : 's'}` : ''}</span><br><span class="d">Bases train troops ${game.recruit ? '✓' : '✕'} · forts defend themselves ${game.autoDefend ? '✓' : '✕'} (switches on their cards)</span>`
     : `<span class="d">No army yet: research ${TECH.warrior.name} for military bases.</span>`;
-  $('cm-sub').textContent = game.aiming ? 'Aiming: click a target in range' : { expand: 'Click past your border to claim land', attack: "Click a neighbour's land to attack", expedition: 'Click where the expedition should go' }[game.cmd];
+  { const hz = fogOn() && !fogOf().all;            // 1.55: a tap does the obvious thing
+    $('cm-sub').textContent = game.aiming ? say('Aiming: click a target in range', 'Aiming: tap a target in range') : game.cmd === 'expedition' ? say('Click where the expedition should go', 'Tap where the expedition should go')
+      : `${say('Click', 'Tap')} the map: free land to claim it${hz ? `, haze to explore it (${Math.floor(fogShare() * 100)}% explored)` : ''}, a nation to talk or fight`; }
 }
 
 // ---------- one of your buildings: tap it (in Command mode) to see it and act on it ----------
@@ -417,4 +418,39 @@ function connectToRoad(b) {
   markNet();
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `Road: ${Math.round(P.line.len)} tiles`, '#7bd389');
   showBuildingCard(b);
+}
+
+// ---------- 1.55 (owner, 2026-12-10): the ☰ menu (the game itself), Next domain and Home beside it, Strike ----------
+let gmOpen = false;
+function toggleGameMenu(force) {
+  gmOpen = force === undefined ? !gmOpen : force;
+  $('gmenu').classList.toggle('show', gmOpen);
+  if (gmOpen) { if (buildOpen) toggleBuildMenu(false); if (cmdOpen) toggleCmdMenu(false, true); updateGameMenu(); }
+}
+// the ☰ menu's labels, and the corner's buttons (Next domain only with two domains or more); its place under the top bar
+function updateGameMenu() {
+  const dbg = document.querySelector('#gmenu [data-act="debug"]');
+  dbg.textContent = game.debug ? '⚠ Creative mode: ON' : '⚠ Do not touch'; dbg.classList.toggle('on', !!game.debug);
+  const mb = document.querySelector('#gmenu button[data-act="mute"]');
+  mb.textContent = SND.muted ? '🔇 Sound off' : '🔊 Sound on'; mb.title = SND.muted ? 'Sound is off: tap to turn it on' : 'Sound is on: tap to mute'; mb.classList.toggle('on', !SND.muted);
+  $('mode-btn').textContent = '⚙ Mode: ' + modeName();
+  document.querySelector('#mapnav [data-act="next"]').hidden = game.countries.filter(c => c.alive && c.tiles).length < 2;
+}
+function placeMapNav() {
+  const tb = $('topbar'), y = tb ? Math.round(tb.getBoundingClientRect().bottom) + 8 : 8;
+  if (placeMapNav.y !== y) { placeMapNav.y = y; $('mapnav').style.top = y + 'px'; $('gmenu').style.top = (y + 46) + 'px'; }
+}
+// Strike: missiles (conventional or nuclear) or a bomber; with one choice it starts at once
+function strikeChoice() {
+  if (game.aiming) return setAiming(false);
+  if (bombing) return setBombing(false);
+  const silo = silosOf().length || (game.research.done.has('ipbm') && ipbmSilos().length), nukes = game.research.done.has('nukes') && silosOf().length;
+  const bomb = game.research.done.has('bombers') && bomberAirports().length;
+  const opts = [];
+  if (silo) opts.push({ label: '🚀 Missile', act: () => { setWarhead('conventional'); setAiming(true); } });
+  if (nukes) opts.push({ label: `☢ Nuclear missile · ${Object.entries(CFG.nuke.cost).map(([r, n]) => `${n} ${r}`).join(', ')}`, cls: 'danger', act: () => { setWarhead('nuke'); setAiming(true); } });
+  if (bomb) opts.push({ label: '✈ Nuclear bomber', cls: 'danger', act: () => setBombing(true) });
+  if (!opts.length) return toast('Nothing to strike with yet: build a missile silo.');
+  if (opts.length === 1) return opts[0].act();
+  showModal(`<div class="md-title">🎯 Strike</div><div class="md-body">Choose what to strike with, then ${say('click', 'tap')} the target.</div>`, [...opts, { label: 'Cancel', act: () => {} }]);
 }

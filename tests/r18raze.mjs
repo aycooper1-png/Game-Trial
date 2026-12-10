@@ -15,7 +15,7 @@ const out = await page.evaluate(() => {
   const modal = () => (document.querySelector('#modal.show #md-text')?.innerText.replace(/\s+/g, ' ') || '').slice(0, 400);
   const click = t => { const x = [...document.querySelectorAll('#md-btns button')].find(x => x.textContent.startsWith(t)); if (x) x.click(); return !!x; };
   const btns = b => { G.showBuildingCard(b); return [...document.querySelectorAll('#bc-btns button')].map(x => (x.firstChild || x).textContent); };
-  const cardBtn = (b, t) => { G.showBuildingCard(b); const x = [...document.querySelectorAll('#bc-btns button')].find(x => (x.firstChild || x).textContent.startsWith(t)); if (x) x.click(); return !!x; };
+  const cardBtn = (b, t) => { G.showBuildingCard(b); const x = [...document.querySelectorAll('#bc-btns button, #bc-tools button')].find(x => (x.title || (x.firstChild || x).textContent).startsWith(t))   /* (1.55: Deconstruct is the 🗑 in the corner, titled) */; if (x) x.click(); return !!x; };
   const spot = (type, r0 = 3) => { const cx = Math.floor(A.lx), cy = Math.floor(A.ly); for (let r = r0; r < 30; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const i = G.idx(cx + dx, cy + dy); if (!G.canBuild(i, type)) return i; } return -1; };
   const finish = i => { for (let k = 0; k < 200 && G.buildingAt(i)?.site; k++) { G.rushSite(G.buildingAt(i)); run(0.5); } return G.buildingAt(i); };
   // 1. a finished fort: deconstruct for half, troops march off

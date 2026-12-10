@@ -33,8 +33,8 @@ await click('ask'); await click('skip');
 log.push(['after skip', await st(), 'toast', await page.evaluate(() => document.getElementById('toast').textContent)]);
 const t1 = await page.evaluate(() => window.__game.game.time); await page.waitForTimeout(1000);
 log.push(['running again', (await page.evaluate(() => window.__game.game.time)) > t1]);
-await page.evaluate(() => window.__game.toggleCmdMenu(true));
-await page.click('#cmdmenu button[data-act="tutorial"]'); await page.waitForTimeout(500);
+await page.click('#mapnav button[data-act="gmenu"]'); await page.waitForTimeout(300);   // (1.55: 📖 is in the ☰ menu)
+await page.click('#gmenu button[data-act="tutorial"]'); await page.waitForTimeout(500);
 log.push(['book button', await st()]);
 await click('skipnow'); log.push(['no thanks closes at once', (await st())[0]]);
 for (const l of log) console.log(JSON.stringify(l));

@@ -1784,7 +1784,7 @@ should show you more"**.
   university gives way to one that needs none (as before v88); the switch is a multiplayer order; the tutorial's research
   step reworded.)*
 
-## The controls review (2026-12-10, drafts 1–3; not built yet)
+## The controls review (2026-12-10, drafts 1–3; built in 1.55)
 The owner asked to make the game "much more streamlined and simplified" in its **controls and options** (not the drawings),
 shown as before/after first. The review page (private artifact, "Simpler controls: before and after", draft 3) numbers
 every idea. **Answers so far:**
@@ -1810,4 +1810,27 @@ every idea. **Answers so far:**
   quartz into silicon for chips and solar panels. Every computer starts as a rock. 4 MW.").
 - G: the top bar **without the words, icons only** (on a computer the icons take the words' place): the owner's idea.
   The one-number top bar (26) and the news inbox (27): **no**.
+- **The last answers (owner, 2026-12-10):** Map and Home: **"forget it- use your discretion"** *(AI's choice: the Map
+  button goes, pinching does it and the M key still works; Home stays as a small ⌂ beside Next domain)*. Idea 35:
+  **"yes, but each time there is a successful trade or the reccurance of one, there should be an ever so slight
+  improvement in relations between the two countries"** *(every trade already raised opinion: +4 and more with what you
+  give, and "trading partners" trust up to +25; selling what won't fit now adds +0.5 a lot, SELL.warm, AI's number)*.
+  Version: asked whether to call it 2.0; the owner chose it, then **"I changed my mind, it's actually one point
+  whatever it was"**: **1.55**.
+- **Built (1.55), with the AI's choices marked:** taps: free land expand, haze explore, a nation at peace diplomacy, a
+  nation at war the Attack / Talk choice, then **20 s** of taps that attack at once (*AI's number*, each attack restarts
+  it); the old Expand / Attack / Explore / Fire / Bomber buttons stay hidden in the page (the code still uses their
+  modes: keys 1/2/3, Strike). Send per tap: one share for people and troops (10/25/50/100%), saved games align the troop
+  share to it. ☰ menu: New map, Mode, Send my game, Sound, Tutorial, Update log, Do not touch. Building cards: the army
+  switches still apply to every base / fort; ending a treaty early: −10 with them (*AI's*), a non-aggression treaty counts
+  as broken. Diplomacy chances: the nation's own test (aiTreaty; aiAlly's and aiPeace's tests copied without their
+  effects; "maybe" within 12 opinion of an alliance, or a peace score above −0.1, *AI's*); the reasons are the parts of
+  the opinion target (the facts opinions drift toward) plus "recent goodwill / grudges, fading" when the opinion is 5+
+  away from it. **You pay them** (peace for gold): +0.1 to their wish for peace per 100 gold, at most +0.5 (*AI's
+  numbers*), paid only when they agree, carried like a gift. Trade: one-off Buy / Sell go through the existing proposals
+  (accept, refuse, counter; Everyone asks for prices); "Every time I run low" is a standing order; idea 35's rules in
+  `tradeBlock`; paused deals show why; "Let deals run by themselves" off: each delivery asks (Go ahead / Skip this time);
+  "Nations may propose new ones": Ask me / Never. Build list: 44 short lines (the AI's wording, owner-approved in draft 2;
+  the refinery line rewritten in draft 3); upgrades out. Top bar: icons only; on middle-sized computer screens a small
+  icon sits where the word was (the numbers keep their room).
 

@@ -12,6 +12,7 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `js/41-dispatch.js` | (v104) The haulers' dispatcher: each territory's jobs to its nearest free hauler; idle haulers spread out (`docs/code-map.md`, "The haulers' dispatcher"). |
 | `js/42-storage-sales.js` | (v104) Full stores stop the work; Sell excess (lots to the nations, rockets home from other worlds); the resource card (`docs/code-map.md`, "Full stores, storage buildings, selling"). |
 | `js/43-updates.js` | (v105) The in-game update log (`UPDATES`: every version, its date, one sentence; **every update adds its line**) and the one-time notice of a new update. |
+| `tests/r155top.mjs`, `r155build.mjs`, `r155cards.mjs`, `r155cmd.mjs`, `r155dip.mjs`, `r155trade.mjs` | (1.55) The simpler controls: top bar, Build menu, cards, Command and ☰ menus with map taps, diplomacy, trade. |
 | `tests/r1543.mjs` | (1.54.3) Porters the old way until Radio, then the dispatcher's; research on Auto and the I choose switch. |
 | `tests/uicap.mjs`, `tests/uitop.mjs` | (2026-12-10) The controls review: full-length phone shots of every control panel from the owner's game, and the top bar with and without its words (to `/tmp/ui/shots/`). |
 | `tests/r105updates.mjs` | (v105) The update log, the 📖 and 📜 side by side, the notice (returning, again, new and existing players). |

@@ -905,3 +905,39 @@ server of your own, see `tests/r17mp.mjs`).
   The button: `data-act="updates"` in `#cmdmenu` (`.icon-pair` with the tutorial's button, both `.mute.half`, `title`
   tips), handled in `bindMenus` (js/23). Test: `tests/r105updates.mjs`.
 
+## Simpler controls (1.55)
+- **Taps** (`js/22-input-camera.js`, `commandClick`): `hazeTap` (fog on, not charted, not yours, `!explored(i)`, not
+  aiming an expedition or attack) → `startExplore`; a known nation with `n.hostile` (and `game.cmd === 'expand'`) →
+  `enemyTap(n, t)`: the `#tapchoice` bubble at `mouse` (Attack → `game.battle = { n, until }`, `BATTLE_KEEP` 20 s, then
+  `guardedAttack`; Talk → `openDiplomacy`); while `game.battle` holds, taps on that nation attack at once.
+  `tapChoiceClose()` on every `clickAt` and after 6 s. The lab check uses the tap's intent (explore / attack / cmd).
+- **Command menu** (`index.html` `#cmdmenu`): the old `data-cmd` expand / attack / explore and `data-act` fire / bomber
+  buttons are kept **hidden** (`class="gone"`); `#btn-strike` (`data-act="strike"` → `strikeChoice()`: missile,
+  nuclear missile, bomber; one choice starts at once); Drive in the action row; one `#pct-buttons` row (`setPct` sets
+  `sendPct` and `troopPct`; `loadGame` aligns them); `#army-info` in its own row; toggles row hidden. The bottom row
+  moved: `#mapnav` (⌂ `home`, `next`, ☰ `gmenu`) and `#gmenu` (`toggleGameMenu`, `updateGameMenu`, placed under the
+  top bar by `placeMapNav` from `updateHud`; hidden under `body.dip-open` on a phone and in the tech tree). One click
+  handler (`onAct`) serves `#cmdmenu`, `#gmenu`, `#mapnav`. The bottom Command button's label: '' / Strike / Expedition.
+- **Cards** (`fillCard`, `js/21-space.js`): button kinds `trash` (🗑 in `#bc-tools`), `more` (under ⋯, `.bc-more`),
+  `switch` (`.bc-switch`, `on`, `act(on)`), and `html`. `showBuildingCard` (`js/07-trade.js`): no settlement Trade;
+  Deconstruct = trash; Transfer troops, Rebuild the deleted road = more; university, "All bases train troops",
+  "All forts defend by themselves", "Fighting withdrawal" (with C.A.I.S.) = switches; `.fleet-line` with the model's
+  drawing (`SVG[T.id]`); "Buy 1 …" with `costHtml`; "Upgrade all" with its cost or free.
+- **Diplomacy** (`js/06-diplomacy.js`): `dipTab` (talk / deals / pressure; reset per nation; at war only Talk),
+  `dipOdds(n, k)` ('ally', 'peace', 't:<kind>', 'truce'), `opReasons(n)` (from `opParts` in `js/05-nations.js`;
+  `opTarget` = their sum, same order as before), `TREATY_ENDABLE`, `askEndTreaty`, `endTreaty(nid, kind)` (MP order),
+  `peaceWindow(n)` (act `peacewin`), `treatiesWindow(n)` (act `treaties`), act `peacepay:<gold>` (`PEACE_PAY`,
+  `peacePayK`, `dipOddsPay`). `dipMoreHtml(n, 'info')` gives only the protectorate / tribute lines.
+- **Trade** (`js/07-trade.js`): `tradeBlock(n)` (war, `tradeOffWith`, `tradeBanned('P', n)`, opinion < −40) used by
+  `stepStanding` (`o.why` = paused; war still cancels), `tradePropose` ("Embargoed: …"), `tradeAskAll`, `sellLot`
+  (`js/42`), nations' trade and standing ideas (`js/05`). `standDeal`, `standingGo` / `standingSkip` (ask-first notice
+  when `game.standAuto === false`), `setStandingOn(id, on)` (`o.off`), `setStandAuto`, `setStandAsk` ('ask' / 'never'),
+  all MP orders; `game.standAuto` / `game.standAsk` saved. `trDraw` = the Buy / Sell screen (`TR.amt`, `TR.stand`,
+  `TR.swap`); `trDrawSwap` = the old screen (goods for goods; `TR.mkt` always true). `SELL.warm` 0.5 (opinion per lot
+  of excess sold).
+- **Build menu** (`js/23-hud-menus-cards.js`): `researchHtml` is one line (`.rs-line`); the list skips buildings with
+  `from` (upgrades); `b.short` (from `BLD_SHORT` in `js/01-config.js`) with `.bm-i` (ⓘ) toggling `.info` (the full
+  `desc` in `.bm-more`).
+- **Top bar** (`index.html`): the resource boxes' `.lbl` hold only their rate (words gone; `title` names them); icons
+  show on every width (`style.css` 1.55 rules: scaled up; on 761–1560 px a 13 px icon sits where the word was).
+

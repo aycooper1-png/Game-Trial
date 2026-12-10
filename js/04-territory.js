@@ -325,7 +325,7 @@ function recomputeNetwork() {
   if (game.started && !game.over && WORLD === 0 && !game.countries.some(c => c.alive) && !worldsWithYou().length) {
     game.over = true; game.driving = null; game.aiming = false;
     $('toast').classList.add('show'); clearTimeout(toastTimer);
-    $('toast').textContent = `Your last country has fallen. ${say('Press N', 'Tap New map in the Command menu')} to start a new map.`;
+    $('toast').textContent = `Your last country has fallen. ${say('Press N', 'Tap ☰ then New map')} to start a new map.`;
     const to = game.fellTo;                        // you surrendered it all (v93): the banner says to whom
     if (!MP.role || mpRival()) setTimeout(() => showModal(`<div class="md-title">🏳 Your realm has fallen</div><div class="md-body">${to ? `You surrendered everything to ${to}. ` : ''}Your last territory is gone: <b>you have lost</b>. You can start a new map, or stay and watch what the others do with the world.</div>`, [{ label: 'New map', cls: 'go', act: askNewGame }, { label: 'Keep watching', act: () => {} }]), 0);
   }

@@ -1097,7 +1097,7 @@ function seaCrossing(beach) {
 // (a base only goes first when it's nearer than any fortress with troops, or the fortresses run dry).
 // If your land doesn't touch theirs, the troops march across the gap (if it's within reach) and take a foothold.
 function launchAttack(n, tx, ty) {
-  if (!MODE().war) { toast('Peaceful mode: no wars. Change the mode from the Command menu.'); return false; }
+  if (!MODE().war) { toast('Peaceful mode: no wars. Change the mode from the ☰ menu.'); return false; }
   if (treaty('truce', n.id)) { toast(`You have a ceasefire with ${n.short} for ${fmtLeft(treaty('truce', n.id))}.`); return false; }
   const plan = strikePlan(n, tx, ty);
   if (!plan) { toast(`${n.full} is out of reach there: your troops can strike up to ${strikeReach()} tiles past your border (more with Equestrianism, Automobiles and Flight).`); return false; }

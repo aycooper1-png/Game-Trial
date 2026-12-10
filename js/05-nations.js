@@ -560,29 +560,37 @@ function aiBattles() {
   }
 }
 // the opinion two players (nations, or you) "should" have of each other, given everything between them
-function opTarget(a, b) {
-  let t = 0;
-  if (allied(a, b)) t += 35;
-  if (atWar(a, b)) t -= 55;
+// what a nation's opinion of another drifts toward, and why: each fact with its weight (1.55: the parts are shown to you
+// in the diplomacy panel, "Why: ..."; opTarget is their sum, as before)
+function opParts(a, b) {
+  const L = [];
+  if (allied(a, b)) L.push(['your alliance', 35]);
+  if (atWar(a, b)) L.push(['the war', -55]);
   const isP = a === 'P' || b === 'P', n = game.nations[isP ? (a === 'P' ? b : a) : a];
-  if (isP ? touchesYou(n) : borders(a, b) || gapOf(a, b) < 60) t -= 8;      // neighbours compete for land
+  if (isP ? touchesYou(n) : borders(a, b) || gapOf(a, b) < 60) L.push(['you border each other', -8]);      // neighbours compete for land
   const foes = id => game.nations.filter(m => m.alive && m.id !== a && m.id !== b && atWar(id, m.id)).map(m => m.id);
   const fa = foes(a), fb = new Set(foes(b));
-  if (fa.some(f => fb.has(f))) t += 18;                                  // the enemy of my enemy
-  if (!isP && game.nations[b] && n.pers.id === game.nations[b].pers.id) t += 6;   // birds of a feather
-  t += Math.min(25, (n.trades || {})[isP ? 'P' : b] || 0);                 // old trading partners trust each other
+  if (fa.some(f => fb.has(f))) L.push(['a shared enemy', 18]);                                  // the enemy of my enemy
+  if (!isP && game.nations[b] && n.pers.id === game.nations[b].pers.id) L.push(['birds of a feather', 6]);
+  const tr = Math.min(25, (n.trades || {})[isP ? 'P' : b] || 0);                                  // old trading partners trust each other
+  if (tr) L.push(['your trading', tr]);
   if (!isP) {                                                              // a common threat draws them together
     const B = game.nations[b];
     if (game.nations.some(m => m.alive && m.id !== a && m.id !== b && m.pers.aggression >= 0.08 && gapOf(m.id, a) < 120 && gapOf(m.id, b) < 120 &&
-      m.units * unitStats(m.R).power > Math.max(n.units * unitStats(n.R).power, B.units * unitStats(B.R).power))) t += 14;
-    if (gapOf(a, b) > 120 && !atWar(a, b)) t += 6;                         // far enough apart to have nothing to fight over
+      m.units * unitStats(m.R).power > Math.max(n.units * unitStats(n.R).power, B.units * unitStats(B.R).power))) L.push(['a common threat', 14]);
+    if (gapOf(a, b) > 120 && !atWar(a, b)) L.push(['far apart', 6]);                         // far enough apart to have nothing to fight over
   }
-  if (n.pers.id === 'warlord') t -= 10;
-  if (n.pers.id === 'scholar' || n.pers.id === 'turtle') t += 5;
+  if (n.pers.id === 'warlord') L.push(['warlords trust no one', -10]);
+  if (n.pers.id === 'scholar' || n.pers.id === 'turtle') L.push([n.pers.id === 'scholar' ? 'scholars are friendly' : 'peaceful folk', 5]);
   if (isP) {
-    t -= MODE().hate;                              // Murder mode: they simply don't like you
-    if (MODE().smart && yourStrength() > Math.max(...game.nations.filter(m => m.alive).map(m => m.units * unitStats(m.R).power), 1) * 1.3) t -= 10;   // sharp nations distrust the strongest player
+    if (MODE().hate) L.push(['this game mode', -MODE().hate]);                              // Murder mode: they simply don't like you
+    if (MODE().smart && yourStrength() > Math.max(...game.nations.filter(m => m.alive).map(m => m.units * unitStats(m.R).power), 1) * 1.3) L.push(["you're the strongest", -10]);   // sharp nations distrust the strongest player
   }
+  return L;
+}
+function opTarget(a, b) {
+  let t = 0;
+  for (const [, v] of opParts(a, b)) t += v;
   return t;
 }
 function driftOpinions() {
@@ -702,9 +710,9 @@ function aiOffers() {
   // tribute: a strong, aggressive neighbour that doesn't like you
   const needs = aiNeeds(n);
   if (!n.hostile && touchesYou(n) && needs.length && !treaty('nonagg', n.id) && ['warlord', 'raider', 'opportunist'].includes(n.pers.id) && op < 10 && n.units * unitStats(n.R).power > yourStrength() * 1.3) ideas.push('demand');
-  if (!n.hostile && op > -30 && n.stock && needs.some(([r]) => C.res[r] > 40)) ideas.push('trade');   // only for what it needs
+  if (!n.hostile && op > -30 && n.stock && !tradeBlock(n) && needs.some(([r]) => C.res[r] > 40)) ideas.push('trade');   // only for what it needs (and not when you may not trade: 1.55)
   if (!n.hostile && touchesYou(n) && op > 0 && !treaty('nonagg', n.id) && fearOf(n) > 1.2 && n.pers.id !== 'warlord') ideas.push('nonagg');
-  if (!n.hostile && op > 10 && n.stock && !(game.standing || []).some(o => o.n === n.id) && needs.some(([r]) => r !== 'gold' && C.res[r] > lowOf(C, r) * 3)) ideas.push('standing');
+  if (!n.hostile && op > 10 && n.stock && game.standAsk !== 'never' && !tradeBlock(n) && !(game.standing || []).some(o => o.n === n.id) && needs.some(([r]) => r !== 'gold' && C.res[r] > lowOf(C, r) * 3)) ideas.push('standing');
   if (!n.hostile && op > 25 && !treaty('research', n.id) && (n.pers.id === 'scholar' || Math.random() < 0.3)) ideas.push('research');
   if (!n.hostile && op > 50 && !allied('P', n.id) && !(mine && theirs)) ideas.push('ally');
   if (allied('P', n.id)) { const foe = game.nations.find(m => m.alive && atWar(n.id, m.id) && !m.hostile && !allied('P', m.id)); if (foe) ideas.push('help:' + foe.id); }

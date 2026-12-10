@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.55', '2026-12-10', 'Simpler controls! Just tap the map to expand, explore or attack, plus a tidy ☰ menu, clearer building cards, diplomacy in tabs, easy Buy and Sell, and a cleaner top bar.', 109],
   ['1.54.3', '2026-12-10', 'Tune-up for 1.53 and 1.42: before Radio, porters find their own work the old-fashioned way, then get their jobs over the airwaves. Research picks itself again (✋ I choose in the tech tree puts you in charge).', 108],
   ['1.54.2', '2026-12-09', 'New version numbers! Spot a big update, a fresh feature or a quick tune-up at a glance.', 107],
   ['1.54.1', '2026-12-09', 'The update log got friendlier: short, fun news instead of the fine print.', 106],
