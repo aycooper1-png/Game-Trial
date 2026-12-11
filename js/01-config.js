@@ -416,6 +416,13 @@ const CFG = {
   power: { burnerWood: 0.25, rigMult: 3 },
   cobaltCamp: 0.25, cobaltRig: 2,                   // cobalt: a miner's camp digs it slowly, a mining rig 24x faster
   // AI nations (v1: static). Taking a tile of theirs costs extra people: defenseBase + defensePerDensity x (their people per tile)
+  // (1.58, owner 2026-12-11) the dumb nations ("dumb NPCs"): they only build up their land and fight; they never talk,
+  // trade or plan. Grey, many, big, closer to you than the real nations. Owner: 12 of them, about a tenth of the land in
+  // all (answer 1b), growing up to the nations' 5,000 tiles (2: "good"), research at 60% speed (4), wars now and then
+  // that fizzle out by themselves (3b). The other numbers are AI's.
+  dumb: { count: 12, tiles: 3500, minTiles: 1200, nearYou: [100, 420], apart: 95, fromReal: 45, keepClear: 70, towns: [3, 8], tilesPerTown: 450,
+          col: [128, 128, 132], edge: 0.42, research: 0.6, warChance: 0.004, npcWar: 0.02, warLen: [180, 360],
+          realFar: 200 },   // the real nations start at least this far from you (relaxed if the map has no room)
   ai: { count: 10,   // nations on a new map (owner, 2026-12-06: "increase the overall number of npc players by a few"; was 7; saved games keep theirs)
          minDist: 75, radius: [8, 14], tilesPerSettlement: 300, fill: [0.6, 0.9], growth: 0.5,
         defenseBase: 0.5, defensePerDensity: 2.5, killShare: 0.6,

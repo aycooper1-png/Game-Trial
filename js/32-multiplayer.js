@@ -703,6 +703,9 @@ function mpOnMsg(m) {
     toast('Reconnected: the host is back.');
     return;
   }
+  if (m.t === 'hello' && m.sv && !!m.sv.dumbMap !== DUMB_NEW && params.get('join')) {   // (1.58) the host's map has (or hasn't) the dumb nations: ours the same
+    try { localStorage.setItem('gt-dumb-' + params.get('join'), m.sv.dumbMap ? '1' : '0'); location.reload(); return; } catch (e) { /* storage blocked: carry on */ }
+  }
   if (m.t === 'hello' && m.sv && !!m.sv.volcMap !== VOLC_NEW && params.get('join')) {   // (v102) the host's map has (or hasn't) the new volcanoes: ours the same
     try { localStorage.setItem('gt-volc-' + params.get('join'), m.sv.volcMap ? '1' : '0'); location.reload(); return; } catch (e) { /* storage blocked: carry on */ }
   }
@@ -729,7 +732,7 @@ function mpOnMsg(m) {
 // the friend's realm (rivals): a computer nation of good size, not right next door
 function mpPickNation() {
   const C = game.countries.find(c => c.alive) || { lx: spawn.x, ly: spawn.y };
-  const live = game.nations.filter(n => n.alive && n.tiles);
+  const live = game.nations.filter(n => n.alive && n.tiles && !n.dumb);   // (1.58: a friend never gets a dumb nation)
   const you = game.countries.reduce((a, c) => a + (c.alive ? c.tiles || 0 : 0), 0) || 200;
   const score = n => Math.abs(n.tiles - you * 1.2) + Math.max(0, 90 - Math.hypot(n.lx - C.lx, n.ly - C.ly)) * 8;   // about your size, not on your doorstep
   live.sort((a, b) => score(a) - score(b));

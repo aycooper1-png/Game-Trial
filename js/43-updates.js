@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.58', '2026-12-11', 'Grey hordes ahead! Big brutish nations crowd new maps, you start anywhere on the globe, and friends glow green, wards blue and foes red.', 114],
   ['1.57.1', '2026-12-11', 'Fixes multiplayer from 1.57 and before: friends now get in on any network, even when the game used to sit on "Looking for your friend\'s game".', 113],
   ['1.57', '2026-12-10', 'Room for an empire among the stars: dozens of busy planets now run smoothly, and even giant realms still save.', 112],
   ['1.56', '2026-12-10', 'Less lag! The map glides more smoothly and big wars stutter less: same game, just quicker on its feet.', 111],

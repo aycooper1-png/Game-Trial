@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.57.1**, build v113).
+stand. It was checked against the code on 2026-12-03 (game version **1.58**, build v114).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.57.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-11, 1.57.1 / build v113)**
+**Where things stand (2026-12-11, 1.58 / build v114)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.57.1**, b
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update; v106: its lines rewritten short and friendly, like an advert (owner); 1.54.2 (v107): version names big.normal.small; 1.54.3 (v108): porters the old way until Radio, research automatic again with an I choose switch. 1.55.1 (v110): Next domain button removed. 1.56 (v111): less lag, the same game (the map draws about twice as fast zoomed out and at middle zoom; fewer long steps). 1.57 (v112): ready for dozens of planets (planets nobody watches run in jumps, their pictures put away, very big saves packed). 1.57.1 (v113): multiplayer through a relay (public message services) when devices can't connect directly; not yet confirmed on real devices. 1.55 (v109): the simpler controls (see "Simpler controls" below), built after a three-draft review. After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update; v106: its lines rewritten short and friendly, like an advert (owner); 1.54.2 (v107): version names big.normal.small; 1.54.3 (v108): porters the old way until Radio, research automatic again with an I choose switch. 1.55.1 (v110): Next domain button removed. 1.56 (v111): less lag, the same game (the map draws about twice as fast zoomed out and at middle zoom; fewer long steps). 1.57 (v112): ready for dozens of planets (planets nobody watches run in jumps, their pictures put away, very big saves packed). 1.57.1 (v113): multiplayer through a relay (public message services) when devices can't connect directly; not yet confirmed on real devices. 1.58 (v114): the dumb nations (grey), outlines by standing, a random start. 1.55 (v109): the simpler controls (see "Simpler controls" below), built after a three-draft review. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).
@@ -318,6 +318,17 @@ https://aycooper1-png.github.io/Game-Trial/save.html directly: it finds your sav
 - **Importing for troops and haulers:** if a territory can't afford to **hire troops** or **buy a hauler** and your other territories can send what's missing, the button says "(import…)" and asks you first, just as for buildings. The goods travel like any import, and the troops are hired (at the price shown when you asked) or the hauler bought when the last of them arrives.
 - **Connect to road** is offered on every building that isn't on a road (and, from round 28, as a second road to a spot you pick). The nearest road reaches roads and settlements up to 90 tiles away (the road just costs more stone); when no road can be laid, the button is greyed and says why.
 - Messages fit your situation: with a single territory, nothing talks about goods being "shipped in"; the game says plainly what you're short of.
+
+## The dumb nations and coloured outlines (1.58)
+New maps have **12 grey "dumb" nations**, big and close by: each holds about 3,500 tiles, nearer you than the ten real,
+coloured nations (which start further out). They only build up their land and fight: you can't talk, trade or make deals
+with them (tap their land for a short card and **Attack**). Now and then one attacks you or a neighbour, and after a
+few minutes it loses interest by itself. Their research is slower (60%). On Peaceful they never attack. Each has a dark
+line round it, so two of them side by side are easy to tell apart.
+**Outlines** show where every nation stands with you: **green** your allies, **blue** those you protect (your
+protectorates and vassals, nations whose independence you guarantee, defence-pact partners), **red** anyone at war with
+you or your allies. On new maps you also **start anywhere on the globe**, not always near the middle. Saved games keep
+their maps as they were.
 
 ## Raider camps (early ages, v89)
 - From about 8 minutes into a game, bands of **raiders who belong to nobody** pitch camp in empty land 12–34 tiles beyond your border (at most 3 at a time; never on Peaceful; home world only). A camp shows as a red tent with its number (🏕 12).

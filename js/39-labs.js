@@ -84,6 +84,15 @@ const LAB_LIST = [
     build: ['fort', 'turret', 'mortar', 'airdef', 'base'], cmd: ['attack'], ui: ['troops', 'fire'], setup: C => { labGrow(C, 34); },
     acts: () => [{ label: '🛸 The Vel\'Shari arrive', fn: () => { const A = alState(); if (A.vs.state === 'none') vsArrive(); else toast('The Vel\'Shari are already here.'); } },
       { label: '🪲 The Kraal Swarm lands', fn: () => { const K = alState().kr; if (K.state !== 'none') return toast('The swarm is already here.'); krPlan(K); K.warnAt = game.time; K.at = game.time + 8; } }] },
+  { id: 'dumb', icon: '🗿', name: 'Dumb nations and outlines', blurb: 'The grey nations that only build and fight, and the coloured outlines: allies green, protected blue, enemies red.',
+    intro: 'Grey land belongs to dumb nations: tap one for its card (no talking to them). The nearest is at war with you (red outline) and will lose interest by itself; one nation is your ally (green), another you guarantee (blue). Use ⚡ to start or end a war.',
+    techs: ['warrior', 'masonry', 'gunpowder'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 2000, wheat: 3000 },
+    build: ['base', 'fort'], cmd: ['attack'], ui: ['troops', 'diplo'], meet: 'all', nations: true,
+    setup: C => { const D = game.nations.filter(n => n.alive && n.dumb).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly)); const n = D[0];
+      if (n) { for (let r = 20; r <= 160 && !touchesYou(n); r += 6) labGrow(C, r); labMeet(n); setWar('P', n.id, true); n.warSince = game.time; }
+      const R = game.nations.filter(m => m.alive && !m.dumb && m.tiles); if (R[0]) makeAlliance('P', R[0].id); if (R[1]) addTreaty('guarantee', R[1]); labPlace(C, 'base', 6, 14); labTroops(40); },
+    acts: () => [{ label: '⚔ The nearest grey nation attacks', fn: () => { const C = activeCountry(), n = game.nations.filter(m => m.alive && m.dumb && !m.hostile).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly))[0]; if (n) { setWar('P', n.id, true); n.warSince = game.time; n.warLen = 0; toast(`${n.full} attacks you!`); } } },
+      { label: '🕊 Their wars fizzle out now', fn: () => { for (const n of game.nations) if (n.dumb && n.hostile) { n.warSince = game.time - 9999; n.warLen = 1; aiThink(n); } } }] },
   { id: 'raiders', icon: '🏕', name: 'Raider camps and early events', blurb: 'Raider camps that strike your land, bribing or attacking them; the merchant, ruins and royal wedding.',
     intro: 'Use ⚡ to raise a raider camp beside your border, then tap it to attack or bribe it. ⚡ also calls the travelling merchant, ancient ruins and a royal wedding.',
     techs: ['warrior', 'masonry'], res: { wood: 2000, stone: 2000, iron: 1000, gold: 2000, wheat: 2000 },
@@ -138,7 +147,7 @@ function labPlace(C, type, rmin, rmax) {
 // troops already trained, in your bases and fortresses
 function labTroops(n) { const G = garrisons(); for (const g of G) g.units = (g.units || 0) + Math.ceil(n / Math.max(1, G.length)); }
 function labCars(C, n) { const S = nearestSettlement(C, C.lx, C.ly); if (S) for (let k = 0; k < n; k++) addCar(C, S, 0); }
-function labNear(C) { return game.nations.filter(n => n.alive && n.tiles).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly))[0] || null; }
+function labNear(C) { return game.nations.filter(n => n.alive && n.tiles && !n.dumb).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly))[0] || null; }
 // grow until your border touches the nearest nation, then war with it (units: its army)
 function labNearWar(C, units) {
   const n = labNear(C);

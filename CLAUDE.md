@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-11 (v113 = **1.57.1**: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+Last updated: 2026-12-11 (v114 = **1.58**: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
 thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
 short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
 itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
@@ -218,6 +218,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 |---|---|---|
 | "the AI" (in a game request) | Usually the **in-game AI**: the central computer upgraded to C.A.I.S., which runs parts of your territory for you (roads, building, trade, war...). Sometimes the **computer nations**. Rarely you, the assistant. | `aiState`, `AICMD`, `aiDo*` (in-game AI) vs `game.nations`, `aiThink` (computer nations) |
 | "computer nations", "NPCs", "nations" | The AI-controlled countries on the map | `game.nations[k]`, `n` |
+| "dumb AIs", "dumb NPCs" | The grey nations that only build and fight (1.58) | `n.dumb` |
 | "territory", "domain" | One of **your** separate pieces of land, with its own stock and people. Same thing. | `game.countries[i]`, `C` |
 | "porters", "transportation units", "haulers", "carts", "trucks" | Road haulers of any level, from porter to self-driving hauler. "Porters" sometimes means all of them, sometimes only the first level: check the context or ask. | `game.cars`, `v`, `CFG.fleet.car.tiers` |
 | "boats", "trains", "planes" | Vehicles on sea routes, rail lines, air routes between ports, stations, airports | `game.links[].ships`, `CFG.fleet.boat/rail/plane` |
@@ -345,6 +346,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
   only by total surrender; **total planetary surrender** (the home world only); **concealing** territory the winner can't
   see (they think you fell); found out soon: cheated (opinion falls, likely war); found out late: surprise, opinion up a
   little, more the later; a real total surrender: the banner, you lose. The windows "simple and easy to use" (owner).
+
+**The dumb nations** (decisions: "The dumb nations, outlines and a random start", 1.58)
+- New maps: 12 grey "dumb" nations ("dumb AIs / dumb NPCs"), about a tenth of the land, nearer you than the real ones
+  (which start further out); they only build and fight: no talk, trade or deals; wars now and then that fizzle out;
+  research 60%; never attack on Peaceful. Outlines: allies green, those you protect blue, anyone at war with you or your
+  allies red. You start anywhere on the globe. The real nations stay as they were.
 
 **Exploring** (decisions: "Exploring, the haze and discovery", v94)
 - The map beyond your land blurs, then hazes; **Explore** (since 1.55: tap the haze; it was a Command menu button) sends people, used up, much cheaper than expanding,

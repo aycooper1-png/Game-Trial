@@ -344,14 +344,14 @@ function aiDoTrade(b, C) {
   // a friendly nation first, then the market
   if (over && short) {
     const give = Math.floor(C.res[over] * 0.25), ask = Math.floor(give * PRICE[over] / PRICE[short] * 0.9);
-    for (const n of game.nations.filter(n => n.alive && !n.hostile && getOp('P', n.id) > 0 && nearestDomain(n.lx, n.ly) === C)) {   // (a trade is paid from the territory nearest the nation: only when that is this one)
+    for (const n of game.nations.filter(n => n.alive && !n.dumb && !n.hostile && getOp('P', n.id) > 0 && nearestDomain(n.lx, n.ly) === C)) {   // (a trade is paid from the territory nearest the nation: only when that is this one)
       const offer = { give: { res: { [over]: give }, towns: [] }, ask: { res: { [short]: ask }, towns: [] } };
       if (ask >= 5 && aiConsider(n, offer).accept && aiSpend(b, C, { [over]: give })) { doTrade(n, offer); aiNote(b, `traded ${give} ${over} for ${ask} ${short} with ${n.short}`); return; }
     }
   }
   // then for gold: the nation that pays most for the surplus, or sells the shortage cheapest (round 30: there is no
   // market of its own any more; the prices are the nations')
-  const lot = 50, ns = game.nations.filter(n => n.alive && n.tiles && !n.hostile && !n.human && nearestDomain(n.lx, n.ly) === C);
+  const lot = 50, ns = game.nations.filter(n => n.alive && n.tiles && !n.dumb && !n.hostile && !n.human && nearestDomain(n.lx, n.ly) === C);
   if (over && C.res[over] >= lot) {
     let best = null;
     for (const n of ns) { const r = quoteFrom(n, {}, { [over]: lot }, C); if (r.quote && r.quote.gold < 0 && (!best || r.quote.gold < best.gold)) best = r.quote; }

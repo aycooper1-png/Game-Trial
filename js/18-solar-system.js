@@ -1089,6 +1089,7 @@ function render() {
 }
 function render0() {
   picsUse();                                       // (1.57) the planet on screen has its pictures
+  nationMarks();                                   // (1.58) allies green, protected blue, enemies red
   if (cam.follow) { const P = WORLDS.find(q => q.body && q.body === cam.follow); if (P) picsAhead(P.id); }   // (1.57) heading there: paint it ahead
   const z = cam.zoom;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

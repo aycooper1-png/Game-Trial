@@ -275,7 +275,7 @@ function doSurrender(n, T) {
 // the terms you set, in a dialog (v93: the shared terms window in js/37-surrender.js)
 function surrenderDialog(list) { svOpen(list, 'demand'); }
 // ---------- asking every nation at once ----------
-const knownNations = () => game.nations.filter(n => n.alive && n.tiles && isKnown(n));   // (v94: only the nations you have discovered)
+const knownNations = () => game.nations.filter(n => n.alive && n.tiles && !n.dumb && isKnown(n));   // (1.58: not the dumb nations: there's no talking to them)   // (v94: only the nations you have discovered)
 // put to every nation at once: envoys go out to all of them, and their answers come back together as a notification
 function askAll(kind, opt = {}) {
   const label = { peace: 'Asking every nation at war with you for peace', truce: 'Proposing a ceasefire to every nation at war with you', trade: 'Offering the same trade to every nation', joint: 'Asking every nation to join your war' }[kind] || `Proposing to every nation: ${(TREATY[kind] || { name: kind }).name.toLowerCase()}`;
@@ -371,7 +371,16 @@ function aiNeeds(n) {
 // ---------- the diplomacy panel: click a nation ----------
 let dipOf = -1, dipDraft = null, dipMsg = '';
 function opWord(op) { return op >= 60 ? 'Friendly' : op >= 25 ? 'Cordial' : op > -25 ? 'Neutral' : op > -60 ? 'Wary' : 'Hostile'; }
+// (1.58) a dumb nation can't be talked to: a short card instead of the diplomacy panel
+function dumbCard(n, tx = null, ty = null) {
+  const war = n.hostile ? `<span class="r">At war with you</span> (it will lose interest by itself).` : 'Not at war with you, for now.';
+  const at = tx != null ? [tx, ty] : [Math.floor(n.lx), Math.floor(n.ly)];
+  showModal(`<div class="md-title">${n.full}</div><div class="md-body">A <b>dumb nation</b>: it doesn't talk, trade or make deals. It only builds up its land and fights.
+    <div style="margin-top:8px">About <b>${fmtNum(n.tiles)}</b> tiles · <b>${fmtNum(Math.floor(n.units))}</b> ${unitStats(n.R).type.name} · ${war}</div></div>`,
+    [{ label: 'Attack', cls: 'danger', act: () => askAttack(n, at[0], at[1]) }, { label: 'Close', act: () => {} }]);
+}
 function openDiplomacy(n, tx = null, ty = null) {
+  if (n && n.dumb) return dumbCard(n, tx, ty);
   if (!labUiOK('diplo') && !(n && n.hostile && labCmdOK('attack'))) return labNo('Diplomacy');   // the test lab (v96)
   engage(n);
   if (!n || !n.alive) return closeDiplomacy();

@@ -31,6 +31,7 @@ function spawnNations() {
     const x = (r() * W) | 0, y = (r() * H) | 0, c = idx(x, y);
     if ((biome[c] !== GRASS && biome[c] !== DESERT) || owner[c] || aiOf[c]) continue;
     if (centers.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < A.minDist ** 2)) continue;
+    if (DUMB_NEW) { const far = tries < 2500 ? CFG.dumb.realFar : tries < 4000 ? CFG.dumb.realFar * 0.7 : 0; if ((spawn.x - x) ** 2 + (spawn.y - y) ** 2 < far * far) continue; }   // (1.58) further out: the dumb nations fill in nearer you
     const rad = A.radius[0] + r() * (A.radius[1] - A.radius[0]), R = Math.ceil(rad), lm = landmass[c];
     const tiles = [];
     for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
@@ -62,11 +63,76 @@ function spawnNations() {
     }
     centers.push({ x, y });
   }
+  if (DUMB_NEW) spawnDumb(centers);
   scanNationTiles();
   buildFronts();
   recomputeBuildings();
   for (const n of game.nations) n.people = Math.round(n.cap * (A.fill[0] + r() * (A.fill[1] - A.fill[0])));
   for (let i = 0; i < N; i++) if (aiOf[i]) paintTerr(i);
+}
+// ---------- (1.58, owner 2026-12-11) the dumb nations ----------
+// "They do not think, negotiate or trade: they can only develop their own territory, and wage war. All of their
+// territories are grey." Nations like the others (they settle, mine, arm, grow and fight by the same rules), marked
+// n.dumb: they never talk, trade, ally or make deals, their research runs at 60%, and their wars start now and then and
+// fizzle out by themselves (stepDumbWars). Placed nearer you than the real nations, so you meet them first.
+const DUMB_FORMS = ['the {} Hordes', 'the {} Clans', 'the Wilds of {}', 'the {} Tribes', 'the {} Marauders', 'the {} Warbands'];
+const isDumb = n => !!(n && n.dumb);
+const talks = n => !!n && n.alive && !n.dumb;     // a nation you (and the other nations) can talk and trade with
+function dumbMind(r) {
+  const D = CFG.dumb;
+  const pers = { id: 'dumb', name: 'Mindless', aggression: 0.08, military: 0.3, raidEvery: 20, raidShare: 0.4, expand: 0.12, research: D.research, defense: 1, prefer: 'mil' };
+  return { pers, dumb: true, R: new Set(['warrior']), rpts: r() * 30, rcur: null, units: 20 + Math.round(r() * 15), stock: { wood: 80, stone: 80, oil: 0, wheat: 100, uranium: 0, gold: 0 } };
+}
+function spawnDumb(centers) {
+  const D = CFG.dumb, r = mulberry32(Math.floor(hash2(SEED, 91, 4) * 4294967296)), rngWas = rng;
+  rng = r;                                         // (its own random numbers: the rest of the map is made the same)
+  try {
+    const mine = [];
+    for (let tries = 0; mine.length < D.count && tries < 6000; tries++) {
+      const far = tries < 3000 ? D.nearYou[1] : DISK.R;
+      const a = r() * Math.PI * 2, d = D.nearYou[0] + r() * (far - D.nearYou[0]);
+      const x = Math.round(spawn.x + Math.cos(a) * d), y = Math.round(spawn.y + Math.sin(a) * d), c = idx(x, y);
+      if (!inb(x, y) || (biome[c] !== GRASS && biome[c] !== DESERT) || owner[c] || aiOf[c]) continue;
+      if (mine.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < D.apart ** 2) || centers.some(q => (q.x - x) ** 2 + (q.y - y) ** 2 < D.fromReal ** 2)) continue;
+      const lm = landmass[c];
+      const ok = i => isLand(i) && !owner[i] && !aiOf[i] && landmass[i] === lm && (i % W - spawn.x) ** 2 + (((i / W) | 0) - spawn.y) ** 2 >= D.keepClear ** 2;
+      // the land nearest its centre, with a ragged edge (a random walk left holes in it, outlined on the map)
+      const Rr = Math.ceil(Math.sqrt(D.tiles / Math.PI) * 1.9), cand = [];
+      for (let dy = -Rr; dy <= Rr; dy++) for (let dx = -Rr; dx <= Rr; dx++) {
+        if (dx * dx + dy * dy > Rr * Rr || !inb(x + dx, y + dy)) continue;
+        const i = idx(x + dx, y + dy);
+        if (ok(i)) cand.push([Math.hypot(dx, dy) + hash2(x + dx, y + dy, SEED + 17) * 7, i]);
+      }
+      cand.sort((p, q) => p[0] - q[0]);
+      const tiles = cand.slice(0, D.tiles).map(c => c[1]);
+      if (!tiles || tiles.length < D.minTiles) continue;
+      const k = game.nations.length, nm = nationName(k + 101), short = nm.short;
+      const n = { id: k, short, full: DUMB_FORMS[(r() * DUMB_FORMS.length) | 0].replace('{}', short), col: D.col.slice(), hex: `rgb(${D.col.join(',')})`, people: 0, cap: 0, tiles: 0,
+        lx: x + 0.5, ly: y + 0.5, alive: true, growth: 0, ...dumbMind(r) };
+      game.nations.push(n);
+      for (const i of tiles) aiOf[i] = k + 1;
+      const spots = tiles.filter(i => depositOf[i] < 0 && (biome[i] === GRASS || biome[i] === DESERT));
+      if (!spots.length) continue;
+      const d2c = (i, px, py) => (i % W - px) ** 2 + (((i / W) | 0) - py) ** 2;
+      const towns = [spots.reduce((p, q) => (d2c(p, x, y) <= d2c(q, x, y) ? p : q))];
+      const want = clamp(Math.round(tiles.length / D.tilesPerTown), D.towns[0], D.towns[1]);
+      while (towns.length < want) {
+        const farOf = i => Math.min(...towns.map(t => d2c(i, t % W, (t / W) | 0)));
+        let bi = -1, bd = -1;
+        for (let s = 0; s < 400; s++) { const i = spots[(r() * spots.length) | 0], f = farOf(i); if (f > bd) { bd = f; bi = i; } }
+        towns.push(bi);
+      }
+      for (const i of towns) if (!building[i]) placeBuilding(i, 'settlement');
+      const seen = new Set();
+      for (const i of tiles) {
+        const dp = depositOf[i];
+        if (dp < 0 || seen.has(dp) || building[i] || deposits[dp].type === 'oil' || deposits[dp].type === 'uranium') continue;
+        seen.add(dp);
+        placeBuilding(i, deposits[dp].type === 'forest' ? 'cabin' : 'camp');
+      }
+      mine.push({ x, y });
+    }
+  } finally { rng = rngWas; }
 }
 function scanNationTiles() {
   for (const n of game.nations) { n.tiles = 0; n.sx = 0; n.sy = 0; }
@@ -338,7 +404,13 @@ function aiThink(n) {
   const touching = touchesYou(n);
   const M = MODE();
   const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id) || (fogOn() && !n.knowsP);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
-  if (!n.hostile && touching && !bound && !treaty('nonagg', n.id) && M.war && M.aggr > 0 && !peaceHolds(n)) {
+  if (n.dumb) {                                    // (1.58) a dumb nation picks a fight now and then, for no reason it could tell you
+    if (!n.hostile && touching && !bound && M.war && M.aggr > 0 && !peaceHolds(n) && Math.random() < CFG.dumb.warChance * M.aggr && !winterWar(n)) {
+      setWar('P', n.id, true); n.warSince = game.time; n.warLen = 0;
+      toast(`${n.full} attacks you! There's no reasoning with them: hold them off until they tire of it.`);
+      callAllies('P', n.id);
+    }
+  } else if (!n.hostile && touching && !bound && !treaty('nonagg', n.id) && M.war && M.aggr > 0 && !peaceHolds(n)) {
     let why = null;
     // a sharp nation picks its moment: you're already fighting someone else
     const busy = M.smart && game.nations.some(m => m !== n && m.alive && m.hostile) ? 1.8 : 1;
@@ -366,6 +438,12 @@ function aiThink(n) {
       game.raids.push({ n: n.id, budget, start: budget, work: 0, tx: tgt % W + 0.5, ty: ((tgt / W) | 0) + 0.5, lx: null, ly: null });
       toast(`${n.full} sends ${budget} ${unitStats(n.R).type.name} into your land! Your fortresses defend.`);
     }
+  }
+  // (1.58) a dumb nation's war fizzles out by itself after a few minutes (it can't make peace any other way)
+  if (n.dumb && n.hostile) {
+    if (n.warSince == null) n.warSince = game.time;
+    if (!n.warLen) n.warLen = CFG.dumb.warLen[0] + Math.random() * (CFG.dumb.warLen[1] - CFG.dumb.warLen[0]);
+    if (game.time - n.warSince > n.warLen && !game.raids.some(r => r.n === n.id)) { setWar('P', n.id, false); n.warLen = 0; n.warSince = null; toast(`${n.full} has lost interest in fighting you, for now.`); }
   }
   // peace: a nation that has been beaten back and hasn't attacked in a long while may calm down
   if (n.hostile && !game.raids.some(r => r.n === n.id) && n.units < aiUnitCap(n) * 0.15 && game.time - (n.lastRaid ?? 0) > 180 && Math.random() < 0.02 && P.id !== 'warlord') {
@@ -594,7 +672,7 @@ function opTarget(a, b) {
   return t;
 }
 function driftOpinions() {
-  const live = game.nations.filter(n => n.alive && n.tiles);
+  const live = game.nations.filter(n => n.alive && n.tiles && !n.dumb);   // (1.58: a dumb nation has no opinions)
   const ids = ['P', ...live.map(n => n.id)];
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
     const a = ids[i], b = ids[j], o = getOp(a, b), t = opTarget(a, b);
@@ -608,6 +686,7 @@ function aiRelations() {
     if (A.id >= B.id) continue;
     const op = getOp(A.id, B.id), war = atWar(A.id, B.id), touch = canReach(A, B) || canReach(B, A);
     const sa = A.units * unitStats(A.R).power, sb = B.units * unitStats(B.R).power;
+    if (A.dumb || B.dumb) { dumbPair(A, B, war, touch); continue; }   // (1.58) no opinions, alliances or trade with a dumb nation
     if (!war && touch && !allied(A.id, B.id)) {
       // who might start it: the more aggressive, the more it dislikes the other, the stronger it is, the more boxed in
       for (const [X, Y, sx, sy] of [[A, B, sa, sb], [B, A, sb, sa]]) {
@@ -663,6 +742,33 @@ function aiRelations() {
     for (const n of ms) n.rpts += n.people * CFG.research.perPerson * CFG.research.aiMult * boost * 6;
   }
 }
+// (1.58) a dumb nation and another nation: it starts a fight now and then (the other may, by its own nature, if real);
+// every war with a dumb nation fizzles out after a few minutes
+function dumbPair(A, B, war, touch) {
+  const D = CFG.dumb, key = pairKey(A.id, B.id), W2 = game.dumbWars || (game.dumbWars = {});
+  if (!war) {
+    if (!touch || !MODE().war) return;
+    for (const [X, Y] of [[A, B], [B, A]]) {
+      if (game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150 || !canReach(X, Y)) continue;
+      if (protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) continue;
+      const p = X.dumb ? D.npcWar * MODE().aiWars : MODE().aiWars * X.pers.aggression * 0.45 * 0.5;
+      if (Math.random() < p) {
+        setWar(X.id, Y.id, true);
+        W2[key] = game.time + D.warLen[0] + Math.random() * (D.warLen[1] - D.warLen[0]);
+        callAllies(Y.id, X.id);
+        news(`⚔ War: ${X.short} attacks ${Y.short}`, `${X.full} has fallen upon ${Y.full}.${allied('P', Y.id) ? ' <b>They are your ally.</b>' : ''}`, cares(X) || cares(Y));
+        return;
+      }
+    }
+    return;
+  }
+  if (W2[key] == null) W2[key] = game.time + D.warLen[0] + Math.random() * (D.warLen[1] - D.warLen[0]);
+  if (game.time > W2[key]) {
+    setWar(A.id, B.id, false); delete W2[key]; A.lost = B.lost = 0;
+    (A.peaceAt || (A.peaceAt = {}))[B.id] = game.time; (B.peaceAt || (B.peaceAt = {}))[A.id] = game.time;
+    news(`🕊 ${A.short} and ${B.short} stop fighting`, `The war between ${A.full} and ${B.full} has fizzled out.`, cares(A) || cares(B));
+  }
+}
 // boxed in with nowhere left to grow: a nation with ships sends settlers across the water
 function aiOverseas(n) {
   if (!n.R.has('sailing') || n.people < 120 || (n.stuck || 0) < 4 || Math.random() > 0.15) return;
@@ -699,7 +805,7 @@ function aiOffers() {
   if (!C0 || document.querySelectorAll('#notes .nbtns').length >= 2) return;   // don't pile offers up
   const near = n => game.countries.some(c => c.alive && c.tiles && Math.hypot(c.lx - n.lx, c.ly - n.ly) < 260);
   // on Easy only the nations you've dealt with come to you; on Hard they take the initiative more
-  const live = game.nations.filter(n => n.alive && n.tiles && !n.human && !fooled(n.id) && (n.knowsP || !fogOn()) && (MODE().talk > 0 || n.engaged) && (touchesYou(n) || near(n) || Math.abs(getOp('P', n.id)) > 20 || allied('P', n.id)));
+  const live = game.nations.filter(n => n.alive && n.tiles && !n.human && !n.dumb && !fooled(n.id) && (n.knowsP || !fogOn()) && (MODE().talk > 0 || n.engaged) && (touchesYou(n) || near(n) || Math.abs(getOp('P', n.id)) > 20 || allied('P', n.id)));
   if (!live.length) return;
   const n = live[(Math.random() * live.length) | 0], op = getOp('P', n.id), C = nearestDomain(n.lx, n.ly) || C0;
   if (game.time - (n.offerAt ?? -999) < 420 / Math.max(0.7, MODE().talk || 1)) return;   // each nation proposes something only every 7 minutes or so

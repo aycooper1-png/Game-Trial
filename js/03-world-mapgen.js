@@ -77,6 +77,9 @@ const CLIM_NEW = (() => { try { const j = params.get('join'), v = j && localStor
 // volcanoes (v102): home maps made from now on (VOLC_NEW) have them in the land itself (volcGen); a game saved before keeps
 // its land as it was (owner: "don't bother with worlds already playing"). A friend joining is told the host's ('hello').
 const VOLC_NEW = (() => { try { const j = params.get('join'), v = j && localStorage.getItem('gt-volc-' + j); if (j && v != null) return v === '1'; } catch (e) { /* storage blocked */ } return RESUME ? !!RESUME.volcMap : true; })();
+// (1.58) maps made from now on (DUMB_NEW): you start anywhere on the globe, the dumb nations (grey) are there, and the real
+// nations start further from you. A game saved before keeps its old map; a friend joining is told by the host (as VOLC_NEW).
+const DUMB_NEW = (() => { try { const j = params.get('join'), v = j && localStorage.getItem('gt-dumb-' + j); if (j && v != null) return v === '1'; } catch (e) { /* storage blocked */ } return LAB_ID ? LAB_ID === 'dumb' : RESUME ? !!RESUME.dumbMap : true; })();   // (the test lab: only in its own lab)
 let VEG = null;                                    // home's biome inside grassland, new maps only (VEG_NAME); null on older maps
 let oceanDist = new Uint8Array(N);
 let iceT = new Float32Array(N);          // 0 = inner face of the ice wall, 1 = outer edge
@@ -258,7 +261,25 @@ function chooseSpawn() {
     }
     if (bestScore > 0.85) break;
   }
+  if (DUMB_NEW) return chooseSpawnAnywhere() || best;
   return best;
+}
+// (1.58, owner: "start in a random part of the globe instead of always spawning in the middle") a good grassy spot anywhere
+// on the disk, picked at random among the good ones (its own random numbers, so the rest of the map is made as before)
+function chooseSpawnAnywhere() {
+  const r = mulberry32(Math.floor(hash2(SEED, 5, 7771) * 4294967296)), good = [];
+  let best = null, bestScore = -1;
+  for (let t = 0; t < 6000; t++) {
+    const a = r() * Math.PI * 2, rr = Math.sqrt(r()) * DISK.R * 0.85;
+    const x = Math.round(DISK.cx + Math.cos(a) * rr), y = Math.round(DISK.cy + Math.sin(a) * rr);
+    if (x < 30 || y < 30 || x >= W - 30 || y >= H - 30 || biome[idx(x, y)] !== GRASS) continue;
+    let grass = 0, tot = 0;
+    for (let dy = -12; dy <= 12; dy += 2) for (let dx = -12; dx <= 12; dx += 2) { if (dx * dx + dy * dy > 144) continue; tot++; if (biome[idx(x + dx, y + dy)] === GRASS) grass++; }
+    const score = grass / tot - (VEG && VEG_HARSH[VEG[idx(x, y)]] ? 0.3 : 0) - (VGEN.some(V => Math.hypot(V.cx - x, V.cy - y) < V.R * 2.6 + 6) ? 0.5 : 0);
+    if (score > 0.85) good.push({ x, y });
+    if (score > bestScore) { bestScore = score; best = { x, y }; }
+  }
+  return good.length ? good[(r() * good.length) | 0] : best;
 }
 
 function growBlob(sx, sy, n, ok) {

@@ -97,6 +97,35 @@ function setInsignia(C, hex, sign, name) {
 }
 let flagKey = '';
 
+// (1.58, owner 2026-12-11) a nation's outline says where it stands with you: green your allies, blue those you have a
+// duty to protect (your protectorates and vassals, those whose independence you guarantee, defence-pact partners), red
+// anyone at war with you or your allies. Others keep their own colour (the dumb nations a dark grey line).
+const NMARK_RGB = [null, [60, 200, 90], [70, 140, 245], [230, 50, 50]];
+function nationMark(n) {
+  if (!n || !n.alive) return 0;
+  const al = allianceOf('P');
+  if (n.hostile || (al && al.members.some(m => m !== 'P' && m !== n.id && atWar(n.id, m)))) return 3;
+  if (allied('P', n.id)) return 1;
+  const pr = protOf(n.id);
+  if ((pr && pr.r === 'P') || treaty('guarantee', n.id) || treaty('defense', n.id)) return 2;
+  return 0;
+}
+// once a second, from the drawing: a nation whose outline changed is repainted on the world on screen
+const NMARK = { at: 0, painted: [] };
+function nationMarks() {
+  const now = performance.now();
+  if (now - NMARK.at < 1000 || !game.nations.length) return;
+  NMARK.at = now;
+  let changed = null;
+  for (const n of game.nations) { const m = nationMark(n); n._mk = m; }
+  const was = NMARK.painted[WORLD] || [];
+  for (const n of game.nations) if ((was[n.id] || 0) !== n._mk) (changed || (changed = new Set())).add(n.id + 1);
+  NMARK.painted[WORLD] = game.nations.map(n => n._mk);
+  if (!changed || !fillLayer.img) return;
+  const lv = landVer;
+  for (let t = 0; t < N; t++) if (!owner[t] && changed.has(aiOf[t])) paintTerr(t);
+  landVer = lv;                                    // (only the picture changed, not who holds the land)
+}
 function paintTerr(i) {
   landVer++;                                       // (every change of who holds a tile is repainted: see landVer)
   if (!fillLayer.img) return;                      // (1.57) this world's pictures are put away: they are painted whole when it is seen again
@@ -106,14 +135,18 @@ function paintTerr(i) {
   if (!owner[i]) {
     const a = aiOf[i];
     if (!a) { f[o + 3] = 0; b[o + 3] = 0; return; }
-    const col = game.nations[a - 1].col;
+    const nn = game.nations[a - 1], col = nn.col;
     let edge = false;
     for (const [dx, dy] of DIRS4) {
       const nx = x + dx, ny = y + dy;
       if (!inb(nx, ny) || aiOf[idx(nx, ny)] !== a) { edge = true; break; }
     }
     f[o] = col[0]; f[o + 1] = col[1]; f[o + 2] = col[2]; f[o + 3] = 78;
-    if (edge) { b[o] = col[0] * 0.75; b[o + 1] = col[1] * 0.75; b[o + 2] = col[2] * 0.75; b[o + 3] = 235; } else b[o + 3] = 0;
+    if (edge) {
+      const mk = NMARK_RGB[nn._mk || 0], k = nn.dumb ? CFG.dumb.edge : 0.75;   // (1.58) ally / protected / enemy outline; a dark line round each dumb nation
+      if (mk) { b[o] = mk[0]; b[o + 1] = mk[1]; b[o + 2] = mk[2]; } else { b[o] = col[0] * k; b[o + 1] = col[1] * k; b[o + 2] = col[2] * k; }
+      b[o + 3] = 235;
+    } else b[o + 3] = 0;
     return;
   }
   let border = false;

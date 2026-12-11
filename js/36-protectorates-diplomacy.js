@@ -20,7 +20,7 @@ function sidePower(id) {
 const powerRatio = (a, b) => { const A = sidePower(a), B = sidePower(b); return Math.sqrt((A.army / B.army) * (A.folk / B.folk)); };
 // how well liked a side is by everyone else (average opinion of the other nations, -100..100)
 function popularity(id) {
-  const others = game.nations.filter(m => m.alive && m.tiles && m.id !== id);
+  const others = game.nations.filter(m => m.alive && m.tiles && m.id !== id && !m.dumb);   // (1.58: the dumb nations have no opinions)
   return others.length ? others.reduce((a, m) => a + getOp(id, m.id), 0) / others.length : 0;
 }
 

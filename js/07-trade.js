@@ -285,7 +285,7 @@ function mktPrices() {
   mktAt = game.time;
   const S = {}, D = {};
   for (const r of RESOURCES) { S[r] = 0; D[r] = 0; }
-  for (const n of game.nations) if (n.alive && n.tiles && n.stock) for (const r of RESOURCES) { S[r] += natHave(n, r); D[r] += natWant(n, r); }
+  for (const n of game.nations) if (n.alive && n.tiles && n.stock && !n.dumb) for (const r of RESOURCES) { S[r] += natHave(n, r); D[r] += natWant(n, r); }
   onWorld(0, () => { for (const c of game.countries) if (c.alive && c.tiles) for (const r of RESOURCES) { S[r] += Math.max(0, c.res[r] || 0); D[r] += ((c.store && c.store[r]) || 0) * TRADE.hold; } });
   const v = {};
   for (const r of RESOURCES) v[r] = r === 'gold' ? 1 : PRICE[r] / PRICE.gold * Math.pow((D[r] + 1) / (S[r] + 1), TRADE.e);
@@ -295,7 +295,7 @@ const mktPrice = r => mktPrices()[r] || 1;
 const mktValue = box => { let v = 0; for (const r in box || {}) v += (box[r] || 0) * mktPrice(r); return v; };
 // prices to you rise when you're at war with most of the other nations (owner: "price gouged")
 function gouge(n) {
-  const others = game.nations.filter(m => m.alive && m.tiles && m !== n && !m.human);
+  const others = game.nations.filter(m => m.alive && m.tiles && m !== n && !m.human && !m.dumb);
   if (!others.length) return 1;
   const share = others.filter(m => m.hostile).length / others.length;
   return share <= TRADE.gougeFrom ? 1 : 1 + (share - TRADE.gougeFrom) / (1 - TRADE.gougeFrom) * (TRADE.gougeMax - 1);
@@ -315,7 +315,7 @@ function tradeC() {
   if (!WORLD) return activeCountry();
   return onWorld(0, () => game.countries.filter(c => c.alive && c.tiles).sort((a, b) => b.tiles - a.tiles)[0] || null);
 }
-const tradeNations = () => game.nations.filter(n => n.alive && n.tiles && (isKnown(n) || (typeof TR !== 'undefined' && TR.p === n.id)));   // (v94: discovered ones, or one whose counter-offer you are answering)
+const tradeNations = () => game.nations.filter(n => n.alive && n.tiles && !n.dumb && (isKnown(n) || (typeof TR !== 'undefined' && TR.p === n.id)));   // (v94: discovered ones, or one whose counter-offer you are answering)
 
 // ---------- a nation weighs a deal: { accept, why } (and a counter-offer in gold when it would do it for more) ----------
 // offer = { give: { res, towns }, ask: { res, towns } } (give = what you give)

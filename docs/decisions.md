@@ -1883,3 +1883,25 @@ every idea. **Answers so far:**
   planet's map is now home's size, about 35 MB however small the planet), and planets with nothing of the players' kept
   only as their saved summary until visited.
 
+## The dumb nations, outlines and a random start (2026-12-11, 1.58)
+- Owner's request: "npc players – they do not think, negotiate or trade – they can only develop their own territory, and
+  wage war. All of their territories are grey. They can also be called **the dumb AIs or dumb NPCs** … I want a bunch of
+  them to take up large swaths of the world (… meet other players that look a bit intimidating …, and keep things
+  interesting in the early game stages until you meet the real AI players)", "while not diminishing the regular AIs in
+  quality or number. The regular AIs will still have colors."
+- Answers: (1) **12 of them** ("go ahead"), size **(b): about a tenth of the land in all**, about 3,500 tiles each (the
+  AI's first suggestion of "2–3× a real nation and a third of the land" didn't add up; asked again); (2) nearer you;
+  **"real nations can be moved a bit farther out as well"**; **"the player [should] start in a random part of the globe
+  … instead of always spawning in the middle"**; (3) **(b) wars now and then that fizzle out by themselves**; (4)
+  research at **60% speed** (owner's number); (5) **a clear dark line** between them; (6) **outlines: green allies; "anyone
+  you have a responsibility to protect is outlined in blue, anyone that is waging war against you or your allies is
+  outlined in red"** (the AI's reading, stated to the owner: blue = your protectorates and vassals, those whose
+  independence you guarantee, defence-pact partners); (7) new maps only; on Peaceful they build but never attack ("👍");
+  growth: up to the nations' 5,000 tiles ("good").
+- *AI's choices:* no diplomacy or trade with them (a card with Attack instead); no opinions, alliances, offers or trade
+  among nations either; wars: 0.4% a think (every 2 s) while touching you, 2% every 6 s against a reachable nation,
+  each war 3–6 minutes; a real nation attacks a dumb one at half its usual rate; their pers "Mindless"; names "the …
+  Hordes / Clans / Tribes / Marauders / Warbands", "the Wilds of …"; placed 100–420 tiles from you, 95 apart, keeping 70
+  tiles clear round your start; real nations at least 200 tiles from you (relaxed if the map has no room); 3–8 towns
+  each. A friend in Rivals never gets a dumb nation. The test lab's other pages keep maps without them.
+

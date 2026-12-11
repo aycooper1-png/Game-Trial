@@ -354,6 +354,22 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
   - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
     switched off in turn: what it costs).
+- **1.58 (the dumb nations, outlines, random start):**
+  - *Map:* `DUMB_NEW` (`js/03-world-mapgen.js`; saved as `dumbMap`; a joining friend learns it from the host's `hello`,
+    localStorage `gt-dumb-<code>`; in the lab only for `?lab=dumb`). `chooseSpawnAnywhere()` (own random numbers, so the
+    rest of the map is made the same) when `DUMB_NEW`. `spawnNations`: real nations at least `CFG.dumb.realFar` from
+    you, then `spawnDumb(centers)` (own random numbers): the land nearest a centre with a ragged edge, `CFG.dumb.tiles`.
+  - *The nations:* `n.dumb` (set when made; the pers id `'dumb'` is saved with the nation), `isDumb`, `talks`,
+    `dumbMind`, `DUMB_FORMS`. `aiThink`: a dumb one declares war on you at `CFG.dumb.warChance` a think and its war ends
+    after `n.warLen` (`warLen` range) unless a raid is out. `aiRelations` hands pairs with a dumb nation to
+    `dumbPair(A, B, war, touch)` (wars start and end; end times in `game.dumbWars`, not saved: set again lazily).
+    Left out of: `driftOpinions`, `aiOffers`, `knownNations`, `tradeNations`, the market's supply and demand, gouging,
+    `popularity`, the C.A.I.S.'s trades, `mpPickNation`, `labNear`. `openDiplomacy` shows `dumbCard(n)` instead; the
+    at-war tap has no Talk for them. Research: `pers.research` 0.6.
+  - *Outlines:* `NMARK_RGB`, `nationMark(n)` (3 red: at war with you or an ally of yours; 1 green: allied; 2 blue: your
+    protectorate, `treaty('guarantee')`, `treaty('defense')`), `nationMarks()` (from `render0`, once a second: `n._mk`,
+    and a nation whose mark changed is repainted on the world on screen; `NMARK.painted[world]`). `paintTerr` uses the
+    mark for a nation's edge, else its colour × 0.75 (dumb: × `CFG.dumb.edge`).
 - **1.57 (dozens of planets; owner's answers in decisions, "Dozens of planets"):**
   - *Stepping:* `tickAll` runs home (`tick(dt, true)`) then `stepPlanets(dt, was)`: `JUMP` (`perStep` 1, `most` 20,
     `quiet` 20), `jumpAcc[w]` (time waiting), `jumpN`, `planetBusy(w)` (a living domain with tiles there),

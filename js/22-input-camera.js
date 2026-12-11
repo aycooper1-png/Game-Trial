@@ -172,7 +172,7 @@ function enemyTap(n, t) {
   tapChoiceClose();
   const el = document.createElement('div'); el.id = 'tapchoice';
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0), send = Math.floor(avail * game.troopPct / 100);
-  el.innerHTML = `<div class="tc-t">${n.full} · at war</div><div class="tc-b"><button class="danger" data-a="attack">⚔ Attack<small>${send >= 1 ? fmtNum(send) + ' troops' : 'no troops ready'}</small></button><button data-a="talk">💬 Talk<small>diplomacy</small></button></div>`;
+  el.innerHTML = `<div class="tc-t">${n.full} · at war</div><div class="tc-b"><button class="danger" data-a="attack">⚔ Attack<small>${send >= 1 ? fmtNum(send) + ' troops' : 'no troops ready'}</small></button>${n.dumb ? '' : '<button data-a="talk">💬 Talk<small>diplomacy</small></button>'}</div>`;
   document.body.appendChild(el);
   const w = el.offsetWidth, h = el.offsetHeight;
   el.style.left = clamp(mouse.x - w / 2, 6, innerWidth - w - 6) + 'px';

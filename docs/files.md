@@ -12,6 +12,7 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `js/41-dispatch.js` | (v104) The haulers' dispatcher: each territory's jobs to its nearest free hauler; idle haulers spread out (`docs/code-map.md`, "The haulers' dispatcher"). |
 | `js/42-storage-sales.js` | (v104) Full stores stop the work; Sell excess (lots to the nations, rockets home from other worlds); the resource card (`docs/code-map.md`, "Full stores, storage buildings, selling"). |
 | `js/43-updates.js` | (v105) The in-game update log (`UPDATES`: every version, its date, one sentence; **every update adds its line**) and the one-time notice of a new update. |
+| `tests/r158dumb.mjs` | (1.58) The dumb nations and the outlines on a new map. |
 | `js/44-relay.js` | (1.57.1) The multiplayer relay: public message services for networks that block direct lines. |
 | `tests/r1571relay.mjs`, `tests/relayserver.cjs` | (1.57.1) Multiplayer through the relay, with a local message service. |
 | `fflate.min.js` | (1.57) A small packing library (MIT), loaded before the game's code: packs a very big save (`packSave`). Used by `save.html` too. **Do not edit.** |

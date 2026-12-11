@@ -4,6 +4,10 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **1.58, the dumb nations:** never played through a long game: how often they attack (0.4% every 2 s while touching you),
+  how long their wars last (3–6 minutes) and how strong they feel are first guesses. Their grey is light over pale
+  ground (deserts, ice). Real nations start at least 200 tiles from you, so they may be fewer near you than before. Not
+  checked on a real iPhone. Multiplayer: the host's map decides; both two-tab tests (r17mp) pass on new maps with them.
 - **1.57.1, the relay:** tested only with a local message service of the same kind (two tabs, both modes, reloads); the
   three public services can't be reached from the AI's sandbox, so it is **not yet confirmed on real devices**. Public
   test services promise nothing (they may limit or drop busy rooms); big co-op snapshots (a large realm, every 2 s) go

@@ -4,6 +4,16 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.58 (v114, 2026-12-11): the dumb nations, outlines, a random start
+- New maps: 12 grey "dumb" nations, each about 3,500 tiles (about a tenth of the land in all), nearer you than the 10 real
+  nations (which start further out). They only build up their land and fight: no talking, trading or deals (tap their
+  land: a short card with Attack). They pick fights now and then, and each war fizzles out by itself after 3–6 minutes.
+  Their research runs at 60%.
+- You start in a random part of the globe on new maps, not always near the middle.
+- Nations' outlines: green your allies, blue those you protect (protectorates, vassals, guarantees, defence pacts), red
+  anyone at war with you or your allies.
+- Saved games keep their old maps. A new test lab: Dumb nations and outlines.
+
 ## 1.57.1 (v113, 2026-12-11): multiplayer on any network
 - When the two devices can't connect directly (mobile data, many workplace and school networks), the game now passes
   everything through free public relay services after about 10 seconds. Nothing to set up: the code or link as before.
