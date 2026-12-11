@@ -1849,3 +1849,29 @@ every idea. **Answers so far:**
   middle zoom 89 → 44 ms, zoom 3 30 → 20 ms, panning at zoom 1 78 → 60 ms; game steps about 10% quicker on average and the
   worst steps shorter (100 → 60–75 ms). What was done: `docs/code-map.md`, "Speed, 1.56".
 
+## Dozens of planets (2026-12-10, 1.57)
+- Owner: make sure play stays smooth "once people are on dozens of planets with large settlements", ahead of the big
+  aliens-and-galaxy update. "Worlds" meant **planets within one game** (owner: "No multiple saved files for the time
+  being, when I said worlds I was referring to planets"): there is still **one save**.
+- Answers: (1) **"do exactly what you suggest"**: a planet where a player has land, when nobody is looking at it, runs in
+  **bigger jumps**; a planet with nothing of the players' on it runs as a **summary** (built now as rare jumps, see below);
+  (2) a short pause on arriving at a planet is all right "if necessary", but **minimise it**; (3) **do it now**, and what
+  can only be done later, later.
+- Built (AI's numbers): home and the planet on screen (and the other player's in multiplayer) run every moment; other
+  planets with a player's land take turns, about **1 per moment** (`JUMP.perStep`), each jump at most **20 moments
+  (1 s)** (`JUMP.most`); planets with nothing of the players' run once every **20 moments** (`JUMP.quiet`). Home always
+  runs every moment because it carries the whole game (research, nations, space). Pictures of planets not among the last
+  **3 seen** (`PICS.keep`) are put away and painted again on arrival (about 0.1 s measured); a planet followed in the sky is
+  painted ahead. A save bigger than **1,000,000 characters** (`SAVE_PACK_AT`) is packed (about 6× smaller); a save that
+  took over **0.25 s** is made every **60 s** instead of 20 (still on leaving the page).
+- What differs from before: on a planet nobody watches, things that happen once per moment rather than per second (boats
+  and trains topping up while in port) happen less often, so goods and people move in slightly bigger bites there; the
+  home game itself plays exactly as before (`perf_eq.mjs`: IDENTICAL on `owner-dec06`; on `owner-lag` only the Moon and
+  Aries differ, as expected).
+- Measured on 30 test planets, each a copy of the owner's whole realm (`tests/perf_planets.mjs`; this machine): a game
+  step 135 → 39 ms, memory 1.7 → 1.5 GB of script memory plus about 360 MB of pictures freed, the save from "could not be
+  saved" to 2.4 million characters (packed); 8 such planets save in 0.7 million.
+- **Later, with the galaxy update** (`docs/open-items.md`): map size by planet size (the biggest memory saving: every
+  planet's map is now home's size, about 35 MB however small the planet), and planets with nothing of the players' kept
+  only as their saved summary until visited.
+

@@ -92,6 +92,11 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the test; the nearest settlement equals a look at all of them; a reused land count always equals a full one through
     a minute of shelling and building; a changed tile forces a full count; each world's building index matches a full
     scan across world swaps; the still picture of the route lines follows a new route; off-screen labels aren't drawn).
+    1.57: `perf_planets.mjs <fixture> [planets] [port] [steps]` (adds test planets, each a copy of the home realm: ms per
+    step, memory, switching, the save packed and loaded back; `PROF=1` splits home and planet steps, `CPU=1` writes
+    /tmp/planets.cpuprofile); `r157planets.mjs` (against the published code on 8766: the Moon and Aries drawn the same
+    after their pictures were put away, `JP="PICS.keep = 1"` forces it; colonies carry on). `r63water` now sets
+    `JUMP.most = 1` for its water check (a colony's people can arrive by train a moment earlier or later in jumps).
     Tools for speed work: `perf_eq.mjs` (old vs new, prints IDENTICAL or the differences), `perf_vis.mjs` (1.56: old vs
     new pictures at several zooms; run it old against old first to see the natural noise of moving vehicles: set
     `NEWPORT=8766`), `perf_spikes.mjs` (1.56: which parts make the long steps) and `perf_bench.mjs`

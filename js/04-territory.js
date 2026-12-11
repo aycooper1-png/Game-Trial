@@ -22,7 +22,7 @@ function markDirty(L, x, y) {
   if (y < L.y0) L.y0 = y; if (y > L.y1) L.y1 = y;
 }
 function flushLayer(L) {
-  if (!L.dirty) return;
+  if (!L.dirty || !L.img) return;
   L.g.putImageData(L.img, 0, 0, L.x0, L.y0, L.x1 - L.x0 + 1, L.y1 - L.y0 + 1);
   L.dirty = false;
 }
@@ -99,6 +99,7 @@ let flagKey = '';
 
 function paintTerr(i) {
   landVer++;                                       // (every change of who holds a tile is repainted: see landVer)
+  if (!fillLayer.img) return;                      // (1.57) this world's pictures are put away: they are painted whole when it is seen again
   const o = i * 4, f = fillLayer.img.data, b = borderLayer.img.data;
   const x = i % W, y = (i / W) | 0;
   markDirty(fillLayer, x, y); markDirty(borderLayer, x, y);

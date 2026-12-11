@@ -75,7 +75,10 @@ function start() {
   if (LAB) noSave = true;                          // the test lab never saves (v96)
   initUI();
   if (MP.role) mpStart();
-  setInterval(saveGame, 20000);                   // every 20 s (v89: was 10; each save writes the whole realm, a noticeable pause on a phone in a big game)
+  // every 20 s (v89: was 10; each save writes the whole realm, a noticeable pause on a phone in a big game); (1.57) a realm
+  // so big that a save takes over a quarter of a second (dozens of planets) saves every minute instead (AI's numbers;
+  // it still saves whenever the page is hidden or closed)
+  setInterval(() => { if (SAVE_T.ms > 250 && performance.now() - SAVE_T.at < 59000) return; saveGame(); }, 20000);
   window.addEventListener('beforeunload', saveGame);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
   window.__game.genMs = Math.round(performance.now() - t0);

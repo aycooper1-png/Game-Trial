@@ -66,6 +66,7 @@ function mpBusy() {
 }
 function mpSend(msg) {
   if (!mpOpen()) return false;
+  if (msg && typeof msg === 'object') msg.vw = viewW;   // (1.57) which planet this player is looking at
   try { MP.conn.send(JSON.stringify(msg)); LINK.tx = performance.now(); return true; } catch (e) { console.warn('mp send', e); return false; }
 }
 function mpOnData(d, c) {
@@ -74,6 +75,7 @@ function mpOnData(d, c) {
   if (!LINK.up) mpUp();
   let m;
   try { m = typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { console.warn('mp message', e); return; }
+  if (m && typeof m.vw === 'number') MP.peerWorld = m.vw;   // (1.57) the other player's planet runs every moment
   if (!m || m.t === 'ping') return;
   try { mpOnMsg(m); } catch (e) { console.warn('mp message', m.t, e); }
 }

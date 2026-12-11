@@ -6,7 +6,7 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 **Working on the game (people or AI):** start with [CLAUDE.md](CLAUDE.md) (also at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md). It says how to handle a request, which notes to read, how the code is organised, how to test and publish, and the design decisions already made. The rules live there only, so they never disagree.
 
-The game works on phones as well as on desktops. It autosaves in your browser every 20 seconds (and whenever you leave the page). Add `?seed=123` to the address to play a specific map.
+The game works on phones as well as on desktops. It autosaves in your browser every 20 seconds (and whenever you leave the page; a very big game, with dozens of busy planets, is packed and saved every minute). Add `?seed=123` to the address to play a specific map.
 
 **Contents.** For players: [Controls](#controls) · [What's in the game](#whats-new-compared-with-the-original-prototype) ·
 [Game modes](#game-modes) · [Multiplayer](#multiplayer) · [Sending your game](#sending-your-game-to-someone) ·
@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.56**, build v111).
+stand. It was checked against the code on 2026-12-03 (game version **1.57**, build v112).
 
 **Every link**
 
@@ -44,7 +44,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.56**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-10, 1.56 / build v111)**
+**Where things stand (2026-12-10, 1.57 / build v112)**
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -57,7 +57,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.56**, bui
   players in Rivals, **v93 lets you offer your own surrender** (tribute, tributaries, vassal states, total surrender with
   concealed territory, between the two players too), **v94 the haze and Explore** (discover nations before dealing with
   them; telescopes show other worlds' territories grey), **v95 fixed walls vanishing on every reload** (they weren't saved
-  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update; v106: its lines rewritten short and friendly, like an advert (owner); 1.54.2 (v107): version names big.normal.small; 1.54.3 (v108): porters the old way until Radio, research automatic again with an I choose switch. 1.55.1 (v110): Next domain button removed. 1.56 (v111): less lag, the same game (the map draws about twice as fast zoomed out and at middle zoom; fewer long steps). 1.55 (v109): the simpler controls (see "Simpler controls" below), built after a three-draft review. After it, the tech tree page was made compact (2–3
+  since v82), **v96 added the test lab** (lab.html: each feature on its own; bug reports to GitHub, label `lab-bug`), **v97 water and rocket fuel** (water on dry worlds, ice melters, water recyclers, rocket fuel hauled to the pads' own stores), notices that fade by importance, and disasters that look better (great quakes reshape the land); v98: Aries needs water until it is 85% terraformed; v99: the Build menu by kind; v100: a shorter top bar on phones; v101: the v97 volcano discs that covered the map removed; v102: volcanoes in the land on new worlds; v103: 57 drawings redrawn after a graphics review by an AI committee (the owner picked them from a side-by-side page); **v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job, idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, and Sell excess**; **v105: the update log in the game** (📜 in the Command menu) with a one-time notice after each update; v106: its lines rewritten short and friendly, like an advert (owner); 1.54.2 (v107): version names big.normal.small; 1.54.3 (v108): porters the old way until Radio, research automatic again with an I choose switch. 1.55.1 (v110): Next domain button removed. 1.56 (v111): less lag, the same game (the map draws about twice as fast zoomed out and at middle zoom; fewer long steps). 1.57 (v112): ready for dozens of planets (planets nobody watches run in jumps, their pictures put away, very big saves packed). 1.55 (v109): the simpler controls (see "Simpler controls" below), built after a three-draft review. After it, the tech tree page was made compact (2–3
   technologies side by side, find / jump / zoom; the game unchanged).
 - **Waiting on the owner:** the questions about the next big projects (the yellow technologies, the other aliens in the
   game, the orbital docking station, reaching galaxy worlds): see [docs/open-questions.md](docs/open-questions.md).

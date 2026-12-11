@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-10 (v111 = **1.56**: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+Last updated: 2026-12-10 (v112 = **1.57**: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
 thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
 short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
 itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
@@ -239,6 +239,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | `js/01-config.js` … `js/43-updates.js`, `game.js` | **The game's code**, about 28,700 lines of plain JavaScript in 43 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
+| `fflate.min.js` | Bundled packing library (1.57): packs a very big save. **Do not edit.** |
 | `sounds/` | The game's sounds, cut from the owner's own recording. |
 | `save.html` | **Send my game**: packs the saved game into a link or a file, and opens one someone sent (no game code). |
 | `aliens.html`, `aliens-art.js`, `aliens/` | The alien designs (approved, parked) and their plain copy for AIs (`tools/render-aliens.mjs`). |
@@ -455,6 +456,9 @@ is a reminder, not a replacement: before changing a system, read its sections in
   gold and power row (v100, owner approved from a picture): no text made smaller.
 
 **Speed work** (decisions: rounds 24, 27; round 30 part 2)
+- **Planets (1.57, owner; decisions: "Dozens of planets")**: home and the planet on screen (and the other player's) run every
+  moment; other planets with a player's land run in staggered jumps (at most 1 s), planets with nothing of the players' every
+  second; pictures kept for the last 3 planets seen; one save, packed when over 1 M characters. Later: map size by planet size.
 - Speed work must not sacrifice any game mechanics (owner, round 24); 1.56 (owner: "minimize lag … not changing gameplay at all") followed it: `tests/perf_vis.mjs` also compares the pictures. It is checked to leave the game the same
   (`tests/perf_eq.mjs`, `node tests/check.mjs --compare`); any change in how the game plays is reported to the owner.
 

@@ -7,6 +7,8 @@
 // ======================================================================
 let terrainCanvas = document.createElement('canvas');
 let terrainCtx = null;
+let terrVer = 0;                                   // (1.57) this world's land picture changed (a tile repainted)
+let picsOff = false;                               // (1.57) this world's pictures are put away (see PICS in 20-worlds.js)
 const SHALLOW = [96, 152, 192], DEEP_SEA = [55, 108, 158];
 const GR_LO = [166, 199, 122], GR_HI = [182, 194, 132], HILL = [212, 192, 148];
 const DS_A = [231, 210, 152], DS_B = [212, 186, 124];
@@ -72,6 +74,7 @@ function paintTerrain() {
 const px1 = typeof ImageData !== 'undefined' ? new ImageData(1, 1) : null;
 function repaintTile(i) {
   landVer++;                                       // (the ground changed: see landVer)
+  terrVer++;
   if (!terrainCtx || !px1) return;
   const c = tileColor(i);
   px1.data[0] = c[0]; px1.data[1] = c[1]; px1.data[2] = c[2]; px1.data[3] = 255;

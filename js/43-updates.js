@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.57', '2026-12-10', 'Room for an empire among the stars: dozens of busy planets now run smoothly, and even giant realms still save.', 112],
   ['1.56', '2026-12-10', 'Less lag! The map glides more smoothly and big wars stutter less: same game, just quicker on its feet.', 111],
   ['1.55.1', '2026-12-10', 'Tidier corner: the Next domain button is gone. Just tap one of your domains to jump to it.', 110],
   ['1.55', '2026-12-10', 'Simpler controls! Just tap the map to expand, explore or attack, plus a tidy ☰ menu, clearer building cards, diplomacy in tabs, easy Buy and Sell, and a cleaner top bar.', 109],

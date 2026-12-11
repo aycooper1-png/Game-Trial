@@ -25,7 +25,7 @@ function stashWorld() {
   const d = worldData[WORLD] || (worldData[WORLD] = {});
   Object.assign(d, { elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
-    netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer });
+    netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer, picsOff, terrVer });
   d.g = {};
   for (const k of GAME_KEYS) d.g[k] = game[k];
 }
@@ -35,7 +35,7 @@ function useWorld(w) {
   const d = worldData[w];
   ({ elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
-    netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer } = d);
+    netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer, picsOff, terrVer } = d);
   for (const k of GAME_KEYS) game[k] = d.g[k];
   WORLD = w;                                       // (the building indexes and the link graph are kept per world: nothing to throw away)
   DISK.R = DISK_R0 * shrinkOf(w);                  // each world's own size (the Moon is smaller)
@@ -44,6 +44,64 @@ function useWorld(w) {
 // how big a world's map is against your home world's (owner, 2026-12-01: the Moon shrinks halfway to its planned size
 // now, 0.83 of home's width; the rest waits until the galaxy's worlds can be reached)
 const shrinkOf = w => (WORLDS[w] && WORLDS[w].shrink) || 1;
+// ---------- (1.57) the pictures of planets nobody is looking at are put away ----------
+// Each planet's map is three full-size pictures (the land, the territory tint, the borders): about 20 MB, and a
+// phone's browser allows only so much of that. They are kept for the planet on screen and the last few seen (PICS.keep,
+// AI's number); the others are put away and painted again when the planet is next seen. A planet you are heading to
+// (followed in the sky) is painted ahead, a slice per frame, so the arrival is quick (owner: "minimize that wait").
+const PICS = { keep: 3, recent: [], job: null };
+const picsWanted = w => w === viewW || PICS.recent.includes(w) || (!PICS.recent.length && !w);
+// the world in hand: paint its land and its territory layers whole
+function paintPictures() {
+  const job = PICS.job && PICS.job.w === WORLD && PICS.job.y >= H && PICS.job.v === terrVer ? PICS.job : null;
+  if (job) { terrainCanvas.width = W; terrainCanvas.height = H; terrainCtx = terrainCanvas.getContext('2d'); terrainCtx.putImageData(job.img, 0, 0); }
+  else paintTerrain();
+  PICS.job = null;
+  for (const L of [fillLayer, borderLayer]) {
+    if (L.c.width !== W) { L.c.width = W; L.c.height = H; }
+    if (!L.img) L.img = L.g.createImageData(W, H); else L.img.data.fill(0);
+  }
+  const lv = landVer;
+  for (let t = 0; t < N; t++) if (owner[t] || aiOf[t]) paintTerr(t);
+  landVer = lv + 1;                                // (the pictures changed, the land didn't: one step of landVer, not one per tile)
+  markDirty(fillLayer, 0, 0); markDirty(fillLayer, W - 1, H - 1); markDirty(borderLayer, 0, 0); markDirty(borderLayer, W - 1, H - 1);
+  picsOff = false;
+}
+// the world in hand: free its pictures (what they show stays in the world's own data)
+function putPicturesAway() {
+  terrainCanvas.width = terrainCanvas.height = 0; terrainCtx = null;
+  for (const L of [fillLayer, borderLayer]) { L.c.width = L.c.height = 0; L.img = null; L.dirty = false; }
+  if (typeof FOGC !== 'undefined') FOGC.blur[WORLD] = null;
+  picsOff = true;
+}
+// called as the map is drawn: the planet on screen has its pictures; only the last few seen keep theirs
+function picsUse() {
+  if (PICS.recent[0] === WORLD && !picsOff) return;
+  if (picsOff) paintPictures();
+  PICS.recent = [WORLD].concat(PICS.recent.filter(w => w !== WORLD)).slice(0, PICS.keep);
+  for (let w = 0; w < WORLDS.length; w++) if (w !== WORLD && worldData[w] && !worldData[w].picsOff && !PICS.recent.includes(w)) onWorld(w, putPicturesAway);
+}
+// a planet followed in the sky, likely to be visited: its land painted ahead, a band of rows per frame
+function picsAhead(w) {
+  if (w === WORLD || !worldData[w] || !worldData[w].picsOff) return;
+  let J = PICS.job;
+  if (!J || J.w !== w) J = PICS.job = { w, y: 0, img: new ImageData(W, H), v: -1 };
+  if (J.y >= H) return;
+  const t0 = performance.now();
+  onWorld(w, () => {
+    if (J.y === 0) J.v = terrVer;
+    if (J.v !== terrVer) { J.y = 0; J.v = terrVer; }   // the ground there changed meanwhile: start again
+    const d = J.img.data;
+    while (J.y < H && performance.now() - t0 < 4) {
+      for (let x = 0, i = J.y * W; x < W; x++, i++) {
+        const o = i * 4;
+        if (biome[i] === VOID) { d[o + 3] = 0; continue; }
+        const c = tileColor(i); d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
+      }
+      J.y++;
+    }
+  });
+}
 // do something on another world, then come back
 function onWorld(w, fn) {
   const was = WORLD;
@@ -65,7 +123,7 @@ function genWorld(w) {
   NET = new Uint8Array(N); DEFM = new Uint8Array(N); WBLK = new Uint8Array(N); WSIDE = new Uint8Array(N); wallSig = ''; bridgeAt = new Uint8Array(N); bridgeEnd = new Uint8Array(N);
   deposits = []; frontier = new Set(); roads = []; roadsDirty = true; roadsAt = -9; graphNet = null; lastSettlements = -1; graphCache = null; graphStamp = -1;
   planCache = { key: null, val: null }; netTimer = landTimer = aiTimer = aiFireTimer = supplyTimer = transferTimer = defendTimer = terraTimer = invTimer = repTimer = aiTimer2 = 0;   // every world keeps its own clocks (a shared one gave each job to one world only)
-  terrainCanvas = document.createElement('canvas'); terrainCtx = null; fillLayer = makeLayer(); borderLayer = makeLayer();
+  terrainCanvas = document.createElement('canvas'); terrainCtx = null; fillLayer = makeLayer(); borderLayer = makeLayer(); picsOff = false; terrVer = 0;
   Object.assign(game, { countries: [], active: 0, landTiles: 0, ownedCount: 0, buildings: [], links: [], hubs: { road: [], sea: [], rail: [], air: [] },
     pushes: [], expeditions: [], floats: [], cars: [], connects: [], walls: [], puffs: [], hubJobs: [], idleFleet: [], bridges: [], armies: [], attacks: [], missiles: [], blasts: [],
     scorch: [], tracers: [], raids: [], lost: new Map(), lostForts: new Map(), netDirty: true, bldDirty: true, landDirty: false, population: 0, driving: null });
@@ -79,6 +137,7 @@ function genWorld(w) {
   scatterDeposits(P.deps);
   if (shrinkOf(w) < 1) shrinkTerrain(shrinkOf(w));
   paintTerrain();
+  moist = null;                                    // (1.57) only the making of a map reads the moisture: 4 MB less for every planet
   rng = rngWas;
   if (CL.craters.length || CL.landEd.length || CL.deps.length) { stashWorld(); climEdits(w); }   // craters and metal the climate left there
   stashWorld();

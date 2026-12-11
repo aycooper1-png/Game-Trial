@@ -354,6 +354,23 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
   - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
     switched off in turn: what it costs).
+- **1.57 (dozens of planets; owner's answers in decisions, "Dozens of planets"):**
+  - *Stepping:* `tickAll` runs home (`tick(dt, true)`) then `stepPlanets(dt, was)`: `JUMP` (`perStep` 1, `most` 20,
+    `quiet` 20), `jumpAcc[w]` (time waiting), `jumpN`, `planetBusy(w)` (a living domain with tiles there),
+    `watchedPlanet(w, was)` (on screen, or `MP.peerWorld`). Busy unwatched planets step when `(jumpN + w) % K === 0` with
+    `K = clamp(ceil(busy / perStep), 1, most)` and `dt = jumpAcc[w]`. `viewW` is the planet on screen (set in `tickAll`).
+    Multiplayer: every message carries `vw` (`mpSend`), read into `MP.peerWorld` (`mpOnData`).
+  - *Pictures:* `picsOff` and `terrVer` are per-world (in `stashWorld`/`useWorld`). `PICS` (`keep` 3, `recent`, `job`),
+    `picsWanted(w)`, `paintPictures()` (land + both territory layers, whole), `putPicturesAway()` (canvases to 0×0,
+    layer images dropped, `FOGC.blur[w]` cleared), `picsUse()` (from `render0`), `picsAhead(w)` (from `render0` while
+    `cam.follow` is a planet's body: 4 ms of rows a frame into `PICS.job`). `paintTerr` and `flushLayer` do nothing to a
+    layer without its image; `loadGame` paints only a planet that will be seen (`picsWanted`).
+  - *Memory:* `genWorld` sets `moist = null` once a planet is made (only map-making reads it).
+  - *Saving:* `fflate.min.js` (loaded first); `packSave(json)` / `unpackSave(t)` / `readSave(key)` in
+    `js/03-world-mapgen.js` ("Z1", byte count, ":", 15 bits a character from U+0020); `saveGame` packs at or above
+    `SAVE_PACK_AT` (1,000,000) or when the plain save doesn't fit; `SAVED` reads either; `save.html` has `readLocal`.
+    `SAVE_T` (last save's ms and time): the 20 s autosave in `game.js` skips while a save took over 250 ms and the last
+    was under a minute ago.
 - **1.56 (less lag; checked IDENTICAL):**
   - *Settlements:* `drawSettlementPixels` is a `cachedLayer` (`settleLayer`) keyed on the camera and a hash of every
     settlement's tile, `_n`, `_lvl`, age and ruin; the old body is `drawSettlementPixels0`. Its far-zoom dots were drawn

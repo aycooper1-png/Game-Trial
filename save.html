@@ -58,11 +58,21 @@
     <input type="file" id="file" accept=".txt,text/plain,*/*">
   </div>
 </main>
+<script src="fflate.min.js"></script>
 <script>
 'use strict';
 const KEYS = ['game-trial-save-v2'];                 // the single-player save; a multiplayer realm (game-trial-mp-…) if that's all there is
 const LINK_MAX = 60000;                              // characters: WhatsApp won't send a message longer than 65,536
 const $ = id => document.getElementById(id);
+// (1.57) a very big game is kept packed in the browser (the game's own unpackSave, js/03-world-mapgen.js): opened here as text
+function readLocal(key) {
+  const t = localStorage.getItem(key);
+  if (!t || t.slice(0, 2) !== 'Z1') return t;
+  const c = t.indexOf(':'), n = +t.slice(2, c), z = new Uint8Array(n);
+  let acc = 0, bits = 0, k = 0;
+  for (let i = c + 1; i < t.length && k < n; i++) { acc = (acc << 15) | (t.charCodeAt(i) - 0x20); bits += 15; while (bits >= 8 && k < n) { bits -= 8; z[k++] = (acc >> bits) & 0xff; } acc &= (1 << bits) - 1; }
+  return fflate.strFromU8(fflate.inflateSync(z));
+}
 const say = (t, bad) => { $('status').textContent = t; $('status').className = bad ? 'bad' : ''; };
 
 // ---------- packing: gzip when the browser can, then text that survives any message (base64url) ----------
@@ -115,7 +125,7 @@ let found = null, payload = null, link = null;
   if (!key) try { key = Object.keys(localStorage).find(k => k.startsWith('game-trial-mp-')); } catch (e) { /* storage blocked */ }
   if (!key) { $('what').textContent = 'No saved game on this phone (in this browser). If you play from an icon on your home screen, open this page from there instead.'; return; }
   let info = '';
-  try { const sv = JSON.parse(localStorage.getItem(key)); const m = Math.floor((sv.time || 0) / 60); info = ` (${m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'} played)`; } catch (e) { /* just the size then */ }
+  try { const sv = JSON.parse(readLocal(key)); const m = Math.floor((sv.time || 0) / 60); info = ` (${m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'} played)`; } catch (e) { /* just the size then */ }
   found = key;
   $('what').textContent = `Your game is here${info}.`;
   $('make').disabled = false;
@@ -124,7 +134,7 @@ let found = null, payload = null, link = null;
 $('make').addEventListener('click', async () => {
   $('make').disabled = true; say('Packing your game…');
   try {
-    const json = localStorage.getItem(found);
+    const json = readLocal(found);
     payload = await pack(json);
     link = location.href.replace(/#.*$/, '').replace(/save\.html.*$/, 'save.html') + '#' + payload;
     const big = link.length > LINK_MAX;

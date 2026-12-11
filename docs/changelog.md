@@ -4,6 +4,13 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.57 (v112, 2026-12-10): ready for dozens of planets
+- Planets nobody is looking at run in bigger jumps (a few moments at once, at most a second), so many busy planets
+  don't slow the game; the planet on screen (and the other player's, in multiplayer) and home run every moment.
+- The maps of planets you haven't looked at lately are put away and painted again when you arrive (about a tenth of a
+  second; a planet you follow in the sky is painted ahead).
+- A very big game is packed before it is saved, so it still fits the browser's storage; such a game saves every minute.
+
 ## 1.56 (v111, 2026-12-10): less lag
 - The map draws about twice as fast zoomed out and at middle zoom (settlements and roads are kept as ready pictures while
   nothing about them changes; only the part of the land on screen is drawn), and the game's busiest moments stutter less

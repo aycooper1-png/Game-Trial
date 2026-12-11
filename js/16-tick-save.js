@@ -7,12 +7,39 @@
 // ======================================================================
 let netTimer = 0, landTimer = 0, aiTimer = 0, aiFireTimer = 0, supplyTimer = 0;
 // every world advances each step: home first (it also runs research, nations and space), then the others
+// (1.57, owner 2026-12-10) Dozens of planets: home runs every moment (it carries the whole game: research, nations,
+// space). Every other planet runs every moment while someone is looking at it (you, or the other player). One that
+// nobody is looking at, where a player has land, runs in bigger jumps: a few moments at once, its turn spread so that
+// only about JUMP.perStep such planets run in any one moment, never more than JUMP.most moments at a time. A planet with
+// nothing of the players' on it runs once every JUMP.quiet moments (owner: "do exactly what you suggest"). AI's numbers.
+const JUMP = { perStep: 1, most: 20, quiet: 20 };
+const jumpAcc = [];                                // time each planet has waiting for its next jump
+let jumpN = 0, viewW = 0;
+// a planet a player has land on (any living domain there)
+const planetBusy = w => { const d = worldData[w]; return !!(d && d.g && d.g.countries.some(c => c.alive && c.tiles > 0)); };
+// the planets someone is looking at: the one on this screen, and in multiplayer the other player's
+function watchedPlanet(w, was) { return w === was || (MP.role && MP.peerWorld === w); }
+function stepPlanets(dt, was) {
+  jumpN++;
+  let busy = 0;
+  for (let w = 1; w < WORLDS.length; w++) if (worldData[w] && !watchedPlanet(w, was) && planetBusy(w)) busy++;
+  const K = clamp(Math.ceil(busy / JUMP.perStep), 1, JUMP.most);
+  for (let w = 1; w < WORLDS.length; w++) {
+    if (!worldData[w]) continue;
+    jumpAcc[w] = (jumpAcc[w] || 0) + dt;
+    const k = watchedPlanet(w, was) ? 1 : planetBusy(w) ? K : JUMP.quiet;
+    if (k > 1 && (jumpN + w) % k !== 0) continue;  // not its turn yet
+    const t = jumpAcc[w]; jumpAcc[w] = 0;
+    useWorld(w); tick(t, false);
+  }
+}
 function tickAll(dt) {
   if (MP.waiting || (mpGuest() && !MP.joined)) return;   // multiplayer: the game starts when both players are in
   if (mpGuest() && !mpRival() && !LINK.up) return;       // co-op: the host's game is the world; while the line is down, wait for it
   const was = WORLD;
+  viewW = was;                                     // (between steps the world in hand is the one on screen)
   useWorld(0); tick(dt, true);
-  for (let w = 1; w < WORLDS.length; w++) if (worldData[w]) { useWorld(w); tick(dt, false); }
+  stepPlanets(dt, was);
   if (MP.role === 'host') { useWorld(0); mpHostTick(dt); }
   if (MP.role) { useWorld(0); rivTick(dt); }
   useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt); climTickAll(dt); fogTick(dt);
@@ -368,9 +395,10 @@ function debugOff() {
 let noSave = false;
 let saveWarned = false;
 let slowFrames = 0;                                // frames whose game steps were cut short to keep the screen moving
+const SAVE_T = { ms: 0, at: 0 };                 // (1.57) how long the last save took, and when
 function saveGame() {
   if (noSave || !game.started || game.over || CUT.on) return;
-  const was = WORLD;
+  const was = WORLD, t0 = performance.now();
   try {
     useWorld(0);
     const data = worldSave();
@@ -378,8 +406,11 @@ function saveGame() {
     if (was !== 0 && camOf[0]) data.cam = camOf[0];   // the view saved is home's
     useWorld(was);
     if (!tabOwnsSave()) return;                    // another copy of this game has the save now
-    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    const json = JSON.stringify(data);
+    if (json.length < SAVE_PACK_AT) { try { localStorage.setItem(SAVE_KEY, json); } catch (e) { localStorage.setItem(SAVE_KEY, packSave(json)); } }   // (1.57) too big for the storage as it is: packed
+    else localStorage.setItem(SAVE_KEY, packSave(json));
     game.savedAt = game.time;
+    SAVE_T.ms = performance.now() - t0; SAVE_T.at = performance.now();
     saveWarned = false;
   } catch (e) {
     useWorld(was); console.warn('Autosave failed', e);
@@ -590,10 +621,8 @@ function loadGame(sv) {
   for (const m of mqLegacy.splice(0)) { m.id = game.mqSeq = (game.mqSeq || 0) + 1; mqAll().push(m); }   // (older saves: the pads' job lists)
   if (home) buildFronts();                         // the nations' fronts are on the home map (another world's load must not wipe them)
   recomputeNetwork();
-  paintTerrain();                                  // wheat fields and (if known) oil
-  fillLayer.img.data.fill(0); borderLayer.img.data.fill(0);
-  for (let t = 0; t < N; t++) if (owner[t] || aiOf[t]) paintTerr(t);
-  markDirty(fillLayer, 0, 0); markDirty(fillLayer, W - 1, H - 1); markDirty(borderLayer, 0, 0); markDirty(borderLayer, W - 1, H - 1);
+  if (picsWanted(WORLD)) paintPictures();         // wheat fields and (if known) oil; who holds what (1.57: only for a world that will be seen)
+  else putPicturesAway();
   if (home && !game.countries.some(c => c.alive && c.tiles) && !(sv.worlds || []).some(Boolean)) throw new Error('save has no living domain');
   // roads out to buildings and walls between forts: worked out again over the restored land
   game.connects = []; game.walls = [];

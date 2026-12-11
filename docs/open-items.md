@@ -4,6 +4,15 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **1.57, dozens of planets:** measured with 30 test planets that are copies of the owner's whole realm (much busier than
+  real colonies), in Chrome; not on a real iPhone, where memory is the risk: each planet's map still takes about 35 MB
+  (every planet is home-sized), so a phone may run out somewhere past ~20–30 planets. **Later, with the galaxy:** map size
+  by planet size (needs W/H/N per planet: a large change), and planets with nothing of the players' kept only as their
+  saved summary until visited (`worldSave`/`genWorld`+`loadGame` already do this; many parts call `onWorld` on every
+  planet, so it needs care). On jump planets, things done once per moment (boats and trains topping up in port) happen
+  less often. A save of 30 such planets is 2.4 million characters packed, close to Safari's limit (about 2.5 million);
+  saving it takes about 1 s (now once a minute). Loading still makes every planet's map at start (about 1 s each here).
+  Multiplayer's other-player planet (`MP.peerWorld`) was checked only by the two-tab tests passing, not watched.
 - **v104, porters and storage:** not checked on a real iPhone or two real devices. Goods for sale on another world going
   home by rocket: the mission is made (checked on the owner's game), but a whole flight with a sale load was not watched
   (no reusable rocket in the saved games). Nations barely want chips (`natWant` 0), so chips sell cheaply. The old

@@ -17,7 +17,34 @@ const SHARED = params.has('shared') ? (() => { try { return window.name.startsWi
 const LAB_ID = params.get('lab') || null;        // the test lab (v96, js/39-labs.js): its own key, never saved, never loads your game
 const SAVE_KEY = LAB_ID ? 'game-trial-lab' : params.has('shared') ? 'game-trial-shared-view' : params.get('join') ? 'game-trial-mp-' + params.get('join') : 'game-trial-save-v2';   // a friend's realm in a rivals game keeps its own save
 const SAVE_V = 1;
-const SAVED = LAB_ID ? null : SHARED && SHARED.v === SAVE_V ? SHARED : (() => { try { const v = JSON.parse(localStorage.getItem(SAVE_KEY)); return v && v.v === SAVE_V ? v : null; } catch (e) { return null; } })();
+// (1.57) A very big realm (dozens of planets) is packed before it is saved, so it fits the browser's storage (about 5 MB on
+// an iPhone): deflated (fflate.min.js), then 15 bits to a character ("Z1", the byte count, ":", the characters). A save
+// smaller than SAVE_PACK_AT characters stays plain text, as before. Reading takes either.
+const SAVE_PACK_AT = 1000000;                      // AI's number
+function packSave(json) {
+  const z = fflate.deflateSync(fflate.strToU8(json), { level: 1 }), out = [];
+  let acc = 0, bits = 0, part = '';
+  for (let i = 0; i < z.length; i++) {
+    acc = (acc << 8) | z[i]; bits += 8;
+    if (bits >= 15) { bits -= 15; out.push(0x20 + ((acc >> bits) & 0x7fff)); acc &= (1 << bits) - 1; }
+    if (out.length >= 8192) { part += String.fromCharCode.apply(null, out); out.length = 0; }
+  }
+  if (bits > 0) out.push(0x20 + ((acc << (15 - bits)) & 0x7fff));
+  return 'Z1' + z.length + ':' + part + String.fromCharCode.apply(null, out);
+}
+function unpackSave(t) {
+  if (!t || t.slice(0, 2) !== 'Z1') return t;
+  const c = t.indexOf(':'), n = +t.slice(2, c), z = new Uint8Array(n);
+  let acc = 0, bits = 0, k = 0;
+  for (let i = c + 1; i < t.length && k < n; i++) {
+    acc = (acc << 15) | (t.charCodeAt(i) - 0x20); bits += 15;
+    while (bits >= 8 && k < n) { bits -= 8; z[k++] = (acc >> bits) & 0xff; }
+    acc &= (1 << bits) - 1;
+  }
+  return fflate.strFromU8(fflate.inflateSync(z));
+}
+const readSave = key => unpackSave(localStorage.getItem(key));
+const SAVED = LAB_ID ? null : SHARED && SHARED.v === SAVE_V ? SHARED : (() => { try { const v = JSON.parse(readSave(SAVE_KEY)); return v && v.v === SAVE_V ? v : null; } catch (e) { return null; } })();
 // Only one copy of a game saves (2026-11-29): a tab opened (or reloaded) later claims the save, and an older tab still
 // open stops saving instead of writing its older realm over the newer one (a player lost a night's progress that way).
 // The check is one small read before each save. (No Math.random here: tests fix its numbers.)

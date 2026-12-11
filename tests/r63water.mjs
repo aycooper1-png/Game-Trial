@@ -26,6 +26,7 @@ ok('an older game that had colony ships gets Ice Harvesting and Closed-loop Wate
 ok('home is wet, the Moon dry', r.wet[0] && !r.wet[1], JSON.stringify(r.wet));
 r = JSON.parse(await E(`JSON.stringify((() => { const P = planetTerra[2], keep = P ? { ...P } : null; planetTerra[2] = { start: 1000, desert: 500 }; const half = worldWet(2); planetTerra[2] = { start: 1000, desert: 100 }; const most = worldWet(2); if (keep) planetTerra[2] = keep; else delete planetTerra[2]; return { half, most }; })())`));
 ok('Aries is still dry at 50% terraformed and wet past 85% (owner)', !r.half && r.most, JSON.stringify(r));
+await E("if (typeof JUMP !== 'undefined') JUMP.most = 1; 0");   // (1.57: this check is about the water given, so every planet runs every moment here, as when you watch it)
 await run(1);
 r = JSON.parse(await E(`JSON.stringify([1, 2].filter(w => worldGenerated(w)).map(w => onWorld(w, () => game.countries.filter(c => c.alive && c.people > 0 && !worldWet(w)).map(c => ({ w, c: c.short, p: Math.round(c.people), water: Math.round(c.res.water), use: c.wUse, wg: c.wg, mins: c.wUse ? c.res.water / c.wUse / 60 : null })))).flat())`));
 ok('every colony on a dry world got its water, about 25 minutes of it', r.length && r.every(x => x.wg && x.mins > 20 && x.mins < 30), JSON.stringify(r));

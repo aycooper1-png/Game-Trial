@@ -1088,6 +1088,8 @@ function render() {
   try { render0(); } finally { setView(false); }
 }
 function render0() {
+  picsUse();                                       // (1.57) the planet on screen has its pictures
+  if (cam.follow) { const P = WORLDS.find(q => q.body && q.body === cam.follow); if (P) picsAhead(P.id); }   // (1.57) heading there: paint it ahead
   const z = cam.zoom;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   // the stars and the glow round the rim: not when the whole screen is well inside the map (the map covers them)
