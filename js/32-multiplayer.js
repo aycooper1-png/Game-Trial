@@ -17,7 +17,7 @@ const SNAP_EVERY = 2;
 // the link the host can also send: the same map (seed and mode), the room to join, the style
 const mpLink = () => `${location.origin}${location.pathname}?join=${MP.room}&seed=${SEED}&style=${MP.style}&mode=${game.gmode}${mpTestQ()}`;
 // tests only: &tr=bc (two tabs of one browser, no network) and &ps=host:port (a matchmaking server of your own)
-const mpTestQ = () => (MP.tr === 'bc' ? '&tr=bc' : '') + (params.get('ps') ? '&ps=' + params.get('ps') : '');
+const mpTestQ = () => (MP.tr === 'bc' ? '&tr=bc' : '') + (params.get('ps') ? '&ps=' + params.get('ps') : '') + relayTestQ();
 // ---------- game codes: six letters and digits that say everything a friend's game needs ----------
 // The first five are random (they name the room, and the map's seed is worked out from them); the last one holds the
 // style and how the other nations play. No 0, O, 1 or I: they are too easy to mix up when read out.
@@ -61,6 +61,7 @@ const mpPeerId = () => 'gametrial-' + MP.room;
 const mpOpen = () => !!MP.conn && MP.conn.open !== false;
 // too much still waiting to go out (a slow line): big updates wait a moment instead of piling up
 function mpBusy() {
+  if (MP.conn && MP.conn.relay) return relayBusy();   // (1.57.1) through the relay (js/44-relay.js)
   const c = MP.conn, dc = c && c.dataChannel;
   return !!dc && ((dc.bufferedAmount || 0) + (c.bufferSize || 0) * 16000 > MP_NET.busy);
 }
@@ -157,7 +158,7 @@ function mpPeer() {
 // the friend dials the host's room
 function mpDial() {
   const p = MP.peer, now = performance.now();
-  if (!p || p.destroyed || !p.open || p.disconnected) return;
+  if (!p || p.destroyed || !p.open || p.disconnected || params.get('nodirect')) return;   // (nodirect: tests, as a network that blocks direct lines)
   LINK.dialAt = now; LINK.nextDial = now + 3000;
   let c;
   try { c = p.connect(mpPeerId(), { reliable: true, metadata: { cid: MP.cid } }); } catch (e) { console.warn('mp dial', e); return; }
@@ -204,10 +205,12 @@ async function mpConnect() {
   }
   try { MP.cid = localStorage.getItem('gt-mp-cid') || ''; } catch (e) { MP.cid = ''; }
   if (!MP.cid) { MP.cid = Math.random().toString(36).slice(2, 12); try { localStorage.setItem('gt-mp-cid', MP.cid); } catch (e) { /* storage blocked */ } }
-  try { await mpLoadPeer(); } catch (e) { mpStatus('Could not load the connection library (PeerJS). Check your connection and reload.'); return; }
-  mpPeer();
+  relayStart();                                    // (1.57.1) the relay, for networks that block direct lines (js/44-relay.js)
+  let peerOk = true;
+  try { await mpLoadPeer(); } catch (e) { peerOk = false; mpStatus('Could not load the direct connection (PeerJS): trying the relay…'); }
+  if (peerOk) mpPeer();
   if (!LINK.timer) {
-    LINK.timer = setInterval(() => { try { mpWatch(); } catch (e) { console.warn('mp watch', e); } }, 1000);
+    LINK.timer = setInterval(() => { try { mpWatch(); } catch (e) { console.warn('mp watch', e); } try { relayWatch(); } catch (e) { console.warn('mp relay', e); } }, 1000);
     // back from another app or a locked screen (phones freeze the page): give the line a few seconds to show it's alive, then redial
     const wake = () => {
       if (document.hidden) return;

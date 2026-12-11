@@ -4,6 +4,11 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **1.57.1, the relay:** tested only with a local message service of the same kind (two tabs, both modes, reloads); the
+  three public services can't be reached from the AI's sandbox, so it is **not yet confirmed on real devices**. Public
+  test services promise nothing (they may limit or drop busy rooms); big co-op snapshots (a large realm, every 2 s) go
+  through them packed. Anyone who knows a room's code could listen in. If they ever fail, a relay with an account (a
+  TURN service) is the sturdier option the owner turned down for now.
 - **1.57, dozens of planets:** measured with 30 test planets that are copies of the owner's whole realm (much busier than
   real colonies), in Chrome; not on a real iPhone, where memory is the risk: each planet's map still takes about 35 MB
   (every planet is home-sized), so a phone may run out somewhere past ~20–30 planets. **Later, with the galaxy:** map size

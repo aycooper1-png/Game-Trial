@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-10 (v112 = **1.57**: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+Last updated: 2026-12-11 (v113 = **1.57.1**: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
 thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
 short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
 itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
@@ -236,7 +236,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/43-updates.js`, `game.js` | **The game's code**, about 28,700 lines of plain JavaScript in 43 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/44-relay.js`, `game.js` | **The game's code**, about 29,000 lines of plain JavaScript in 44 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `fflate.min.js` | Bundled packing library (1.57): packs a very big save. **Do not edit.** |
@@ -258,7 +258,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **43 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105). `index.html` loads `js/01-config.js` … `js/43-updates.js`, then
+- **44 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1). `index.html` loads `js/01-config.js` … `js/44-relay.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -433,6 +433,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   easy to skip, rings the real buttons, Next / Back, skip asks first, pauses single player; core 17 steps + Advanced 12;
   simple and humorous; creative mode and sound left out; the 📖 button restarts it. Multiplayer: Host / Join with a
   6-character code; stability first; the second player can do everything but creative mode.
+  1.57.1: when no direct line comes up in 10 s, the friend's game goes through a relay of free public message services
+  (no account: the owner turned one down); code and link unchanged.
 
 **Screens** (decisions: v70, v83, v89)
 - **Simpler controls (1.55, owner; decisions: "The controls review")**: a tap expands, explores (haze), or at war offers

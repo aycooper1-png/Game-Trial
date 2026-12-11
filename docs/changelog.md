@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.57.1 (v113, 2026-12-11): multiplayer on any network
+- When the two devices can't connect directly (mobile data, many workplace and school networks), the game now passes
+  everything through free public relay services after about 10 seconds. Nothing to set up: the code or link as before.
+
 ## 1.57 (v112, 2026-12-10): ready for dozens of planets
 - Planets nobody is looking at run in bigger jumps (a few moments at once, at most a second), so many busy planets
   don't slow the game; the planet on screen (and the other player's, in multiplayer) and home run every moment.

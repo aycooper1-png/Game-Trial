@@ -821,6 +821,19 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `mpBusy` holds big updates back while the last one is still going out. `mpAwake` asks for a screen wake lock.
     Co-op: the guest's `tickAll` waits while `LINK.up` is false. Rivals: after `MP_NET.grace` (45 s) without the
     friend, the host's computer runs their nation.
+  - **The relay (1.57.1, `js/44-relay.js`):** `RELAY` (`urls`: three public MQTT-over-WebSocket services, `after` 10 s,
+    `piece` 24,000 characters, `socks`, `me`, `got`, `parts`, `conn`). `relayStart` (from `mpConnect`, before PeerJS
+    loads, so it works even when PeerJS can't load) opens every service (`relayOpen`: a tiny MQTT 3.1.1 client: CONNECT,
+    SUBSCRIBE to `gametrial/v1/<room>/h` (host) or `/g` (friend), PUBLISH QoS 0, PINGREQ every 20 s, reconnects with
+    back-off up to 30 s). `relaySend` packs (`fflate`, 'Z' + base64; 'T' for short text), cuts into pieces
+    `me|id|i|n|data`, sends through every service that is up; `relayPiece` puts them together, the first copy counts
+    (`got`). The relay is a line like any other: `relayConn()` (`relay: true`), so `mpSend`, `mpWatch` (heartbeat, dead
+    after 12 s) and `mpOnMsg` work unchanged; `mpBusy` asks `relayBusy`. `relayWatch` (once a second, beside `mpWatch`):
+    the friend's game switches to the relay when no direct line came up within `RELAY.after` of starting or of losing
+    the line. `relayArrived`: a message by the relay makes it this side's line too (unless a direct line answered in the
+    last 4 s); a fresh friend's page hearing the host's game sends `join`; a waiting (reloaded) host hearing its friend
+    sends `relayHi`, answered with `join`/`rejoin`. Tests only: `&mq=ws://…` (a service of your own), `&nodirect=1`
+    (`mpDial` does nothing: as a network that blocks direct lines), both carried by `relayTestQ` in `mpTestQ`.
   - **Co-op:** the host's browser runs the world; the guest's shows it (`mpSnapshot`, `mpApply`, `toGuestView`) and
     sends its orders to the host.
   - **Rivals:** the `RIV` module. Each browser runs its own full realm. Each side sees the other human as a nation

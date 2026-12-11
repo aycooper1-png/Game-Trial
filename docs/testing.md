@@ -92,6 +92,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the test; the nearest settlement equals a look at all of them; a reused land count always equals a full one through
     a minute of shelling and building; a changed tile forces a full count; each world's building index matches a full
     scan across world swaps; the still picture of the route lines follows a new route; off-screen labels aren't drawn).
+    1.57.1: `r1571relay.mjs [coop|rivals] [nopeer]` (as `r17mp`, with direct lines blocked so all goes through the relay;
+    needs `node peerserver.cjs` and `node relayserver.cjs` (port 8883; `npm i aedes@0.51 ws`); `nopeer`: the matchmaking
+    service can't be reached either). The public services themselves can't be reached from the AI's sandbox.
     1.57: `perf_planets.mjs <fixture> [planets] [port] [steps]` (adds test planets, each a copy of the home realm: ms per
     step, memory, switching, the save packed and loaded back; `PROF=1` splits home and planet steps, `CPU=1` writes
     /tmp/planets.cpuprofile); `r157planets.mjs` (against the published code on 8766: the Moon and Aries drawn the same

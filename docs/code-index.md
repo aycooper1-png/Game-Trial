@@ -36,7 +36,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 30 | `js/29-climate.js` | 1834 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 158 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 524 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
-| 33 | `js/32-multiplayer.js` | 868 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
+| 33 | `js/32-multiplayer.js` | 871 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 34 | `js/33-tech-tree.js` | 206 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 35 | `js/34-raiders-events.js` | 204 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 36 | `js/35-age-styles.js` | 137 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
@@ -47,8 +47,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 161 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 171 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
-| 45 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 44 | `js/43-updates.js` | 172 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 45 | `js/44-relay.js` | 157 |  |
+| 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -608,16 +609,16 @@ Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, M
 - line 5: multiplayer: two players, one world. The host's game runs the world; the friend's game shows it
 - line 21: game codes: six letters and digits that say everything a friend's game needs
 - line 45: the wire: PeerJS (or, for testing, two tabs of one browser)
-- line 274: the waiting room
-- line 293: starting a multiplayer game (from New map): host one, or join one with a code
-- line 345: the host: snapshots out, orders in
-- line 377: Rivals: two whole players
-- line 735: the friend: lay the host's world over this one
-- line 812: the friend's orders
+- line 277: the waiting room
+- line 296: starting a multiplayer game (from New map): host one, or join one with a code
+- line 348: the host: snapshots out, orders in
+- line 380: Rivals: two whole players
+- line 738: the friend: lay the host's world over this one
+- line 815: the friend's orders
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 67 · `mpOnData` 72 · `mpPeerOpts` 82 · `MP_NETERR` 88 · `mpUp` 90 · `mpWire` 95 · `mpDrop` 106 · `mpPeer` 116 · `mpDial` 158 · `mpWatch` 169 · `mpConnect` 196 · `mpAwake` 227 · `mpBanner` 234 · `mpLost` 242 · `mpStart` 251 · `mpCodeShown` 268 · `mpJoinScreen` 269 · `mpStatusText` 275 · `mpStatus` 276 · `mpWaitingRoom` 277 · `mpSetup` 294 · `mpHostSetup` 303 · `mpJoinSetup` 321 · `mpJoin` 332 · `mpHost` 339 · `mpSnapshot` 346 · `mpLiveSave` 360 · `MP_DROP` 361 · `mpClean` 362 · `mpLive` 363 · `mpHostTick` 369 · `RIV` 385 · `rivals` 386 · `runsOf` 387 · `eachRun` 388 · `aiRelease` 389 · `setTileTo` 397 · `mirrorBuildings` 409 · `rivDestroyed` 427 · `loseUnits` 435 · `myUnits` 439 · `realmSummary` 440 · `rivWorldMsg` 448 · `rivRealmMsg` 463 · `rivApplyRealm` 472 · `rivApplyWorld` 508 · `rivTick` 540 · `rivStart` 549 · `rivSyncWars` 577 · `rivOnWar` 586 · `RIV_HELD` 595 · `rivGiveBack` 596 · `rivOffer` 603 · `rivOnOffer` 617 · `rivOnAnswer` 637 · `mpOnMsg` 656 · `mpPickNation` 727 · `mpApply` 736 · `mpLight` 759 · `toGuestView` 784 · `MP_ORDERS` 814 · `MP_HOST_ONLY` 817 · `mpRef` 818 · `mpDeref` 828 · `MP_FN` 838 · `mpWrap` 839 · `mpRunCmd` 862
+`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 73 · `mpPeerOpts` 83 · `MP_NETERR` 89 · `mpUp` 91 · `mpWire` 96 · `mpDrop` 107 · `mpPeer` 117 · `mpDial` 159 · `mpWatch` 170 · `mpConnect` 197 · `mpAwake` 230 · `mpBanner` 237 · `mpLost` 245 · `mpStart` 254 · `mpCodeShown` 271 · `mpJoinScreen` 272 · `mpStatusText` 278 · `mpStatus` 279 · `mpWaitingRoom` 280 · `mpSetup` 297 · `mpHostSetup` 306 · `mpJoinSetup` 324 · `mpJoin` 335 · `mpHost` 342 · `mpSnapshot` 349 · `mpLiveSave` 363 · `MP_DROP` 364 · `mpClean` 365 · `mpLive` 366 · `mpHostTick` 372 · `RIV` 388 · `rivals` 389 · `runsOf` 390 · `eachRun` 391 · `aiRelease` 392 · `setTileTo` 400 · `mirrorBuildings` 412 · `rivDestroyed` 430 · `loseUnits` 438 · `myUnits` 442 · `realmSummary` 443 · `rivWorldMsg` 451 · `rivRealmMsg` 466 · `rivApplyRealm` 475 · `rivApplyWorld` 511 · `rivTick` 543 · `rivStart` 552 · `rivSyncWars` 580 · `rivOnWar` 589 · `RIV_HELD` 598 · `rivGiveBack` 599 · `rivOffer` 606 · `rivOnOffer` 620 · `rivOnAnswer` 640 · `mpOnMsg` 659 · `mpPickNation` 730 · `mpApply` 739 · `mpLight` 762 · `toGuestView` 787 · `MP_ORDERS` 817 · `MP_HOST_ONLY` 820 · `mpRef` 821 · `mpDeref` 831 · `MP_FN` 841 · `mpWrap` 842 · `mpRunCmd` 865
 
 ## 34. `js/33-tech-tree.js`
 
@@ -776,9 +777,23 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 129 · `SEEN_KEY` 130 · `updateIdx` 132 · `isTweak` 138 · `showUpdateLog` 151 · `updateNotice` 158
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 130 · `SEEN_KEY` 131 · `updateIdx` 133 · `isTweak` 139 · `showUpdateLog` 152 · `updateNotice` 159
 
-## 45. `game.js`
+## 45. `js/44-relay.js`
+
+
+
+**Sections**
+
+- line 22: the smallest MQTT client that does the job: connect, listen on one channel, send, keep alive
+- line 73: messages: packed, cut into pieces, put back together
+- line 109: the relay as a line
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/44-relay.js`: `RELAY` 11 · `relayTestQ` 18 · `relayUrls` 19 · `relayUp` 20 · `RELAY_TE` 23 · `RELAY_TD` 24 · `relayLen` 25 · `relayStr` 26 · `relayPacket` 27 · `relayBytes` 28 · `relayTopic` 29 · `relayOpen` 31 · `relayRead` 51 · `relayB64` 74 · `relayUnB64` 75 · `relaySend` 76 · `relayPiece` 88 · `relayTidy` 104 · `relayConn` 110 · `relayArrived` 117 · `relayWatch` 133 · `relayBusy` 150 · `relayStart` 151
+
+## 46. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

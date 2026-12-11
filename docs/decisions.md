@@ -183,6 +183,14 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   code and you are taken into that game. The owner asked for **most of the effort to go into making multiplayer
   stable** (it "often would not connect or work properly"). *(AI's choices: 6-character codes; the link is still
   offered as a second way in; all the timings in `MP_NET`.)*
+- **1.57.1 (2026-12-11), the relay:** the owner's phone (joining) and computer (hosting) never connected: the phone sat
+  on "Looking for your friend's game…". Owner: "multiplayer should just work for anybody", "it should just be easy";
+  a relay account to set up was turned down ("Nah… there's got to be an easier way"), and the owner asked the AI to keep
+  working on it independently. Built without any account *(AI's choices)*: both games also sign in to three free
+  public message services (MQTT over secure WebSockets: EMQX, HiveMQ, Mosquitto's test service); when the friend's game
+  has no direct line after **10 s** (`RELAY.after`), everything goes through them, packed and in pieces, through every
+  service that is up. Code and link work as before; nothing to set up. The room's code names its channels (anyone who
+  knew a code could listen in: no security constraints were given).
 
 ## Round 18 (2026-11-27): taking things down, roads, bridges, placement, market, space gear
 The owner answered every question ("push through"; numbers marked *AI's* were left to the AI).
