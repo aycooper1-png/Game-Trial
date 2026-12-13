@@ -185,7 +185,8 @@ const stationWaterWant = (st, inc) => Math.max(0, Math.max(0, st.people) * WT.st
 // what a building of these kinds says on its card
 function waterCardLines(b, C, lines) {
   if (b.type === 'melter' && !underway(b)) lines.push(worldWet(WORLD) ? 'There is liquid water on this world: the melter rests (it works on the Moon, and on Aries until it is 85% terraformed).'
-    : `Melts ${(WT.melter * (C ? C.sat ?? 1 : 1)).toFixed(2)} water a second; haulers take it to ${C ? C.short : 'its territory'}'s settlements.`);
+    : `Melts ${(WT.melter * (C ? C.sat ?? 1 : 1)).toFixed(2)} water a second; haulers take it to ${C ? C.short : 'its territory'}'s settlements.`
+      + (C && (C.sat ?? 1) < 0.99 ? ` <span class="r">${(C.sat ?? 1) < 0.01 ? `No power: melting nothing.` : `Short of power: melting ${Math.round((C.sat ?? 1) * 100)}% of what it could.`} It needs 5 MW: build a power plant in ${C.short}.</span>` : ''));   // (1.61: on the owner's Moon one stood idle with nothing to say why)
   if (b.type === 'recycler' && !underway(b)) {
     if (worldWet(WORLD)) lines.push('There is liquid water on this world: nothing to recycle here.');
     else if (C) { const n = byType('recycler').filter(q => owner[q.i] && !underway(q) && countryAt(q.i) === C).length; lines.push(`${C.short}'s ${n} recycler${n > 1 ? 's' : ''} look after ${fmtNum(Math.min(C.people, recyclersCover(C)))} of its ${fmtNum(C.people)} people (each one ${CFG.buildings.recycler.covers}). Their water use is cut by ${Math.round(WT.recycled * 100)}%.`); }

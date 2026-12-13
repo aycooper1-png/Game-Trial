@@ -366,15 +366,63 @@ const mpClean = arr => JSON.parse(JSON.stringify(arr, (k, v) => (MP_DROP.has(k) 
 function mpLive() {
   const out = {};
   for (const k of ['armies', 'attacks', 'raids', 'pushes', 'missiles', 'blasts']) { try { out[k] = mpClean(game[k] || []); } catch (e) { out[k] = []; } }
-  try { out.cars = game.cars.map(v => ({ id: v.id, kind: 'car', country: v.country, tier: v.tier, x: v.x, y: v.y, cargo: v.cargo, pts: v.pts, spd: v.spd, k: v.k, f: v.f, ride: v.ride || null, home: v.home, plan: [], idle: 0 })); } catch (e) { out.cars = []; }
+  for (const a of out.armies) if (Array.isArray(a.pts) && a.k > 0) { a.pts = a.pts.slice(a.k); if (Array.isArray(a.spd)) a.spd = a.spd.slice(a.k); a.k = 0; }   // (1.61) only the way still ahead
+  // (1.61) each hauler's way ahead only (from where it is, at most MP_AHEAD points, to 2 decimals): the whole of every
+  // path made the update hundreds of KB in a big game; the next update, 2 s later, brings the next stretch
+  const r2 = p => [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100], ahead = (a, k) => (a ? a.slice(k, k + MP_AHEAD) : a);
+  try { out.cars = game.cars.map(v => { const k = v.pts ? Math.max(0, v.k || 0) : 0; return { id: v.id, kind: 'car', country: v.country, tier: v.tier, x: v.x, y: v.y, cargo: v.cargo, pts: v.pts ? v.pts.slice(k, k + MP_AHEAD).map(r2) : v.pts, spd: ahead(v.spd, k), k: 0, f: v.f, ride: v.ride ? ahead(v.ride, k) : null, home: v.home, plan: [], idle: 0 }; }); } catch (e) { out.cars = []; }
   return out;
 }
+// (1.61) Co-op updates. Until 1.60 the host sent the whole game every 2 s (1.1 MB in the owner's 2.5-hour game), and the
+// friend's game reloaded all of it whenever anything on the map had changed (26 updates in 29 late in that game: a
+// building, a farm's field, a road, a border), which took longer and longer as the game grew: on the owner's phone it
+// became unplayable. Now: the whole game (with the map) only when the map has changed, and at most every MP_FULL_GAP
+// seconds; in between a slim update with the numbers (stocks, people, troops, research, diplomacy, every building's
+// state, the vehicles on the move), which the friend copies in place. The friend's own game runs on between updates
+// as before, and does what the friend orders at once, so nothing waits on the next full update but other changes to the
+// map (AI's number: 8 s).
+const MP_FULL_GAP = 8, MP_AHEAD = 40;
+// the map's fingerprint: land, buildings (and farm fields), roads, walls, links, bridges, space; a change needs a full load
+function mpMapKey(sv) {
+  const key = w => JSON.stringify([w.runs, w.green || null, w.buildings.map(b => [b.i, b.t, !!b.site, b.field ? b.field.length : 0]),
+    (w.roads || []).length, (w.roads || []).filter(r => r.w).length, (w.walls || []).map(x => x[3] || 0), (w.connects || []).length, (w.links || []).length, (w.bridges || []).length,
+    w.space ? [w.space.counts, (w.space.flights || []).length, (w.space.orbitals || []).length, (w.space.shuttles || []).length, (w.space.colonyShips || []).length] : 0]);
+  return [key(sv), ...(sv.worlds || []).map(w => (w ? key(w) : ''))].join('#');
+}
+// the slim update: what the friend copies in place (mpLight), with the state of each building that changed since the last
+// update as [tile, units, ready, level, inventory, oil, still needed, to sow] (MP.sbPrev: what was last sent, per world)
+const mpB = b => [b.i, b.units || 0, b.ready || 0, b.lvl ?? null, b.inv ?? null, b.oil || 0, (b.site && b.site.need) || null, b.sow ?? null];
+function mpSlim(sv) {
+  const prev = MP.sbPrev || (MP.sbPrev = []);
+  const B = (list, k) => {
+    const was = prev[k] || (prev[k] = new Map()), out = [];
+    for (const b of list) { const a = mpB(b), s = JSON.stringify(a); if (was.get(b.i) !== s) { was.set(b.i, s); out.push(a); } }
+    return out;
+  };
+  const w1 = (w, k) => w && { countries: w.countries, sb: B(w.buildings, k) };
+  return { slim: 1, ...w1(sv, 0), worlds: (sv.worlds || []).map((w, k) => w1(w, k)), nations: sv.nations, research: sv.research, raiders: sv.raiders, protect: sv.protect, tribs: sv.tribs,
+    hidden: sv.hidden, known: sv.known, gmode: sv.gmode, debug: sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct, troopPct: sv.troopPct,
+    dip: sv.dip, treaties: sv.treaties, standing: sv.standing, alliances: sv.alliances, live: sv.live, aliens: sv.aliens,
+    clim: sv.clim && { t0: sv.clim.t0, dis: sv.clim.dis, fx: sv.clim.fx, comet: sv.clim.comet } };
+}
+// the host has just sent the whole game (on joining, coming back, or a full update): the slim ones follow from here
+function mpSentFull(sv) {
+  MP.sentKey = mpMapKey(sv); MP.fullAt = performance.now() / 1000;
+  const map = list => new Map(list.map(b => [b.i, JSON.stringify(mpB(b))]));
+  MP.sbPrev = [map(sv.buildings), ...(sv.worlds || []).slice(1).map(w => (w ? map(w.buildings) : new Map()))];
+}
+// how long the friend's game took to load the last full update (it tells the host): a slow phone gets them less often,
+// so it spends at most about 1/MP_LOAD_SHARE of its time on them (AI's numbers: 8 to 30 s apart)
+const MP_LOAD_SHARE = 15, MP_GAP_MAX = 30;
+const mpFullGap = () => clamp((MP.guestMs || 0) / 1000 * MP_LOAD_SHARE, MP_FULL_GAP, MP_GAP_MAX);
 function mpHostTick(dt) {
   if (MP.role !== 'host' || !mpOpen() || MP.waiting || mpRival()) return;   // rivals: rivTick
   if ((MP.lastSnap += dt) < SNAP_EVERY) return;
   if (mpBusy()) { MP.lastSnap = SNAP_EVERY - 0.5; return; }   // a slow line: the last update is still going out
   MP.lastSnap = 0;
-  mpSend({ t: 'snap', sv: mpSnapshot() });
+  const sv = mpSnapshot(), k = mpMapKey(sv), now = performance.now() / 1000;
+  if (MP.sentKey == null || (k !== MP.sentKey && now - (MP.fullAt || 0) >= mpFullGap())) { mpSend({ t: 'snap', sv }); mpSentFull(sv); }
+  else mpSend({ t: 'snapL', sv: mpSlim(sv) });
 }
 // =====================================================================================================
 // ---------- Rivals: two whole players ----------
@@ -662,7 +710,7 @@ function mpOnMsg(m) {
     if (m.t === 'rejoin' && MP.live && !MP.waiting) {   // the friend's line dropped and is back: carry on where we were
       LINK.gone = false;
       if (mpRival()) { const n = game.nations[MP.nid]; if (n) n.human = true; RIV.at = SNAP_EVERY; }
-      mpSend({ t: 'back', sv: mpRival() ? null : mpSnapshot() });
+      const svB = mpRival() ? null : mpSnapshot(); mpSend({ t: 'back', sv: svB }); if (svB) mpSentFull(svB);
       if (MP.cutMsg && !MP.cutSent && CUT.on) MP.cutSent = mpSend(MP.cutMsg);
       MP.lastSnap = 0;
       toast('Your friend is back.');
@@ -673,7 +721,7 @@ function mpOnMsg(m) {
       if (mpRival() && MP.nid < 0) { let k = -1; try { k = +(localStorage.getItem('gt-mp-' + MP.room) ?? -1); } catch (e) { /* storage blocked */ } MP.nid = game.nations[k] && game.nations[k].alive ? k : mpPickNation(); try { localStorage.setItem('gt-mp-' + MP.room, MP.nid); } catch (e) { /* storage blocked */ } }
       if (mpRival()) { const n = game.nations[MP.nid]; n.human = true; n.hostile = n.hostile || false; RIV.prev = {}; RIV.pend = {}; RIV.lastUnits = null; }
       MP.waiting = false; closeModal();
-      mpSend({ t: 'hello', style: MP.style, nid: MP.nid, sv: mpSnapshot() });
+      const svH = mpSnapshot(); mpSend({ t: 'hello', style: MP.style, nid: MP.nid, sv: svH }); if (!mpRival()) mpSentFull(svH);
       if (MP.cutMsg && !MP.cutSent && CUT.on) MP.cutSent = mpSend(MP.cutMsg);   // a scene that started before the friend was in
       if (mpRival()) RIV.at = SNAP_EVERY;            // and the world straight after
       const c0 = MP.conn; MP.conn = null;          // (this one is for the host only)
@@ -682,6 +730,7 @@ function mpOnMsg(m) {
       return;
     }
     if (m.t === 'cmd') return mpRunCmd(m);
+    if (m.t === 'perf') { MP.guestMs = +m.ms || 0; return; }   // (1.61) how long the friend took to load a full update
     if (m.t === 'realm') return rivApplyRealm(m);
     if (m.t === 'war') return rivOnWar(m);
     if (rivProtMsg(m) || svRivMsg(m)) return;      // protectorates (v92), surrender and tribute (v93) between the two players
@@ -721,6 +770,7 @@ function mpOnMsg(m) {
     return;
   }
   if (m.t === 'snap') return mpRival() ? null : mpApply(m.sv, false);
+  if (m.t === 'snapL') return mpRival() || !MP.joined ? null : mpApplySlim(m.sv);   // (1.61) the numbers only
   if (m.t === 'world') return rivApplyWorld(m);
   if (m.t === 'war') return rivOnWar(m);
   if (rivProtMsg(m) || svRivMsg(m)) return;        // protectorates (v92), surrender and tribute (v93) between the two players
@@ -745,12 +795,31 @@ function mpApply(sv, first) {
   const live = sv.live || {};
   useWorld(0);
   // most updates change no land and no buildings: then only the numbers are copied (a full load repaints the whole map)
-  const key = w => JSON.stringify([w.runs, w.green || null, w.buildings.map(b => [b.i, b.t, !!b.site, b.field ? b.field.length : 0]),
-    (w.roads || []).length, (w.roads || []).filter(r => r.w).length, (w.walls || []).map(x => x[3] || 0), (w.connects || []).length, (w.links || []).length, (w.bridges || []).length,
-    w.space ? [w.space.counts, (w.space.flights || []).length, (w.space.orbitals || []).length, (w.space.shuttles || []).length, (w.space.colonyShips || []).length] : 0]);
-  const keys = [key(sv), ...(sv.worlds || []).map(w => (w ? key(w) : ''))].join('#');
-  if (first || keys !== MP.lastKey || !mpLight(sv)) loadGame(sv);
-  MP.lastKey = keys;
+  const keys = mpMapKey(sv);
+  const C0 = sv.clim || {}, climK = [(C0.landEd || []).length, (C0.craters || []).length, (C0.deps || []).length, (C0.born || []).length].join();
+  if (first || keys !== MP.lastKey || !mpLight(sv)) {
+    MP_KEEP_CLIM = !first && climK === MP.climK;   // (1.61) the climate's land as it was: not replayed (it repainted every world)
+    const t0 = performance.now();
+    try { loadGame(sv); } finally { MP_KEEP_CLIM = false; }
+    if (!first && MP.role === 'guest') mpSend({ t: 'perf', ms: Math.round(performance.now() - t0) });
+  }
+  MP.lastKey = keys; MP.climK = climK;
+  mpApplyRest(sv, live, was, camWas, first);
+}
+let MP_KEEP_CLIM = false;
+// (1.61) a slim update from the host: the numbers copied in place, the map left as it is
+function mpApplySlim(sv) {
+  const was = WORLD, camWas = { ...cam };
+  useWorld(0);
+  const ex = w => { if (w && w.sb) w.buildings = w.sb.map(a => ({ i: a[0], units: a[1], ready: a[2], lvl: a[3] ?? undefined, inv: a[4] ?? undefined, oil: a[5], site: a[6] ? { need: a[6] } : null, sow: a[7] ?? undefined })); };
+  ex(sv); (sv.worlds || []).forEach(ex);
+  mpLight(sv, true);
+  if (sv.clim) { const w2 = WORLD; useWorld(0); climRemote({ ...sv.clim, landEd: CL.landEd, craters: CL.craters, deps: CL.deps }); useWorld(w2); }
+  mpApplyRest({ ...sv, clim: undefined }, sv.live || {}, was, camWas, false);
+}
+// the rest of an update: the things on the move, the aliens, the climate, and back to the world and view you had
+function mpApplyRest(sv, live, was, camWas, first) {
+  useWorld(0);
   for (const k of ['armies', 'attacks', 'raids', 'pushes', 'missiles', 'blasts']) if (Array.isArray(live[k])) game[k] = live[k];
   if (Array.isArray(live.cars)) game.cars = live.cars;
   if (sv.aliens !== undefined) { const key = sv.aliens ? JSON.stringify(sv.aliens.kr && sv.aliens.kr.maps || null) : ''; if (key !== MP.alKey) { MP.alKey = key; const was2 = WORLD; useWorld(0); alLoadObj(sv.aliens); useWorld(was2); } else game.aliens = sv.aliens; }   // the aliens (co-op: the host's)
@@ -762,14 +831,18 @@ function mpApply(sv, first) {
   if (buildOpen) renderBuildMenu();
 }
 // the quick update: same land, same buildings; copy stocks, people, units, research and diplomacy
-function mpLight(sv) {
+// (loose, 1.61: a slim update) the friend's map may differ for now (a building the friend just placed, one the host has
+// that the next full update brings): what matches is copied, the rest waits
+function mpLight(sv, loose) {
   const lightWorld = w => {
     if (w.fog) { const k = JSON.stringify(w.fog).length + ':' + (w.fog.all ? 1 : 0); if (!game.fog || game.fog.k !== k) { game.fog = fogLoad(w.fog); game.fog.k = k; } }   // the host's map of what is explored (co-op, v94)
-    if (game.countries.length !== w.countries.length || game.buildings.length !== w.buildings.length) return false;
-    w.countries.forEach((sc, k) => { const c = game.countries[k]; Object.assign(c, { people: sc.people, alive: sc.alive, short: sc.short, full: sc.full, tier: sc.tier, mergedInto: sc.mergedInto }); if (sc.chip) c.chip = sc.chip; if (sc.hex !== c.hex || sc.sign !== c.sign) setInsignia(c, sc.hex || '#2f7de1', sc.sign || 'bands'); c.res = { ...resBox(), ...sc.res }; });
+    if (!loose && (game.countries.length !== w.countries.length || game.buildings.length !== w.buildings.length)) return false;
+    w.countries.forEach((sc, k) => { const c = game.countries[k]; if (!c) return; Object.assign(c, { people: sc.people, alive: sc.alive, short: sc.short, full: sc.full, tier: sc.tier, mergedInto: sc.mergedInto }); if (sc.chip) c.chip = sc.chip; if (sc.hex !== c.hex || sc.sign !== c.sign) setInsignia(c, sc.hex || '#2f7de1', sc.sign || 'bands'); c.res = { ...resBox(), ...sc.res }; });
+    const at = loose ? new Map(game.buildings.map(b => [b.i, b])) : null;
     for (let k = 0; k < w.buildings.length; k++) {
-      const sb = w.buildings[k], b = game.buildings[k];
-      if (b.i !== sb.i || b.type !== sb.t) return false;
+      const sb = w.buildings[k], b = loose ? at.get(sb.i) : game.buildings[k];
+      if (loose && !b) continue;
+      if (!loose && (b.i !== sb.i || b.type !== sb.t)) return false;
       b.units = sb.units || 0; b.ready = sb.ready || 0; b.lvl = sb.lvl; b.inv = sb.inv; if (sb.oil) b.oil = sb.oil;
       if (sb.site && b.site) Object.assign(b.site, { need: sb.site.need || b.site.need });
       if (sb.sow) b.toSow = sb.sow;
@@ -782,7 +855,7 @@ function mpLight(sv) {
   game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; if (sv.known) game.known = sv.known;
   Object.assign(game, { gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
   game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.alliances = sv.alliances || [];
-  const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)));
+  const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)) || loose);
   return ok;
 }
 // rivals: the host's world, seen from the friend's realm. The friend's nation becomes "your" domain, and the host's

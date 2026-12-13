@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-12 (v116 = **1.60**: no haze and no discovering nations (every nation known; they still find you as before); before a telescope the zoom stays on your world (owner). v115 = 1.59: a simpler Build menu (only what you can build, the best version of each), Upgrade all for farms and collectors, diplomacy and trade tidied (owner, after a before-and-after page). v114 = 1.58: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+Last updated: 2026-12-13 (v117 = **1.61**: territories on the same land carry each other building goods, and food and water to one running out (owner, from their co-op save); co-op sends slim updates between full ones (the friend's lag). v116 = 1.60: no haze and no discovering nations (every nation known; they still find you as before); before a telescope the zoom stays on your world (owner). v115 = 1.59: a simpler Build menu (only what you can build, the best version of each), Upgrade all for farms and collectors, diplomacy and trade tidied (owner, after a before-and-after page). v114 = 1.58: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
 thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
 short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
 itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
@@ -315,6 +315,9 @@ is a reminder, not a replacement: before changing a system, read its sections in
   for every good (chips, batteries, oil, rocket fuel, water each their own), each with **two upgrades**. **Sell excess**:
   one switch per good; porters carry the excess to the best-paying nation, gold back on arrival; price by supply and
   demand only (no floor); from other worlds a rocket only when worth twice the flight.
+- 1.61 (owner, decisions: "The owner's co-op game…"): **territories on the same land help each other by haulers over
+  land** (no link needed): building goods for sites, and **wheat, and water on dry worlds, sent automatically to one
+  running out**, keeping enough for the giver; over land the needy territory's own hauler fetches it (*AI's numbers*).
 - 1.54.3 (owner): **before Radio, porters work the old way** (each free one takes its own nearest job; idle ones stay at their
   settlement); **with Radio, the dispatcher and spreading** (a notice says so). Per player (Rivals: each their own research).
 
@@ -445,6 +448,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   easy to skip, rings the real buttons, Next / Back, skip asks first, pauses single player; core 17 steps + Advanced 12;
   simple and humorous; creative mode and sound left out; the 📖 button restarts it. Multiplayer: Host / Join with a
   6-character code; stability first; the second player can do everything but creative mode.
+  1.61: co-op sends the whole game only when the map changed, at most every 8–30 s (by the friend's load time), slim
+  updates in between (the owner, as the friend on a phone, found a long game unplayable).
   1.57.1: when no direct line comes up in 10 s, the friend's game goes through a relay of free public message services
   (no account: the owner turned one down); code and link unchanged.
 

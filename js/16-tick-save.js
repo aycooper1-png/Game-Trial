@@ -240,7 +240,7 @@ function tick(dt, global = true) {
   game.scorch = game.scorch.filter(sc => sc.t < 1);
   aiTimer += dt; aiFireTimer += dt; supplyTimer += dt;
   if (roadsDirty && Math.abs(game.time - roadsAt) > 1) { const t0 = performance.now(); buildRoads(); game.roadMs = Math.max(game.roadMs || 0, performance.now() - t0); }   // at most once a second
-  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); }
+  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); }
   if (aiFireTimer > 0.5) {
     aiFireTimer = 0; if (global) { aiFire(); yourMortars(); }
     for (const b of game.buildings) if (b.dmg && b.type !== 'fort') {     // damage mends slowly (fortresses need mending by soldiers), and a mending settlement holds more again
@@ -599,7 +599,8 @@ function loadGame(sv) {
     game.troopPct = game.sendPct; setPct(game.sendPct);   // (1.55: one Send per tap share for people and troops)
     game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.standAuto = sv.standAuto !== false; game.standAsk = sv.standAsk === 'never' ? 'never' : 'ask'; for (const o of game.standing) o.asked = false;   // (1.55) game.standSeq = sv.standSeq || 0;
     game.alliances = sv.alliances || []; game.autoDefend = sv.autoDefend !== false; game.fallback = !!sv.fallback; game.mpNid = sv.mpNid ?? null;
-    climLoadObj(sv.clim);                          // the climate: its clock, disasters under way, the land it changed (2026-12-02)
+    if (MP_KEEP_CLIM) climRemote(sv.clim);         // (1.61) the friend's update with the climate's land changes as they were: only its clock and weather (replaying them repainted every world)
+    else climLoadObj(sv.clim);                     // the climate: its clock, disasters under way, the land it changed (2026-12-02)
     game.fleetTarget = { car: 0, boat: 0, plane: 0, rail: 0, ...(sv.fleetTarget || {}) };
     if (!sv.tv) { if (game.fleetTarget.car >= 4) game.fleetTarget.car++; game.fleetTarget.rail = 9; }   // Caravans slot in before Trucks; old trains keep running as they did
   }

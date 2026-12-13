@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.61', '2026-12-13', 'Good neighbours: your territories now carry building goods, food and water to each other over land (hello, thirsty Moon colonies!), and co-op runs smooth for your friend even in a huge game.', 117],
   ['1.60', '2026-12-12', 'The whole world in plain sight: no more haze, every nation ready to talk from day one, and a telescope to lift your eyes past your own planet.', 116],
   ['1.59', '2026-12-12', 'A tidier Build menu that only shows what you can build (and the best version of it), one switch to upgrade every farm or mine, and simpler diplomacy and trade.', 115],
   ['1.58', '2026-12-11', 'Grey hordes ahead! Big brutish nations crowd new maps, you start anywhere on the globe, and friends glow green, wards blue and foes red.', 114],

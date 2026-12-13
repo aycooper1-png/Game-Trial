@@ -137,7 +137,12 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `addCar`, `buyVehicle`, `orderUpgrade`, `fleetSummary`, `helpersFor`, `takeUpTo`.
 - **Building sites:** `tryBuild(i, type)`. On a site `S`: `need` (still to be paid in), `cost`, `hauled`, `imported`,
   `cars` / `claim` (haulers working it), `pending` (on its way by train). `siteHaul(S)` = what still has to be carried
-  out from the settlement. `siteCheck(b)` starts the building crew when everything is there. `dispatchSupplies()`
+  out from the settlement. **1.61:** `giversTo(C, site)` (the linked territories from `routesTo`, then those on the same
+  land, nearest first, as `[id, 'land']`) is what `dispatchSupplies` asks; `siteNeeds(D, r)` (what D's own sites still
+  need) is all `importPlan` keeps back (it kept 20); `shareNeeds()` (every second, after `dispatchSupplies`; `SHARE`
+  holds its numbers) sends wheat, and water where `!worldWet(WORLD)`, to a territory below a minute of its use: over land
+  as a hub job for the needy territory's own hauler at the giver's settlement (`then: { type: 'site', site, imp: true }`,
+  which `impArrive` puts in stock), else `sendBy`; `C.helpAt[r]` (not saved) spaces the sends. `siteCheck(b)` starts the building crew when everything is there. `dispatchSupplies()`
   fills `need` from stock or asks your linked territories. `rushSite` (pay gold).
 - **Goods between your territories:** `importPlan`, `importWay`, `askImport`, `importAndBuild`,
   `sendConsignment(D, q, at)`, `boardLink`, `deliver(q, C, hub)`, `impArrive`, `toYard`, `yardDone`, `routesTo(C)`.
@@ -859,6 +864,16 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `mpBusy` holds big updates back while the last one is still going out. `mpAwake` asks for a screen wake lock.
     Co-op: the guest's `tickAll` waits while `LINK.up` is false. Rivals: after `MP_NET.grace` (45 s) without the
     friend, the host's computer runs their nation.
+  - **Co-op updates (1.61):** `mpHostTick` sends `{ t: 'snap', sv }` (the whole game) only when `mpMapKey(sv)` differs
+    from `MP.sentKey` and `mpFullGap()` seconds have passed since `MP.fullAt` (`MP_FULL_GAP` 8 to `MP_GAP_MAX` 30, by
+    `MP.guestMs`, the friend's last full load time, which the friend sends as `{ t: 'perf', ms }`, × `MP_LOAD_SHARE`
+    15); otherwise `{ t: 'snapL', sv: mpSlim(sv) }`: countries, nations, research, diplomacy, `live`, the climate's
+    clock and weather, and per world `sb`, the buildings whose `mpB` state changed since the last send (`MP.sbPrev`,
+    reset by `mpSentFull` after every full send, hello and back). The friend: `mpApplySlim` → `mpLight(sv, true)`
+    (loose: matched by tile, nothing refused) → `mpApplyRest` (vehicles, aliens, climate, world and view). `mpApply`
+    sets `MP_KEEP_CLIM` when the climate's land changes are the same counts as last time, and `loadGame` then calls
+    `climRemote` instead of `climLoadObj` (no repaint of every world). `mpLive` sends each hauler's way ahead only
+    (`MP_AHEAD` 40 points, 2 decimals) and each army's from where it is.
   - **The relay (1.57.1, `js/44-relay.js`):** `RELAY` (`urls`: three public MQTT-over-WebSocket services, `after` 10 s,
     `piece` 24,000 characters, `socks`, `me`, `got`, `parts`, `conn`). `relayStart` (from `mpConnect`, before PeerJS
     loads, so it works even when PeerJS can't load) opens every service (`relayOpen`: a tiny MQTT 3.1.1 client: CONNECT,

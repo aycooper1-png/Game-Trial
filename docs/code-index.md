@@ -14,13 +14,13 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 415 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
-| 11 | `js/10-logistics-imports.js` | 736 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
+| 11 | `js/10-logistics-imports.js` | 797 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 326 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 397 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1204 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 15 | `js/14-fleet-porters.js` | 1404 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 684 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 685 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1560 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
@@ -36,7 +36,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 30 | `js/29-climate.js` | 1834 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 158 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 524 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
-| 33 | `js/32-multiplayer.js` | 874 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
+| 33 | `js/32-multiplayer.js` | 947 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 34 | `js/33-tech-tree.js` | 206 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 35 | `js/34-raiders-events.js` | 204 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 36 | `js/35-age-styles.js` | 137 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
@@ -44,10 +44,10 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
 | 40 | `js/39-labs.js` | 308 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
-| 41 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
+| 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 175 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 176 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -222,14 +222,15 @@ Logistics: stock per territory, links (sea, rail, air), goods and troops between
 - line 6: logistics: every domain keeps its own (hidden) stock. Links join domains: sea routes, rail and air
 - line 65: goods sent between your territories
 - line 146: troops between your territories across the water
-- line 430: shipping materials between worlds
-- line 442: importing from your other territories on this world
-- line 451: round 28: which way goods go between your territories
-- line 594: importing for something you hire or buy (troops at a base or fort, a hauler at a settlement)
+- line 415: (1.61) food and water for a territory running out
+- line 491: shipping materials between worlds
+- line 503: importing from your other territories on this world
+- line 512: round 28: which way goods go between your territories
+- line 655: importing for something you hire or buy (troops at a base or fort, a hauler at a settlement)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/10-logistics-imports.js`: `CARGO_RES` 11 · `emptyBox` 12 · `boxSum` 13 · `underway` 14 · `LINK_FLEET` 16 · `rideSpeed` 17 · `linkStats` 18 · `unloadAt` 26 · `intraArrive` 39 · `toYard` 50 · `yardDone` 55 · `linkByEnds` 70 · `hasCarOn` 71 · `QUAY_MAX` 73 · `quayLoad` 74 · `sendConsignment` 76 · `boardLink` 100 · `tradeFromPort` 118 · `LINK_DEAD` 127 · `rescueQuay` 128 · `troopW` 150 · `amphibious` 151 · `troopLeg` 152 · `troopsAtQuay` 164 · `impArrive` 181 · `deliver` 196 · `outputShare` 209 · `LOAD_DRAG` 214 · `linkLoad` 215 · `carFull` 223 · `SCHED` 226 · `inboundTo` 228 · `loadAt` 232 · `topUp` 284 · `incomingTo` 300 · `graphCache` 315 · `graphStamp` 315 · `linkGraph` 316 · `routesTo` 330 · `dispatchSupplies` 344 · `finishSite` 398 · `cancelSite` 410 · `nearestCountryTo` 414 · `shipInId` 435 · `buildAuto` 435 · `worldGap` 436 · `rocketPorts` 437 · `hasAI` 441 · `importWay` 446 · `WAY` 459 · `fuelSec` 460 · `linkRuns` 467 · `wayMemo` 471 · `haulSecs` 473 · `legScore` 484 · `rideScore` 494 · `bestWay` 506 · `importPlan` 538 · `askImport` 549 · `importAndBuild` 560 · `sendImports` 573 · `sendBy` 581 · `buyImportPlan` 598 · `askBuyImport` 604 · `importAndBuy` 615 · `buyArrived` 626 · `shipInPlan` 641 · `askShipIn` 661 · `tryBuildShipped` 681 · `tryBuild` 700
+`js/10-logistics-imports.js`: `CARGO_RES` 11 · `emptyBox` 12 · `boxSum` 13 · `underway` 14 · `LINK_FLEET` 16 · `rideSpeed` 17 · `linkStats` 18 · `unloadAt` 26 · `intraArrive` 39 · `toYard` 50 · `yardDone` 55 · `linkByEnds` 70 · `hasCarOn` 71 · `QUAY_MAX` 73 · `quayLoad` 74 · `sendConsignment` 76 · `boardLink` 100 · `tradeFromPort` 118 · `LINK_DEAD` 127 · `rescueQuay` 128 · `troopW` 150 · `amphibious` 151 · `troopLeg` 152 · `troopsAtQuay` 164 · `impArrive` 181 · `deliver` 196 · `outputShare` 209 · `LOAD_DRAG` 214 · `linkLoad` 215 · `carFull` 223 · `SCHED` 226 · `inboundTo` 228 · `loadAt` 232 · `topUp` 284 · `incomingTo` 300 · `graphCache` 315 · `graphStamp` 315 · `linkGraph` 316 · `routesTo` 330 · `giversTo` 346 · `siteNeeds` 354 · `dispatchSupplies` 361 · `SHARE` 423 · `shareNeeds` 424 · `finishSite` 459 · `cancelSite` 471 · `nearestCountryTo` 475 · `shipInId` 496 · `buildAuto` 496 · `worldGap` 497 · `rocketPorts` 498 · `hasAI` 502 · `importWay` 507 · `WAY` 520 · `fuelSec` 521 · `linkRuns` 528 · `wayMemo` 532 · `haulSecs` 534 · `legScore` 545 · `rideScore` 555 · `bestWay` 567 · `importPlan` 599 · `askImport` 610 · `importAndBuild` 621 · `sendImports` 634 · `sendBy` 642 · `buyImportPlan` 659 · `askBuyImport` 665 · `importAndBuy` 676 · `buyArrived` 687 · `shipInPlan` 702 · `askShipIn` 722 · `tryBuildShipped` 742 · `tryBuild` 761
 
 ## 12. `js/11-research.js`
 
@@ -318,11 +319,11 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 - line 6: simulation tick
 - line 354: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
 - line 395: saving
-- line 651: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 652: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 355 · `toggleDebug` 356 · `debugOn` 362 · `debugOff` 377 · `noSave` 396 · `saveWarned` 397 · `slowFrames` 398 · `SAVE_T` 399 · `saveGame` 400 · `inHand` 423 · `worldSave` 424 · `greenRuns` 496 · `loadGame` 505 · `newGame` 644 · `WIN_LINES` 655 · `aggression` 665 · `winProgress` 669 · `checkVictory` 675
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 355 · `toggleDebug` 356 · `debugOn` 362 · `debugOff` 377 · `noSave` 396 · `saveWarned` 397 · `slowFrames` 398 · `SAVE_T` 399 · `saveGame` 400 · `inHand` 423 · `worldSave` 424 · `greenRuns` 496 · `loadGame` 505 · `newGame` 645 · `WIN_LINES` 656 · `aggression` 666 · `winProgress` 670 · `checkVictory` 676
 
 ## 18. `js/17-render.js`
 
@@ -613,13 +614,13 @@ Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, M
 - line 277: the waiting room
 - line 296: starting a multiplayer game (from New map): host one, or join one with a code
 - line 348: the host: snapshots out, orders in
-- line 380: Rivals: two whole players
-- line 741: the friend: lay the host's world over this one
-- line 818: the friend's orders
+- line 428: Rivals: two whole players
+- line 791: the friend: lay the host's world over this one
+- line 891: the friend's orders
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 73 · `mpPeerOpts` 83 · `MP_NETERR` 89 · `mpUp` 91 · `mpWire` 96 · `mpDrop` 107 · `mpPeer` 117 · `mpDial` 159 · `mpWatch` 170 · `mpConnect` 197 · `mpAwake` 230 · `mpBanner` 237 · `mpLost` 245 · `mpStart` 254 · `mpCodeShown` 271 · `mpJoinScreen` 272 · `mpStatusText` 278 · `mpStatus` 279 · `mpWaitingRoom` 280 · `mpSetup` 297 · `mpHostSetup` 306 · `mpJoinSetup` 324 · `mpJoin` 335 · `mpHost` 342 · `mpSnapshot` 349 · `mpLiveSave` 363 · `MP_DROP` 364 · `mpClean` 365 · `mpLive` 366 · `mpHostTick` 372 · `RIV` 388 · `rivals` 389 · `runsOf` 390 · `eachRun` 391 · `aiRelease` 392 · `setTileTo` 400 · `mirrorBuildings` 412 · `rivDestroyed` 430 · `loseUnits` 438 · `myUnits` 442 · `realmSummary` 443 · `rivWorldMsg` 451 · `rivRealmMsg` 466 · `rivApplyRealm` 475 · `rivApplyWorld` 511 · `rivTick` 543 · `rivStart` 552 · `rivSyncWars` 580 · `rivOnWar` 589 · `RIV_HELD` 598 · `rivGiveBack` 599 · `rivOffer` 606 · `rivOnOffer` 620 · `rivOnAnswer` 640 · `mpOnMsg` 659 · `mpPickNation` 733 · `mpApply` 742 · `mpLight` 765 · `toGuestView` 790 · `MP_ORDERS` 820 · `MP_HOST_ONLY` 823 · `mpRef` 824 · `mpDeref` 834 · `MP_FN` 844 · `mpWrap` 845 · `mpRunCmd` 868
+`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 73 · `mpPeerOpts` 83 · `MP_NETERR` 89 · `mpUp` 91 · `mpWire` 96 · `mpDrop` 107 · `mpPeer` 117 · `mpDial` 159 · `mpWatch` 170 · `mpConnect` 197 · `mpAwake` 230 · `mpBanner` 237 · `mpLost` 245 · `mpStart` 254 · `mpCodeShown` 271 · `mpJoinScreen` 272 · `mpStatusText` 278 · `mpStatus` 279 · `mpWaitingRoom` 280 · `mpSetup` 297 · `mpHostSetup` 306 · `mpJoinSetup` 324 · `mpJoin` 335 · `mpHost` 342 · `mpSnapshot` 349 · `mpLiveSave` 363 · `MP_DROP` 364 · `mpClean` 365 · `mpLive` 366 · `MP_FULL_GAP` 384 · `MP_AHEAD` 384 · `mpMapKey` 386 · `mpB` 394 · `mpSlim` 395 · `mpSentFull` 409 · `MP_LOAD_SHARE` 416 · `MP_GAP_MAX` 416 · `mpFullGap` 417 · `mpHostTick` 418 · `RIV` 436 · `rivals` 437 · `runsOf` 438 · `eachRun` 439 · `aiRelease` 440 · `setTileTo` 448 · `mirrorBuildings` 460 · `rivDestroyed` 478 · `loseUnits` 486 · `myUnits` 490 · `realmSummary` 491 · `rivWorldMsg` 499 · `rivRealmMsg` 514 · `rivApplyRealm` 523 · `rivApplyWorld` 559 · `rivTick` 591 · `rivStart` 600 · `rivSyncWars` 628 · `rivOnWar` 637 · `RIV_HELD` 646 · `rivGiveBack` 647 · `rivOffer` 654 · `rivOnOffer` 668 · `rivOnAnswer` 688 · `mpOnMsg` 707 · `mpPickNation` 783 · `mpApply` 792 · `MP_KEEP_CLIM` 809 · `mpApplySlim` 811 · `mpApplyRest` 821 · `mpLight` 836 · `toGuestView` 863 · `MP_ORDERS` 893 · `MP_HOST_ONLY` 896 · `mpRef` 897 · `mpDeref` 907 · `MP_FN` 917 · `mpWrap` 918 · `mpRunCmd` 941
 
 ## 34. `js/33-tech-tree.js`
 
@@ -779,7 +780,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 133 · `SEEN_KEY` 134 · `updateIdx` 136 · `isTweak` 142 · `showUpdateLog` 155 · `updateNotice` 162
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 134 · `SEEN_KEY` 135 · `updateIdx` 137 · `isTweak` 143 · `showUpdateLog` 156 · `updateNotice` 163
 
 ## 45. `js/44-relay.js`
 

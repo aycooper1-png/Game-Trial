@@ -213,4 +213,9 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   browser); the AI's numbers: 20 s of battle taps, −10 for ending a treaty, "maybe" bands, peace bought at +0.1 per 100
   gold (at most +0.5), +0.5 opinion per lot of excess sold. The hidden old buttons (expand / attack / explore / fire /
   bomber) stay in the page for the code that still uses their modes.
-
+- **1.61:** the slim co-op updates and the spacing of full ones were tested with the owner's save in two pages of one
+  browser and in the two-tab multiplayer tests, not on a real phone over the internet; how often full updates come on an
+  iPhone depends on its load time (8–30 s). Between full updates the friend sees the host's new buildings, roads and
+  borders a little late (their own orders show at once). Food and water sharing: never played over a long game; a
+  territory with no hauler of its own is still served by the giver's haulers. Oskelus in the owner's save stays empty: it
+  has no farms and the territories that could feed it are short of wheat themselves.

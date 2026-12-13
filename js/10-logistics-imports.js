@@ -339,6 +339,23 @@ function routesTo(to) {
   }
   return hop;
 }
+// (1.61, owner: "normally porters are supposed to be able to transport that stuff") the territories that can send goods
+// to tile `site` of C: the ones joined to it by links (routesTo, fewest links first), then the ones on the same land,
+// nearest first, whose haulers walk it over (before 1.61 only linked ones could, so the Moon's territories, which
+// have no trains or ports, could never help each other)
+function giversTo(C, site) {
+  const out = [...routesTo(C)];
+  const near = game.countries.filter(D => D.alive && D !== C && D.tiles && !out.some(e => e[0] === D.id) && importWay(D, C, site) === 'land')
+    .sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly));
+  for (const D of near) out.push([D.id, 'land']);
+  return out;
+}
+// what territory D keeps for its own building sites (it gives only what is above that)
+function siteNeeds(D, r) {
+  let n = 0;
+  for (const b of game.buildings) if (b.site && b.site.country === D.id) n += b.site.need[r] || 0;
+  return n;
+}
 // Every second: each construction site takes what its own domain has, then asks the nearest linked domains
 // that can spare it (keeping what their own sites need) to send the rest. Nothing is sent twice.
 function dispatchSupplies() {
@@ -377,7 +394,7 @@ function dispatchSupplies() {
       S.impIdle = (S.impIdle || 0) + 1;            // ...unless they were lost on the way (a route cut, a bridge gone): after 20 s with nothing coming, it asks again like any site
       if (S.impIdle < 20) continue;
     }
-    const routes = routesTo(C), mv = moving.get(b.i) || resBox();
+    const routes = giversTo(C, b.i), mv = moving.get(b.i) || resBox();
     S.waiting = null;
     for (const r in S.need) {
       let want = S.need[r] - (mv[r] || 0);
@@ -392,6 +409,50 @@ function dispatchSupplies() {
         if (want < 0.05) break;
       }
       if (want >= 0.05 && !(mv[r] > 0)) S.waiting = r;   // nobody linked to it has any: it waits for production
+    }
+  }
+}
+// ---------- (1.61) food and water for a territory running out ----------
+// Owner (2026-12-13, "a"): territories on the same land help each other by haulers over land: building goods for sites
+// (dispatchSupplies) and, when one is running out of wheat (or of water, on a world with none to drink), the nearest
+// ones that can spare it send some, as they would to a building site (walked over, or by a link when that is better).
+// AI's numbers: a territory is "running out" below a minute of what it uses (at least 20); it is filled to three minutes
+// (at least 60); a giver keeps three minutes of its own use (at least 60); the same territory is sent the same thing at
+// most once a minute, at most a minute of its use or one hauler's load (whichever is more) each time, so a small
+// territory's only hauler isn't kept from its own fields (on the owner's Moon the givers starved when it was).
+const SHARE = { lowSec: 60, lowMin: 20, fillSec: 180, fillMin: 60, keepSec: 180, keepMin: 60, again: 60, least: 5, perSec: 60 };
+function shareNeeds() {
+  const list = ['wheat'];
+  if (!worldWet(WORLD)) list.push('water');
+  for (const C of game.countries) {
+    if (!C.alive || !C.tiles) continue;
+    for (const r of list) {
+      const use = Math.max(0, -((C.rates && C.rates[r]) || 0));
+      if (!(C.people >= 1) && !(C.cap > 0)) continue;   // nobody there to feed, and no room for anyone
+      if ((C.res[r] || 0) >= Math.max(SHARE.lowMin, use * SHARE.lowSec)) continue;
+      C.helpAt = C.helpAt || {};
+      if (game.time - (C.helpAt[r] ?? -1e9) < SHARE.again) continue;
+      const S = nearestSettlement(C, C.lx, C.ly);
+      if (!S) continue;
+      let want = Math.max(SHARE.fillMin, use * SHARE.fillSec) - (C.res[r] || 0);
+      for (const [id, hop] of giversTo(C, S.i)) {
+        if (!hop) continue;
+        const D = game.countries[id];
+        const keep = Math.max(SHARE.keepMin, Math.max(0, -((D.rates && D.rates[r]) || 0)) * SHARE.keepSec) + siteNeeds(D, r);
+        let load = Infinity;                       // one load of the giver's own smallest hauler here (the haulers it really has)
+        for (const v of game.cars) if (v.country === D.id) load = Math.min(load, FLEET.car.tiers[Math.max(0, v.tier)].cargo);
+        if (!isFinite(load)) load = FLEET.car.tiers[0].cargo;
+        const amt = Math.floor(Math.min(want, (D.res[r] || 0) - keep, Math.max(load, use * SHARE.perSec)));
+        if (amt < SHARE.least) continue;
+        D.res[r] -= amt; want -= amt;
+        C.helpAt[r] = game.time;
+        // over land the territory in need sends its own hauler to fetch it, when it has one that can get there: the
+        // giver's haulers stay with its own fields (a small colony's only hauler otherwise left them to starve)
+        const SD = hop === 'land' && nearestSettlement(D, ...tileCenter(S.i));
+        if (SD && hasCarOn(C, SD.i)) game.hubJobs.push({ c: C.id, at: SD.i, res: { [r]: amt }, then: { type: 'site', site: S.i, imp: true }, car: null, since: game.time });
+        else sendBy(D, C, S.i, { [r]: amt }, true);   // into its stock when it arrives
+        if (want < SHARE.least) break;
+      }
     }
   }
 }
@@ -540,7 +601,7 @@ function importPlan(C, short, site = -1) {
   const left = { ...short }, from = [];
   for (const D of doms) {
     const give = {};
-    for (const r in left) { const k = Math.floor(Math.min(left[r], Math.max(0, (D.res[r] || 0) - 20))); if (k >= 1) { give[r] = k; left[r] -= k; } }
+    for (const r in left) { const k = Math.floor(Math.min(left[r], Math.max(0, (D.res[r] || 0) - siteNeeds(D, r)))); if (k >= 1) { give[r] = k; left[r] -= k; } }   // (1.61: it keeps what its own sites need; it used to keep 20 of each, so a small colony's neighbours never had enough)
     if (boxSum(give)) from.push({ id: D.id, res: give });
     if (Object.values(left).every(n => n < 1)) return { to: C.id, from, short };
   }

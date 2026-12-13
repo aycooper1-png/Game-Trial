@@ -1943,3 +1943,28 @@ every idea. **Answers so far:**
   what won't fit" only in the standing deals; "let deals run by themselves" and "nations may propose" behind ⚙ Settings.
 - **Next (owner):** simplify diplomacy further, and trade further, after this is published.
 
+## The owner's co-op game: neighbours that help each other, co-op without the lag (2026-12-13, 1.61)
+The owner sent a 2.5-hour co-op save (Murder mode; the owner was **player two, on a phone**) and asked to fix what came up,
+noting that "the game wasn't allowing players to have transfers between different territories on the moon" and that
+"player 2 lag got worse and worse as the game progressed until it was practically unplayable". Found (AI, from the save):
+the friend's game reloaded the whole game on 26 of every 29 updates (1.1 MB every 2 s); on the Moon, Ixrahis died of
+thirst beside neighbours full of water, because goods moved between territories only along train lines, sea routes and
+air routes (the Moon had none, and a station needs wood the Moon lacks), and an import had to be covered entirely by
+neighbours that each kept 20 of everything; its ice melter made nothing (no power) with nothing on its card to say why;
+Oskelus on Earth had no people, no farms and no wheat.
+Answers: 1. what they tried to move on the Moon: **building materials (b)**: "I believe that normally porters are supposed
+to be able to transport that stuff, I don't know why it wasn't doing that". 2. **(a)**: territories on the same land help
+each other by haulers over land, with no train or port needed: building materials, **and water and food sent
+automatically to a territory that's running out** (keeping enough for the giver), on every world, for both players.
+*Built (AI's choices and numbers):* building sites ask the territories on the same land as well as the linked ones
+(nearest first); an import keeps only what the giver's own sites need (it kept 20 of each). Food and water: a territory
+below a minute of its use (at least 20) is sent enough for three minutes (at least 60), at most a minute's use or one load
+of the giver's smallest hauler at a time, at most once a minute per good; a giver keeps three minutes of its own use (at
+least 60) and what its sites need; over land **the territory in need sends its own hauler to fetch it** (on the owner's
+Moon the givers' only haulers left their own fields and the givers starved). Water only on worlds with none to drink. The
+melter's card says "No power: melting nothing … It needs 5 MW". **Co-op:** the host sends the whole game only when the
+map has changed and at most every 8–30 s (by how long the friend's game took to load the last one: about 1/15 of its
+time), and in between a slim update (stocks, people, troops, research, diplomacy, the state of each building that
+changed, the vehicles' way ahead): about 120–200 KB instead of 1,100, copied in a few ms; a full load no longer replays
+the climate's changes to the land. Checked: the owner's earlier game (owner-dec06) still plays IDENTICALLY.
+

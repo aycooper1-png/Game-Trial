@@ -4,6 +4,13 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.61 (v117, 2026-12-13): good neighbours, smooth co-op
+- Your territories on the same land carry each other building goods (no port or station needed), and wheat, and water
+  on the Moon and other dry worlds, to one that's running out. The one in need sends its own hauler to fetch it.
+- An ice melter with no power says so on its card.
+- Co-op: the second player's game no longer reloads the whole game every 2 seconds: it gets the numbers every 2 s and
+  the map only when it changed (every 8–30 s, slower phones less often). Far less data goes over the line too.
+
 ## 1.60 (v116, 2026-12-12): no haze, no discovering, the telescope opens the sky
 - The haze is gone on every world, with the explorers and the "charted!" notices; every nation is known from the start.
   Nations still find you (their reach grows) before they make offers or declare war.

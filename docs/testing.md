@@ -173,6 +173,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.61: `r161coop.mjs` (the owner's co-op save `fixtures/owner-coop-dec13.txt`: thirsty Ixrahis on the Moon is sent
+    water and lives, its givers still do well, a station in empty Yrkaothia gets goods from its Moon neighbours; a host
+    and a friend page: slim updates under 400 KB copied in a few ms, full ones now and then, stocks the same, no errors).
   - 1.60: `r160world.mjs` (no haze, every nation known, nations still to find you; level 0: zoom and pan stay on the
     world, the Map button skips space; a telescope opens space and the Map button goes on). `r44scope` now expects the
     level-0 floor above the solar system's zoom. **`r60explore` was removed** (the haze is gone); `r155cmd` now prints
