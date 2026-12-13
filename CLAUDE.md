@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-12 (v115 = **1.59**: a simpler Build menu (only what you can build, the best version of each), Upgrade all for farms and collectors, diplomacy and trade tidied (owner, after a before-and-after page). v114 = 1.58: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
+Last updated: 2026-12-12 (v116 = **1.60**: no haze and no discovering nations (every nation known; they still find you as before); before a telescope the zoom stays on your world (owner). v115 = 1.59: a simpler Build menu (only what you can build, the best version of each), Upgrade all for farms and collectors, diplomacy and trade tidied (owner, after a before-and-after page). v114 = 1.58: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
 thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
 short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
 itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
@@ -353,7 +353,11 @@ is a reminder, not a replacement: before changing a system, read its sections in
   research 60%; never attack on Peaceful. Outlines: allies green, those you protect blue, anyone at war with you or your
   allies red. You start anywhere on the globe. The real nations stay as they were.
 
-**Exploring** (decisions: "Exploring, the haze and discovery", v94)
+**Exploring** (decisions: "No haze, no discovering…", 1.60, which replaced v94's)
+- **1.60 (owner): no haze and no discovering nations**: the whole map is visible, every nation is known; nations still
+  find you before they deal with you (`knowsP`, `nationsSeek`). **Before a telescope the zoom stays on your world**; the
+  telescope opens the solar system and the nearest stars, then the v73 ladder (owner: "b"). The v94 code is kept but
+  switched off (`fogOn()` is false). What v94 was:
 - The map beyond your land blurs, then hazes; **Explore** (since 1.55: tap the haze; it was a Command menu button) sends people, used up, much cheaper than expanding,
   more over mountains and water (water only from a port); explored land stays clear. You interact with a nation only once
   **you** discover it ("You have discovered…" when your exploring reaches its land); one that found you first can send
@@ -414,6 +418,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   from 10, the player starts the engine, no autopilot along the line.
 
 **Worlds, galaxy, climate** (decisions: "The galaxy", "Climate…", v66, v67, v73, v79)
+- 1.60: before a telescope you can't zoom out past your own world (owner).
 - ~1,000 stars from the map's seed, real scale, the solar system unchanged, the same galaxy for both players; **nothing
   beyond the solar system can be reached yet**; galaxy cards show facts and resources only (no techs or aliens); no
   Galaxy button. The Moon is 0.83 of home's width for now. A telescope ladder decides how far you can zoom out. The opening

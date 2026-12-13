@@ -513,7 +513,12 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   part alone and builds the list from `LAB_LIST`. Tests: `tests/r62lab.mjs`.
 - **v95:** `worldSave` writes `walls` on its own line again: from v82 to v94 a comment left mid-line after `connects`
   silenced it, so walls were never saved. Keep comments at the end of a line, never before more code on it.
-- **v94 (exploring):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.
+- **1.60 (no haze, no discovering):** `fogOn()` in `js/38-explore.js` now returns **false** always, which turns off the
+  haze, its picture, explorers, haze taps, discovery notices and `isKnown` (every nation known); the v94 code below is kept,
+  dormant. `nationsSeek()` (`!game.debug`) replaced `fogOn()` in `js/05-nations.js`'s two `knowsP` gates (a nation deals
+  with you only once it has found you: `fogNations`, still run by `fogTick`). The zoom limit is in `js/22-input-camera.js`
+  (see the telescope below). The Exploring lab became `telescope` in `LAB_LIST`.
+- **v94 (exploring, switched off in 1.60):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.
   - *Per world:* `game.fog` { ex (Uint8Array: 1 = explored), n, all, told, d (distance from your land, Uint8, 255 = far;
     not saved), dv (the `landVer` it was worked out for), cv (a change counter for the picture) } (`'fog'` is in
     `GAME_KEYS`, so each world keeps its own), `fogNew`, `fogOf`, `fogTotal` (tiles that aren't `VOID`), `fogShare`,
@@ -684,6 +689,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   finished scope on world 0 by its `CFG.buildings[t].scope`; 5 in creative mode; worked out every 0.5 s; a toast when it
   rises), `solarReach()`, `zoomFloor()` (used by the wheel, the pinch and `keepInScope`), `keepInScope()` (every frame from
   `frame()`, not during a cutscene). `clampCam` now pans within the solar system (level 0) or the 500th star (level 1).
+  **1.60:** `scopeFree()` (a cutscene, `cam.follow`, `game.flying`, `game.driving`, `game.colonyPick`) and `worldOnly()`
+  (level 0 and not free): then `zoomFloor()` is `min(cw, ch) / (2.3 · DISK.R)` (the world in hand fits) and `clampCam`
+  keeps the view's centre within `0.95 · DISK.R` of `DISK`; `scopeHint(z)` (wheel and pinch) toasts "Build a telescope…"
+  at most once a minute (`scopeHintT`); `toggleMapView` goes from the whole world straight back to your view.
   In `GAL`: `s.dRank` (distance rank), `s.vis2` (the 700 seen at level 2: the 500 nearest, the black hole, then the
   brightest as seen from the Sun), `nearR`, `nOthers`, `lvl()` (5 during a cutscene), `seeStar(st, L)`, `seePlanets(st, L)`
   (0 none, 1 seen from afar, 2 full), `nearReach()`, `kindName(b)`, `infoOf(b)`, `showFar(b)` (the "seen from afar" card;

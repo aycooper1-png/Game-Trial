@@ -1398,7 +1398,24 @@ errors caught behind the scenes (window errors and the game's own error log) and
 notices), the state (people, buildings, haulers, wars, speed); opened as a new GitHub issue (title "Lab bug: <lab>: <first
 words>", label `lab-bug`, cut at 6,000 characters) and copied to the clipboard, shown in a box with Copy again.
 
-## Exploring, the haze and discovery (2026-12-06, v94)
+## No haze, no discovering, the telescope opens the sky (2026-12-12, 1.60)
+The owner: **"I want you to get rid of the fog feature on planet. I also want to get rid of the whole civilization
+Discovery feature on planet as well. Instead, I want you to keep the thing with the telescope and make it so that the zoom
+does not go outside of the planet until you build it, and then everything goes from there."** Answers: 1. the first
+telescope shows **what it showed before** (the solar system and the ~500 nearest stars; the rest of the ladder as in v73)
+(b). 2 and on: **"use your discretion"**.
+*Built (AI's choices, from that discretion):* the haze is gone on every world (home, the Moon, Aries, new and old games),
+with the explorers, tapping the haze, Explore's bar and the "charted!" notices; **every nation is known** (no "You have
+discovered…"), so you can talk, trade or fight with any of them at once; **the nations still find you as before** (a
+nation makes offers or declares war only once its sight reaches your land, `knowsP`), keeping the quiet early game. Other
+worlds are simply visible (no grey nameless land). **Before a telescope** the zoom stops when your world fits the screen
+and the view's centre stays over your world (the world you are on, whichever it is), with a "🔭 Build a telescope to see
+beyond your world" notice at most once a minute; flights, steering a rocket, picking a colony site, following a body in
+the sky and the cutscenes are not limited; the Map button stops after the whole world. The tutorial's Neighbours step no
+longer mentions the haze; the test lab's Exploring lab became **The telescope**. This replaces "Exploring, the haze and
+discovery" (v94) below and the telescope ladder's level 0 ("cannot zoom out past the solar system").
+
+## Exploring, the haze and discovery (2026-12-06, v94) — **replaced by 1.60 above: the haze and discovering are switched off**
 The owner: **"I would like to add another function in the command menu which is explore. Explore will be relatively
 cheap in human cost when compared to expand … On Earth, the further out you get from your territory initially, the
 blurrier things become until everything else is just a haze. The way to see what is there is by exploring. You can only

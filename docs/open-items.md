@@ -60,11 +60,9 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   tried (the labs use the game's own code, so they share its gaps). The bug report needs the owner signed in to GitHub
   in that browser; otherwise the copied text goes into a chat. Labs that pick a "nearest nation" or a far landmass depend
   on seed 4242's map; a different `&seed=` may set up less well.
-- **Exploring** (v94): tested in Chrome at phone size, not on a real iPhone (the haze is one extra picture drawn over the
-  map; worth watching for lag on an older phone). Explorers on their way are lost on a reload. The nations' finding you
-  is a growing circle of sight, not parties you can see; nations don't explore each other. News about nations you
-  haven't met (their wars, their fall) still names them. In Rivals, initiating with the other player is held back only by
-  the map (their land is haze until found); couriers from them always arrive. All numbers are first guesses.
+- **No haze (1.60):** the v94 exploring code is kept but switched off (`fogOn()` false); the saves still carry `fog`
+  and `known`. The nations' finding you is still a growing circle of sight, not parties you can see. The level-0 zoom
+  limit was tested in Chrome at phone size; on a real iPhone the pinch at the limit is worth a look.
 - **Old tests failing before v94:** `mob` and `r5show2` (their launch-pad set-up no longer fits); not fixed this round.
 - **Surrender** (v93): tested in Chrome at phone size and in two tabs of one browser (Rivals), not on a real iPhone or two
   devices. Computer nations never offer you *their* surrender of their own accord, and never make each other tributaries

@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.59**, build v115).
+stand. It was checked against the code on 2026-12-03 (game version **1.60**, build v116).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.59**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-12, 1.59 / build v115)**
+**Where things stand (2026-12-12, 1.60 / build v116)**
+- **1.60:** the haze and discovering nations are gone (every nation known; nations still find you before dealing with you); before a telescope the zoom stays on your world.
 - **Latest work:** v80 launch missions (one shared queue per world), v81 rocket factory switch and sharing between worlds,
   v82 peace holds for 5 minutes, v83 steady top bar and calmer notices, v84 the university's upkeep, v85 the handoff,
   v86 the rule that the notes are updated with every game update, v87 the notes and the code reorganised (the notes are a
@@ -218,9 +219,8 @@ change was shown before and after first, in three drafts.
 - **Reusable rocket marks:** Mk I reaches only the Moon. Refits (Mk II to IV) carry more, fly faster and go further. An M.C.C.S. multiplies range by six.
 
 ### 6. Diplomacy
-- **Exploring** (v94): on a new map you see only round your own land; further out the land blurs, then turns to haze. **Tap a spot in the haze** (1.55; it was Command → Explore): a party of explorers (people, used up, far fewer than expanding would take) heads there and clears a band along the way. Mountains, ice and water cost more; across water they sail from one of your ports. Explored land stays clear. A thin bar on the Explore button shows how much of that world you have explored; when it's all charted, a congratulations notice comes and the button leaves the menu on that world.
-- **Meeting nations:** you can trade, talk or fight with a nation only once **you** have discovered it ("You have discovered …" when your explorers or your land reach its territory). A nation can find you first (it sees further round its land as time goes by) and send couriers, which you can answer, but you can't send it anything until you find it.
-- **Other worlds through the telescope:** a Telescope shows that there are territories on the Moon (grey, with no name), a Radio telescope on Aries too; each level makes those worlds' haze thinner. Even the best never shows whose land it is or what resources lie there.
+- **No haze** (1.60): the whole map is in plain sight and every nation is known from the start: tap a nation's land to talk, trade or fight. A nation still has to find you (its reach grows over time) before it makes offers or declares war. (v94's haze, explorers and "You have discovered…" were removed by the owner.)
+- **The telescope opens the sky** (1.60): until you build a telescope, zooming out stops when your world fills the screen ("🔭 Build a telescope to see beyond your world"). A telescope opens the solar system and the nearest stars; each upgrade sees further, as before. Rocket flights, steering a rocket and picking a colony site aren't limited.
 - **Click a nation** to see how it feels about you, who it's at war with and who it's allied to. Offer trades (resources, or whole settlements and their land), declare war, make peace, or propose, found or join an alliance.
 - **Allies** come to each other's aid. Attacking an ally is a betrayal: you're warned first, and every member (and every other nation) thinks far worse of you. Leaving or disbanding (Command menu) hurts less.
 - **The nations live their own lives:** opinions drift with borders, shared enemies, common threats and trade. They declare war on each other, fight along their borders or across the sea, make peace when the war costs too much, found alliances (sometimes against you), fall out, and settle overseas when they're boxed in.

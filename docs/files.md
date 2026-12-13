@@ -13,6 +13,7 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `js/42-storage-sales.js` | (v104) Full stores stop the work; Sell excess (lots to the nations, rockets home from other worlds); the resource card (`docs/code-map.md`, "Full stores, storage buildings, selling"). |
 | `js/43-updates.js` | (v105) The in-game update log (`UPDATES`: every version, its date, one sentence; **every update adds its line**) and the one-time notice of a new update. |
 | `tests/r159build.mjs` | (1.59) The Build menu's rules and Upgrade all. |
+| `tests/r160world.mjs` | (1.60) No haze, every nation known; the zoom stays on your world until a telescope. |
 | `tests/r158dumb.mjs` | (1.58) The dumb nations and the outlines on a new map. |
 | `js/44-relay.js` | (1.57.1) The multiplayer relay: public message services for networks that block direct lines. |
 | `tests/r1571relay.mjs`, `tests/relayserver.cjs` | (1.57.1) Multiplayer through the relay, with a local message service. |

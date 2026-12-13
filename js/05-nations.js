@@ -403,7 +403,7 @@ function aiThink(n) {
   // 4) war. Every personality has its own reasons: boxed in, plain aggression, a weak neighbour, a tech lead.
   const touching = touchesYou(n);
   const M = MODE();
-  const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id) || (fogOn() && !n.knowsP);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
+  const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id) || (nationsSeek() && !n.knowsP);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
   if (n.dumb) {                                    // (1.58) a dumb nation picks a fight now and then, for no reason it could tell you
     if (!n.hostile && touching && !bound && M.war && M.aggr > 0 && !peaceHolds(n) && Math.random() < CFG.dumb.warChance * M.aggr && !winterWar(n)) {
       setWar('P', n.id, true); n.warSince = game.time; n.warLen = 0;
@@ -805,7 +805,7 @@ function aiOffers() {
   if (!C0 || document.querySelectorAll('#notes .nbtns').length >= 2) return;   // don't pile offers up
   const near = n => game.countries.some(c => c.alive && c.tiles && Math.hypot(c.lx - n.lx, c.ly - n.ly) < 260);
   // on Easy only the nations you've dealt with come to you; on Hard they take the initiative more
-  const live = game.nations.filter(n => n.alive && n.tiles && !n.human && !n.dumb && !fooled(n.id) && (n.knowsP || !fogOn()) && (MODE().talk > 0 || n.engaged) && (touchesYou(n) || near(n) || Math.abs(getOp('P', n.id)) > 20 || allied('P', n.id)));
+  const live = game.nations.filter(n => n.alive && n.tiles && !n.human && !n.dumb && !fooled(n.id) && (n.knowsP || !nationsSeek()) && (MODE().talk > 0 || n.engaged) && (touchesYou(n) || near(n) || Math.abs(getOp('P', n.id)) > 20 || allied('P', n.id)));
   if (!live.length) return;
   const n = live[(Math.random() * live.length) | 0], op = getOp('P', n.id), C = nearestDomain(n.lx, n.ly) || C0;
   if (game.time - (n.offerAt ?? -999) < 420 / Math.max(0.7, MODE().talk || 1)) return;   // each nation proposes something only every 7 minutes or so

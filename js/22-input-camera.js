@@ -204,6 +204,7 @@ canvas.addEventListener('wheel', e => {
   e.preventDefault();
   cam.anim = null; GAL.halt();
   const [bx, by] = toWorld(e.clientX, e.clientY);
+  scopeHint(cam.zoom * Math.exp(-e.deltaY * 0.0022));
   cam.zoom = clamp(cam.zoom * Math.exp(-e.deltaY * 0.0022), zoomFloor(), CFG.zoomMax); clampCam();
   const [ax, ay] = toWorld(e.clientX, e.clientY);
   nudgeCam(bx - ax, by - ay);
@@ -329,7 +330,7 @@ canvas.addEventListener('pointermove', e => {
     f.x = e.clientX; f.y = e.clientY;
     const [mx1, my1, d1] = fingerMid();
     const [bx, by] = toWorld(mx1, my1);
-    if (d0 > 0) cam.zoom = clamp(cam.zoom * d1 / d0, zoomFloor(), CFG.zoomMax);
+    if (d0 > 0) { scopeHint(cam.zoom * d1 / d0); cam.zoom = clamp(cam.zoom * d1 / d0, zoomFloor(), CFG.zoomMax); }
     const [ax, ay] = toWorld(mx1, my1);
     nudgeCam(bx - ax, by - ay);
     nudgeScreen(-(mx1 - mx0) / cam.zoom, -(my1 - my0) / cam.zoom);
@@ -383,6 +384,11 @@ function enterBody(id) {
 function clampCam() {
   // how far you can pan depends on your telescope (2026-12-01): the solar system, then the nearest stars, then the galaxy
   if (CUT.on) return;
+  if (worldOnly()) {                               // (1.60) no telescope: the centre of the view stays over your world
+    const dx = cam.x - DISK.cx, dy = cam.y - DISK.cy, d = Math.hypot(dx, dy), r = DISK.R * 0.95;
+    if (d > r) { cam.x = DISK.cx + dx / d * r; cam.y = DISK.cy + dy / d * r; }
+    return;
+  }
   const L = scopeLevel();
   if (L >= 2) {
     const reach = SUN.dist * 63241 * 140000;        // (the galaxy: the Sun is a third of the way out of a 100,000 light-year disc)
@@ -407,7 +413,7 @@ function scopeLevel() {
   const first = scopeAt === -99; scopeAt = game.time;
   let L = 0;
   onWorld(0, () => { for (const b of byTypes(...SCOPES)) if (owner[b.i] && !b.site && (!b.raze || b.raze.keep)) L = Math.max(L, CFG.buildings[b.type].scope || 0); });
-  if (L > scopeLv && !first) toast(L === 1 ? '🔭 Your telescope sees the nearest stars: zoom out past the solar system' : L === 2 ? '🔭 You can now see across the whole galaxy' : L === 5 ? '🔭 Your observatory sees every star and every world' : '🔭 Your telescope sees further');
+  if (L > scopeLv && !first) toast(L === 1 ? '🔭 Your telescope sees beyond your world: zoom out to the solar system and the nearest stars' : L === 2 ? '🔭 You can now see across the whole galaxy' : L === 5 ? '🔭 Your observatory sees every star and every world' : '🔭 Your telescope sees further');
   return (scopeLv = L);
 }
 // every frame: the camera stays within what your telescope can see (a saved view, Map, a flight)
@@ -418,10 +424,19 @@ function keepInScope() {
 }
 // the solar system's edge (beyond the far planet), and the furthest you may zoom out
 const solarReach = () => (BODY.seedworld ? BODY.seedworld.orbit : SUN.dist * 8) * 1.6;
+// 1.60 (owner): before a telescope the view stays on the world you're on (flights, colony picking and following a body
+// in the sky aside); the telescope then opens the solar system and the nearest stars, as before
+const scopeFree = () => CUT.on || !!cam.follow || !!game.flying || !!game.driving || !!game.colonyPick;
+const worldOnly = () => !scopeFree() && !scopeLevel();
+let scopeHintT = -99;
+function scopeHint(z) {                            // trying to zoom out past your world without a telescope: say why, now and then
+  if (z < zoomFloor() * 0.98 && worldOnly() && game.time - scopeHintT > 60) { scopeHintT = game.time; toast('🔭 Build a telescope to see beyond your world'); }
+}
 function zoomFloor() {
   if (CUT.on) return CFG.zoomMin;
   const L = scopeLevel();
   if (L >= 2) return CFG.zoomMin;
+  if (worldOnly()) return Math.max(CFG.zoomMin, Math.min(cw, ch) / (2.3 * DISK.R));
   const r = L ? GAL.nearReach() : solarReach();
   return Math.max(CFG.zoomMin, Math.min(cw, ch) / (2.2 * r));
 }
@@ -436,6 +451,9 @@ function toggleMapView() {
   if (mapStage === 0) {
     savedView = viewingWorld() ? { x: cam.x, y: cam.y, zoom: cam.zoom } : null; mapStage = 1;   // a view of empty space isn't kept
     cam.zoom = fitZoom(); cam.x = DISK.cx; cam.y = DISK.cy + 36 / cam.zoom;
+  } else if (mapStage === 1 && worldOnly()) {     // (1.60) no telescope: nothing further to see, back to your view
+    if (savedView) Object.assign(cam, savedView); else goHome();
+    savedView = null; mapStage = 0;
   } else if (mapStage === 1) {
     mapStage = 2;
     cam.zoom = orbitZoom(); cam.x = DISK.cx; cam.y = DISK.cy + 36 / cam.zoom;

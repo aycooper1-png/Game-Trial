@@ -28,7 +28,10 @@ const HAZE_RGB = [196, 205, 218];
 // { ex: Uint8Array (1 = explored), n (how many), all (fully charted), told, d (distance from your land, not saved), dv, cv }
 function fogNew() { return { ex: new Uint8Array(N), n: 0, all: false, told: false, d: null, dv: -1, cv: 0 }; }
 function fogOf() { return game.fog || (game.fog = fogNew()); }
-const fogOn = () => !game.debug;                   // creative mode sees everything
+// 1.60 (owner, 2026-12-12): "get rid of the fog feature on planet … and the whole civilization Discovery feature": no haze,
+// no explorers, every nation known. The code stays, switched off here; the nations still find you as before (nationsSeek).
+const fogOn = () => false;
+const nationsSeek = () => !game.debug;            // a nation deals with you only once it has found you (knowsP)
 const fogTotal = () => { if (!fogTotal.c) fogTotal.c = []; if (fogTotal.c[WORLD] == null) { let k = 0; for (let i = 0; i < N; i++) if (biome[i] !== VOID) k++; fogTotal.c[WORLD] = k; } return fogTotal.c[WORLD]; };
 const fogShare = () => { const F = fogOf(); return F.all ? 1 : F.n / Math.max(1, fogTotal()); };
 const explored = i => { const F = game.fog; return !fogOn() || !F || F.all || F.ex[i] === 1; };

@@ -4,6 +4,13 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.60 (v116, 2026-12-12): no haze, no discovering, the telescope opens the sky
+- The haze is gone on every world, with the explorers and the "charted!" notices; every nation is known from the start.
+  Nations still find you (their reach grows) before they make offers or declare war.
+- Before a telescope you can't zoom out past your own world (a notice says why, at most once a minute); the telescope
+  opens the solar system and the nearest stars, then the ladder as before.
+- The tutorial's Neighbours step and the test lab's Exploring lab (now The telescope) follow.
+
 ## 1.59 (v115, 2026-12-12): a tidier Build menu, Upgrade all, simpler diplomacy and trade
 - Build menu: only what you can build now; of a building with better versions only the best you have, built straight
   away for its own price; the logger's cabin, miner's camp and oil derrick come back while you can't power a mining rig.

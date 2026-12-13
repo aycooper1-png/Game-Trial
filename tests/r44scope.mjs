@@ -30,7 +30,7 @@ const out = await p.evaluate(async () => {
     E('scopeAt = -1e9'); r['L_' + t] = E('scopeLevel()') + ' floor ' + E('zoomFloor()').toExponential(2);
   }
   r.vis2 = stars.filter(s => s.vis2).length; r.n = stars.length;
-  const ok = r.L0 === 0 && r.L0_held && r.floor0 < r.sysZ && r.L1 === 1 && r.second && r.vis2 === 700 && r.L_observatory.startsWith('5');
+  const ok = r.L0 === 0 && r.L0_held && r.floor0 > r.sysZ /* 1.60: before a telescope the view stays on your world */ && r.L1 === 1 && r.second && r.vis2 === 700 && r.L_observatory.startsWith('5');
   r.PASS = ok;
   return r;
 });

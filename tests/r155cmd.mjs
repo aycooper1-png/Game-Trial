@@ -53,7 +53,7 @@ const R = {};
   if (R.strikeShown) { await p.click('#btn-strike'); await p.waitForTimeout(400); R.strike = await E(`document.getElementById('modal').classList.contains('show') ? document.getElementById('modal').innerText.replace(/\\s+/g,' ').slice(0,200) : 'aiming:' + game.aiming + ' bombing:' + bombing + ' silos:' + silosOf().length`); }
   R.errs = errs; await ctx.close();
 }
-{ // a new game: tapping the haze sends explorers
+{ // a new game: tapping the haze sends explorers (1.60: there is no haze any more: hazeSpot should be null)
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.addInitScript(() => { if (!sessionStorage.getItem('x')) { sessionStorage.setItem('x', 1); localStorage.clear(); localStorage.setItem('gt-intro-seen', '1'); } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));

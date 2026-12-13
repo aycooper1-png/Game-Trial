@@ -173,7 +173,11 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
-  - v94: `r60explore` (a new map in the haze, nobody met; Explore and its bar; tapping an unknown nation says to explore;
+  - 1.60: `r160world.mjs` (no haze, every nation known, nations still to find you; level 0: zoom and pan stay on the
+    world, the Map button skips space; a telescope opens space and the Map button goes on). `r44scope` now expects the
+    level-0 floor above the solar system's zoom. **`r60explore` was removed** (the haze is gone); `r155cmd` now prints
+    `hazeSpot: null`.
+  - v94 (removed in 1.60): `r60explore` (a new map in the haze, nobody met; Explore and its bar; tapping an unknown nation says to explore;
     across water needs a port; a party over land: its price, used up, a band explored; costs by ground; "You have
     discovered"; then tradeable; nations find you in time; at war means known; saved and loaded; an older save: fully
     explored, everyone known; fully explored: congratulations, no Explore button, everyone met; the Moon through a

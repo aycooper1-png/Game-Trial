@@ -114,7 +114,6 @@ function setCmd(c) {
   game.cmd = c;
   setTool(null); setAiming(false);
   if (c === 'attack') toast(say('Attack: click the land of a nation your border touches', 'Attack: tap the land of a nation your border touches'));
-  if (c === 'explore') toast(say('Explore: click a spot in the haze', 'Explore: tap a spot in the haze'));
   if (c === 'expedition') toast(say('Expedition: click a spot outside your border (or right-click any time)', 'Expedition: tap a spot outside your border'));
   updateCmdMenu();
 }

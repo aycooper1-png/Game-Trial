@@ -26,8 +26,8 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 20 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 532 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1710 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
-| 23 | `js/22-input-camera.js` | 591 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
-| 24 | `js/23-hud-menus-cards.js` | 478 | The HUD: icons, Build and Command modes, the build menu, building cards. |
+| 23 | `js/22-input-camera.js` | 609 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
+| 24 | `js/23-hud-menus-cards.js` | 477 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
@@ -42,12 +42,12 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 36 | `js/35-age-styles.js` | 137 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
 | 37 | `js/36-protectorates-diplomacy.js` | 661 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
-| 39 | `js/38-explore.js` | 265 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
+| 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
 | 40 | `js/39-labs.js` | 308 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 195 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 174 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 175 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -442,14 +442,14 @@ Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return 
 
 - line 6: input
 - line 8: any drag pans (or, in build mode, drags the building you're placing) · plain clicks = actions
-- line 299: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
-- line 397: the telescope (2026-12-01): what you can see beyond the solar system
-- line 470: camera follow (lock onto a body)
-- line 555: lost in space: a button to get back to your map
+- line 300: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
+- line 403: the telescope (2026-12-01): what you can see beyond the solar system
+- line 488: camera follow (lock onto a body)
+- line 573: lost in space: a button to get back to your map
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `commandClick` 133 · `BATTLE_KEEP` 169 · `enemyTap` 170 · `tapChoiceClose` 188 · `askAttack` 190 · `keys` 223 · `cancelAll` 267 · `goHome` 278 · `nextCountry` 285 · `askNewGame` 291 · `lastTouch` 300 · `fingers` 301 · `tch` 302 · `fingerMid` 303 · `liftFinger` 343 · `dropHeld` 355 · `lastTap` 363 · `touchTap` 364 · `enterBody` 375 · `clampCam` 383 · `SCOPES` 401 · `SCOPE_SEE` 402 · `scopeAt` 403 · `scopeLv` 403 · `scopeLevel` 404 · `keepInScope` 414 · `solarReach` 420 · `zoomFloor` 421 · `mapStage` 429 · `orbitZoom` 430 · `systemZoom` 431 · `toggleMapView` 432 · `panKeys` 450 · `followBody` 475 · `followMoon` 488 · `followVulcan` 489 · `followSun` 490 · `lockWorld` 493 · `flyToCountry` 502 · `stepCamAnim` 512 · `stopFollow` 521 · `nudgeCam` 529 · `nudgeScreen` 537 · `applyFollow` 542 · `LOSTVIEW` 558 · `LV` 559 · `viewingWorld` 560 · `stepLostView` 568 · `returnToMap` 576 · `saneCamera` 587
+`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `commandClick` 133 · `BATTLE_KEEP` 169 · `enemyTap` 170 · `tapChoiceClose` 188 · `askAttack` 190 · `keys` 224 · `cancelAll` 268 · `goHome` 279 · `nextCountry` 286 · `askNewGame` 292 · `lastTouch` 301 · `fingers` 302 · `tch` 303 · `fingerMid` 304 · `liftFinger` 344 · `dropHeld` 356 · `lastTap` 364 · `touchTap` 365 · `enterBody` 376 · `clampCam` 384 · `SCOPES` 407 · `SCOPE_SEE` 408 · `scopeAt` 409 · `scopeLv` 409 · `scopeLevel` 410 · `keepInScope` 420 · `solarReach` 426 · `scopeFree` 429 · `worldOnly` 430 · `scopeHintT` 431 · `scopeHint` 432 · `zoomFloor` 435 · `mapStage` 444 · `orbitZoom` 445 · `systemZoom` 446 · `toggleMapView` 447 · `panKeys` 468 · `followBody` 493 · `followMoon` 506 · `followVulcan` 507 · `followSun` 508 · `lockWorld` 511 · `flyToCountry` 520 · `stepCamAnim` 530 · `stopFollow` 539 · `nudgeCam` 547 · `nudgeScreen` 555 · `applyFollow` 560 · `LOSTVIEW` 576 · `LV` 577 · `viewingWorld` 578 · `stepLostView` 586 · `returnToMap` 594 · `saneCamera` 605
 
 ## 24. `js/23-hud-menus-cards.js`
 
@@ -459,13 +459,13 @@ The HUD: icons, Build and Command modes, the build menu, building cards.
 
 - line 6: HUD
 - line 106: modes: Build (place buildings) and Command (expand, attack, expeditions, fire)
-- line 208: the build menu: research in progress, and every building (locked ones show the tech they need)
-- line 383: one of your buildings: tap it (in Command mode) to see it and act on it
-- line 445: 1.55 (owner, 2026-12-10): the ☰ menu (the game itself), Next domain and Home beside it, Strike
+- line 207: the build menu: research in progress, and every building (locked ones show the tech they need)
+- line 382: one of your buildings: tap it (in Command mode) to see it and act on it
+- line 444: 1.55 (owner, 2026-12-10): the ☰ menu (the game itself), Next domain and Home beside it, Strike
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 107 · `setCmd` 112 · `setTool` 122 · `confirmGhost` 151 · `domainCount` 163 · `shortLine` 169 · `updateConfirm` 179 · `buildOpen` 209 · `cmdOpen` 209 · `toggleBuildMenu` 210 · `toggleCmdMenu` 218 · `researchHtml` 224 · `bmKind` 242 · `BM_ICON` 243 · `bmTypes` 262 · `bmFilterRow` 273 · `renderBuildMenu` 286 · `updateCmdMenu` 344 · `roadTouch` 386 · `y` 386 · `isConnected` 387 · `roadStop` 389 · `connectPlan` 400 · `connectToRoad` 429 · `gmOpen` 446 · `toggleGameMenu` 447 · `updateGameMenu` 453 · `placeMapNav` 460 · `strikeChoice` 465
+`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 107 · `setCmd` 112 · `setTool` 121 · `confirmGhost` 150 · `domainCount` 162 · `shortLine` 168 · `updateConfirm` 178 · `buildOpen` 208 · `cmdOpen` 208 · `toggleBuildMenu` 209 · `toggleCmdMenu` 217 · `researchHtml` 223 · `bmKind` 241 · `BM_ICON` 242 · `bmTypes` 261 · `bmFilterRow` 272 · `renderBuildMenu` 285 · `updateCmdMenu` 343 · `roadTouch` 385 · `y` 385 · `isConnected` 386 · `roadStop` 388 · `connectPlan` 399 · `connectToRoad` 428 · `gmOpen` 445 · `toggleGameMenu` 446 · `updateGameMenu` 452 · `placeMapNav` 459 · `strikeChoice` 464
 
 ## 25. `js/24-computing-cais.js`
 
@@ -705,13 +705,13 @@ Exploring: the haze over the unknown, explorers, discovering nations, what teles
 **Sections**
 
 - line 27: the explored map of one world (game.fog, kept per world)
-- line 140: Explore: send a party at a spot in the haze
-- line 197: the haze, drawn over the map
-- line 244: saving
+- line 143: Explore: send a party at a spot in the haze
+- line 200: the haze, drawn over the map
+- line 247: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/38-explore.js`: `FOG` 13 · `HAZE_RGB` 25 · `fogNew` 29 · `fogOf` 30 · `fogOn` 31 · `fogTotal` 32 · `fogShare` 33 · `explored` 34 · `knownList` 36 · `isKnown` 37 · `discover` 38 · `fogMark` 46 · `fogReveal` 53 · `fogCheckDone` 61 · `fogCongrats` 71 · `fogDist` 80 · `fogNear` 100 · `fogNations` 111 · `fogSeeNations` 120 · `fogT` 130 · `fogNT` 130 · `fogTick` 131 · `exploreCost` 141 · `lineTiles` 143 · `explorePlan` 149 · `startExplore` 164 · `stepExplorer` 176 · `drawExplorers` 185 · `fogExpedition` 195 · `FOGC` 200 · `fogBlurred` 201 · `fogPicture` 210 · `drawFog` 233 · `fogSave` 245 · `FOG_LEGACY` 255 · `fogLoad` 256
+`js/38-explore.js`: `FOG` 13 · `HAZE_RGB` 25 · `fogNew` 29 · `fogOf` 30 · `fogOn` 33 · `nationsSeek` 34 · `fogTotal` 35 · `fogShare` 36 · `explored` 37 · `knownList` 39 · `isKnown` 40 · `discover` 41 · `fogMark` 49 · `fogReveal` 56 · `fogCheckDone` 64 · `fogCongrats` 74 · `fogDist` 83 · `fogNear` 103 · `fogNations` 114 · `fogSeeNations` 123 · `fogT` 133 · `fogNT` 133 · `fogTick` 134 · `exploreCost` 144 · `lineTiles` 146 · `explorePlan` 152 · `startExplore` 167 · `stepExplorer` 179 · `drawExplorers` 188 · `fogExpedition` 198 · `FOGC` 203 · `fogBlurred` 204 · `fogPicture` 213 · `drawFog` 236 · `fogSave` 248 · `FOG_LEGACY` 258 · `fogLoad` 259
 
 ## 40. `js/39-labs.js`
 
@@ -779,7 +779,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 132 · `SEEN_KEY` 133 · `updateIdx` 135 · `isTweak` 141 · `showUpdateLog` 154 · `updateNotice` 161
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 133 · `SEEN_KEY` 134 · `updateIdx` 136 · `isTweak` 142 · `showUpdateLog` 155 · `updateNotice` 162
 
 ## 45. `js/44-relay.js`
 
