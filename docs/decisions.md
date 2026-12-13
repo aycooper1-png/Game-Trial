@@ -1968,3 +1968,11 @@ time), and in between a slim update (stocks, people, troops, research, diplomacy
 changed, the vehicles' way ahead): about 120–200 KB instead of 1,100, copied in a few ms; a full load no longer replays
 the climate's changes to the land. Checked: the owner's earlier game (owner-dec06) still plays IDENTICALLY.
 
+## Renaming in co-op (2026-12-13, 1.61.1)
+The owner: **"when player 2 in multiplayer tried to rename the territory, it did not rename for both of them and this was
+in co-op, so in other words in co-op it should be for both"**. (An obvious bug: built without questions.) Found (AI): the
+order already went to the host, but the flag window kept the territory it was opened on; when an update from the host
+loaded the game afresh while it was open (every 2 s before 1.61, every 8–30 s since), Save renamed that old copy, and the
+host received a copy it couldn't find. Now Save finds the territory again by its number on its world, and any order
+naming a territory or nation from an older load is sent by its number.
+

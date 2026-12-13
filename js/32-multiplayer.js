@@ -896,9 +896,11 @@ const MP_ORDERS = ['setAutoUp', 'chooseResearch', 'unqueueResearch', 'setResearc
 const MP_HOST_ONLY = ['setGameMode', 'toggleDebug'];   // the rules of the game: the host's call
 function mpRef(x) {
   if (x && typeof x === 'object') {
-    if (x.pers && game.nations.includes(x)) return { $n: x.id };
+    // (1.61.1) a nation or territory from an older load of the game (a window left open while the host's update loaded
+    // the game afresh) is still sent by its number: before, it went as a copy the host couldn't find, and the order did nothing
+    if (x.pers && (game.nations.includes(x) || (typeof x.id === 'number' && game.nations[x.id]))) return { $n: x.id };
     if (x.i != null && x.type && CFG.buildings[x.type]) return { $b: x.i };
-    if (x.short && x.res && game.countries.includes(x)) return { $c: x.id };
+    if (x.short && x.res && (game.countries.includes(x) || (typeof x.id === 'number' && game.countries[x.id]))) return { $c: x.id };
     if (x.pad != null && x.state) return { $sh: x.id };
     if (x.n != null && x.level != null && game.orbitals.includes(x)) return { $st: x.n };
   }

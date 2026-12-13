@@ -64,6 +64,10 @@ function domainRGB(cid) {
 function showInsignia(C = activeCountry()) {
   if (!C) return;
   let hex = domHex(C), sign = C.sign || 'bands', name = C.short;
+  // (1.61.1) Save finds the territory again by its number on its world: in co-op an update from the host may have loaded
+  // the game afresh while the window was open, and the old copy of the territory would be renamed for nobody (owner: the
+  // second player's new name "did not rename for both")
+  const id = C.id, w = WORLD;
   const draw = () => {
     const T = { ...C, hex, sign };
     showModal(`<div class="md-title">${C.full}: flag and colour</div><div class="md-body">
@@ -74,7 +78,7 @@ function showInsignia(C = activeCountry()) {
       <div class="ins-grid">${Object.keys(DOMAIN_SIGNS).map(k => `<button class="ins-sign${k === sign ? ' sel' : ''}" data-sign="${k}">${flagSVG({ hex, sign: k }, 30, 39)}</button>`).join('')}</div>
       <div class="lbl" style="margin-top:8px">COLOUR</div>
       <div class="ins-grid">${DOMAIN_COLORS.map(c => `<button class="ins-col${c === hex ? ' sel' : ''}" data-col="${c}" style="background:${c}"></button>`).join('')}</div></div>`,
-      [{ label: 'Save', cls: 'go', act: () => setInsignia(C, hex, sign, name) }, { label: 'Cancel', act: () => {} }]);
+      [{ label: 'Save', cls: 'go', act: () => onWorld(w, () => setInsignia(game.countries[id] || C, hex, sign, name)) }, { label: 'Cancel', act: () => {} }]);
     const box = document.getElementById('ins-name');
     if (box) box.oninput = () => { name = box.value; };
     for (const el of document.querySelectorAll('#md-text [data-sign]')) el.onclick = () => { sign = el.dataset.sign; draw(); };

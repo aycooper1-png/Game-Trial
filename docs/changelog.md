@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.61.1 (v118, 2026-12-13): renaming in co-op
+- When the second player renames a territory or changes its flag in co-op, both players now see it (it was lost when
+  the game updated while the window was open).
+
 ## 1.61 (v117, 2026-12-13): good neighbours, smooth co-op
 - Your territories on the same land carry each other building goods (no port or station needed), and wheat, and water
   on the Moon and other dry worlds, to one that's running out. The one in need sends its own hauler to fetch it.

@@ -864,6 +864,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `mpBusy` holds big updates back while the last one is still going out. `mpAwake` asks for a screen wake lock.
     Co-op: the guest's `tickAll` waits while `LINK.up` is false. Rivals: after `MP_NET.grace` (45 s) without the
     friend, the host's computer runs their nation.
+  - **Renaming in co-op (1.61.1):** `showInsignia` keeps the territory's `id` and world and its Save calls
+    `onWorld(w, () => setInsignia(game.countries[id] || C, …))`; `mpRef` sends a territory or nation by its number even
+    when the object is from an older load (no longer in `game.countries` / `game.nations`). Other windows that hold a
+    territory or nation object are covered by the second rule.
   - **Co-op updates (1.61):** `mpHostTick` sends `{ t: 'snap', sv }` (the whole game) only when `mpMapKey(sv)` differs
     from `MP.sentKey` and `mpFullGap()` seconds have passed since `MP.fullAt` (`MP_FULL_GAP` 8 to `MP_GAP_MAX` 30, by
     `MP.guestMs`, the friend's last full load time, which the friend sends as `{ t: 'perf', ms }`, × `MP_LOAD_SHARE`

@@ -173,6 +173,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.61.1: `r1611name.mjs` (co-op, local peer server: the friend opens the flag window, the game reloads under it, the
+    friend renames, picks a sign and colour and taps Save: the host has all three and the friend keeps them; the host
+    renames back: the friend sees it).
   - 1.61: `r161coop.mjs` (the owner's co-op save `fixtures/owner-coop-dec13.txt`: thirsty Ixrahis on the Moon is sent
     water and lives, its givers still do well, a station in empty Yrkaothia gets goods from its Moon neighbours; a host
     and a friend page: slim updates under 400 KB copied in a few ms, full ones now and then, stocks the same, no errors).
