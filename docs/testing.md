@@ -179,7 +179,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     over; a third nation's 17 pockets, at peace all along, stay).
   - 1.62: `r162war.mjs` (owner-dec06: their pocket in your land and yours in theirs change hands; kept at peace and with
     something built, given up once it goes; the check's time; a new vassal makes peace with your friend, keeps fighting
-    your enemy alongside you, may start wars only on your enemies, makes peace when you do, never fights you again);
+    your enemy alongside you, may start wars only on your enemies, makes peace when you do, never fights you again); (1.63: its
+    peace step now expects the peace to hand the pocket over);
     `r162peace.mjs` (co-op, local peer server: the friend asks peace from a window left open while the game reloaded:
     host and friend both at peace; it passes on 1.61 too). `r58surr` now looks for "Offer your surrender…" in the Make
     peace window (it moved there in 1.55, and the test had failed since); `r59rivsurr` keeps the update notice away.
