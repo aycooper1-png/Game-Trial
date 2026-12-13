@@ -2013,3 +2013,11 @@ road running into it (66 of 84 taps beside roads in his game). *Fixed:* a new wa
 next pocket check look over the whole map; a tap on a town's picture, or on one of its houses, or on any building's
 picture spilling past its tile, picks the building before the roads.
 
+## Pockets when a war ends (2026-12-13, 1.63)
+Asked: should small cut-off pockets also give up at peace? (a) at any time, (b) only when the war that cut them off ends:
+the peace hands them over, (c) keep them. The owner: **"B"**.
+*Built (AI's choices):* when a war ends (between you and a nation, or between two nations, by any peace, surrender or
+fizzling out), the next pocket check (within 5 s) looks over the whole map and treats the two sides as still at war: every
+pocket of either inside the other's land, by the 1.62 rules (at most 60 tiles, nothing built, no troops of its side, one
+side all round or the sea), passes to the side around it. Pockets of a nation you were at peace with all along stay.
+

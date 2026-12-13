@@ -560,19 +560,25 @@ const POCKET = { most: 60, every: 5 };
 // made by a change beside it. The first check after a load looks at the whole map once.
 let pocketT = 0, pocketQ = null, pocketSeen = null, pocketScan = 0, pocketAll = true, pocketRecent = [];
 function pocketNote(i) { if (pocketRecent.length < 50000) pocketRecent.push(i); }
+// (1.63, owner: "b") when a war ends, the peace hands over the pockets it cut off: the next check looks over the whole
+// map once more and treats the two sides as still at war (sides: 0 = you, k = nation k - 1)
+let pocketPairs = [];
+function pocketPeace(a, b) { pocketPairs.push(a < b ? a + ':' + b : b + ':' + a); pocketAll = true; }
 function pocketStep(dt) {
   if ((pocketT += dt) < POCKET.every) return;
   pocketT = 0;
   if (WORLD !== 0) return;
   const recent = pocketRecent; pocketRecent = [];
+  const pairs = new Set(pocketPairs); pocketPairs = [];
   if (mpGuest()) return;                           // the host's game decides the land (co-op); the friend's follows
-  if (!MODE().war) return;
+  if (!MODE().war && !pairs.size) return;
   const nn = game.nations.length, warring = new Uint8Array(nn + 1);   // 0 = you, k = nation k - 1
   for (const n of game.nations) if (n.alive && n.hostile && !n.human) warring[0] = warring[n.id + 1] = 1;
   for (const k of game.dip.wars) { const [a, b] = k.split('|').map(Number); if (a >= 0 && b >= 0 && a < nn && b < nn) { warring[a + 1] = 1; warring[b + 1] = 1; } }
+  for (const k of pairs) for (const x of k.split(':')) if (+x <= nn) warring[+x] = 1;
   if (!warring.some(x => x)) return;
   const human = k => k > 0 && !!game.nations[k - 1].human;
-  const foes = (a, b) => a !== b && !human(a) && !human(b) && (a === 0 ? !!game.nations[b - 1].hostile : b === 0 ? !!game.nations[a - 1].hostile : atWar(a - 1, b - 1));
+  const foes = (a, b) => a !== b && !human(a) && !human(b) && (pairs.has(a < b ? a + ':' + b : b + ':' + a) || (a === 0 ? !!game.nations[b - 1].hostile : b === 0 ? !!game.nations[a - 1].hostile : atWar(a - 1, b - 1)));
   if (!pocketSeen) { pocketSeen = new Uint32Array(N); pocketQ = new Int32Array(N); }
   const seen = pocketSeen, Q = pocketQ, stamp = ++pocketScan, most = POCKET.most;
   const all = pocketAll; pocketAll = false;

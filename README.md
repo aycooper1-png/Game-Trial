@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.62.1**, build v120).
+stand. It was checked against the code on 2026-12-03 (game version **1.63**, build v121).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.62.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-13, 1.62.1 / build v120)**
+**Where things stand (2026-12-13, 1.63 / build v121)**
+- **1.63:** when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B").
 - **1.62.1:** from a friend's game: old pockets give up when a war starts; taps on towns pick the town. Asked the owner whether pockets should also give up at peace.
 - **1.62:** vassal states follow your wars and your peace; small cut-off pockets of land change hands by themselves in a war. The owner's "shelled by an enemy I had made peace with" could not be reproduced.
 - **1.61.1:** in co-op the second player's renaming of a territory reaches both players.
@@ -96,7 +97,7 @@ change was shown before and after first, in three drafts.
 - **Tapping the map does the obvious thing:** free land expands, the haze explores, a nation at peace opens diplomacy,
   a nation at war offers **⚔ Attack / 💬 Talk** where you tapped (after Attack, taps on that nation attack straight away
   for 20 seconds). Holding a finger down still sends an expedition.
-- **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with nothing built on it and none of their troops in it, gives up and becomes yours by itself. Pockets left from an earlier war count again as soon as a new war with that nation starts (1.62.1). Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
+- **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with nothing built on it and none of their troops in it, gives up and becomes yours by itself. Pockets left from an earlier war count again as soon as a new war with that nation starts (1.62.1). When a war ends, the peace hands its pockets over too (1.63). Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
 - **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
   **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.
   The army switches moved to the base's and fortress's cards. **☰** (the map's top-right corner) holds New map, Mode,

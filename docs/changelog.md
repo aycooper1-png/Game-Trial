@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.63 (v121, 2026-12-13): peace tidies up
+- When a war ends, its small cut-off pockets (the same rules as in war) go to whoever's land surrounds them, both ways.
+  Pockets of a nation you were never at war with stay.
+
 ## 1.62.1 (v120, 2026-12-13): pockets and taps
 - Old cut-off pockets of a nation inside your land now give up when a war with it starts (before, only pockets made in
   the current fighting did).

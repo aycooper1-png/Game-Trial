@@ -536,7 +536,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **1.62, cut-off pockets** (`js/13-expand-military-walls.js`): `pocketStep(dt)` (from `tick`, every `POCKET.every` 5 s,
   home world, not on the friend's game) looks round tiles noted by `pocketNote(i)` (called by `claim` when it conquers,
   `aiTake`, `aiSeize`, `removeBuilding`), or over the whole map once after `loadGame` and after any new war (`setWar`
-  sets `pocketAll`, 1.62.1): a piece of one side's
+  sets `pocketAll`, 1.62.1), and after any peace (`setWar(…, false)` calls `pocketPeace(a, b)`, 1.63: the pair goes in
+  `pocketPairs` and counts as at war for the next check): a piece of one side's
   land of at most `POCKET.most` 60 tiles, all round it one side it is at war with or water, no `building`/`NET` tile, no
   road of `roads` and none of its side's troops (your `game.armies`, the nation's `game.raids`), passes: `claim(…, true)`
   under `quietClaim` to you, `aiTake` to a nation from you, `aiSeize` between nations; a toast tells you. Never between

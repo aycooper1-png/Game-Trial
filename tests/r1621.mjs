@@ -1,4 +1,4 @@
-// 1.62.1, from a friend's game (tests/fixtures/friend-yossi-dec13.txt, 2.3 hours, Normal, many nations broken up):
+// 1.62.1 and 1.63, from a friend's game (tests/fixtures/friend-yossi-dec13.txt, 2.3 hours, Normal, many nations broken up):
 // 1. a tap on a settlement's picture picks the settlement, not the road running into it ("often when i try to click on
 //    settlements, it clicks on roads instead"); 2. when a war starts, old cut-off pockets of that nation inside your land
 //    count again (before, only land that had just changed hands was looked at, so pockets left from an earlier war
@@ -43,11 +43,20 @@ const r = await p.evaluate(() => (0, eval)(`(() => { const r = {};
   r.nation = n.short; r.before = pockets(n.id);
   pocketT = 99; pocketStep(0); r.atPeace = pockets(n.id);
   setWar('P', n.id, true); pocketT = 99; pocketStep(0); pocketT = 99; pocketStep(0); r.atWar = pockets(n.id);   // (twice: a pocket that changed in the first look is looked at again)
+  // 1.63 (owner: "b"): a war ends before any check ran: the peace hands its pockets over; another nation's stay
+  const m = game.nations.filter(q => q.alive && !q.hostile && !q.human && q !== n).sort((a, b) => pockets(b.id) - pockets(a.id))[0];
+  r.other = m.short; r.otherBefore = pockets(m.id);
+  const m2 = game.nations.filter(q => q.alive && !q.hostile && !q.human && q !== n && q !== m).sort((a, b) => pockets(b.id) - pockets(a.id))[0];
+  r.third = m2.short; r.thirdBefore = pockets(m2.id);
+  setWar('P', m.id, true); setWar('P', m.id, false); pocketT = 99; pocketStep(0); pocketT = 99; pocketStep(0);
+  r.otherAfterPeace = pockets(m.id); r.thirdAfter = pockets(m2.id);
   return r; })()`));
 console.log(JSON.stringify(r));
 ok(r.towns >= 5 && r.taps.settlement === r.towns * 7, 'taps on a town\'s picture next to a road pick the town', r.taps);
 ok(r.before > 0 && r.atPeace === r.before, 'at peace its pockets stay', [r.nation, r.before, r.atPeace]);
 ok(r.atWar === 0, 'a war starts: its old pockets in your land give up', r.atWar);
+ok(r.otherBefore > 0 && r.otherAfterPeace === 0, 'a war ends: the peace hands its cut-off pockets over (1.63)', [r.other, r.otherBefore, r.otherAfterPeace]);
+ok(r.thirdAfter === r.thirdBefore, 'pockets of a nation you were at peace with all along stay', [r.third, r.thirdBefore, r.thirdAfter]);
 ok(!errs.length, 'no errors', errs.slice(0, 3));
 console.log(bad ? `${bad} FAILED` : 'ALL OK');
 await b.close();

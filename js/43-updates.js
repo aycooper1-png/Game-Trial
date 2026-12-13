@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.63', '2026-12-13', 'Peace that tidies up: when a war ends, the little cut-off pockets it left behind go to whoever surrounds them.', 121],
   ['1.62.1', '2026-12-13', 'Fixes the pockets and taps from 1.62: old enemy pockets give up when a new war starts, and tapping a town picks the town, not the road.', 120],
   ['1.62', '2026-12-13', 'Loyal vassals and tidy borders: vassal states now follow your wars and your peace, and tiny cut-off pockets of enemy land surrender on their own, no more hunting for crumbs.', 119],
   ['1.61.1', '2026-12-13', 'Fixes renaming in co-op: when the second player renames a territory (or changes its flag), both of you now see it.', 118],
