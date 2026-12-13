@@ -24,7 +24,8 @@ ok(h.short === 'Harbourton' && h.sign === 'cross' && h.hex === want, 'the host h
 ok(g.short === 'Harbourton' && g.sign === 'cross', 'the friend keeps it after the next updates', g);
 // and the other way: the host renames, the friend sees it with the next updates
 await host.evaluate(() => (0, eval)(`setInsignia(game.countries[0], game.countries[0].hex, 'bands', 'Saltmarsh')`));
-await guest.waitForTimeout(5000);
+// updates go every 2 s of game time, which runs slower in a tab in the background: wait up to 12 s
+for (let k = 0; k < 12 && (await st(guest)).short !== 'Saltmarsh'; k++) await guest.waitForTimeout(1000);
 const g2 = await st(guest);
 ok(g2.short === 'Saltmarsh' && g2.sign === 'bands', 'the host renames it back: the friend sees it', g2);
 ok(!errs.length, 'no errors', errs.slice(0, 3));
