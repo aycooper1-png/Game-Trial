@@ -354,6 +354,19 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     with only that world bug fixed in it (the bug fix itself changes which way some haulers go).
   - Tools: `perf_prof.mjs` (CPU profile of drawing or steps, top functions) and `perf_parts.mjs` (each drawing part
     switched off in turn: what it costs).
+- **1.59 (Build menu, Upgrade all, diplomacy and trade tidied):**
+  - *Build menu:* `bmTypes()` (`js/23-hud-menus-cards.js`): unlocked types minus every type an unlocked better version
+    upgrades (`from`), unless that version uses power the active domain hasn't spare (`C.mw.max − C.mw.need < use`);
+    `bmFilterRow` hides kinds with nothing listed; crafts only when researched. Costs shown are each type's own;
+    `ladderSteps(type, null)` returns `[type]` (built straight away: own price); `canBuild` lets a mining rig (array
+    `from`) be built straight away beside a deposit; `harvestWhy` checks it.
+  - *Upgrade all* (`js/42-storage-sales.js`): `UPFAM` (`farm`, `mine`), `upFamOf`, `nextUp(type)`, `setAutoUp(fam, on)`
+    (in `MP_ORDERS`), `stepAutoUp(dt)` from `tick` every 3 s per world (`autoUpT[WORLD]`); `game.autoUp` saved
+    (`autoUp`). The card switch is in `showBuildingCard` (`js/07-trade.js`).
+  - *Diplomacy:* `renderDiplomacy` panes rebuilt (Talk / Deals / Pressure); tribute in the `demandask` window
+    (`js/36-protectorates-diplomacy.js`). `treatiesWindow` is no longer opened from the panel.
+  - *Trade:* `bestPartner(get, give)`; `TR.edit` (number box), `TR.cfg` (⚙ settings); the sell-excess switch for the
+    picked good is a row in the standing deals (`data-sx`).
 - **1.58 (the dumb nations, outlines, random start):**
   - *Map:* `DUMB_NEW` (`js/03-world-mapgen.js`; saved as `dumbMap`; a joining friend learns it from the host's `hello`,
     localStorage `gt-dumb-<code>`; in the lab only for `?lab=dumb`). `chooseSpawnAnywhere()` (own random numbers, so the

@@ -1626,7 +1626,7 @@ energy or space etc) or for looking at all of them like you can now. These optio
 below the technology area. There will be an all button followed by a bunch of buttons with little icons for each
 different type of building and when you press on those, the buildings in those categories will show up." Answers: (1)
 **it opens on All every time**; (2) icons "like a little energy icon for energy or a pickaxe icon for resources etc,
-figure it out and make it look good"; (3) **locked buildings still show** in each kind; (4) empty kinds: left to the AI.
+figure it out and make it look good"; (3) ~~locked buildings still show in each kind~~ (replaced in 1.59: hidden); (4) empty kinds: left to the AI.
 *Built (AI's choices):* a row under the research box: All, then Housing (a house), Food (wheat), Resources (a pickaxe),
 Transport (a wheel), Military (a shield), Energy (a bolt), Computing (a chip), Space (a rocket), Crafting (a wrench), each
 an icon with its name in small letters; the chosen one is gold; the row scrolls sideways on a phone and keeps the chosen
@@ -1904,4 +1904,25 @@ every idea. **Answers so far:**
   Hordes / Clans / Tribes / Marauders / Warbands", "the Wilds of …"; placed 100–420 tiles from you, 95 apart, keeping 70
   tiles clear round your start; real nations at least 200 tiles from you (relaxed if the map has no room); 3–8 towns
   each. A friend in Rivals never gets a dumb nation. The test lab's other pages keep maps without them.
+
+## Build menu, diplomacy and trade, round 2 (2026-12-11/12, 1.59)
+- Owner's request: (1) buildings you can't build for want of technology are **not visible** in the Build menu ("it won't
+  just be greyed out"; replaces v99's "locked buildings still show", the owner agreed); (2) farms and resource buildings
+  get an automatic "upgrade all" like porters'; (3) upgraded versions not in the Build menu as extras; (4) a more
+  intuitive Build menu; (5) fewer redundant options in diplomacy and trade.
+- Answers: no "more with research" line; Upgrade all on **farms and the collectors (cabins, camps, derricks → mining rig)**,
+  **not the telescope** ("it only has one"); where it applies: "use your discretion" (AI: every domain, one at a time
+  per domain, cheapest first, only when the domain has the whole cost in its own stores, off by default); **"when there
+  is an option to build a new building of that type, in the build menu the more advanced option will be buildable, not
+  the original basic one"**; **the better version built straight away costs just its own price** ("no changes in price");
+  4: only 4a (empty kinds hidden; no smaller rows, suggestions or recent-first); diplomacy 5a–c and trade 5d–h as offered;
+  the mining rig needs power: **the basic collectors come back while you're short of power** (answer 1b). Seen and
+  approved on a before-and-after page ("the build menu is good", "go ahead").
+- Diplomacy: Talk = alliance and trade; Deals = the four treaties right on the tab (no Treaties window), defence pact,
+  guarantee, technology, gift, and the gold sweetener; Pressure = Demand… (tribute is one of its choices), embargo,
+  denounce, protectorate, declare war, ask them to join your war.
+- Trade: "Everyone" sends Buy/Sell straight to the best-placed nation (*AI's rule:* one you may trade with that has the
+  goods, or least of what you sell, liking you most), no price round; the number box opens on tapping the amount; "Sell
+  what won't fit" only in the standing deals; "let deals run by themselves" and "nations may propose" behind ⚙ Settings.
+- **Next (owner):** simplify diplomacy further, and trade further, after this is published.
 

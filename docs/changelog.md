@@ -4,6 +4,15 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.59 (v115, 2026-12-12): a tidier Build menu, Upgrade all, simpler diplomacy and trade
+- Build menu: only what you can build now; of a building with better versions only the best you have, built straight
+  away for its own price; the logger's cabin, miner's camp and oil derrick come back while you can't power a mining rig.
+- Farms and collectors: an Upgrade all switch on their card (every domain, one at a time, when the domain can pay).
+- Diplomacy: Talk is alliance and trade; every treaty on the Deals tab; Pressure has one Demand (tribute inside it),
+  embargo, denounce, protectorate and war.
+- Trade: "Everyone" goes straight to the nation best placed to take the deal; tap the amount to type it; "Sell what
+  won't fit" once, in the standing deals; the two deal settings behind ⚙.
+
 ## 1.58 (v114, 2026-12-11): the dumb nations, outlines, a random start
 - New maps: 12 grey "dumb" nations, each about 3,500 tiles (about a tenth of the land in all), nearer you than the 10 real
   nations (which start further out). They only build up their land and fight: no talking, trading or deals (tap their

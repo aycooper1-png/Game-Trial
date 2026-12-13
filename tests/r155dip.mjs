@@ -24,11 +24,9 @@ R.peaceTalk = await panel(); await p.$('#diplo').then(e => e.screenshot({ path: 
 await p.click('#diplo .dp-tabs [data-tab="deals"]'); await p.waitForTimeout(200); R.deals = (await panel()).btns;
 await p.click('#diplo .dp-tabs [data-tab="pressure"]'); await p.waitForTimeout(200); R.pressure = (await panel()).btns;
 await p.$('#diplo').then(e => e.screenshot({ path: '/tmp/ui/d155-pressure.png' }));
+// (1.59: the treaties are on the Deals tab now, not in a window)
+R.treatiesWin = R.deals.filter(t => /Non-aggression|expand toward|Research|Open borders/i.test(t));
 await p.click('#diplo .dp-tabs [data-tab="talk"]'); await p.waitForTimeout(200);
-await p.click('#diplo [data-dp="treaties"]'); await p.waitForTimeout(300);
-R.treatiesWin = await E(`[...document.querySelectorAll('#md-btns button')].map(b=>b.textContent)`);
-await p.screenshot({ path: '/tmp/ui/d155-treaties.png' });
-await E('closeModal()');
 // end a treaty with its ✕
 const op0 = await E(`getOp('P', ${P})`);
 await p.click('#diplo .agreed [data-end="research"]'); await p.waitForTimeout(200);

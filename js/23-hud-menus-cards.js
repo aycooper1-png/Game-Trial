@@ -253,14 +253,33 @@ const BM_ICON = {                                  // little icons, drawn for th
   Crafting: '<path d="M14.5 4.5 A4 4 0 0 0 10 9.5 L4 15.5 L6.5 18 L12.5 12 A4 4 0 0 0 17.5 7.5 L15 10 L13 9 L12.5 7 Z" fill="currentColor"/><path d="M14 14 L19.5 19.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
 // the row of kinds under the research box
+// (1.59, owner 2026-12-11) what the Build menu shows: only what you can build now (nothing locked: "it won't just be
+// greyed out"), and of a building with better versions, the best one you have (owner: "the more advanced option will be
+// buildable, not the original basic one"): an irrigated farm instead of a farm, a mining rig instead of the logger's
+// cabin, miner's camp and oil derrick, the best telescope. A better version built straight away costs just its own price
+// (owner: "the cost of just building the better version is just that"). A version that needs power you haven't got to
+// spare (the mining rig) doesn't hide the ones it replaces (owner, answer 1b).
+function bmTypes() {
+  const open = Object.keys(CFG.buildings).filter(t => isUnlocked(t)), C = activeCountry();
+  const spare = C && C.mw ? (C.mw.max || 0) - (C.mw.need || 0) : 0;
+  const replaced = new Set();
+  for (const t of open) {
+    const d = CFG.buildings[t], f = d.from;
+    if (d.use && spare < d.use) continue;          // short of power: the basic ones stay
+    for (const x of (Array.isArray(f) ? f : f ? [f] : [])) replaced.add(x);
+  }
+  return open.filter(t => !replaced.has(t));
+}
 function bmFilterRow() {
   const row = $('bm-filter');
   if (!row) return;
   const sx = row.scrollLeft;
   const kinds = [...CATEGORIES.filter(c => Object.values(CFG.buildings).some(b => b.cat === c)), 'Crafting'];
-  const anyOpen = c => c === 'Crafting' ? Object.values(CRAFTS).some(K => game.research.done.has(K.tech)) : Object.keys(CFG.buildings).some(t => CFG.buildings[t].cat === c && isUnlocked(t));
+  const shown = bmTypes();
+  const anyOpen = c => c === 'Crafting' ? Object.values(CRAFTS).some(K => game.research.done.has(K.tech)) : shown.some(t => CFG.buildings[t].cat === c);
+  if (bmKind && !anyOpen(bmKind)) bmKind = null;   // (1.59: a kind with nothing to build has no button)
   row.innerHTML = `<button class="bmf all${bmKind ? '' : ' on'}" data-k="" role="tab" aria-selected="${!bmKind}">All</button>` +
-    kinds.map(c => `<button class="bmf${bmKind === c ? ' on' : ''}${anyOpen(c) ? '' : ' dim'}" data-k="${c}" role="tab" aria-selected="${bmKind === c}" title="${c}${anyOpen(c) ? '' : ' (nothing unlocked yet)'}" aria-label="${c}"><svg viewBox="0 0 24 24" width="18" height="18">${BM_ICON[c] || ''}</svg><span>${c}</span></button>`).join('');
+    kinds.filter(anyOpen).map(c => `<button class="bmf${bmKind === c ? ' on' : ''}" data-k="${c}" role="tab" aria-selected="${bmKind === c}" title="${c}" aria-label="${c}"><svg viewBox="0 0 24 24" width="18" height="18">${BM_ICON[c] || ''}</svg><span>${c}</span></button>`).join('');
   row.scrollLeft = sx; const onB = row.querySelector('.bmf.on'); if (onB && (onB.offsetLeft < row.scrollLeft || onB.offsetLeft + onB.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = onB.offsetLeft - 8;   // the chosen one stays in view
   for (const b of row.querySelectorAll('.bmf')) b.addEventListener('click', e => { e.stopPropagation(); bmKind = b.dataset.k || null; renderBuildMenu(); $('bm-grid').scrollTop = 0; const sh = $('buildmenu'); if (sh.scrollTop > row.offsetTop) sh.scrollTop = row.offsetTop - 8; });
 }
@@ -272,9 +291,10 @@ function renderBuildMenu() {
   const grid = $('bm-grid');
   grid.innerHTML = '';
   bmFilterRow();
+  const shown = new Set(bmTypes());
   for (const cat of CATEGORIES) {
     if (bmKind && bmKind !== cat) continue;       // (one kind only: v99)
-    const list = Object.entries(CFG.buildings).filter(([, b]) => b.cat === cat && !b.from)   // (1.55: upgrades only on their building's card)
+    const list = Object.entries(CFG.buildings).filter(([t, b]) => b.cat === cat && shown.has(t))   // (1.59: only what you can build, the best version of each)
       .sort((a, b) => (a[1].tech ? TECH[a[1].tech].k + 1 : 0) - (b[1].tech ? TECH[b[1].tech].k + 1 : 0));
     if (!list.length) continue;
     const head = document.createElement('div');
@@ -308,8 +328,10 @@ function renderBuildMenu() {
   const sub = document.createElement('div');
   sub.className = 'bm-catgrid';
   grid.appendChild(sub);
+  if (!Object.values(CRAFTS).some(K => game.research.done.has(K.tech))) { head.remove(); sub.remove(); return; }
   for (const [id, K] of Object.entries(CRAFTS)) {
     const open = game.research.done.has(K.tech), el = document.createElement('div');
+    if (!open) continue;                           // (1.59: nothing locked in the Build menu)
     el.className = 'bm-card' + (open ? '' : ' locked') + (LAB ? ' lab-x' : '');
     el.innerHTML = `<div class="bm-ic">${SVG[K.icon]}</div>
       <div class="bm-body"><div class="bm-name">${K.name} <span class="d">· you have ${fmtNum((C && C.res[K.res]) || 0)}</span></div>

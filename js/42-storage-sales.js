@@ -158,3 +158,42 @@ function bindResCards() {
     tech.addEventListener('click', () => showResCard(['silicon', 'cobalt', 'chips', 'batteries', 'rfuel'].filter(r => r !== 'rfuel' || game.research.done.has('spaceflight'))));
   }
 }
+
+// ---------- (1.59, owner 2026-12-11) "Upgrade all", like the porters' ----------
+// On a farm's or a collector's card: switch it on and every one of that kind, in every domain, is
+// upgraded to the next version you have researched, one at a time per domain, the cheapest first, and only when the
+// domain has the whole cost in its own stores (so it never empties them or asks to import). Off by default.
+const UPFAM = { farm: { name: 'farms', types: ['farm', 'farm2', 'farm3'] }, mine: { name: 'cabins, camps and derricks', types: ['cabin', 'camp', 'derrick', 'rig'] } };   // (owner: not the telescope: there is only one)
+const upFamOf = type => Object.keys(UPFAM).find(f => UPFAM[f].types.includes(type)) || null;
+// the next version of a building that you have researched (or null)
+function nextUp(type) {
+  for (const [t, d] of Object.entries(CFG.buildings)) {
+    const f = Array.isArray(d.from) ? d.from : d.from ? [d.from] : [];
+    if (f.includes(type) && isUnlocked(t)) return t;
+  }
+  return null;
+}
+function setAutoUp(fam, on) { if (!UPFAM[fam]) return; (game.autoUp || (game.autoUp = {}))[fam] = !!on; }
+const autoUpT = [];                              // (each world its own clock)
+function stepAutoUp(dt) {
+  const A = game.autoUp;
+  if (!A || !(A.farm || A.mine) || (autoUpT[WORLD] = (autoUpT[WORLD] || 0) + dt) < 3) return;
+  autoUpT[WORLD] = 0;
+  for (const fam of Object.keys(UPFAM)) {
+    if (!A[fam]) continue;
+    const T = UPFAM[fam].types, busy = new Set(), best = new Map();
+    for (const b of game.buildings) if (b.site && T.includes(b.site.type) && owner[b.i]) busy.add(countryOf[b.i]);   // one at a time per domain
+    for (const b of game.buildings) {
+      if (!T.includes(b.type) || b.site || underway(b) || !owner[b.i] || busy.has(countryOf[b.i])) continue;
+      const nx = nextUp(b.type);
+      if (!nx) continue;
+      const c = boxSum(CFG.buildings[nx].cost), was = best.get(countryOf[b.i]);
+      if (!was || c < was.c) best.set(countryOf[b.i], { b, nx, c });
+    }
+    for (const [cid, o] of best) {
+      const C = game.countries[cid];
+      if (!C || !C.alive || Object.keys(shortfall(CFG.buildings[o.nx].cost, C)).length || canBuild(o.b.i, o.nx)) continue;
+      tryBuild(o.b.i, o.nx);
+    }
+  }
+}

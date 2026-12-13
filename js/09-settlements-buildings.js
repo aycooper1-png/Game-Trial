@@ -274,7 +274,7 @@ function claimedTile(t, self, kind, R) {
 }
 function harvestWhy(i, type, have) {
   const def = CFG.buildings[type], kinds = COLLECT_KINDS(type);
-  if (!kinds || have || Array.isArray(def.from)) return null;
+  if (!kinds || have) return null;                 // (an upgrade works what the old one worked; 1.59: a mining rig built straight away is checked)
   const side = sideOf(i);
   if (def.farm) {
     const R = CFG.wheat.radius;

@@ -1083,3 +1083,6 @@ button.go .odds.likely { color: #0e2414; background: rgba(255, 255, 255, 0.35); 
 #tr .tr-back { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; margin: 6px 0; }
 #tr .tr-stand { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
 #tr .tr-amt-row .mk-chip { flex: none; padding: 4px 10px; font-size: 12px; border-width: 1px; }
+/* (1.59) trade: tap the amount to type it; the two deal settings behind ⚙ */
+#tr .tr-edit { border-bottom: 1px dotted #8fa3c0; cursor: pointer; }
+#tr .tr-cfg-b { margin-top: 8px; background: none; border: 1px solid var(--line); color: #9fb0c8; border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }

@@ -21,7 +21,7 @@ const nid = await E(`tradeNations().find(n => !n.human).id`);
 // pick a nation and wood, set 50, buy once
 await p.click(`#tr [data-p="${nid}"]`); await p.waitForTimeout(200);
 await p.click('#tr [data-r="wood"]'); await p.waitForTimeout(200);
-await p.fill('#tr-num', '50'); await p.dispatchEvent('#tr-num', 'change'); await p.waitForTimeout(200);
+await p.click('#tr .tr-edit'); await p.waitForTimeout(150); await p.fill('#tr-num', '50'); await p.dispatchEvent('#tr-num', 'change'); await p.waitForTimeout(200);
 R.btns = await E(`[document.getElementById('tr-buy').textContent, document.getElementById('tr-sell').textContent]`);
 const op0 = await E(`getOp('P', ${nid})`);
 await p.click('#tr-sell'); await p.waitForTimeout(6000);
@@ -29,7 +29,7 @@ R.sellMsg = await E(`document.querySelector('#tr .mk-msg') && document.querySele
 R.opAfterTrade = [op0, await E(`getOp('P', ${nid})`)];
 // a standing deal: buy wheat every time you run low
 await p.click('#tr [data-r="wheat"]'); await p.waitForTimeout(200);
-await p.fill('#tr-num', '100'); await p.dispatchEvent('#tr-num', 'change'); await p.waitForTimeout(200);
+await p.click('#tr .tr-edit'); await p.waitForTimeout(150); await p.fill('#tr-num', '100'); await p.dispatchEvent('#tr-num', 'change'); await p.waitForTimeout(200);
 await p.click('#tr [data-rep="1"]'); await p.waitForTimeout(200);
 await p.click('#tr-buy'); await p.waitForTimeout(6000);
 R.standing = await E(`(game.standing||[]).map(o => standLabel(o))`);
@@ -40,6 +40,12 @@ R.sellOn = await E(`sellOn('wood')`);
 await E('trDraw()'); await p.waitForTimeout(200);
 R.standRows = await E(`[...document.querySelectorAll('#tr .tr-srow')].map(r=>r.innerText.replace(/\\s+/g,' '))`);
 await p.screenshot({ path: '/tmp/ui/t155-stand.png', fullPage: false });
+// (1.59) Everyone: Buy goes straight to the nation best placed to take it (no round of asking for prices)
+await p.click('#tr [data-p="-1"]'); await p.waitForTimeout(200);
+await p.click('#tr [data-r="wood"]'); await p.waitForTimeout(200);
+await p.click('#tr-buy'); await p.waitForTimeout(500);
+R.everyone = await E(`({ msg: (document.querySelector('#tr .mk-msg') || {}).textContent || '', quotes: (game.quotes || []).length, envoys: (game.envoys || []).length })`);
+R.settingsHidden = await E(`!document.querySelector('#tr [data-sa]')`);
 // a promise not to trade with them: the deal pauses, and new deals are refused
 await E(`game.noTradeP = game.noTradeP || {}; game.noTradeP[${nid}] = { by: ${nid === 0 ? 1 : 0}, until: game.time + 600 }; stepStanding.t = -9; stepStanding()`);
 R.paused = await E(`(game.standing||[]).map(o => o.why)`);

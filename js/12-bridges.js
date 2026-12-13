@@ -82,8 +82,10 @@ function canBuild(i, type) {
   const def = CFG.buildings[type], have = building[i] ? buildingAt(i) : null;
   if (!def) return 'Unknown building';
   if (have && have.site) return 'Already under construction here';
-  if (Array.isArray(def.from)) {                   // upgrade only (mining rig)
-    if (!have || !def.from.includes(have.type)) return `Place it on a ${def.from.map(t => CFG.buildings[t].name.toLowerCase()).join(' or ')} to upgrade it`;
+  if (Array.isArray(def.from) && have) {           // an upgrade (the mining rig on a cabin, camp or derrick)
+    if (!def.from.includes(have.type)) return `Place it on a ${def.from.map(t => CFG.buildings[t].name.toLowerCase()).join(' or ')} to upgrade it`;
+  } else if (Array.isArray(def.from)) {            // (1.59) a mining rig built straight away: like a collector, beside a deposit
+    if (hasDep(i) && !isField(i)) return "Can't build on a resource deposit (collectors can go beside it)";
   } else if (have) {
     if (have.type === type) return `Already a ${def.name.toLowerCase()}`;
     if (!ladderSteps(type, have.type)) return 'Something is already built here';

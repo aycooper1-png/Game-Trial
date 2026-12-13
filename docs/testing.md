@@ -92,6 +92,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the test; the nearest settlement equals a look at all of them; a reused land count always equals a full one through
     a minute of shelling and building; a changed tile forces a full count; each world's building index matches a full
     scan across world swaps; the still picture of the route lines follows a new route; off-screen labels aren't drawn).
+    1.59: `r159build.mjs` (Build menu: nothing locked, the best farm, rig vs cabin/camp by spare power, own price; Upgrade
+    all farms, one at a time per domain). `r155dip` and `r155trade` updated (treaties on Deals; tap the amount; Everyone).
     1.58: `r158dumb.mjs` (a new map: 12 grey nations nearer you than the 10 real ones, none in diplomacy or trade, their card,
     the outline colours, wars that fizzle, a save keeps them, Peaceful). The lab `?lab=dumb`.
     1.57.1: `r1571relay.mjs [coop|rivals] [nopeer]` (as `r17mp`, with direct lines blocked so all goes through the relay;

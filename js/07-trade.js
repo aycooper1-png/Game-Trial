@@ -613,22 +613,23 @@ function trDraw() {
     ${gouge(n) > 1.01 ? `<div class="mk-why">At war with most nations: prices to you are ${Math.round((gouge(n) - 1) * 100)}% worse.</div>` : ''}
     <div class="mk-grid">${list.map(k => `<button class="mk-tile${k === r ? ' sel' : ''}" data-r="${k}"><span class="mk-ic">${SVG[RES_ICON[k]]}</span><span class="tr-price">${fmtG(mktPrice(k))} g</span></button>`).join('')}</div>
     <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · ${fmtG(price)} gold each · you have ${fmtNum(have)}${cap != null ? ` of ${fmtNum(cap)}` : ''}</div>
-    <div class="tr-amt"><input type="range" id="tr-range" min="0" max="${top}" step="${top > 2000 ? 10 : 1}" value="${amt}"><input type="number" id="tr-num" min="0" value="${amt}"></div>
-    <div class="tr-amt-row"><span><b>${fmtNum(amt)} ${r}</b> ≈ ${fmtG(cost)} gold</span><span><button class="mk-chip" data-set="${have}">All I have</button><button class="mk-chip" data-set="${maxBuy}">All I can buy</button></span></div>
+    <div class="tr-amt"><input type="range" id="tr-range" min="0" max="${top}" step="${top > 2000 ? 10 : 1}" value="${amt}"><input type="number" id="tr-num" min="0" value="${amt}" ${TR.edit ? '' : 'hidden'}></div>
+    <div class="tr-amt-row"><span><b class="tr-edit" title="Tap to type an amount">${fmtNum(amt)} ${r}</b> ≈ ${fmtG(cost)} gold</span><span><button class="mk-chip" data-set="${have}">All I have</button><button class="mk-chip" data-set="${maxBuy}">All I can buy</button></span></div>
     ${n ? `<div class="lbl">HOW OFTEN (BUYING)</div><div class="tr-rep"><button class="${TR.stand ? '' : 'sel'}" data-rep="0">Once</button><button class="${TR.stand ? 'sel' : ''}${canRepeat ? '' : ' off'}" data-rep="1" ${canRepeat ? '' : 'disabled'}>Every time I run low</button></div>` : '<div class="d tr-hint">Pick a nation to make a buy repeat every time you run low.</div>'}
     <div class="tr-go2"><button class="mk-buy" id="tr-buy" ${amt < 1 || cost > gold + 0.01 || block ? 'disabled' : ''}>Buy · ${fmtG(cost)} gold</button><button class="mk-sell" id="tr-sell" ${amt < 1 || amt > have || block ? 'disabled' : ''}>Sell · +${fmtG(cost)} gold</button></div>
     <div class="mk-msg${TR.msg ? ' on' : ''}">${TR.msg || '&nbsp;'}</div>
-    ${r !== 'water' ? `<div class="tr-sx"><span><b>Sell what won't fit</b><br><span class="d">When your ${r} stores are full, the extra goes to whoever pays most</span></span>${sw(sellOn(r), 'data-sx')}</div>` : ''}
     <div class="tr-swap"><button data-swap="1">Swap goods for goods ▸</button></div>
     ${TR.p === -1 && (quotes.length || asking) ? `<div class="lbl">THEIR PRICES${asking ? ` · ${asking} answer${asking > 1 ? 's' : ''} still on the way` : ''}</div>
       <div class="tr-quotes">${quotes.map(q => `<div class="tr-q"><i style="background:${game.nations[q.n].hex}"></i><b>${game.nations[q.n].short}</b> <span>${q.why}</span> <span class="d">${Math.max(0, Math.ceil(q.until - game.time))} s</span><button data-q="${q.id}">Take it</button></div>`).join('')}</div>` : ''}
     <div class="tr-stand">
       <div class="lbl">🔁 STANDING DEALS${stand.length + selling.length ? ` (${stand.length + selling.length})` : ''}</div>
-      <div class="tr-srow"><span><b>Let deals run by themselves</b><br><span class="d">Off: each one asks you first</span></span>${sw(game.standAuto !== false, 'data-sa')}</div>
       ${stand.map(o => `<div class="tr-srow${o.off || o.why ? ' paused' : ''}"><i style="background:${game.nations[o.n].hex}"></i><span>${standLabel(o)}<br><span class="d">${o.why ? `paused: ${o.why}` : o.off ? 'switched off' : `${o.sent || 0} time${o.sent === 1 ? '' : 's'} so far`}</span></span>${sw(!o.off, `data-so="${o.id}" data-v`)}<button class="tr-x" data-cancel="${o.id}" title="Cancel it">✕</button></div>`).join('')}
       ${selling.map(k => `<div class="tr-srow"><span class="ri">${SVG[RES_ICON[k]]}</span><span><b>Sell ${saleWord(k)} that won't fit</b><br><span class="d">to whoever pays most${(() => { const s = (C.sold || {})[k]; return s ? ` · last: ${fmtNum(s.n)} for ${fmtG(s.gold)} gold` : ''; })()}</span></span>${sw(true, `data-sxk="${k}" data-v`)}</div>`).join('')}
-      ${!stand.length && !selling.length ? '<div class="d" style="font-size:12px">None yet. Buy with "Every time I run low", or switch on "Sell what won\'t fit".</div>' : ''}
-      <div class="tr-srow"><span><b>Nations may propose new ones</b></span><span class="tsw"><button class="${game.standAsk === 'never' ? '' : 'on'}" data-sk="ask">Ask me</button><button class="${game.standAsk === 'never' ? 'on off' : ''}" data-sk="never">Never</button></span></div>
+      ${r !== 'water' && !sellOn(r) ? `<div class="tr-srow"><span class="ri">${SVG[RES_ICON[r]]}</span><span><b>Sell ${saleWord(r)} that won't fit</b><br><span class="d">when your stores are full, to whoever pays most</span></span>${sw(false, 'data-sx')}</div>` : ''}
+      ${!stand.length && !selling.length ? '<div class="d" style="font-size:12px">None yet. Buy with "Every time I run low", or switch on selling what won\'t fit.</div>' : ''}
+      <button class="tr-cfg-b" data-cfg="1">⚙ ${TR.cfg ? 'Hide settings' : 'Settings'}</button>
+      ${TR.cfg ? `<div class="tr-srow"><span><b>Let deals run by themselves</b><br><span class="d">Off: each one asks you first</span></span>${sw(game.standAuto !== false, 'data-sa')}</div>
+      <div class="tr-srow"><span><b>Nations may propose new ones</b></span><span class="tsw"><button class="${game.standAsk === 'never' ? '' : 'on'}" data-sk="ask">Ask me</button><button class="${game.standAsk === 'never' ? 'on off' : ''}" data-sk="never">Never</button></span></div>` : ''}
     </div>`;
   for (const b of el.querySelectorAll('[data-p]')) b.onclick = () => { const p = +b.dataset.p; if (p !== TR.p) { TR.stand = false; } TR.p = p; TR.msg = ''; trDraw(); };
   for (const b of el.querySelectorAll('[data-r]')) b.onclick = () => { TR.pick = b.dataset.r; TR.msg = ''; trDraw(); };
@@ -642,17 +643,37 @@ function trDraw() {
   for (const b of el.querySelectorAll('[data-sx]')) b.onclick = () => { setSellExcess(r, b.dataset.sx === '1'); trDraw(); };
   for (const b of el.querySelectorAll('[data-sxk]')) b.onclick = () => { setSellExcess(b.dataset.sxk, b.dataset.v === '1'); trDraw(); };
   for (const b of el.querySelectorAll('[data-sa]')) b.onclick = () => setStandAuto(b.dataset.sa === '1');
+  for (const b of el.querySelectorAll('[data-cfg]')) b.onclick = () => { TR.cfg = !TR.cfg; trDraw(); };
+  for (const b of el.querySelectorAll('.tr-edit')) b.onclick = () => { TR.edit = true; trDraw(); const x = $('tr-num'); if (x) { x.focus(); x.select(); } };
   for (const b of el.querySelectorAll('[data-so]')) b.onclick = () => setStandingOn(+b.dataset.so, b.dataset.v === '1');
   for (const b of el.querySelectorAll('[data-sk]')) b.onclick = () => setStandAsk(b.dataset.sk);
   for (const b of el.querySelectorAll('[data-q]')) b.onclick = () => takeQuote(+b.dataset.q);
   for (const b of el.querySelectorAll('[data-cancel]')) b.onclick = () => cancelStanding(+b.dataset.cancel);
   const go = (get, give, stand) => {
-    const res = TR.p === -1 ? tradeAskAll(get, give, C.id) : tradePropose(TR.p, get, give, { mkt: true, stand: stand && !human, C: C.id });
+    // (1.59) "Everyone": straight to the nation best placed to take the deal (no asking round for prices first)
+    const best = TR.p === -1 ? bestPartner(get, give) : null;
+    if (TR.p === -1 && !best) { TR.msg = 'No nation can take that deal just now.'; return trDraw(); }
+    const res = tradePropose(best ? best.id : TR.p, get, give, { mkt: true, stand: stand && !human && !best, C: C.id });
+    if (best && res && res.why) res.why = `${best.short}: ${res.why}`;
     TR.msg = (res && res.why) || ''; if (res && res.accept) TR.stand = false;
     trDraw();
   };
   $('tr-buy').onclick = () => { if (amt >= 1) go({ [r]: amt }, {}, TR.stand); };
   $('tr-sell').onclick = () => { if (amt >= 1) go({}, { [r]: amt }, false); };
+}
+// (1.59) the nation best placed to take a deal: one you may trade with, that has what you want to buy (or wants what you
+// sell, having little of it), and likes you best
+function bestPartner(get, give) {
+  const ns = tradeNations().filter(n => !n.hostile && !n.human && !tradeBlock(n));
+  let best = null, bs = -Infinity;
+  for (const n of ns) {
+    const st = n.stock || {};
+    if (Object.keys(get).some(r => (r === 'iron' ? n.iron || 0 : st[r] || 0) < get[r])) continue;
+    const want = Object.keys(give).reduce((a, r) => a - (r === 'iron' ? n.iron || 0 : st[r] || 0), 0);
+    const sc = getOp('P', n.id) + want * 0.01;
+    if (sc > bs) { bs = sc; best = n; }
+  }
+  return best;
 }
 // refresh the open screen now and then (countdowns, answers arriving)
 function stepTradeUI() { if (trOpen() && game.time - (stepTradeUI.t || 0) > 1 && !document.activeElement?.closest?.('#tr')) { stepTradeUI.t = game.time; trDraw(); } }
@@ -905,6 +926,10 @@ function showBuildingCard(b) {
     for (const sh of here) lines.push(sh.note ? `<span class="a">A rocket waits here: ${sh.note.toLowerCase()}.</span>` : sh.state === 'tow' ? 'A rocket is being towed to the launch pad.' : 'A rocket has just landed.');
   }
   waterCardLines(b, C, lines);                     // ice drills, ice melters and water recyclers (v97)
+  const fam = upFamOf(b.type);                     // (1.59) upgrade every one of this kind as you can afford it
+  if (fam && !b.site && (nextUp(b.type) || UPFAM[fam].types.some(t => t !== b.type && nextUp(t)))) {
+    btns.push({ kind: 'switch', label: `Upgrade all ${UPFAM[fam].name}`, tip: 'Every one in every domain is upgraded to the best version you have researched, one at a time, whenever that domain can pay for it', on: !!(game.autoUp && game.autoUp[fam]), act: on => setAutoUp(fam, on) });
+  }
   for (const [t, d] of Object.entries(CFG.buildings)) {          // upgrades that sit on this one
     const from = Array.isArray(d.from) ? d.from : [d.from];
     if (!underway(b) && !b.site && from.includes(b.type) && isUnlocked(t)) btns.push({ label: `Upgrade: ${d.name}`, act: () => { showBuildingCard(null); setTool(t); if (game.ghost) { game.ghost.i = b.i; game.ghost.set = true; updateConfirm(); } } });

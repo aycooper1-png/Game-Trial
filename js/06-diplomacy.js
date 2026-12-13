@@ -493,13 +493,17 @@ function renderDiplomacy() {
     talk: `<div class="dp-row wrap"><button class="go" data-dp="peacewin">🕊 Make peace…<small>plain peace · ceasefire · they pay · you pay · surrender</small></button></div>
       <div class="dp-row wrap"><button class="danger" data-dp="surrender">⚔ Demand surrender…</button>${plan ? `<button class="danger" data-dp="attack">⚔ Attack${allied('P', n.id) ? ' (betrayal)' : ''}</button>` : ''}</div>
       <div class="d" style="font-size:11px">How it's going for them: ${(() => { const L = warLosing(n); return L < 0.15 ? 'they think they are winning' : L < 0.5 ? 'they are feeling it' : L < 1 ? 'badly' : 'they are beaten'; })()}.</div>` } : {
-    talk: `<div class="dp-row wrap">${allyBtn}<button data-dp="treaties">📜 Treaties…${(() => { const k = ['nonagg', 'border', 'research', 'open'].filter(x => !treaty(x, n.id)), y = k.filter(x => dipOdds(n, 't:' + x) === 'likely').length; return k.length ? `<span class="odds ${y ? 'likely' : 'unlikely'}">${y} of ${k.length} likely</span>` : ''; })()}</button></div>
-      <div class="dp-row wrap"><button class="send" data-dp="trade">💰 Trade…</button>${MODE().war ? '<button class="danger" data-dp="war">Declare war</button>' : '<button disabled>Peaceful mode: no wars</button>'}</div>${joint}`,
-    deals: `<div class="dp-row wrap"><button data-dp="t:defense" title="${TREATY.defense.desc}">🛡 Defence pact${chip('t:defense')}</button><button data-dp="t:guarantee" title="${TREATY.guarantee.desc}">🎖 Guarantee their independence${chip('t:guarantee')}</button>
-      <button data-dp="techask" title="Swap a technology with them, or give one">🔬 Exchange technology…</button><button data-dp="giftask" title="Send them gold: they like you more">🎁 Send a gift…</button></div>`,
-    pressure: `<div class="dp-row wrap"><button data-dp="demandask" title="Demand something of them: they give way if they fear you">⚖ Demand…</button><button data-dp="t:tribute" title="${TREATY.tribute.desc}">Demand tribute: <input type="number" min="1" step="5" id="dp-trib1" class="dp-small" value="${game.dipTrib || 10}"> gold/min${chip('t:tribute')}</button>
+    // (1.59, owner: simpler) Talk: friendship and trade; Deals: every agreement, the four treaties straight on the tab (no
+    // window); Pressure: one Demand (tribute inside it), embargo, denounce, protectorate, and war
+    talk: `<div class="dp-row wrap">${allyBtn}<button class="send" data-dp="trade">💰 Trade…</button></div>`,
+    deals: `<div class="dp-row wrap">${['nonagg', 'border', 'research', 'open'].filter(k => !treaty(k, n.id)).map(k => `<button data-dp="t:${k}" title="${TREATY[k].desc}">${{ nonagg: '🤝', border: '🚧', research: '🔬', open: '🚪' }[k]} ${k === 'border' ? "Don't expand toward me" : TREATY[k].name}${chip('t:' + k)}</button>`).join('')}
+      <button data-dp="t:defense" title="${TREATY.defense.desc}">🛡 Defence pact${chip('t:defense')}</button><button data-dp="t:guarantee" title="${TREATY.guarantee.desc}">🎖 Guarantee their independence${chip('t:guarantee')}</button>
+      <button data-dp="techask" title="Swap a technology with them, or give one">🔬 Exchange technology…</button><button data-dp="giftask" title="Send them gold: they like you more">🎁 Send a gift…</button></div>
+      <div class="dp-row"><span class="d" style="font-size:12px">Gold to sweeten a treaty</span><input type="number" min="0" step="5" id="dp-sweet1" class="dp-small" value="${game.dipSweet || ''}" placeholder="0"></div>`,
+    pressure: `<div class="dp-row wrap"><button data-dp="demandask" title="Demand something of them, or a tribute: they give way if they fear you">⚖ Demand…</button>
       ${foes.length ? '<button data-dp="pick:embargo" title="They stop trading with a nation you name">🚫 Embargo…</button>' : ''}<button data-dp="denounce" title="Speak against them before every nation: how much it hurts them depends on how well liked you are">📢 Denounce them</button>
-      <button data-dp="protask" title="Protectorates: protect them, ask for their protection, release or break free">📜 Protectorate…</button></div>` };
+      <button data-dp="protask" title="Protectorates: protect them, ask for their protection, release or break free">📜 Protectorate…</button></div>
+      <div class="dp-row wrap">${MODE().war ? '<button class="danger" data-dp="war">Declare war</button>' : '<button disabled>Peaceful mode: no wars</button>'}</div>${joint}` };
   const count = k => (panes[k] || '').split('data-dp=').length - 1;
   $('diplo').innerHTML = `
     <div class="dp-head"><span class="dp-flag" style="background:${n.hex}"></span><div style="flex:1"><div class="dp-name">${n.full}</div>
@@ -519,7 +523,7 @@ function renderDiplomacy() {
   $('diplo').querySelectorAll('button[data-tab]').forEach(el => el.onclick = () => { dipTab = el.dataset.tab; renderDiplomacy(); });
   $('diplo').querySelectorAll('button[data-end]').forEach(el => el.onclick = e => { e.stopPropagation(); askEndTreaty(n, el.dataset.end); });
   $('dp-close').onclick = closeDiplomacy;
-  if ($('dp-sweet1')) $('dp-sweet1').oninput = () => { game.dipSweet = Math.max(0, +$('dp-sweet1').value || 0); };
+  if ($('dp-sweet1')) { $('dp-sweet1').oninput = () => { game.dipSweet = Math.max(0, +$('dp-sweet1').value || 0); }; $('dp-sweet1').onchange = () => renderDiplomacy(); }
   if ($('dp-trib1')) { $('dp-trib1').oninput = () => { game.dipTrib = Math.max(1, +$('dp-trib1').value || 10); }; $('dp-trib1').onclick = e => e.stopPropagation(); }
   $('diplo').querySelectorAll('button[data-joint]').forEach(el => el.onclick = () => dipAction(n, 'joint:' + el.dataset.joint, tx, ty));
   $('diplo').querySelectorAll('input[data-r]').forEach(el => el.oninput = () => { dipDraft[el.dataset.side].res[el.dataset.r] = Math.max(0, Math.floor(+el.value || 0)); });

@@ -53,6 +53,7 @@ function tick(dt, global = true) {
   if (global) game.time += dt;
   netTimer += dt;
   landTimer += dt;
+  stepAutoUp(dt);                                  // (1.59) Upgrade all: farms, collectors, the telescope
   if (game.netDirty && netTimer > 0.25) { recomputeNetwork(); netTimer = 0; landTimer = 0; }   // only when domains merge
   else if (game.bldDirty || (game.landDirty && landTimer > (game.buildings.length > 400 ? 1 : 0.3))) { recomputeBuildings(); landTimer = 0; }   // (a big realm recounts its land at most once a second)   // the border moved: settlements hold more (or less)
 
@@ -482,7 +483,7 @@ function worldSave() {
         returning: game.supplyRuns.map(r => r.cargo),
         colonyShips: game.colonyShips, dyson: game.dyson, warp: game.warp ? { ...game.warp, busy: null } : null, troopFlights: game.troopFlights, orders: game.stationOrders, shipIns: game.shipIns.map(o => ({ ...o, sh: null })),
         mq: mqAll().map(m => ({ ...m, sh: undefined, as: undefined, asT: undefined })), mqSeq: game.mqSeq || 0,   // the launch missions (2026-12-02)
-        fabOff: game.fabOffW || {}, uniOff: game.uniOff ? 1 : 0,
+        fabOff: game.fabOffW || {}, uniOff: game.uniOff ? 1 : 0, autoUp: game.autoUp || {},
       },
       runs, cam: { x: cam.x, y: cam.y, zoom: cam.zoom },
       fog: fogSave(), fogV: WORLD ? undefined : 1, known: WORLD ? undefined : knownList(), fogT0: WORLD ? undefined : game.fogT0 ?? null,   // exploring (v94)
@@ -615,7 +616,7 @@ function loadGame(sv) {
     game.colonyShips = SP.colonyShips || []; game.stationOrders = SP.orders || [];
     game.shipIns = SP.shipIns || []; shipInId = game.shipIns.reduce((m, o) => Math.max(m, o.id), 0);
     game.dyson = SP.dyson || null; game.warp = SP.warp || null; game.troopFlights = SP.troopFlights || []; game.bombers = []; game.ipbms = [];
-    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {}; game.fabOffW = SP.fabOff || {}; game.uniOff = !!SP.uniOff; game.mqLast = {};
+    game.mq = SP.mq || []; game.mqSeq = SP.mqSeq || game.mq.reduce((t, m) => Math.max(t, m.id || 0), 0); game.mqSkip = {}; game.fabOffW = SP.fabOff || {}; game.uniOff = !!SP.uniOff; game.autoUp = SP.autoUp || {}; game.mqLast = {};
     scanNationTiles();
   }
   for (const m of mqLegacy.splice(0)) { m.id = game.mqSeq = (game.mqSeq || 0) + 1; mqAll().push(m); }   // (older saves: the pads' job lists)

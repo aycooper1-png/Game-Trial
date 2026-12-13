@@ -1723,12 +1723,13 @@ function byTypes(...ts) {
 }
 // the steps from `have` (or clear land) up to `type`, or null if `have` isn't below `type` on its ladder
 function ladderSteps(type, have) {
+  if (!have) return [type];                        // (1.59, owner) built straight away: just its own price
   const steps = [];
   for (let t = type; t;) {
     if (t === have) return steps;
     steps.unshift(t);
     const f = CFG.buildings[t].from;
-    if (Array.isArray(f)) return f.includes(have) ? steps : null;   // a branching ladder: only as an upgrade
+    if (Array.isArray(f)) return f.includes(have) ? steps : null;   // a branching ladder (the mining rig): only from one of its bases
     t = f;
   }
   return have ? null : steps;

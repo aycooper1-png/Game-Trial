@@ -504,7 +504,10 @@ function dipMore(n, act, say2, envoy) {
   if (a === 'rep') { const amt = +b || 0; envoy(`Asking for peace and ${amt} gold's worth in reparations`, () => { const r = aiPeaceRep(n, amt); if (r.accept) doPeaceRep(n, amt); return r; }, 'Peace: the reparations are on their way.'); return true; }
   if (a === 'demandask') {
     showModal(`<div class="md-title">Demand of ${n.short}</div><div class="md-body">They give way if they fear you enough; refusing only costs them your goodwill. Demanding sours them a little either way.</div>`,
-      [...Object.entries(DEMANDS).map(([k, D]) => ({ label: D.name, act: () => D.foe ? pickNation(n, D.name.replace('…', ''), null, id => dipAction(n, `dem:${k}:${id}`)) : dipAction(n, 'dem:' + k) })), { label: 'Cancel', act: () => {} }]);
+      [...Object.entries(DEMANDS).map(([k, D]) => ({ label: D.name, act: () => D.foe ? pickNation(n, D.name.replace('…', ''), null, id => dipAction(n, `dem:${k}:${id}`)) : dipAction(n, 'dem:' + k) })),
+       { label: `Tribute: gold every minute…${(o => o ? ' · ' + o : '')(dipOdds(n, 't:tribute'))}`, act: () => setTimeout(() => showModal(`<div class="md-title">Demand tribute from ${n.short}</div><div class="md-body">They pay you <input id="trib-g" type="number" min="1" step="5" class="dp-small" value="${game.dipTrib || 10}"> gold every minute. It sours them either way.</div>`,
+         [{ label: 'Demand it', cls: 'danger', act: () => { game.dipTrib = Math.max(1, Math.floor(+(($('trib-g') || {}).value) || 10)); dipAction(n, 't:tribute'); } }, { label: 'Cancel', act: () => {} }]), 0) },   // (1.59: tribute is one of the demands)
+       { label: 'Cancel', act: () => {} }]);
     return true;
   }
   if (a === 'dem') { const foe = c != null ? +c : null, why = demandWhy(n, b, foe); if (why) { say2({ accept: false, why }); return true; }
