@@ -324,14 +324,22 @@ const isField = i => depositOf[i] >= 0 && deposits[depositOf[i]].type === 'wheat
 // ---------- wheat fields: a farm turns the plain land around it into fields ----------
 // a new farm's fields: the plain land around it turns to wheat one tile at a time, in no particular order
 // (the very first farms of a game or a colony are sown at once, so nobody starts hungry)
+// (1.64) a farm upgraded to a mega farm keeps its fields and sows the rest of its square the same way
 function sowFields(i, now = false) {
   const b = buildingAt(i), side = sideOf(i), tiles = [];
-  if (!b || b.field != null) return;
-  eachInReach(i, t => {
+  if (!b) return;
+  const more = b.field != null;
+  if (more && !(sqOf(b.type) && deposits[b.field])) return;
+  eachInOffs(i, fieldOffs(b.type), t => {
     if (t === i || depositOf[t] >= 0 || building[t] || !isLand(t) || biome[t] === MOUNTAIN || biome[t] === POLAR || sideOf(t) !== side || !vegSowable(t)) return;   // (tundra: too cold for wheat)
     if (WORLD && biome[t] !== GRASS) return;       // off home, wheat grows only on land the terraformers have turned green
     tiles.push(t);
-  }, CFG.wheat.radius);
+  });
+  if (more) {
+    for (let k = tiles.length - 1; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [tiles[k], tiles[j]] = [tiles[j], tiles[k]]; }
+    if (tiles.length) { b.toSow = tiles.concat(b.toSow || []); b.sowT = 0; }
+    return;
+  }
   b.field = deposits.length;
   if (!now) {
     for (let k = tiles.length - 1; k > 0; k--) { const j = (Math.random() * (k + 1)) | 0; [tiles[k], tiles[j]] = [tiles[j], tiles[k]]; }

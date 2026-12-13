@@ -502,7 +502,7 @@ function drawBuildPreview(z) {
   if (plan && plan.routes) for (const r of plan.routes) strokeRoute(r.path, def.link === 'rail' ? 'rail' : def.link, z, true);
   if (type === 'settlement') drawReachPreview(i, z);
   if (HARVESTS[type]) drawHarvestPreview(i, type, z);
-  if (def.farm) reachRing(i, '#e0bc4e', z, [4, 4], CFG.wheat.radius);
+  if (def.farm) { if (def.sq) reachSquare(i, '#e0bc4e', z, [4, 4], def.sq); else reachRing(i, '#e0bc4e', z, [4, 4], CFG.wheat.radius); }   // (1.64: the mega farm's square)
   if (type === 'mortar') reachRing(i, '#7bd389', z, [4, 5], CFG.weapons.shell.range * gunMult());
   if (type === 'turret') reachRing(i, '#7bd389', z, [4, 5], CFG.turret.range * gunMult());
   if (def.defense) {

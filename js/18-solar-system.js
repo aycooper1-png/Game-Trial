@@ -1399,6 +1399,11 @@ function reachRing(i, color, z, dash = [7, 6], R = CFG.settlement.reach) {
   ctx.beginPath(); ctx.arc(sx, sy, (R + 0.5) * z, 0, Math.PI * 2);
   ctx.setLineDash(dash); ctx.lineWidth = 1.8; ctx.strokeStyle = color; ctx.stroke(); ctx.setLineDash([]);
 }
+// (1.64) the mega farm's reach: a square S tiles out each way, drawn like reachRing
+function reachSquare(i, color, z, dash, S) {
+  const [sx, sy] = toScreen(...tileCenter(i)), h = (S + 0.5) * z;
+  ctx.setLineDash(dash); ctx.lineWidth = 1.8; ctx.strokeStyle = color; ctx.strokeRect(sx - h, sy - h, h * 2, h * 2); ctx.setLineDash([]);
+}
 // placing a settlement: the land it would add in green, land another settlement already serves in grey
 function drawReachPreview(i, z) {
   for (const b of game.buildings) if (b.type === 'settlement' && owner[b.i]) reachRing(b.i, 'rgba(255,255,255,0.28)', z, [3, 7]);
@@ -1418,13 +1423,13 @@ function drawReachPreview(i, z) {
 function drawHarvestPreview(i, type, z) {
   const cid = sideOf(i), kinds = HARVESTS[type], upgrade = type === 'rig';
   marksHere();
-  if (owner[i] && z >= 1.5) eachInReach(i, t => {
+  if (owner[i] && z >= 1.5) eachInOffs(i, harvOffs(type), t => {
     if (!harvestable(t, cid, kinds)) return;
     const [sx, sy] = toScreen(t % W, (t / W) | 0);
     ctx.fillStyle = isHarvested(t) && !upgrade ? 'rgba(150,158,170,0.45)' : 'rgba(123,211,137,0.45)';
     ctx.fillRect(sx, sy, z + 0.5, z + 0.5);
-  }, CFG.collectorReach);
-  reachRing(i, '#7bd389', z, [5, 5], CFG.collectorReach);
+  });
+  if (sqOf(type)) reachSquare(i, '#7bd389', z, [5, 5], sqOf(type)); else reachRing(i, '#7bd389', z, [5, 5], CFG.collectorReach);
 }
 // pointing at (or near) a settlement shows what it is and how many people live there; nothing is written on it otherwise
 function drawSettlementHover(z) {

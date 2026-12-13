@@ -737,13 +737,14 @@ Does: Tanks: far tougher and stronger, but they burn oil
 Modern era · Military · needs Flight
 
 Does: Jets for your planes
-- Building: Missile silo (30 stone, 20 iron, 20 oil): Use Fire in the Command menu, then pick a target up to 110 tiles away. Each missile costs 10 oil and 60 iron. Uses 3 MW.
+- Building: Missile silo (30 stone, 20 iron, 20 oil): Use 🎯 Strike in the Command menu, then pick a target up to 110 tiles away. Each missile costs 10 oil and 60 iron. Uses 3 MW.
 - Vehicles: Jets (carry 220)
 
 ### Electronics [IN GAME]
 Modern era · Science and computing · needs Electricity
 
 Does: Silicon and cobalt deposits appear on the map · silicon refineries, chip factories, solar panels · Radios: troops hit 15% harder; dispatch makes every vehicle 6% faster
+- Building: Mega farm (400 wood, 40 stone, 40 iron, 20 oil, 5 chips): Tap a mechanized farm to upgrade it: GPS-steered harvesters work a square of fields 5 tiles out (11 x 11, up to 120 fields) instead of the round patch, at 4.5x the wheat from every field. The more fields it has, the more wheat.
 - Building: Silicon refinery (30 stone, 25 iron): Digs the quartz sand within 4 tiles and refines it into pure silicon, for solar panels and computer chips. Silicon is rare at home and common on other worlds. Uses 4 MW.
 - Building: Solar panel (10 stone, 5 iron, 4 silicon): 1.5 MW, free, forever. Each panel takes a tile you can't use for anything else.
 - Building: Radio array (80 stone, 100 iron, 10 chips): Tap your radio telescope to upgrade it: a field of dishes working as one. Every star in the galaxy, planets in the nearer half of the systems, full detail for the nearest.
@@ -805,7 +806,7 @@ Does: Central computers and data centers · rockets that fly themselves · Battl
 ### Nuclear Weapons [IN GAME]
 Atomic era · Military · needs Nuclear Fission, Rocketry
 
-Does: Your missile silos can carry a nuclear warhead (Command → Fire)
+Does: Your missile silos can carry a nuclear warhead (Command → 🎯 Strike)
 
 ### Spaceflight [IN GAME]
 Atomic era · Space and the stars · needs Rocketry, Electricity
@@ -1265,7 +1266,7 @@ From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.gi
 ### Artificial Intelligence [IN GAME]
 Stellar era · Science and computing · needs Quantum Computation
 
-Does: Upgrade a Q.C.A. to C.A.I.S.: an AI that can run parts of the domain for you · troops can fall back while firing (Command menu) · range +2 · AI-guided drones: troops 20% tougher, 30% stronger
+Does: Upgrade a Q.C.A. to C.A.I.S.: an AI that can run parts of the domain for you · troops can fall back while firing (a fortress's card) · range +2 · AI-guided drones: troops 20% tougher, 30% stronger
 - Troops: Drone squadrons
 - Vehicles: Self-driving haulers (carry 800)
 

@@ -112,6 +112,14 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
 - **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
+- **The mega farm (1.64):** `CFG.buildings.farm4` (`from: 'farm3'`, `tech: 'electronics'`, `farm: 4.5`, `sq: 5`; `BLD_CODE` 73,
+  `SHAPES.farm4` = the mechanized farm's drawing plus a GPS mast). `sq` makes a farm's fields and harvest a square:
+  `squareOf(S)`, `sqOf(type)`, `fieldOffs(type)` (where a farm sows: the square, else `CFG.wheat.radius`), `harvOffs(type)`
+  (where a collector harvests: the square, else `CFG.collectorReach`), `eachInOffs(i, o, fn)` (js/09). Used in `sowFields`
+  (a mega farm that already has fields adds the rest of its square to `b.toSow`, from `afterBuilt` when `def.sq`),
+  `recomputeHarvest` (per building offsets; a mega farm's own fields count as distance 0, so it always works them),
+  `harvestGain`, `claimedTile`, `harvestWhy`, `drawHarvestPreview`, and the placing border `reachSquare` (js/18; js/31).
+  In `UPFAM.farm`, `WORKER`, the economy lab. Computer nations build no farms.
 - **Space gear:** (v103: `sp_handcart`, `sp_carriage`, `sp_caravan`, `sp_truck`, `sp_etruck` are drawings of their own; `sp_porter` and
   `sp_horse` are still the ground drawing plus `helmet()`, the horse's placed for the v103 horse) `airless()`, `v.space`, sprites `sp_porter`, `sp_handcart`, `sp_horse`, `sp_carriage`, `sp_caravan`,
   `sp_truck`, `sp_etruck`, `sp_autohauler` (made right after the last `Object.assign(SHAPES, ...)`).

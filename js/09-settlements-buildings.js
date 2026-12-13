@@ -42,6 +42,28 @@ function eachInReach(i, fn, R = CFG.settlement.reach) {             // every til
     if (x >= 0 && y >= 0 && x < W && y < H) fn(y * W + x, o[k + 2]);
   }
 }
+// (1.64) the mega farm: its fields and the land it harvests are a square, def.sq tiles out each way (owner: "a square"),
+// listed in the same order as reachOf's; other farms sow a circle of CFG.wheat.radius and harvest within collectorReach
+const sqOffs = new Map();
+function squareOf(S) {
+  let o = sqOffs.get(S);
+  if (o) return o;
+  const L = [];
+  for (let dy = -S; dy <= S; dy++) for (let dx = -S; dx <= S; dx++) L.push(dx, dy, dx * dx + dy * dy);
+  o = Float64Array.from(L);
+  sqOffs.set(S, o);
+  return o;
+}
+const sqOf = type => (CFG.buildings[type] && CFG.buildings[type].sq) || 0;
+const fieldOffs = type => sqOf(type) ? squareOf(sqOf(type)) : reachOf(CFG.wheat.radius);   // where a farm sows
+const harvOffs = type => sqOf(type) ? squareOf(sqOf(type)) : reachOf(CFG.collectorReach);  // where a collector harvests
+function eachInOffs(i, o, fn) {
+  const cx = i % W, cy = (i / W) | 0;
+  for (let k = 0; k < o.length; k += 3) {
+    const x = cx + o[k], y = cy + o[k + 1];
+    if (x >= 0 && y >= 0 && x < W && y < H) fn(y * W + x, o[k + 2]);
+  }
+}
 // Each owned land tile goes to the nearest settlement of the same country (or nation) within reach;
 // a settlement's `base` is the capacity of the land it ends up with.
 function recomputeLand() {
@@ -128,7 +150,7 @@ function settlementGain(i) {
 
 // ---------- collectors: each works the deposit tiles within its reach ----------
 const HARVESTS = { cabin: ['forest'], camp: ['stone', 'iron', 'gold', 'uranium', 'cobalt'], derrick: ['oil'], rig: ['forest', 'stone', 'iron', 'gold', 'oil', 'uranium', 'cobalt'], refinery: ['silicon'],
-  farm: ['wheat'], farm2: ['wheat'], farm3: ['wheat'] };
+  farm: ['wheat'], farm2: ['wheat'], farm3: ['wheat'], farm4: ['wheat'] };
 const harvStamp = new Int32Array(N), harvD = new Uint16Array(N), harvBy = new Int32Array(N);
 let harvN = 0;
 // the served/worked marks above are one set, shared by every world: which world they were last worked out for
@@ -146,10 +168,10 @@ function recomputeHarvest() {
   if (!WORLD) for (const n of game.nations) n.ironTiles = 0;   // the nations' mines are counted at home (another world's recount must not zero them)
   // (1.56) the reach loops are written out, tiles with no deposit are passed over first, and whether a kind of deposit
   // can be seen is worked out once per kind: the same tiles in the same order as before
-  const o = reachOf(R), no = o.length, seen = {};
+  const o0 = reachOf(R), seen = {};
   const canSee = d => { const ty = deposits[d].type; return seen[ty] !== undefined ? seen[ty] : (seen[ty] = depVisible(d)); };
   list.forEach((b, k) => {
-    const side = sideOf(b.i), kinds = HARVESTS[b.type];
+    const side = sideOf(b.i), kinds = HARVESTS[b.type], sq = sqOf(b.type), o = sq ? harvOffs(b.type) : o0, no = o.length;
     b.work = depBox(); b.sample = [];             // a few of the tiles it works, for its workers to walk out to
     const cx = b.i % W, cy = (b.i / W) | 0;
     for (let q = 0; q < no; q += 3) {
@@ -157,11 +179,12 @@ function recomputeHarvest() {
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const t = y * W + x, d = depositOf[t];
       if (d < 0 || !canSee(d) || sideOf(t) !== side || !kinds.includes(deposits[d].type) || !(!scarN || WORLD || SCAR[t] !== 2 || deposits[d].type !== 'forest')) continue;
-      const d2 = o[q + 2];
+      const d2 = sq && deposits[d].farm === b.i ? 0 : o[q + 2];   // (1.64) a mega farm's own fields are its own, whoever stands nearer
       if (harvStamp[t] !== harvN || d2 < harvD[t]) { harvStamp[t] = harvN; harvD[t] = d2; harvBy[t] = k; }
     }
   });
   list.forEach((b, k) => {
+    const o = sqOf(b.type) ? harvOffs(b.type) : o0, no = o.length;
     const mine = owner[b.i], pw = mine ? game.countries[countryOf[b.i]].pw : null, into = mine ? (b.type === 'rig' ? pw.rigDep : pw.colDep) : null;
     const cx = b.i % W, cy = (b.i / W) | 0;
     for (let q = 0; q < no; q += 3) {
@@ -182,10 +205,10 @@ function harvestGain(i, type) {
   marksHere();
   const side = sideOf(i), kinds = HARVESTS[type], fresh = depBox();
   let shared = 0;
-  if (side) eachInReach(i, t => {
+  if (side) eachInOffs(i, harvOffs(type), t => {
     if (!harvestable(t, side, kinds)) return;
     if (isHarvested(t)) shared++; else fresh[deposits[depositOf[t]].type]++;
-  }, CFG.collectorReach);
+  });
   return { fresh, shared };
 }
 
@@ -267,8 +290,8 @@ function claimedTile(t, self, kind, R) {
     if (q.i === self || !owner[q.i] || (q.raze && !q.raze.keep)) continue;
     const ty0 = q.site && q.site.type === q.type ? q.site.type : q.type, ks = COLLECT_KINDS(ty0);
     if (!ks || !ks.includes(kind)) continue;
-    const r = CFG.buildings[ty0].farm ? CFG.wheat.radius : R, dx = q.i % W - tx, dy = ((q.i / W) | 0) - ty;
-    if (dx * dx + dy * dy <= r * r) return true;
+    const r = CFG.buildings[ty0].farm ? CFG.wheat.radius : R, dx = q.i % W - tx, dy = ((q.i / W) | 0) - ty, sq = sqOf(ty0);
+    if (sq ? Math.abs(dx) <= sq && Math.abs(dy) <= sq : dx * dx + dy * dy <= r * r) return true;
   }
   return false;
 }
@@ -279,15 +302,15 @@ function harvestWhy(i, type, have) {
   if (def.farm) {
     const R = CFG.wheat.radius;
     let plain = 0, free = 0;
-    eachInReach(i, t => {
+    eachInOffs(i, fieldOffs(type), t => {
       if (t === i || sideOf(t) !== side || building[t]) return;
       const field = hasDep(t) && deposits[depositOf[t]].type === 'wheat';
       const sow = !field && depositOf[t] < 0 && (biome[t] === GRASS || (biome[t] === DESERT && !WORLD)) && vegSowable(t);
       if (!field && !sow) return;
       plain++;
       if (!claimedTile(t, i, 'wheat', R)) free++;
-    }, R);
-    if (!plain) return VEG && !WORLD && VEG[i] === 5 ? 'Nothing to farm here: tundra is too cold for wheat' : `Nothing to farm here: no green land or desert within ${R} tiles inside your border`;
+    });
+    if (!plain) return VEG && !WORLD && VEG[i] === 5 ? 'Nothing to farm here: tundra is too cold for wheat' : `Nothing to farm here: no green land or desert within ${sqOf(type) || R} tiles inside your border`;
     if (!free) return 'All the land in reach is already farmed by another farm';
     return null;
   }

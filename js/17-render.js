@@ -814,7 +814,7 @@ function drawDrill(b, z) {
   if (after >= 0 && after < 0.7) { const k = after / 0.7, sz = u * (2.2 + k * 4); ctx.fillStyle = `rgba(24,22,20,${0.75 * (1 - k)})`; ctx.fillRect(ox - sz / 2 + k * u * 2, oy - k * size * 0.3 - sz / 2, sz, sz); }
 }
 // ---------- people at work: they walk out from farms, cabins and camps to the tiles they work, work a while, and back ----------
-const WORKER = { cabin: 'lumberjack', camp: 'miner', farm: 'farmer', farm2: 'farmer', farm3: 'farmer', derrick: 'miner' };
+const WORKER = { cabin: 'lumberjack', camp: 'miner', farm: 'farmer', farm2: 'farmer', farm3: 'farmer', farm4: 'farmer', derrick: 'miner' };
 function drawWorkers(x0, y0, x1, y1, z) {
   if (z < 7) return;
   for (const b of game.buildings) {

@@ -2021,3 +2021,22 @@ fizzling out), the next pocket check (within 5 s) looks over the whole map and t
 pocket of either inside the other's land, by the 1.62 rules (at most 60 tiles, nothing built, no troops of its side, one
 side all round or the sea), passes to the side around it. Pockets of a nation you were at peace with all along stay.
 
+
+## The mega farm (2026-12-13, 1.64)
+Asked by the owner: "a mega farm upgrade/update for later in the game … a larger border for the motorized farm that
+expand a couple of blocks past the borders of the motorized farm and instead of a diamond shape of wheat, they make a
+square"; its research inside a technology already in the tree, else a quick one; "the border should show along with the
+other wheat borders when being placed"; "show me how it would look before implementing". A preview page was made (the
+owner's game, a farm today beside a mock-up). The owner: **"It's good and can come with electronics, but note: the wheat
+production should be much higher than the previous ones and should scale based on how much wheat tiles are available to
+them. Also each upgrade should cost a large amount of wood as well."**
+*Built:* the **Mega farm** (`farm4`), an upgrade of the Mechanized farm, unlocked by **Electronics** (owner). Its fields
+fill a **square 5 tiles out** (11 x 11, up to 120 fields; the old round patch reaches 3 tiles, about 28) (owner: a square,
+a couple of tiles past; 5 is *AI's*). **Wheat per field 4.5x** (mechanized 2.8x) *(AI's number)*, the wheat counted per
+field as for every farm, so it grows with the fields it has (owner). **Cost 400 wood**, 40 stone, 40 iron, 20 oil, 5 chips
+(owner: a large amount of wood; the numbers *AI's*), 4 workers *(AI's)*. Its placing border is the same dashed yellow line
+as a farm's ring, as a square. It sows only free green land, never another farm's fields; its own fields are always
+harvested by it (*AI's*: otherwise a farm standing nearer took some). Upgraded farms spread into the square one field at a
+time, as new farms do. In the Build menu it replaces the mechanized farm (the 1.59 rule) and Upgrade all reaches it. The
+computer nations build no farms, so nothing changes for them. "Each upgrade" was read as the mega farm upgrade; the
+earlier farm upgrades keep their costs.

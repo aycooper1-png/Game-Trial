@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.63**, build v121).
+stand. It was checked against the code on 2026-12-03 (game version **1.64**, build v122).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.63**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-13, 1.63 / build v121)**
+**Where things stand (2026-12-13, 1.64 / build v122)**
+- **1.64:** the mega farm (owner, after a preview page): with Electronics, a mechanized farm upgrades to fields in an 11 x 11 square at 4.5x per field, for a lot of wood.
 - **1.63:** when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B").
 - **1.62.1:** from a friend's game: old pockets give up when a war starts; taps on towns pick the town. Asked the owner whether pockets should also give up at peace.
 - **1.62:** vassal states follow your wars and your peace; small cut-off pockets of land change hands by themselves in a war. The owner's "shelled by an enemy I had made peace with" could not be reproduced.
@@ -205,6 +206,7 @@ change was shown before and after first, in three drafts.
 - **Gold** is stored and spent: in trade, to rush a building, to hire troops at a base or fortress, and in trades, treaties and surrender terms. The gold in your treasury also speeds research and training and toughens your troops.
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
 - **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads.
+- **Mega farm (1.64):** with Electronics, tap a mechanized farm (or use Upgrade all) to make it a mega farm: its fields spread into a square 11 tiles wide (up to 120 fields) and every field gives 4.5x the wheat, so the more fields it has, the more it grows. It costs 400 wood, 40 stone, 40 iron, 20 oil and 5 chips; placing one shows its square in dashed yellow. Its own fields are always harvested by it.
 - **Wheat:** farms turn plain land (never mountains) into fields. Nobody goes hungry while there's wheat in store, even if you eat more than you grow; the people bar shows how long the stores will last.
 - **Full stores (v104):** when a territory's store of something is full, its collectors fill their own yard and then stop (no power used, no haulers sent); their card says so. Gold too.
 - **Storage buildings (v104, the Storage kind in the Build menu):** lumber yard (wood), stone yard (stone), warehouse (iron, cobalt, silicon), chip store, battery store, oil tanks, rocket fuel tanks, water tower, vault (gold), uranium store, and the granary (wheat). Each holds twice a territory's starting storage of its goods; tap one to enlarge it as you research: a large one holds 5 times, a great one 12 times (a badge of gold bars shows the size).

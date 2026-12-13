@@ -173,6 +173,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.64: `r164mega.mjs` (the owner's `fixtures/owner-dec06.txt`: a mechanized farm with Electronics upgrades to a mega
+    farm, listed in the Build menu instead of the mechanized farm, in Upgrade all, costs 400 wood; its 28 fields grow to
+    110 in an 11 x 11 square (corners too), all harvested by it; kept after a reload; pictures `/tmp/r164-*.png`).
   - 1.62.1 and 1.63: `r1621.mjs` (a friend's game `fixtures/friend-yossi-dec13.txt`: 84 taps on the pictures of 12 towns
     that have a road beside them all pick the town (on 1.62, 66 picked the road); a nation's 51 old pockets stay at peace
     and give up when a war with it starts; a war that starts and ends before any check: the peace hands its 18 pockets

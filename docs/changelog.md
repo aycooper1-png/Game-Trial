@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.64 (v122, 2026-12-13): mega farms
+- With Electronics, a mechanized farm can be upgraded to a **mega farm** (tap it, or Upgrade all). Its fields spread out
+  into a square 11 tiles wide (up to 120 fields, against about 28), and each field gives 4.5x the wheat (the mechanized
+  farm: 2.8x), so a big mega farm grows about six times the wheat. It costs 400 wood, 40 stone, 40 iron, 20 oil and 5
+  chips. Placing one shows its square in dashed yellow; in the Build menu it takes the mechanized farm's place.
+
 ## 1.63 (v121, 2026-12-13): peace tidies up
 - When a war ends, its small cut-off pockets (the same rules as in war) go to whoever's land surrounds them, both ways.
   Pockets of a nation you were never at war with stay.

@@ -693,6 +693,12 @@ const SHAPES = {
 <path d="M-9.6 4.6 H8.2" stroke="#2f8a6a" stroke-width="1.1"/>
 <path d="M12.4 0.8 L13.4 -0.4" stroke="#24160c" stroke-width="1.2" stroke-linecap="round"/>`,  // redrawn v103 (graphics review)
 };
+// (1.64) the mega farm: the mechanized farm with a GPS mast and its dish, and a broad green stripe across the fields
+SHAPES.farm4 = SHAPES.farm3 + `<path d="M-12.5 7.3 H12.5" stroke="#5aa043" stroke-width="1.1"/>
+<path d="M13.6 -1.5 V-13.2" stroke="#262b33" stroke-width="1"/>
+<path d="M11.2 -11.6 A2.8 2.8 0 0 0 15 -14.6 Z" fill="#e9ecee" stroke="#262b33" stroke-width="0.7" stroke-linejoin="round"/>
+<path d="M13.6 -5.5 L11.8 -1.5 M13.6 -5.5 L15 -1.5" stroke="#262b33" stroke-width="0.6"/>
+<circle cx="13.6" cy="-13.4" r="0.8" fill="#e8423a"/>`;
 // SPR holds each sprite as an SVG image; RAS holds it drawn once into two small bitmaps (large and small).
 // The map draws from RAS: stamping a bitmap is many times faster than drawing an SVG image, which the
 // browser re-renders from its shapes on every draw, and a forest is thousands of draws a frame.
@@ -1669,11 +1675,11 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40, melter: 41, recycler: 42,
+  farm: 15, farm2: 16, farm3: 17, farm4: 73, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40, melter: 41, recycler: 42,
   lumberyard: 43, lumberyard2: 44, lumberyard3: 45, stoneyard: 46, stoneyard2: 47, stoneyard3: 48, warehouse: 49, warehouse2: 50, warehouse3: 51, chipstore: 52, chipstore2: 53, chipstore3: 54, batterystore: 55, batterystore2: 56, batterystore3: 57, oiltanks: 58, oiltanks2: 59, oiltanks3: 60, fueltanks: 61, fueltanks2: 62, fueltanks3: 63, watertower: 64, watertower2: 65, watertower3: 66, vault: 67, vault2: 68, vault3: 69, uraniumstore: 70, uraniumstore2: 71, uraniumstore3: 72 };   // (v104: storage buildings)
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a', melter: '#5fc4f0', recycler: '#cfd8e2',
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', farm4: '#f0cf55', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a', melter: '#5fc4f0', recycler: '#cfd8e2',
   lumberyard: '#a8743e', lumberyard2: '#a8743e', lumberyard3: '#a8743e', stoneyard: '#b3ada0', stoneyard2: '#b3ada0', stoneyard3: '#b3ada0', warehouse: '#a8553a', warehouse2: '#a8553a', warehouse3: '#a8553a', chipstore: '#e3e8ec', chipstore2: '#e3e8ec', chipstore3: '#e3e8ec', batterystore: '#4a9a5a', batterystore2: '#4a9a5a', batterystore3: '#4a9a5a', oiltanks: '#c9ced2', oiltanks2: '#c9ced2', oiltanks3: '#c9ced2', fueltanks: '#eef3f7', fueltanks2: '#eef3f7', fueltanks3: '#eef3f7', watertower: '#4d8fc4', watertower2: '#4d8fc4', watertower3: '#4d8fc4', vault: '#d8ccb0', vault2: '#d8ccb0', vault3: '#d8ccb0', uraniumstore: '#9aa0a3', uraniumstore2: '#9aa0a3', uraniumstore3: '#9aa0a3' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;

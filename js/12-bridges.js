@@ -140,7 +140,7 @@ function placeBuilding(i, type) {
 // once a building stands: farms sow their fields, hubs link up
 function afterBuilt(i, type, plan) {
   const def = CFG.buildings[type], b = buildingAt(i);
-  if (def.farm && b && b.field == null) sowFields(i);
+  if (def.farm && b && (b.field == null || def.sq)) sowFields(i);   // (1.64: a new mega farm spreads into its square)
   if (def.base || def.fort) b.units = b.units || 0;
   const kind = def.link;
   if (kind) {

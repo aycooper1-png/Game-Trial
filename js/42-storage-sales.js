@@ -163,7 +163,7 @@ function bindResCards() {
 // On a farm's or a collector's card: switch it on and every one of that kind, in every domain, is
 // upgraded to the next version you have researched, one at a time per domain, the cheapest first, and only when the
 // domain has the whole cost in its own stores (so it never empties them or asks to import). Off by default.
-const UPFAM = { farm: { name: 'farms', types: ['farm', 'farm2', 'farm3'] }, mine: { name: 'cabins, camps and derricks', types: ['cabin', 'camp', 'derrick', 'rig'] } };   // (owner: not the telescope: there is only one)
+const UPFAM = { farm: { name: 'farms', types: ['farm', 'farm2', 'farm3', 'farm4'] }, mine: { name: 'cabins, camps and derricks', types: ['cabin', 'camp', 'derrick', 'rig'] } };   // (owner: not the telescope: there is only one)
 const upFamOf = type => Object.keys(UPFAM).find(f => UPFAM[f].types.includes(type)) || null;
 // the next version of a building that you have researched (or null)
 function nextUp(type) {

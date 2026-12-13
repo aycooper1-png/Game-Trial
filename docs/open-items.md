@@ -4,6 +4,9 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **1.64, the mega farm:** its numbers (4.5x per field, 400 wood and the rest of the cost, 4 workers) are first guesses,
+  never played through a long game. Its drawing is the mechanized farm's with a GPS mast (no new drawing review). Not
+  checked on a real iPhone or in two-device multiplayer (building and upgrading go through the usual orders).
 - **1.58, the dumb nations:** never played through a long game: how often they attack (0.4% every 2 s while touching you),
   how long their wars last (3–6 minutes) and how strong they feel are first guesses. Their grey is light over pale
   ground (deserts, ice). Real nations start at least 200 tiles from you, so they may be fewer near you than before. Not

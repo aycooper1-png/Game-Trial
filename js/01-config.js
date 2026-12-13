@@ -100,6 +100,11 @@ const CFG = {
                desc: 'Tap a farm to upgrade it: canals and crop rotation, 1.7x the wheat from the same fields.' },
     farm3:   { cat: 'Food', name: 'Mechanized farm', tech: 'mechfarm', from: 'farm2', cost: { stone: 20, iron: 20, oil: 10 }, workers: 2, on: ['wheat'], farm: 2.8,
                desc: 'Tap an irrigated farm to upgrade it: tractors and harvesters, 2.8x the wheat and fewer workers.' },
+    // 1.64 (owner, 2026-12-13): the mega farm: its fields fill a square 5 tiles out (11 x 11, up to 120 fields) instead of the
+    // round patch 3 tiles out, with much more wheat from each field (owner: "much higher"; it grows with the fields it has),
+    // comes with Electronics and costs a large amount of wood (owner). sq = how far the square reaches. (AI's numbers: 4.5x, the cost but the wood's size, 4 workers)
+    farm4:   { cat: 'Food', name: 'Mega farm', tech: 'electronics', from: 'farm3', cost: { wood: 400, stone: 40, iron: 40, oil: 20, chips: 5 }, workers: 4, on: ['wheat'], farm: 4.5, sq: 5,
+               desc: 'Tap a mechanized farm to upgrade it: GPS-steered harvesters work a square of fields 5 tiles out (11 x 11, up to 120 fields) instead of the round patch, at 4.5x the wheat from every field. The more fields it has, the more wheat.' },
     // collectors: a deposit only produces once something works it. Early on that's people.
     cabin:   { cat: 'Resources', name: "Logger's cabin", cost: { wood: 5, stone: 10 }, workers: 5, on: ['forest'],
                desc: 'Cuts the forest within 4 tiles of it. Employs 5 of the domain\'s people. Two close together share the same trees.' },
@@ -545,6 +550,7 @@ CFG.buildings.granary.cat = 'Storage';
 const BLD_SHORT = {
   settlement: 'Home for everyone the land around it can feed. Spread them out: land only counts once.',
   farm: 'Wheat from the plains nearby. No wheat, no people. No pressure.',
+  farm4: 'A square of wheat 11 tiles wide, steered by GPS. Eats a forest of wood to build.',
   cabin: 'Chops the forest nearby. Two side by side squabble over the same trees.',
   camp: 'Digs stone, iron and gold nearby (uranium and cobalt later). Cobalt? Slowly. Very slowly.',
   refinery: 'Refines quartz into silicon for chips and solar panels. Every computer starts as a rock. 4 MW.',
