@@ -41,4 +41,6 @@ The galaxy preview's About panel also lists questions; the owner answered them o
   directly: confirm with them if it ever comes up (`docs/decisions.md`, Hauling and logistics).
 - **Train out of fuel:** nothing tells the player that a train can't run for lack of fuel; offered to the owner as an
   idea (round 28), not built (`docs/open-items.md`).
-- **(1.59, owner) Next:** simplify diplomacy further, then trade further (the owner asked for both after 1.59).
+- **(1.59, owner) Simplifying diplomacy and trade further:** a before-and-after page was shown (ideas D1–D7, T1–T4); on
+  2026-12-13 the owner said **"Please add this to the brainstorming tab for now"**: parked on `future.html` (Layer 4,
+  "Simpler diplomacy and trade"). Nothing to build until the owner brings it back.

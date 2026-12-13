@@ -45,6 +45,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.64**, bui
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
 **Where things stand (2026-12-13, 1.64 / build v122)**
+- **Parked:** simpler diplomacy and trade (the before-and-after ideas) went to the brainstorm page at the owner's word; nothing built.
 - **1.64:** the mega farm (owner, after a preview page): with Electronics, a mechanized farm upgrades to fields in an 11 x 11 square at 4.5x per field, for a lot of wood.
 - **1.63:** when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B").
 - **1.62.1:** from a friend's game: old pockets give up when a war starts; taps on towns pick the town. Asked the owner whether pockets should also give up at peace.

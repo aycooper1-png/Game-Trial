@@ -1941,7 +1941,10 @@ every idea. **Answers so far:**
 - Trade: "Everyone" sends Buy/Sell straight to the best-placed nation (*AI's rule:* one you may trade with that has the
   goods, or least of what you sell, liking you most), no price round; the number box opens on tapping the amount; "Sell
   what won't fit" only in the standing deals; "let deals run by themselves" and "nations may propose" behind ⚙ Settings.
-- **Next (owner):** simplify diplomacy further, and trade further, after this is published.
+- **Next (owner):** simplify diplomacy further, and trade further, after this is published. *2026-12-13:* the ideas (one
+  list, trade in the nation's panel with Give, technology as a good, a peace slider, a cleaner trade screen with a deals
+  screen) were shown on a before-and-after page; the owner: **"Please add this to the brainstorming tab for now"**:
+  parked on the brainstorm page, not built.
 
 ## The owner's co-op game: neighbours that help each other, co-op without the lag (2026-12-13, 1.61)
 The owner sent a 2.5-hour co-op save (Murder mode; the owner was **player two, on a phone**) and asked to fix what came up,
