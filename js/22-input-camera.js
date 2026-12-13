@@ -129,6 +129,30 @@ function clickAt(btn, x, y) {
   if (btn === 2) { launchExpedition(t.x, t.y); return; }
   commandClick(t);
 }
+// (1.62.1, a player: "often when i try to click on settlements, it clicks on roads instead") one of your buildings drawn
+// where you tapped though its own tile is next door: a settlement's picture (about 2.5 to 3.5 tiles across) and the houses
+// round it, or any building's picture spilling over its tile's edge. It comes before the roads that run into it.
+function bldUnderTap(wx, wy) {
+  const tx = Math.floor(wx), ty = Math.floor(wy);
+  let best = null, bd = Infinity;
+  for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+    const x = tx + dx, y = ty + dy;
+    if (!inb(x, y)) continue;
+    const i = idx(x, y), b = building[i] && owner[i] ? buildingAt(i) : null;
+    if (!b) continue;
+    let d, r;
+    if (b.type === 'settlement') { d = Math.hypot(wx - (x + 0.5), wy - (y + 0.3)); r = (2.5 + settlementLevel(b) * 0.35) * 0.45; }
+    else { d = Math.hypot(wx - (x + 0.5), wy - (y + 0.5)); r = 0.75; }
+    if (d < r && d < bd) { bd = d; best = b; }
+  }
+  if (best) return best;
+  // a house of a settlement (they stand round it, up to about six tiles out)
+  for (const b of byType('settlement')) {
+    if (!owner[b.i] || Math.abs(b.i % W - tx) > 7 || Math.abs(((b.i / W) | 0) - ty) > 7) continue;
+    if ((sprawlOf(b) || []).some(h => h.x === tx && h.y === ty)) return b;
+  }
+  return null;
+}
 // Command mode: what a click on the map does
 function commandClick(t) {
   const foe0 = nationAt(t.i), foe = foe0 && isKnown(foe0) ? foe0 : null;   // a nation you haven't discovered is just haze (v94)
@@ -150,6 +174,7 @@ function commandClick(t) {
     guardedAttack(foe, t.x, t.y); return;
   }
   if (owner[t.i] && building[t.i] && cam.zoom >= 3) return showBuildingCard(buildingAt(t.i));
+  if (cam.zoom >= 3) { const [wx, wy] = toWorld(mouse.x, mouse.y), b = bldUnderTap(wx, wy); if (b) return showBuildingCard(b); }   // (1.62.1)
   if (cam.zoom >= 2 && game.walls.length) { const [wx, wy] = toWorld(mouse.x, mouse.y), w = wallNear(wx, wy); if (w && (owner[w.a] || owner[w.b])) return showWallCard(w); }
   if (cam.zoom >= 3 && !building[t.i]) { const [wx, wy] = toWorld(mouse.x, mouse.y), br = bridgeNear(wx, wy); if (br) return showBridgeCard(br); const rd = roadNear(wx, wy); if (rd && (owner[t.i] || countryAt(rd.L.a))) return showRoadCard(rd); }
   showBuildingCard(null);

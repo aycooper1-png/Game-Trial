@@ -34,6 +34,11 @@ that section as it is), each with the AI's suggestion:
 The galaxy preview's About panel also lists questions; the owner answered them on 2026-11-30 (see `docs/decisions.md`,
 "The galaxy").
 
+## Asked 2026-12-13 (1.62.1)
+
+- **Pockets at peace:** in a friend's game 128 small pockets of nations he was at peace with sat inside his land (1.62
+  hands pockets over only during a war). Should they give up at peace too, or when the war that made them ends?
+
 ## Smaller open points recorded in the decisions
 
 - **Request porter by train:** a called hauler takes the train inside a territory whenever that is at least 20%

@@ -173,6 +173,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.62.1: `r1621.mjs` (a friend's game `fixtures/friend-yossi-dec13.txt`: 84 taps on the pictures of 12 towns that
+    have a road beside them all pick the town (on 1.62, 66 picked the road); a nation's 51 old pockets stay at peace and
+    give up when a war with it starts).
   - 1.62: `r162war.mjs` (owner-dec06: their pocket in your land and yours in theirs change hands; kept at peace and with
     something built, given up once it goes; the check's time; a new vassal makes peace with your friend, keeps fighting
     your enemy alongside you, may start wars only on your enemies, makes peace when you do, never fights you again);

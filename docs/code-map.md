@@ -523,6 +523,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   dormant. `nationsSeek()` (`!game.debug`) replaced `fogOn()` in `js/05-nations.js`'s two `knowsP` gates (a nation deals
   with you only once it has found you: `fogNations`, still run by `fogTick`). The zoom limit is in `js/22-input-camera.js`
   (see the telescope below). The Exploring lab became `telescope` in `LAB_LIST`.
+- **1.62.1, taps on buildings** (`js/22-input-camera.js`): `commandClick` asks `bldUnderTap(wx, wy)` (at zoom ≥ 3) before
+  walls, bridges and roads: one of your buildings whose picture covers the tap (a settlement: within
+  `(2.5 + level × 0.35) × 0.45` tiles of its drawing's centre; others within 0.75 of the tile's centre), or a settlement
+  whose house (`sprawlOf`) stands on the tapped tile.
 - **1.62, vassal wars** (`js/36-protectorates-diplomacy.js`): `protStart` calls `vassalWars(p)` for a subject (`kind
   'subject'`) nation: wars with sides its overlord is at peace with end (`setWar`, `vassalCool` sets both `peaceAt`),
   the rest go in `p.follow` (saved with `game.protect`); `vassalFollowStep()` (from `stepTreaties`, after `protStep`)
@@ -531,7 +535,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   it starts on an overlord's enemy to `p.follow`; `aidCheck` leaves `p.follow` wars out. `warsOf(id)` lists a side's wars.
 - **1.62, cut-off pockets** (`js/13-expand-military-walls.js`): `pocketStep(dt)` (from `tick`, every `POCKET.every` 5 s,
   home world, not on the friend's game) looks round tiles noted by `pocketNote(i)` (called by `claim` when it conquers,
-  `aiTake`, `aiSeize`, `removeBuilding`), or over the whole map once after `loadGame` (`pocketAll`): a piece of one side's
+  `aiTake`, `aiSeize`, `removeBuilding`), or over the whole map once after `loadGame` and after any new war (`setWar`
+  sets `pocketAll`, 1.62.1): a piece of one side's
   land of at most `POCKET.most` 60 tiles, all round it one side it is at war with or water, no `building`/`NET` tile, no
   road of `roads` and none of its side's troops (your `game.armies`, the nation's `game.raids`), passes: `claim(…, true)`
   under `quietClaim` to you, `aiTake` to a nation from you, `aiSeize` between nations; a toast tells you. Never between

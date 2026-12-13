@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.62.1 (v120, 2026-12-13): pockets and taps
+- Old cut-off pockets of a nation inside your land now give up when a war with it starts (before, only pockets made in
+  the current fighting did).
+- Tapping a town's picture (or one of its houses) picks the town, not the road that runs into it.
+
 ## 1.62 (v119, 2026-12-13): loyal vassals, tidy borders
 - A vassal state now makes peace with everyone you're at peace with, keeps fighting your enemies alongside you, and makes
   peace when you do. It can start wars only on your enemies; a war someone declares on it is its own (it may ask for aid).

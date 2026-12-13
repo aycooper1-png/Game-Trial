@@ -13,6 +13,7 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `js/42-storage-sales.js` | (v104) Full stores stop the work; Sell excess (lots to the nations, rockets home from other worlds); the resource card (`docs/code-map.md`, "Full stores, storage buildings, selling"). |
 | `js/43-updates.js` | (v105) The in-game update log (`UPDATES`: every version, its date, one sentence; **every update adds its line**) and the one-time notice of a new update. |
 | `tests/r159build.mjs` | (1.59) The Build menu's rules and Upgrade all. |
+| `tests/r1621.mjs` | (1.62.1) A friend's game: taps on towns, old pockets when a war starts. |
 | `tests/r162war.mjs` | (1.62) Vassal states' wars and cut-off pockets, on the owner's game. |
 | `tests/r162peace.mjs` | (1.62) Co-op: the friend asks for peace from a window open through an update. |
 | `tests/r1611name.mjs` | (1.61.1) Co-op: the second player renames a territory; both see it. |

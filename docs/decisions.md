@@ -2001,3 +2001,15 @@ side's troops standing in it, passes to that side (a notice says how many tiles)
 two players; a pocket kept by a building gives up once the building goes. Checked every 5 s of game time near land that
 changed hands (about 5 ms), and over the whole map once after a load (35–60 ms).
 
+## A friend's game: pockets left over, taps on towns (2026-12-13, 1.62.1)
+The owner sent Yossi's save (2.3 hours, Normal) and complaints: hunger despite many farms (Yossi: "nvm this was a power
+issue"); **"its very hard to eradicate a people … there will always be some small pocket for them to resurrect and cause
+problems"** ("the update didn't fix that"); and **"often when i try to click on settlements, it clicks on roads instead"**.
+Found (AI): 30 pockets of nations at war with him were still inside his land: the 1.62 check looks only near land that
+has just changed hands, so pockets left from an earlier war never counted again when a new war began (their war may also
+have been before he had 1.62); 128 more were of nations he was at peace with (1.62 is for wars only: asked the owner).
+Taps: a settlement's picture covers about three tiles but only its centre tile counted, so a tap on the rest found the
+road running into it (66 of 84 taps beside roads in his game). *Fixed:* a new war (with you or between nations) makes the
+next pocket check look over the whole map; a tap on a town's picture, or on one of its houses, or on any building's
+picture spilling past its tile, picks the building before the roads.
+

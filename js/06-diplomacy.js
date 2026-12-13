@@ -43,7 +43,9 @@ function callOff(n) {
 function setWar(a, b, on) {
   if (on && !MODE().war) return;                   // peaceful: nobody goes to war
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
-    if (on && !was) warBegins(n); if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
+    if (on && !was) { warBegins(n); pocketAll = true; }   // (1.62.1: a new war with you: old pockets of its land count again)
+    if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
+  if (on && !game.dip.wars.has(opKey(a, b))) pocketAll = true;   // (1.62.1) a new war: look for old pockets between them
   if (on) game.dip.wars.add(opKey(a, b)); else game.dip.wars.delete(opKey(a, b));
 }
 const allianceOf = id => game.alliances.find(al => al.members.includes(id)) || null;

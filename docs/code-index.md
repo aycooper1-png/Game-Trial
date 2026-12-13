@@ -10,7 +10,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 4 | `js/03-world-mapgen.js` | 453 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 6 | `js/05-nations.js` | 940 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
-| 7 | `js/06-diplomacy.js` | 794 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
+| 7 | `js/06-diplomacy.js` | 796 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 415 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
@@ -26,7 +26,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 20 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 532 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1710 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
-| 23 | `js/22-input-camera.js` | 609 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
+| 23 | `js/22-input-camera.js` | 634 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 477 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 178 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 179 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -147,17 +147,17 @@ Diplomacy: opinions between every pair of players, treaties, surrender, asking e
 **Sections**
 
 - line 6: diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
-- line 94: diplomacy, part 2: treaties, surrender terms, and asking every nation at once
-- line 224: surrender
-- line 278: asking every nation at once
-- line 360: what a nation needs (it asks only for these, and seldom)
-- line 372: the diplomacy panel: click a nation
-- line 395: 1.55 (owner): the panel's tabs, how likely a yes is, why they feel as they do, ending a treaty
-- line 634: counter-offers
+- line 96: diplomacy, part 2: treaties, surrender terms, and asking every nation at once
+- line 226: surrender
+- line 280: asking every nation at once
+- line 362: what a nation needs (it asks only for these, and seldom)
+- line 374: the diplomacy panel: click a nation
+- line 397: 1.55 (owner): the panel's tabs, how likely a yes is, why they feel as they do, ending a treaty
+- line 636: counter-offers
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 49 · `allied` 50 · `ALLIANCE_NAMES` 51 · `makeAlliance` 52 · `joinAlliance` 59 · `styleAdd` 66 · `leaveAlliance` 67 · `callAllies` 77 · `TREATY` 97 · `treaty` 105 · `treatiesWith` 106 · `addTreaty` 107 · `fmtLeft` 111 · `warBegins` 113 · `breakTreaty` 118 · `fearOf` 128 · `warLosing` 130 · `nationWorth` 137 · `sweet` 144 · `aiTreaty` 146 · `signTreaty` 188 · `stepTreaties` 199 · `pactBoost` 217 · `nearYourLand` 219 · `termsValue` 226 · `aiSurrender` 234 · `doSurrender` 247 · `surrenderDialog` 277 · `knownNations` 279 · `askAll` 281 · `askAllNow` 289 · `dipResult` 311 · `openDiplomacyAll` 315 · `renderDiplomacyAll` 322 · `aiNeeds` 361 · `dipOf` 373 · `dipDraft` 373 · `opWord` 374 · `dumbCard` 376 · `openDiplomacy` 383 · `dipTab` 396 · `dipOdds` 398 · `opReasons` 416 · `TREATY_ENDABLE` 424 · `askEndTreaty` 425 · `endTreaty` 430 · `peaceWindow` 438 · `PEACE_PAY` 452 · `peacePayK` 453 · `dipOddsPay` 454 · `treatiesWindow` 456 · `closeDiplomacy` 463 · `renderDiplomacy` 464 · `dipAction` 537 · `envoyTo` 625 · `goldFor` 638 · `withCounter` 639 · `showCounter` 678 · `replyLog` 712 · `COURIER` 713 · `courierAt` 715 · `courierText` 723 · `drawEnvoys` 729 · `stepEnvoys` 739 · `guardedAttack` 773 · `allianceRow` 780
+`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 51 · `allied` 52 · `ALLIANCE_NAMES` 53 · `makeAlliance` 54 · `joinAlliance` 61 · `styleAdd` 68 · `leaveAlliance` 69 · `callAllies` 79 · `TREATY` 99 · `treaty` 107 · `treatiesWith` 108 · `addTreaty` 109 · `fmtLeft` 113 · `warBegins` 115 · `breakTreaty` 120 · `fearOf` 130 · `warLosing` 132 · `nationWorth` 139 · `sweet` 146 · `aiTreaty` 148 · `signTreaty` 190 · `stepTreaties` 201 · `pactBoost` 219 · `nearYourLand` 221 · `termsValue` 228 · `aiSurrender` 236 · `doSurrender` 249 · `surrenderDialog` 279 · `knownNations` 281 · `askAll` 283 · `askAllNow` 291 · `dipResult` 313 · `openDiplomacyAll` 317 · `renderDiplomacyAll` 324 · `aiNeeds` 363 · `dipOf` 375 · `dipDraft` 375 · `opWord` 376 · `dumbCard` 378 · `openDiplomacy` 385 · `dipTab` 398 · `dipOdds` 400 · `opReasons` 418 · `TREATY_ENDABLE` 426 · `askEndTreaty` 427 · `endTreaty` 432 · `peaceWindow` 440 · `PEACE_PAY` 454 · `peacePayK` 455 · `dipOddsPay` 456 · `treatiesWindow` 458 · `closeDiplomacy` 465 · `renderDiplomacy` 466 · `dipAction` 539 · `envoyTo` 627 · `goldFor` 640 · `withCounter` 641 · `showCounter` 680 · `replyLog` 714 · `COURIER` 715 · `courierAt` 717 · `courierText` 725 · `drawEnvoys` 731 · `stepEnvoys` 741 · `guardedAttack` 775 · `allianceRow` 782
 
 ## 8. `js/07-trade.js`
 
@@ -444,14 +444,14 @@ Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return 
 
 - line 6: input
 - line 8: any drag pans (or, in build mode, drags the building you're placing) · plain clicks = actions
-- line 300: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
-- line 403: the telescope (2026-12-01): what you can see beyond the solar system
-- line 488: camera follow (lock onto a body)
-- line 573: lost in space: a button to get back to your map
+- line 325: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
+- line 428: the telescope (2026-12-01): what you can see beyond the solar system
+- line 513: camera follow (lock onto a body)
+- line 598: lost in space: a button to get back to your map
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `commandClick` 133 · `BATTLE_KEEP` 169 · `enemyTap` 170 · `tapChoiceClose` 188 · `askAttack` 190 · `keys` 224 · `cancelAll` 268 · `goHome` 279 · `nextCountry` 286 · `askNewGame` 292 · `lastTouch` 301 · `fingers` 302 · `tch` 303 · `fingerMid` 304 · `liftFinger` 344 · `dropHeld` 356 · `lastTap` 364 · `touchTap` 365 · `enterBody` 376 · `clampCam` 384 · `SCOPES` 407 · `SCOPE_SEE` 408 · `scopeAt` 409 · `scopeLv` 409 · `scopeLevel` 410 · `keepInScope` 420 · `solarReach` 426 · `scopeFree` 429 · `worldOnly` 430 · `scopeHintT` 431 · `scopeHint` 432 · `zoomFloor` 435 · `mapStage` 444 · `orbitZoom` 445 · `systemZoom` 446 · `toggleMapView` 447 · `panKeys` 468 · `followBody` 493 · `followMoon` 506 · `followVulcan` 507 · `followSun` 508 · `lockWorld` 511 · `flyToCountry` 520 · `stepCamAnim` 530 · `stopFollow` 539 · `nudgeCam` 547 · `nudgeScreen` 555 · `applyFollow` 560 · `LOSTVIEW` 576 · `LV` 577 · `viewingWorld` 578 · `stepLostView` 586 · `returnToMap` 594 · `saneCamera` 605
+`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `bldUnderTap` 135 · `commandClick` 157 · `BATTLE_KEEP` 194 · `enemyTap` 195 · `tapChoiceClose` 213 · `askAttack` 215 · `keys` 249 · `cancelAll` 293 · `goHome` 304 · `nextCountry` 311 · `askNewGame` 317 · `lastTouch` 326 · `fingers` 327 · `tch` 328 · `fingerMid` 329 · `liftFinger` 369 · `dropHeld` 381 · `lastTap` 389 · `touchTap` 390 · `enterBody` 401 · `clampCam` 409 · `SCOPES` 432 · `SCOPE_SEE` 433 · `scopeAt` 434 · `scopeLv` 434 · `scopeLevel` 435 · `keepInScope` 445 · `solarReach` 451 · `scopeFree` 454 · `worldOnly` 455 · `scopeHintT` 456 · `scopeHint` 457 · `zoomFloor` 460 · `mapStage` 469 · `orbitZoom` 470 · `systemZoom` 471 · `toggleMapView` 472 · `panKeys` 493 · `followBody` 518 · `followMoon` 531 · `followVulcan` 532 · `followSun` 533 · `lockWorld` 536 · `flyToCountry` 545 · `stepCamAnim` 555 · `stopFollow` 564 · `nudgeCam` 572 · `nudgeScreen` 580 · `applyFollow` 585 · `LOSTVIEW` 601 · `LV` 602 · `viewingWorld` 603 · `stepLostView` 611 · `returnToMap` 619 · `saneCamera` 630
 
 ## 24. `js/23-hud-menus-cards.js`
 
@@ -781,7 +781,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 136 · `SEEN_KEY` 137 · `updateIdx` 139 · `isTweak` 145 · `showUpdateLog` 158 · `updateNotice` 165
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 137 · `SEEN_KEY` 138 · `updateIdx` 140 · `isTweak` 146 · `showUpdateLog` 159 · `updateNotice` 166
 
 ## 45. `js/44-relay.js`
 
