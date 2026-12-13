@@ -186,6 +186,7 @@ function aiClaim(n, i) {
 // what one of your tiles costs a nation, beyond the land itself: the more crowded your country, the harder it fights
 // a nation takes one of your tiles: the land, and anything built on it, is now theirs
 function aiTake(n, i) {
+  pocketNote(i);                                   // (1.62)
   const x = i % W, y = (i / W) | 0, c = countryAt(i);
   if (c) { game.lost.set(i, game.time); if (game.style) game.style.lost = (game.style.lost || 0) + 1; }   // yours until a moment ago: your troops may take it back
   if (c && building[i] === BLD_CODE.fort) game.lostForts.set(i, game.time);   // a fortress lost: worth fighting to get back
@@ -403,7 +404,7 @@ function aiThink(n) {
   // 4) war. Every personality has its own reasons: boxed in, plain aggression, a weak neighbour, a tech lead.
   const touching = touchesYou(n);
   const M = MODE();
-  const bound = backedOff(n.id) || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id) || (nationsSeek() && !n.knowsP);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
+  const bound = backedOff(n.id) || vassalHeld(n.id, 'P') || (protOf(n.id) && (protOf(n.id).r === 'P' || protOf(n.id).lim.war)) || (protOf('P') && protOf('P').r === n.id) || fooled(n.id) || (nationsSeek() && !n.knowsP);   // a promise to pull back, or a protectorate either way (v90); it thinks you gone (v93)
   if (n.dumb) {                                    // (1.58) a dumb nation picks a fight now and then, for no reason it could tell you
     if (!n.hostile && touching && !bound && M.war && M.aggr > 0 && !peaceHolds(n) && Math.random() < CFG.dumb.warChance * M.aggr && !winterWar(n)) {
       setWar('P', n.id, true); n.warSince = game.time; n.warLen = 0;
@@ -592,6 +593,7 @@ const cares = n => touchesYou(n) || allied('P', n.id) || n.hostile;
 // one nation's tile goes to another
 function aiSeize(win, lose, i) {
   if (aiOf[i] !== lose.id + 1) return;
+  pocketNote(i);                                   // (1.62)
   const x = i % W, y = (i / W) | 0;
   lose.lastBy = win.id; aiOf[i] = win.id + 1; lose.tiles--; lose.sx -= x; lose.sy -= y; win.tiles++; win.sx += x; win.sy += y;
   paintTerr(i);
@@ -692,10 +694,11 @@ function aiRelations() {
       for (const [X, Y, sx, sy] of [[A, B, sa, sb], [B, A, sb, sa]]) {
         const cool = game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150;
         if (cool || !canReach(X, Y)) continue;
-        if ((protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) || (protOf(Y.id) && protOf(Y.id).r === X.id)) continue;   // a protectorate doesn't start wars it may not, nor fight its ruler (v90)
+        if ((protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) || (protOf(Y.id) && protOf(Y.id).r === X.id) || vassalHeld(X.id, Y.id)) continue;   // a protectorate doesn't start wars it may not, nor fight its ruler (v90); a vassal state only its overlord's enemies (1.62)
         const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1);
         if (Math.random() < p) {
           setWar(X.id, Y.id, true); addOp(X.id, Y.id, -25);
+          vassalJoins(X.id, Y.id);
           callAllies(Y.id, X.id);
           news(`⚔ War: ${X.short} attacks ${Y.short}`, `${X.full} (${X.pers.name}) has declared war on ${Y.full}.${allied('P', Y.id) ? ' <b>They are your ally.</b>' : ''}`, cares(X) || cares(Y));
           break;
@@ -751,9 +754,11 @@ function dumbPair(A, B, war, touch) {
     for (const [X, Y] of [[A, B], [B, A]]) {
       if (game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150 || !canReach(X, Y)) continue;
       if (protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) continue;
+      if (vassalHeld(X.id, Y.id)) continue;                // (1.62)
       const p = X.dumb ? D.npcWar * MODE().aiWars : MODE().aiWars * X.pers.aggression * 0.45 * 0.5;
       if (Math.random() < p) {
         setWar(X.id, Y.id, true);
+        vassalJoins(X.id, Y.id);
         W2[key] = game.time + D.warLen[0] + Math.random() * (D.warLen[1] - D.warLen[0]);
         callAllies(Y.id, X.id);
         news(`⚔ War: ${X.short} attacks ${Y.short}`, `${X.full} has fallen upon ${Y.full}.${allied('P', Y.id) ? ' <b>They are your ally.</b>' : ''}`, cares(X) || cares(Y));

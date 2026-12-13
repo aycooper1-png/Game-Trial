@@ -4,11 +4,12 @@
 import { chromium, CHROME } from './pw.mjs';
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+await ctx.addInitScript(() => { try { if (!localStorage.getItem('gt-seen-update')) localStorage.setItem('gt-seen-update', '9.9'); } catch (e) {} });
 const errs = [], bad = [];
 const mk = async (url, tag) => { const p = await ctx.newPage(); p.on('pageerror', e => errs.push(tag + ' ' + e.message)); await p.goto(url); return p; };
 const room = 'rs' + Date.now() % 100000;
 const host = await mk(`http://localhost:8765/?mp=host&style=rivals&room=${room}&seed=4242&tr=bc`, 'H');
-await host.evaluate(() => localStorage.clear());
+await host.evaluate(() => { localStorage.clear(); localStorage.setItem('gt-seen-update', '9.9'); });   // (1.62: no "Updated to version" notice in the way of the ones this test reads)
 const guest = await mk(`http://localhost:8765/?join=${room}&seed=4242&style=rivals&tr=bc`, 'G');
 await guest.waitForTimeout(2500);
 const run = async s => { for (let k = 0; k < s * 4; k++) { await host.evaluate(() => { for (let j = 0; j < 5; j++) (0, eval)('tickAll(0.05)'); }); await guest.evaluate(() => { for (let j = 0; j < 5; j++) (0, eval)('tickAll(0.05)'); }); await host.waitForTimeout(30); } };

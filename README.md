@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.61.1**, build v118).
+stand. It was checked against the code on 2026-12-03 (game version **1.62**, build v119).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.61.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-13, 1.61.1 / build v118)**
+**Where things stand (2026-12-13, 1.62 / build v119)**
+- **1.62:** vassal states follow your wars and your peace; small cut-off pockets of land change hands by themselves in a war. The owner's "shelled by an enemy I had made peace with" could not be reproduced.
 - **1.61.1:** in co-op the second player's renaming of a territory reaches both players.
 - **1.61:** from the owner's co-op save: territories on the same land help each other (building goods, food, water); co-op sends slim updates between full ones (the friend's phone lagged badly in a long game).
 - **1.60:** the haze and discovering nations are gone (every nation known; nations still find you before dealing with you); before a telescope the zoom stays on your world.
@@ -94,6 +95,7 @@ change was shown before and after first, in three drafts.
 - **Tapping the map does the obvious thing:** free land expands, the haze explores, a nation at peace opens diplomacy,
   a nation at war offers **⚔ Attack / 💬 Talk** where you tapped (after Attack, taps on that nation attack straight away
   for 20 seconds). Holding a finger down still sends an expedition.
+- **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with nothing built on it and none of their troops in it, gives up and becomes yours by itself. Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
 - **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
   **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.
   The army switches moved to the base's and fortress's cards. **☰** (the map's top-right corner) holds New map, Mode,
@@ -234,6 +236,7 @@ change was shown before and after first, in three drafts.
   - **How the loser submits** (pick one): **tribute** (gold a minute for 15 minutes), **tributary** (gold a minute, for good), or **vassal state** (what used to be called a protectorate after a surrender: a tax of 10–90% of income and limits).
   - **Answers:** accept, refuse, or a counter-offer: a nation you surrender to says what it would take instead (more gold, becoming its tributary, or its vassal state at a given tax); accept it, or change it and send it back.
   - **Total surrender:** everything is handed over and the winner decides: annex (territory by territory, against a player), or set any terms. A nation that wins your total surrender may annex you, make you its vassal state or its tributary. With territory on other worlds you can offer a **total planetary surrender** (the home world only). If you hold a territory they know nothing of (far away, or on another world), you can **conceal** it: they think your realm fell. If they find you soon, they feel cheated (much worse relations, likely war); if they find you much later, they are amazed you survived and think a little better of you. Give up everything for real and the banner comes up: **your realm has fallen**, you have lost.
+  - **A vassal state follows your wars** (1.62): it makes peace with everyone you're at peace with, keeps fighting your enemies alongside you, and makes peace when you do. It can start wars only on your enemies; a war someone declares on it is its own (it may ask you for aid).
   - **Tribute either way** shows on the nation's panel: **Stop paying** (it angers them and may mean war) or **Let them off**. A nation paying you may stop: you are asked whether to declare war.
   - **A vassal state** may ask to become its overlord's **protectorate** (the same terms, as a friend) once the overlord likes it very much (80+); the overlord may still say no. Your own vassal nations may ask you.
 - **Couriers:** peace, treaties, alliances and trades go by courier, shown on the map with a ✉ over it, walking (or sailing) to the nation and back. They decide when it arrives, and their answer comes when it's back. The nation's panel shows where it is and how long is left. With a computer, messages arrive at once and the answer comes a few seconds later.

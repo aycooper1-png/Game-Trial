@@ -250,6 +250,7 @@ function tick(dt, global = true) {
   }
   if (aiTimer > CFG.ai.think / Math.max(1, MODE().think)) { aiTimer = 0; if (global && !mpGuest()) for (const n of game.nations) if (!n.human && Math.random() < MODE().think) aiThink(n); }   // easy nations think half as often; hard ones more often
   if (global) stepNationsWorld(dt);
+  if (global) pocketStep(dt);                      // (1.62) small cut-off pockets of land pass to the enemy around them
   if (global) for (const n of game.nations) {
     if (!n.alive) continue;
     // AI nations mine iron (the tiles their camps work, plus a trickle) into the same kind of capped store as yours
@@ -503,6 +504,7 @@ function greenRuns() {
   return out;
 }
 function loadGame(sv) {
+  pocketAll = true;                                // (1.62) the first pocket check after a load looks at the whole map
   landVer++;
   if (!WORLD) { FOG_LEGACY = !sv.fogV; game.known = sv.fogV ? (sv.known || {}) : null; game.fogT0 = sv.fogT0 ?? null; game.explorers = []; }   // exploring (v94)
   if (WORLD === 0) (sv.worlds || []).forEach((sw, w) => { if (sw && w && shrinkOf(w) < 1 && sw.sk !== shrinkOf(w)) migrateShrink(sv, sw, w, shrinkOf(w)); });                                       // (a land count from before the load is never reused)

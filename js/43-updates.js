@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.62', '2026-12-13', 'Loyal vassals and tidy borders: vassal states now follow your wars and your peace, and tiny cut-off pockets of enemy land surrender on their own, no more hunting for crumbs.', 119],
   ['1.61.1', '2026-12-13', 'Fixes renaming in co-op: when the second player renames a territory (or changes its flag), both of you now see it.', 118],
   ['1.61', '2026-12-13', 'Good neighbours: your territories now carry building goods, food and water to each other over land (hello, thirsty Moon colonies!), and co-op runs smooth for your friend even in a huge game.', 117],
   ['1.60', '2026-12-12', 'The whole world in plain sight: no more haze, every nation ready to talk from day one, and a telescope to lift your eyes past your own planet.', 116],

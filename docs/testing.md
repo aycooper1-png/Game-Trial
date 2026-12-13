@@ -173,6 +173,12 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.62: `r162war.mjs` (owner-dec06: their pocket in your land and yours in theirs change hands; kept at peace and with
+    something built, given up once it goes; the check's time; a new vassal makes peace with your friend, keeps fighting
+    your enemy alongside you, may start wars only on your enemies, makes peace when you do, never fights you again);
+    `r162peace.mjs` (co-op, local peer server: the friend asks peace from a window left open while the game reloaded:
+    host and friend both at peace; it passes on 1.61 too). `r58surr` now looks for "Offer your surrender…" in the Make
+    peace window (it moved there in 1.55, and the test had failed since); `r59rivsurr` keeps the update notice away.
   - 1.61.1: `r1611name.mjs` (co-op, local peer server: the friend opens the flag window, the game reloads under it, the
     friend renames, picks a sign and colour and taps Save: the host has all three and the friend keeps them; the host
     renames back: the friend sees it).

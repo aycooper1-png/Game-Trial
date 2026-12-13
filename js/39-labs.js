@@ -17,7 +17,7 @@
 // acts: the ⚡ menu's triggers · setup(C): the ready-made world
 const LAB_LIST = [
   { id: 'war', icon: '⚔', name: 'War', blurb: 'Troops, forts, gun nests, mortars, air defence, missile silos and bombers, against a neighbour already at war with you.',
-    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport.',
+    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport. Small cut-off pockets of their land with nothing built in them give up to you by themselves (and yours to them).',
     techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'nukes', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 200, chips: 200 },
     build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); } },
   { id: 'walls', icon: '🧱', name: 'Walls and forts', blurb: 'Fortresses and the walls between them, with a hostile neighbour testing them.',
@@ -42,7 +42,7 @@ const LAB_LIST = [
     techs: ['printing', 'caravans'], res: { wood: 2000, stone: 2000, iron: 2000, gold: 5000, wheat: 3000 },
     build: [], cmd: [], ui: ['diplo'], meet: 'all', nations: true, setup: C => { labMoods([70, 45, 20, 0, -30]); const n = labNear(C); if (n) { setWar('P', n.id, true); n.warSince = game.time; } } },
   { id: 'surrender', icon: '🏳', name: 'Surrender, tribute and vassals', blurb: 'Offering and demanding surrender, tribute, tributaries, vassal states and total surrender.',
-    intro: 'You are at war with a strong nation and a weak one. Offer your surrender to the strong one, demand the weak one\'s, and try tribute, tributaries and vassal states. Total surrender can end the lab: Restart brings it back.',
+    intro: 'You are at war with a strong nation and a weak one. Offer your surrender to the strong one, demand the weak one\'s, and try tribute, tributaries and vassal states. A vassal state makes peace with everyone you are at peace with and keeps fighting your enemies. Total surrender can end the lab: Restart brings it back.',
     techs: ['gunpowder', 'printing'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 4000, wheat: 3000 },
     build: [], cmd: ['attack'], ui: ['diplo', 'troops'], meet: 'all', nations: true, setup: C => { const n = labNearWar(C, 900), m = game.nations.filter(x => x.alive && x.tiles && x !== n)[0]; if (m) { setWar('P', m.id, true); m.units = 5; m.warSince = game.time; } } },
   { id: 'trade', icon: '💰', name: 'Trade', blurb: 'The trade screen, gold and goods, counter-offers and standing orders.',

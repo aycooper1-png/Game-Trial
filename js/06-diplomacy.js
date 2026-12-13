@@ -209,6 +209,7 @@ function stepTreaties() {
   for (const t of game.treaties) if (t.until <= game.time && !t.told) { t.told = true; const n = game.nations[t.n]; if (n && n.alive && t.kind !== 'tribute') toast(`Your ${TREATY[t.kind].name.toLowerCase()} with ${n.short} has run out.`); if (t.kind === 'truce' && n && n.hostile) toast(`The ceasefire with ${n.short} is over: the war resumes.`); }
   game.treaties = game.treaties.filter(t => t.until > game.time - 1);
   protStep();                                      // protectorates: taxes, rebellions, calls for aid (v90)
+  vassalFollowStep();                              // (1.62) a vassal's wars alongside its overlord end with the overlord's
   svStep();                                        // tribute and tributaries, vassals asking to be protectorates, concealed land (v93)
   return before;
 }

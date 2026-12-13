@@ -523,6 +523,19 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   dormant. `nationsSeek()` (`!game.debug`) replaced `fogOn()` in `js/05-nations.js`'s two `knowsP` gates (a nation deals
   with you only once it has found you: `fogNations`, still run by `fogTick`). The zoom limit is in `js/22-input-camera.js`
   (see the telescope below). The Exploring lab became `telescope` in `LAB_LIST`.
+- **1.62, vassal wars** (`js/36-protectorates-diplomacy.js`): `protStart` calls `vassalWars(p)` for a subject (`kind
+  'subject'`) nation: wars with sides its overlord is at peace with end (`setWar`, `vassalCool` sets both `peaceAt`),
+  the rest go in `p.follow` (saved with `game.protect`); `vassalFollowStep()` (from `stepTreaties`, after `protStep`)
+  ends a followed war when the overlord's ends; `vassalHeld(x, y)` (in `aiRelations`, the dumb nations' wars and
+  `aiThink`'s `bound`) stops a vassal starting a war on anyone but its overlord's enemies; `vassalJoins(x, y)` adds a war
+  it starts on an overlord's enemy to `p.follow`; `aidCheck` leaves `p.follow` wars out. `warsOf(id)` lists a side's wars.
+- **1.62, cut-off pockets** (`js/13-expand-military-walls.js`): `pocketStep(dt)` (from `tick`, every `POCKET.every` 5 s,
+  home world, not on the friend's game) looks round tiles noted by `pocketNote(i)` (called by `claim` when it conquers,
+  `aiTake`, `aiSeize`, `removeBuilding`), or over the whole map once after `loadGame` (`pocketAll`): a piece of one side's
+  land of at most `POCKET.most` 60 tiles, all round it one side it is at war with or water, no `building`/`NET` tile, no
+  road of `roads` and none of its side's troops (your `game.armies`, the nation's `game.raids`), passes: `claim(…, true)`
+  under `quietClaim` to you, `aiTake` to a nation from you, `aiSeize` between nations; a toast tells you. Never between
+  the two players in Rivals (`n.human`).
 - **v94 (exploring, switched off in 1.60):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.
   - *Per world:* `game.fog` { ex (Uint8Array: 1 = explored), n, all, told, d (distance from your land, Uint8, 255 = far;
     not saved), dv (the `landVer` it was worked out for), cv (a change counter for the picture) } (`'fog'` is in
@@ -864,6 +877,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     `mpBusy` holds big updates back while the last one is still going out. `mpAwake` asks for a screen wake lock.
     Co-op: the guest's `tickAll` waits while `LINK.up` is false. Rivals: after `MP_NET.grace` (45 s) without the
     friend, the host's computer runs their nation.
+  - (see also the war bullets: 1.62's pockets and vassal wars)
   - **Renaming in co-op (1.61.1):** `showInsignia` keeps the territory's `id` and world and its Save calls
     `onWorld(w, () => setInsignia(game.countries[id] || C, …))`; `mpRef` sends a territory or nation by its number even
     when the object is from an older load (no longer in `game.countries` / `game.nations`). Other windows that hold a

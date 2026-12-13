@@ -169,6 +169,7 @@ function claim(i, cid, conquer = false) {
   const x = i % W, y = (i / W) | 0;
   if (aiOf[i]) {
     if (!conquer) return false;
+    pocketNote(i);                                 // (1.62) land changing hands: the pocket check looks round it
     const n = game.nations[aiOf[i] - 1];
     n.lastBy = 'P';
     if (building[i] === BLD_CODE.settlement && liveCountry(cid)) lootNation(buildingAt(i), n, liveCountry(cid));   // their stores in it are yours

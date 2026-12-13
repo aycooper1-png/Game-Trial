@@ -4,6 +4,13 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.62 (v119, 2026-12-13): loyal vassals, tidy borders
+- A vassal state now makes peace with everyone you're at peace with, keeps fighting your enemies alongside you, and makes
+  peace when you do. It can start wars only on your enemies; a war someone declares on it is its own (it may ask for aid).
+- During a war, a small cut-off pocket of enemy land inside yours (up to 60 tiles, nothing built on it, none of their
+  troops in it) gives up and becomes yours. Your own pockets in their land fall to them the same way, and the nations
+  do it to each other.
+
 ## 1.61.1 (v118, 2026-12-13): renaming in co-op
 - When the second player renames a territory or changes its flag in co-op, both players now see it (it was lost when
   the game updated while the window was open).

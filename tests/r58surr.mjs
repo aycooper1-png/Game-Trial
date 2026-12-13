@@ -23,7 +23,9 @@ const r = await page.evaluate(() => {
   // 1. the panel at war has both buttons
   E(`setWar('P', ${A.id}, true)`); E(`openDiplomacy(game.nations[${A.id}])`);
   const html = document.getElementById('diplo').innerHTML;
-  ok('at war: Demand surrender and Offer your surrender', /Demand surrender/.test(html) && /Offer your surrender/.test(html));
+  // (since 1.55 "Offer your surrender…" is in the Make peace window)
+  E(`peaceWindow(game.nations[${A.id}])`); const pw = (document.getElementById('modal') || document.body).innerHTML; E('closeModal()');
+  ok('at war: Demand surrender (panel) and Offer your surrender (Make peace)', /Demand surrender/.test(html) && /Offer your surrender/.test(pw));
   E('closeDiplomacy()');
 
   // 2. a strong enemy weighs an offer: too little comes back as a counter; enough is accepted

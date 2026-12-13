@@ -1976,3 +1976,28 @@ loaded the game afresh while it was open (every 2 s before 1.61, every 8–30 s 
 host received a copy it couldn't find. Now Save finds the territory again by its number on its world, and any order
 naming a territory or nation from an older load is sent by its number.
 
+## Vassal states follow your wars; cut-off pockets give up (2026-12-13, 1.62)
+The owner: **"Fighting still continues after some surrenders, for example of a vassal state will keep on fighting for some
+reason even after they agreed to be a vessel states"** and **"there's an annoying feature in battle where random very small
+bits of enemy territory will get subsumed within my own territory, however, my soldiers won't take care of it and then I
+have to go looking for those itty bitty bits to attack, please fix that."**
+Answers: 1. It was several versions ago on their phone: **"my territory kept in getting shelled by an enemy that I had made
+peace with."** 2. **(c), its wars follow yours**: it makes peace with anyone you're at peace with and keeps fighting anyone
+you're at war with; **"if another Nation declares war on it, it will fight the war independently unless it needs help, in
+which case it would ask for help from the player"** (the v90 aid asks, as they are). 3. **(b)** small pockets only (AI's
+suggestion: up to about 60 tiles), **"and there cannot be a building or enemy military in that area. If there is any
+building or actual thing that has been conquered or built, then it is kept"** (no attack on it either). 4. **Yes**: the same
+for your pockets inside their land, and between the nations.
+*Found (AI):* a nation that agreed to be your vassal stopped fighting you at once in every test (single player and co-op,
+peace by the panel and by a window left open through a co-op update), but kept its own wars with other nations; the
+shelling after peace could not be reproduced (shells already in the air still land, as decided in round 26).
+*Built (AI's choices):* a vassal state (a subject protectorate, of you or of a nation) makes peace on the spot with everyone
+its overlord is at peace with (both keep that peace 2.5 minutes, as after any war between nations); its wars on its
+overlord's enemies go on, alongside the overlord, and end when the overlord makes peace with them; it may start a war only
+on its overlord's enemies (its terms may forbid even that); a war someone declares on it it fights on its own, and only
+those wars bring the aid asks. **Pockets:** during a war, a piece of one side's land of at most 60 tiles, wholly
+surrounded by the land of one side it is at war with (or the sea), with no building, road or wall on it and none of its own
+side's troops standing in it, passes to that side (a notice says how many tiles); not at peace, not in Rivals between the
+two players; a pocket kept by a building gives up once the building goes. Checked every 5 s of game time near land that
+changed hands (about 5 ms), and over the whole map once after a load (35–60 ms).
+

@@ -8,19 +8,19 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 2 | `js/01-config.js` | 598 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 3 | `js/02-helpers-sprites.js` | 1739 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 453 | World state (the game object, tile arrays); map generation; wheat fields. |
-| 5 | `js/04-territory.js` | 375 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
-| 6 | `js/05-nations.js` | 935 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
-| 7 | `js/06-diplomacy.js` | 793 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
+| 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
+| 6 | `js/05-nations.js` | 940 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
+| 7 | `js/06-diplomacy.js` | 794 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 415 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
 | 11 | `js/10-logistics-imports.js` | 797 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 326 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 397 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
-| 14 | `js/13-expand-military-walls.js` | 1204 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
+| 14 | `js/13-expand-military-walls.js` | 1294 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 15 | `js/14-fleet-porters.js` | 1404 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 685 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 687 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1560 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
@@ -40,14 +40,14 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 34 | `js/33-tech-tree.js` | 206 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 35 | `js/34-raiders-events.js` | 204 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 36 | `js/35-age-styles.js` | 137 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
-| 37 | `js/36-protectorates-diplomacy.js` | 661 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
+| 37 | `js/36-protectorates-diplomacy.js` | 695 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
 | 40 | `js/39-labs.js` | 308 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 177 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 178 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -116,11 +116,11 @@ Territory layers; your territories (split, merge, insignia, people, land, power,
 - line 6: territory layers
 - line 8: Two 1-px-per-tile layers: a flat tint for every owned tile, and the border
 - line 34: each domain's insignia: a colour (its land on the map) and a sign (its flag)
-- line 216: countries: every separate piece of your territory is a country with its own
+- line 217: countries: every separate piece of your territory is a country with its own
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/04-territory.js`: `makeLayer` 12 · `markDirty` 19 · `flushLayer` 24 · `fillLayer` 29 · `borderLayer` 29 · `PIXEL_BORDER_BELOW` 30 · `COL` 31 · `DOMAIN_COLORS` 35 · `DOMAIN_SIGNS` 36 · `domHex` 50 · `hexRGB` 51 · `signGold` 52 · `flagSVG` 53 · `domCol` 57 · `domainRGB` 58 · `showInsignia` 64 · `NAME_MAX` 90 · `cleanName` 91 · `escAttr` 92 · `setInsignia` 93 · `flagKey` 102 · `NMARK_RGB` 107 · `nationMark` 108 · `NMARK` 118 · `nationMarks` 119 · `paintTerr` 133 · `quietClaim` 166 · `claim` 167 · `tileCost` 200 · `resetTileStats` 202 · `addTileStats` 206 · `comp` 220 · `countryOf` 221 · `countryName` 222 · `TITLE_TIERS` 229 · `titleFor` 236 · `retitle` 243 · `handOver` 257 · `nearestDomain` 264 · `defenseAt` 270 · `depBox` 275 · `resBox` 276 · `newPower` 277 · `freePeople` 280 · `newCountry` 281 · `liveCountry` 291 · `countryAt` 296 · `activeCountry` 297 · `mergeCountry` 299 · `recomputeNetwork` 312
+`js/04-territory.js`: `makeLayer` 12 · `markDirty` 19 · `flushLayer` 24 · `fillLayer` 29 · `borderLayer` 29 · `PIXEL_BORDER_BELOW` 30 · `COL` 31 · `DOMAIN_COLORS` 35 · `DOMAIN_SIGNS` 36 · `domHex` 50 · `hexRGB` 51 · `signGold` 52 · `flagSVG` 53 · `domCol` 57 · `domainRGB` 58 · `showInsignia` 64 · `NAME_MAX` 90 · `cleanName` 91 · `escAttr` 92 · `setInsignia` 93 · `flagKey` 102 · `NMARK_RGB` 107 · `nationMark` 108 · `NMARK` 118 · `nationMarks` 119 · `paintTerr` 133 · `quietClaim` 166 · `claim` 167 · `tileCost` 201 · `resetTileStats` 203 · `addTileStats` 207 · `comp` 221 · `countryOf` 222 · `countryName` 223 · `TITLE_TIERS` 230 · `titleFor` 237 · `retitle` 244 · `handOver` 258 · `nearestDomain` 265 · `defenseAt` 271 · `depBox` 276 · `resBox` 277 · `newPower` 278 · `freePeople` 281 · `newCountry` 282 · `liveCountry` 292 · `countryAt` 297 · `activeCountry` 298 · `mergeCountry` 300 · `recomputeNetwork` 313
 
 ## 6. `js/05-nations.js`
 
@@ -131,14 +131,14 @@ Computer nations: claiming land, settling, arming; game modes; peace, alliances,
 - line 5: AI nations (v1: static civilizations in their own colours)
 - line 73: (1.58, owner 2026-12-11) the dumb nations
 - line 158: AI nations, v2: they claim land, found settlements, arm themselves and guard their borders
-- line 238: game modes: how the other nations play
-- line 543: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
-- line 545: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
-- line 794: offers: a nation comes to you
+- line 239: game modes: how the other nations play
+- line 544: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
+- line 546: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
+- line 799: offers: a nation comes to you
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 228 · `MODES` 242 · `MODE` 249 · `modeName` 250 · `engage` 252 · `murderStart` 253 · `setGameMode` 254 · `modePicker` 266 · `provoke` 272 · `aiPeaceScore` 284 · `aiPeace` 288 · `aiAlly` 296 · `aiCompBoost` 315 · `aiResearch` 316 · `aiUnitCap` 331 · `aiTrain` 332 · `yourStrength` 339 · `aiThink` 340 · `touchesYou` 454 · `defenders` 463 · `takeDefenders` 466 · `stepRaid` 471 · `aiFire` 519 · `aiBorders` 548 · `aiGap` 548 · `pairKey` 549 · `scanAiBorders` 551 · `aiReach` 581 · `gapOf` 582 · `canReach` 583 · `borders` 584 · `news` 586 · `cares` 591 · `aiSeize` 593 · `aiBattles` 602 · `opParts` 643 · `opTarget` 669 · `driftOpinions` 674 · `aiRelations` 683 · `dumbPair` 747 · `aiOverseas` 773 · `offerTo` 795 · `resWord` 802 · `aiOffers` 803 · `stepNationsWorld` 922
+`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 243 · `MODE` 250 · `modeName` 251 · `engage` 253 · `murderStart` 254 · `setGameMode` 255 · `modePicker` 267 · `provoke` 273 · `aiPeaceScore` 285 · `aiPeace` 289 · `aiAlly` 297 · `aiCompBoost` 316 · `aiResearch` 317 · `aiUnitCap` 332 · `aiTrain` 333 · `yourStrength` 340 · `aiThink` 341 · `touchesYou` 455 · `defenders` 464 · `takeDefenders` 467 · `stepRaid` 472 · `aiFire` 520 · `aiBorders` 549 · `aiGap` 549 · `pairKey` 550 · `scanAiBorders` 552 · `aiReach` 582 · `gapOf` 583 · `canReach` 584 · `borders` 585 · `news` 587 · `cares` 592 · `aiSeize` 594 · `aiBattles` 604 · `opParts` 645 · `opTarget` 671 · `driftOpinions` 676 · `aiRelations` 685 · `dumbPair` 750 · `aiOverseas` 778 · `offerTo` 800 · `resWord` 807 · `aiOffers` 808 · `stepNationsWorld` 927
 
 ## 7. `js/06-diplomacy.js`
 
@@ -148,16 +148,16 @@ Diplomacy: opinions between every pair of players, treaties, surrender, asking e
 
 - line 6: diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
 - line 94: diplomacy, part 2: treaties, surrender terms, and asking every nation at once
-- line 223: surrender
-- line 277: asking every nation at once
-- line 359: what a nation needs (it asks only for these, and seldom)
-- line 371: the diplomacy panel: click a nation
-- line 394: 1.55 (owner): the panel's tabs, how likely a yes is, why they feel as they do, ending a treaty
-- line 633: counter-offers
+- line 224: surrender
+- line 278: asking every nation at once
+- line 360: what a nation needs (it asks only for these, and seldom)
+- line 372: the diplomacy panel: click a nation
+- line 395: 1.55 (owner): the panel's tabs, how likely a yes is, why they feel as they do, ending a treaty
+- line 634: counter-offers
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 49 · `allied` 50 · `ALLIANCE_NAMES` 51 · `makeAlliance` 52 · `joinAlliance` 59 · `styleAdd` 66 · `leaveAlliance` 67 · `callAllies` 77 · `TREATY` 97 · `treaty` 105 · `treatiesWith` 106 · `addTreaty` 107 · `fmtLeft` 111 · `warBegins` 113 · `breakTreaty` 118 · `fearOf` 128 · `warLosing` 130 · `nationWorth` 137 · `sweet` 144 · `aiTreaty` 146 · `signTreaty` 188 · `stepTreaties` 199 · `pactBoost` 216 · `nearYourLand` 218 · `termsValue` 225 · `aiSurrender` 233 · `doSurrender` 246 · `surrenderDialog` 276 · `knownNations` 278 · `askAll` 280 · `askAllNow` 288 · `dipResult` 310 · `openDiplomacyAll` 314 · `renderDiplomacyAll` 321 · `aiNeeds` 360 · `dipOf` 372 · `dipDraft` 372 · `opWord` 373 · `dumbCard` 375 · `openDiplomacy` 382 · `dipTab` 395 · `dipOdds` 397 · `opReasons` 415 · `TREATY_ENDABLE` 423 · `askEndTreaty` 424 · `endTreaty` 429 · `peaceWindow` 437 · `PEACE_PAY` 451 · `peacePayK` 452 · `dipOddsPay` 453 · `treatiesWindow` 455 · `closeDiplomacy` 462 · `renderDiplomacy` 463 · `dipAction` 536 · `envoyTo` 624 · `goldFor` 637 · `withCounter` 638 · `showCounter` 677 · `replyLog` 711 · `COURIER` 712 · `courierAt` 714 · `courierText` 722 · `drawEnvoys` 728 · `stepEnvoys` 738 · `guardedAttack` 772 · `allianceRow` 779
+`js/06-diplomacy.js`: `opKey` 9 · `getOp` 10 · `addOp` 11 · `nameOf` 12 · `shortOf` 13 · `atWar` 15 · `PEACE_HOLD` 23 · `peaceHolds` 24 · `firedBeforePeace` 25 · `callOff` 28 · `setWar` 43 · `allianceOf` 49 · `allied` 50 · `ALLIANCE_NAMES` 51 · `makeAlliance` 52 · `joinAlliance` 59 · `styleAdd` 66 · `leaveAlliance` 67 · `callAllies` 77 · `TREATY` 97 · `treaty` 105 · `treatiesWith` 106 · `addTreaty` 107 · `fmtLeft` 111 · `warBegins` 113 · `breakTreaty` 118 · `fearOf` 128 · `warLosing` 130 · `nationWorth` 137 · `sweet` 144 · `aiTreaty` 146 · `signTreaty` 188 · `stepTreaties` 199 · `pactBoost` 217 · `nearYourLand` 219 · `termsValue` 226 · `aiSurrender` 234 · `doSurrender` 247 · `surrenderDialog` 277 · `knownNations` 279 · `askAll` 281 · `askAllNow` 289 · `dipResult` 311 · `openDiplomacyAll` 315 · `renderDiplomacyAll` 322 · `aiNeeds` 361 · `dipOf` 373 · `dipDraft` 373 · `opWord` 374 · `dumbCard` 376 · `openDiplomacy` 383 · `dipTab` 396 · `dipOdds` 398 · `opReasons` 416 · `TREATY_ENDABLE` 424 · `askEndTreaty` 425 · `endTreaty` 430 · `peaceWindow` 438 · `PEACE_PAY` 452 · `peacePayK` 453 · `dipOddsPay` 454 · `treatiesWindow` 456 · `closeDiplomacy` 463 · `renderDiplomacy` 464 · `dipAction` 537 · `envoyTo` 625 · `goldFor` 638 · `withCounter` 639 · `showCounter` 678 · `replyLog` 712 · `COURIER` 713 · `courierAt` 715 · `courierText` 723 · `drawEnvoys` 729 · `stepEnvoys` 739 · `guardedAttack` 773 · `allianceRow` 780
 
 ## 8. `js/07-trade.js`
 
@@ -272,15 +272,16 @@ Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, 
 - line 434: guns: range
 - line 464: the fighting withdrawal (Artificial Intelligence): ranged troops back away while they shoot
 - line 506: weapons: mortars (short range, quick) and missile silos (long range, slow, powered)
-- line 762: walls, part 2: every stretch between two fortresses has its own health. Joined stretches are one wall for
-- line 835: mending
-- line 938: upgrades: bought for the whole wall at once (only the stretches that don't have it yet pay)
-- line 1023: drawing: cracks, breaches, steel, guns
-- line 1118: the wall's card: click anywhere on a wall
+- line 550: (1.62) cut-off pockets of land
+- line 852: walls, part 2: every stretch between two fortresses has its own health. Joined stretches are one wall for
+- line 925: mending
+- line 1028: upgrades: bought for the whole wall at once (only the stretches that don't have it yet pay)
+- line 1113: drawing: cracks, breaches, steel, guns
+- line 1208: the wall's card: click anywhere on a wall
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/13-expand-military-walls.js`: `pushId` 8 · `sendFrom` 10 · `startPush` 12 · `stepPush` 25 · `borderTileOf` 73 · `launchExpedition` 88 · `takeWheel` 154 · `nextVehicle` 160 · `canDriveOn` 168 · `stepExpedition` 171 · `driveStep` 181 · `settleSite` 217 · `settleExpedition` 230 · `arrive` 246 · `tileDist` 280 · `garrisons` 286 · `unitsIn` 287 · `totalUnits` 288 · `armyRoute` 297 · `garrisonsOf` 347 · `transferTroops` 348 · `arriveTroops` 374 · `stepTroopFlights` 390 · `drawTroopFlights` 406 · `showTransfer` 416 · `GUN_RANGE` 437 · `gunRange` 438 · `gunTechs` 439 · `gunMult` 440 · `techOfTile` 441 · `turretRange` 442 · `shellRange` 443 · `rangeEdge` 445 · `unitStats` 446 · `techFactor` 458 · `garrisonCap` 463 · `FALLBACK` 467 · `canFallBack` 468 · `fallBack` 469 · `setFallBack` 480 · `endAttack` 487 · `weaponOf` 507 · `weaponsOf` 508 · `silosOf` 509 · `setAiming` 510 · `pickWeapon` 517 · `tryIntercept` 524 · `yourMortars` 552 · `gunStep` 578 · `launchShot` 599 · `fireMissile` 603 · `removeBuilding` 619 · `everyone` 653 · `loseSettlement` 657 · `explode` 662 · `BLAST` 726 · `blastFlush` 727 · `floatText` 736 · `nukeFallout` 739 · `wkey` 767 · `WALL_TECH` 768 · `wallTech` 769 · `wallDefTech` 770 · `WALLUP` 771 · `wallMax` 776 · `fortWalls` 777 · `fortHas` 778 · `fortMax` 779 · `stateOf` 780 · `wallState` 781 · `fortState` 782 · `STATE_WORD` 783 · `wallGroupOf` 785 · `damageWall` 790 · `damageFort` 802 · `wallAtTile` 810 · `siegeWalls` 816 · `wallsAfterWar` 828 · `repKey` 836 · `repairTargets` 837 · `isRuinedWater` 843 · `repNeed` 844 · `repStock` 845 · `carryEach` 846 · `atWarNow` 847 · `threatNear` 848 · `repTimer` 849 · `stepRepairs` 850 · `crewArrives` 892 · `repairHaulJob` 910 · `mendArrive` 926 · `upgradeCost` 939 · `buyWallUpgrade` 950 · `fortGuns` 961 · `wallAA` 977 · `segCross` 1000 · `ironWallCross` 1006 · `ironWallStep` 1014 · `drawWallLine` 1024 · `drawWallFx` 1064 · `showWallCard` 1119 · `wallNear` 1145 · `fortPick` 1159 · `wallHint` 1176 · `cancelWall` 1186 · `colonyHint` 1188 · `fortNear` 1198
+`js/13-expand-military-walls.js`: `pushId` 8 · `sendFrom` 10 · `startPush` 12 · `stepPush` 25 · `borderTileOf` 73 · `launchExpedition` 88 · `takeWheel` 154 · `nextVehicle` 160 · `canDriveOn` 168 · `stepExpedition` 171 · `driveStep` 181 · `settleSite` 217 · `settleExpedition` 230 · `arrive` 246 · `tileDist` 280 · `garrisons` 286 · `unitsIn` 287 · `totalUnits` 288 · `armyRoute` 297 · `garrisonsOf` 347 · `transferTroops` 348 · `arriveTroops` 374 · `stepTroopFlights` 390 · `drawTroopFlights` 406 · `showTransfer` 416 · `GUN_RANGE` 437 · `gunRange` 438 · `gunTechs` 439 · `gunMult` 440 · `techOfTile` 441 · `turretRange` 442 · `shellRange` 443 · `rangeEdge` 445 · `unitStats` 446 · `techFactor` 458 · `garrisonCap` 463 · `FALLBACK` 467 · `canFallBack` 468 · `fallBack` 469 · `setFallBack` 480 · `endAttack` 487 · `weaponOf` 507 · `weaponsOf` 508 · `silosOf` 509 · `setAiming` 510 · `pickWeapon` 517 · `tryIntercept` 524 · `POCKET` 558 · `pocketT` 561 · `pocketQ` 561 · `pocketNote` 562 · `pocketStep` 563 · `yourMortars` 641 · `gunStep` 667 · `launchShot` 688 · `fireMissile` 692 · `removeBuilding` 708 · `everyone` 743 · `loseSettlement` 747 · `explode` 752 · `BLAST` 816 · `blastFlush` 817 · `floatText` 826 · `nukeFallout` 829 · `wkey` 857 · `WALL_TECH` 858 · `wallTech` 859 · `wallDefTech` 860 · `WALLUP` 861 · `wallMax` 866 · `fortWalls` 867 · `fortHas` 868 · `fortMax` 869 · `stateOf` 870 · `wallState` 871 · `fortState` 872 · `STATE_WORD` 873 · `wallGroupOf` 875 · `damageWall` 880 · `damageFort` 892 · `wallAtTile` 900 · `siegeWalls` 906 · `wallsAfterWar` 918 · `repKey` 926 · `repairTargets` 927 · `isRuinedWater` 933 · `repNeed` 934 · `repStock` 935 · `carryEach` 936 · `atWarNow` 937 · `threatNear` 938 · `repTimer` 939 · `stepRepairs` 940 · `crewArrives` 982 · `repairHaulJob` 1000 · `mendArrive` 1016 · `upgradeCost` 1029 · `buyWallUpgrade` 1040 · `fortGuns` 1051 · `wallAA` 1067 · `segCross` 1090 · `ironWallCross` 1096 · `ironWallStep` 1104 · `drawWallLine` 1114 · `drawWallFx` 1154 · `showWallCard` 1209 · `wallNear` 1235 · `fortPick` 1249 · `wallHint` 1266 · `cancelWall` 1276 · `colonyHint` 1278 · `fortNear` 1288
 
 ## 15. `js/14-fleet-porters.js`
 
@@ -317,13 +318,13 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 **Sections**
 
 - line 6: simulation tick
-- line 354: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
-- line 395: saving
-- line 652: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 355: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
+- line 396: saving
+- line 654: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 355 · `toggleDebug` 356 · `debugOn` 362 · `debugOff` 377 · `noSave` 396 · `saveWarned` 397 · `slowFrames` 398 · `SAVE_T` 399 · `saveGame` 400 · `inHand` 423 · `worldSave` 424 · `greenRuns` 496 · `loadGame` 505 · `newGame` 645 · `WIN_LINES` 656 · `aggression` 666 · `winProgress` 670 · `checkVictory` 676
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 356 · `toggleDebug` 357 · `debugOn` 363 · `debugOff` 378 · `noSave` 397 · `saveWarned` 398 · `slowFrames` 399 · `SAVE_T` 400 · `saveGame` 401 · `inHand` 424 · `worldSave` 425 · `greenRuns` 497 · `loadGame` 506 · `newGame` 647 · `WIN_LINES` 658 · `aggression` 668 · `winProgress` 672 · `checkVictory` 678
 
 ## 18. `js/17-render.js`
 
@@ -670,14 +671,14 @@ More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts
 - line 94: denouncing, gifts, technology exchange, reparations
 - line 148: demands (both ways)
 - line 243: protectorates
-- line 353: calls for aid (owner's rules): the first two times a protectorate asks during a war you may wait (it
-- line 402: agreeing a protectorate
-- line 443: the panel: a row of extra buttons, and what each one does (dipAction routes here)
-- line 591: between the two human players in Rivals (v92; owner: "yes" to protectorates there too)
+- line 387: calls for aid (owner's rules): the first two times a protectorate asks during a war you may wait (it
+- line 436: agreeing a protectorate
+- line 477: the panel: a row of extra buttons, and what each one does (dipAction routes here)
+- line 625: between the two human players in Rivals (v92; owner: "yes" to protectorates there too)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/36-protectorates-diplomacy.js`: `PROT_OP` 12 · `PROT_POWER` 12 · `sidePower` 15 · `powerRatio` 20 · `B` 20 · `popularity` 22 · `aiTreatyMore` 28 · `signTreatyMore` 48 · `tradeBanned` 54 · `pactBusy` 62 · `pactsCall` 63 · `denounce` 97 · `sendGift` 104 · `techsFor` 114 · `aiTechSwap` 115 · `doTechSwap` 124 · `aiPeaceRep` 130 · `doPeaceRep` 137 · `DEMANDS` 149 · `borderTown` 159 · `demandWhy` 166 · `settlementsOfN` 176 · `aiDemand` 178 · `doDemand` 185 · `aiDemandYou` 198 · `keptAway` 239 · `tradeOffWith` 240 · `backedOff` 241 · `LIMITS` 247 · `protList` 254 · `protWord` 255 · `protOf` 256 · `protsBy` 257 · `limText` 258 · `limCount` 259 · `protForbids` 261 · `protStart` 265 · `protEnd` 280 · `protIncome` 285 · `protStep` 286 · `protRebel` 320 · `protDefied` 333 · `protObey` 341 · `aidKey` 356 · `aidCheck` 357 · `aidAsk` 363 · `aidMenu` 374 · `doAid` 389 · `protWhy` 404 · `aiProtAccept` 413 · `protTermsFrom` 420 · `aiForceProt` 429 · `dipMoreHtml` 444 · `pickNation` 468 · `dipMore` 472 · `protLimFrom` 554 · `protLimStr` 555 · `protDialog` 557 · `ptTerms` 582 · `rivHuman` 596 · `rivProtOffer` 597 · `rivOnProtOffer` 603 · `rivOnProtAnswer` 612 · `rivProtEnd` 620 · `rivProtMsg` 622 · `rivAidAsk` 641 · `rivAidMenu` 648
+`js/36-protectorates-diplomacy.js`: `PROT_OP` 12 · `PROT_POWER` 12 · `sidePower` 15 · `powerRatio` 20 · `B` 20 · `popularity` 22 · `aiTreatyMore` 28 · `signTreatyMore` 48 · `tradeBanned` 54 · `pactBusy` 62 · `pactsCall` 63 · `denounce` 97 · `sendGift` 104 · `techsFor` 114 · `aiTechSwap` 115 · `doTechSwap` 124 · `aiPeaceRep` 130 · `doPeaceRep` 137 · `DEMANDS` 149 · `borderTown` 159 · `demandWhy` 166 · `settlementsOfN` 176 · `aiDemand` 178 · `doDemand` 185 · `aiDemandYou` 198 · `keptAway` 239 · `tradeOffWith` 240 · `backedOff` 241 · `LIMITS` 247 · `protList` 254 · `protWord` 255 · `protOf` 256 · `protsBy` 257 · `limText` 258 · `limCount` 259 · `protForbids` 261 · `protStart` 265 · `warsOf` 284 · `vassalWars` 285 · `vassalCool` 297 · `vassalFollowStep` 298 · `vassalJoins` 311 · `vassalHeld` 313 · `protEnd` 314 · `protIncome` 319 · `protStep` 320 · `protRebel` 354 · `protDefied` 367 · `protObey` 375 · `aidKey` 390 · `aidCheck` 391 · `aidAsk` 397 · `aidMenu` 408 · `doAid` 423 · `protWhy` 438 · `aiProtAccept` 447 · `protTermsFrom` 454 · `aiForceProt` 463 · `dipMoreHtml` 478 · `pickNation` 502 · `dipMore` 506 · `protLimFrom` 588 · `protLimStr` 589 · `protDialog` 591 · `ptTerms` 616 · `rivHuman` 630 · `rivProtOffer` 631 · `rivOnProtOffer` 637 · `rivOnProtAnswer` 646 · `rivProtEnd` 654 · `rivProtMsg` 656 · `rivAidAsk` 675 · `rivAidMenu` 682
 
 ## 38. `js/37-surrender.js`
 
@@ -780,7 +781,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 135 · `SEEN_KEY` 136 · `updateIdx` 138 · `isTweak` 144 · `showUpdateLog` 157 · `updateNotice` 164
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 136 · `SEEN_KEY` 137 · `updateIdx` 139 · `isTweak` 145 · `showUpdateLog` 158 · `updateNotice` 165
 
 ## 45. `js/44-relay.js`
 

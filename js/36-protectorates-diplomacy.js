@@ -274,9 +274,43 @@ function protStart(r, s, tax, lim, kind) {
     if (p.lim.army && n.units > p.lim.army) n.units = p.lim.army;
   } else if (p.lim.ally) leaveAlliance('P');
   if (s === 'P' || r === 'P') { setWar('P', s === 'P' ? r : s, false); }
+  if (kind === 'subject' && s !== 'P') vassalWars(p);
   game.bldDirty = true;
   return p;
 }
+// (1.62, owner: "its wars follow yours": a vassal state makes peace with everyone its overlord is at peace with, and keeps
+// fighting those its overlord is at war with (p.follow); when the overlord makes peace with one of them, so does the
+// vassal. A war someone declares on the vassal later it fights on its own, asking its overlord for help as before.)
+const warsOf = id => [...game.nations.filter(m => m.alive && m.id !== id && atWar(id, m.id)).map(m => m.id), ...(id !== 'P' && atWar(id, 'P') ? ['P'] : [])];
+function vassalWars(p) {
+  const n = game.nations[p.s], ended = [];
+  p.follow = [];
+  for (const Y of warsOf(p.s)) {
+    if (Y === p.r) continue;
+    if (atWar(p.r, Y)) p.follow.push(Y);
+    else { setWar(p.s, Y, false); if (Y !== 'P') vassalCool(n, Y); ended.push(Y === 'P' ? 'you' : shortOf(Y)); }
+  }
+  if (ended.length && (p.r === 'P' || cares(n))) news(`🕊 ${n.short} lays down its arms`, `As ${p.r === 'P' ? 'your' : shortOf(p.r) + "'s"} vassal state, ${n.full} makes peace with ${ended.join(', ')}.`, true);
+}
+// every few seconds: a vassal's wars alongside its overlord end when the overlord's do
+// a peace both keep for a while (2.5 minutes, as after any war between nations)
+function vassalCool(n, Y) { (n.peaceAt || (n.peaceAt = {}))[Y] = game.time; const m = game.nations[Y]; if (m) (m.peaceAt || (m.peaceAt = {}))[n.id] = game.time; }
+function vassalFollowStep() {
+  for (const p of protList()) {
+    if (p.kind !== 'subject' || p.s === 'P' || !p.follow || !p.follow.length) continue;
+    const n = game.nations[p.s];
+    if (!n || !n.alive) continue;
+    for (const Y of p.follow.slice()) {
+      if (atWar(p.r, Y) && atWar(p.s, Y)) continue;
+      p.follow = p.follow.filter(q => q !== Y);
+      if (atWar(p.s, Y)) { setWar(p.s, Y, false); if (Y !== 'P') vassalCool(n, Y); if (p.r === 'P') news(`🕊 ${n.short} makes peace with ${Y === 'P' ? 'you' : shortOf(Y)}`, `Your vassal state follows you: its war with ${Y === 'P' ? 'you' : shortOf(Y)} is over too.`, true); }
+    }
+  }
+}
+// a vassal state that goes to war on its overlord's enemy fights it alongside its overlord: that war ends with the overlord's
+function vassalJoins(x, y) { const p = protOf(x); if (p && p.kind === 'subject' && atWar(p.r, y) && !(p.follow || (p.follow = [])).includes(y)) p.follow.push(y); }
+// a vassal state may declare war only on its overlord's enemies (its terms may forbid even that)
+const vassalHeld = (x, y) => { const p = protOf(x); return !!p && p.kind === 'subject' && (p.r === y || !atWar(p.r, y)); };
 function protEnd(p, why) {
   game.protect = protList().filter(q => q !== p);
   if (why) notify(`📜 A ${protWord(p)} ends`, why);
@@ -356,7 +390,7 @@ function protObey(kind, detail, go) {
 const aidKey = (p, foes) => p.s + ':' + foes.slice().sort().join(',');
 function aidCheck(p) {
   const n = game.nations[p.s];
-  const foes = game.nations.filter(m => m.alive && m.id !== p.s && atWar(p.s, m.id)).map(m => m.id);
+  const foes = game.nations.filter(m => m.alive && m.id !== p.s && atWar(p.s, m.id) && !(p.follow || []).includes(m.id)).map(m => m.id);   // (1.62: not the wars it fights alongside you)
   if (!foes.length || game.time < (p.calm || 0)) return;
   aidAsk(p, foes[0], false, foes);
 }

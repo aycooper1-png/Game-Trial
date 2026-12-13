@@ -547,6 +547,95 @@ function tryIntercept(m) {
     return;
   }
 }
+// ---------- (1.62) cut-off pockets of land ----------
+// Owner (2026-12-13): "random very small bits of enemy territory will get subsumed within my own territory, however, my
+// soldiers won't take care of it". During a war, a pocket of one side's land cut off from the rest of it and wholly
+// surrounded by its enemy's land (or the sea) passes to that enemy, when it is small (at most POCKET.most tiles, owner's
+// "b": AI's number) and holds nothing built (no building, road or wall) and no troops of its side ("If there is any
+// building or actual thing that has been conquered or built, then it is kept"). For everyone (owner: yes): your pockets
+// inside a nation's land fall to it as theirs fall to you, and between the nations. Not with the other player in Rivals
+// (each game holds its own land). Checked every POCKET.every seconds of game time, on the home world.
+const POCKET = { most: 60, every: 5 };
+// Only land near tiles that changed hands is looked at (pocketNote, from claim, aiTake and aiSeize): a pocket is always
+// made by a change beside it. The first check after a load looks at the whole map once.
+let pocketT = 0, pocketQ = null, pocketSeen = null, pocketScan = 0, pocketAll = true, pocketRecent = [];
+function pocketNote(i) { if (pocketRecent.length < 50000) pocketRecent.push(i); }
+function pocketStep(dt) {
+  if ((pocketT += dt) < POCKET.every) return;
+  pocketT = 0;
+  if (WORLD !== 0) return;
+  const recent = pocketRecent; pocketRecent = [];
+  if (mpGuest()) return;                           // the host's game decides the land (co-op); the friend's follows
+  if (!MODE().war) return;
+  const nn = game.nations.length, warring = new Uint8Array(nn + 1);   // 0 = you, k = nation k - 1
+  for (const n of game.nations) if (n.alive && n.hostile && !n.human) warring[0] = warring[n.id + 1] = 1;
+  for (const k of game.dip.wars) { const [a, b] = k.split('|').map(Number); if (a >= 0 && b >= 0 && a < nn && b < nn) { warring[a + 1] = 1; warring[b + 1] = 1; } }
+  if (!warring.some(x => x)) return;
+  const human = k => k > 0 && !!game.nations[k - 1].human;
+  const foes = (a, b) => a !== b && !human(a) && !human(b) && (a === 0 ? !!game.nations[b - 1].hostile : b === 0 ? !!game.nations[a - 1].hostile : atWar(a - 1, b - 1));
+  if (!pocketSeen) { pocketSeen = new Uint32Array(N); pocketQ = new Int32Array(N); }
+  const seen = pocketSeen, Q = pocketQ, stamp = ++pocketScan, most = POCKET.most;
+  const all = pocketAll; pocketAll = false;
+  const found = [];
+  // one piece of a side's land from tile i0: its tiles (all of them on the whole-map look; at most most + 1 otherwise),
+  // whether anything is built on it, and the one side all round it (-1: more than one, or free land)
+  const look = i0 => {
+    const s0 = owner[i0] ? 0 : aiOf[i0] ? aiOf[i0] : -1;
+    if (s0 < 0 || !warring[s0] || seen[i0] === stamp) return;
+    let head = 0, tail = 0, ring = -2, built = false;
+    Q[tail++] = i0; seen[i0] = stamp;
+    while (head < tail) {
+      if (!all && tail > most) return;             // too big to be a pocket
+      const i = Q[head++], x = i % W;
+      if (!built && (building[i] || NET[i])) built = true;
+      for (let d = 0; d < 4; d++) {                // (written out: on the whole-map look this runs over most of the map)
+        let j;
+        if (d === 0) { if (x === W - 1) continue; j = i + 1; } else if (d === 1) { if (x === 0) continue; j = i - 1; }
+        else if (d === 2) { j = i + W; if (j >= N) continue; } else { j = i - W; if (j < 0) continue; }
+        const sj = owner[j] ? 0 : aiOf[j] ? aiOf[j] : -1;
+        if (sj === s0) { if (seen[j] !== stamp) { seen[j] = stamp; Q[tail++] = j; } continue; }
+        if (ring === -1) continue;
+        if (sj < 0) { if (isLand(j)) ring = -1; continue; }     // free land beside it: not cut off (the sea is fine)
+        if (ring === -2) ring = sj; else if (ring !== sj) ring = -1;   // two neighbours: not wholly surrounded by one
+      }
+    }
+    if (tail > most || built || ring < 0 || !foes(s0, ring)) return;
+    found.push({ from: s0, to: ring, tiles: Array.from(Q.subarray(0, tail)) });
+  };
+  if (all) { for (let i = 0; i < N; i++) look(i); }
+  else for (const c of recent) { const x = c % W, y = (c / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inb(x + dx, y + dy)) look(idx(x + dx, y + dy)); }
+  if (!found.length) return;
+  // what may not change hands: a road or wall on it (from the roads themselves), or troops of its own side standing there
+  const moved = found.filter(m => {
+    const T = new Set(m.tiles);
+    for (const r of roads) for (const t of r.tiles || []) if (T.has(t)) return false;
+    const at = (x, y) => T.has(idx(clamp(Math.floor(x), 0, W - 1), clamp(Math.floor(y), 0, H - 1)));
+    if (m.from === 0) { for (const a of game.armies) if (a.x != null && at(a.x, a.y)) return false; }
+    else for (const r of game.raids) if (!r.done && r.n === m.from - 1 && r.lx != null && at(r.lx, r.ly)) return false;
+    return true;
+  });
+  if (!moved.length) return;
+  const got = {}, lost = {};
+  for (const m of moved) {
+    if (m.to === 0) {                              // to you: into your nearest territory, no new war
+      const n = game.nations[m.from - 1];
+      quietClaim++;
+      try { for (const i of m.tiles) { const D = nearestDomain(i % W + 0.5, ((i / W) | 0) + 0.5); if (D) claim(i, D.id, true); } } finally { quietClaim--; }
+      got[n.short] = (got[n.short] || 0) + m.tiles.length;
+    } else if (m.from === 0) {                     // yours, to a nation
+      const n = game.nations[m.to - 1];
+      for (const i of m.tiles) if (owner[i]) aiTake(n, i);
+      lost[n.short] = (lost[n.short] || 0) + m.tiles.length;
+    } else {                                       // between two nations
+      const win = game.nations[m.to - 1], lose = game.nations[m.from - 1];
+      for (const i of m.tiles) if (aiOf[i] === lose.id + 1) aiSeize(win, lose, i);
+    }
+  }
+  game.landDirty = true;
+  const say = o => Object.entries(o).map(([k, v]) => `${v} tile${v === 1 ? '' : 's'} of ${k}`).join(', ');
+  if (Object.keys(got).length) toast(`🏳 Cut off and surrounded, ${say(got)} ${Object.values(got).reduce((a, b) => a + b, 0) === 1 ? 'gives' : 'give'} up: the land is yours.`);
+  if (Object.keys(lost).length) toast(`⚠ Cut off and surrounded, your pockets fall: ${Object.entries(lost).map(([k, v]) => `${v} tile${v === 1 ? '' : 's'} to ${k}`).join(', ')}.`);
+}
 // Your mortars pick their own targets: the buildings of nations at war with you, weapons and defenses first,
 // then everything else, and settlements last (never ruins). They hold fire below the iron reserve.
 function yourMortars() {
@@ -619,6 +708,7 @@ function fireMissile(tx, ty) {
 function removeBuilding(i) {
   const b = buildingAt(i);
   if (!b) return;
+  pocketNote(i);                                   // (1.62) a pocket it was keeping may give up now
   building[i] = 0;
   game.buildings.splice(game.buildings.indexOf(b), 1);
   bldVer++;
