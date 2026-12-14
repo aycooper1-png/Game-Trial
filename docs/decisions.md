@@ -2073,3 +2073,6 @@ destroy a nation"; "sometimes it'll be a cannon is all that's left of a nation a
   too, however small it was. Now only a nation of **150+ tiles (AI's number)**, at war with nobody, and only across water.
 - **The cannon:** not reproduced; a nation dies when its last tile goes, so it most likely held a tile or two hidden
   under a building or in a corner; the fixes above make those go.
+Answer (owner, 2026-12-13): **"It should keep my rule, otherwise implement the changes. Call it: THE YOSSI UPDATE"**: the
+1.62 pocket rule stays (at most 60 tiles, nothing built, no troops of its side); surrounded land with a town or anything
+built is not annexed. The fixes above stand; 1.64.1 is named **THE YOSSI UPDATE** in the update log.

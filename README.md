@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.64.1**, build v123).
+stand. It was checked against the code on 2026-12-03 (game version **1.64.1**, build v124).
 
 **Every link**
 
@@ -44,8 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.64.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-13, 1.64.1 / build v123)**
-- **1.64.1:** a friend's notes (Yossi): Moon farms, nations leaving wars you press, troops going home early, pockets shut in together, far colonies of remnants. Asked the owner whether land surrounded without a town should be annexed (bigger than the pocket rule).
+**Where things stand (2026-12-13, 1.64.1 / build v124)**
+- **1.64.1:** a friend's notes (Yossi): Moon farms, nations leaving wars you press, troops going home early, pockets shut in together, far colonies of remnants. Named THE YOSSI UPDATE (owner); the pocket rule stays as it was (owner: "keep my rule").
 - **Parked:** simpler diplomacy and trade (the before-and-after ideas) went to the brainstorm page at the owner's word; nothing built.
 - **1.64:** the mega farm (owner, after a preview page): with Electronics, a mechanized farm upgrades to fields in an 11 x 11 square at 4.5x per field, for a lot of wood.
 - **1.63:** when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B").
