@@ -9,7 +9,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 3 | `js/02-helpers-sprites.js` | 1745 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 461 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
-| 6 | `js/05-nations.js` | 940 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
+| 6 | `js/05-nations.js` | 947 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 797 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
@@ -17,8 +17,8 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 11 | `js/10-logistics-imports.js` | 797 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 326 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 397 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
-| 14 | `js/13-expand-military-walls.js` | 1300 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
-| 15 | `js/14-fleet-porters.js` | 1404 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
+| 14 | `js/13-expand-military-walls.js` | 1332 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
+| 15 | `js/14-fleet-porters.js` | 1420 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 17 | `js/16-tick-save.js` | 687 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
@@ -27,7 +27,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 21 | `js/20-worlds.js` | 532 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1710 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 23 | `js/22-input-camera.js` | 634 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
-| 24 | `js/23-hud-menus-cards.js` | 477 | The HUD: icons, Build and Command modes, the build menu, building cards. |
+| 24 | `js/23-hud-menus-cards.js` | 478 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 181 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 182 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -132,13 +132,13 @@ Computer nations: claiming land, settling, arming; game modes; peace, alliances,
 - line 73: (1.58, owner 2026-12-11) the dumb nations
 - line 158: AI nations, v2: they claim land, found settlements, arm themselves and guard their borders
 - line 239: game modes: how the other nations play
-- line 544: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
-- line 546: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
-- line 799: offers: a nation comes to you
+- line 547: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
+- line 549: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
+- line 806: offers: a nation comes to you
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 243 · `MODE` 250 · `modeName` 251 · `engage` 253 · `murderStart` 254 · `setGameMode` 255 · `modePicker` 267 · `provoke` 273 · `aiPeaceScore` 285 · `aiPeace` 289 · `aiAlly` 297 · `aiCompBoost` 316 · `aiResearch` 317 · `aiUnitCap` 332 · `aiTrain` 333 · `yourStrength` 340 · `aiThink` 341 · `touchesYou` 455 · `defenders` 464 · `takeDefenders` 467 · `stepRaid` 472 · `aiFire` 520 · `aiBorders` 549 · `aiGap` 549 · `pairKey` 550 · `scanAiBorders` 552 · `aiReach` 582 · `gapOf` 583 · `canReach` 584 · `borders` 585 · `news` 587 · `cares` 592 · `aiSeize` 594 · `aiBattles` 604 · `opParts` 645 · `opTarget` 671 · `driftOpinions` 676 · `aiRelations` 685 · `dumbPair` 750 · `aiOverseas` 778 · `offerTo` 800 · `resWord` 807 · `aiOffers` 808 · `stepNationsWorld` 927
+`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 243 · `MODE` 250 · `modeName` 251 · `engage` 253 · `murderStart` 254 · `setGameMode` 255 · `modePicker` 267 · `provoke` 273 · `aiPeaceScore` 285 · `aiPeace` 289 · `aiAlly` 297 · `aiCompBoost` 316 · `aiResearch` 317 · `aiUnitCap` 332 · `aiTrain` 333 · `yourStrength` 340 · `PRESS_KEEP` 341 · `aiThink` 342 · `touchesYou` 458 · `defenders` 467 · `takeDefenders` 470 · `stepRaid` 475 · `aiFire` 523 · `aiBorders` 552 · `aiGap` 552 · `pairKey` 553 · `scanAiBorders` 555 · `aiReach` 585 · `gapOf` 586 · `canReach` 587 · `borders` 588 · `news` 590 · `cares` 595 · `aiSeize` 597 · `aiBattles` 607 · `opParts` 648 · `opTarget` 674 · `driftOpinions` 679 · `aiRelations` 688 · `dumbPair` 753 · `OVERSEAS_MIN` 780 · `aiOverseas` 782 · `offerTo` 807 · `resWord` 814 · `aiOffers` 815 · `stepNationsWorld` 934
 
 ## 7. `js/06-diplomacy.js`
 
@@ -273,15 +273,15 @@ Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, 
 - line 464: the fighting withdrawal (Artificial Intelligence): ranged troops back away while they shoot
 - line 506: weapons: mortars (short range, quick) and missile silos (long range, slow, powered)
 - line 550: (1.62) cut-off pockets of land
-- line 858: walls, part 2: every stretch between two fortresses has its own health. Joined stretches are one wall for
-- line 931: mending
-- line 1034: upgrades: bought for the whole wall at once (only the stretches that don't have it yet pay)
-- line 1119: drawing: cracks, breaches, steel, guns
-- line 1214: the wall's card: click anywhere on a wall
+- line 890: walls, part 2: every stretch between two fortresses has its own health. Joined stretches are one wall for
+- line 963: mending
+- line 1066: upgrades: bought for the whole wall at once (only the stretches that don't have it yet pay)
+- line 1151: drawing: cracks, breaches, steel, guns
+- line 1246: the wall's card: click anywhere on a wall
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/13-expand-military-walls.js`: `pushId` 8 · `sendFrom` 10 · `startPush` 12 · `stepPush` 25 · `borderTileOf` 73 · `launchExpedition` 88 · `takeWheel` 154 · `nextVehicle` 160 · `canDriveOn` 168 · `stepExpedition` 171 · `driveStep` 181 · `settleSite` 217 · `settleExpedition` 230 · `arrive` 246 · `tileDist` 280 · `garrisons` 286 · `unitsIn` 287 · `totalUnits` 288 · `armyRoute` 297 · `garrisonsOf` 347 · `transferTroops` 348 · `arriveTroops` 374 · `stepTroopFlights` 390 · `drawTroopFlights` 406 · `showTransfer` 416 · `GUN_RANGE` 437 · `gunRange` 438 · `gunTechs` 439 · `gunMult` 440 · `techOfTile` 441 · `turretRange` 442 · `shellRange` 443 · `rangeEdge` 445 · `unitStats` 446 · `techFactor` 458 · `garrisonCap` 463 · `FALLBACK` 467 · `canFallBack` 468 · `fallBack` 469 · `setFallBack` 480 · `endAttack` 487 · `weaponOf` 507 · `weaponsOf` 508 · `silosOf` 509 · `setAiming` 510 · `pickWeapon` 517 · `tryIntercept` 524 · `POCKET` 558 · `pocketT` 561 · `pocketQ` 561 · `pocketNote` 562 · `pocketPairs` 565 · `pocketPeace` 566 · `pocketStep` 567 · `yourMortars` 647 · `gunStep` 673 · `launchShot` 694 · `fireMissile` 698 · `removeBuilding` 714 · `everyone` 749 · `loseSettlement` 753 · `explode` 758 · `BLAST` 822 · `blastFlush` 823 · `floatText` 832 · `nukeFallout` 835 · `wkey` 863 · `WALL_TECH` 864 · `wallTech` 865 · `wallDefTech` 866 · `WALLUP` 867 · `wallMax` 872 · `fortWalls` 873 · `fortHas` 874 · `fortMax` 875 · `stateOf` 876 · `wallState` 877 · `fortState` 878 · `STATE_WORD` 879 · `wallGroupOf` 881 · `damageWall` 886 · `damageFort` 898 · `wallAtTile` 906 · `siegeWalls` 912 · `wallsAfterWar` 924 · `repKey` 932 · `repairTargets` 933 · `isRuinedWater` 939 · `repNeed` 940 · `repStock` 941 · `carryEach` 942 · `atWarNow` 943 · `threatNear` 944 · `repTimer` 945 · `stepRepairs` 946 · `crewArrives` 988 · `repairHaulJob` 1006 · `mendArrive` 1022 · `upgradeCost` 1035 · `buyWallUpgrade` 1046 · `fortGuns` 1057 · `wallAA` 1073 · `segCross` 1096 · `ironWallCross` 1102 · `ironWallStep` 1110 · `drawWallLine` 1120 · `drawWallFx` 1160 · `showWallCard` 1215 · `wallNear` 1241 · `fortPick` 1255 · `wallHint` 1272 · `cancelWall` 1282 · `colonyHint` 1284 · `fortNear` 1294
+`js/13-expand-military-walls.js`: `pushId` 8 · `sendFrom` 10 · `startPush` 12 · `stepPush` 25 · `borderTileOf` 73 · `launchExpedition` 88 · `takeWheel` 154 · `nextVehicle` 160 · `canDriveOn` 168 · `stepExpedition` 171 · `driveStep` 181 · `settleSite` 217 · `settleExpedition` 230 · `arrive` 246 · `tileDist` 280 · `garrisons` 286 · `unitsIn` 287 · `totalUnits` 288 · `armyRoute` 297 · `garrisonsOf` 347 · `transferTroops` 348 · `arriveTroops` 374 · `stepTroopFlights` 390 · `drawTroopFlights` 406 · `showTransfer` 416 · `GUN_RANGE` 437 · `gunRange` 438 · `gunTechs` 439 · `gunMult` 440 · `techOfTile` 441 · `turretRange` 442 · `shellRange` 443 · `rangeEdge` 445 · `unitStats` 446 · `techFactor` 458 · `garrisonCap` 463 · `FALLBACK` 467 · `canFallBack` 468 · `fallBack` 469 · `setFallBack` 480 · `endAttack` 487 · `weaponOf` 507 · `weaponsOf` 508 · `silosOf` 509 · `setAiming` 510 · `pickWeapon` 517 · `tryIntercept` 524 · `POCKET` 558 · `pocketT` 561 · `pocketQ` 561 · `pocketNote` 562 · `pocketPairs` 565 · `pocketPeace` 566 · `pocketStep` 567 · `yourMortars` 679 · `gunStep` 705 · `launchShot` 726 · `fireMissile` 730 · `removeBuilding` 746 · `everyone` 781 · `loseSettlement` 785 · `explode` 790 · `BLAST` 854 · `blastFlush` 855 · `floatText` 864 · `nukeFallout` 867 · `wkey` 895 · `WALL_TECH` 896 · `wallTech` 897 · `wallDefTech` 898 · `WALLUP` 899 · `wallMax` 904 · `fortWalls` 905 · `fortHas` 906 · `fortMax` 907 · `stateOf` 908 · `wallState` 909 · `fortState` 910 · `STATE_WORD` 911 · `wallGroupOf` 913 · `damageWall` 918 · `damageFort` 930 · `wallAtTile` 938 · `siegeWalls` 944 · `wallsAfterWar` 956 · `repKey` 964 · `repairTargets` 965 · `isRuinedWater` 971 · `repNeed` 972 · `repStock` 973 · `carryEach` 974 · `atWarNow` 975 · `threatNear` 976 · `repTimer` 977 · `stepRepairs` 978 · `crewArrives` 1020 · `repairHaulJob` 1038 · `mendArrive` 1054 · `upgradeCost` 1067 · `buyWallUpgrade` 1078 · `fortGuns` 1089 · `wallAA` 1105 · `segCross` 1128 · `ironWallCross` 1134 · `ironWallStep` 1142 · `drawWallLine` 1152 · `drawWallFx` 1192 · `showWallCard` 1247 · `wallNear` 1273 · `fortPick` 1287 · `wallHint` 1304 · `cancelWall` 1314 · `colonyHint` 1316 · `fortNear` 1326
 
 ## 15. `js/14-fleet-porters.js`
 
@@ -295,7 +295,7 @@ The fleet: haulers, boats, trains and planes; Request porter; Request boat (trai
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `carNextJob` 126 · `siteHaul` 245 · `helpersFor` 252 · `takeUpTo` 253 · `siteCheck` 259 · `siteArrived` 264 · `carArrive` 266 · `trainTier` 446 · `carRefit` 459 · `atHub` 469 · `tileOf` 505 · `stationNearSettlement` 506 · `viaLink` 511 · `loadSpeed` 567 · `LANE` 570 · `roadCap` 571 · `jam` 572 · `stepTraffic` 573 · `CAR_THINK_MS` 588 · `stepCars` 589 · `dropCarJob` 632 · `startDelivery` 647 · `carNeed` 654 · `buyVehicle` 659 · `carWord` 694 · `PORTER_WAY` 695 · `porterHop` 697 · `porterChoose` 713 · `porterPick` 733 · `PORTER_BY` 758 · `askPorter` 760 · `requestPorter` 775 · `porterGo` 785 · `porterArrive` 808 · `HUB_LINK` 835 · `VESSEL_WORD` 836 · `railNet` 838 · `vesselPlan` 844 · `requestVessel` 860 · `porterLands` 871 · `fleetSummary` 879 · `costText` 890 · `multCost` 891 · `orderUpgrade` 892 · `moveAlong` 899 · `sendArmy` 915 · `stepArmy` 921 · `armyArrives` 927 · `transferTimer` 938 · `militaryTick` 939 · `garRouteMemo` 982 · `garRouteSig` 983 · `graphSig` 986 · `garrisonRoute` 999 · `nationStats` 1010 · `frontWith` 1015 · `attackId` 1029 · `strikeReach` 1031 · `strikePlan` 1039 · `waterBetween` 1068 · `seaCrossing` 1076 · `launchAttack` 1099 · `stepAttack` 1151 · `defendTimer` 1223 · `autoDefend` 1224 · `WALL_OUT` 1304 · `beyondWall` 1305 · `wallGroups` 1355 · `wallTimer` 1363 · `wallGarrisons` 1364 · `nearestFrontierOwned` 1398
+`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `carNextJob` 126 · `siteHaul` 245 · `helpersFor` 252 · `takeUpTo` 253 · `siteCheck` 259 · `siteArrived` 264 · `carArrive` 266 · `trainTier` 446 · `carRefit` 459 · `atHub` 469 · `tileOf` 505 · `stationNearSettlement` 506 · `viaLink` 511 · `loadSpeed` 567 · `LANE` 570 · `roadCap` 571 · `jam` 572 · `stepTraffic` 573 · `CAR_THINK_MS` 588 · `stepCars` 589 · `dropCarJob` 632 · `startDelivery` 647 · `carNeed` 654 · `buyVehicle` 659 · `carWord` 694 · `PORTER_WAY` 695 · `porterHop` 697 · `porterChoose` 713 · `porterPick` 733 · `PORTER_BY` 758 · `askPorter` 760 · `requestPorter` 775 · `porterGo` 785 · `porterArrive` 808 · `HUB_LINK` 835 · `VESSEL_WORD` 836 · `railNet` 838 · `vesselPlan` 844 · `requestVessel` 860 · `porterLands` 871 · `fleetSummary` 879 · `costText` 890 · `multCost` 891 · `orderUpgrade` 892 · `moveAlong` 899 · `sendArmy` 915 · `stepArmy` 921 · `armyArrives` 927 · `transferTimer` 938 · `militaryTick` 939 · `garRouteMemo` 982 · `garRouteSig` 983 · `graphSig` 986 · `garrisonRoute` 999 · `nationStats` 1010 · `frontWith` 1015 · `attackId` 1029 · `strikeReach` 1031 · `strikePlan` 1039 · `waterBetween` 1068 · `seaCrossing` 1076 · `launchAttack` 1099 · `ATTACK_MOVE` 1150 · `stepAttack` 1153 · `defendTimer` 1239 · `autoDefend` 1240 · `WALL_OUT` 1320 · `beyondWall` 1321 · `wallGroups` 1371 · `wallTimer` 1379 · `wallGarrisons` 1380 · `nearestFrontierOwned` 1414
 
 ## 16. `js/15-raze.js`
 
@@ -462,12 +462,12 @@ The HUD: icons, Build and Command modes, the build menu, building cards.
 - line 6: HUD
 - line 106: modes: Build (place buildings) and Command (expand, attack, expeditions, fire)
 - line 207: the build menu: research in progress, and every building (locked ones show the tech they need)
-- line 382: one of your buildings: tap it (in Command mode) to see it and act on it
-- line 444: 1.55 (owner, 2026-12-10): the ☰ menu (the game itself), Next domain and Home beside it, Strike
+- line 383: one of your buildings: tap it (in Command mode) to see it and act on it
+- line 445: 1.55 (owner, 2026-12-10): the ☰ menu (the game itself), Next domain and Home beside it, Strike
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 107 · `setCmd` 112 · `setTool` 121 · `confirmGhost` 150 · `domainCount` 162 · `shortLine` 168 · `updateConfirm` 178 · `buildOpen` 208 · `cmdOpen` 208 · `toggleBuildMenu` 209 · `toggleCmdMenu` 217 · `researchHtml` 223 · `bmKind` 241 · `BM_ICON` 242 · `bmTypes` 261 · `bmFilterRow` 272 · `renderBuildMenu` 285 · `updateCmdMenu` 343 · `roadTouch` 385 · `y` 385 · `isConnected` 386 · `roadStop` 388 · `connectPlan` 399 · `connectToRoad` 428 · `gmOpen` 445 · `toggleGameMenu` 446 · `updateGameMenu` 452 · `placeMapNav` 459 · `strikeChoice` 464
+`js/23-hud-menus-cards.js`: `iconFill` 8 · `CATEGORIES` 11 · `costHtml` 12 · `setAutoDefend` 15 · `setRecruit` 16 · `setWarhead` 17 · `shuttleUnload` 19 · `aiSet` 26 · `initUI` 34 · `setMode` 107 · `setCmd` 112 · `setTool` 121 · `confirmGhost` 150 · `domainCount` 162 · `shortLine` 168 · `updateConfirm` 178 · `buildOpen` 208 · `cmdOpen` 208 · `toggleBuildMenu` 209 · `toggleCmdMenu` 217 · `researchHtml` 223 · `bmKind` 241 · `BM_ICON` 242 · `bmTypes` 261 · `bmFilterRow` 273 · `renderBuildMenu` 286 · `updateCmdMenu` 344 · `roadTouch` 386 · `y` 386 · `isConnected` 387 · `roadStop` 389 · `connectPlan` 400 · `connectToRoad` 429 · `gmOpen` 446 · `toggleGameMenu` 447 · `updateGameMenu` 453 · `placeMapNav` 460 · `strikeChoice` 465
 
 ## 25. `js/24-computing-cais.js`
 
@@ -781,7 +781,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 139 · `SEEN_KEY` 140 · `updateIdx` 142 · `isTweak` 148 · `showUpdateLog` 161 · `updateNotice` 168
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 140 · `SEEN_KEY` 141 · `updateIdx` 143 · `isTweak` 149 · `showUpdateLog` 162 · `updateNotice` 169
 
 ## 45. `js/44-relay.js`
 

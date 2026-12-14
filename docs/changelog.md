@@ -4,6 +4,17 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.64.1 (v123, 2026-12-13): wars you finish (a friend's notes)
+- Farms on the Moon and Aries: the Build menu offers the mechanized farm again while a territory hasn't the mega farm's
+  400 wood (since 1.64 it offered only the mega farm).
+- A beaten nation no longer "stops fighting you" by itself while you are attacking it, or for 3 minutes after your last
+  attack; it can still ask for peace, and you can say no. This was also why troops left one nation when you attacked another.
+- When an attack runs out of enemy land where it is, the troops march on to the nearest land of that nation still
+  touching yours (up to 40 tiles away) instead of going home and leaving stragglers.
+- Small pockets shut in together now give up too: two enemies' pockets side by side, or a pocket beside a patch of free
+  land that is itself shut in (corners by the sea). The old rules still apply (at most 60 tiles, nothing built).
+- A nation down to a remnant (under 150 tiles) or at war no longer founds colonies, and colonies really go overseas.
+
 ## 1.64 (v122, 2026-12-13): mega farms
 - With Electronics, a mechanized farm can be upgraded to a **mega farm** (tap it, or Upgrade all). Its fields spread out
   into a square 11 tiles wide (up to 120 fields, against about 28), and each field gives 4.5x the wheat (the mechanized

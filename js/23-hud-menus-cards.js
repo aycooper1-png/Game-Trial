@@ -265,6 +265,7 @@ function bmTypes() {
   for (const t of open) {
     const d = CFG.buildings[t], f = d.from;
     if (d.use && spare < d.use) continue;          // short of power: the basic ones stay
+    if (d.keep && C && (C.res[d.keep] || 0) < (d.cost[d.keep] || 0)) continue;   // (1.64.1) short of its wood (the Moon, Aries): the one before stays
     for (const x of (Array.isArray(f) ? f : f ? [f] : [])) replaced.add(x);
   }
   return open.filter(t => !replaced.has(t));

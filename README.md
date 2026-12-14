@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.64**, build v122).
+stand. It was checked against the code on 2026-12-03 (game version **1.64.1**, build v123).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.64**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-13, 1.64 / build v122)**
+**Where things stand (2026-12-13, 1.64.1 / build v123)**
+- **1.64.1:** a friend's notes (Yossi): Moon farms, nations leaving wars you press, troops going home early, pockets shut in together, far colonies of remnants. Asked the owner whether land surrounded without a town should be annexed (bigger than the pocket rule).
 - **Parked:** simpler diplomacy and trade (the before-and-after ideas) went to the brainstorm page at the owner's word; nothing built.
 - **1.64:** the mega farm (owner, after a preview page): with Electronics, a mechanized farm upgrades to fields in an 11 x 11 square at 4.5x per field, for a lot of wood.
 - **1.63:** when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B").
@@ -99,6 +100,7 @@ change was shown before and after first, in three drafts.
 - **Tapping the map does the obvious thing:** free land expands, the haze explores, a nation at peace opens diplomacy,
   a nation at war offers **⚔ Attack / 💬 Talk** where you tapped (after Attack, taps on that nation attack straight away
   for 20 seconds). Holding a finger down still sends an expedition.
+- **Finishing a war** (1.64.1): a beaten nation can't walk out of a war while you are attacking it (or for 3 minutes after); it may ask for peace. An attack that runs out of enemy land where it is marches on to that nation's nearest land touching yours (up to 40 tiles).
 - **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with nothing built on it and none of their troops in it, gives up and becomes yours by itself. Pockets left from an earlier war count again as soon as a new war with that nation starts (1.62.1). When a war ends, the peace hands its pockets over too (1.63). Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
 - **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
   **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.

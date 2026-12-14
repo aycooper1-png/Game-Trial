@@ -1142,10 +1142,12 @@ function launchAttack(n, tx, ty) {
   at.start = at.coming;
   if (sea) [at.lx, at.ly] = tileCenter(sea.land);
   game.attacks.push(at);
+  n.hitAt = game.time;
   provoke(n);
   toast(`${at.coming} ${unitStats().type.name} march on ${n.full}${far ? `, ${Math.round(plan.gap)} tiles past your border` : ''}. They attack as they arrive.`);
   return true;
 }
+const ATTACK_MOVE = 40;   // (1.64.1, AI's number) how far the troops of an attack look for more of the nation's land when the front runs out
 // one attack: your units at the front fight the nation's troops, and take its land as they win.
 // Lanchester-style: each side kills in proportion to the units in the fight, its attack and the other's toughness.
 function stepAttack(at, dt) {
@@ -1215,7 +1217,21 @@ function stepAttack(at, dt) {
     if (at.units < 0.5 || at.work < 1) break;
   }
   if (at.units < 0.5) at.units = 0;
-  if (!cands.some(c => aiOf[c.i] === n.id + 1) && !raid) at.done = true;   // nothing of theirs left to take here
+  if (!at.defend && at.units >= 0.5) n.hitAt = game.time;
+  if (!cands.some(c => aiOf[c.i] === n.id + 1) && !raid) {   // nothing of theirs left to take here
+    // (1.64.1) the troops move on to the nearest land of theirs still touching yours (within ATTACK_MOVE tiles), marching
+    // there first, rather than go home and leave the stragglers (a friend's game)
+    if (!at.defend && at.units >= 0.5) {
+      let best = -1, bd = ATTACK_MOVE * ATTACK_MOVE;
+      for (const i of frontier) {
+        if (aiOf[i] !== n.id + 1 || owner[i]) continue;
+        const dx = i % W + 0.5 - at.lx, dy = ((i / W) | 0) + 0.5 - at.ly, d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; best = i; }
+      }
+      if (best >= 0) { at.lx = at.tx = best % W + 0.5; at.ly = at.ty = ((best / W) | 0) + 0.5; at.work = Math.min(at.work, 0) - Math.sqrt(bd) * 0.15; return; }
+    }
+    at.done = true;
+  }
 }
 // Your forts answer invasions: every second, each wave of invaders that your troops aren't yet matching draws
 // troops out of the forts (bases too, if need be): the wave pressing hardest first, and from the invaded domain's

@@ -112,6 +112,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
 - **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
+- **1.64.1:** `keep` on a building (`bmTypes` keeps the one before while the active territory holds less of that good than
+  its cost); `PRESS_KEEP` and `n.hitAt` (set by `launchAttack` and `stepAttack`; `aiThink`'s peace rules check it);
+  `ATTACK_MOVE` (`stepAttack` moves `at.lx/ly/tx/ty` to the nation's nearest `frontier` tile); `pocketStep`'s `cluster`
+  (with `pocketSeen2`, `pocketQ2`, `pocketScan2`); `OVERSEAS_MIN` and `waterBetween` in `aiOverseas`.
 - **The mega farm (1.64):** `CFG.buildings.farm4` (`from: 'farm3'`, `tech: 'electronics'`, `farm: 4.5`, `sq: 5`; `BLD_CODE` 73,
   `SHAPES.farm4` = the mechanized farm's drawing plus a GPS mast). `sq` makes a farm's fields and harvest a square:
   `squareOf(S)`, `sqOf(type)`, `fieldOffs(type)` (where a farm sows: the square, else `CFG.wheat.radius`), `harvOffs(type)`

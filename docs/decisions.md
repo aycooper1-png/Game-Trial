@@ -2043,3 +2043,33 @@ harvested by it (*AI's*: otherwise a farm standing nearer took some). Upgraded f
 time, as new farms do. In the Build menu it replaces the mechanized farm (the 1.59 rule) and Upgrade all reaches it. The
 computer nations build no farms, so nothing changes for them. "Each upgrade" was read as the mega farm upgrade; the
 earlier farm upgrades keep their costs.
+
+## A friend's notes after more play (2026-12-13, 1.64.1)
+The owner sent a friend's (Yossi's) notes and asked to sort the real bugs from the critiques and solve them. His notes:
+other worlds: "just making a farm on the moon is 400 wood", Mars too; "in wars there's random moments of peace when I'm
+trying to conquer someone … they just become peaceful for no reason as soon as you pause your attacks"; "it doesn't let
+you attack multiple empires at once … the troops pull out of the other territory"; "the soldiers will just decide to
+leave some undefended spots alone. I'm not sure if you'd like the idea of any land you surround without a city inside
+gets annexed"; "nations that are barely alive will have random spots on the map that their original land wasn't even
+connected to"; "tiny spots in corners bordering the ocean that are too small to see"; "an exception to the rule with
+small spots automatically surrendering … if two nations have tiny spots that share a border"; "very hard to completely
+destroy a nation"; "sometimes it'll be a cannon is all that's left of a nation and it doesn't even have land but it's still alive".
+*Found (AI) and fixed:*
+- **Moon farm (bug, from 1.64):** the Build menu listed only the best farm, the mega farm (400 wood), on worlds without
+  wood. Now the version before stays listed while the territory holds less than the mega farm's wood (`keep: 'wood'`).
+- **Random peace, and troops leaving one nation when attacking another (bug):** a beaten nation (few troops, no raid in
+  3 minutes) left the war by itself at 2% a check, and a grey nation's war fizzled after 3–6 minutes, even while you were
+  attacking it; the attack was then called off and its troops went home. Now neither happens while you have an attack on
+  that nation or for **3 minutes after (AI's number)**; real nations can still ask for peace (you may refuse).
+- **Troops leaving stragglers (critique):** an attack ended once no land of that nation touched yours within 14 tiles of
+  the front. Now it marches on to the nation's nearest land touching yours within **40 tiles (AI's number)**, the march
+  taking time. *His idea of annexing any surrounded land without a city was asked of the owner (it goes beyond the owner's
+  1.62 rule: at most 60 tiles, nothing built).*
+- **Pockets (bug):** a pocket touching two sides, or touching free land, never counted. Now a group shut in together
+  inside one side (two enemies' pockets side by side, or with shut-in free land such as a corner by the sea), at most 60
+  tiles and nothing built, counts as one pocket: each side in it at war with the side round it gives up its tiles (free
+  land stays free).
+- **Far spots of dying nations (bug):** a boxed-in nation founded "overseas" colonies anywhere within 260 tiles, by land
+  too, however small it was. Now only a nation of **150+ tiles (AI's number)**, at war with nobody, and only across water.
+- **The cannon:** not reproduced; a nation dies when its last tile goes, so it most likely held a tile or two hidden
+  under a building or in a corner; the fixes above make those go.

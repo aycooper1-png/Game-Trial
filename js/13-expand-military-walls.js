@@ -558,7 +558,7 @@ function tryIntercept(m) {
 const POCKET = { most: 60, every: 5 };
 // Only land near tiles that changed hands is looked at (pocketNote, from claim, aiTake and aiSeize): a pocket is always
 // made by a change beside it. The first check after a load looks at the whole map once.
-let pocketT = 0, pocketQ = null, pocketSeen = null, pocketScan = 0, pocketAll = true, pocketRecent = [];
+let pocketT = 0, pocketQ = null, pocketSeen = null, pocketScan = 0, pocketQ2 = null, pocketSeen2 = null, pocketScan2 = 0, pocketAll = true, pocketRecent = [];
 function pocketNote(i) { if (pocketRecent.length < 50000) pocketRecent.push(i); }
 // (1.63, owner: "b") when a war ends, the peace hands over the pockets it cut off: the next check looks over the whole
 // map once more and treats the two sides as still at war (sides: 0 = you, k = nation k - 1)
@@ -579,7 +579,8 @@ function pocketStep(dt) {
   if (!warring.some(x => x)) return;
   const human = k => k > 0 && !!game.nations[k - 1].human;
   const foes = (a, b) => a !== b && !human(a) && !human(b) && (pairs.has(a < b ? a + ':' + b : b + ':' + a) || (a === 0 ? !!game.nations[b - 1].hostile : b === 0 ? !!game.nations[a - 1].hostile : atWar(a - 1, b - 1)));
-  if (!pocketSeen) { pocketSeen = new Uint32Array(N); pocketQ = new Int32Array(N); }
+  if (!pocketSeen || pocketSeen.length !== N) { pocketSeen = new Uint32Array(N); pocketQ = new Int32Array(N); pocketSeen2 = new Uint32Array(N); pocketQ2 = new Int32Array(N); }
+  const seen2 = pocketSeen2, C2 = pocketQ2;
   const seen = pocketSeen, Q = pocketQ, stamp = ++pocketScan, most = POCKET.most;
   const all = pocketAll; pocketAll = false;
   const found = [];
@@ -588,7 +589,8 @@ function pocketStep(dt) {
   const look = i0 => {
     const s0 = owner[i0] ? 0 : aiOf[i0] ? aiOf[i0] : -1;
     if (s0 < 0 || !warring[s0] || seen[i0] === stamp) return;
-    let head = 0, tail = 0, ring = -2, built = false;
+    nbs.length = 0;
+    let head = 0, tail = 0, ring = -2, built = false, mixed = false;
     Q[tail++] = i0; seen[i0] = stamp;
     while (head < tail) {
       if (!all && tail > most) return;             // too big to be a pocket
@@ -600,13 +602,43 @@ function pocketStep(dt) {
         else if (d === 2) { j = i + W; if (j >= N) continue; } else { j = i - W; if (j < 0) continue; }
         const sj = owner[j] ? 0 : aiOf[j] ? aiOf[j] : -1;
         if (sj === s0) { if (seen[j] !== stamp) { seen[j] = stamp; Q[tail++] = j; } continue; }
+        if (sj >= 0 && nbs.length < 6 && !nbs.includes(sj)) nbs.push(sj);
         if (ring === -1) continue;
-        if (sj < 0) { if (isLand(j)) ring = -1; continue; }     // free land beside it: not cut off (the sea is fine)
-        if (ring === -2) ring = sj; else if (ring !== sj) ring = -1;   // two neighbours: not wholly surrounded by one
+        if (sj < 0) { if (isLand(j)) { ring = -1; mixed = true; } continue; }   // free land beside it: not cut off by itself (the sea is fine)
+        if (ring === -2) ring = sj; else if (ring !== sj) { ring = -1; mixed = true; }   // two neighbours: not wholly surrounded by one
       }
     }
-    if (tail > most || built || ring < 0 || !foes(s0, ring)) return;
-    found.push({ from: s0, to: ring, tiles: Array.from(Q.subarray(0, tail)) });
+    if (tail > most || built) return;
+    if (ring >= 0) { if (foes(s0, ring)) found.push({ from: s0, to: ring, tiles: Array.from(Q.subarray(0, tail)) }); return; }
+    if (mixed) for (const R of nbs) if (cluster(i0, R)) return;
+  };
+  // (1.64.1) a small piece of land shut in together with others: two enemies' pockets side by side, or a pocket beside a
+  // patch of free land that is itself shut in (a corner by the sea), all inside one side R. The whole group (at most
+  // POCKET.most tiles, nothing built) counts as one pocket; each side in it at war with R gives up its tiles to R.
+  const nbs = [];
+  const cluster = (i0, R) => {
+    const st = ++pocketScan2;
+    let head = 0, tail = 0;
+    C2[tail++] = i0; seen2[i0] = st;
+    while (head < tail) {
+      if (tail > most) return false;
+      const i = C2[head++], x = i % W;
+      if (building[i] || NET[i]) return false;
+      for (let d = 0; d < 4; d++) {
+        let j;
+        if (d === 0) { if (x === W - 1) continue; j = i + 1; } else if (d === 1) { if (x === 0) continue; j = i - 1; }
+        else if (d === 2) { j = i + W; if (j >= N) continue; } else { j = i - W; if (j < 0) continue; }
+        if (seen2[j] === st) continue;
+        const sj = owner[j] ? 0 : aiOf[j] ? aiOf[j] : -1;
+        if (sj === R || (sj < 0 && !isLand(j))) continue;   // the side round it, or the sea
+        seen2[j] = st; C2[tail++] = j;
+      }
+    }
+    const by = {};
+    for (let k = 0; k < tail; k++) { const t = C2[k], sk = owner[t] ? 0 : aiOf[t] ? aiOf[t] : -1; seen[t] = stamp; if (sk >= 0 && foes(sk, R)) (by[sk] = by[sk] || []).push(t); }
+    let any = false;
+    for (const k in by) { found.push({ from: +k, to: R, tiles: by[k] }); any = true; }
+    return any;
   };
   if (all) { for (let i = 0; i < N; i++) look(i); }
   else for (const c of recent) { const x = c % W, y = (c / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inb(x + dx, y + dy)) look(idx(x + dx, y + dy)); }

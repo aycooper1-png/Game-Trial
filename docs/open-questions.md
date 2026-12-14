@@ -36,6 +36,9 @@ The galaxy preview's About panel also lists questions; the owner answered them o
 
 ## Smaller open points recorded in the decisions
 
+- **(1.64.1) Annex surrounded land without a town?** A friend suggested that any land you surround with no settlement in
+  it be annexed (beyond the 1.62 pocket rule: at most 60 tiles, nothing built). Asked the owner 2026-12-13.
+
 - **Request porter by train:** a called hauler takes the train inside a territory whenever that is at least 20%
   quicker than the road (AI's reading). The owner approved publishing it (2026-11-26) without answering the question
   directly: confirm with them if it ever comes up (`docs/decisions.md`, Hauling and logistics).

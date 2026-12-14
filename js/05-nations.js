@@ -338,6 +338,7 @@ function aiTrain(n, dt) {
 }
 // your troops near a nation: all your garrisoned units, for an opportunist sizing you up
 const yourStrength = () => totalUnits() * unitStats().power;
+const PRESS_KEEP = 180;   // (1.64.1, AI's number) seconds after your last attack on a nation before it may leave the war by itself
 function aiThink(n) {
   if (!n.alive || !n.tiles) return;
   marksHere();                                     // another world's recount may have overwritten the shared served/worked marks
@@ -441,13 +442,15 @@ function aiThink(n) {
     }
   }
   // (1.58) a dumb nation's war fizzles out by itself after a few minutes (it can't make peace any other way)
+  // (1.64.1) a war you are pressing doesn't end on its own: not while you have an attack on them, nor for 3 minutes after
+  const pressed = game.attacks.some(a => a.nation === n.id && !a.done && !a.defend && !a.kraal) || game.time - (n.hitAt == null ? -1e9 : n.hitAt) < PRESS_KEEP;
   if (n.dumb && n.hostile) {
-    if (n.warSince == null) n.warSince = game.time;
+    if (n.warSince == null || pressed) n.warSince = game.time;
     if (!n.warLen) n.warLen = CFG.dumb.warLen[0] + Math.random() * (CFG.dumb.warLen[1] - CFG.dumb.warLen[0]);
     if (game.time - n.warSince > n.warLen && !game.raids.some(r => r.n === n.id)) { setWar('P', n.id, false); n.warLen = 0; n.warSince = null; toast(`${n.full} has lost interest in fighting you, for now.`); }
   }
   // peace: a nation that has been beaten back and hasn't attacked in a long while may calm down
-  if (n.hostile && !game.raids.some(r => r.n === n.id) && n.units < aiUnitCap(n) * 0.15 && game.time - (n.lastRaid ?? 0) > 180 && Math.random() < 0.02 && P.id !== 'warlord') {
+  if (n.hostile && !pressed && !game.raids.some(r => r.n === n.id) && n.units < aiUnitCap(n) * 0.15 && game.time - (n.lastRaid ?? 0) > 180 && Math.random() < 0.02 && P.id !== 'warlord') {
     setWar('P', n.id, false); toast(`${n.full} has stopped fighting you, for now.`);
   }
 }
@@ -774,9 +777,13 @@ function dumbPair(A, B, war, touch) {
     news(`🕊 ${A.short} and ${B.short} stop fighting`, `The war between ${A.full} and ${B.full} has fizzled out.`, cares(A) || cares(B));
   }
 }
+const OVERSEAS_MIN = 150;   // (1.64.1, AI's number) the land a nation needs before it founds colonies overseas
 // boxed in with nowhere left to grow: a nation with ships sends settlers across the water
 function aiOverseas(n) {
   if (!n.R.has('sailing') || n.people < 120 || (n.stuck || 0) < 4 || Math.random() > 0.15) return;
+  // (1.64.1) not a nation at war or down to a remnant (a friend's game: dying nations popped up far away)
+  if (n.tiles < OVERSEAS_MIN || warsOf(n.id).length) return;
+  const home = idx(clamp(Math.floor(n.lx), 0, W - 1), clamp(Math.floor(n.ly), 0, H - 1));
   let best = -1, bd = Infinity;
   for (let k = 0; k < 500; k++) {
     const t = (Math.random() * N) | 0;
@@ -786,7 +793,7 @@ function aiOverseas(n) {
     for (let dy = -8; dy <= 8 && clear; dy += 2) for (let dx = -8; dx <= 8 && clear; dx += 2) { if (!inb(x + dx, y + dy)) continue; const j = idx(x + dx, y + dy); if (owner[j] || aiOf[j]) clear = false; }
     if (!clear) continue;
     const d = Math.hypot(x - n.lx, y - n.ly);
-    if (d < bd && d < 260) { bd = d; best = t; }
+    if (d < bd && d < 260 && waterBetween(home, t)) { bd = d; best = t; }   // (1.64.1) across the water, as the news says
   }
   if (best < 0) return;
   const bx = best % W, by = (best / W) | 0;

@@ -173,6 +173,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.64.1: `r1641.mjs` (owner-dec06: the mechanized farm listed beside the mega farm when short of wood; a beaten nation
+    stays at war while pressed, leaves 3 minutes after; two enemies' pockets side by side and a pocket beside shut-in free
+    land give up; an attack whose front ran out moves on; a remnant founds no colony).
   - 1.64: `r164mega.mjs` (the owner's `fixtures/owner-dec06.txt`: a mechanized farm with Electronics upgrades to a mega
     farm, listed in the Build menu instead of the mechanized farm, in Upgrade all, costs 400 wood; its 28 fields grow to
     110 in an 11 x 11 square (corners too), all harvested by it; kept after a reload; pictures `/tmp/r164-*.png`).
