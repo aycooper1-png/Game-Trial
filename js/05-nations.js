@@ -241,7 +241,7 @@ function aiSpot(n, px, py, rad, rnd = Math.random) {
 // and defences they keep; talk: how much diplomacy they start; hate: how they feel about you; gang: how readily they
 // band together against you; aiWars: wars between nations
 const MODES = {
-  peaceful: { name: 'Peaceful', desc: 'No wars at all, for anyone. The nations still race you for land, trade and tech.', expand: 1, research: 1, think: 1, aggr: 0, army: 0.6, talk: 1, hate: 0, gang: 0, aiWars: 0, war: false },
+  peaceful: { name: 'Peaceful', desc: 'No nation ever starts a war. Only you can, and then it is a real one. The nations still race you for land, trade and tech.', expand: 1, research: 1, think: 1, aggr: 0, army: 0.6, talk: 1, hate: 0, gang: 0, aiWars: 0, war: false },
   easy:     { name: 'Easy', desc: 'Slow, mostly peaceful nations. They leave diplomacy to you, and seldom side against you in your wars.', expand: 0.55, research: 0.6, think: 0.5, aggr: 0.2, army: 0.7, talk: 0, hate: 0, gang: 0.3, aiWars: 0.5, war: true },
   normal:   { name: 'Normal', desc: 'Sensible nations that plan, trade and make some diplomacy of their own.', expand: 1, research: 1, think: 1, aggr: 1, army: 1, talk: 1, hate: 0, gang: 1, aiWars: 1, war: true },
   hard:     { name: 'Hard', desc: 'Sharp nations: they pick their moments, strike where you are weakest, deal shrewdly, and invest heavily in armies and fortresses.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.2, army: 1.5, talk: 1.5, hate: 0, gang: 1.3, aiWars: 1, war: true, smart: true },
@@ -273,7 +273,13 @@ function modePicker(title, body, then) {
 function provoke(n) {
   if (!n || n.hostile || !n.alive) return;
   vsOnProvoke(n);                                  // a peace brokered by the Vel'Shari, broken
-  if (!MODE().war) return;
+  // (1.65.2, owner) on Peaceful only you may start a war, and then it is a real one: its allies may join (warByYou lets
+  // setWar through while this runs)
+  warByYou++;
+  try { provokeWar(n); } finally { warByYou--; }
+}
+let warByYou = 0;
+function provokeWar(n) {
   breakTreaty(n);                                  // a treaty you break: everyone hears of it
   n.hostile = true; warBegins(n); n.war0.byYou = 1;   // (1.65: you started it)
   researchDid('war');                              // learning by doing (v89)
@@ -425,7 +431,7 @@ function aiThink(n) {
   }
   // at war: send a wave of troops into your land, aimed at your nearest settlement
   const ready = n.units >= Math.max(8, aiUnitCap(n) * 0.35);
-  if (n.hostile && ready && !treaty('truce', n.id) && game.time - (n.lastRaid ?? -99) >= P.raidEvery / Math.max(0.3, Math.min(1.3, M.aggr)) &&
+  if (n.hostile && ready && !treaty('truce', n.id) && game.time - (n.lastRaid ?? -99) >= P.raidEvery / Math.max(0.3, Math.min(1.3, M.war ? M.aggr : 1)) &&   // (1.65.2: a war you started on Peaceful is fought in earnest)
       !game.raids.some(r => r.n === n.id) && touching) {
     let tgt = n.warFront.values().next().value, bd = Infinity;
     for (const b of game.buildings) {

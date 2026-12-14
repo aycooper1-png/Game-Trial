@@ -9,7 +9,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 3 | `js/02-helpers-sprites.js` | 1804 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 462 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
-| 6 | `js/05-nations.js` | 948 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
+| 6 | `js/05-nations.js` | 954 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 798 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
@@ -18,7 +18,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 12 | `js/11-research.js` | 326 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 397 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1332 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
-| 15 | `js/14-fleet-porters.js` | 1420 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
+| 15 | `js/14-fleet-porters.js` | 1419 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 17 | `js/16-tick-save.js` | 693 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 185 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 186 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
@@ -133,13 +133,13 @@ Computer nations: claiming land, settling, arming; game modes; peace, alliances,
 - line 73: (1.58, owner 2026-12-11) the dumb nations
 - line 158: AI nations, v2: they claim land, found settlements, arm themselves and guard their borders
 - line 239: game modes: how the other nations play
-- line 548: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
-- line 550: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
-- line 807: offers: a nation comes to you
+- line 554: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
+- line 556: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
+- line 813: offers: a nation comes to you
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 243 · `MODE` 250 · `modeName` 251 · `engage` 253 · `murderStart` 254 · `setGameMode` 255 · `modePicker` 267 · `provoke` 273 · `aiPeaceScore` 285 · `aiPeace` 289 · `aiAlly` 297 · `aiCompBoost` 316 · `aiResearch` 317 · `aiUnitCap` 332 · `aiTrain` 333 · `yourStrength` 340 · `PRESS_KEEP` 341 · `aiThink` 342 · `touchesYou` 458 · `defenders` 467 · `takeDefenders` 470 · `stepRaid` 475 · `aiFire` 523 · `aiBorders` 553 · `aiGap` 553 · `pairKey` 554 · `scanAiBorders` 556 · `aiReach` 586 · `gapOf` 587 · `canReach` 588 · `borders` 589 · `news` 591 · `cares` 596 · `aiSeize` 598 · `aiBattles` 608 · `opParts` 649 · `opTarget` 675 · `driftOpinions` 680 · `aiRelations` 689 · `dumbPair` 754 · `OVERSEAS_MIN` 781 · `aiOverseas` 783 · `offerTo` 808 · `resWord` 815 · `aiOffers` 816 · `stepNationsWorld` 935
+`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 243 · `MODE` 250 · `modeName` 251 · `engage` 253 · `murderStart` 254 · `setGameMode` 255 · `modePicker` 267 · `provoke` 273 · `warByYou` 281 · `provokeWar` 282 · `aiPeaceScore` 291 · `aiPeace` 295 · `aiAlly` 303 · `aiCompBoost` 322 · `aiResearch` 323 · `aiUnitCap` 338 · `aiTrain` 339 · `yourStrength` 346 · `PRESS_KEEP` 347 · `aiThink` 348 · `touchesYou` 464 · `defenders` 473 · `takeDefenders` 476 · `stepRaid` 481 · `aiFire` 529 · `aiBorders` 559 · `aiGap` 559 · `pairKey` 560 · `scanAiBorders` 562 · `aiReach` 592 · `gapOf` 593 · `canReach` 594 · `borders` 595 · `news` 597 · `cares` 602 · `aiSeize` 604 · `aiBattles` 614 · `opParts` 655 · `opTarget` 681 · `driftOpinions` 686 · `aiRelations` 695 · `dumbPair` 760 · `OVERSEAS_MIN` 787 · `aiOverseas` 789 · `offerTo` 814 · `resWord` 821 · `aiOffers` 822 · `stepNationsWorld` 941
 
 ## 7. `js/06-diplomacy.js`
 
@@ -296,7 +296,7 @@ The fleet: haulers, boats, trains and planes; Request porter; Request boat (trai
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `carNextJob` 126 · `siteHaul` 245 · `helpersFor` 252 · `takeUpTo` 253 · `siteCheck` 259 · `siteArrived` 264 · `carArrive` 266 · `trainTier` 446 · `carRefit` 459 · `atHub` 469 · `tileOf` 505 · `stationNearSettlement` 506 · `viaLink` 511 · `loadSpeed` 567 · `LANE` 570 · `roadCap` 571 · `jam` 572 · `stepTraffic` 573 · `CAR_THINK_MS` 588 · `stepCars` 589 · `dropCarJob` 632 · `startDelivery` 647 · `carNeed` 654 · `buyVehicle` 659 · `carWord` 694 · `PORTER_WAY` 695 · `porterHop` 697 · `porterChoose` 713 · `porterPick` 733 · `PORTER_BY` 758 · `askPorter` 760 · `requestPorter` 775 · `porterGo` 785 · `porterArrive` 808 · `HUB_LINK` 835 · `VESSEL_WORD` 836 · `railNet` 838 · `vesselPlan` 844 · `requestVessel` 860 · `porterLands` 871 · `fleetSummary` 879 · `costText` 890 · `multCost` 891 · `orderUpgrade` 892 · `moveAlong` 899 · `sendArmy` 915 · `stepArmy` 921 · `armyArrives` 927 · `transferTimer` 938 · `militaryTick` 939 · `garRouteMemo` 982 · `garRouteSig` 983 · `graphSig` 986 · `garrisonRoute` 999 · `nationStats` 1010 · `frontWith` 1015 · `attackId` 1029 · `strikeReach` 1031 · `strikePlan` 1039 · `waterBetween` 1068 · `seaCrossing` 1076 · `launchAttack` 1099 · `ATTACK_MOVE` 1150 · `stepAttack` 1153 · `defendTimer` 1239 · `autoDefend` 1240 · `WALL_OUT` 1320 · `beyondWall` 1321 · `wallGroups` 1371 · `wallTimer` 1379 · `wallGarrisons` 1380 · `nearestFrontierOwned` 1414
+`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `carNextJob` 126 · `siteHaul` 245 · `helpersFor` 252 · `takeUpTo` 253 · `siteCheck` 259 · `siteArrived` 264 · `carArrive` 266 · `trainTier` 446 · `carRefit` 459 · `atHub` 469 · `tileOf` 505 · `stationNearSettlement` 506 · `viaLink` 511 · `loadSpeed` 567 · `LANE` 570 · `roadCap` 571 · `jam` 572 · `stepTraffic` 573 · `CAR_THINK_MS` 588 · `stepCars` 589 · `dropCarJob` 632 · `startDelivery` 647 · `carNeed` 654 · `buyVehicle` 659 · `carWord` 694 · `PORTER_WAY` 695 · `porterHop` 697 · `porterChoose` 713 · `porterPick` 733 · `PORTER_BY` 758 · `askPorter` 760 · `requestPorter` 775 · `porterGo` 785 · `porterArrive` 808 · `HUB_LINK` 835 · `VESSEL_WORD` 836 · `railNet` 838 · `vesselPlan` 844 · `requestVessel` 860 · `porterLands` 871 · `fleetSummary` 879 · `costText` 890 · `multCost` 891 · `orderUpgrade` 892 · `moveAlong` 899 · `sendArmy` 915 · `stepArmy` 921 · `armyArrives` 927 · `transferTimer` 938 · `militaryTick` 939 · `garRouteMemo` 982 · `garRouteSig` 983 · `graphSig` 986 · `garrisonRoute` 999 · `nationStats` 1010 · `frontWith` 1015 · `attackId` 1029 · `strikeReach` 1031 · `strikePlan` 1039 · `waterBetween` 1068 · `seaCrossing` 1076 · `launchAttack` 1099 · `ATTACK_MOVE` 1149 · `stepAttack` 1152 · `defendTimer` 1238 · `autoDefend` 1239 · `WALL_OUT` 1319 · `beyondWall` 1320 · `wallGroups` 1370 · `wallTimer` 1378 · `wallGarrisons` 1379 · `nearestFrontierOwned` 1413
 
 ## 16. `js/15-raze.js`
 
@@ -782,7 +782,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 143 · `SEEN_KEY` 144 · `updateIdx` 146 · `isTweak` 152 · `showUpdateLog` 165 · `updateNotice` 172
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 144 · `SEEN_KEY` 145 · `updateIdx` 147 · `isTweak` 153 · `showUpdateLog` 166 · `updateNotice` 173
 
 ## 45. `js/44-relay.js`
 
@@ -813,7 +813,7 @@ Your people: a hidden mood in each territory, and the realm's events (golden age
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/45-realm.js`: `RLM` 16 · `pickOne` 35 · `realmG` 37 · `realmOf` 44 · `realmGoldK` 46 · `realmWorkK` 47 · `realmGrowK` 48 · `realmAtkK` 49 · `realmFearK` 50 · `realmBad` 53 · `realmGoldIn` 55 · `rNote` 61 · `realmStyle` 67 · `bigTown` 71 · `townName` 72 · `rmT` 75 · `realmStep` 76 · `realmTerritory` 101 · `realmGolden` 179 · `realmGreatGolden` 194 · `realmFestival` 200 · `realmRefugees` 210 · `realmShot` 221 · `realmHit` 228 · `farmsOf` 238 · `realmPetition` 239 · `realmPetCheck` 253 · `realmRealm` 265 · `realmFreed` 342 · `realmWarEnd` 349 · `STATUE_TYPES` 378 · `realmStatue` 379 · `rmNi` 404 · `realmNations` 405 · `natGrowK` 421
+`js/45-realm.js`: `RLM` 17 · `pickOne` 36 · `realmG` 38 · `realmOf` 45 · `realmGoldK` 47 · `realmWorkK` 48 · `realmGrowK` 49 · `realmAtkK` 50 · `realmFearK` 51 · `realmGoldIn` 55 · `rNote` 61 · `realmStyle` 67 · `bigTown` 71 · `townName` 72 · `rmT` 75 · `realmStep` 76 · `realmTerritory` 101 · `realmGolden` 179 · `realmGreatGolden` 194 · `realmFestival` 200 · `realmRefugees` 210 · `realmShot` 221 · `realmHit` 228 · `farmsOf` 238 · `realmPetition` 239 · `realmPetCheck` 253 · `realmRealm` 265 · `realmFreed` 342 · `realmWarEnd` 349 · `STATUE_TYPES` 378 · `realmStatue` 379 · `rmNi` 404 · `realmNations` 405 · `natGrowK` 421
 
 ## 47. `game.js`
 

@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.65.2 (v128, 2026-12-14): wars you start on Peaceful
+- On Peaceful you can now declare war or attack. No nation ever starts a war, but one you start is real: raids,
+  shelling, allies joining, war weariness and refugees. After peace, nobody restarts it.
+
 ## 1.65.1 (v127, 2026-12-14): mismanagement on Peaceful
 - On Peaceful, haulers still strike over poor pay and hard work, and hungry troops still desert: those are your own doing.
   Only the bad events of war stay off.

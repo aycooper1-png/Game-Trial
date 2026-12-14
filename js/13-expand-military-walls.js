@@ -571,7 +571,7 @@ function pocketStep(dt) {
   const recent = pocketRecent; pocketRecent = [];
   const pairs = new Set(pocketPairs); pocketPairs = [];
   if (mpGuest()) return;                           // the host's game decides the land (co-op); the friend's follows
-  if (!MODE().war && !pairs.size) return;
+  if (!MODE().war && !pairs.size && !game.nations.some(n => n.alive && n.hostile)) return;   // (1.65.2: on Peaceful, a war you started)
   const nn = game.nations.length, warring = new Uint8Array(nn + 1);   // 0 = you, k = nation k - 1
   for (const n of game.nations) if (n.alive && n.hostile && !n.human) warring[0] = warring[n.id + 1] = 1;
   for (const k of game.dip.wars) { const [a, b] = k.split('|').map(Number); if (a >= 0 && b >= 0 && a < nn && b < nn) { warring[a + 1] = 1; warring[b + 1] = 1; } }

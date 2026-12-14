@@ -54,7 +54,8 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-14 (v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
+Last updated: 2026-12-14 (v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
 inventor, war weariness, deserters, refugees, space firsts; the nations get golden ages and war weariness; new part
@@ -338,6 +339,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   1.64.1 (a friend's notes; decisions: "A friend's notes after more play"): pockets shut in together (two enemies' side by
   side, or with shut-in free land) give up as one; a nation can't leave a war on its own while you attack it or for 3 min
   after (*AI's*); an attack whose front runs out moves to the nation's nearest land touching yours (40 tiles, *AI's*).
+- **Peaceful (1.65.2, owner): no nation ever starts a war; only you can**, and then it is fought as a normal war (raids,
+  shelling, the enemy's allies may join; owner "2)a"); after peace nobody restarts it. Disasters and raider camps stay off.
 - Peace or surrender calls off every attack; shells already flying don't restart the war; a nation keeps the peace for
   5 minutes after it is made (v82). Walls block haulers (not troops), forts are the gates; troops behind a wall go out by
   the wall's force against the wave (round 26 rules).
@@ -416,8 +419,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   prosperity warming the nations, loyal volunteers, a great inventor, the strike (**gold and hard work**; **much rarer when
   things are good**; **dearer**, owner), war weariness and deserters (**gently**, owner), refugees, petitions (**not too
   often**, owner), space firsts and homesick colonists; the nations get golden ages and war weariness (**kept cheap**, owner);
-  **on Peaceful only the bad events of war are off; those of your own mismanagement (strikes, deserters) still come**
-  (1.65.1, owner); each banner has several texts by play style and how it happened (owner).
+  **on Peaceful the bad events of your own mismanagement (strikes, deserters) still come** (1.65.1, owner), and those of
+  war only in a war you started (1.65.2); each banner has several texts by play style and how it happened (owner).
   Overfull territories send people to one with room (owner: "not an event"). The king, heirs, riots, breakaways and the
   rest: the brainstorm page. Numbers not named here are *AI's*.
 

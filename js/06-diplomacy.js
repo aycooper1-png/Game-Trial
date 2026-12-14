@@ -41,7 +41,7 @@ function callOff(n) {
   });
 }
 function setWar(a, b, on) {
-  if (on && !MODE().war) return;                   // peaceful: nobody goes to war
+  if (on && !MODE().war && !warByYou) return;     // peaceful: nobody goes to war but you (1.65.2, owner), and those who join yours
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
     if (on && !was) { warBegins(n); pocketAll = true; }   // (1.62.1: a new war with you: old pockets of its land count again)
     if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
@@ -508,7 +508,7 @@ function renderDiplomacy() {
     pressure: `<div class="dp-row wrap"><button data-dp="demandask" title="Demand something of them, or a tribute: they give way if they fear you">⚖ Demand…</button>
       ${foes.length ? '<button data-dp="pick:embargo" title="They stop trading with a nation you name">🚫 Embargo…</button>' : ''}<button data-dp="denounce" title="Speak against them before every nation: how much it hurts them depends on how well liked you are">📢 Denounce them</button>
       <button data-dp="protask" title="Protectorates: protect them, ask for their protection, release or break free">📜 Protectorate…</button></div>
-      <div class="dp-row wrap">${MODE().war ? '<button class="danger" data-dp="war">Declare war</button>' : '<button disabled>Peaceful mode: no wars</button>'}</div>${joint}` };
+      <div class="dp-row wrap"><button class="danger" data-dp="war">Declare war</button></div>${joint}` };
   const count = k => (panes[k] || '').split('data-dp=').length - 1;
   $('diplo').innerHTML = `
     <div class="dp-head"><span class="dp-flag" style="background:${n.hex}"></span><div style="flex:1"><div class="dp-name">${n.full}</div>

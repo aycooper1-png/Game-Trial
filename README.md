@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.65.1**, build v127).
+stand. It was checked against the code on 2026-12-03 (game version **1.65.2**, build v128).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.65.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-14, 1.65.1 / build v127)**
+**Where things stand (2026-12-14, 1.65.2 / build v128)**
+- **1.65.2:** on Peaceful only you can start a war, and then it is a real one (owner).
 - **1.65.1:** on Peaceful the strike and deserters (your own mismanagement) still come (owner).
 - **1.65:** the realm's events (owner picked them from a list): `js/45-realm.js`; the king and the parked events are on the brainstorm page.
 - **1.64.2:** a train out of fuel shows a red ! that explains when tapped (owner). Asked the owner which realm events (a king for the player, golden ages, triumphs, unrest…) to build: ideas in the conversation of 2026-12-14, recorded in `docs/open-questions.md`.
@@ -296,7 +297,7 @@ Each nation is dealt a personality, varied a little on every map: **Warlord**, *
 
 ## Game modes
 Pick one when you start a new map, and change it any time from the Command menu (Mode):
-- **Peaceful:** no wars at all, for anyone. The nations still race you for land, trade and tech.
+- **Peaceful:** no nation ever starts a war, with you or with each other. Only you can (Declare war, or attack), and then it is a real one: the enemy raids and shells you, its allies may join, and war weariness and refugees can come. After peace, nobody restarts it (1.65.2). The nations still race you for land, trade and tech.
 - **Easy:** slow, mostly peaceful nations. They leave diplomacy to you, and seldom side against you in your wars.
 - **Normal:** sensible nations that plan, trade and make some diplomacy of their own.
 - **Hard:** sharp nations. They pick their moments, strike where you're weakest, deal shrewdly, and invest heavily in armies and fortresses. Advanced ones run their own central computers.

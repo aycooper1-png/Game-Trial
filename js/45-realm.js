@@ -9,7 +9,8 @@
 // prosperity warming the nations, loyal volunteers, a great inventor, the strike (gold and hard work; much rarer when
 // things are good; dearer), war weariness and deserters (gently), war refugees, petitions (not too often), space-age
 // moments. The mood is hidden and kept for each territory. The nations get golden ages and war weariness too, kept cheap.
-// On Peaceful the bad events of war are off; those of your own mismanagement (strikes, deserters) still come (1.65.1). Each event says different things depending on how you have played and how it came
+// On Peaceful only you can start a war (1.65.2), so the bad events of war come only then; those of your own mismanagement
+// (strikes, deserters) always may (1.65.1). Each event says different things depending on how you have played and how it came
 // about. The king himself, breakaways, riots, grand openings and the rest wait on the brainstorm page.
 // Every number marked (AI's) was chosen by the AI; the owner gave the 10% of a golden age.
 
@@ -48,9 +49,8 @@ const realmWorkK = C => (C && C.realm && C.realm.weary ? RLM.weary.work : 1);
 const realmGrowK = C => (C && C.realm ? (C.realm.ga > game.time ? 1 + RLM.ga.grow : 1) * (C.realm.fest > game.time ? 1 + RLM.fest.grow : 1) : 1);
 const realmAtkK = () => (game.realm && game.realm.tri > game.time ? 1 + RLM.tri.atk : 1);
 const realmFearK = () => (game.realm && game.realm.fear > game.time ? RLM.tri.fear : 1);
-// the owner: on Peaceful the bad events that come from war are off; those from your own mismanagement (strikes, deserters
-// from hunger) still come (1.65.1, owner: "peaceful mode still can have bad events that are the result of the player's own mismanagement")
-const realmBad = () => MODE().war;
+// On Peaceful the bad events that come from war (weariness, refugees) only come in a war you started (the only kind there,
+// 1.65.2); those of your own mismanagement (strikes, deserters) always may (1.65.1, owner)
 // gold that came in by trade: counted (for what the golden age says) and raised in a golden age
 function realmGoldIn(C, g) {
   if (!C || !(g > 0)) return g;
@@ -136,7 +136,7 @@ function realmTerritory(C, dt, G, busyNow, nStat) {
   }
   // war weariness, gently: a long war with losses wears the people down; very low, they work a little slower
   const war = game.nations.filter(n => n.alive && n.hostile), longest = war.reduce((a, n) => Math.max(a, t - ((n.war0 && n.war0.at) || n.warSince || t)), 0);
-  R.wearyK = realmBad() && longest >= RLM.weary.after ? Math.min(10, (longest - RLM.weary.after) / 120 + R.loss * 0.5) : 0;
+  R.wearyK = longest >= RLM.weary.after ? Math.min(10, (longest - RLM.weary.after) / 120 + R.loss * 0.5) : 0;
   if (!R.weary && R.wearyK > 0 && R.m < RLM.weary.low) {
     R.weary = 1;
     const S = realmStyle();

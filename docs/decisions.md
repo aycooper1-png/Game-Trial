@@ -2133,3 +2133,11 @@ Then (owner, 2026-12-14, after seeing it): **"the only thing I want to change is
 events that are the result of the player's own mismanagement"**. 1.65.1: on Peaceful the strike (gold and hard work) and
 deserters (troops left hungry) still come; war weariness and refugees need a war, which Peaceful never has. This replaces
 "bad events off on Peaceful" above.
+
+## Peaceful: wars only you start (2026-12-14, 1.65.2)
+The owner: **"peaceful can have wars if the player starts it. Otherwise no"**. Until then Peaceful blocked every war
+(no Declare war, no attacks). Asked: (1) should Peaceful let you start wars, (2) fought as a normal war or a gentler one;
+the owner: **"1)a 2)a"**: you can declare war or attack on Peaceful; no computer nation ever starts a war, with you or
+with each other; a war you start is a real one: the enemy raids and shells you as in any war (its raids are not slowed
+by Peaceful's low aggression), its allies may join, war weariness and refugees can come; after peace nobody restarts it.
+Disasters and raider camps stay off on Peaceful. This replaces "Peaceful: no wars at all, for anyone" (round 18 modes).

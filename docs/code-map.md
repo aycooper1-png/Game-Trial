@@ -113,6 +113,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
 - **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
+- **Peaceful wars (1.65.2):** `provoke(n)` (your war) runs `provokeWar(n)` with `warByYou` raised, which lets `setWar(..., true)`
+  through on Peaceful (`MODE().war` false) for you and the enemy's allies joining; any other call stays blocked. A hostile
+  nation's raid timer uses aggression 1 when the mode has no wars; `launchAttack` no longer refuses on Peaceful;
+  `pocketStep` runs on Peaceful while anyone is at war with you.
 - **The realm's events (1.65, `js/45-realm.js`):** `RLM` (every tuning number); `realmStep(dt)` (called with `evStep`
   in the climate step, host or Rivals only; every 2 s: `realmTerritory` for each territory on every world via
   `forWorlds`, then `realmRealm`, then `realmNations`, a few nations a look). Per territory `C.realm` (saved as `rm`):
@@ -132,7 +136,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   sent them) and sales (js/42), `natGrowK` for a nation's golden age (`n.ga`, `n.rm`, not saved), `n.weary` in
   `aiPeaceScore`. Wars: `warBegins` stores `you`, `them`, `myLost`, `myTiles` in `n.war0`, `provoke` sets `byYou`;
   `realmWarEnd(n, dead)` runs from `setWar(false)` and from a nation's death by your hand (`w.done` stops a second run).
-  The strike: `strikeK(C)` weights it in `evStep` (on Peaceful too since 1.65.1; `realmBad()` now only gates war weariness), price `RLM.strike`. Banners: `rNote`
+  The strike: `strikeK(C)` weights it in `evStep` (on Peaceful too since 1.65.1; `realmBad()` was removed in 1.65.2: war weariness needs a war, which on Peaceful only you can start), price `RLM.strike`. Banners: `rNote`
   (co-op: sent to the friend as `rnote`). Statues: `statue1`–`statue7` in `CFG.buildings` (`hidden`, so `isUnlocked`
   says no), `STATUE_SHAPES` in js/02, codes 74–80, `b.why`/`b.when` saved; `realmStatue(type, C, why, text)` puts one on
   a free tile 2–8 tiles from the territory's biggest town (C null: your biggest territory on the home world). Lab `realm`
