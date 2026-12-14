@@ -467,7 +467,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   and meteors may destroy, the rest damage; only new maps get the new biomes; plague and winter heating are brainstorm only.
 
 **Aliens** (decisions: "Aliens, step 1" to "parked", "Alien encounters")
-- The 14 alien designs are **approved and parked: don't change them unasked**. No aliens in the solar system, except the
+- The 14 alien designs are **approved and parked: don't change them unasked**. Round 6 (owner, 2026-12-14): each race's
+  units picture (a standard alien, soldiers, a porter where it needs one), on the design page only. No aliens in the solar system, except the
   two rare encounters (the Vel'Shari, the Kraal Swarm) under the owner's conditions; alien technology stays off limits;
   escort skiffs "not now".
 

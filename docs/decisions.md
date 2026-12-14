@@ -2141,3 +2141,18 @@ the owner: **"1)a 2)a"**: you can declare war or attack on Peaceful; no computer
 with each other; a war you start is a real one: the enemy raids and shells you as in any war (its raids are not slowed
 by Peaceful's low aggression), its allies may join, war weariness and refugees can come; after peace nobody restarts it.
 Disasters and raider camps stay off on Peaceful. This replaces "Peaceful: no wars at all, for anyone" (round 18 modes).
+
+## Aliens, round 6: units for each species (2026-12-14)
+The owner: **"each alien species should have the following: a standard in-game design for one of the aliens, at least
+one or more soldier units with their own designs and looks in game, as well as designs for a Porter unit when necessary
+for that species- exercise your discretion and base it on what you already have"**. Built on the design page (not in the
+game; the aliens stay parked): one new picture per race, `<id>_units`, seen from above at the zoomed-in scale, each unit
+named with its role. *AI's choices:* standard / soldiers / porter per race: Vel'Shari (a Vel'Shari; Plume-guard (new),
+Escort skiff; Sail-sled), Lumen (a colony; Glare-swarm, which never kills; Drift-pod), Stoneborn (a Stoneborn; Shellguard,
+Siege-crawler; Crawler-train), Mycelari (Speaker; Sporeguard, Puffball mines; Walker), Thalassi (a Thalassi; Reef-warden
+(new), Shock-eel; Jet-pod), Skaari (a Skaari; Raptor lancers, Rail-lance walker; Drop-skiff), Arbiters (an Arbiter;
+Sentinel, Enforcer; no porter), Remnant (Spider-probe; Cutter-probe (new); Converter as porter), Choir (Choir-spiral (new);
+Flare-lash (new); no porter), Archive (Avatar; Lattice warden (new); no porter), Kraal (Workers; Acid soldier,
+Brood-brute (new); the workers carry), Void Leviathans (a Leviathan; Remora swarm (new); no porter), Gravemaw
+(Listening-fingers; Eating tentacle; no porter), Bloom (a patch of film; Spore-runner (new); no porter). New units were
+added to each race's units list, marked "(round 6)"; every new picture has its description.

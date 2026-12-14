@@ -45,6 +45,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.65.2**, b
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
 **Where things stand (2026-12-14, 1.65.2 / build v128)**
+- **Aliens, round 6 (design page only):** a units picture for each of the 14 races: a standard alien, soldiers, and a porter where needed (owner).
 - **1.65.2:** on Peaceful only you can start a war, and then it is a real one (owner).
 - **1.65.1:** on Peaceful the strike and deserters (your own mismanagement) still come (owner).
 - **1.65:** the realm's events (owner picked them from a list): `js/45-realm.js`; the king and the parked events are on the brainstorm page.
