@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/14-fleet-porters.js · The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane).
-// Part 14 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 14 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // the fleet: cars on the roads of each domain, boats on sea routes, planes between airports. You buy every one.
@@ -1164,7 +1164,7 @@ function stepAttack(at, dt) {
   if (foeN >= 0.5) {
     const k = M.kill * dt * eng, home = at.defend ? 1.15 : 1;  // defenders fight on home ground
     const edge = rangeEdge(us.range, them.range), kite = at.kite ? FALLBACK : null;   // longer guns hit first; falling back, they keep their distance
-    const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1));
+    const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1) * realmAtkK());   // (1.65: a triumph's glow)
     const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)));   // attacking in snow costs more
     if (raid) { raid.budget -= ourKill; raid.killed = (raid.killed || 0) + ourKill; } else n.units -= ourKill;
     n.lost = (n.lost || 0) + ourKill;

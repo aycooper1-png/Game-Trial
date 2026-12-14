@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/42-storage-sales.js · Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card.
-// Part 42 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 42 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Full stores (owner, 2026-12-09): once a territory's store of a good is full, its collectors of that good fill their
 // own yard and then stop, using no power or anything else, and no hauler is sent for it ("why should the work get eaten
@@ -91,7 +91,7 @@ function sellLot(C, r) {
 // a shipment of sold goods reaches its buyer: the gold is paid into the territory that sold it
 function salePaid(S) {
   if (!S.pay) return;
-  onWorld(0, () => { const C = liveCountry(S.pay.c); if (C) storeIn(C, { gold: S.pay.gold }); });
+  onWorld(0, () => { const C = liveCountry(S.pay.c); if (C) storeIn(C, { gold: realmGoldIn(C, S.pay.gold) }); });   // (1.65: a golden age)
 }
 // ---------- other worlds: the excess goes home by rocket, only when it must ----------
 const saleValue = box => { let v = 0; for (const r in box || {}) v += (box[r] || 0) * mktPrice(r); return v; };

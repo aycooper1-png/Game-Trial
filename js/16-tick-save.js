@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/16-tick-save.js · The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten).
-// Part 16 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 16 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // simulation tick
@@ -114,9 +114,10 @@ function tick(dt, global = true) {
       // cobalt is hard rock: a miner's camp only scratches at it (a quarter speed); a mining rig cuts it properly (double)
       const hard = k === 'cobalt' ? (rig ? CFG.cobaltRig : CFG.cobaltCamp) : 1;
       const rate = k === 'wheat' ? n * WH.perTile * farm * C.staff * worldFarm() * (1 + ((C.fx && C.fx.wheat) || 0)) * (b.climK ?? 1) : n * CFG.prodPerTile[k] * hard * (rig ? CFG.power.rigMult * (C.sat ?? 1) : b.type === 'refinery' ? C.staff * (C.sat ?? 1) : C.staff);
-      if (k === 'gold') { gold += rate; C.goldRate += rate; }
+      const rk = rate * (k === 'gold' ? realmGoldK(C) : realmWorkK(C));   // (1.65) a golden age's gold; war weariness slows work
+      if (k === 'gold') { gold += rk; C.goldRate += rk; }
       const r = DEP_RES[k];
-      b.buf[r] = (b.buf[r] || 0) + rate * dt; C.prod[r] += rate;
+      b.buf[r] = (b.buf[r] || 0) + rk * dt; C.prod[r] += rk;
     }
     const load = boxSum(b.buf);                  // it waits here for a car; a full yard stops the work
     if (load > FLEET.car.store) { const k = FLEET.car.store / load; for (const r in b.buf) b.buf[r] *= k; b.full = true; }
@@ -182,6 +183,7 @@ function tick(dt, global = true) {
       c.hungry = false;
       c.growth = CFG.growthRate * c.people * (1 - c.people / c.cap) + CFG.growthBase;
       if (c.prod.wheat >= eat) c.growth = Math.min(c.growth, (c.foodCap - c.people) * 0.5 + 0.05);   // no faster than the food allows
+      c.growth *= realmGrowK(c);                    // (1.65) golden ages and harvest festivals
       c.people = Math.min(c.cap, c.people + Math.max(0, c.growth) * dt);
     } else if (c.people > c.cap + 0.5) {           // more people than the land in reach of its settlements can hold
       c.hungry = false;
@@ -265,14 +267,14 @@ function tick(dt, global = true) {
     S.wheat = Math.min(scap, S.wheat + n.tiles * 0.0012 * dt * (WORLD ? 1 : nationWheat(n)));   // (the seasons reap for them too)
     if (n.R.has("petroleum")) S.oil = Math.min(scap * 0.5, S.oil + n.tiles * 0.0003 * dt);
     if (n.R.has('fission')) S.uranium = Math.min(60, S.uranium + n.tiles * 0.00004 * dt);
-    S.gold = Math.min(scap * 0.6, (S.gold || 0) + n.tiles * 0.0002 * dt);   // their treasury
+    S.gold = Math.min(scap * 0.6, (S.gold || 0) + n.tiles * 0.0002 * dt * natGrowK(n));   // their treasury (1.65: more in a golden age)
     if (n.R.has('electronics')) { S.silicon = Math.min(60, (S.silicon || 0) + n.tiles * 0.00002 * dt); S.cobalt = Math.min(50, (S.cobalt || 0) + n.tiles * 0.000015 * dt); }
     // on Hard and Murder, an advanced nation runs its own central computer (and in time an AI)
     n.comp = MODE().smart ? ['computing', 'mccs', 'qca', 'cais'].filter(t => n.R.has(t)).length : 0;
     // and regrow toward their capacity
     if (!(n.people > 0)) n.people = 0;               // never below zero (a nuked or emptied nation)
     if (n.people >= n.cap || n.cap <= 0) { n.growth = 0; n.people = Math.min(n.people, Math.max(0, n.cap)); continue; }
-    n.growth = (CFG.growthRate * n.people * (1 - n.people / n.cap) + CFG.growthBase) * CFG.ai.growth;
+    n.growth = (CFG.growthRate * n.people * (1 - n.people / n.cap) + CFG.growthBase) * CFG.ai.growth * natGrowK(n);   // (1.65: a golden age)
     n.people = Math.min(n.cap, n.people + n.growth * dt);
   }
   for (const c of game.countries) { c.nLinks = 0; c.trainMW = 0; c.nCars = 0; }
@@ -459,13 +461,14 @@ function worldSave() {
       countries: game.countries.map(c => {
         const res = {};
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
-        return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined };
+        return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined, rm: c.realm || undefined };   // (rm: 1.65, the people's mood)
       }),
+      realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
-        buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
+        buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,
         site: b.site ? { type: b.site.type, need: b.site.need, country: b.site.country, cost: b.site.cost, shipIn: b.site.shipIn, imp: b.site.imp, ...(b.site.repair ? { repair: true } : {}) } : null, raze: b.raze ? { abort: b.raze.abort, keep: b.raze.keep, stage: b.raze.stage, t: b.raze.t, T: b.raze.T } : undefined,
@@ -525,6 +528,7 @@ function loadGame(sv) {
     Object.assign(c, { short: sc.short, full: sc.full, tier: sc.tier, alive: sc.alive, mergedInto: sc.mergedInto, hex: sc.hex, sign: sc.sign });
     if (sc.chip) c.chip = sc.chip;
     if (sc.sale) c.sale = sc.sale;                 // v104: goods waiting to be sold
+    if (sc.rm) c.realm = sc.rm;                   // (1.65) the people's mood and what is under way
     if (sc.wg) c.wg = 1;                           // its first water was given (v97)
   }
   // a chain of merges that goes round in a circle (an older save) is cut: those territories simply stay gone
@@ -545,6 +549,7 @@ function loadGame(sv) {
     n.knowsP = sn.kp == null ? !sv.fogV : !!sn.kp;   // (older saves: every nation knows you, v94)
   });
   const RS = sv.research || {};
+  if (home) game.realm = sv.realm || null;      // (1.65) the realm's events
   if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
@@ -563,7 +568,8 @@ function loadGame(sv) {
     if (sb.inv) b.inv = sb.inv;
     if (sb.sow) b.toSow = sb.sow;
     if (sb.lvl) b.lvl = sb.lvl;
-    if (sb.gl != null) b.gl = sb.gl;               // a fortress of the C.A.I.S.'s border line
+    if (sb.gl != null) b.gl = sb.gl;
+    if (sb.why) { b.why = sb.why; b.when = sb.when; }   // (1.65) a statue: why the people raised it               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
     if (sb.fab) b.fab = { kind: sb.fab.kind || 'oneway', q: sb.fab.q || [], cur: sb.fab.cur || null, t: sb.fab.t || 0, st: sb.fab.st || 0 };
     if (sb.sp && sb.sp.pf) b.pst = { rfuel: sb.sp.pf[0] || 0, oil: sb.sp.pf[1] || 0 };   // the pad's own fuel store (v97)

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/02-helpers-sprites.js · Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear.
-// Part 2 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 2 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // small helpers
@@ -1655,6 +1655,65 @@ SHAPES.uraniumstore = `<ellipse cx="0.5" cy="11.2" rx="13.5" ry="2.6" fill="#000
 // the badge of a storage building's level: gold bars on a dark plaque, top left
 const lvlBadge = n => `<g><rect x="-14.6" y="-14.6" width="${2.6 + n * 2.4}" height="5.4" rx="1.4" fill="#2a1a0e" opacity="0.88"/>${Array.from({ length: n }, (_, k) => `<path d="M${-13.4 + k * 2.4} -10.4 L${-12.6 + k * 2.4} -13.4 H${-11.6 + k * 2.4} L${-12.4 + k * 2.4} -10.4 Z" fill="#f2c14e"/>`).join('')}</g>`;
 for (const k of ['lumberyard', 'stoneyard', 'warehouse', 'chipstore', 'batterystore', 'oiltanks', 'fueltanks', 'watertower', 'vault', 'uraniumstore']) { SHAPES[k + '2'] = SHAPES[k] + lvlBadge(2); SHAPES[k + '3'] = SHAPES[k] + lvlBadge(3); }
+// (1.65) statues the people raise to you: seven looks, one for each kind of great deed (owner: "multiple versions")
+const STB = (w = 6) => `<rect x="${-w - 1.5}" y="11.4" width="${2 * w + 3}" height="2.6" rx="0.6" fill="#9d968a" stroke="#262b33" stroke-width="0.9"/>
+<rect x="${-w}" y="4.2" width="${2 * w}" height="7.4" fill="#c4bcab" stroke="#262b33" stroke-width="0.9"/>
+<rect x="${-w - 0.8}" y="2.8" width="${2 * w + 1.6}" height="2" rx="0.5" fill="#d8d1c1" stroke="#262b33" stroke-width="0.8"/>
+<rect x="-2.6" y="6.6" width="5.2" height="2.6" rx="0.3" fill="#8a7448" stroke="#262b33" stroke-width="0.5"/>`;
+const stFig = (c, dark) => `<path d="M-2.9 -6.4 Q0 -7.6 2.9 -6.4 L2.3 -0.6 L3.3 2.9 L-3.3 2.9 L-2.3 -0.6 Z" fill="${c}" stroke="#262b33" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M-2.3 -0.6 L2.3 -0.6" stroke="${dark}" stroke-width="0.7"/>
+<circle cx="0" cy="-8.8" r="2.1" fill="${c}" stroke="#262b33" stroke-width="0.8"/>`;
+const STATUE_SHAPES = {
+  // the Statue of Plenty (a great golden age): a gilded monarch with a crown, a sheaf of wheat held high
+  statue1: STB() + stFig('#e3b23c', '#b98a22') + `<path d="M-1.9 -10.6 L-1.9 -12.4 L-0.95 -11.3 L0 -12.8 L0.95 -11.3 L1.9 -12.4 L1.9 -10.6 Z" fill="#f4d264" stroke="#262b33" stroke-width="0.6" stroke-linejoin="round"/>
+<path d="M2.6 -5.8 L5.2 -9.8" stroke="#262b33" stroke-width="1.9" stroke-linecap="round"/><path d="M2.6 -5.8 L5.2 -9.8" stroke="#e3b23c" stroke-width="1" stroke-linecap="round"/>
+<path d="M5.4 -9.4 L6.6 -14.4 M5.4 -9.4 L4.6 -14.6 M5.4 -9.4 L7.9 -13.2 M5.4 -9.4 L3.4 -13.4" stroke="#262b33" stroke-width="0.6"/>
+<ellipse cx="6.6" cy="-14.4" rx="0.7" ry="1.4" fill="#f4d264" stroke="#262b33" stroke-width="0.5"/><ellipse cx="4.6" cy="-14.6" rx="0.7" ry="1.4" fill="#f4d264" stroke="#262b33" stroke-width="0.5"/>
+<ellipse cx="7.9" cy="-13.1" rx="0.7" ry="1.3" transform="rotate(30 7.9 -13.1)" fill="#f4d264" stroke="#262b33" stroke-width="0.5"/><ellipse cx="3.4" cy="-13.4" rx="0.7" ry="1.3" transform="rotate(-30 3.4 -13.4)" fill="#f4d264" stroke="#262b33" stroke-width="0.5"/>`,
+  // the Victory Rider (a great conquest): a bronze rider on a rearing horse, sword raised
+  statue2: STB(8) + `<path d="M-5.2 -1.6 Q-8 -0.4 -7.6 2.6" fill="none" stroke="#262b33" stroke-width="1.3" stroke-linecap="round"/>
+<path d="M-4 0.6 L-4.6 2.9 M-2.6 0.9 L-2.4 2.9 M3.2 0.9 L3.4 2.9" stroke="#262b33" stroke-width="1.5" stroke-linecap="round"/><path d="M-4 0.6 L-4.6 2.9 M-2.6 0.9 L-2.4 2.9 M3.2 0.9 L3.4 2.9" stroke="#6f9585" stroke-width="0.7" stroke-linecap="round"/>
+<path d="M4 0.4 L5.9 -0.4 L6.3 1.4" fill="none" stroke="#262b33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 0.4 L5.9 -0.4 L6.3 1.4" fill="none" stroke="#6f9585" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="-0.4" cy="-1" rx="5.4" ry="2.5" fill="#6f9585" stroke="#262b33" stroke-width="0.8"/>
+<path d="M2.6 -2.4 L5.2 -7.4 L8.7 -6.3 L8.3 -5 L6.3 -5.3 L4.6 -0.8 Z" fill="#6f9585" stroke="#262b33" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M3.4 -3.4 L5.4 -7.6" stroke="#46695b" stroke-width="0.9"/><path d="M5.6 -7.4 L6 -8.6 L6.6 -7.2" fill="#6f9585" stroke="#262b33" stroke-width="0.5"/>
+<path d="M-2 -2.8 L-1.4 -7.8 L1 -7.8 L1.2 -2.6 Z" fill="#6f9585" stroke="#262b33" stroke-width="0.8" stroke-linejoin="round"/>
+<path d="M-0.6 -2.4 L-1.2 0.2" stroke="#262b33" stroke-width="1.3" stroke-linecap="round"/>
+<circle cx="-0.2" cy="-9.6" r="1.8" fill="#6f9585" stroke="#262b33" stroke-width="0.8"/>
+<path d="M0.8 -7.2 L3 -9.8 L3 -14.4" fill="none" stroke="#262b33" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 -10.2 L3 -14.4" stroke="#d9dee3" stroke-width="0.8" stroke-linecap="round"/><path d="M2 -10.2 L4 -10.2" stroke="#262b33" stroke-width="0.8"/>`,
+  // the Arch of Triumph (a great defence against a far stronger foe): a stone arch, a gilded chariot on top, banners
+  statue3: `<rect x="-11.5" y="11.4" width="23" height="2.6" rx="0.6" fill="#9d968a" stroke="#262b33" stroke-width="0.9"/>
+<path d="M-10 11.4 L-10 -4 L10 -4 L10 11.4 L4 11.4 L4 4 Q4 -0.4 0 -0.4 Q-4 -0.4 -4 4 L-4 11.4 Z" fill="#d6cfbf" stroke="#262b33" stroke-width="0.9" stroke-linejoin="round"/>
+<rect x="-11" y="-6.4" width="22" height="2.6" rx="0.4" fill="#e6dfd0" stroke="#262b33" stroke-width="0.8"/>
+<path d="M-8.2 -2.4 L-8.2 9 M8.2 -2.4 L8.2 9" stroke="#b1a995" stroke-width="0.8"/>
+<path d="M-3.4 -8.4 Q-3.6 -12 0 -12.4 M3.4 -8.4 Q3.6 -12 0 -12.4" fill="none" stroke="#262b33" stroke-width="1.6"/><path d="M-3.4 -8.4 Q-3.6 -12 0 -12.4 M3.4 -8.4 Q3.6 -12 0 -12.4" fill="none" stroke="#6aa84f" stroke-width="0.8"/>
+<path d="M-3.4 -9.4 l-1.2 -0.3 M-3.1 -10.8 l-1.1 -0.6 M-2.2 -11.8 l-0.8 -0.9 M3.4 -9.4 l1.2 -0.3 M3.1 -10.8 l1.1 -0.6 M2.2 -11.8 l0.8 -0.9" stroke="#6aa84f" stroke-width="0.9" stroke-linecap="round"/>
+<path d="M-1.6 -6.4 L-1.6 -8.2 L1.6 -8.2 L1.6 -6.4 Z" fill="#e3b23c" stroke="#262b33" stroke-width="0.6"/><circle cx="0" cy="-9.6" r="1.3" fill="#e3b23c" stroke="#262b33" stroke-width="0.6"/>
+<path d="M-8.2 -6.4 L-8.2 -12.6 M8.2 -6.4 L8.2 -12.6" stroke="#262b33" stroke-width="0.7"/>
+<path d="M-8.2 -12.6 L-5 -11.6 L-8.2 -10.6 Z M8.2 -12.6 L11.4 -11.6 L8.2 -10.6 Z" fill="#d8403a" stroke="#262b33" stroke-width="0.5" stroke-linejoin="round"/>`,
+  // the Star-Gazer (worlds that feed themselves): a silver figure holding up a ringed world
+  statue4: STB() + stFig('#c7cfd9', '#9aa4b1') + `<path d="M-2.4 -5.8 L-3.6 -10.4 M2.4 -5.8 L3.6 -10.4" stroke="#262b33" stroke-width="1.8" stroke-linecap="round"/><path d="M-2.4 -5.8 L-3.6 -10.4 M2.4 -5.8 L3.6 -10.4" stroke="#c7cfd9" stroke-width="0.9" stroke-linecap="round"/>
+<circle cx="0" cy="-12.6" r="2.6" fill="#5d8fcf" stroke="#262b33" stroke-width="0.8"/><path d="M-1.6 -13.6 Q-0.4 -12.2 1.2 -13.4" fill="none" stroke="#7fbf73" stroke-width="0.9"/>
+<ellipse cx="0" cy="-12.4" rx="5" ry="1.2" transform="rotate(-14 0 -12.4)" fill="none" stroke="#262b33" stroke-width="1.3"/><ellipse cx="0" cy="-12.4" rx="5" ry="1.2" transform="rotate(-14 0 -12.4)" fill="none" stroke="#e8ecf1" stroke-width="0.6"/>
+<circle cx="-7.4" cy="-7" r="0.5" fill="#f4d264"/><circle cx="7.6" cy="-4.4" r="0.45" fill="#f4d264"/><circle cx="6.4" cy="-13.8" r="0.4" fill="#f4d264"/>`,
+  // the Gardener of Worlds (a planet made to breathe): a bronze figure planting a sapling, in a fountain's basin
+  statue5: `<ellipse cx="0" cy="11.6" rx="11.5" ry="2.6" fill="#9d968a" stroke="#262b33" stroke-width="0.9"/><ellipse cx="0" cy="10.6" rx="10" ry="2" fill="#6fb3d6" stroke="#262b33" stroke-width="0.8"/>
+<rect x="-3.6" y="3.4" width="7.2" height="7.4" fill="#c4bcab" stroke="#262b33" stroke-width="0.9"/><rect x="-4.4" y="2.2" width="8.8" height="1.8" rx="0.5" fill="#d8d1c1" stroke="#262b33" stroke-width="0.8"/>
+<path d="M-6 8.6 Q-7.6 6.4 -6.4 4.6 M6 8.6 Q7.6 6.4 6.4 4.6" fill="none" stroke="#9fd3ec" stroke-width="0.9" stroke-linecap="round"/>` + stFig('#8a7b4e', '#6c5f3a').replace(/-6\.4/g, '-7.4') + `<path d="M2.6 -6 L4.8 -3.4" stroke="#262b33" stroke-width="1.8" stroke-linecap="round"/><path d="M2.6 -6 L4.8 -3.4" stroke="#8a7b4e" stroke-width="0.9" stroke-linecap="round"/>
+<path d="M5.4 -2.6 L5.4 -11.4" stroke="#6b4a2b" stroke-width="0.9"/><circle cx="5.4" cy="-12.4" r="2.4" fill="#5aa043" stroke="#262b33" stroke-width="0.7"/><circle cx="3.8" cy="-10.4" r="1.6" fill="#6cbb52" stroke="#262b33" stroke-width="0.6"/><circle cx="7.1" cy="-10.2" r="1.6" fill="#6cbb52" stroke="#262b33" stroke-width="0.6"/>`,
+  // the Rebuilder (a territory that rose again after a great disaster): a bronze figure with a raised hammer on cracked stone
+  statue6: STB() + `<path d="M-4.6 4.4 L-3 6.6 L-4.2 8.6 L-2.6 11.4 M3.6 4.4 L2.4 7.2 L3.8 9.4" fill="none" stroke="#5e584d" stroke-width="0.7" stroke-linejoin="round"/>` + stFig('#a06a3c', '#7d5130') + `<path d="M-2.4 -5.6 L-5.2 -9.6" stroke="#262b33" stroke-width="1.8" stroke-linecap="round"/><path d="M-2.4 -5.6 L-5.2 -9.6" stroke="#a06a3c" stroke-width="0.9" stroke-linecap="round"/>
+<path d="M-5.6 -9.2 L-6.8 -13.6" stroke="#6b4a2b" stroke-width="1" stroke-linecap="round"/><rect x="-9.4" y="-15" width="5.6" height="2.6" rx="0.5" transform="rotate(-16 -6.6 -13.7)" fill="#7a828c" stroke="#262b33" stroke-width="0.7"/>
+<path d="M2.4 -5.6 L3.6 -1.4" stroke="#262b33" stroke-width="1.8" stroke-linecap="round"/><path d="M2.4 -5.6 L3.6 -1.4" stroke="#a06a3c" stroke-width="0.9" stroke-linecap="round"/>
+<rect x="2.6" y="-1.4" width="3.4" height="2.2" fill="#c4bcab" stroke="#262b33" stroke-width="0.6"/>`,
+  // Liberty (a realm that broke free of its overlord): a patina figure with a torch held high, a broken chain at its feet
+  statue7: STB() + stFig('#7fb7a5', '#5d9583') + `<path d="M2.4 -5.8 L4 -12" stroke="#262b33" stroke-width="1.8" stroke-linecap="round"/><path d="M2.4 -5.8 L4 -12" stroke="#7fb7a5" stroke-width="0.9" stroke-linecap="round"/>
+<path d="M3.2 -12.2 L4.9 -12.2 L4.5 -13.4 L3.6 -13.4 Z" fill="#e3b23c" stroke="#262b33" stroke-width="0.5"/>
+<path d="M4.05 -13.4 Q2.4 -15 3.6 -16.8 Q4.2 -15.4 5 -16 Q6 -14.6 4.05 -13.4 Z" fill="#f08a2c" stroke="#262b33" stroke-width="0.5" stroke-linejoin="round"/><path d="M4.1 -13.8 Q3.6 -14.8 4.2 -15.4 Q4.8 -14.6 4.1 -13.8 Z" fill="#ffd25a"/>
+<path d="M-2.4 -5.8 L-3.2 -1.4" stroke="#262b33" stroke-width="1.8" stroke-linecap="round"/><path d="M-2.4 -5.8 L-3.2 -1.4" stroke="#7fb7a5" stroke-width="0.9" stroke-linecap="round"/>
+<ellipse cx="-5.6" cy="2.2" rx="1.3" ry="0.8" fill="none" stroke="#5e6670" stroke-width="0.7"/><ellipse cx="-3.8" cy="2.4" rx="1.3" ry="0.8" fill="none" stroke="#5e6670" stroke-width="0.7"/><ellipse cx="4.4" cy="2.3" rx="1.3" ry="0.8" fill="none" stroke="#5e6670" stroke-width="0.7"/>`,
+};
+Object.assign(SHAPES, STATUE_SHAPES);
 const SVG = {}, SPR = {}, RAS = {};
 for (const [name, inner] of Object.entries(SHAPES)) {
   SVG[name] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30" width="64" height="64">${inner}</svg>`;
@@ -1675,11 +1734,11 @@ const DEP_RES = { forest: 'wood', stone: 'stone', iron: 'iron', gold: 'gold', oi
 const DEP_KINDS = ['forest', 'stone', 'iron', 'gold', 'oil', 'wheat', 'uranium', 'silicon', 'cobalt'];
 const DEP_COLOR = { forest: '#3f7a35', stone: '#a7adb3', iron: '#a8654a', gold: '#e8c040', oil: '#23262b', wheat: '#e0bc4e', uranium: '#7ee05a', silicon: '#d8dde6', cobalt: '#3b62c4' };
 const BLD_CODE = { settlement: 1, station: 3, port: 4, burner: 6, rig: 7, solar: 8, cabin: 9, camp: 10, silo: 11, mortar: 12, airdef: 13, turret: 14,
-  farm: 15, farm2: 16, farm3: 17, farm4: 73, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40, melter: 41, recycler: 42,
+  farm: 15, farm2: 16, farm3: 17, farm4: 73, statue1: 74, statue2: 75, statue3: 76, statue4: 77, statue5: 78, statue6: 79, statue7: 80, derrick: 18, oilplant: 19, airport: 20, base: 21, fort: 22, reactor: 23, pad: 24, drill: 25, lpad: 26, terraformer: 27, receiver: 28, refinery: 29, chipfab: 30, datacenter: 31, computer: 32, rocketfab: 33, university: 34, telescope: 35, radioscope: 36, radioarray: 37, greatscope: 38, observatory: 39, granary: 40, melter: 41, recycler: 42,
   lumberyard: 43, lumberyard2: 44, lumberyard3: 45, stoneyard: 46, stoneyard2: 47, stoneyard3: 48, warehouse: 49, warehouse2: 50, warehouse3: 51, chipstore: 52, chipstore2: 53, chipstore3: 54, batterystore: 55, batterystore2: 56, batterystore3: 57, oiltanks: 58, oiltanks2: 59, oiltanks3: 60, fueltanks: 61, fueltanks2: 62, fueltanks3: 63, watertower: 64, watertower2: 65, watertower3: 66, vault: 67, vault2: 68, vault3: 69, uraniumstore: 70, uraniumstore2: 71, uraniumstore3: 72 };   // (v104: storage buildings)
 const BLD_COLOR = { settlement: '#de6d4c', station: '#8f979f', port: '#a67c52',
   burner: '#8a5a44', rig: '#e0a93a', solar: '#1d3e78', cabin: '#a0683e', camp: '#c9a66b', silo: '#6c7480', mortar: '#8f7a52', airdef: '#4f7f8c', turret: '#6f7a4a',
-  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', farm4: '#f0cf55', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a', melter: '#5fc4f0', recycler: '#cfd8e2',
+  farm: '#d9b24a', farm2: '#e0bc4e', farm3: '#e8c652', farm4: '#f0cf55', statue1: '#e3b23c', statue2: '#6f9585', statue3: '#d6cfbf', statue4: '#c7cfd9', statue5: '#6fb3d6', statue6: '#a06a3c', statue7: '#7fb7a5', derrick: '#2b2f36', oilplant: '#4a4f57', airport: '#59616b', base: '#6f7a4a', fort: '#9aa1a8', reactor: '#cfd6dc', pad: '#b3b9be', drill: '#dfe8ef', lpad: '#8f979f', terraformer: '#5aa05a', receiver: '#e8d27a', refinery: '#b9c0ca', chipfab: '#2f8f5a', datacenter: '#3a4250', computer: '#9fd0ff', rocketfab: '#c9ced4', university: '#c9a96a', telescope: '#8a6a3a', radioscope: '#d8dde2', radioarray: '#c8ced4', greatscope: '#e8ecf0', observatory: '#f0f0ea', granary: '#c49a5a', melter: '#5fc4f0', recycler: '#cfd8e2',
   lumberyard: '#a8743e', lumberyard2: '#a8743e', lumberyard3: '#a8743e', stoneyard: '#b3ada0', stoneyard2: '#b3ada0', stoneyard3: '#b3ada0', warehouse: '#a8553a', warehouse2: '#a8553a', warehouse3: '#a8553a', chipstore: '#e3e8ec', chipstore2: '#e3e8ec', chipstore3: '#e3e8ec', batterystore: '#4a9a5a', batterystore2: '#4a9a5a', batterystore3: '#4a9a5a', oiltanks: '#c9ced2', oiltanks2: '#c9ced2', oiltanks3: '#c9ced2', fueltanks: '#eef3f7', fueltanks2: '#eef3f7', fueltanks3: '#eef3f7', watertower: '#4d8fc4', watertower2: '#4d8fc4', watertower3: '#4d8fc4', vault: '#d8ccb0', vault2: '#d8ccb0', vault3: '#d8ccb0', uraniumstore: '#9aa0a3', uraniumstore2: '#9aa0a3', uraniumstore3: '#9aa0a3' };
 // which building stands on tile i (an index kept beside the list; rebuilt when anything is removed)
 let bldVer = 0;

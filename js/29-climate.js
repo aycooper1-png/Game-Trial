@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/29-climate.js · Climate, seasons, weather, disasters and events.
-// Part 29 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 29 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- climate, seasons, weather, natural disasters and events (2026-12-02) ----------
@@ -354,7 +354,7 @@ function climTickAll(dt) {
     }
     useWorld(0);
     CL.gdustOn = CL.dis.some(d => d.k === 'gdust' && d.st === 'on');
-    if (!mpGuest() || mpRival()) { disStep(step); wxSevere(step); evStep(); raidStep(step); }
+    if (!mpGuest() || mpRival()) { disStep(step); wxSevere(step); evStep(); raidStep(step); realmStep(step); }   // (1.65) the realm's events
     climFxExpire();
     updateSeason();
   } finally { useWorld(was); }
@@ -385,6 +385,7 @@ const solarDown = () => !!(CL.solar && game.time < CL.solar.until && !shielded()
 // mend it), a settlement hurt (it holds fewer people until it mends, and some of its people are lost)
 function climHit(b, how = 0.4) {
   if (!b || b.raze) return null;
+  realmHit(b);                                     // (1.65) a hard hit starts the clock on rising from ruin
   if (b.type === 'settlement') {
     const hp = hpOf(b);
     if (owner[b.i]) loseSettlement(b.i, how * 0.25);
@@ -1181,7 +1182,8 @@ function evStep() {
     const mines = game.buildings.filter(b => owner[b.i] && countryAt(b.i) === C && ['camp', 'rig', 'derrick', 'refinery'].includes(b.type) && !b.site);
     const coast = settlementsOf(C).filter(S => coastD(S.i) <= 6);
     const hurt = game.nations.filter(n => n.alive && n.climHit && t - n.climHit.t < 300);
-    const E = [['comet', 1], ['migrants', 1.2], ['strike', 0.8]];
+    const E = [['comet', 1], ['migrants', 1.2]];
+    if (realmBad()) E.push(['strike', 0.8 * strikeK(C)]);   // (1.65, owner) gold and hard work make it likelier; much rarer when things are good; never on Peaceful
     if (farms) E.push(['bumper', 1.2], ['pests', 0.9]);
     if (mines.length && disOn()) E.push(['collapse', 0.7]);
     if (coast.length) E.push(['wreck', 0.8]);
@@ -1209,8 +1211,14 @@ function evRun(k, C, X) {
       [{ label: 'Take them in', cls: 'go', act: () => { const room = Math.max(0, (C.cap || 0) - C.people); const k2 = Math.min(n, Math.floor(room)); C.people += k2; toast(k2 < n ? `${k2} settled in ${C.short} (no room for the rest)` : `${n} new people in ${C.short}`); } },
         { label: 'Turn them away', act: () => toast('They move on') }], null, go, true);
   } else if (k === 'strike') {
-    notify('✊ The haulers want better pay', `${C.short}'s haulers have stopped work until they get a little more. Pay 50 gold, or they sit for a minute.`,
-      [{ label: 'Pay 50 gold', cls: 'go', act: () => { if ((C.res.gold || 0) >= 50) { C.res.gold -= 50; toast('Back to work'); } else { CL.strike = { c: C.id, until: game.time + 60 }; toast(`${C.short} hasn't the gold: they sit for a minute`); } } },
+    // (1.65, owner: "raise the price when they boycott") their price grows with the number of haulers; what they say
+    // follows why they stopped: too little gold, or too much work
+    const nh = game.cars.filter(v => v.country === C.id).length, price = Math.max(RLM.strike.min, RLM.strike.perHauler * nh), R = realmOf(C);
+    const why = (C.res.gold || 0) < 150 ? pickOne([`${C.short}'s haulers say they haven't been paid properly in weeks.`, `"No coin, no cart!" ${C.short}'s haulers have downed tools: the treasury is thin and they know it.`])
+      : (R.busy || 0) > 0.8 ? pickOne([`${C.short}'s haulers have been worked off their feet. They have stopped until they get a rest and a raise.`, `Dawn to dusk, every day: ${C.short}'s haulers are exhausted, and they've stopped work.`])
+      : `${C.short}'s haulers have stopped work until they get a little more.`;
+    notify('✊ The haulers are on strike', `${why} Pay ${price} gold, or they sit for a minute.`,
+      [{ label: `Pay ${price} gold`, cls: 'go', act: () => { if ((C.res.gold || 0) >= price) { C.res.gold -= price; toast('Back to work'); } else { CL.strike = { c: C.id, until: game.time + 60 }; toast(`${C.short} hasn't the gold: they sit for a minute`); } } },
         { label: 'Let them sit', act: () => { CL.strike = { c: C.id, until: game.time + 60 }; } }], null, go, true);
   } else if (k === 'collapse') {
     const b = X.mines[(Math.random() * X.mines.length) | 0];
@@ -1241,6 +1249,12 @@ function evRun(k, C, X) {
   } else if (k === 'signal') {
     ev('📡 A strange signal', 'Your great telescope has caught a faint, regular signal from far beyond the solar system. It repeats every few hours. Nobody knows what it means.', [{ label: 'Curious', act: () => {} }]);
   }
+}
+// (1.65, owner) how likely a strike is: gold and hard work above all; much less likely when things are good (AI's numbers)
+function strikeK(C) {
+  const R = C.realm || {}, g = C.res.gold || 0;
+  const poor = g < 50 ? 2 : g < 150 ? 1 : g < 400 ? 0.5 : 0.25, work = (R.busy || 0) > 0.9 ? 2 : (R.busy || 0) > 0.75 ? 1 : 0.4, mood = (R.m || 60) >= 70 ? 0.25 : (R.m || 60) >= 55 ? 0.6 : 1.2;
+  return Math.min(3, poor * work * mood);
 }
 const climResearchK = () => (CL.comet && game.time < CL.comet ? 1.1 : 1);
 const struck = cid => !!(CL.strike && game.time < CL.strike.until && CL.strike.c === cid);

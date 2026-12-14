@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/06-diplomacy.js · Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers.
-// Part 6 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 6 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // diplomacy: every pair of players (you are 'P', nations by id) has an opinion of each other (-100..100),
@@ -44,7 +44,7 @@ function setWar(a, b, on) {
   if (on && !MODE().war) return;                   // peaceful: nobody goes to war
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
     if (on && !was) { warBegins(n); pocketAll = true; }   // (1.62.1: a new war with you: old pockets of its land count again)
-    if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
+    if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
   if (on && !game.dip.wars.has(opKey(a, b))) pocketAll = true;   // (1.62.1) a new war: look for old pockets between them
   if (!on && game.dip.wars.has(opKey(a, b))) pocketPeace(a + 1, b + 1);   // (1.63) the peace hands over the pockets the war cut off
   if (on) game.dip.wars.add(opKey(a, b)); else game.dip.wars.delete(opKey(a, b));
@@ -114,7 +114,8 @@ function addTreaty(kind, n, extra = {}) {
 const fmtLeft = t => { const s = Math.max(0, Math.round(t.until - game.time)); return s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`; };
 // a nation goes to war with you: remember how things stood, to judge later how badly it's going for them
 function warBegins(n) {
-  n.war0 = { tiles: n.tiles, people: n.people, units: n.units, lost: n.lost || 0, at: game.time };
+  n.war0 = { tiles: n.tiles, people: n.people, units: n.units, lost: n.lost || 0, at: game.time,
+    you: yourStrength(), them: n.units * unitStats(n.R).power, myLost: (game.style && game.style.lost) || 0, myTiles: game.countries.reduce((a, c) => a + (c.alive ? c.tiles : 0), 0) };   // (1.65: a triumph weighs the war)
   game.treaties = game.treaties.filter(t => !(t.n === n.id && ['nonagg', 'border', 'research', 'open'].includes(t.kind)));
 }
 // you broke a non-aggression treaty: they hate you for it, and everyone hears

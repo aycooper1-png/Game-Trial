@@ -54,7 +54,10 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-14 (v125 = 1.64.2: a train out of fuel shows a small red ! that explains when tapped (owner). v123–124 = 1.64.1, **THE YOSSI UPDATE** (owner's name): a friend's notes (the pocket rule kept, owner): the mechanized farm stays in the Build menu while a territory
+Last updated: 2026-12-14 (v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
+ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
+inventor, war weariness, deserters, refugees, space firsts; the nations get golden ages and war weariness; new part
+`js/45-realm.js`; the king waits on the brainstorm page. v125 = 1.64.2: a train out of fuel shows a small red ! that explains when tapped (owner). v123–124 = 1.64.1, **THE YOSSI UPDATE** (owner's name): a friend's notes (the pocket rule kept, owner): the mechanized farm stays in the Build menu while a territory
 lacks the mega farm's wood; no nation leaves a war you are pressing; attacks move on to the nation's next land; pockets
 shut in together give up; no far colonies from remnants. v122 = **1.64**: the mega farm, an upgrade of the mechanized farm with Electronics: fields in an
 11 x 11 square, 4.5x per field, a lot of wood (owner). v121 = **1.63**: when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B"). v120 = 1.62.1: old pockets count again when a war starts; a tap on a town's picture picks the town, not the road. v119 = **1.62**: vassal states follow their overlord's wars and peace; small cut-off pockets of land (≤ 60 tiles, nothing built, no troops of their side) pass to the enemy round them during a war, for everyone (owner). v118 = 1.61.1: in co-op the second player's renaming reaches both players (owner). v117 = **1.61**: territories on the same land carry each other building goods, and food and water to one running out (owner, from their co-op save); co-op sends slim updates between full ones (the friend's lag). v116 = 1.60: no haze and no discovering nations (every nation known; they still find you as before); before a telescope the zoom stays on your world (owner). v115 = 1.59: a simpler Build menu (only what you can build, the best version of each), Upgrade all for farms and collectors, diplomacy and trade tidied (owner, after a before-and-after page). v114 = 1.58: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
@@ -240,7 +243,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/44-relay.js`, `game.js` | **The game's code**, about 29,000 lines of plain JavaScript in 44 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/45-realm.js`, `game.js` | **The game's code**, about 29,500 lines of plain JavaScript in 45 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `fflate.min.js` | Bundled packing library (1.57): packs a very big save. **Do not edit.** |
@@ -262,7 +265,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **44 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1). `index.html` loads `js/01-config.js` … `js/44-relay.js`, then
+- **45 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65). `index.html` loads `js/01-config.js` … `js/45-realm.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -403,6 +406,18 @@ is a reminder, not a replacement: before changing a system, read its sections in
   box; with I choose, a notice asks for the next choice, a line of 3 (*AI's*), no switching once started, nothing picked. Only the game's techs are in it; the design page
   keeps the rest, in the same look. Nations still choose for themselves. A ★ suggested pick for the first 6, and
   learning by doing (+10% per deed, 20% per tech at most) (v89, *AI's numbers*).
+
+**The realm's events** (decisions: "The realm's events", 1.65)
+- A **hidden mood per territory** (owner) from food, water, gold, the haulers' work, war losses and recent events; it makes
+  good events likelier and bad ones rarer. Built: golden age (15 min of care; **+10% gold** from mines and trade, owner;
+  faster growth), triumph (a big or dangerous war won; **no paying gold**, owner), harvest festival (**a notable surplus**,
+  owner), jubilee (**a yes / no offer**, owner), statues (**only for deeds beyond the norm**, owner; seven looks), peace and
+  prosperity warming the nations, loyal volunteers, a great inventor, the strike (**gold and hard work**; **much rarer when
+  things are good**; **dearer**, owner), war weariness and deserters (**gently**, owner), refugees, petitions (**not too
+  often**, owner), space firsts and homesick colonists; the nations get golden ages and war weariness (**kept cheap**, owner);
+  **bad events off on Peaceful** (owner); each banner has several texts by play style and how it happened (owner).
+  Overfull territories send people to one with room (owner: "not an event"). The king, heirs, riots, breakaways and the
+  rest: the brainstorm page. Numbers not named here are *AI's*.
 
 **The early ages** (decisions: "Freezes, notices, the first hours…", v89)
 - Raider camps that belong to nobody until Gunpowder (never on Peaceful); new events: merchant, ruins, royal wedding;

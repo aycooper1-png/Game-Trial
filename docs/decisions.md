@@ -2083,3 +2083,49 @@ The idea of round 28 (nothing told the player that a train couldn't run for want
 (`V.stalled`: no wood for steam, no oil for diesel, not enough spare power for electric, whichever it may run as) carries
 a small red ! over it on the map; tapping it says the train has no fuel and what would start it again (it sets off by
 itself once there is some). *(AI's choices: the ! sits above the train's cargo badge; a notice with OK.)*
+
+## The realm's events (2026-12-14, 1.65)
+Asked by the owner: a king for the player, "translate into in-territory events other than just porters going on strike
+… as well as reasons for why they happen or are more/less likely"; their examples: a golden age for caring for the
+people a long time (wheat, water, gold) with a bonus such as more gold from trades or mines; a triumph for winning a large
+or very dangerous war. The AI offered a list (A mood, B king, C heirs, events 1–22); the owner's answers:
+**"for now I only want to implement the events: kings can wait"** (brainstorm). 1) golden age: **"make it 10%"**; 2)
+triumph: **"no paying gold"**; 3) harvest festival: **"must be a notable surplus"**; 4) jubilee: **"the offer can come as yes
+or no"**; 5) grand openings: brainstorm; 6) statues: **"only … when it was a triumph/golden age … beyond the norm"**, more
+reasons (e.g. **"making life self sufficient on a multiplanetary scale"**) and **multiple looks**; 7) not artists, but
+**relations slowly improving with long peace and prosperity**; 8) volunteers ok; 9) inventor ok; 10) strike: **"main
+factors … gold and hard work … much less likely to strike when things are good … raise the price"**; 11–13) riots,
+thirst protests, tax revolt: brainstorm; 14) war weariness **"take it easy"**; 15) breakaway: refine and brainstorm; 16)
+overcrowding: **"not an event, that should be normal as long as there a place to go"**; 17) deserters **"go easy"**; 18)
+refugees ok; 19) petitions **"not too often"**; 20) a noble asks for land: not for now; 21) the ill king: brainstorm; 22)
+space moments ok. Questions: the mood **hidden, for each territory**; the nations too, **"super efficient … if it slows
+the game down, scrap it"**; co-op: one shared king (when kings come); **bad events off on Peaceful**. And: **"each event
+should have a few different things that could be said … based on their playthrough, play style and how they behaved"**.
+*Built (AI's numbers unless the owner's are named above):* the mood (base 55; food ±, water, gold, the haulers' busy
+share, war losses, events, statues +5 each, homesick −8 off the home world unless stores ≥ 5 min), moving toward its
+target over about 90 s. Golden age after 15 min of care (no hunger or thirst, ≥ 3 min of wheat, ≥ 100 gold, mood ≥ 60),
+10 min, +10% gold (mines and trade gold) and +10% growth, then 10 min before the next; hunger ends it; **a great golden age**
+(45 min unbroken) raises the Statue of Plenty. Triumph: a war you won (the enemy beaten, warLosing ≥ 0.5 or destroyed,
+and you took more tiles than you lost) that was big (60+ tiles or 15+ min) or dangerous (their army at least yours at
+its start): +15% kill rate for 5 min, the nations size you up 25% stronger for 10 min, mood +15; **a great triumph**
+(their army twice yours, or a nation bigger than your realm destroyed) raises the Victory Rider (you attacked) or the Arch
+of Triumph (you defended), at most 3. Statues for deeds beyond the norm, seven looks: Plenty (great golden age), Victory
+Rider, Arch of Triumph, **the Star-Gazer (every settled world, 2+, feeds itself for 20 min: the owner's multiplanetary
+example)**, Gardener of Worlds (Aries 85% terraformed), the Rebuilder (a territory hit 3 times in 2 min by disasters back
+to its old size within 20 min without hunger), Liberty (10 min after breaking free as a vassal, holding 80% of your
+land); placed by the people near the territory's biggest town; never in the Build menu. Harvest festival: stores up by
+half and by 8 minutes of eating over a season, no hunger in it: +15% growth a season, mood +8. Jubilee every 40 min:
+feast for 5% of your gold (at least 50) and a minute of the realm's wheat, mood +12. Peace and prosperity: at peace 10
+min with average mood ≥ 65: +1 opinion every 2 min with each nation that knows you, up to 50. Volunteers: a nation's wave reaching a territory with mood ≥ 75: 2% of its people (3–40) join its fort, once a
+war. Inventor: university paid in full 20 min with research under way: +40% of the tech, then 30 min rest. Strike: odds
+× gold (2 when under 50 … 0.25 over 400) × work (2 when 90%+ of the haulers are busy … 0.4) × mood (1.2 … 0.25 when 70+),
+at most 3 (from 0.025 when all is well); price 15 gold a hauler, at least 120 (was 50). War weariness: wars 20+ min
+lower the mood gently; under 30, work 5% slower until peace, a triumph or the mood recovers. Deserters: troops hungry
+over a minute lose 3% a minute (at least 1, forts of 5+). Refugees: 3 shells in a minute on a territory: 4% (at most
+30) flee to your territory with the most room, else away; then 4 min rest. Petitions every 25–35 min, 8 minutes to grant:
++10 mood, ignored −3. Space: each new world settled, mood +10 everywhere. Homesick colonists: a notice when a colony's
+mood falls under 35. Overfull territories send the extra people to the one with the most room on the same world (and
+the mood no longer counts crowding). Nations: 3 a look; golden age after 15 min at peace and 85% full: +10% growth and
+treasury for 10 min, a quiet news line at most every 10 min; weary when losing a war with you for 15+ min (+0.25 to
+their peace score). Measured: 0.08 ms a look on the owner's big game. Each banner picks among several texts by how it
+came about and by play style (warlike, peaceful, hungry years, off-world, again). In co-op the friend sees the banners.

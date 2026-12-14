@@ -58,7 +58,8 @@ section banners, keep load-time code after what it uses, and prove it the same t
    bridges, expanding and the military with walls, the fleet, razing, the tick and saving, rendering, the solar system,
    megaprojects and missiles, worlds, space, input, the HUD and cards, computing and C.A.I.S., sound, the galaxy,
    cutscenes, aliens, climate, the tutorial, notifications, **multiplayer** (`js/32-multiplayer.js`), the **tech tree**
-   (`js/33-tech-tree.js`) and the **raider camps and early events** (`js/34-raiders-events.js`, v89).
+   (`js/33-tech-tree.js`) and the **raider camps and early events** (`js/34-raiders-events.js`, v89), then the later parts
+   (35–44, in the code index) and the **realm's events** (`js/45-realm.js`, 1.65).
 5. `game.js` (last): the start, then `window.__game = { ... }` (exports used only by the tests), then `init()`.
 
 **Line numbers change all the time: find things by searching** `docs/code-index.md`, or the code for the names below
@@ -112,6 +113,30 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
 - **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
+- **The realm's events (1.65, `js/45-realm.js`):** `RLM` (every tuning number); `realmStep(dt)` (called with `evStep`
+  in the climate step, host or Rivals only; every 2 s: `realmTerritory` for each territory on every world via
+  `forWorlds`, then `realmRealm`, then `realmNations`, a few nations a look). Per territory `C.realm` (saved as `rm`):
+  `m` hidden mood 0–100 (moves toward a target from food minutes, `hungry`, `thirsty`, gold, `busy` (share of its haulers
+  with a job, smoothed), `loss` (tiles lost, decaying), `bonus` (events, decaying), statues, homesickness, `wearyK`); `ok`
+  seconds of care (golden age at 900, great at 2700 → `statue1`), `ga`/`gaEnd`/`gaN`, `gM`/`gT` (gold from mines /
+  trade, for the text), `sk`/`w0`/`hs` (season, stores at its start, hungry in it: the festival), `fest`, `weary`,
+  `hungT`/`desT` (deserters), `shots`/`shotT`/`refT` (refugees, from `realmShot` in `aiFire`), `hits`/`hitT`/`hitP`/
+  `ruin`/`rebuilt` (`realmHit` in `climHit` → `statue6`), `homeTold`, `moveT` (people moving out of an overfull
+  territory). Realm-wide `game.realm` (saved with the home world as `realm`, made by `realmG()`): `all` (mood for everyone,
+  decaying), `jub` (next jubilee), `pet`/`petAt` (the petition: `k` farm, granary, road or melter; checked by
+  `realmPetCheck`), `firsts` (worlds celebrated), `tri`/`fear` (a triumph's glow: `realmAtkK` in `stepAttack`'s kill
+  rate, `realmFearK` in `yourStrength`), `tris` (triumph statues, at most 3), `peaceT`/`ppAt`/`ppTold` (peace and
+  prosperity: +1 opinion), `uniT`/`invAt` (inventor), `selfT` (`statue4`), `statues` (kinds given once), `free`
+  (`realmFreed` in `protDefied` → `statue7` after 10 min), `lost`, `natNews`. Effects elsewhere: `realmGoldK`/`realmWorkK`
+  in the harvest loop (js/16), `realmGrowK` on growth, `realmGoldIn` on trade gold (js/07, shipments now carry `fs`, who
+  sent them) and sales (js/42), `natGrowK` for a nation's golden age (`n.ga`, `n.rm`, not saved), `n.weary` in
+  `aiPeaceScore`. Wars: `warBegins` stores `you`, `them`, `myLost`, `myTiles` in `n.war0`, `provoke` sets `byYou`;
+  `realmWarEnd(n, dead)` runs from `setWar(false)` and from a nation's death by your hand (`w.done` stops a second run).
+  The strike: `strikeK(C)` weights it in `evStep` (off on Peaceful, `realmBad()`), price `RLM.strike`. Banners: `rNote`
+  (co-op: sent to the friend as `rnote`). Statues: `statue1`–`statue7` in `CFG.buildings` (`hidden`, so `isUnlocked`
+  says no), `STATUE_SHAPES` in js/02, codes 74–80, `b.why`/`b.when` saved; `realmStatue(type, C, why, text)` puts one on
+  a free tile 2–8 tiles from the territory's biggest town (C null: your biggest territory on the home world). Lab `realm`
+  (`labTriumph`).
 - **1.64.2:** `trainWarn(sx, sy)` draws the red ! over a train with `V.stalled` (in the link vehicles' drawing, js/18);
   `trainWarnTap(x, y)` (called first in the map click, js/22) explains it.
 - **1.64.1:** `keep` on a building (`bmTypes` keeps the one before while the active territory holds less of that good than

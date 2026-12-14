@@ -173,6 +173,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.65: `r165realm.mjs` (the lab `realm`: a mood is kept; golden age +10% gold and growth; festival; triumph's glow;
+    a great triumph's statue; all seven statues, never in the Build menu; the jubilee offer and its cost; a petition; the
+    strike's price and its odds; deserters, none on Peaceful; then owner-dec06: mood and a statue with its reason survive a
+    reload; 15 s of play at ×4 without errors; picture `/tmp/r165-statues.png`).
   - 1.64.2: `r1642train.mjs` (owner-dec06: a train without wood, oil or power stops; its red ! is drawn and a tap on it
     explains; with wood it runs again; picture `/tmp/r1642-train.png`).
   - 1.64.1: `r1641.mjs` (owner-dec06: the mechanized farm listed beside the mega farm when short of wood; a beaten nation

@@ -4,6 +4,12 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **1.65, the realm's events:** every number is a first guess (see decisions, "The realm's events"), never played through
+  a long game: how often golden ages, festivals, strikes and petitions really come. The events fire as tested in the lab
+  and the mood and statues survive a reload, but the natural paths (a real 15-minute golden age, a real great triumph,
+  Aries reaching 85%, a real rebuild after a disaster) were only tested piece by piece. The nations' golden ages and
+  weariness (`n.ga`, `n.rm`, `n.weary`) are not saved (they start again after a reload). Co-op banners reach the friend
+  by a message (`rnote`), untested between two devices; the friend's own territories' moods are kept by the host.
 - **1.64, the mega farm:** its numbers (4.5x per field, 400 wood and the rest of the cost, 4 workers) are first guesses,
   never played through a long game. Its drawing is the mechanized farm's with a GPS mast (no new drawing review). Not
   checked on a real iPhone or in two-device multiplayer (building and upgrading go through the usual orders).

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/07-trade.js · Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders.
-// Part 7 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 7 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- trade: what things are worth to a nation ----------
 const PRICE = { wood: 1, stone: 1, iron: 2.5, oil: 4, wheat: 0.6, uranium: 12, gold: 6, silicon: 9, cobalt: 11, chips: 28, batteries: 24, rfuel: 5, water: 0.4 };
@@ -155,7 +155,7 @@ function shipGoods(from, to, res, opt = {}) {
   }
   if (!legs.length) legs.push(legOf('sea', boat, straightLeg(ax, ay, bx, by), tierSpeed(boat)));   // no way at all: straight over, by boat
   if (opt.troops) for (const L of legs) if (L.kind === 'land') L.speed = Math.max(L.speed, unitStats().speed * 0.6);   // soldiers march (or ride their own trucks)
-  game.shipments.push({ legs, li: 0, d: 0, res: { ...res }, w: WORLD, ...(opt.pay ? { pay: opt.pay } : {}), ...(opt.troops ? { troops: opt.troops } : {}), ...(opt.on ? { on: opt.on } : {}), to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side } });
+  game.shipments.push({ legs, li: 0, d: 0, res: { ...res }, w: WORLD, ...(opt.pay ? { pay: opt.pay } : {}), ...(opt.troops ? { troops: opt.troops } : {}), ...(opt.on ? { on: opt.on } : {}), fs: from.side === 'P' ? 'P' : from.side, to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side } });   // (fs: who sent it, 1.65)
 }
 function nearestCoast(t) {
   const x0 = t % W, y0 = (t / W) | 0;
@@ -183,7 +183,7 @@ function stepShipments(dt) {
       if (S.on && S.on.kind === 'quayTroops') return troopsAtQuay(S.on);
       if (S.on && S.on.kind === 'troopsLanded') { const C = liveCountry(S.on.c); if (C) troopLeg(S.on.q, C, S.on.hub); else arriveTroops(S.on.q.on, L.pts[L.pts.length - 1]); return; }
       if (S.on) return arriveTroops(S.on, L.pts[L.pts.length - 1]);
-      if (S.to.side === 'P') { const C = liveCountry(S.to.c) || nearestDomain(...L.pts[L.pts.length - 1]); if (C) storeIn(C, S.res); }
+      if (S.to.side === 'P') { const C = liveCountry(S.to.c) || nearestDomain(...L.pts[L.pts.length - 1]); if (C) { if (S.res.gold > 0 && S.fs != null && S.fs !== 'P') S.res.gold = realmGoldIn(C, S.res.gold); storeIn(C, S.res); } }   // (1.65: trade gold, a golden age)
       else { const n = game.nations[S.to.side]; if (n) for (const r in S.res) { if (r === 'iron') n.iron = (n.iron || 0) + S.res[r]; else n.stock[r] = (n.stock[r] || 0) + S.res[r]; } if (S.pay) salePaid(S); }   // (v104: goods you sold: their gold comes back)
     };
     if (S.w && S.w !== WORLD && worldGenerated(S.w)) onWorld(S.w, arrive); else arrive();

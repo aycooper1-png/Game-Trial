@@ -4,6 +4,21 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.65 (v126, 2026-12-14): your people
+- Each territory has a hidden **mood**: full granaries, water, gold and light work lift it; hunger, debt, overwork and
+  war losses sink it. It makes good events likelier and bad ones rarer.
+- **Golden age** after 15 minutes of care: 10% more gold from mines and trade and faster growth for 10 minutes.
+  **Triumph** after a big or dangerous war won: troops fight harder for 5 minutes, nations think twice for 10.
+  **Harvest festival** after a season with a notable surplus. **Jubilee** every 40 minutes: hold a feast or not.
+- **Statues** for deeds beyond the norm, seven looks: Statue of Plenty, Victory Rider, Arch of Triumph, the
+  Star-Gazer, Gardener of Worlds, the Rebuilder, Liberty.
+- A long peace in a happy realm slowly warms the nations; loyal volunteers when you're invaded; a great inventor;
+  petitions now and then; firsts in space; homesick colonists.
+- The haulers' strike now depends on gold and hard work, is much rarer when things are good, and costs more.
+  Gently: war weariness, deserters when troops go hungry, refugees from shelled towns. None of the bad events on Peaceful.
+- People from an overfull territory move to another of yours with room.
+- The nations have golden ages and war weariness too.
+
 ## 1.64.2 (v125, 2026-12-14): trains out of fuel
 - A train that has stopped for want of fuel shows a small red **!** over it; tap it to see what it needs.
 

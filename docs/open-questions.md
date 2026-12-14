@@ -34,14 +34,6 @@ that section as it is), each with the AI's suggestion:
 The galaxy preview's About panel also lists questions; the owner answered them on 2026-11-30 (see `docs/decisions.md`,
 "The galaxy").
 
-## Realm events and a king for the player (asked 2026-12-14)
-
-The owner asked for a king representing the player and many in-territory events (beyond the haulers' strike), each with
-reasons that make it more or less likely: their examples were a **golden age** after caring well for the people a long
-time (wheat, water, gold), giving a bonus such as more gold from trade or mines, and a **triumph** after winning a large
-or dangerous war. The AI offered a list of ideas in the conversation (a realm mood, the king with a portrait and heirs,
-good events, unrest, choices) and asked which to build. **Waiting for the owner's pick.**
-
 ## Smaller open points recorded in the decisions
 
 

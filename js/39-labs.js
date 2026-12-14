@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/39-labs.js · The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
-// Part 39 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 39 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v96 (owner, 2026-12-07; the answers are in docs/decisions.md, "The test lab"). A lab is a small ready-made world
 // where one feature can be used at once and nothing else: its buildings, commands and screens are open, every other
@@ -61,6 +61,25 @@ const LAB_LIST = [
     intro: 'Command → Expand and tap beyond your border to spend people on land. Choose how many people go per tap on the people panel. Command → Expedition founds a new territory further away, by sea from a port.',
     techs: ['sailing', 'shipbuilding'], res: { wood: 2000, stone: 2000, iron: 1000, gold: 2000, wheat: 4000 },
     build: ['port', 'settlement'], cmd: ['expand', 'expedition'], ui: [], setup: C => { labGrow(C, 34); } },
+  { id: 'realm', icon: '👑', name: 'Your people: the realm\'s events', blurb: 'Golden ages, triumphs, harvest festivals, jubilees, statues, strikes, petitions and more (1.65).',
+    intro: 'Each territory has a hidden mood: full granaries, water, gold and light work lift it; hunger, debt, overwork and war losses sink it. Use ⚡ to set off any event at once, or play on: a golden age comes after 15 minutes of care.',
+    techs: ['irrigation'], res: { wood: 2000, stone: 2000, iron: 1000, gold: 2000, wheat: 4000 }, rm: true,
+    build: ['farm', 'granary', 'cabin', 'camp', 'settlement'], cmd: ['expand'], ui: [], setup: C => { labGrow(C, 30); labPlace(C, 'farm', 6, 14); labPlace(C, 'settlement', 16, 24); },
+    acts: () => [
+      { label: '🌟 A golden age', fn: () => { const C = activeCountry(); realmGolden(C, realmOf(C)); } },
+      { label: '🗽 A great golden age (statue)', fn: () => { const C = activeCountry(); realmGreatGolden(C, realmOf(C)); } },
+      { label: '🎉 A harvest festival', fn: () => { const C = activeCountry(); realmFestival(C, realmOf(C)); } },
+      { label: '🏛 A triumph (a dangerous war won)', fn: () => labTriumph(false) },
+      { label: '🏛 A great triumph (statue)', fn: () => labTriumph(true) },
+      { label: '👑 A jubilee offer', fn: () => { realmG().jub = 0; } },
+      { label: '📜 A petition', fn: () => { const G = realmG(); G.pet = null; G.petAt = 0; const C = activeCountry(); C.res.wheat = Math.min(C.res.wheat, 30); } },
+      { label: '💡 A great inventor', fn: () => { const G = realmG(); G.invAt = -1e9; G.uniT = 1e9; const RS = game.research; if (!RS.cur) RS.cur = Object.keys(TECH).find(t => !RS.done.has(t)); rNote('💡 A great inventor', `A brilliant young mind at your university has pushed <b>${TECH[RS.cur].name}</b> far ahead.`); RS.pts = Math.min(techCost(RS.done, RS.cur) * 0.99, (RS.pts || 0) + techCost(RS.done, RS.cur) * 0.4); } },
+      { label: '✊ A strike', fn: () => evRun('strike', activeCountry(), {}) },
+      { label: '🧳 War refugees', fn: () => { const C = activeCountry(), R = realmOf(C); R.shots = 5; R.shotT = game.time; R.refT = -1e9; } },
+      { label: '🥾 Deserters (hungry troops)', fn: () => { const C = activeCountry(); C.res.wheat = 0; const R = realmOf(C); R.hungT = 120; R.desT = -1e9; if (!garrisons().some(g => countryAt(g.i) === C)) labPlace(C, 'fort', 4, 10); const g = garrisons().find(q => countryAt(q.i) === C); if (g) g.units = Math.max(g.units || 0, 40); } },
+      { label: '🕯 War weariness', fn: () => { const C = activeCountry(), R = realmOf(C); rNote('🕯 The people are tired of war', `This war has gone on long enough for the people of ${C.short}. They work a little slower until it ends, or until a victory lifts their spirits.`); R.weary = 1; } },
+      ...STATUE_TYPES.map(k => ({ label: `🗽 ${CFG.buildings[k].name}`, fn: () => realmStatue(k, activeCountry(), 'a test in the lab', CFG.buildings[k].desc) })),
+    ] },
   { id: 'climate', icon: '🌋', name: 'Climate, weather and disasters', blurb: 'Seasons, weather, volcanoes, quakes, floods, fires, droughts, meteors and the year\'s events.',
     intro: 'Use ⚡ on the lab bar to set off any disaster or event at once, and ×4 to watch the seasons turn. A great earthquake breaks the ground: a new ridge or a rift along its fault, sometimes a vein of ore, and now and then a new volcano. Volcanoes are part of the land: tall cones and calderas on the ranges, cinder cones round them, lava shields on islands; their old lava channels show where lava will run. Quake-proofing and farms are open to build.',
     techs: ['meteorology', 'seismology', 'quakeproof'], res: { wood: 3000, stone: 3000, iron: 2000, gold: 3000, wheat: 3000 },
@@ -195,6 +214,15 @@ function labSecond(C) {
     labSettle();
     return;
   }
+}
+// (1.65) a won war, made up: a nation's army at the start as big as yours (or twice, for a great triumph), and land taken
+function labTriumph(great) {
+  const n = game.nations.find(q => q.alive && !q.human) || game.nations[0];
+  if (!n) return;
+  const you = Math.max(1, yourStrength());
+  n.war0 = { tiles: n.tiles + 80, people: n.people, units: n.units, lost: 0, at: game.time - 1000, you, them: you * (great ? 2.5 : 1.2), myLost: (game.style && game.style.lost) || 0, myTiles: 10, byYou: 1 };
+  n.lost = (n.lost || 0) + 1000;
+  realmWarEnd(n);
 }
 function labDisaster(k) {
   if (!worldGenerated(0)) return;

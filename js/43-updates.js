@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/43-updates.js · The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update.
-// Part 43 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 43 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Owner, 2026-12-09: "an update log in the game itself, where it says every update since version 1 and summarizes the
 // update with a single sentence", from the Command menu (the 📜 button beside the tutorial's 📖; on a computer hovering
@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.65', '2026-12-14', 'Your people have feelings now! Golden ages, triumphs, harvest festivals, jubilees and statues in your honour, plus strikes and petitions when they want something.', 126],
   ['1.64.2', '2026-12-14', 'Thirsty trains now wave a little red flag: tap it to find out what fuel they need.', 125],
   ['1.64.1', '2026-12-13', 'THE YOSSI UPDATE! Wars you start, you finish: enemies stop wandering off mid-fight, troops mop up the stragglers, and moon farms are cheap again. Fixes 1.62 and 1.64.', 124],
   ['1.64', '2026-12-13', 'Mega farms! Learn Electronics and your mechanized farms grow into huge squares of wheat. Bring plenty of wood.', 122],

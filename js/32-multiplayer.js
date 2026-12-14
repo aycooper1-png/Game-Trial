@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/32-multiplayer.js · Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS.
-// Part 32 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 32 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- multiplayer: two players, one world. The host's game runs the world; the friend's game shows it ----------
 // The host starts a game with Multiplayer, copies the link and sends it however they like. The friend opens it and
@@ -778,6 +778,7 @@ function mpOnMsg(m) {
   if (m.t === 'answer') return rivOnAnswer(m);
   if (m.t === 'note') return notify(m.title, m.body, null, null, null, m.k === 'warn' || m.k === 'weather', m.k === 'weather' || m.k === 'warn' ? m.k : null);
   if (m.t === 'toast') return toast(m.text);
+  if (m.t === 'rnote') return notify(m.title, m.body, null, null, null, true);   // (1.65) the realm's events, in co-op
 }
 // the friend's realm (rivals): a computer nation of good size, not right next door
 function mpPickNation() {

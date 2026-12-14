@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/03-world-mapgen.js · World state (the game object, tile arrays); map generation; wheat fields.
-// Part 3 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 3 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // world state
@@ -100,6 +100,7 @@ let capitalTile = 0;
 const game = {
   gmode: params.get('mode') && ['peaceful', 'easy', 'normal', 'hard', 'murder'].includes(params.get('mode')) ? params.get('mode') : 'normal',   // the game mode (how the nations play)
   countries: [],          // every domain you have founded (merged ones stay, marked not alive)
+  realm: null,            // (1.65) the realm's events: js/45-realm.js
   active: 0,              // the domain the HUD is showing
   population: 0, peakPop: 0,
   time: 0, landTiles: 0, ownedCount: 0,

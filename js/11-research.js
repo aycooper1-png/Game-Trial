@@ -1,13 +1,13 @@
 'use strict';
 // Game Trial · js/11-research.js · Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line).
-// Part 11 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 11 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // research: one tech at a time, faster the more people you have (gold you mine speeds it up too).
 // The next tech is picked among the earliest ones open to you, leaning toward what your land produces.
 // ======================================================================
 const TECH = Object.fromEntries(CFG.techs.map((t, k) => [t.id, { ...t, k }]));
-const isUnlocked = type => { const t = CFG.buildings[type].tech; return !t || game.research.done.has(t); };
+const isUnlocked = type => { const d = CFG.buildings[type], t = d.tech; return !d.hidden && (!t || game.research.done.has(t)); };   // (1.65: statues are never built by hand)
 // a game saved before round 30's new techs: the ones that now sit inside chains it had already passed are filled in
 // (owner: techs already researched stay), so nothing it had is lost: Steam or Gunpowder bring Mechanics, Steam brings
 // Railways (trains came with it), Reusable Rockets bring Orbital Mechanics

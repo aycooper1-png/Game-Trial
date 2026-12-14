@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/01-config.js · Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds).
-// Part 1 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 1 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them) ----------
 // Without these, an older iPhone threw an error on every frame: the map was drawn only up to the first rounded label
@@ -103,6 +103,15 @@ const CFG = {
     // 1.64 (owner, 2026-12-13): the mega farm: its fields fill a square 5 tiles out (11 x 11, up to 120 fields) instead of the
     // round patch 3 tiles out, with much more wheat from each field (owner: "much higher"; it grows with the fields it has),
     // comes with Electronics and costs a large amount of wood (owner). sq = how far the square reaches. (AI's numbers: 4.5x, the cost but the wood's size, 4 workers)
+    // 1.65 (owner, 2026-12-14): statues your people raise to you after a deed beyond the norm. Never built by hand
+    // (hidden); each look belongs to one kind of deed (js/45-realm.js, STATUE_WHY). Each lifts its territory's mood.
+    statue1: { cat: 'Statue', hidden: true, name: 'Statue of Plenty', cost: {}, desc: 'Raised by your people after a great golden age: a gilded monarch with a sheaf of wheat held high.' },
+    statue2: { cat: 'Statue', hidden: true, name: 'Victory Rider', cost: {}, desc: 'Raised by your people after a great conquest: a bronze rider, sword raised.' },
+    statue3: { cat: 'Statue', hidden: true, name: 'Arch of Triumph', cost: {}, desc: 'Raised by your people after you beat back a far stronger enemy.' },
+    statue4: { cat: 'Statue', hidden: true, name: 'The Star-Gazer', cost: {}, desc: 'Raised by your people when every world you settled could feed itself: a silver figure holding up a ringed world.' },
+    statue5: { cat: 'Statue', hidden: true, name: 'Gardener of Worlds', cost: {}, desc: 'Raised by your people when a dead world was made to breathe: a figure planting a sapling, in a fountain.' },
+    statue6: { cat: 'Statue', hidden: true, name: 'The Rebuilder', cost: {}, desc: 'Raised by your people after they rose again from a great disaster: a figure with a raised hammer on cracked stone.' },
+    statue7: { cat: 'Statue', hidden: true, name: 'Liberty', cost: {}, desc: 'Raised by your people after you broke free of an overlord: a torch held high, a broken chain at its feet.' },
     farm4:   { cat: 'Food', name: 'Mega farm', tech: 'electronics', from: 'farm3', cost: { wood: 400, stone: 40, iron: 40, oil: 20, chips: 5 }, workers: 4, on: ['wheat'], farm: 4.5, sq: 5, keep: 'wood',
                desc: 'Tap a mechanized farm to upgrade it: GPS-steered harvesters work a square of fields 5 tiles out (11 x 11, up to 120 fields) instead of the round patch, at 4.5x the wheat from every field. The more fields it has, the more wheat.' },
     // collectors: a deposit only produces once something works it. Early on that's people.

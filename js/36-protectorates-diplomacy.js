@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/36-protectorates-diplomacy.js · More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates.
-// Part 36 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 36 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v90 (owner, 2026-12-06; the answers are in docs/decisions.md, "Freezes, notices, the first hours, diplomacy and
 // protectorates"). Every number here is the AI's unless the decisions say otherwise (tax 10-90% is the owner's).
@@ -366,6 +366,7 @@ function protRebel(p) {
 // you broke your protector's terms (or broke free): the protectorate ends, they are angry, and may fight
 function protDefied(p, what) {
   const R = game.nations[p.r];
+  realmFreed(p);                                   // (1.65) ten minutes free: Liberty
   if (rivHuman(p.r)) { protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`); rivProtEnd(`Your ${protWord(p)} broke free of your rule (${what}).`); return; }
   protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`);
   addOp('P', R.id, p.kind === 'friendly' ? -20 : -35);

@@ -21,6 +21,7 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `tests/r160world.mjs` | (1.60) No haze, every nation known; the zoom stays on your world until a telescope. |
 | `tests/r158dumb.mjs` | (1.58) The dumb nations and the outlines on a new map. |
 | `js/44-relay.js` | (1.57.1) The multiplayer relay: public message services for networks that block direct lines. |
+| `js/45-realm.js` | (1.65) The realm's events: each territory's hidden mood, golden ages, triumphs, festivals, jubilees, statues, petitions, volunteers, the great inventor, war weariness, deserters, refugees, space firsts; the nations' golden ages and weariness. |
 | `tests/r1571relay.mjs`, `tests/relayserver.cjs` | (1.57.1) Multiplayer through the relay, with a local message service. |
 | `fflate.min.js` | (1.57) A small packing library (MIT), loaded before the game's code: packs a very big save (`packSave`). Used by `save.html` too. **Do not edit.** |
 | `tests/perf_planets.mjs`, `tests/r157planets.mjs` | (1.57) Dozens of test planets: speed, memory, saving; planets' pictures put away and painted back, against the published code. |

@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/05-nations.js · Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you.
-// Part 5 of 44 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 5 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ---------- AI nations (v1: static civilizations in their own colours) ----------
 const NATION_COLORS = [[214, 64, 69], [156, 89, 209], [232, 140, 40], [38, 166, 154], [219, 90, 160], [150, 115, 70], [120, 170, 60], [200, 190, 60], [92, 108, 228], [64, 196, 230]];   // (two more for ten nations, v89)
@@ -150,7 +150,7 @@ function recomputeNations() {
   for (const n of game.nations) {
     if (n.tiles) { n.lx = n.sx / n.tiles + 0.5; n.ly = n.sy / n.tiles + 0.5; }
     n.people = Math.min(n.people, n.cap);          // lost land or settlements: the people who lived there are gone
-    if (n.alive && !n.tiles) { n.alive = false; n.people = 0; alWiped(n); if (n.lastBy === 'K') toast(`The Kraal ate ${n.full}.`); else if (n.lastBy === 'P') toast(`You conquered ${n.full}!`); else toast(`${n.full} has fallen.`); }
+    if (n.alive && !n.tiles) { if (n.hostile && n.lastBy === 'P') realmWarEnd(n, true); n.alive = false; n.people = 0; alWiped(n); if (n.lastBy === 'K') toast(`The Kraal ate ${n.full}.`); else if (n.lastBy === 'P') toast(`You conquered ${n.full}!`); else toast(`${n.full} has fallen.`); }
   }
 }
 const nationAt = i => (aiOf[i] ? game.nations[aiOf[i] - 1] : null);
@@ -275,7 +275,7 @@ function provoke(n) {
   vsOnProvoke(n);                                  // a peace brokered by the Vel'Shari, broken
   if (!MODE().war) return;
   breakTreaty(n);                                  // a treaty you break: everyone hears of it
-  n.hostile = true; warBegins(n);
+  n.hostile = true; warBegins(n); n.war0.byYou = 1;   // (1.65: you started it)
   researchDid('war');                              // learning by doing (v89)
   addOp('P', n.id, -35);
   if (game.started) toast(`${n.full} is now at war with you: its missile silos will fire on your buildings.`);
@@ -284,7 +284,7 @@ function provoke(n) {
 // a nation asked for peace: it agrees if the war has cost it, it likes you well enough, or it's simply not a warlord
 function aiPeaceScore(n) {
   const op = getOp('P', n.id), weary = (n.lost || 0) / Math.max(10, n.units + (n.lost || 0)), stronger = n.units * unitStats(n.R).power > yourStrength() * 1.5;
-  return op / 100 + weary * 1.5 - (stronger ? 0.4 : 0) - (n.pers.id === 'warlord' ? 0.5 : 0) + (game.time - (n.warSince || 0) > 240 ? 0.3 : 0);
+  return op / 100 + weary * 1.5 + (n.weary ? 0.25 : 0) - (stronger ? 0.4 : 0) - (n.pers.id === 'warlord' ? 0.5 : 0) + (game.time - (n.warSince || 0) > 240 ? 0.3 : 0);
 }
 function aiPeace(n) {
   if (!n.hostile) return { accept: true, why: "You're not at war." };
@@ -337,7 +337,7 @@ function aiTrain(n, dt) {
   n.units += k; n.people -= k * u.type.people;
 }
 // your troops near a nation: all your garrisoned units, for an opportunist sizing you up
-const yourStrength = () => totalUnits() * unitStats().power;
+const yourStrength = () => totalUnits() * unitStats().power * realmFearK();   // (1.65: after a triumph the nations think twice)
 const PRESS_KEEP = 180;   // (1.64.1, AI's number) seconds after your last attack on a nation before it may leave the war by itself
 function aiThink(n) {
   if (!n.alive || !n.tiles) return;
@@ -538,6 +538,7 @@ function aiFire() {
     }
     if (!tgt) continue;
     launchShot(b, tgt[0], tgt[1], def.weapon, n);
+    realmShot(tgt[0], tgt[1]);                     // (1.65) shells on your towns: refugees
     n.iron -= Wp.cost.iron || 0;
     b.rd = Wp.reload * A.reloadMult[def.weapon]; b.ready = game.time + b.rd;
     if (!n.warned) { n.warned = true; toast(`${n.full} is firing on you! Keep out of range of its mortars, or knock them out.`); }
