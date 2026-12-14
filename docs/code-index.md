@@ -22,11 +22,11 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 17 | `js/16-tick-save.js` | 687 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
-| 19 | `js/18-solar-system.js` | 1565 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
+| 19 | `js/18-solar-system.js` | 1592 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 532 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1710 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
-| 23 | `js/22-input-camera.js` | 634 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
+| 23 | `js/22-input-camera.js` | 635 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 478 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 182 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 183 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
@@ -363,11 +363,11 @@ The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what yo
 - line 370: painters for generated bodies
 - line 490: build the seed world and its moons
 - line 594: everything you can lock onto, in hit-test order (small moons first, the sun last)
-- line 996: the sky from another world: on the Moon or Aries, zoom out and the Sun, your home world and the other
+- line 1023: the sky from another world: on the Moon or Aries, zoom out and the Sun, your home world and the other
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `TRAIN_LOOK` 795 · `drawTrain` 800 · `RES_COLOR` 846 · `drawYards` 848 · `shadowCache` 870 · `tintCache` 870 · `spriteShadow` 871 · `spriteTint` 880 · `drawPlane` 886 · `drawBridge` 908 · `badge` 933 · `drawTroops` 938 · `skyHide` 998 · `skyShift` 999 · `skyWorldPos` 1006 · `drawHomeInSky` 1012 · `drawForeignSky` 1020 · `foreignSkyClick` 1040 · `linkLayer` 1059 · `cachedLayer` 1060 · `mapIcons` 1072 · `iconSeen` 1072 · `mapIcon` 1073 · `render` 1086 · `render0` 1090 · `GROUND` 1296 · `ROCKS` 1298 · `drawDepositsDetail` 1299 · `sprawlOf` 1339 · `OWN_HEX` 1356 · `drawSettlementDetail` 1357 · `PIXEL` 1366 · `settleLayer` 1369 · `drawSettlementPixels` 1370 · `drawSettlementPixels0` 1376 · `reachRing` 1397 · `reachSquare` 1403 · `drawReachPreview` 1408 · `drawHarvestPreview` 1423 · `drawSettlementHover` 1435 · `drawReachHover` 1450 · `drawVehicle` 1461 · `drawCountryLabels` 1505 · `nearestFrontier` 1557
+`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 798 · `trainWarnTap` 805 · `TRAIN_LOOK` 822 · `drawTrain` 827 · `RES_COLOR` 873 · `drawYards` 875 · `shadowCache` 897 · `tintCache` 897 · `spriteShadow` 898 · `spriteTint` 907 · `drawPlane` 913 · `drawBridge` 935 · `badge` 960 · `drawTroops` 965 · `skyHide` 1025 · `skyShift` 1026 · `skyWorldPos` 1033 · `drawHomeInSky` 1039 · `drawForeignSky` 1047 · `foreignSkyClick` 1067 · `linkLayer` 1086 · `cachedLayer` 1087 · `mapIcons` 1099 · `iconSeen` 1099 · `mapIcon` 1100 · `render` 1113 · `render0` 1117 · `GROUND` 1323 · `ROCKS` 1325 · `drawDepositsDetail` 1326 · `sprawlOf` 1366 · `OWN_HEX` 1383 · `drawSettlementDetail` 1384 · `PIXEL` 1393 · `settleLayer` 1396 · `drawSettlementPixels` 1397 · `drawSettlementPixels0` 1403 · `reachRing` 1424 · `reachSquare` 1430 · `drawReachPreview` 1435 · `drawHarvestPreview` 1450 · `drawSettlementHover` 1462 · `drawReachHover` 1477 · `drawVehicle` 1488 · `drawCountryLabels` 1532 · `nearestFrontier` 1584
 
 ## 20. `js/19-megaprojects-missiles.js`
 
@@ -444,14 +444,14 @@ Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return 
 
 - line 6: input
 - line 8: any drag pans (or, in build mode, drags the building you're placing) · plain clicks = actions
-- line 325: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
-- line 428: the telescope (2026-12-01): what you can see beyond the solar system
-- line 513: camera follow (lock onto a body)
-- line 598: lost in space: a button to get back to your map
+- line 326: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
+- line 429: the telescope (2026-12-01): what you can see beyond the solar system
+- line 514: camera follow (lock onto a body)
+- line 599: lost in space: a button to get back to your map
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `bldUnderTap` 135 · `commandClick` 157 · `BATTLE_KEEP` 194 · `enemyTap` 195 · `tapChoiceClose` 213 · `askAttack` 215 · `keys` 249 · `cancelAll` 293 · `goHome` 304 · `nextCountry` 311 · `askNewGame` 317 · `lastTouch` 326 · `fingers` 327 · `tch` 328 · `fingerMid` 329 · `liftFinger` 369 · `dropHeld` 381 · `lastTap` 389 · `touchTap` 390 · `enterBody` 401 · `clampCam` 409 · `SCOPES` 432 · `SCOPE_SEE` 433 · `scopeAt` 434 · `scopeLv` 434 · `scopeLevel` 435 · `keepInScope` 445 · `solarReach` 451 · `scopeFree` 454 · `worldOnly` 455 · `scopeHintT` 456 · `scopeHint` 457 · `zoomFloor` 460 · `mapStage` 469 · `orbitZoom` 470 · `systemZoom` 471 · `toggleMapView` 472 · `panKeys` 493 · `followBody` 518 · `followMoon` 531 · `followVulcan` 532 · `followSun` 533 · `lockWorld` 536 · `flyToCountry` 545 · `stepCamAnim` 555 · `stopFollow` 564 · `nudgeCam` 572 · `nudgeScreen` 580 · `applyFollow` 585 · `LOSTVIEW` 601 · `LV` 602 · `viewingWorld` 603 · `stepLostView` 611 · `returnToMap` 619 · `saneCamera` 630
+`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `bldUnderTap` 136 · `commandClick` 158 · `BATTLE_KEEP` 195 · `enemyTap` 196 · `tapChoiceClose` 214 · `askAttack` 216 · `keys` 250 · `cancelAll` 294 · `goHome` 305 · `nextCountry` 312 · `askNewGame` 318 · `lastTouch` 327 · `fingers` 328 · `tch` 329 · `fingerMid` 330 · `liftFinger` 370 · `dropHeld` 382 · `lastTap` 390 · `touchTap` 391 · `enterBody` 402 · `clampCam` 410 · `SCOPES` 433 · `SCOPE_SEE` 434 · `scopeAt` 435 · `scopeLv` 435 · `scopeLevel` 436 · `keepInScope` 446 · `solarReach` 452 · `scopeFree` 455 · `worldOnly` 456 · `scopeHintT` 457 · `scopeHint` 458 · `zoomFloor` 461 · `mapStage` 470 · `orbitZoom` 471 · `systemZoom` 472 · `toggleMapView` 473 · `panKeys` 494 · `followBody` 519 · `followMoon` 532 · `followVulcan` 533 · `followSun` 534 · `lockWorld` 537 · `flyToCountry` 546 · `stepCamAnim` 556 · `stopFollow` 565 · `nudgeCam` 573 · `nudgeScreen` 581 · `applyFollow` 586 · `LOSTVIEW` 602 · `LV` 603 · `viewingWorld` 604 · `stepLostView` 612 · `returnToMap` 620 · `saneCamera` 631
 
 ## 24. `js/23-hud-menus-cards.js`
 
@@ -781,7 +781,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 140 · `SEEN_KEY` 141 · `updateIdx` 143 · `isTweak` 149 · `showUpdateLog` 162 · `updateNotice` 169
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 141 · `SEEN_KEY` 142 · `updateIdx` 144 · `isTweak` 150 · `showUpdateLog` 163 · `updateNotice` 170
 
 ## 45. `js/44-relay.js`
 

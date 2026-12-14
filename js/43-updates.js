@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.64.2', '2026-12-14', 'Thirsty trains now wave a little red flag: tap it to find out what fuel they need.', 125],
   ['1.64.1', '2026-12-13', 'THE YOSSI UPDATE! Wars you start, you finish: enemies stop wandering off mid-fight, troops mop up the stragglers, and moon farms are cheap again. Fixes 1.62 and 1.64.', 124],
   ['1.64', '2026-12-13', 'Mega farms! Learn Electronics and your mechanized farms grow into huge squares of wheat. Bring plenty of wood.', 122],
   ['1.63', '2026-12-13', 'Peace that tidies up: when a war ends, the little cut-off pockets it left behind go to whoever surrounds them.', 121],

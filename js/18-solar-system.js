@@ -782,6 +782,8 @@ function drawVehicles(z) {
     }
     drawTrain(L, V, z);
     if (V.cargo && z >= 2) cargoBadge(sx, sy - Math.max(14, z * 1.2), V.cargo);
+    if (V.stalled) trainWarn(sx, sy - Math.max(14, z * 1.2) - (V.cargo && z >= 2 ? 14 : 0));   // (1.64.2) out of fuel: a red ! to tap
+
    }
   }
   drawYards(z);
@@ -790,6 +792,31 @@ function drawVehicles(z) {
     const [sx, sy] = toScreen(...tileCenter(L.a));
     pill(sx, sy - Math.max(16, z * 1.3), L.kind === 'sea' ? 'no boats' : 'no planes', { size: 9.5, fg: '#f0a64a' });
   }
+}
+// (1.64.2, owner: "just put a small red exclamation mark over it that explains when clicked on") a train that can't run
+// for want of fuel carries a small red ! (tapped: trainWarnTap says why and what it needs)
+function trainWarn(sx, sy) {
+  ctx.fillStyle = '#e8423a'; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('!', sx, sy + 0.5);
+}
+// a tap on a stalled train's !: what it burns, and what to do (true when it was one)
+function trainWarnTap(x, y) {
+  if (cam.zoom < (SEEN_FROM.rail || 0)) return false;
+  for (const L of game.links) for (const V of L.ships || []) {
+    if (V.kind !== 'rail' || !V.stalled || V.transit > 0) continue;
+    const [wx, wy] = vehiclePos(L, V), [sx, sy] = toScreen(wx, wy), z = cam.zoom;
+    const my = sy - Math.max(14, z * 1.2) - (V.cargo && z >= 2 ? 14 : 0);
+    if (Math.hypot(sx - x, my - y) > 16 && Math.hypot(sx - x, sy - y) > Math.max(12, z * 0.8)) continue;
+    const C = countryAt(L.a), R = game.research.done, T = FLEET.rail.tiers, ways = [];
+    if (!T[0].tech || R.has(T[0].tech)) ways.push('wood (steam trains)');
+    if (R.has(T[1].tech) && (V.paid || 0) >= 1) ways.push('oil (diesel trains)');
+    if (R.has(T[2].tech) && (V.paid || 0) >= 2) ways.push(`${T[2].mw} MW of spare power (electric trains)`);
+    notify('🚂 This train has no fuel', `It is standing still until ${C ? C.short : 'its territory'} has ${ways.join(', or ')}. Bring some in or free up some power, and it sets off again by itself.`, [{ label: 'OK', act: () => {} }]);
+    return true;
+  }
+  return false;
 }
 // a train: the locomotive (steam, diesel or electric, whichever it's running as) and its wagons trailing behind
 const TRAIN_LOOK = {

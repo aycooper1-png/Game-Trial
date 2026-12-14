@@ -4,6 +4,9 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.64.2 (v125, 2026-12-14): trains out of fuel
+- A train that has stopped for want of fuel shows a small red **!** over it; tap it to see what it needs.
+
 ## 1.64.1 (v123–124, 2026-12-13): THE YOSSI UPDATE (a friend's notes)
 - Farms on the Moon and Aries: the Build menu offers the mechanized farm again while a territory hasn't the mega farm's
   400 wood (since 1.64 it offered only the mega farm).

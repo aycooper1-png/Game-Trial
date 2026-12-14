@@ -112,6 +112,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `s:b`, in `MP_ORDERS`), `bridgeGone`, `bridgeRoadPlan`, `roadToBridge` (from `finishSite`). `br.up` is saved.
 - **Placement and fields:** `harvestWhy`, `claimedTile`, `COLLECT_KINDS`, `idleCollector`, `drawIdleMarks`,
   `DESERT_WHEAT` (in `stepSowing` and `recomputeHarvest`).
+- **1.64.2:** `trainWarn(sx, sy)` draws the red ! over a train with `V.stalled` (in the link vehicles' drawing, js/18);
+  `trainWarnTap(x, y)` (called first in the map click, js/22) explains it.
 - **1.64.1:** `keep` on a building (`bmTypes` keeps the one before while the active territory holds less of that good than
   its cost); `PRESS_KEEP` and `n.hitAt` (set by `launchAttack` and `stepAttack`; `aiThink`'s peace rules check it);
   `ATTACK_MOVE` (`stepAttack` moves `at.lx/ly/tx/ty` to the nation's nearest `frontier` tile); `pocketStep`'s `cluster`

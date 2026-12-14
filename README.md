@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.64.1**, build v124).
+stand. It was checked against the code on 2026-12-03 (game version **1.64.2**, build v125).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.64.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-13, 1.64.1 / build v124)**
+**Where things stand (2026-12-14, 1.64.2 / build v125)**
+- **1.64.2:** a train out of fuel shows a red ! that explains when tapped (owner). Asked the owner which realm events (a king for the player, golden ages, triumphs, unrest…) to build: ideas in the conversation of 2026-12-14, recorded in `docs/open-questions.md`.
 - **1.64.1:** a friend's notes (Yossi): Moon farms, nations leaving wars you press, troops going home early, pockets shut in together, far colonies of remnants. Named THE YOSSI UPDATE (owner); the pocket rule stays as it was (owner: "keep my rule").
 - **Parked:** simpler diplomacy and trade (the before-and-after ideas) went to the brainstorm page at the owner's word; nothing built.
 - **1.64:** the mega farm (owner, after a preview page): with Electronics, a mechanized farm upgrades to fields in an 11 x 11 square at 4.5x per field, for a lot of wood.
@@ -163,6 +164,7 @@ change was shown before and after first, in three drafts.
 - **Cars:** you buy them (at a settlement) and the game puts them where they're needed most. They drive on roads, turn off at the nearest point to a collector, crawl across to it, load up and crawl back. Construction deliveries come first, then the biggest loads waiting.
 - **Before Radio** (1.54.3) each free porter looks for its own nearest job, and idle porters wait at their settlement.
 - **A dispatcher for each territory (v104), once you have Radio:** as at a real haulage firm, each job goes to the **nearest free hauler**, the most important first (building sites, goods waiting at a port or station, rockets, repairs, then pickups and exports, each matched by load against distance). A hauler that has just delivered gets the nearest next job, often a load back instead of an empty run. Where haulers keep standing idle at a settlement, one at a time moves on to a settlement of the same territory and land with work around it and none waiting. Haulers never move to another territory by themselves.
+- **A train out of fuel** (1.64.2) stops and shows a small red **!**: tap it to see what it burns (wood for steam, oil for diesel, spare power for electric). It sets off again by itself once there is some.
 - **Boats and planes** are bought at ports and airports and carry goods, people and troops between domains, and inside one big domain too (airports far apart). Planes are drawn as planes, with their shadow on the ground, and fly a straight line at whatever angle the route takes. With more than one territory, the top bar shows the selected territory's own stock in small type under each total (zoomed in: the territory you're looking at).
 - **Trains** come free with a rail line and carry huge loads, fast. Upgrade them at any rail station: steam trains (burn wood), then diesel trains (oil, with Automobiles), then electric bullet trains (power, with Electricity). Each train is refitted, and paid for, the next time it pulls in at a station. Short of oil or power, a train runs on the tier below until the fuel comes back. Trucks bring goods to the station, where they wait in its yard for the train; at the far end trucks take them on. A long haul inside a domain goes by train whenever a station is reasonably close. Lines that share a station form a network: goods change trains and get off at the station closest to where they're needed, and wait in that station's inventory (shown on its card) until a hauler takes them on. Goods for your stock are dropped at a station by a settlement and go straight into stock there.
 - **Heavy loads:** a full car, cart or boat is 30% slower than an empty one. A full train burns twice the fuel (or power), and full planes and rockets burn more too.

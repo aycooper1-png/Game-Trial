@@ -2076,3 +2076,10 @@ destroy a nation"; "sometimes it'll be a cannon is all that's left of a nation a
 Answer (owner, 2026-12-13): **"It should keep my rule, otherwise implement the changes. Call it: THE YOSSI UPDATE"**: the
 1.62 pocket rule stays (at most 60 tiles, nothing built, no troops of its side); surrounded land with a town or anything
 built is not annexed. The fixes above stand; 1.64.1 is named **THE YOSSI UPDATE** in the update log.
+
+## A train out of fuel (2026-12-14, 1.64.2)
+The idea of round 28 (nothing told the player that a train couldn't run for want of fuel), offered again; the owner:
+**"yes, just put a small red exclamation mark over it that explains when clicked on"**. Built: a stalled train
+(`V.stalled`: no wood for steam, no oil for diesel, not enough spare power for electric, whichever it may run as) carries
+a small red ! over it on the map; tapping it says the train has no fuel and what would start it again (it sets off by
+itself once there is some). *(AI's choices: the ! sits above the train's cargo badge; a notice with OK.)*

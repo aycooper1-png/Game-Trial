@@ -97,6 +97,7 @@ function clickAt(btn, x, y) {
     else setTool(null);
     return;
   }
+  if (btn === 0 && trainWarnTap(x, y)) return;      // (1.64.2) a train out of fuel: its red ! says why
   if (btn === 0) {                                 // a rocket in flight: take the controls; a station: its card
     for (const f of game.flights) {
       if (f.done || (f.w || 0) !== WORLD) continue;
