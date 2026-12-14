@@ -57,10 +57,10 @@ const u0 = await E("garrisons().filter(g => countryAt(g.i) === activeCountry()).
 const hungry = mode => E(`{ game.gmode = '${mode}'; const C = activeCountry(), R = realmOf(C), G = realmG(); G.mSum = 0; G.mN = 0; C.hungry = true; R.hungT = 200; R.desT = -1e9; realmTerritory(C, 2, G, 0.5, 0); C.hungry = false; }`);
 await hungry('peaceful');
 const u1 = await E("garrisons().filter(g => countryAt(g.i) === activeCountry()).reduce((a, g) => a + (g.units || 0), 0)");
-ok(u1 === u0, 'on Peaceful nobody deserts', [u0, u1]);
+ok(u1 < u0, 'on Peaceful hungry troops still desert (your own doing)', [u0, u1]);
 await hungry('normal');
 const u2 = await E("garrisons().filter(g => countryAt(g.i) === activeCountry()).reduce((a, g) => a + (g.units || 0), 0)");
-ok(u2 < u0, 'hungry troops desert, a few at a time', [u0, u2]);
+ok(u2 < u1, 'hungry troops desert, a few at a time', [u1, u2]);
 // 8 loyal volunteers
 const vv = await E("(() => { const C = activeCountry(), g = garrisons().find(q => countryAt(q.i) === C), n = game.nations.find(q => q.alive) || game.nations[0]; if (!g || !n) return null; const u = g.units; realmOf(C).m = 90; n.war0 = { at: game.time }; game.raids.push({ n: n.id, budget: 1, start: 1, work: 0, tx: g.i % W, ty: (g.i / W) | 0, lx: g.i % W, ly: (g.i / W) | 0, dom: C.id }); realmRealm(2, realmG()); const r = [u, g.units]; game.raids.pop(); return r; })()");
 ok(vv && vv[1] > vv[0], 'loyal volunteers join the fort when a content territory is invaded', vv);

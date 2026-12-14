@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.65.1', '2026-12-14', 'Peaceful mode is no excuse: unpaid haulers still strike and hungry soldiers still wander off. Fixes 1.65.', 127],
   ['1.65', '2026-12-14', 'Your people have feelings now! Golden ages, triumphs, harvest festivals, jubilees and statues in your honour, plus strikes and petitions when they want something.', 126],
   ['1.64.2', '2026-12-14', 'Thirsty trains now wave a little red flag: tap it to find out what fuel they need.', 125],
   ['1.64.1', '2026-12-13', 'THE YOSSI UPDATE! Wars you start, you finish: enemies stop wandering off mid-fight, troops mop up the stragglers, and moon farms are cheap again. Fixes 1.62 and 1.64.', 124],

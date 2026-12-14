@@ -2129,3 +2129,7 @@ the mood no longer counts crowding). Nations: 3 a look; golden age after 15 min 
 treasury for 10 min, a quiet news line at most every 10 min; weary when losing a war with you for 15+ min (+0.25 to
 their peace score). Measured: 0.08 ms a look on the owner's big game. Each banner picks among several texts by how it
 came about and by play style (warlike, peaceful, hungry years, off-world, again). In co-op the friend sees the banners.
+Then (owner, 2026-12-14, after seeing it): **"the only thing I want to change is that peaceful mode still can have bad
+events that are the result of the player's own mismanagement"**. 1.65.1: on Peaceful the strike (gold and hard work) and
+deserters (troops left hungry) still come; war weariness and refugees need a war, which Peaceful never has. This replaces
+"bad events off on Peaceful" above.

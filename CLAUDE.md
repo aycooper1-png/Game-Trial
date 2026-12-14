@@ -54,7 +54,8 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-14 (v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
+Last updated: 2026-12-14 (v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
+come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
 inventor, war weariness, deserters, refugees, space firsts; the nations get golden ages and war weariness; new part
 `js/45-realm.js`; the king waits on the brainstorm page. v125 = 1.64.2: a train out of fuel shows a small red ! that explains when tapped (owner). v123–124 = 1.64.1, **THE YOSSI UPDATE** (owner's name): a friend's notes (the pocket rule kept, owner): the mechanized farm stays in the Build menu while a territory
@@ -415,7 +416,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   prosperity warming the nations, loyal volunteers, a great inventor, the strike (**gold and hard work**; **much rarer when
   things are good**; **dearer**, owner), war weariness and deserters (**gently**, owner), refugees, petitions (**not too
   often**, owner), space firsts and homesick colonists; the nations get golden ages and war weariness (**kept cheap**, owner);
-  **bad events off on Peaceful** (owner); each banner has several texts by play style and how it happened (owner).
+  **on Peaceful only the bad events of war are off; those of your own mismanagement (strikes, deserters) still come**
+  (1.65.1, owner); each banner has several texts by play style and how it happened (owner).
   Overfull territories send people to one with room (owner: "not an event"). The king, heirs, riots, breakaways and the
   rest: the brainstorm page. Numbers not named here are *AI's*.
 

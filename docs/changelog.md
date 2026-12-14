@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.65.1 (v127, 2026-12-14): mismanagement on Peaceful
+- On Peaceful, haulers still strike over poor pay and hard work, and hungry troops still desert: those are your own doing.
+  Only the bad events of war stay off.
+
 ## 1.65 (v126, 2026-12-14): your people
 - Each territory has a hidden **mood**: full granaries, water, gold and light work lift it; hunger, debt, overwork and
   war losses sink it. It makes good events likelier and bad ones rarer.
@@ -15,7 +19,8 @@ here are described in the README's topic sections and, for whoever works on the 
 - A long peace in a happy realm slowly warms the nations; loyal volunteers when you're invaded; a great inventor;
   petitions now and then; firsts in space; homesick colonists.
 - The haulers' strike now depends on gold and hard work, is much rarer when things are good, and costs more.
-  Gently: war weariness, deserters when troops go hungry, refugees from shelled towns. None of the bad events on Peaceful.
+  Gently: war weariness, deserters when troops go hungry, refugees from shelled towns. None of the bad events on Peaceful
+  (changed in 1.65.1: strikes and deserters, your own doing, come on Peaceful too).
 - People from an overfull territory move to another of yours with room.
 - The nations have golden ages and war weariness too.
 

@@ -1183,7 +1183,7 @@ function evStep() {
     const coast = settlementsOf(C).filter(S => coastD(S.i) <= 6);
     const hurt = game.nations.filter(n => n.alive && n.climHit && t - n.climHit.t < 300);
     const E = [['comet', 1], ['migrants', 1.2]];
-    if (realmBad()) E.push(['strike', 0.8 * strikeK(C)]);   // (1.65, owner) gold and hard work make it likelier; much rarer when things are good; never on Peaceful
+    E.push(['strike', 0.8 * strikeK(C)]);          // (1.65, owner) gold and hard work make it likelier; much rarer when things are good; on Peaceful too: it is your own doing (1.65.1, owner)
     if (farms) E.push(['bumper', 1.2], ['pests', 0.9]);
     if (mines.length && disOn()) E.push(['collapse', 0.7]);
     if (coast.length) E.push(['wreck', 0.8]);

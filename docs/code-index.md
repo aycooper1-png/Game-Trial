@@ -47,9 +47,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 184 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 185 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
-| 46 | `js/45-realm.js` | 420 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
+| 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
@@ -782,7 +782,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 142 · `SEEN_KEY` 143 · `updateIdx` 145 · `isTweak` 151 · `showUpdateLog` 164 · `updateNotice` 171
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 143 · `SEEN_KEY` 144 · `updateIdx` 146 · `isTweak` 152 · `showUpdateLog` 165 · `updateNotice` 172
 
 ## 45. `js/44-relay.js`
 
@@ -804,16 +804,16 @@ Your people: a hidden mood in each territory, and the realm's events (golden age
 
 **Sections**
 
-- line 72: the step: every 2 s, each territory on each world, then the realm, then a few nations
-- line 235: petitions: a town asks for something (not too often)
-- line 262: the realm as a whole: triumph's glow, the jubilee, a great inventor, peace and prosperity, space
-- line 345: triumphs: a big or dangerous war won
-- line 375: statues: the people raise one (never built by hand); C null = your capital on the home world
-- line 401: the nations: golden ages and war weariness, a few nations a look (kept cheap: owner)
+- line 74: the step: every 2 s, each territory on each world, then the realm, then a few nations
+- line 237: petitions: a town asks for something (not too often)
+- line 264: the realm as a whole: triumph's glow, the jubilee, a great inventor, peace and prosperity, space
+- line 347: triumphs: a big or dangerous war won
+- line 377: statues: the people raise one (never built by hand); C null = your capital on the home world
+- line 403: the nations: golden ages and war weariness, a few nations a look (kept cheap: owner)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/45-realm.js`: `RLM` 16 · `pickOne` 35 · `realmG` 37 · `realmOf` 44 · `realmGoldK` 46 · `realmWorkK` 47 · `realmGrowK` 48 · `realmAtkK` 49 · `realmFearK` 50 · `realmBad` 51 · `realmGoldIn` 53 · `rNote` 59 · `realmStyle` 65 · `bigTown` 69 · `townName` 70 · `rmT` 73 · `realmStep` 74 · `realmTerritory` 99 · `realmGolden` 177 · `realmGreatGolden` 192 · `realmFestival` 198 · `realmRefugees` 208 · `realmShot` 219 · `realmHit` 226 · `farmsOf` 236 · `realmPetition` 237 · `realmPetCheck` 251 · `realmRealm` 263 · `realmFreed` 340 · `realmWarEnd` 347 · `STATUE_TYPES` 376 · `realmStatue` 377 · `rmNi` 402 · `realmNations` 403 · `natGrowK` 419
+`js/45-realm.js`: `RLM` 16 · `pickOne` 35 · `realmG` 37 · `realmOf` 44 · `realmGoldK` 46 · `realmWorkK` 47 · `realmGrowK` 48 · `realmAtkK` 49 · `realmFearK` 50 · `realmBad` 53 · `realmGoldIn` 55 · `rNote` 61 · `realmStyle` 67 · `bigTown` 71 · `townName` 72 · `rmT` 75 · `realmStep` 76 · `realmTerritory` 101 · `realmGolden` 179 · `realmGreatGolden` 194 · `realmFestival` 200 · `realmRefugees` 210 · `realmShot` 221 · `realmHit` 228 · `farmsOf` 238 · `realmPetition` 239 · `realmPetCheck` 253 · `realmRealm` 265 · `realmFreed` 342 · `realmWarEnd` 349 · `STATUE_TYPES` 378 · `realmStatue` 379 · `rmNi` 404 · `realmNations` 405 · `natGrowK` 421
 
 ## 47. `game.js`
 

@@ -132,7 +132,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   sent them) and sales (js/42), `natGrowK` for a nation's golden age (`n.ga`, `n.rm`, not saved), `n.weary` in
   `aiPeaceScore`. Wars: `warBegins` stores `you`, `them`, `myLost`, `myTiles` in `n.war0`, `provoke` sets `byYou`;
   `realmWarEnd(n, dead)` runs from `setWar(false)` and from a nation's death by your hand (`w.done` stops a second run).
-  The strike: `strikeK(C)` weights it in `evStep` (off on Peaceful, `realmBad()`), price `RLM.strike`. Banners: `rNote`
+  The strike: `strikeK(C)` weights it in `evStep` (on Peaceful too since 1.65.1; `realmBad()` now only gates war weariness), price `RLM.strike`. Banners: `rNote`
   (co-op: sent to the friend as `rnote`). Statues: `statue1`–`statue7` in `CFG.buildings` (`hidden`, so `isUnlocked`
   says no), `STATUE_SHAPES` in js/02, codes 74–80, `b.why`/`b.when` saved; `realmStatue(type, C, why, text)` puts one on
   a free tile 2–8 tiles from the territory's biggest town (C null: your biggest territory on the home world). Lab `realm`
