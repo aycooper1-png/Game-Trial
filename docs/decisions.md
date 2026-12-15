@@ -2219,3 +2219,5 @@ does not deviate from what I want. If it's simply improving how well the game ru
     route round a lake now stays in use longer). Told to the owner. The owner's own save and the co-op save: IDENTICAL.
   - *Left open:* R01-P5 (needs care), R01-P6 (would have to keep the settlements' tie order), R01-P7 (deleting the 5 old
     screenshots needs the owner's okay: asked).
+- **Grok's visual ideas, batch 1 (V01-1 to V01-7):** owner, 2026-12-15: "You can move those into brainstorming". They are a
+  card on the brainstorm page ("Tidier labels and notices"); nothing built, nothing decided.
