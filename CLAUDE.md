@@ -216,6 +216,10 @@ Standing preferences:
 8. No security constraints were given.
 9. **Every report after an update ends with the game's link** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/ ,
    **but only when the game was changed**, not in replies that only ask or explain (owner, 2026-11-29).
+10b. **Grok's reviews** (owner, 2026-12-15): an outside reviewer ("grok bot") posts reviews of speed, bugs and visuals.
+   Check each against the decisions: **pure speed work and real bug fixes: implement** (proved to leave the game the
+   same where it should); **anything that changes how the game plays or looks, or goes against a decision: report it to
+   the owner and wait** (decisions: "Grok's reviews").
 10. **Don't tune anything to the owner's own games**: base balance on in-game criteria only (owner, 2026-11-29). Their
    saved games in `tests/fixtures/` are for finding bugs and measuring speed.
 

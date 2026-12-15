@@ -2186,3 +2186,17 @@ smarter", **Hard and Murder really changed**; Easy and Peaceful as they were; **
   one per 3,000 tiles). Measured just before that trim, on three fresh maps in an hour with a player who did nothing (old → new): Hard
   land 10,000-134,000 → 65,000-200,000 tiles, soldiers 36-2,550 → 5,500-14,000; Murder (one map) 36,600 → 117,800 tiles,
   1,500 → 11,500 soldiers; Normal within the usual spread (one map more, one about the same, one less). No slowdown.
+
+## Grok's reviews (2026-12-15)
+Owner: "I have invited grok bot to review the game. Grok bot's job is to basically be an independent reviewer making
+improvements and refinements to game speed, bug fixes and so on as well as doing some visual improvements for the game.
+Grok bot will periodically add a review identifying areas that the game can be refined. Please check it out to make sure it
+does not deviate from what I want. If it's simply improving how well the game runs, then implement the change."
+- **How to handle a Grok review** (standing rule): find it (GitHub issues and pull requests, commits on `main` not made by
+  Claude, files in the repository); check each point against the owner's decisions (`docs/decisions.md`, section 4 of
+  `CLAUDE.md`). **Pure speed work and real bug fixes that leave the game as the owner designed it: implement them** (speed
+  work proved with `node tests/check.mjs --compare` / `tests/perf_eq.mjs`, as the round 24 and 1.56 rules ask), with the usual
+  notes, update-log line and report. **Anything that changes how the game plays or looks, or contradicts a decision** (visual
+  changes, balance, new features, removed features, redrawing drawings the owner picked or kept in the v103 review): don't
+  build it; report it to the owner in plain words with a recommendation, and wait. The owner's own messages outrank Grok.
+- On 2026-12-15 nothing from Grok had arrived yet (no issues, pull requests or commits by anyone but the owner's account).
