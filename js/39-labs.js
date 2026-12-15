@@ -17,9 +17,14 @@
 // acts: the ⚡ menu's triggers · setup(C): the ready-made world
 const LAB_LIST = [
   { id: 'war', icon: '⚔', name: 'War', blurb: 'Troops, forts, gun nests, mortars, air defence, missile silos and bombers, against a neighbour already at war with you.',
-    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport. Small cut-off pockets of their land with nothing built in them give up to you by themselves (and yours to them).',
+    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport. Small cut-off pockets of their land with nothing built in them give up to you by themselves (and yours to them). ⚡ switches the difficulty: on Hard and Murder the nations play like the best players did.',
     techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'nukes', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 200, chips: 200 },
-    build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); } },
+    build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); },
+    // (1.66) the nations that learned from players' games: switch the difficulty, then let the neighbour think for a while
+    // and watch where its forts, gun nests and mortars go (a few tiles inside its border, facing you)
+    acts: () => [{ label: '🧠 Hard nations (learned from players)', fn: () => setGameMode('hard') },
+      { label: '💀 Murder mode', fn: () => setGameMode('murder') }, { label: '🙂 Normal nations', fn: () => setGameMode('normal') },
+      { label: '⏩ Your neighbour thinks for 2 minutes', fn: () => { const n = game.nations.filter(m => m.alive && m.hostile)[0]; if (!n) return toast('No neighbour at war with you.'); n.iron = Math.max(n.iron || 0, 3000); for (let k = 0; k < 60; k++) aiThink(n); toast(`${n.full} has had two minutes to think.`); } }] },
   { id: 'walls', icon: '🧱', name: 'Walls and forts', blurb: 'Fortresses and the walls between them, with a hostile neighbour testing them.',
     intro: 'Two fortresses stand near your border with a hostile neighbour. Tap one, choose Build a wall, then tap the other. Upgrade the walls, and watch raiders and troops meet them.',
     techs: ['masonry', 'gunpowder', 'warrior'], res: { wood: 3000, stone: 6000, iron: 1500, gold: 1500, wheat: 2000 },

@@ -2156,3 +2156,33 @@ Flare-lash (new); no porter), Archive (Avatar; Lattice warden (new); no porter),
 Brood-brute (new); the workers carry), Void Leviathans (a Leviathan; Remora swarm (new); no porter), Gravemaw
 (Listening-fingers; Eating tentacle; no porter), Bloom (a patch of film; Spore-runner (new); no porter). New units were
 added to each race's units list, marked "(round 6)"; every new picture has its description.
+
+## The nations learn from players' games (2026-12-15, 1.66)
+Owner: "use the examples of player gameplay that I gave you in order to further refine the player AIs, more so for the ones
+at higher level difficulties". Answers: **1) a**: learn the *strategies* from the saves, test only on fresh maps (the rule
+of 2026-11-29, "don't tune anything to the owner's own games", **kept**); **2)** all seven saves, "to varying degrees.
+Obviously the AIs at higher difficulty should learn more from the more successful player strategies"; **3)** Normal "a little
+smarter", **Hard and Murder really changed**; Easy and Peaceful as they were; **4) "smarter"**, not just tougher.
+- **What the saves showed** (the snapshots only: the order of play can't be seen): players held 100,000-400,000 tiles where most
+  nations stop at about 5,000 (`CFG.ai.maxTiles`); players held 20-60% more iron and gold per tile; players had 30-135
+  forts, about one per 1,500-3,000 tiles, where nations kept 3-5 near a random town; nations sat on unspent iron (up to
+  127,000); players spread towns 12-16 tiles apart. **Only the most successful games** (the friend Yossi's, the owner's
+  Murder co-op, the friend's rocket game) also kept huge armies (28,000-76,000 soldiers; the biggest nation army was under
+  800) and struck hard.
+- **Built** (`MODES[].learn` = what every player did, `best` = what only the best games did): Normal learn 0.25, best 0;
+  Hard and Murder learn 1, best 1; Easy and Peaceful 0; **the dumb nations never learn** (*AI's choice*: they stay dumb).
+  - *Every player (learn):* growing toward rich land (iron, gold, uranium, oil, stone…) and away from mountains and desert;
+    forts, gun nests, mortars and bases a few tiles inside the border **facing the threat** (you when you are a danger, else a
+    nation at war with it), air defence by the biggest town, silos deep inside; one more fort per 3,000 tiles; more
+    bases while sitting on over half a store of iron; up to 3 weapons a think when it can pay; new towns 10-16 tiles from old
+    ones in gaps inside its land.
+  - *The best games (best):* training in step with size (up to 5x for a big nation, more while rich in iron); free-land
+    growth past 5,000 tiles (Hard 2x, Murder 2.5x); bigger waves when saved up (+60%), and after waves that were beaten
+    back (under 10 tiles taken) the next one waits for more troops.
+  - All numbers here are *AI's numbers* except the owner's choices of levels. The Hard description now says they learned
+    from real players. War lab: ⚡ switches Hard / Murder / Normal and lets the neighbour think for 2 minutes.
+- **First try overdid it** (about 1,600 guns and forts on Hard in an hour, far denser than any player): gun nests, mortars
+  and air defence keep their old caps; only forts grow with size (then still about twice the players' density: trimmed to
+  one per 3,000 tiles). Measured just before that trim, on three fresh maps in an hour with a player who did nothing (old → new): Hard
+  land 10,000-134,000 → 65,000-200,000 tiles, soldiers 36-2,550 → 5,500-14,000; Murder (one map) 36,600 → 117,800 tiles,
+  1,500 → 11,500 soldiers; Normal within the usual spread (one map more, one about the same, one less). No slowdown.

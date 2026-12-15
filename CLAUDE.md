@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-14 (v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+Last updated: 2026-12-15 (v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
 v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
@@ -373,6 +373,11 @@ is a reminder, not a replacement: before changing a system, read its sections in
   (which start further out); they only build and fight: no talk, trade or deals; wars now and then that fizzle out;
   research 60%; never attack on Peaceful. Outlines: allies green, those you protect blue, anyone at war with you or your
   allies red. You start anywhere on the globe. The real nations stay as they were.
+
+**The nations learn from players** (decisions: "The nations learn from players' games", 1.66)
+- Strategies taken from the seven saves, tested on fresh maps only (the 2026-11-29 rule kept, owner "1)a"); **Normal a
+  little, Hard and Murder fully, the best games' lessons (big armies, bold waves, more growth) only on Hard and Murder**
+  (owner); Easy, Peaceful and the dumb nations as before. `MODES[].learn` / `best`, `LESSONS`, `aiDefSpot`, `aiLandScore`.
 
 **Exploring** (decisions: "No haze, no discovering…", 1.60, which replaced v94's)
 - **1.60 (owner): no haze and no discovering nations**: the whole map is visible, every nation is known; nations still

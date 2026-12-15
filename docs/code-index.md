@@ -9,7 +9,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 3 | `js/02-helpers-sprites.js` | 1804 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 462 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
-| 6 | `js/05-nations.js` | 954 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
+| 6 | `js/05-nations.js` | 1033 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 798 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
@@ -43,11 +43,11 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 37 | `js/36-protectorates-diplomacy.js` | 696 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 40 | `js/39-labs.js` | 336 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `js/39-labs.js` | 341 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 187 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 188 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
@@ -133,13 +133,14 @@ Computer nations: claiming land, settling, arming; game modes; peace, alliances,
 - line 73: (1.58, owner 2026-12-11) the dumb nations
 - line 158: AI nations, v2: they claim land, found settlements, arm themselves and guard their borders
 - line 239: game modes: how the other nations play
-- line 554: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
-- line 556: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
-- line 813: offers: a nation comes to you
+- line 325: (1.66, owner 2026-12-15) what the nations learned from real players' games
+- line 633: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
+- line 635: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
+- line 892: offers: a nation comes to you
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 243 · `MODE` 250 · `modeName` 251 · `engage` 253 · `murderStart` 254 · `setGameMode` 255 · `modePicker` 267 · `provoke` 273 · `warByYou` 281 · `provokeWar` 282 · `aiPeaceScore` 291 · `aiPeace` 295 · `aiAlly` 303 · `aiCompBoost` 322 · `aiResearch` 323 · `aiUnitCap` 338 · `aiTrain` 339 · `yourStrength` 346 · `PRESS_KEEP` 347 · `aiThink` 348 · `touchesYou` 464 · `defenders` 473 · `takeDefenders` 476 · `stepRaid` 481 · `aiFire` 529 · `aiBorders` 559 · `aiGap` 559 · `pairKey` 560 · `scanAiBorders` 562 · `aiReach` 592 · `gapOf` 593 · `canReach` 594 · `borders` 595 · `news` 597 · `cares` 602 · `aiSeize` 604 · `aiBattles` 614 · `opParts` 655 · `opTarget` 681 · `driftOpinions` 686 · `aiRelations` 695 · `dumbPair` 760 · `OVERSEAS_MIN` 787 · `aiOverseas` 789 · `offerTo` 814 · `resWord` 821 · `aiOffers` 822 · `stepNationsWorld` 941
+`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 247 · `MODE` 254 · `modeName` 255 · `engage` 257 · `murderStart` 258 · `setGameMode` 259 · `modePicker` 271 · `provoke` 277 · `warByYou` 285 · `provokeWar` 286 · `aiPeaceScore` 295 · `aiPeace` 299 · `aiAlly` 307 · `lessonK` 331 · `LESSONS` 332 · `aiThreat` 342 · `aiDefSpot` 359 · `aiLandScore` 371 · `aiCompBoost` 378 · `aiResearch` 379 · `aiUnitCap` 394 · `aiTrain` 395 · `yourStrength` 404 · `PRESS_KEEP` 405 · `aiThink` 406 · `touchesYou` 542 · `defenders` 551 · `takeDefenders` 554 · `stepRaid` 559 · `aiFire` 608 · `aiBorders` 638 · `aiGap` 638 · `pairKey` 639 · `scanAiBorders` 641 · `aiReach` 671 · `gapOf` 672 · `canReach` 673 · `borders` 674 · `news` 676 · `cares` 681 · `aiSeize` 683 · `aiBattles` 693 · `opParts` 734 · `opTarget` 760 · `driftOpinions` 765 · `aiRelations` 774 · `dumbPair` 839 · `OVERSEAS_MIN` 866 · `aiOverseas` 868 · `offerTo` 893 · `resWord` 900 · `aiOffers` 901 · `stepNationsWorld` 1020
 
 ## 7. `js/06-diplomacy.js`
 
@@ -723,14 +724,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 134: the ready-made world
-- line 242: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 261: the lab bar
-- line 299: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 139: the ready-made world
+- line 247: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 266: the lab bar
+- line 304: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 126 · `LAB` 127 · `labSpeed` 128 · `labBuildOK` 129 · `labCmdOK` 130 · `labUiOK` 131 · `labNo` 132 · `labTech` 135 · `labGrow` 141 · `labSettle` 149 · `labPlace` 151 · `labTroops` 167 · `labCars` 168 · `labNear` 169 · `labNearWar` 171 · `labMeet` 179 · `labMoods` 180 · `g_op` 181 · `labForts` 183 · `labSecond` 191 · `labTriumph` 219 · `labDisaster` 227 · `labEvent` 233 · `labNextAge` 234 · `labStart` 243 · `labBar` 262 · `labMarks` 287 · `LABLOG` 300 · `labLog` 301 · `labClock` 302 · `labReport` 310 · `labBugDialog` 318 · `labBugSend` 325
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 131 · `LAB` 132 · `labSpeed` 133 · `labBuildOK` 134 · `labCmdOK` 135 · `labUiOK` 136 · `labNo` 137 · `labTech` 140 · `labGrow` 146 · `labSettle` 154 · `labPlace` 156 · `labTroops` 172 · `labCars` 173 · `labNear` 174 · `labNearWar` 176 · `labMeet` 184 · `labMoods` 185 · `g_op` 186 · `labForts` 188 · `labSecond` 196 · `labTriumph` 224 · `labDisaster` 232 · `labEvent` 238 · `labNextAge` 239 · `labStart` 248 · `labBar` 267 · `labMarks` 292 · `LABLOG` 305 · `labLog` 306 · `labClock` 307 · `labReport` 315 · `labBugDialog` 323 · `labBugSend` 330
 
 ## 41. `js/40-water.js`
 
@@ -782,7 +783,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 145 · `SEEN_KEY` 146 · `updateIdx` 148 · `isTweak` 154 · `showUpdateLog` 167 · `updateNotice` 174
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 146 · `SEEN_KEY` 147 · `updateIdx` 149 · `isTweak` 155 · `showUpdateLog` 168 · `updateNotice` 175
 
 ## 45. `js/44-relay.js`
 

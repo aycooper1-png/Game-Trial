@@ -415,6 +415,17 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     (`js/36-protectorates-diplomacy.js`). `treatiesWindow` is no longer opened from the panel.
   - *Trade:* `bestPartner(get, give)`; `TR.edit` (number box), `TR.cfg` (⚙ settings); the sell-excess switch for the
     picked good is a row in the standing deals (`data-sx`).
+- **1.66 (the nations learn from players' games, `js/05-nations.js`):** `MODES[m].learn` (Normal 0.25, Hard and Murder 1)
+  and `.best` (Hard and Murder 1), `.tileCap` (Hard 2, Murder 2.5: `CFG.ai.maxTiles` × it when `best`); `lessonK(n, k)` (0 for
+  dumb nations); `LESSONS` (`value` per deposit type, `terrain`, `inset` per weapon type, `hoard` 0.5, `fortTiles` 3000,
+  `townGap`); `aiThreat(n)` (a tile of yours from `n.warFront` when you are a danger, else a tile of a nation at war with
+  it from `aiBorders`); `aiDefSpot(n, type, towns)` (with chance `learn`: silo near the centre, airdef by the biggest
+  town, fort/turret/mortar/base `inset` tiles from the threat toward the nation's centre; -1 = the old `aiSpot` near a
+  town); `aiLandScore(i, L)` subtracted from a free tile's distance in the expand step (which looks at 50 + 40·learn
+  tiles). In `aiThink`: `Ln`, `hoard`, the fort cap + `Ln·tiles/fortTiles`, bases × `hoard`, up to `1 + 2·Ln` weapons a think, `12·Ln`
+  extra town tries 10-16 tiles from an old town; the raid `ready` threshold rises with `n.beaten` (not saved; set in
+  `stepRaid` when a wave ends with `r.took` < 10), budget +60% when the army is over 70% of its cap. `aiTrain`: × `big`
+  (1 + best · min(4, cap/5000), × 1.4 while over half its iron store).
 - **1.58 (the dumb nations, outlines, random start):**
   - *Map:* `DUMB_NEW` (`js/03-world-mapgen.js`; saved as `dumbMap`; a joining friend learns it from the host's `hello`,
     localStorage `gt-dumb-<code>`; in the lab only for `?lab=dumb`). `chooseSpawnAnywhere()` (own random numbers, so the

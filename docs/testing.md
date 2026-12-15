@@ -173,6 +173,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.66: `r166ai.mjs` (the War lab: lessons per mode (none on Easy and Peaceful nor for dumb nations); rich land scores
+    higher, mountains lower; on Hard about 16 new weapons a median 4 tiles from your land; more forts while rich in iron; after
+    beaten waves the next waits). Fresh-map comparisons (old against new, three seeds, an hour, a passive player) were
+    run by hand with a throwaway script (not kept): see `docs/decisions.md`.
   - 1.65.2: `r1652peace.mjs` (owner-dec06 on Peaceful: no nation can start a war, with you or each other; the Declare war
     button is there and you can start one; its raids are not slowed; after peace it can't be restarted by them).
   - 1.65: `r165realm.mjs` (the lab `realm`: a mood is kept; golden age +10% gold and growth; festival; triumph's glow;

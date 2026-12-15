@@ -228,3 +228,10 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   borders a little late (their own orders show at once). Food and water sharing: never played over a long game; a
   territory with no hauler of its own is still served by the giver's haulers. Oskelus in the owner's save stays empty: it
   has no farms and the territories that could feed it are short of wheat themselves.
+
+## The nations that learned from players (1.66)
+- Tested on fresh maps with a player who did nothing, and in the War lab; **never played against a real player over a long
+  game on Hard or Murder**. The armies and growth on Hard may prove too strong or too weak: the numbers are in `LESSONS`,
+  `MODES` and `aiTrain` (all *AI's numbers*). The saves are snapshots: the order players did things in could not be learned.
+- Not learned (left alone): nukes and missiles at players' scale (the best players fired dozens), other worlds, farms and
+  roads (the nations' economy has none of these).

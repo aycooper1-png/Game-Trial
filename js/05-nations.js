@@ -240,12 +240,16 @@ function aiSpot(n, px, py, rad, rnd = Math.random) {
 // expand/research/think: how fast they grow; aggr: how readily they go to war (with you and each other); army: troops
 // and defences they keep; talk: how much diplomacy they start; hate: how they feel about you; gang: how readily they
 // band together against you; aiWars: wars between nations
+// (1.66, owner 2026-12-15) learn / best: how much the nations use the lessons of real players' games (the saved games in
+// tests/fixtures/, studied for strategy only, never tuned to: see LESSONS). learn = what every player did; best = what only
+// the most successful games did (the biggest armies, the boldest attacks). Normal a little, Hard and Murder fully (owner);
+// Easy and Peaceful as before. tileCap: how far past CFG.ai.maxTiles their free-land growth goes (AI's numbers).
 const MODES = {
   peaceful: { name: 'Peaceful', desc: 'No nation ever starts a war. Only you can, and then it is a real one. The nations still race you for land, trade and tech.', expand: 1, research: 1, think: 1, aggr: 0, army: 0.6, talk: 1, hate: 0, gang: 0, aiWars: 0, war: false },
   easy:     { name: 'Easy', desc: 'Slow, mostly peaceful nations. They leave diplomacy to you, and seldom side against you in your wars.', expand: 0.55, research: 0.6, think: 0.5, aggr: 0.2, army: 0.7, talk: 0, hate: 0, gang: 0.3, aiWars: 0.5, war: true },
-  normal:   { name: 'Normal', desc: 'Sensible nations that plan, trade and make some diplomacy of their own.', expand: 1, research: 1, think: 1, aggr: 1, army: 1, talk: 1, hate: 0, gang: 1, aiWars: 1, war: true },
-  hard:     { name: 'Hard', desc: 'Sharp nations: they pick their moments, strike where you are weakest, deal shrewdly, and invest heavily in armies and fortresses.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.2, army: 1.5, talk: 1.5, hate: 0, gang: 1.3, aiWars: 1, war: true, smart: true },
-  murder:   { name: 'Murder mode', desc: 'As sharp as Hard, but every nation dislikes you, they seldom fight each other, and they readily ally against you.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.6, army: 1.5, talk: 1, hate: 45, gang: 2.5, aiWars: 0.2, war: true, smart: true },
+  normal:   { name: 'Normal', desc: 'Sensible nations that plan, trade and make some diplomacy of their own.', expand: 1, research: 1, think: 1, aggr: 1, army: 1, talk: 1, hate: 0, gang: 1, aiWars: 1, war: true, learn: 0.25, best: 0 },
+  hard:     { name: 'Hard', desc: 'Sharp nations that learned from real players: they grab the richest land, fortify where the danger is, spend what they mine, and strike hard where you are weakest.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.2, army: 1.5, talk: 1.5, hate: 0, gang: 1.3, aiWars: 1, war: true, smart: true, learn: 1, best: 1, tileCap: 2 },
+  murder:   { name: 'Murder mode', desc: 'As sharp as Hard, but every nation dislikes you, they seldom fight each other, and they readily ally against you.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.6, army: 1.5, talk: 1, hate: 45, gang: 2.5, aiWars: 0.2, war: true, smart: true, learn: 1, best: 1, tileCap: 2.5 },
 };
 const MODE = () => MODES[game.gmode] || MODES.normal;
 const modeName = () => MODE().name;
@@ -318,6 +322,58 @@ function aiAlly(n, mode) {
   return { accept: true, why: `You founded ${al.name} together.` };
 }
 
+// ---------- (1.66, owner 2026-12-15) what the nations learned from real players' games ----------
+// The seven saved games (the owner's and two friends') were studied for strategy, never tuned to (owner's rule, 2026-11-29).
+// Every player: took the land richest in iron and gold, kept growing far past the nations, ringed the danger with forts a
+// few tiles inside the border, spent what they mined, and spread towns 12-16 tiles apart. Only the most successful games
+// also kept huge armies and struck with big, well-timed waves. lessonK: learn (all players) / best (the best games) for a
+// nation: 0 for the dumb nations (they stay dumb) and on Easy and Peaceful.
+const lessonK = (n, k) => (n && !n.dumb ? MODE()[k] || 0 : 0);
+const LESSONS = {
+  value: { iron: 14, gold: 14, uranium: 10, oil: 9, stone: 6, silicon: 8, cobalt: 8, forest: 2, wheat: 4 },   // free land worth reaching for (AI's)
+  terrain: { mountain: 7, desert: 4 },              // land players avoided where they could (AI's)
+  inset: { fort: [3, 6], turret: [2, 4], mortar: [4, 8], base: [8, 14] },   // tiles inside the border facing the threat (AI's)
+  hoard: 0.5,                                       // over half its iron store: it spends on more defences and troops (AI's)
+  fortTiles: 3000,                                  // one more fort per this many tiles, at full strength (players: 1,500-3,000)
+  townGap: [10, 16],                                // a new town this far from an old one (players: 12-16)
+};
+// the side a nation should guard against: you, if your land touches it and you are a danger (at war, disliked, Murder, or
+// the strongest), else a nation it is at war with along a shared border; null when nothing threatens
+function aiThreat(n) {
+  if (touchesYou(n) && (n.hostile || game.gmode === 'murder' || getOp('P', n.id) < 20 || yourStrength() > n.units * unitStats(n.R).power)) {
+    const F = n.warFront, k = (Math.random() * Math.min(F.size, 200)) | 0;
+    let j = 0;
+    for (const f of F) { if (j++ >= k && owner[f]) return f; }
+  }
+  for (const m of game.nations) {
+    if (m === n || !m.alive || !atWar(n.id, m.id)) continue;
+    const L = aiBorders.get(pairKey(n.id, m.id));
+    if (!L || !L.length) continue;
+    const q = (Math.random() * (L.length >> 1)) | 0, a = L[q * 2], b = L[q * 2 + 1];
+    return aiOf[a] === m.id + 1 ? a : b;
+  }
+  return null;
+}
+// where a sharp nation puts a weapon: forts, turrets, mortars and bases a few tiles inside the border facing the threat,
+// air defence by its biggest town, silos deep inside; -1: the old way (near a town)
+function aiDefSpot(n, type, towns) {
+  if (Math.random() >= lessonK(n, 'learn')) return -1;
+  if (type === 'silo') return aiSpot(n, n.lx, n.ly, 8);
+  if (type === 'airdef') { const T = towns.slice().sort((a, b) => (b.base || 0) - (a.base || 0))[0]; return T ? aiSpot(n, T.i % W, (T.i / W) | 0, 4) : -1; }
+  const R = LESSONS.inset[type];
+  if (!R) return -1;
+  const t = aiThreat(n);
+  if (t == null) return -1;
+  const tx = t % W + 0.5, ty = ((t / W) | 0) + 0.5, d = Math.hypot(n.lx - tx, n.ly - ty) || 1, k = R[0] + Math.random() * (R[1] - R[0]);
+  return aiSpot(n, tx + (n.lx - tx) / d * k, ty + (n.ly - ty) / d * k, 2.5);
+}
+// how much a free tile is worth to a nation that learned from players: rich deposits draw it, mountains and desert put it off
+function aiLandScore(i, L) {
+  if (!L) return 0;
+  const d = depositOf[i], b = biome[i];
+  return L * ((d >= 0 ? LESSONS.value[deposits[d].type] || 0 : 0) - (b === MOUNTAIN ? LESSONS.terrain.mountain : b === DESERT ? LESSONS.terrain.desert : 0));
+}
+
 // a nation's own research: it leans toward the kind of tech its personality likes
 const aiCompBoost = n => 1 + (n.comp || 0) * 0.25;   // a nation's central computer (Hard and Murder): see the computer section
 function aiResearch(n, dt) {
@@ -339,7 +395,9 @@ const aiUnitCap = n => (20 + n.cap * n.pers.military * 0.25) * techFactor(n.R) *
 function aiTrain(n, dt) {
   const u = unitStats(n.R), cap = aiUnitCap(n);
   if (n.units >= cap || n.people < n.cap * 0.45) return;
-  const k = Math.min(cap - n.units, 0.18 * techFactor(n.R) * dt * (0.5 + n.pers.military * 2) * Math.sqrt(MODE().army) * (n.comp ? 1.3 : 1));
+  // (1.66) the best players kept armies in step with their size: a big nation that learned from them trains in proportion
+  const B = lessonK(n, 'best'), big = B ? 1 + B * Math.min(4, n.cap / 5000) * ((n.iron || 0) > (n.ironCap || 1) * LESSONS.hoard ? 1.4 : 1) : 1;
+  const k = Math.min(cap - n.units, 0.18 * techFactor(n.R) * dt * (0.5 + n.pers.military * 2) * Math.sqrt(MODE().army) * (n.comp ? 1.3 : 1) * big);
   n.units += k; n.people -= k * u.type.people;
 }
 // your troops near a nation: all your garrisoned units, for an opportunist sizing you up
@@ -356,17 +414,26 @@ function aiThink(n) {
   const has = t => n.R.has(CFG.buildings[t].tech);
   const wants = [];
   const arm = MODE().army;                         // hard nations invest more in armies and fortresses
-  if (has('base') && count('base') < 1 + Math.floor(n.tiles / 2500 * arm)) wants.push('base');
-  if (has('fort') && count('fort') < Math.min(3 * arm, Math.floor(n.tiles / 900 * P.defense * arm))) wants.push('fort');
+  // (1.66) players ringed their land with forts as it grew (about one per 1,500-3,000 tiles) and spent what they mined: a
+  // nation that learned adds forts with its size, and more bases while it sits on over half a store of iron
+  const Ln = lessonK(n, 'learn'), hoard = Ln && (n.iron || 0) > (n.ironCap || 1) * LESSONS.hoard ? 1 + 0.5 * Ln : 1;
+  if (has('base') && count('base') < (1 + Math.floor(n.tiles / 2500 * arm)) * hoard) wants.push('base');
+  if (has('fort') && count('fort') < Math.min(3 * arm, Math.floor(n.tiles / 900 * P.defense * arm)) + Math.floor(Ln * n.tiles / LESSONS.fortTiles)) wants.push('fort');
   if (has('mortar') && count('mortar') < Math.min(A.maxMortars, 1 + Math.floor(n.tiles / A.tilesPerMortar))) wants.push('mortar');
   if (has('turret') && count('turret') < Math.min(A.maxTurrets * arm, Math.floor(n.tiles / A.tilesPerTurret * P.defense * arm))) wants.push('turret');
   if (has('airdef') && count('airdef') < Math.min(A.maxAirDefs, Math.floor(n.tiles / A.tilesPerAirDef * P.defense))) wants.push('airdef');
   if (has('silo') && count('silo') < Math.min(A.maxSilos, 1 + Math.floor(n.tiles / A.tilesPerSilo))) wants.push('silo');
   if (P.id === 'turtle') wants.sort((a, b) => (CFG.buildings[b].gun || CFG.buildings[b].defense || b === 'fort' ? 1 : 0) - (CFG.buildings[a].gun || CFG.buildings[a].defense || a === 'fort' ? 1 : 0));
   for (let k = wants.length - 1; k >= 0; k--) if (protForbids(n.id, wants[k])) wants.splice(k, 1);   // a protectorate's terms (v90)
-  const want = wants[0];
-  const price = want ? CFG.buildings[want].cost.iron || 0 : 0;      // nations only keep iron, so that's the part they pay
-  if (want && (n.iron || 0) >= price) { const sp = aiSpot(n, base % W, (base / W) | 0, 6); if (sp >= 0) { placeBuilding(sp, want); n.iron -= price; game.bldDirty = true; } }
+  // nations only keep iron, so that's the part they pay; (1.66) one that learned from players builds more than one at a time
+  // when it can afford it, and puts each where it guards against the threat (aiDefSpot)
+  for (let w = 0, tries = 1 + Math.round(Ln * 2); w < Math.min(tries, wants.length); w++) {
+    const want = wants[w], price = CFG.buildings[want].cost.iron || 0;
+    if ((n.iron || 0) < price) break;
+    let sp = aiDefSpot(n, want, towns);
+    if (sp < 0) sp = aiSpot(n, base % W, (base / W) | 0, 6);
+    if (sp >= 0) { placeBuilding(sp, want); n.iron -= price; game.bldDirty = true; }
+  }
   // mine: a camp on iron in its land that no camp of theirs reaches yet, one per cluster, placed to reach the most of
   // it (a big cluster gets another only where a good part is still out of reach)
   const R = CFG.collectorReach, camps = byType('camp').filter(c => c.type === 'camp' && aiOf[c.i] === n.id + 1);
@@ -388,16 +455,25 @@ function aiThink(n) {
     if (c < 0 || isServed(c) || building[c] || depositOf[c] >= 0) continue;
     if (settlementGain(c).gain >= A.settleGain) { placeBuilding(c, 'settlement'); game.bldDirty = true; break; }
   }
+  // (1.66) players spread their towns 12-16 tiles apart over all their land: a nation that learned looks for gaps inside too
+  for (let k = 0, tries = Math.round(Ln * 12); k < tries && towns.length; k++) {
+    const T = towns[(Math.random() * towns.length) | 0], a = Math.random() * Math.PI * 2, g = LESSONS.townGap[0] + Math.random() * (LESSONS.townGap[1] - LESSONS.townGap[0]);
+    const x = Math.round(T.i % W + Math.cos(a) * g), y = Math.round(((T.i / W) | 0) + Math.sin(a) * g);
+    if (!inb(x, y)) continue;
+    const c = idx(x, y);
+    if (aiOf[c] !== n.id + 1 || isServed(c) || building[c] || depositOf[c] >= 0 || (biome[c] !== GRASS && biome[c] !== DESERT)) continue;
+    if (settlementGain(c).gain >= A.settleGain) { placeBuilding(c, 'settlement'); game.bldDirty = true; break; }
+  }
   // 3) expand: spend people on the free land nearest its centre, like a slow, steady push
-  if (n.people >= n.cap * (P.id === 'expander' ? 0.6 : A.expandAt) && n.tiles < A.maxTiles && front.length) {
+  if (n.people >= n.cap * (P.id === 'expander' ? 0.6 : A.expandAt) && n.tiles < A.maxTiles * (lessonK(n, 'best') ? MODE().tileCap || 1 : 1) && front.length) {
     let budget = n.people * P.expand * MODE().expand, spent = 0;
     const border = !!treaty('border', n.id);
     const cands = [];
-    for (let k = 0; k < 50; k++) {
+    for (let k = 0, look = 50 + Math.round(Ln * 40); k < look; k++) {   // (1.66) and it looks wider for rich land
       const f = front[(Math.random() * front.length) | 0];
       if (!freeLand(f)) { n.front.delete(f); continue; }
       if (border && nearYourLand(f)) continue;    // a border agreement: not toward your land
-      cands.push({ f, d: Math.hypot(f % W - n.lx, ((f / W) | 0) - n.ly) + Math.random() * 5 });
+      cands.push({ f, d: Math.hypot(f % W - n.lx, ((f / W) | 0) - n.ly) + Math.random() * 5 - aiLandScore(f, Ln) });
     }
     n.stuck = cands.length ? 0 : (n.stuck || 0) + 1;
     cands.sort((a, b) => a.d - b.d);
@@ -430,7 +506,9 @@ function aiThink(n) {
     if (why) { setWar('P', n.id, true); n.warSince = game.time; addOp('P', n.id, -25); toast(`${n.full} (${P.name}) ${why}`); callAllies('P', n.id); }
   }
   // at war: send a wave of troops into your land, aimed at your nearest settlement
-  const ready = n.units >= Math.max(8, aiUnitCap(n) * 0.35);
+  // (1.66) the best players struck with big waves at the right moment: a nation that learned from them waits longer after
+  // waves of its were beaten back, and sends more when it has saved up
+  const Bn = lessonK(n, 'best'), ready = n.units >= Math.max(8, aiUnitCap(n) * Math.min(0.8, 0.35 * (1 + 0.4 * Bn * Math.min(2, n.beaten || 0))));
   if (n.hostile && ready && !treaty('truce', n.id) && game.time - (n.lastRaid ?? -99) >= P.raidEvery / Math.max(0.3, Math.min(1.3, M.war ? M.aggr : 1)) &&   // (1.65.2: a war you started on Peaceful is fought in earnest)
       !game.raids.some(r => r.n === n.id) && touching) {
     let tgt = n.warFront.values().next().value, bd = Infinity;
@@ -440,7 +518,7 @@ function aiThink(n) {
       const d = tileDist(b.i, n.lx, n.ly) - (b.type === 'settlement' ? 15 : 0) + (M.smart ? DEFM[b.i] * 0.6 - (b.type === 'settlement' ? 10 : 0) : 0);
       if (d < bd) { bd = d; tgt = b.i; }
     }
-    const budget = Math.floor(n.units * P.raidShare);
+    const budget = Math.floor(n.units * P.raidShare * (Bn && n.units >= aiUnitCap(n) * 0.7 ? 1 + 0.6 * Bn : 1));
     if (budget >= 3) {
       n.units -= budget; n.lastRaid = game.time;
       game.raids.push({ n: n.id, budget, start: budget, work: 0, tx: tgt % W + 0.5, ty: ((tgt / W) | 0) + 0.5, lx: null, ly: null });
@@ -517,11 +595,12 @@ function stepRaid(r, dt) {
     const militia = c.C ? 0.15 * c.C.people / Math.max(1, c.C.tiles) : 0;    // your people fight for their homes
     r.budget -= militia / them.hp;
     if (c.C) c.C.people = Math.max(0, c.C.people - militia * A.killShare);
-    aiTake(n, c.f);
+    aiTake(n, c.f); r.took = (r.took || 0) + 1;
     r.lx = c.f % W + 0.5; r.ly = ((c.f / W) | 0) + 0.5;
   }
   if (r.budget < 0.5) {
     r.done = true; r.budget = 0;
+    n.beaten = (r.took || 0) < 10 ? (n.beaten || 0) + 1 : 0;   // (1.66) a wave that got nowhere: next time it waits to be stronger
     toast(`${n.full}'s attack was beaten back: ${Math.round(r.killed || 0)} of theirs fell, you lost ${Math.round(r.lost || 0)}.`);
   }
 }
