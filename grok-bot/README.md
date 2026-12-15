@@ -6,6 +6,7 @@ Grok Bot never edits the game itself. Everything it produces lives only in this 
 ## What's here
 - `reviews/` holds one dated file per review (newest has the highest number). Each finding has an ID,
   a severity, file and line references, what's wrong, why it matters, and a concrete suggested fix.
+- `visual-ideas/` holds visual improvement ideas, kept separate from the reviews. Each needs the owner's okay before it's built.
 - `STATUS.md` lists every finding and whether it's still open.
 
 ## For Claude
