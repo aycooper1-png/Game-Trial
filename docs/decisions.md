@@ -2221,3 +2221,30 @@ does not deviate from what I want. If it's simply improving how well the game ru
     screenshots needs the owner's okay: asked).
 - **Grok's visual ideas, batch 1 (V01-1 to V01-7):** owner, 2026-12-15: "You can move those into brainstorming". They are a
   card on the brainstorm page ("Tidier labels and notices"); nothing built, nothing decided.
+
+## Rocket fixes (2026-12-15; answers in, follow-ups asked, nothing built yet)
+The owner asked for a comparison of how rockets work against everything said before; the AI listed 12 differences.
+The owner's answers (close to their words):
+1. "The distinction between freight rockets and other types of rockets should be mostly gone at this point. **Any rocket
+   should be able to land on a launch pad that is open, otherwise it goes into orbit and waits until it is open.**"
+2. "As long as there is **no launch pad, all rockets remain grounded**. However, they **can be stored in a rocket factory**
+   if the rocket is still functional."
+3. Rivals: "your own rockets should be your own and your rival's should belong to your rival" (the shared mission queue
+   was a bug).
+4. "With reusable rockets, **it should automatically build the best model that it can**. Whenever a lower level reusable
+   rocket is taken back to a rocket factory for storage, **they will be upgraded just like how porters upgrade at a
+   settlement**."
+5. A busy landing spot: rockets wait in orbit (fix); "**porters should be schlepping those rockets back to the rocket
+   factory for storage or over to the launch pad** to get ready for the next launch."
+6. The big settler ship should carry more: "fix that but don't go crazy".
+7. A hand-flown rocket that reaches another world: "**there should be a settlement just like a regular colony rocket.
+   That settlement will have a landed rocket as its central tower** instead of the regular building. (Its colour will be
+   switched to match the building.)"
+8. Hand-flying reusable rockets: "that's ok for now" (not built).
+9. Space stations: "they can be **launched from any planet to orbit any planet**."
+10. "Launch when full" as built is ok; "they can **take off a bit faster** though".
+11. Choosing settling goods "only with higher level rockets": the owner asked for it to be explained.
+12. Pads getting rockets only for missions: "mostly fine, however **once a mission is given, if there are insufficient
+    rockets, new ones will be created automatically** as long as there are sufficient resources in the territory. (If
+    there are not enough resources for the higher level rocket and a lower level one is sufficient for the task, then the
+    factory will build that instead and upgrade it later.)"
