@@ -2199,4 +2199,23 @@ does not deviate from what I want. If it's simply improving how well the game ru
   notes, update-log line and report. **Anything that changes how the game plays or looks, or contradicts a decision** (visual
   changes, balance, new features, removed features, redrawing drawings the owner picked or kept in the v103 review): don't
   build it; report it to the owner in plain words with a recommendation, and wait. The owner's own messages outrank Grok.
-- On 2026-12-15 nothing from Grok had arrived yet (no issues, pull requests or commits by anyone but the owner's account).
+- Grok works only in its own folder, `grok-bot/` (reviews in `grok-bot/reviews/`, visual ideas in `grok-bot/visual-ideas/`,
+  findings listed in `grok-bot/STATUS.md`); it asks that commits name the finding IDs it acts on (e.g. `R01-P3`). Claude
+  doesn't edit Grok's folder. Owner, same day: "Check again, Grok bot is supposed to do a review every few days."
+- **Review R01 (2026-12-15), handled in 1.66.1** (all speed work and one wrong-route bug; nothing about how the game plays):
+  - *R01-P3 done:* the dispatcher's nearest-hauler search looks only at each ring's edge, with number keys (the same hauler
+    in the same order: perf_eq IDENTICAL on the owner's co-op save).
+  - *R01-P4 done:* haulers drawn with one setTransform each instead of a canvas save and restore; towed shuttles looked up
+    once a frame (perf_vis: 0 pixels differ at zooms 3, 8 and 20).
+  - *R01-P2 done, differently from Grok's suggestion:* Grok proposed keying remembered ways by `wallVer`, which moves with
+    every road: it would have thrown the routes away on every road and added lag. Only roads on mountains and polar ice
+    change a porter's way round the water, so the key is `slowVer` (moves only when one of those is laid or lifted).
+  - *R01-P1 partly:* the measured cause in the friend's walled game was that a wall-aware hauler's remembered ways were
+    keyed by `wallVer`, so any road anywhere made every hauler search again; they are now keyed by `hbVer` (walls, the quick
+    going beside them, mountain and ice roads: what their cost depends on). Grok's main suggestion (one backwards search
+    per destination) was built and measured: no gain (about 450 different places in 15 s, rarely more than 8 trips each,
+    and one shared search costs about five ordinary ones), so it was taken out. Result on that game: perf_eq ran 12%
+    faster, but **not identical**: some haulers stand a fraction of a tile apart after 400 steps (the game's existing shared
+    route round a lake now stays in use longer). Told to the owner. The owner's own save and the co-op save: IDENTICAL.
+  - *Left open:* R01-P5 (needs care), R01-P6 (would have to keep the settlements' tie order), R01-P7 (deleting the 5 old
+    screenshots needs the owner's okay: asked).

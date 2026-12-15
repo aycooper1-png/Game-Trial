@@ -23,7 +23,7 @@ const GAME_KEYS = ['countries', 'active', 'landTiles', 'ownedCount', 'buildings'
 const worldGenerated = w => w === 0 || !!worldData[w];
 function stashWorld() {
   const d = worldData[WORLD] || (worldData[WORLD] = {});
-  Object.assign(d, { elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, bridgeAt, bridgeEnd,
+  Object.assign(d, { elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, slowVer, slowSig, hbVer, hbSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
     netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer, picsOff, terrVer });
   d.g = {};
@@ -33,7 +33,7 @@ function useWorld(w) {
   if (w === WORLD) return;
   stashWorld();
   const d = worldData[w];
-  ({ elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, bridgeAt, bridgeEnd,
+  ({ elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, slowVer, slowSig, hbVer, hbSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
     netTimer, landTimer, aiTimer, aiFireTimer, supplyTimer, transferTimer, defendTimer, terraTimer, invTimer, repTimer, aiTimer2, terrainCanvas, terrainCtx, fillLayer, borderLayer, picsOff, terrVer } = d);
   for (const k of GAME_KEYS) game[k] = d.g[k];

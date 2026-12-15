@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.66.1 (v131, 2026-12-15): quicker big fleets (Grok's review)
+- Behind the scenes, from Grok's first review: the dispatcher finds the nearest free hauler faster, haulers are drawn
+  more cheaply, wall-aware haulers stop re-planning their way round lakes whenever a road is built somewhere, and porters
+  now notice new roads over mountains and ice when going round water (a bug).
+
 ## 1.66 (v130, 2026-12-15): the nations learned from real players
 - The nations studied the owner's and friends' games: they grow toward rich land, put forts a few tiles inside the border
   facing the danger, spend the iron they mine and spread their towns. On Hard and Murder they also keep armies in step

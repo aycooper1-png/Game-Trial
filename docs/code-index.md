@@ -12,7 +12,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 6 | `js/05-nations.js` | 1033 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 798 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 945 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
-| 9 | `js/08-roads-paths.js` | 1258 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
+| 9 | `js/08-roads-paths.js` | 1271 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 438 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
 | 11 | `js/10-logistics-imports.js` | 797 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 326 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
@@ -22,7 +22,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 17 | `js/16-tick-save.js` | 693 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
-| 19 | `js/18-solar-system.js` | 1592 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
+| 19 | `js/18-solar-system.js` | 1599 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 555 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 532 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1710 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
@@ -45,9 +45,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
 | 40 | `js/39-labs.js` | 341 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
-| 42 | `js/41-dispatch.js` | 289 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
+| 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 188 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 189 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
@@ -188,16 +188,16 @@ Roads and walls (part 1: the network); tile path search (A*); goods kept on land
 **Sections**
 
 - line 6: roads and walls
-- line 28: A* over tiles (8 directions), with a cost for stepping onto each tile
-- line 506: goods carried overland stay on land: a stretch that would cross water goes round it
-- line 706: drawing
-- line 814: route finding
-- line 944: tapping a road: Expand it (another lane, up to three) or Delete it
-- line 1064: round 28: Connect to road, two ways
+- line 34: A* over tiles (8 directions), with a cost for stepping onto each tile
+- line 519: goods carried overland stay on land: a stretch that would cross water goes round it
+- line 719: drawing
+- line 827: route finding
+- line 957: tapping a road: Expand it (another lane, up to three) or Delete it
+- line 1077: round 28: Connect to road, two ways
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/08-roads-paths.js`: `NET` 13 · `WBLK` 17 · `WSIDE` 17 · `WBLK_ANY` 18 · `WALL_SIDE` 19 · `DEFM` 20 · `roads` 21 · `roadsDirty` 21 · `roadWorks` 22 · `stepRoadWorks` 23 · `AS_G` 31 · `AS_STAMP` 31 · `asRun` 32 · `asExp` 32 · `D8` 33 · `HEAP_I` 36 · `HEAP_F` 36 · `AS_CS` 37 · `AS_CV` 37 · `D8X` 38 · `D8Y` 38 · `tilePath` 39 · `netCost` 97 · `wallLine` 108 · `smoothLine` 146 · `packLine` 179 · `unpackLine` 184 · `makeLine` 196 · `roadServe` 209 · `roadEnemy` 277 · `cutRoad` 279 · `roadPlans` 296 · `buildRoads` 297 · `lastSettlements` 383 · `markNet` 385 · `wallSolid` 398 · `roadTiles` 409 · `wallSig` 410 · `wallBlocks` 411 · `wallBlocks0` 421 · `roadThroughWalls` 440 · `hSpeed` 450 · `crossesBlock` 452 · `markDefense` 457 · `defenseMult` 475 · `netGraph` 477 · `wet` 507 · `crossesWater` 508 · `landWayCache` 513 · `longWayCache` 513 · `landWay` 515 · `keepOnLand` 554 · `lgCache` 573 · `landOf` 574 · `tileAt` 582 · `sameLand` 583 · `carLand` 584 · `carReach` 585 · `findRoute` 586 · `findRoute0` 590 · `roadTier` 691 · `boatTier` 692 · `haulProf` 694 · `troopProf` 699 · `roadLook` 707 · `traceLine` 712 · `drawRoadWorks` 732 · `drawRoadLines` 760 · `roadLayer` 777 · `drawRoads` 778 · `gScore` 815 · `cameFrom` 815 · `seen` 816 · `closed` 816 · `stampN` 817 · `railPath` 820 · `seaPath` 866 · `straightPath` 902 · `linkKind` 908 · `LINK_NAME` 909 · `HUB_NAME` 910 · `planCache` 912 · `linkPlan` 913 · `ROAD_MAX_LANES` 949 · `roadSel` 950 · `roadNear` 951 · `roadPayer` 965 · `laneCost` 966 · `spurRef` 968 · `spurBy` 969 · `spurPaid` 970 · `showRoadCard` 971 · `roadExpand` 983 · `roadExpandAt` 992 · `askRoadDelete` 993 · `roadDelete` 1002 · `roadRebuild` 1020 · `drawRoadSel` 1025 · `drawBridgeSel` 1033 · `aiPruneRoads` 1041 · `altRoadLen` 1052 · `PICK_REACH` 1068 · `besideRoad` 1070 · `connectChoices` 1076 · `askConnect` 1087 · `pickTargets` 1097 · `pickPlan` 1115 · `PK` 1125 · `startPick` 1126 · `cancelPick` 1131 · `pickAt` 1133 · `confirmPick` 1148 · `connectPick` 1156 · `pickHint` 1171 · `drawPick` 1187 · `wallPlanMemo` 1217 · `wallPlanCached` 1218 · `wallPlan` 1224 · `pickWallEnd` 1235 · `buildWall` 1246
+`js/08-roads-paths.js`: `NET` 13 · `WBLK` 17 · `WSIDE` 17 · `slowVer` 20 · `slowSig` 20 · `hbVer` 23 · `hbSig` 23 · `WBLK_ANY` 24 · `WALL_SIDE` 25 · `DEFM` 26 · `roads` 27 · `roadsDirty` 27 · `roadWorks` 28 · `stepRoadWorks` 29 · `AS_G` 37 · `AS_STAMP` 37 · `asRun` 38 · `asExp` 38 · `D8` 39 · `HEAP_I` 42 · `HEAP_F` 42 · `AS_CS` 43 · `AS_CV` 43 · `D8X` 44 · `D8Y` 44 · `tilePath` 45 · `netCost` 103 · `wallLine` 114 · `smoothLine` 152 · `packLine` 185 · `unpackLine` 190 · `makeLine` 202 · `roadServe` 215 · `roadEnemy` 283 · `cutRoad` 285 · `roadPlans` 302 · `buildRoads` 303 · `lastSettlements` 389 · `markNet` 391 · `wallSolid` 404 · `roadTiles` 415 · `wallSig` 416 · `wallBlocks` 417 · `wallBlocks0` 434 · `roadThroughWalls` 453 · `hSpeed` 463 · `crossesBlock` 465 · `markDefense` 470 · `defenseMult` 488 · `netGraph` 490 · `wet` 520 · `crossesWater` 521 · `landWayCache` 526 · `longWayCache` 526 · `landWay` 528 · `keepOnLand` 567 · `lgCache` 586 · `landOf` 587 · `tileAt` 595 · `sameLand` 596 · `carLand` 597 · `carReach` 598 · `findRoute` 599 · `findRoute0` 603 · `roadTier` 704 · `boatTier` 705 · `haulProf` 707 · `troopProf` 712 · `roadLook` 720 · `traceLine` 725 · `drawRoadWorks` 745 · `drawRoadLines` 773 · `roadLayer` 790 · `drawRoads` 791 · `gScore` 828 · `cameFrom` 828 · `seen` 829 · `closed` 829 · `stampN` 830 · `railPath` 833 · `seaPath` 879 · `straightPath` 915 · `linkKind` 921 · `LINK_NAME` 922 · `HUB_NAME` 923 · `planCache` 925 · `linkPlan` 926 · `ROAD_MAX_LANES` 962 · `roadSel` 963 · `roadNear` 964 · `roadPayer` 978 · `laneCost` 979 · `spurRef` 981 · `spurBy` 982 · `spurPaid` 983 · `showRoadCard` 984 · `roadExpand` 996 · `roadExpandAt` 1005 · `askRoadDelete` 1006 · `roadDelete` 1015 · `roadRebuild` 1033 · `drawRoadSel` 1038 · `drawBridgeSel` 1046 · `aiPruneRoads` 1054 · `altRoadLen` 1065 · `PICK_REACH` 1081 · `besideRoad` 1083 · `connectChoices` 1089 · `askConnect` 1100 · `pickTargets` 1110 · `pickPlan` 1128 · `PK` 1138 · `startPick` 1139 · `cancelPick` 1144 · `pickAt` 1146 · `confirmPick` 1161 · `connectPick` 1169 · `pickHint` 1184 · `drawPick` 1200 · `wallPlanMemo` 1230 · `wallPlanCached` 1231 · `wallPlan` 1237 · `pickWallEnd` 1248 · `buildWall` 1259
 
 ## 10. `js/09-settlements-buildings.js`
 
@@ -365,11 +365,11 @@ The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what yo
 - line 370: painters for generated bodies
 - line 490: build the seed world and its moons
 - line 594: everything you can lock onto, in hit-test order (small moons first, the sun last)
-- line 1023: the sky from another world: on the Moon or Aries, zoom out and the Sun, your home world and the other
+- line 1030: the sky from another world: on the Moon or Aries, zoom out and the Sun, your home world and the other
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 798 · `trainWarnTap` 805 · `TRAIN_LOOK` 822 · `drawTrain` 827 · `RES_COLOR` 873 · `drawYards` 875 · `shadowCache` 897 · `tintCache` 897 · `spriteShadow` 898 · `spriteTint` 907 · `drawPlane` 913 · `drawBridge` 935 · `badge` 960 · `drawTroops` 965 · `skyHide` 1025 · `skyShift` 1026 · `skyWorldPos` 1033 · `drawHomeInSky` 1039 · `drawForeignSky` 1047 · `foreignSkyClick` 1067 · `linkLayer` 1086 · `cachedLayer` 1087 · `mapIcons` 1099 · `iconSeen` 1099 · `mapIcon` 1100 · `render` 1113 · `render0` 1117 · `GROUND` 1323 · `ROCKS` 1325 · `drawDepositsDetail` 1326 · `sprawlOf` 1366 · `OWN_HEX` 1383 · `drawSettlementDetail` 1384 · `PIXEL` 1393 · `settleLayer` 1396 · `drawSettlementPixels` 1397 · `drawSettlementPixels0` 1403 · `reachRing` 1424 · `reachSquare` 1430 · `drawReachPreview` 1435 · `drawHarvestPreview` 1450 · `drawSettlementHover` 1462 · `drawReachHover` 1477 · `drawVehicle` 1488 · `drawCountryLabels` 1532 · `nearestFrontier` 1584
+`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 798 · `trainWarnTap` 805 · `TRAIN_LOOK` 822 · `drawTrain` 827 · `RES_COLOR` 873 · `drawYards` 875 · `shadowCache` 897 · `tintCache` 897 · `spriteShadow` 898 · `spriteTint` 907 · `drawPlane` 913 · `drawBridge` 935 · `badge` 960 · `drawTroops` 965 · `skyHide` 1032 · `skyShift` 1033 · `skyWorldPos` 1040 · `drawHomeInSky` 1046 · `drawForeignSky` 1054 · `foreignSkyClick` 1074 · `linkLayer` 1093 · `cachedLayer` 1094 · `mapIcons` 1106 · `iconSeen` 1106 · `mapIcon` 1107 · `render` 1120 · `render0` 1124 · `GROUND` 1330 · `ROCKS` 1332 · `drawDepositsDetail` 1333 · `sprawlOf` 1373 · `OWN_HEX` 1390 · `drawSettlementDetail` 1391 · `PIXEL` 1400 · `settleLayer` 1403 · `drawSettlementPixels` 1404 · `drawSettlementPixels0` 1410 · `reachRing` 1431 · `reachSquare` 1437 · `drawReachPreview` 1442 · `drawHarvestPreview` 1457 · `drawSettlementHover` 1469 · `drawReachHover` 1484 · `drawVehicle` 1495 · `drawCountryLabels` 1539 · `nearestFrontier` 1591
 
 ## 20. `js/19-megaprojects-missiles.js`
 
@@ -756,7 +756,7 @@ Porters (v104): a dispatcher hands out each territory's jobs to its nearest free
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/41-dispatch.js`: `PORTER_MODE` 21 · `porterOld` 23 · `DISPATCH` 24 · `dispAt` 25 · `heatAdd` 28 · `heatOf` 34 · `freeGrid` 38 · `freeTaken` 47 · `nearestFree` 49 · `carPrelude` 73 · `dispatch` 80 · `carRareJob` 245 · `dispatchAll` 277
+`js/41-dispatch.js`: `PORTER_MODE` 21 · `porterOld` 23 · `DISPATCH` 24 · `dispAt` 25 · `heatAdd` 28 · `heatOf` 34 · `cellKey` 36 · `freeGrid` 39 · `freeTaken` 48 · `nearestFree` 50 · `carPrelude` 81 · `dispatch` 88 · `carRareJob` 253 · `dispatchAll` 285
 
 ## 43. `js/42-storage-sales.js`
 
@@ -783,7 +783,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 146 · `SEEN_KEY` 147 · `updateIdx` 149 · `isTweak` 155 · `showUpdateLog` 168 · `updateNotice` 175
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 147 · `SEEN_KEY` 148 · `updateIdx` 150 · `isTweak` 156 · `showUpdateLog` 169 · `updateNotice` 176
 
 ## 45. `js/44-relay.js`
 

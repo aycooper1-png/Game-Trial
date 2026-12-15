@@ -33,6 +33,7 @@ function heatAdd(C, si) {
 }
 const heatOf = (C, si) => { const h = C.heat && C.heat[si]; return h ? h.h * Math.pow(0.5, (game.time - h.t) / DISPATCH.heatHalf) : 0; };
 
+const cellKey = (gx, gy) => (gx + 4096) * 8192 + (gy + 4096);   // (R01-P3) a grid cell's key as a number
 // free haulers in a grid (when there are many), so the nearest one to a spot is found without looking at them all;
 // with a count of the free ones on each stretch of land, so a spot nobody can reach costs nothing
 function freeGrid(F) {
@@ -40,7 +41,7 @@ function freeGrid(F) {
   for (const v of F) {
     const g = carLand(v); G.land.set(g, (G.land.get(g) || 0) + 1);
     if (!G.big) continue;
-    const k = ((v.x / cs) | 0) + ',' + ((v.y / cs) | 0); let a = G.cells.get(k); if (!a) G.cells.set(k, a = []); a.push(v);
+    const k = cellKey((v.x / cs) | 0, (v.y / cs) | 0); let a = G.cells.get(k); if (!a) G.cells.set(k, a = []); a.push(v);
   }
   return G;
 }
@@ -54,18 +55,25 @@ function nearestFree(G, x, y, t) {
     return best;
   }
   const cs = DISPATCH.cell, cx = (x / cs) | 0, cy = (y / cs) | 0, maxR = Math.ceil(Math.max(W, H) / cs) + 1;
+  // (R01-P3, Grok's review) only the cells on each ring's edge are looked at, in the same order as before (row by row,
+  // left to right), with number keys: the same hauler is chosen, without walking the empty squares inside the ring
+  const gm = Math.ceil(Math.max(W, H) / cs) + 1;
+  const scan = (gx, gy) => {
+    if (gx < 0 || gy < 0 || gx > gm || gy > gm) return;   // off the map: no hauler can be there
+    const a = G.cells.get(cellKey(gx, gy));
+    if (!a) return;
+    for (const v of a) {
+      if (v.dsp) continue;
+      const d = Math.hypot(v.x - x, v.y - y);
+      if (d < bd && carReach(v, t)) { bd = d; best = v; }
+    }
+  };
   for (let r = 0; r <= maxR; r++) {
     if (best && (r - 1) * cs > bd) break;           // nothing in a farther ring can be nearer
-    for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
-      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
-      const a = G.cells.get((cx + dx) + ',' + (cy + dy));
-      if (!a) continue;
-      for (const v of a) {
-        if (v.dsp) continue;
-        const d = Math.hypot(v.x - x, v.y - y);
-        if (d < bd && carReach(v, t)) { bd = d; best = v; }
-      }
-    }
+    if (!r) { scan(cx, cy); continue; }
+    for (let dx = -r; dx <= r; dx++) scan(cx + dx, cy - r);                                    // top row
+    for (let dy = -r + 1; dy <= r - 1; dy++) { scan(cx - r, cy + dy); scan(cx + r, cy + dy); }  // the sides, row by row
+    for (let dx = -r; dx <= r; dx++) scan(cx + dx, cy + r);                                    // bottom row
   }
   return best;
 }

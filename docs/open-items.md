@@ -235,3 +235,10 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   `MODES` and `aiTrain` (all *AI's numbers*). The saves are snapshots: the order players did things in could not be learned.
 - Not learned (left alone): nukes and missiles at players' scale (the best players fired dozens), other worlds, farms and
   roads (the nations' economy has none of these).
+
+## Grok's review R01, still open (1.66.1)
+- R01-P5 (recounting settlements' land after every change of hands during wars), R01-P6 (the old per-hauler job search
+  before Radio scans every settlement; a grid must keep the same tie order), R01-P7 (5 old screenshots at the top of the
+  repository, about 2 MB, used only by two old tests: the owner was asked before anything is deleted).
+- R01-P1: long searches round water are still about a third of the step time in the friend's 4,000-hauler game; the
+  backwards-search idea was measured and dropped (see decisions, "Grok's reviews").

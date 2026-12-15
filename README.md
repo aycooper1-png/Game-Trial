@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.66**, build v130).
+stand. It was checked against the code on 2026-12-03 (game version **1.66.1**, build v131).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.66**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-15, 1.66 / build v130)**
+**Where things stand (2026-12-15, 1.66.1 / build v131)**
+- **1.66.1:** Grok's first review (R01): speed work and one route bug done; P5–P7 open (see `docs/open-items.md`). Grok's reviews live in `grok-bot/`.
 - **1.66:** the nations learned from the seven saved games (owner): Normal a little, Hard and Murder fully; never played against a real player yet.
 - **Aliens, round 6 (design page only):** a units picture for each of the 14 races: a standard alien, soldiers, and a porter where needed (owner).
 - **1.65.3:** the Kraal Swarm needs 666 haulers instead of 2,000 (owner).

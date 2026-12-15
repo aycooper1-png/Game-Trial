@@ -15,6 +15,12 @@ let NET = new Uint8Array(N);                     // bit 1: a road of yours on th
 // gates, and not the gaps cut where a road already ran when the wall went up), with the corner tiles that make a
 // diagonal wall solid. WSIDE marks the land right beside a wall, where haulers go faster ("slightly inferior roads").
 let WBLK = new Uint8Array(N), WSIDE = new Uint8Array(N), wallVer = 0;
+// (R01-P2) moves only when a road on a mountain or the polar ice is laid or lifted: the only roads that change a remembered
+// way round the water for porters and carts (elsewhere the going is full speed with or without a road)
+let slowVer = 0, slowSig = '';
+// (R01-P1) and for haulers that must keep clear of walls: the walls, the quick going beside them and those same slow roads
+// (what their way's cost depends on); a road built elsewhere no longer makes every hauler search its way again
+let hbVer = 0, hbSig = '';
 const WBLK_ANY = () => game.walls.length > 0;
 const WALL_SIDE = 0.7;                               // beside a wall: 70% of road speed (owner's number)
 let DEFM = new Uint8Array(N);                    // your walls and forts: how much harder this tile is to take (x10)
@@ -413,10 +419,17 @@ function wallBlocks() {
   wallBlocks0();
   // wallVer (which the remembered hauler ways go by) only moves when the roads, walls or wall-side tiles really changed:
   // the network is redone often (a wall mended, a road's works ending) with the walls just as they were
-  let h = 2166136261, n = 0;
-  for (let i = 0; i < N; i++) if (WBLK[i] || WSIDE[i] || NET[i]) { h = Math.imul(h ^ (i * 16 + NET[i] * 4 + WBLK[i] * 2 + WSIDE[i]), 16777619); n++; }   // (roads too: they speed up the way round)
-  const sig = (h >>> 0) + ':' + n + ':' + WORLD;
+  let h = 2166136261, n = 0, hs = 2166136261, ns = 0, hw = 2166136261, nw = 0;
+  for (let i = 0; i < N; i++) if (WBLK[i] || WSIDE[i] || NET[i]) {
+    h = Math.imul(h ^ (i * 16 + NET[i] * 4 + WBLK[i] * 2 + WSIDE[i]), 16777619); n++;   // (roads too: they speed up the way round)
+    const slow = NET[i] && (biome[i] === MOUNTAIN || biome[i] === POLAR);
+    if (slow) { hs = Math.imul(hs ^ i, 16777619); ns++; }
+    if (slow || WBLK[i] || WSIDE[i]) { hw = Math.imul(hw ^ (i * 8 + (slow ? 4 : 0) + WBLK[i] * 2 + WSIDE[i]), 16777619); nw++; }
+  }
+  const sig = (h >>> 0) + ':' + n + ':' + WORLD, ssig = (hs >>> 0) + ':' + ns + ':' + WORLD, wsig = (hw >>> 0) + ':' + nw + ':' + WORLD;
   if (sig !== wallSig) { wallSig = sig; wallVer++; }
+  if (ssig !== slowSig) { slowSig = ssig; slowVer = (slowVer || 0) + 1; }
+  if (wsig !== hbSig) { hbSig = wsig; hbVer = (hbVer || 0) + 1; }
 }
 function wallBlocks0() {
   if (!game.walls.length) return;
@@ -514,7 +527,7 @@ let landWayCache = new Map(), longWayCache = new Map();
 // the way over land (and bridges) from one point to another, as corner points; null if there is none
 function landWay(ax, ay, bx, by, hb = false) {
   const a = idx(clamp(Math.floor(ax), 0, W - 1), clamp(Math.floor(ay), 0, H - 1)), b = idx(clamp(Math.floor(bx), 0, W - 1), clamp(Math.floor(by), 0, H - 1));
-  const key = WORLD + ':' + (a * N + b) + ':' + game.bridges.length + (hb ? 'h' + wallVer : '');
+  const key = WORLD + ':' + (a * N + b) + ':' + game.bridges.length + (hb ? 'h' + hbVer : 'r' + slowVer);   // (R01-P2: new mountain roads count)
   if (landWayCache.has(key)) return landWayCache.get(key);
   if (landWayCache.size > 6000) { let k = 0; for (const old of landWayCache.keys()) { landWayCache.delete(old); if (++k >= 2000) break; } }   // full: forget the oldest third (forgetting all at once made big fleets search again and again)
   let out = null;
@@ -523,7 +536,7 @@ function landWay(ax, ay, bx, by, hb = false) {
     const cross = hb ? crossesBlock : crossesWater;
     // a long way round a bay or a big lake is worked out once for each 8×8 patch of starting tiles and shared by
     // everything starting there (a big fleet would otherwise search the whole coast once per hauler, for seconds)
-    const blk = (((ay / 8) | 0) * 1000 + ((ax / 8) | 0)) + ':' + b + ':' + WORLD + ':' + game.bridges.length + (hb ? 'h' + wallVer : '');
+    const blk = (((ay / 8) | 0) * 1000 + ((ax / 8) | 0)) + ':' + b + ':' + WORLD + ':' + game.bridges.length + (hb ? 'h' + hbVer : 'r' + slowVer);
     let P = null, far = longWayCache.get(blk);
     if (far && far.rep !== a && !cross(ax, ay, far.rep % W + 0.5, ((far.rep / W) | 0) + 0.5) && landGroup(far.rep) === landGroup(a)) P = far.P ? [a, ...far.P] : null;
     else {

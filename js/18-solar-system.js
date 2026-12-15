@@ -989,6 +989,11 @@ function drawTroops(z) {
   }
   // your cars, at the tier each is working at, with what they carry up close
   if (z < SEEN_FROM.car) return;
+  // (R01-P4, Grok's review) each hauler is placed with one setTransform from the frame's own, instead of a save and
+  // restore of the whole canvas state per hauler (thousands of them on screen); the shuttles being towed are looked up
+  // once a frame, not once per hauler. The picture is the same.
+  const T0 = ctx.getTransform(), towing = new Map();
+  for (const sh of game.shuttles) if (sh.towing != null && sh.w === WORLD && !towing.has(sh.towing)) towing.set(sh.towing, sh);
   for (const v of game.cars) {
     const [sx, sy] = toScreen(v.x, v.y);
     if (sx < -30 || sy < -30 || sx > cw + 30 || sy > ch + 30) continue;
@@ -1004,12 +1009,14 @@ function drawTroops(z) {
       ctx.fillStyle = look.stripe; ctx.fillRect(len * 0.55, -wid * 0.08, len, wid * 0.16);
       ctx.restore();
     }
-    ctx.save(); ctx.translate(sx, sy);
-    if (Math.cos(v.ang || 0) < 0) ctx.scale(-1, 1);
-    if (v.wait > 0) ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(game.time * 8));   // being refitted
-    if (spr) ctx.drawImage(spr[size * dpr > 44 ? 0 : 1], -size / 2, -size * 0.6, size, size);
-    ctx.restore();
-    const tow = game.shuttles.find(sh => sh.towing === v.id && sh.w === WORLD);
+    if (spr) {
+      const f = Math.cos(v.ang || 0) < 0 ? -1 : 1, al = ctx.globalAlpha;
+      ctx.setTransform(T0.a * f, T0.b * f, T0.c, T0.d, T0.a * sx + T0.c * sy + T0.e, T0.b * sx + T0.d * sy + T0.f);
+      if (v.wait > 0) ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(game.time * 8));   // being refitted
+      ctx.drawImage(spr[size * dpr > 44 ? 0 : 1], -size / 2, -size * 0.6, size, size);
+      ctx.globalAlpha = al; ctx.setTransform(T0.a, T0.b, T0.c, T0.d, T0.e, T0.f);   // (six numbers: older Safari)
+    }
+    const tow = towing.get(v.id);
     if (tow && RAS.shuttle) {                        // a reusable rocket on a trailer, lying down behind its truck
       const a = (v.ang || 0), rs = size * 1.6;
       ctx.save(); ctx.translate(sx - Math.cos(a) * size * 1.1, sy - Math.sin(a) * size * 1.1); ctx.rotate(a + Math.PI / 2);

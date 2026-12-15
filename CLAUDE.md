@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-15 (v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+Last updated: 2026-12-15 (v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
 v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
@@ -219,7 +219,8 @@ Standing preferences:
 10b. **Grok's reviews** (owner, 2026-12-15): an outside reviewer ("grok bot") posts reviews of speed, bugs and visuals.
    Check each against the decisions: **pure speed work and real bug fixes: implement** (proved to leave the game the
    same where it should); **anything that changes how the game plays or looks, or goes against a decision: report it to
-   the owner and wait** (decisions: "Grok's reviews").
+   the owner and wait** (decisions: "Grok's reviews"). Its reviews are in `grok-bot/reviews/`, its status list in
+   `grok-bot/STATUS.md`; name the finding IDs (e.g. `R01-P3`) in the commit message.
 10. **Don't tune anything to the owner's own games**: base balance on in-game criteria only (owner, 2026-11-29). Their
    saved games in `tests/fixtures/` are for finding bugs and measuring speed.
 

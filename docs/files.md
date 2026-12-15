@@ -54,3 +54,6 @@ push, on all of those lines** (in v87: 87), or phones keep running the old code.
 `index.html` online names a newer N than the script it is running (it reads `game.js?v=N`; that is why the last part
 keeps the name `game.js`), and if so saves and reloads once (`checkFresh`), so phones that kept an old copy catch up.
 (Side effect for tests: a page whose `index.html` changes mid-run reloads itself.)
+
+## grok-bot/ (2026-12-15)
+- Grok Bot's own folder (an outside reviewer the owner invited): `README.md`, `STATUS.md` (every finding and whether it's open), `reviews/` (one dated file per review), `visual-ideas/` (visual ideas: each needs the owner's yes). Claude reads it but doesn't edit it.

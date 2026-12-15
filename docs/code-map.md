@@ -415,6 +415,13 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     (`js/36-protectorates-diplomacy.js`). `treatiesWindow` is no longer opened from the panel.
   - *Trade:* `bestPartner(get, give)`; `TR.edit` (number box), `TR.cfg` (⚙ settings); the sell-excess switch for the
     picked good is a row in the standing deals (`data-sx`).
+- **1.66.1 (Grok's review R01, speed):** `js/08-roads-paths.js`: `slowVer`/`slowSig` (roads on MOUNTAIN or POLAR tiles) and
+  `hbVer`/`hbSig` (WBLK, WSIDE and those roads), both made in `wallBlocks()` and swapped per world in `stashWorld`/`useWorld`;
+  `landWay`'s two cache keys end in `'h' + hbVer` (haulers keeping clear of walls) or `'r' + slowVer` (everything else).
+  `wallVer` (every road) still keys the trade routes in `js/07-trade.js`. `js/41-dispatch.js`: `cellKey(gx, gy)` (number key
+  of a grid cell, used by `freeGrid` and `nearestFree`), and `nearestFree` scans only each ring's edge in the old order.
+  `js/18-solar-system.js` `drawTroops`: `T0 = ctx.getTransform()` and `ctx.setTransform(six numbers)` per hauler; `towing`
+  map of shuttles per frame.
 - **1.66 (the nations learn from players' games, `js/05-nations.js`):** `MODES[m].learn` (Normal 0.25, Hard and Murder 1)
   and `.best` (Hard and Murder 1), `.tileCap` (Hard 2, Murder 2.5: `CFG.ai.maxTiles` × it when `best`); `lessonK(n, k)` (0 for
   dumb nations); `LESSONS` (`value` per deposit type, `terrain`, `inset` per weapon type, `hoard` 0.5, `fortTiles` 3000,
