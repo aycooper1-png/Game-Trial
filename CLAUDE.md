@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-15 (v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+Last updated: 2026-12-15 (v132 = **1.67**: rocket fixes (owner): any rocket lands on an open launch or landing pad, else waits in orbit; idle reusable rockets stored and refitted at a rocket factory; factories build the best affordable model; bigger settler ship; a hand-flown rocket with settlers founds a colony with the rocket as its tower; stations round any planet, none round moons; stalled loads leave after 75 s. v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
 v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
@@ -461,8 +461,14 @@ is a reminder, not a replacement: before changing a system, read its sections in
   mission in one queue per world (NOW green, NEXT yellow, then the queue; drag up to NEXT, never into NOW; Fly the rocket
   turns NOW into NEXT). Supplies between worlds and for stations are made automatically. Factories make reusable rockets
   only while a pad waits for one and none can come (an idle one elsewhere is called back first); one on/off switch per
-  world. Reusable rockets need a landing pad (else the round 18 crash odds). Navigation menu with a computer: countdown
-  from 10, the player starts the engine, no autopilot along the line.
+  world. Navigation menu with a computer: countdown from 10, the player starts the engine, no autopilot along the line.
+- **1.67 (owner; decisions: "Rocket fixes"):** every rocket lands on any **open** launch pad or landing pad, else **waits
+  in orbit** (one rocket a pad); no pad of either kind: the round 18 rules; no launch pad: grounded. Idle reusable rockets
+  are **towed to a rocket factory and stored**, refitted there **one model a visit** like porters; factories build the
+  **best model affordable** (a lower one if enough, refitted later); missions get new rockets automatically; the big
+  settler ship **60 settlers, hold ×1.5**, goods chosen on **Mk II+**; a **hand-flown rocket** with settlers (Bubble
+  Habitats) founds a colony where you tap, **the rocket as its tower**; **stations from any planet round that planet,
+  none round moons**; a stalled load leaves after **75 s**. Hand-flying reusable rockets: not for now.
 
 **Worlds, galaxy, climate** (decisions: "The galaxy", "Climate…", v66, v67, v73, v79)
 - 1.60: before a telescope you can't zoom out past your own world (owner).

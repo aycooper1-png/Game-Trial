@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.66.1**, build v131).
+stand. It was checked against the code on 2026-12-03 (game version **1.67**, build v132).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.66.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-15, 1.66.1 / build v131)**
+**Where things stand (2026-12-15, 1.67 / build v132)**
+- **1.67:** rocket fixes from the owner's 12 answers (landing on any open pad, orbit waiting, storage and refits at the factory, best model, bigger settler ship, hand-flown colonies with a rocket tower, stations round any planet, 75 s); `r47pads` was already failing before (3 checks), left as it was.
 - **1.66.1:** Grok's first review (R01): speed work and one route bug done; P5–P7 open (see `docs/open-items.md`). Grok's reviews live in `grok-bot/`.
 - **1.66:** the nations learned from the seven saved games (owner): Normal a little, Hard and Murder fully; never played against a real player yet.
 - **Aliens, round 6 (design page only):** a units picture for each of the 14 races: a standard alien, soldiers, and a porter where needed (owner).
@@ -269,6 +270,21 @@ change was shown before and after first, in three drafts.
 - **Each launch pad has its own fuel store** (v97; on its card: rocket fuel up to 800, oil up to 200). Haulers keep it filled, rocket fuel first, oil when there is none (oil burns slowly, as before). A rocket on the pad fuels from that store only: an empty store means a rocket that waits. Pads from games saved before v97 start full.
 - **Launch pads** fuel the rockets the rocket factory makes. With a computer, flying a rocket yourself opens a **navigation menu**: a big yellow countdown from 10, then pick where you're heading (orbit, the Moon; places out of the rocket's reach are greyed) and a faint dotted line shows the way. You start the engine yourself once the countdown reaches zero. Fly it by hand like the original: coast out past the rim, climb, turn and burn. Once it's in orbit, make it a **space station**, or add one with **Build…** on the pad's card and a rocket flies itself up when its mission's turn comes. When you get Spaceflight, the launch pad (and then your pad on the map) glows to show the next step. Stations house scientists and grow with supplies.
 - **Reusable rockets** (made at a rocket factory) are big freighters between worlds. Trucks load them while they fuel; they drop station supplies on the way, land on another world's **landing pad**, trucks unload them, and a truck tows the rocket to that world's launch pad for the trip back. While one loads and fuels on a pad, nothing else can use that pad. Their runs are missions in the launch pads' queue (see Launch pads: missions).
+- **Rockets coming down (1.67):** every rocket may land on any **open launch pad or landing pad** of yours (one with
+  nothing on it). With none open it **waits in orbit** until one is, one rocket a pad. With no pad of either kind on that
+  world, the old rules (another world, or a risky landing on open ground). A rocket on a world with no launch pad stays
+  grounded.
+- **Rockets in storage (1.67):** an idle reusable rocket is towed back by porters to a **rocket factory** of its territory
+  and stored (quickly when another rocket waits for a pad there, otherwise after a couple of minutes); when a pad's
+  mission needs one it is towed out again. **In store it is refitted one model a visit** (paid by its territory), like
+  porters at a settlement. The factory's card lists the stored rockets.
+- **Best model (1.67):** a rocket factory builds a reusable rocket as the **best model you have researched and can pay
+  for**; short of that, a lower one that can still reach where it's needed (it's refitted later, in store).
+- **Founding a colony by hand (1.67):** with Bubble Habitats, a rocket you fly yourself carries a colony ship's 40
+  settlers and kit (taken at lift-off). Fly it to another world and tap where it comes down: a new colony, **with the
+  rocket as its tower** in the town's colours (landing in your own territory, they join it).
+- **Space stations (1.67):** they go up from any planet and circle it (home, Aries), supplied from that world's pads;
+  **never round moons**.
 - **The more advanced AI nations** put up stations of their own.
 
 ### 8. Other worlds
@@ -390,7 +406,8 @@ Pause): every rocket job is a **mission**.
 - **Build…** opens the space station (one mission), the **Dyson swarm** and the **Alcubierre drive** (one mission per
   load, shown as "Dyson swarm construction · load 4/10"), with Pause, Resume and Cancel for a project under way.
 - **Colony ship…** lists the worlds you can settle. Once you have reusable rockets it asks: an **ordinary colony ship**
-  (a one-way rocket) or a **big settler ship** (uses up a reusable rocket, with a full hold of goods you choose). Then
+  (a one-way rocket) or a **big settler ship** (uses up a reusable rocket; 1.67: 60 settlers and a hold half as full
+  again, with goods you choose on a Mk II or better; a Mk I takes a bit of everything). Then
   you pick the landing spot, and the mission joins the end of the queue.
 - **Fly the rocket** still skips the queue: you take the pad's rocket now and its NOW mission waits as NEXT.
 - **Missions the game adds by itself** (marked **AUTO**): supplies for your space stations, and supplies between your

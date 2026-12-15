@@ -124,6 +124,18 @@ function ageSpriteFor(b, kind, fallback) {
   const [st, v] = AGE_STYLE[Math.min(9, ageOf(b))];
   return ageSprite(st, v, kind) || fallback;
 }
+// (1.67, owner) a colony founded by a hand-flown rocket has that rocket as its tower, in the colours of its town's style
+function rkTowerSprite(b) {
+  const [st, v] = AGE_STYLE[Math.min(9, ageOf(b))], P = AGE_PAL[st][Math.min(v, AGE_PAL[st].length - 1)], name = `rk${st}_${v}`;
+  if (RAS[name] || AGE_RAS_ASKED.has(name)) return RAS[name] ? name : 'rocket';
+  AGE_RAS_ASKED.add(name);
+  const inner = SHAPES.rocket.split('#d64045').join(P[1]).split('#eef2f5').join(P[3]).split('#c4ccd3').join(P[0]);
+  SVG[name] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-15 -15 30 30" width="64" height="64">${inner}</svg>`;
+  const img = new Image();
+  img.onload = () => { RAS[name] = [128, 40].map(px => { const c = document.createElement('canvas'); c.width = c.height = px; c.getContext('2d').drawImage(img, 0, 0, px, px); return c; }); };
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SVG[name]);
+  return 'rocket';
+}
 // the colours of a settlement's dots when zoomed out: its style's roofs and walls
 function agePixel(b, type) {
   const [st, v] = AGE_STYLE[Math.min(9, ageOf(b))], P = AGE_PAL[st][Math.min(v, AGE_PAL[st].length - 1)];

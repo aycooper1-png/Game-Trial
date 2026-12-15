@@ -291,7 +291,7 @@ function viewWorld(w) {
   if (w === WORLD) return;
   if (!worldGenerated(w)) genWorld(w);
   camOf[WORLD] = { x: cam.x, y: cam.y, zoom: cam.zoom };
-  if (game.colonyPick && !(game.colonyFrom && game.colonyFrom.w === w)) { game.colonyPick = false; game.colonyFrom = null; }   // leaving the world you were picking a landing site on: the pick is off
+  if (game.colonyPick && !(game.colonyFrom && game.colonyFrom.w === w)) { if (game.colonyFrom && game.colonyFrom.rk) rkDown(game.colonyFrom.rk); game.colonyPick = false; game.colonyFrom = null; }   // (1.67) a rocket waiting to come down lands by itself if you look away   // leaving the world you were picking a landing site on: the pick is off
   stopFollow(); cam.anim = null; setTool(null); setAiming(false); showBuildingCard(null); closeDiplomacy();
   game.flying = null;
   useWorld(w);
@@ -337,6 +337,7 @@ function pickColonySite(t) {
   if (aiOf[t]) return toast('Someone has already settled there');
   game.colonyPick = false;
   const tx = t % W + 0.5, ty = ((t / W) | 0) + 0.5;
+  if (F.rk) { game.colonyFrom = null; return rkDown(F.rk, tx, ty); }   // (1.67) a hand-flown rocket comes down here
   viewWorld(F.home);
   game.colonyFrom = null;
   if (F.rs && F.rs.big) {                          // a big settler ship: it asks first, because the rocket won't come back
@@ -384,7 +385,7 @@ function stepColonyShips(dt) {
       let t = idx(Math.floor(s.tx), Math.floor(s.ty));
       if (!isLand(t) || aiOf[t]) {                 // the spot was taken: the nearest open ground
         let best = -1, bd = 1e9;
-        for (let r = 1; r < 40 && best < 0; r++) for (let dx = -r; dx <= r; dx++) for (const dy of [-r, r]) {
+        for (let r = 1; r < (s.rk ? 200 : 40) && best < 0; r++) for (let dx = -r; dx <= r; dx++) for (const dy of [-r, r]) {
           const j = idx(Math.floor(s.tx) + dx, Math.floor(s.ty) + dy);
           if (inb(Math.floor(s.tx) + dx, Math.floor(s.ty) + dy) && isLand(j) && !aiOf[j] && biome[j] !== POLAR && dx * dx + dy * dy < bd) { bd = dx * dx + dy * dy; best = j; }
         }
@@ -394,6 +395,7 @@ function stepColonyShips(dt) {
       const C = game.countries[before] ? liveCountry(game.countries[before].id) : null;   // only a brand-new colony (owner, round 29): one joining your territory gets no free farm
       if (C) {                                     // a domed colony: a greenhouse farm beside its first dome
         const S = byType('settlement').find(b => b.type === 'settlement' && countryAt(b.i) === C);
+        if (S && s.rk) { S.rk = 1; settleLayer.key = ''; }   // (1.67, owner) the rocket that brought them is its tower
         if (S) {
           let farmAt = -1;
           for (let r = 2; r < 6 && farmAt < 0; r++) for (let dx = -r; dx <= r && farmAt < 0; dx++) { const j = S.i + dx + r * W; if (owner[j] && countryAt(j) === C && !building[j] && depositOf[j] < 0 && isLand(j) && biome[j] !== MOUNTAIN && biome[j] !== POLAR) farmAt = j; }

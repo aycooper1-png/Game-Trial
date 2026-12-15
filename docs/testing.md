@@ -173,6 +173,12 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.67: `r167rockets.mjs` (fresh map, ~3 min: a Moon colony with only a launch pad gets its rocket; a second waits in
+    orbit and lands when a landing pad goes up; an idle rocket is stored at a Moon factory and refitted one model; the
+    factory card lists it; `fabMk` best / lower / wait; settler numbers; 75 s; no station round the Moon, one round Aries;
+    a hand-flown rocket with settlers founds a Moon colony with the rocket tower, saved; screenshot /tmp/r167tower.png).
+    `r33mega` now allows for a refit's cobalt while the drive comes down. `r47pads` fails 3 checks on the published
+    1.66.1 as well (an ordinary colony ship lifting off, the card's NOW slot, dragging onto NEXT): not caused by 1.67, left.
   - 1.66: `r166ai.mjs` (the War lab: lessons per mode (none on Easy and Peaceful nor for dumb nations); rich land scores
     higher, mountains lower; on Hard about 16 new weapons a median 4 tiles from your land; more forts while rich in iron; after
     beaten waves the next waits). Fresh-map comparisons (old against new, three seeds, an hour, a passive player) were

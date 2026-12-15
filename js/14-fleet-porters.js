@@ -342,7 +342,11 @@ function carArrive(v, C) {
   }
   if (act === 'towed') {
     const sh = J.sh;
-    if (game.shuttles.includes(sh)) { sh.state = 'docked'; sh.pad = sh.at = sh.towTo; sh.tower = sh.towing = null; sh.since = game.time; sh.plan = []; }
+    if (game.shuttles.includes(sh)) {
+      const tb = buildingAt(sh.towTo);
+      sh.state = tb && tb.type === 'rocketfab' ? 'stored' : 'docked';   // (1.67) into a rocket factory's store, or onto a pad
+      sh.pad = sh.at = sh.towTo; sh.tower = sh.towing = null; sh.since = game.time; sh.plan = []; sh.upDone = false;
+    }
     v.job = null;
     return;
   }

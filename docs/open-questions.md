@@ -43,8 +43,3 @@ The galaxy preview's About panel also lists questions; the owner answered them o
 - **(1.59, owner) Simplifying diplomacy and trade further:** a before-and-after page was shown (ideas D1–D7, T1–T4); on
   2026-12-13 the owner said **"Please add this to the brainstorming tab for now"**: parked on `future.html` (Layer 4,
   "Simpler diplomacy and trade"). Nothing to build until the owner brings it back.
-
-## Rocket fixes (2026-12-15): follow-ups asked
-- A world with landing pads but no launch pad: land there (grounded) or wait in orbit? Landing pads: still landing
-  spots? Hand-flown rocket settling (item 7): what it carries, Bubble Habitats, where it lands. Stations round other
-  worlds: supplied from that world's pads? Item 11 explained; waiting for the owner's choice.

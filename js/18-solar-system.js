@@ -1258,7 +1258,7 @@ function render0() {
   drawKraal(z); drawHover(z); drawVelshari(z); drawVsRing(z);
   drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
-  if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); }
+  if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationOrders(z); drawStationHint(z); }
   drawBombers(z); drawIPBMs(z);
   drawBuildPreview(z);
   drawReachHover(z);
@@ -1392,7 +1392,8 @@ function drawSettlementDetail(b, z) {
   const x = b.i % W, y = (b.i / W) | 0, lvl = settlementLevel(b);
   const HK = { house: 'h1', house2: 'h2', house3: 'h3' };   // in the style of the age its owner has reached (v90)
   for (const h of sprawlOf(b)) drawSprite(ageSpriteFor(b, HK[h.type], h.type), h.x + 0.5, h.y + 0.5, z * (h.type === 'house' ? 1.2 : 1.0));
-  drawSprite(ageSpriteFor(b, 'c' + lvl, 'settle' + (lvl + 1)), x + 0.5, y + 0.3, z * (2.5 + lvl * 0.35));
+  if (b.rk) drawSprite(rkTowerSprite(b), x + 0.5, y + 0.1, z * (2.6 + lvl * 0.35));   // (1.67) the rocket that founded it, as its tower
+  else drawSprite(ageSpriteFor(b, 'c' + lvl, 'settle' + (lvl + 1)), x + 0.5, y + 0.3, z * (2.5 + lvl * 0.35));
 }
 // Zoomed out, a settlement is drawn as what it is: a cluster of little coloured blocks, one per house, in the same
 // spots as its houses up close. Red roofs for houses, blue for apartments, pale grey for city blocks, and a bright

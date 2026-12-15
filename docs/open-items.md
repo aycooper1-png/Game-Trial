@@ -242,3 +242,10 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   repository, about 2 MB, used only by two old tests: the owner was asked before anything is deleted).
 - R01-P1: long searches round water are still about a third of the step time in the friend's 4,000-hauler game; the
   backwards-search idea was measured and dropped (see decisions, "Grok's reviews").
+
+## Rockets (1.67)
+- Tested in the browser on fresh maps only (`r167rockets`); never over a long game with many rockets, nor on a real iPhone.
+  Porters towing rockets between pads and factories adds traffic; the idle times (`STORE`) are AI's numbers.
+- `r47pads` fails 3 checks, on 1.66.1 too (colony ship lift-off, the card's NOW slot, dragging onto NEXT): not looked into.
+- Hand-flown rockets: a one-way rocket only (reusable ones can't be flown by hand: owner "ok for now"). AI nations'
+  stations still only round home.

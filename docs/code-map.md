@@ -415,6 +415,20 @@ section", "end of file"): since v88 those places mean nothing; search the code i
     (`js/36-protectorates-diplomacy.js`). `treatiesWindow` is no longer opened from the panel.
   - *Trade:* `bestPartner(get, give)`; `TR.edit` (number box), `TR.cfg` (⚙ settings); the sell-excess switch for the
     picked good is a row in the standing deals (`data-sx`).
+- **1.67 (rocket fixes, `js/21-space.js` unless named):** shuttle states gain `'orbit'` (`sh.orbW`, `sh.stop`, `sh.oa`
+  angle, `sh.look`; saved like `'fly'`: back on its launch pad) and `'stored'` (`sh.at` = `sh.pad` = the factory's tile,
+  `sh.upDone`; saved as `sto: 1`). `landSpots(w)`, `spotOpen(i, but)` (inside `onWorld`), `openSpot(w, near, sh)`; the arrival
+  part of `stepShuttlesAir` uses them before the old lpad / turn-back / open-ground rules. `STORE { idle, long, refit,
+  wait }`, `shToStore(sh, C, from)`, `shSpare(sh)` (idle on a pad or stored: used by `reuseFree`, `reuseBuildOk`,
+  `mqRecall`, `mqRelocate`, `stepFabs`, `rocketSurplus`); `SH_SITS` holds `'mega'` too. Tow completion (`carArrive`
+  'towed', `js/14-fleet-porters.js`) stores the rocket when `towTo` is a rocket factory. Models: `mkCost(mk)`, `mkOk(k)`,
+  `bestMkOk()`, `reuseNeed(C)`, `fabMk(C, need)`; `F.cur.mk`. Settling: `SETTLE { people: 60, keep, hold: 1.5, pickMk: 1 }`,
+  `settleHold(mk)`. Stations: `isMoonWorld(w)`, `stW(st)`, `st.w` / order `o.w` / supply run `r.w`; `drawOrbitHere(z)` (each
+  world's stations, supply rockets and orbit-waiting rockets; `js/18-solar-system.js` calls it on other worlds), station
+  clicks filtered by world (`js/22-input-camera.js`). Hand-flown colony: `f.col` (set in `launchRocket`), `flightColony(f)`
+  (from `stepSpace`), `game.rkLand`, `rkPick()`, `rkDown(R, tx, ty)`; `pickColonySite` and the cancel paths handle
+  `colonyFrom.rk`; `stepColonyShips` sets `S.rk = 1` (saved as `rk` on the building); `rkTowerSprite(b)`
+  (`js/35-age-styles.js`) drawn by `drawSettlementDetail`. Space lab: ⚡ two rockets arrive at once.
 - **1.66.1 (Grok's review R01, speed):** `js/08-roads-paths.js`: `slowVer`/`slowSig` (roads on MOUNTAIN or POLAR tiles) and
   `hbVer`/`hbSig` (WBLK, WSIDE and those roads), both made in `wallBlocks()` and swapped per world in `stashWorld`/`useWorld`;
   `landWay`'s two cache keys end in `'h' + hbVer` (haulers keeping clear of walls) or `'r' + slowVer` (everything else).

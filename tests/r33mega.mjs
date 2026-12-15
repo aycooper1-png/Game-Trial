@@ -74,7 +74,9 @@ const res2 = await page.evaluate(({ pi, iron0 }) => {
   const x = [...document.querySelectorAll('#modal.show #md-btns button')].find(x => /Bring it down/.test(x.textContent)); x.click();
   ok('coming down', E('game.warp.stage') === 'down');
   for (let k = 0; k < 80 && E('game.warp'); k++) run(1);
-  ok('it came down: half the cost back', !E('game.warp') && Math.round(A.res.cobalt - cobalt0) === Math.floor(E('MEGA.warp.cost.cobalt') / 2), Math.round(A.res.cobalt - cobalt0));
+  // (1.67: an idle reusable rocket is stored at the factory and refitted there: its refit's cobalt is spent meanwhile)
+  const refit = g.shuttles.reduce((t, sh) => { let c = 0; for (let k = 1; k <= (sh.mk || 0); k++) c += E(`SHUTTLE_MK[${k}].cost.cobalt || 0`); return t + c; }, 0);
+  ok('it came down: half the cost back', !E('game.warp') && Math.round(A.res.cobalt - cobalt0 + refit) === Math.floor(E('MEGA.warp.cost.cobalt') / 2), Math.round(A.res.cobalt - cobalt0), 'refits', refit);
   return { log, bad };
 }, res);
 for (const l of [...res.log, ...res2.log]) console.log(...l);

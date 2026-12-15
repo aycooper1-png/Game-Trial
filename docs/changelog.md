@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.67 (v132, 2026-12-15): rocket fixes
+- Rockets land on any open launch pad or landing pad, and wait in orbit when none is free; idle reusable rockets go back
+  to a rocket factory for storage and are refitted there; factories build the best model you can afford; the big settler
+  ship carries 60 settlers and more goods; a rocket you fly to another world with settlers founds a colony, with the
+  rocket as its tower; space stations round any planet (not moons); stalled loads leave after 75 s.
+
 ## 1.66.1 (v131, 2026-12-15): quicker big fleets (Grok's review)
 - Behind the scenes, from Grok's first review: the dispatcher finds the nearest free hauler faster, haulers are drawn
   more cheaply, wall-aware haulers stop re-planning their way round lakes whenever a road is built somewhere, and porters

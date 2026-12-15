@@ -467,7 +467,7 @@ function worldSave() {
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,
@@ -483,7 +483,7 @@ function worldSave() {
         counts: [rocketCount, stationCount, shuttleId],
         flights: game.flights.filter(f => !f.done && f.orbit).map(f => ({ ...f, trail: f.trail.slice(-60) })),
         orbitals: game.orbitals,
-        shuttles: game.shuttles.map(sh => ({ id: sh.id, w: sh.state === 'fly' ? sh.launchW ?? sh.w : sh.w, c: sh.c, pad: sh.state === 'fly' ? sh.launchAt ?? sh.pad : sh.pad, fuel: sh.state === 'docked' || sh.state === 'aside' ? sh.fuel : 0, runs: sh.runs, cargo: sh.sale ? Object.fromEntries(RESOURCES.map(r => [r, ((sh.cargo || {})[r] || 0) + (sh.sale[r] || 0)]).filter(e => e[1] > 0)) : sh.cargo, ...(sh.mk ? { mk: sh.mk } : {}), ...(sh.state === 'aside' ? { aside: sh.asideSeen ? 2 : 1 } : {}), ...((sh.state === 'landed' || sh.state === 'tow') && sh.w === (sh.launchW ?? sh.w) ? { gr: 1, at: sh.at } : {}) })),
+        shuttles: game.shuttles.map(sh => ({ id: sh.id, w: sh.state === 'fly' || sh.state === 'orbit' ? sh.launchW ?? sh.w : sh.w, c: sh.c, pad: sh.state === 'fly' || sh.state === 'orbit' ? sh.launchAt ?? sh.pad : sh.pad, fuel: sh.state === 'docked' || sh.state === 'aside' || sh.state === 'stored' ? sh.fuel : 0, runs: sh.runs, cargo: sh.sale ? Object.fromEntries(RESOURCES.map(r => [r, ((sh.cargo || {})[r] || 0) + (sh.sale[r] || 0)]).filter(e => e[1] > 0)) : sh.cargo, ...(sh.mk ? { mk: sh.mk } : {}), ...(sh.state === 'aside' ? { aside: sh.asideSeen ? 2 : 1 } : {}), ...(sh.state === 'stored' ? { sto: 1 } : {}), ...((sh.state === 'landed' || sh.state === 'tow') && sh.w === (sh.launchW ?? sh.w) ? { gr: 1, at: sh.at } : {}) })),
         returning: game.supplyRuns.map(r => r.cargo),
         colonyShips: game.colonyShips, dyson: game.dyson, warp: game.warp ? { ...game.warp, busy: null } : null, troopFlights: game.troopFlights, orders: game.stationOrders, shipIns: game.shipIns.map(o => ({ ...o, sh: null })),
         mq: mqAll().map(m => ({ ...m, sh: undefined, as: undefined, asT: undefined })), mqSeq: game.mqSeq || 0,   // the launch missions (2026-12-02)
@@ -568,6 +568,7 @@ function loadGame(sv) {
     if (sb.inv) b.inv = sb.inv;
     if (sb.sow) b.toSow = sb.sow;
     if (sb.lvl) b.lvl = sb.lvl;
+    if (sb.rk) b.rk = 1;                          // (1.67) a colony founded by a hand-flown rocket: the rocket is its tower
     if (sb.gl != null) b.gl = sb.gl;
     if (sb.why) { b.why = sb.why; b.when = sb.when; }   // (1.65) a statue: why the people raised it               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
@@ -620,7 +621,7 @@ function loadGame(sv) {
     const SP = sv.space || {};
     [rocketCount, stationCount, shuttleId] = SP.counts || [0, 0, 0];
     game.flights = SP.flights || []; game.orbitals = SP.orbitals || []; game.supplyRuns = []; game.flying = null;
-    game.shuttles = (SP.shuttles || []).map(sh => ({ ...sh, w: sh.w || 0, c: sh.c ?? sh.home ?? 0, at: sh.gr ? sh.at : sh.pad, state: sh.aside ? 'aside' : sh.gr ? 'landed' : 'docked', asideSeen: sh.aside === 2, cargo: sh.cargo || {}, people: 0, plan: [], since: 0 }));
+    game.shuttles = (SP.shuttles || []).map(sh => ({ ...sh, w: sh.w || 0, c: sh.c ?? sh.home ?? 0, at: sh.gr ? sh.at : sh.pad, state: sh.sto ? 'stored' : sh.aside ? 'aside' : sh.gr ? 'landed' : 'docked', upDone: !!sh.sto, asideSeen: sh.aside === 2, cargo: sh.cargo || {}, people: 0, plan: [], since: 0 }));
     for (const cargo of SP.returning || []) { const st = game.orbitals[0]; if (st && st.nation == null) unloadStation(st, cargo, cargo.people); }
     game.colonyShips = SP.colonyShips || []; game.stationOrders = SP.orders || [];
     game.shipIns = SP.shipIns || []; shipInId = game.shipIns.reduce((m, o) => Math.max(m, o.id), 0);

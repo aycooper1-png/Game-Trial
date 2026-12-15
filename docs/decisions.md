@@ -2222,7 +2222,7 @@ does not deviate from what I want. If it's simply improving how well the game ru
 - **Grok's visual ideas, batch 1 (V01-1 to V01-7):** owner, 2026-12-15: "You can move those into brainstorming". They are a
   card on the brainstorm page ("Tidier labels and notices"); nothing built, nothing decided.
 
-## Rocket fixes (2026-12-15; answers in, follow-ups asked, nothing built yet)
+## Rocket fixes (2026-12-15; built in 1.67)
 The owner asked for a comparison of how rockets work against everything said before; the AI listed 12 differences.
 The owner's answers (close to their words):
 1. "The distinction between freight rockets and other types of rockets should be mostly gone at this point. **Any rocket
@@ -2248,3 +2248,21 @@ The owner's answers (close to their words):
     rockets, new ones will be created automatically** as long as there are sufficient resources in the territory. (If
     there are not enough resources for the higher level rocket and a lower level one is sufficient for the task, then the
     factory will build that instead and upgrade it later.)"
+Follow-ups (owner, 2026-12-15): **11) b**: choosing the goods for a settling reusable rocket only with **Mk II and above**
+(a Mk I settles with a fixed mix). (1) a world with landing pads but no launch pad: rockets land on a landing pad with no
+rocket on it and stay grounded (porters take them to a rocket factory for storage), "make sure it follows the rules for
+waiting in orbit and not overcrowding the landing pad"; the owner asked when a landing pad would be "free": when no
+rocket stands on it (one rocket a pad). With no pad of either kind, the old rules. (2) a hand-flown rocket that founds a
+colony needs **Bubble Habitats** and carries a colony ship's settlers and kit, taken when you press Fly; you tap the spot
+when it reaches the world: **yes to both**. (3) **"no station around moons"**. (4) refits in storage cost what a refit
+costs, paid by the factory's territory, one model per visit: **yep**. (5) the big settler ship 60 settlers and half as
+much cargo again: ok; a stalled load leaves after **75 seconds** (owner's number; was 3 minutes).
+- **Built in 1.67 (2026-12-15).** Item 3 turned out not to be a bug: in Rivals each player runs their own game, where the
+  other player is a nation, so each mission queue was already that player's own (told to the owner). *AI's choices and
+  numbers:* an idle reusable rocket goes to storage after 20 s only when another rocket waits for a pad on that world (in
+  orbit, or grounded), otherwise after 120 s (a first try stored after 20 s always, and the rocket shuttled between
+  store and pad); refit in store after 15 s there, once a visit; a rocket up with a megaproject load keeps its pad held
+  until it is back; a rocket waiting in orbit circles 26 tiles above the rim on that world's map; when you tap away
+  while picking where a hand-flown rocket comes down, it lands near the middle of that map (it can't stay up); the
+  rocket tower takes the town style's colours; the big settler ship's goods menu shows the model your factories would
+  build now; stations round Aries are supplied from Aries' pads.

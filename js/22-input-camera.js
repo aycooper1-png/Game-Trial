@@ -79,7 +79,7 @@ function clickAt(btn, x, y) {
     if (b) return pickWallEnd(b);
     return toast(say('Click on or near one of the glowing fortresses', 'Tap on or near one of the glowing fortresses'));
   }
-  if (game.colonyPick) { const t = tileAtScreen(x, y); if (btn === 0) pickColonySite(t); else { game.colonyPick = false; viewWorld(game.colonyFrom ? game.colonyFrom.home : 0); game.colonyFrom = null; } return; }
+  if (game.colonyPick) { const t = tileAtScreen(x, y); if (btn === 0) pickColonySite(t); else if (game.colonyFrom && game.colonyFrom.rk) { const R = game.colonyFrom.rk; game.colonyPick = false; game.colonyFrom = null; rkDown(R); } else { game.colonyPick = false; viewWorld(game.colonyFrom ? game.colonyFrom.home : 0); game.colonyFrom = null; } return; }
   if (btn === 0 && game.aiming) { const t = hoverTile(); if (t) fireMissile(t.x, t.y); return; }
   if (bombing) { const t = tileAtScreen(x, y); if (btn === 0 && t >= 0) sendBomber(t % W, (t / W) | 0); else setBombing(false); return; }
   if (btn === 2 && game.aiming) { setAiming(false); return; }
@@ -112,6 +112,7 @@ function clickAt(btn, x, y) {
       return;
     }
     for (const st of game.orbitals) {
+      if (stW(st) !== WORLD) continue;               // (1.67) each world's own stations
       const [sx2, sy2] = toScreen(st.x, st.y);
       if (Math.hypot(sx2 - x, sy2 - y) < Math.max(14, stationSize(st, cam.zoom) * 0.7)) { showStationCard(st); return; }
     }
@@ -295,6 +296,7 @@ function cancelAll() {
   if (PK.from >= 0) { cancelPick(true); return; }
   if (game.wallFrom >= 0) { cancelWall(); return; }
   if (bombing) { setBombing(false); toast('Bomber cancelled'); return; }
+  if (game.colonyPick && game.colonyFrom && game.colonyFrom.rk) { const R = game.colonyFrom.rk; game.colonyPick = false; game.colonyFrom = null; rkDown(R); return toast(`Rocket ${R.rn} comes down near the middle of the map.`); }   // (1.67) it can't stay up: it lands
   if (game.colonyPick) { game.colonyPick = false; viewWorld(game.colonyFrom ? game.colonyFrom.home : 0); game.colonyFrom = null; toast('Colony ship cancelled'); return; }
   if (game.flying && !game.tool && !buildOpen) { game.flying = null; toast(say('Let go of the rocket: it flies on. Press X or click it to take it back.', 'Let go of the rocket: it flies on. Tap it to take it back.')); return; }
   if (game.driving && !game.tool && !buildOpen && !game.aiming) { game.driving = null; toast(say('Parked. Press X to take the wheel again.', 'Parked. Tap Drive to take the wheel again.')); }
