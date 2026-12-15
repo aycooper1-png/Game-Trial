@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.65.2**, build v128).
+stand. It was checked against the code on 2026-12-03 (game version **1.65.3**, build v129).
 
 **Every link**
 
@@ -44,8 +44,9 @@ stand. It was checked against the code on 2026-12-03 (game version **1.65.2**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-14, 1.65.2 / build v128)**
+**Where things stand (2026-12-14, 1.65.3 / build v129)**
 - **Aliens, round 6 (design page only):** a units picture for each of the 14 races: a standard alien, soldiers, and a porter where needed (owner).
+- **1.65.3:** the Kraal Swarm needs 666 haulers instead of 2,000 (owner).
 - **1.65.2:** on Peaceful only you can start a war, and then it is a real one (owner).
 - **1.65.1:** on Peaceful the strike and deserters (your own mismanagement) still come (owner).
 - **1.65:** the realm's events (owner picked them from a list): `js/45-realm.js`; the king and the parked events are on the brainstorm page.
@@ -468,7 +469,7 @@ conditions hold, there is a small chance in every 10 minutes of play, rising, so
   tap it in the corner of the top bar), and, if the Kraal are loose, **their legions** (very expensive, and very likely
   to win).
 - **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
-  and Aries**, **fired two nuclear weapons** and kept **2,000 haulers**. Your astronomers may see the hive-asteroid coming
+  and Aries**, **fired two nuclear weapons** and kept **666 haulers**. Your astronomers may see the hive-asteroid coming
   ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
   more often on worlds with thin or no air, anywhere on that world's land, and the scene shows exactly where. Then the swarm spreads, faster the more it holds, eating everything on the
   land it takes (yours and the nations'): it bridges water with its own bodies, eats walls with acid and tunnels under

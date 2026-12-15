@@ -1080,7 +1080,7 @@ see "Choosing research" below; the design page keeps every technology and took t
   scenarios**. *Vel'Shari* conditions (all): **every technology researched** (creative mode counts); **landed on at least
   one moon and one planet**; **at least 2–3 computer nations still alive and actively trading with you**; **a lot of
   trading** (AI's reading: 20 trades). *Kraal* conditions (all): **you wiped out at least two nations**; **settled at least
-  two bodies with very weak or no air**; **used at least two nukes**; **2,000 haulers or more** (renting Vel'Shari hover
+  two bodies with very weak or no air**; **used at least two nukes**; **666 haulers or more (owner, 2026-12-14; was 2,000)** (renting Vel'Shari hover
   porters doesn't count). **Spawning:** once the conditions hold, a small chance it happens at a random moment in the next
   10 minutes, the chance rising a little every 10 minutes, so that it **certainly happens within an hour of play**. **Kraal
   warning** by telescope level: with an observatory 10% none, 25% 30 s–1 min, 30% 1–2 min, 30% up to 3 min, 15% up to
@@ -1117,7 +1117,7 @@ see "Choosing research" below; the design page keeps every technology and took t
   (they work on their own: carry a building site's paid goods, else the worst shortage another territory on any world can
   spare; 14 tiles/s, 20 s between worlds, 400 each); star charts 2,000 gold + 300 chips; timber pact 300 wood every 5 min,
   6 times, paid 2× the market price, 60 s grace when short; brokered peace 1,000 gold, keep it 20 min; information 500 gold
-  (shown while you've fired under 2 nukes or have 2,000+ haulers; the haulers text when 2,000+, else the nuclear one); the
+  (shown while you've fired under 2 nukes or have 666+ haulers; the haulers text when 666+, else the nuclear one); the
   nuke promise pays 3,000 gold and counts as kept after 15 min; they buy haulers at 12 gold each (100/500/1,000; never a
   territory's last); trust stars at 1/2/4/6 deals kept; the Whatchamacallit 25,000 gold or 60,000 wood, from 4 stars, never
   after haggling; their help 30,000 gold + 8,000 iron + 2,000 chips: 90 s of clearing, then 85% the queen-hive dies (else it

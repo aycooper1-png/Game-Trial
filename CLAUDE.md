@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-14 (v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+Last updated: 2026-12-14 (v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
 v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
@@ -470,7 +470,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - The 14 alien designs are **approved and parked: don't change them unasked**. Round 6 (owner, 2026-12-14): each race's
   units picture (a standard alien, soldiers, a porter where it needs one), on the design page only. No aliens in the solar system, except the
   two rare encounters (the Vel'Shari, the Kraal Swarm) under the owner's conditions; alien technology stays off limits;
-  escort skiffs "not now".
+  escort skiffs "not now". The Kraal Swarm's conditions: 2 nations wiped out, 2 airless worlds settled, 2 nukes,
+  **666 haulers** (1.65.3, owner; was 2,000); never on Peaceful.
 
 **Cutscenes and creative mode** (decisions: round 25)
 - Switching creative mode on asks sternly; reopening a creative world raises the kings (harder mode, all rivals allied

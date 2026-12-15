@@ -4,6 +4,9 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.65.3 (v129, 2026-12-14): the Kraal Swarm needs fewer haulers
+- The Kraal Swarm's hauler condition is now 666 haulers instead of 2,000 (owner). The other conditions are unchanged.
+
 ## 1.65.2 (v128, 2026-12-14): wars you start on Peaceful
 - On Peaceful you can now declare war or attack. No nation ever starts a war, but one you start is real: raids,
   shelling, allies joining, war weariness and refugees. After peace, nobody restarts it.

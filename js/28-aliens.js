@@ -15,7 +15,7 @@ const AL = {
   window: 600,                                      // owner: a random moment within each 10 minutes of play
   odds: [0.1, 0.15, 0.25, 0.4, 0.6, 1],             // the chance in each window, rising (AI's); the sixth is certain (owner: within an hour)
   vsTrades: 20, vsRecent: 600, vsNations: 2,        // "trade a lot" and "actively trading" (AI's readings)
-  krWiped: 2, krNukes: 2, krHaulers: 2000, krBodies: 2,   // owner's numbers
+  krWiped: 2, krNukes: 2, krHaulers: 666, krBodies: 2,    // owner's numbers (haulers 2,000 → 666, owner 2026-12-14)
   // the Kraal's warning by telescope level (owner: with an observatory 10% none, 25% 30 s–1 min, 30% 1–2 min, 30% up to
   // 3 min, 15% up to 5 min (those add up to 110: used in proportion); each level lower is worse: AI's)
   warn: [[80, 18, 2, 0, 0], [65, 24, 9, 2, 0], [50, 28, 15, 6, 1], [35, 30, 22, 10, 3], [20, 30, 28, 16, 6], [10, 25, 30, 30, 15]],
@@ -338,7 +338,7 @@ function vsTap(sx, sy) {
 // ---------- the Vel'Shari's hover-porters (rented) ----------
 // They hover: no roads, ports or pads; they fly straight, and between worlds. Each carries a small rocket's load.
 // Jobs: a building site's goods still in its settlement, else whatever one of your territories is shortest of that another
-// (on any world) can spare. A list of their own (not your haulers: they don't count towards the Kraal's 2,000).
+// (on any world) can spare. A list of their own (not your haulers: they don't count towards the Kraal's 666).
 // =====================================================================================================
 function hovRent(n) {
   const A = alState(), V = A.vs, L = A.hov || (A.hov = []);
