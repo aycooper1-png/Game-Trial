@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/25-sound.js · Sound (the owner's recordings).
-// Part 25 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 25 of 46 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // =====================================================================================================
 // ---------- sound: the owner's own recordings (sounds/*.mp3) ----------
@@ -11,6 +11,9 @@
 // To keep it from turning into a din, each kind of sound is one voice: the few nearest the middle of the screen set
 // how loud it is and where it sits left to right. The game starts muted every time it's opened.
 // =====================================================================================================
+// 2026-12-16 (owner: "music should replace previous sound effects", "Remove them, music only"): the effects below are
+// switched off; the speaker button turns the music on and off (js/46-music.js). The recordings stay in sounds/.
+const SND_FX = false;
 const SND = { muted: true, ctx: null, master: null, buf: {}, loops: {}, ready: false, loading: false, clashes: [], crews: new WeakMap(), talking: null };
 const SND_ZOOM = { silent: 13, full: CFG.zoomMax, tap: 25, curve: 1.6 };   // silent at or below `silent` (map icons start at detailZoom 10); taps from `tap`
 const SND_KIND = { porter: 'porter', handcart: 'handcart', horse: 'horse', carriage: 'wagon', caravan: 'wagon', truck: 'truck', etruck: null, autohauler: 'autohauler' };
@@ -41,6 +44,7 @@ function sndInit() {                               // on the first unmute (a tap
   SND.master = SND.ctx.createGain(); SND.master.gain.value = 0.9;
   SND.master.connect(comp); comp.connect(SND.ctx.destination);
   document.addEventListener('visibilitychange', () => { if (!SND.ctx) return; if (document.hidden) SND.ctx.suspend(); else if (!SND.muted) SND.ctx.resume(); });   // a hidden tab is silent
+  if (!SND_FX) { SND.ready = true; return; }      // music only: the effects' recordings aren't fetched
   SND.loading = true;
   const v = (document.querySelector('script[src*="game.js"]') || {}).src?.split('?v=')[1] || '1';
   Promise.all(SND_FILES.map(f => fetch(`sounds/${f}.mp3?v=${v}`).then(r => r.arrayBuffer()).then(d => new Promise((ok, no) => SND.ctx.decodeAudioData(d, ok, no))).then(b => { SND.buf[f] = SND_LOOPS.includes(f) ? sndLoopify(b) : b; }).catch(() => {})))
@@ -49,8 +53,9 @@ function sndInit() {                               // on the first unmute (a tap
 function toggleMute(on) {
   SND.muted = on ?? !SND.muted;
   if (!SND.muted) { sndInit(); if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume(); }
+  if (typeof musMute === 'function') musMute(SND.muted);
   else if (SND.ctx) { for (const k in SND.loops) sndStopLoop(k); if (SND.talking) { try { SND.talking.src.stop(); } catch (e) {} SND.talking = null; } }
-  toast(SND.muted ? 'Sound off' : 'Sound on: zoom in close to hear haulers, battles and builders (tap a builder)');
+  toast(SND_FX ? (SND.muted ? 'Sound off' : 'Sound on: zoom in close to hear haulers, battles and builders (tap a builder)') : (SND.muted ? 'Music off' : 'Music on: a piece now and then, with quiet between'));
   if (typeof updateCmdMenu === 'function') updateCmdMenu();
 }
 function sndStartLoop(kind) {
@@ -76,6 +81,7 @@ function sndClash(x, y) {
   if (SND.clashes.length > 60) SND.clashes.splice(0, SND.clashes.length - 60);
 }
 function stepSound() {
+  if (!SND_FX) return;
   if (SND.muted || !SND.ready || !SND.ctx || document.hidden) return;
   const z = cam.zoom, zg = sndZoom(z), want = {};
   if (zg > 0.002 && !game.flying) {
@@ -116,6 +122,7 @@ function stepSound() {
 // own taps; a builder at another site starts again from the beginning.
 function sndTalking(b, k) { const T = SND.talking; return !!(T && T.site === b.site && T.k === k && SND.ctx && SND.ctx.currentTime < T.until); }
 function sndTapBuilder(x, y) {
+  if (!SND_FX) return false;
   if (SND.muted || !SND.ready || cam.zoom < SND_ZOOM.tap) return false;
   const z = cam.zoom;
   for (const b of game.buildings) {

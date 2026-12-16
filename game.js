@@ -156,6 +156,7 @@ function start() {
     busyMs = stepMs + drawMs;                      // what a frame costs when it draws
     guard(cutAfter);
     guard(stepSound);
+    guard(stepMusic);
     guard(tutFrame);
     guard(stepLostView, dt);
     hudT += dt;

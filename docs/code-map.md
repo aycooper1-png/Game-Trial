@@ -217,7 +217,26 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **Top bar:** `updateHud()` (totals, each territory's own stock line `.terrn`, the people bar with upkeep).
 - **Saving:** `saveGame()` / `loadGame(sv)` in the browser's localStorage (key `SAVE_KEY`), automatically every
   10 s. **A new field that must survive a reload has to be added to both.** (Envoys are not saved.)
-- **Sound** (just before "notifications and questions"): `SND` (state: `muted`, `ctx`, `buf`, `loops`, `clashes`,
+- **Music** (`js/46-music.js`, 1.69): `MUS` (the conductor's state: `cur` the piece playing `{mood, src|el, gain, end,
+  track?, lab?}`, `next` the piece written and waiting, `busy` (writing one), `gapUntil`, `mood`/`since`, `epicT`,
+  `played` (when each of the owner's songs last played, game time), `first` (the theme comes first), `el`/`elGain`
+  (the one player for the owner's songs, made and started silently on the tap that turns music on, so iPhones let it
+  play later), `last`, `rs` (the music's own dice: never `Math.random`), `labG`), `MUS_CFG` (sample rate 32 kHz, gaps,
+  the epic battle's measure, the long peace, each mood's loudness), `MUS_TRACKS` (moment → files in `music/`),
+  `MUS_ERA` (ten ages → four sounds). Timbres: `MUS_TIMBRE` / `musCoef` (one cycle of each instrument shaped by
+  formants, cached; played with `createPeriodicWave`: choir vowels, strings, reed, horn, synth). `musBand(ac)` makes the
+  instruments for one recording (`voice`, `pluck`, `piano`, `bell`, `shout`, `taiko`, `frame`, `snare`, `hat`, `timp`,
+  `kick`, `bass`, `swell`) with a hall reverb and a compressor. `musCompose(mood, g)` writes a piece as a list of
+  notes (`musPeace`, `musWar`, `musSpace`, `musThemePiece`; `MUS_THEME` holds the theme's chords, tune and the horn
+  calls; `MUS_MAJ` turns it major); `musRender` records it in an `OfflineAudioContext` (quick: about a third of its
+  length in Chrome here) and evens its loudness. `musMood()` (epic / war / golden / space / peace), `musTrackFor`,
+  `musStart`, `musFadeOut`, `stepMusic()` (from `frame()` after `stepSound`, works once a second: ends a piece, fades a
+  piece the mood has left (calm ↔ war after 8 s; war → epic when a song is free), writes the next piece in the quiet
+  gap, starts it when the gap is over), `musMute(off)` (from `toggleMute`), `musPlayNow(mood, track)` (the Music lab).
+  Nothing is saved; nothing touches the game's state.
+- **Sound** (just before "notifications and questions"; **switched off since 1.69**, `SND_FX = false`: `sndInit` makes
+  the audio context without fetching the recordings, `stepSound` and `sndTapBuilder` do nothing; `toggleMute` is the
+  music's button and calls `musMute`): `SND` (state: `muted`, `ctx`, `buf`, `loops`, `clashes`,
   `crews`, `talking`), `SND_ZOOM` (fade: silent at or below zoom 13, full only at `CFG.zoomMax` 40, curve 1.6;
   builder taps from zoom 25), `SND_KIND` (hauler model → sound; `etruck` is `null` = silent), `SND_LOOPS`,
   `SND_LEVEL`, `SND_NEAREST`, `SND_WORKER1`, `SND_FILES`, `sndZoom(z)`, `sndLoopify` (crossfades a loop's end into

@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-15 (v133 = **1.68**: the hydrogen bomb (owner): Thermonuclear Weapons after Nuclear Weapons and Computing; 10× a nuke in area and killing; silos, bombers, interplanetary missiles; 3 nukes for play style, 1 for the aliens; a new blast picture; the nations using nukes waits on questions. v132 = **1.67**: rocket fixes (owner): any rocket lands on an open launch or landing pad, else waits in orbit; idle reusable rockets stored and refitted at a rocket factory; factories build the best affordable model; bigger settler ship; a hand-flown rocket with settlers founds a colony with the rocket as its tower; stations round any planet, none round moons; stalled loads leave after 75 s. v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+Last updated: 2026-12-16 (v134 = **1.69**: music (owner): made up by the game as placeholder music, inspired by the owner's songs and the theme heard in them; by mood and age, with quiet gaps; the owner's own songs for epic battles and golden ages after a long peace; it replaced the sound effects; new part `js/46-music.js`; songs in `music/`; a Music lab. v133 = **1.68**: the hydrogen bomb (owner): Thermonuclear Weapons after Nuclear Weapons and Computing; 10× a nuke in area and killing; silos, bombers, interplanetary missiles; 3 nukes for play style, 1 for the aliens; a new blast picture; the nations using nukes waits on questions. v132 = **1.67**: rocket fixes (owner): any rocket lands on an open launch or landing pad, else waits in orbit; idle reusable rockets stored and refitted at a rocket factory; factories build the best affordable model; bigger settler ship; a hand-flown rocket with settlers founds a colony with the rocket as its tower; stations round any planet, none round moons; stalled loads leave after 75 s. v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
 v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
@@ -250,11 +250,12 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/45-realm.js`, `game.js` | **The game's code**, about 29,500 lines of plain JavaScript in 45 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/46-music.js`, `game.js` | **The game's code**, about 30,000 lines of plain JavaScript in 46 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `fflate.min.js` | Bundled packing library (1.57): packs a very big save. **Do not edit.** |
-| `sounds/` | The game's sounds, cut from the owner's own recording. |
+| `sounds/` | The game's sound effects, cut from the owner's own recording (switched off since 1.69). |
+| `music/` | The owner's own songs (1.69), played at great moments; the rest of the music is made by `js/46-music.js`. |
 | `save.html` | **Send my game**: packs the saved game into a link or a file, and opens one someone sent (no game code). |
 | `aliens.html`, `aliens-art.js`, `aliens/` | The alien designs (approved, parked) and their plain copy for AIs (`tools/render-aliens.mjs`). |
 | `techs.html`, `techs/` | The tech tree page (generated by `tools/render-techs.mjs` from `techs/` and the game's own techs). |
@@ -272,7 +273,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **45 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65). `index.html` loads `js/01-config.js` … `js/45-realm.js`, then
+- **46 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69). `index.html` loads `js/01-config.js` … `js/46-music.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -500,8 +501,10 @@ is a reminder, not a replacement: before changing a system, read its sections in
   unskippable, play once per game, pause the game and reach both players.
 
 **Sound, tutorial, multiplayer** (decisions: "Sound", "Tutorial", "Multiplayer")
-- Sound: the owner's recordings, mapped by the owner; only moving vehicles and close-up land battles; fades with zoom;
-  starts muted every time; no volume slider. Tutorial: offered on every new world and to a joining second player, very
+- **Music (1.69, owner; decisions: "Music"): replaced the sound effects** (switched off, `SND_FX`); made up by the game
+  (placeholder), inspired by the owner's songs and their theme; by mood (peace, war whenever at war, space, golden) and
+  by age (peace and space too, owner "yes"); a piece now and then with quiet gaps; **the owner's songs** for an epic
+  battle or a golden age after a long peace; starts muted every time; no volume slider. Tutorial: offered on every new world and to a joining second player, very
   easy to skip, rings the real buttons, Next / Back, skip asks first, pauses single player; core 17 steps + Advanced 12;
   simple and humorous; creative mode and sound left out; the 📖 button restarts it. Multiplayer: Host / Join with a
   6-character code; stability first; the second player can do everything but creative mode.

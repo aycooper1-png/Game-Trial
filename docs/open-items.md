@@ -211,6 +211,13 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   notice and the gold Build button say so). The card pictures were composed from the game's own sprites (not painted).
 - People bar (v70): the note under the bar (`.bar-note`) is always two lines tall and `#people-rate` at most two, so the bottom panel no longer jumps up and down as "stores last…" / hunger notes come and go (owner, 2026-12-01).
 - Top bar (v83): from 1281 to 1560 px the rates beside the labels may be cut short with "…" (nothing overlaps any more). Checked in Chrome at phone, tablet and desktop sizes, not on a real iPhone.
+- **Music (1.69):** placeholder music made by the game; no AI has heard it (checked by its notes, loudness and timings);
+  not tried on a real iPhone (the first tap on the speaker unlocks it; the owner's songs play through one player started
+  by that tap). Writing a piece takes about a third of its length here, in the quiet gap before it; on an old phone it
+  may slow the game a little while it writes. The epic battle's measure (400 troops and 35% of your army for 20 s), the
+  gaps (30–90 s) and the long peace (20 min) are the AI's numbers. The owner's songs came from Suno: if they were made
+  on Suno's free plan, Suno's terms allow only personal, non-commercial use.
+- The sound effects are switched off (1.69, owner). Below: what was true of them.
 - Sound was never heard by an AI (they can't listen): it was checked by volumes, timings and which clip plays. Sound
   on a real iPhone was not tested (Safari needs the first tap, which the mute button provides).
 - Boats, trains, planes, the electric truck, buildings and missiles have no sound yet (owner's choice for now).

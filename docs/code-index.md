@@ -29,7 +29,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 23 | `js/22-input-camera.js` | 637 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 483 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
-| 26 | `js/25-sound.js` | 147 | Sound (the owner's recordings). |
+| 26 | `js/25-sound.js` | 154 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 28 | `js/27-cutscenes.js` | 1414 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 29 | `js/28-aliens.js` | 961 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
@@ -43,14 +43,15 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 37 | `js/36-protectorates-diplomacy.js` | 696 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 40 | `js/39-labs.js` | 345 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `js/39-labs.js` | 354 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 191 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 192 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
-| 47 | `game.js` | 179 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 47 | `js/46-music.js` | 475 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
+| 48 | `game.js` | 180 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -497,10 +498,11 @@ Sound (the owner's recordings).
 **Sections**
 
 - line 6: sound: the owner's own recordings (sounds/*.mp3)
+- line 14: 2026-12-16 (owner: "music should replace previous sound effects", "Remove them, music only"): the effects below are
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/25-sound.js`: `SND` 14 · `SND_ZOOM` 15 · `SND_KIND` 16 · `SND_LOOPS` 17 · `SND_LEVEL` 18 · `SND_NEAREST` 19 · `SND_WORKER1` 20 · `SND_FILES` 21 · `sndZoom` 22 · `sndLoopify` 24 · `sndInit` 35 · `toggleMute` 49 · `sndStartLoop` 56 · `sndStopLoop` 67 · `sndClash` 74 · `stepSound` 78 · `sndTalking` 117 · `sndTapBuilder` 118 · `sndBuilderSays` 132
+`js/25-sound.js`: `SND_FX` 16 · `SND` 17 · `SND_ZOOM` 18 · `SND_KIND` 19 · `SND_LOOPS` 20 · `SND_LEVEL` 21 · `SND_NEAREST` 22 · `SND_WORKER1` 23 · `SND_FILES` 24 · `sndZoom` 25 · `sndLoopify` 27 · `sndInit` 38 · `toggleMute` 53 · `sndStartLoop` 61 · `sndStopLoop` 72 · `sndClash` 79 · `stepSound` 83 · `sndTalking` 123 · `sndTapBuilder` 124 · `sndBuilderSays` 139
 
 ## 27. `js/26-galaxy.js`
 
@@ -726,14 +728,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 143: the ready-made world
-- line 251: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 270: the lab bar
-- line 308: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 152: the ready-made world
+- line 260: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 279: the lab bar
+- line 317: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 135 · `LAB` 136 · `labSpeed` 137 · `labBuildOK` 138 · `labCmdOK` 139 · `labUiOK` 140 · `labNo` 141 · `labTech` 144 · `labGrow` 150 · `labSettle` 158 · `labPlace` 160 · `labTroops` 176 · `labCars` 177 · `labNear` 178 · `labNearWar` 180 · `labMeet` 188 · `labMoods` 189 · `g_op` 190 · `labForts` 192 · `labSecond` 200 · `labTriumph` 228 · `labDisaster` 236 · `labEvent` 242 · `labNextAge` 243 · `labStart` 252 · `labBar` 271 · `labMarks` 296 · `LABLOG` 309 · `labLog` 310 · `labClock` 311 · `labReport` 319 · `labBugDialog` 327 · `labBugSend` 334
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 144 · `LAB` 145 · `labSpeed` 146 · `labBuildOK` 147 · `labCmdOK` 148 · `labUiOK` 149 · `labNo` 150 · `labTech` 153 · `labGrow` 159 · `labSettle` 167 · `labPlace` 169 · `labTroops` 185 · `labCars` 186 · `labNear` 187 · `labNearWar` 189 · `labMeet` 197 · `labMoods` 198 · `g_op` 199 · `labForts` 201 · `labSecond` 209 · `labTriumph` 237 · `labDisaster` 245 · `labEvent` 251 · `labNextAge` 252 · `labStart` 261 · `labBar` 280 · `labMarks` 305 · `LABLOG` 318 · `labLog` 319 · `labClock` 320 · `labReport` 328 · `labBugDialog` 336 · `labBugSend` 343
 
 ## 41. `js/40-water.js`
 
@@ -785,7 +787,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 149 · `SEEN_KEY` 150 · `updateIdx` 152 · `isTweak` 158 · `showUpdateLog` 171 · `updateNotice` 178
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 150 · `SEEN_KEY` 151 · `updateIdx` 153 · `isTweak` 159 · `showUpdateLog` 172 · `updateNotice` 179
 
 ## 45. `js/44-relay.js`
 
@@ -818,7 +820,23 @@ Your people: a hidden mood in each territory, and the realm's events (golden age
 
 `js/45-realm.js`: `RLM` 17 · `pickOne` 36 · `realmG` 38 · `realmOf` 45 · `realmGoldK` 47 · `realmWorkK` 48 · `realmGrowK` 49 · `realmAtkK` 50 · `realmFearK` 51 · `realmGoldIn` 55 · `rNote` 61 · `realmStyle` 67 · `bigTown` 71 · `townName` 72 · `rmT` 75 · `realmStep` 76 · `realmTerritory` 101 · `realmGolden` 179 · `realmGreatGolden` 194 · `realmFestival` 200 · `realmRefugees` 210 · `realmShot` 221 · `realmHit` 228 · `farmsOf` 238 · `realmPetition` 239 · `realmPetCheck` 253 · `realmRealm` 265 · `realmFreed` 342 · `realmWarEnd` 349 · `STATUE_TYPES` 378 · `realmStatue` 379 · `rmNi` 404 · `realmNations` 405 · `natGrowK` 421
 
-## 47. `game.js`
+## 47. `js/46-music.js`
+
+Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments.
+
+**Sections**
+
+- line 40: timbres: one cycle of each instrument's sound, shaped by the resonances of a voice, a reed, a horn
+- line 70: the instruments, played into one recording
+- line 178: composing: a piece is a list of notes, written before it is played
+- line 333: recording a piece (in the quiet before it plays)
+- line 351: the conductor: what to play, and when
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_TRACKS` 29 · `MUS_ERA` 33 · `musRnd` 36 · `musPick` 37 · `musHz` 38 · `MUS_VOW` 41 · `MUS_TIMBRE` 42 · `MUS_WAVES` 53 · `musCoef` 55 · `musBand` 71 · `MUS_THEME` 179 · `musTriad` 184 · `MUS_MAJ` 186 · `musCompose` 188 · `musPeace` 199 · `musWar` 238 · `musSpace` 280 · `musThemePiece` 294 · `musRender` 334 · `musMood` 353 · `musCalm` 370 · `musFighting` 371 · `musTrackFor` 373 · `musUnlock` 381 · `musStart` 395 · `musFadeOut` 413 · `musGap` 422 · `stepMusic` 424 · `musPlayNow` 461 · `musMute` 471
+
+## 48. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

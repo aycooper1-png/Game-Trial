@@ -335,7 +335,12 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
   - Multiplayer: `r7mp` (run as `node r7mp.mjs coop`), `r12riv` (Rivals: the second player's farms, research,
     expansion, wars, losing land, trades, reload). `r7mp2` needs a real internet connection and fails offline.
-  - Sound: `r15snd` (starts muted, the mute button, the zoom fade, a moving porter's loop, a nations' battle on and off
+  - Music (1.69): `r169music` (~10 min: starts off, no effects fetched, the button says Music on, every mood in every
+    age written and recorded without long silence (and how long that takes), the conductor's moods (peace, war, an epic
+    battle after 20 s, space zoomed out, a golden age after a long peace but not after a recent war), the owner's five
+    songs served and one playing through the player, Music off stops it). `node r169music.mjs 8765 wav` also saves each
+    piece as /tmp/r169-<mood>-<age>.pcm (32 kHz stereo) for listening.
+  - Sound (**effects switched off since 1.69**; these tests now fail by design): `r15snd` (starts muted, the mute button, the zoom fade, a moving porter's loop, a nations' battle on and off
     screen, a builder's tap sequence, taps ignored when zoomed out), `phone_mute` (the speaker button on a phone
     screen). Chrome is started with `--autoplay-policy=no-user-gesture-required` for these. Nobody has listened to
     the result: tests check volumes and which clip plays, not how it sounds.

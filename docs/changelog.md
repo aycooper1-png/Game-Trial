@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.69 (v134, 2026-12-16): music
+- Music replaced the sound effects (the speaker in the ☰ menu, off every time the game opens). The game makes it up as it
+  goes, inspired by the owner's songs: the theme first, then a piece now and then with quiet between; peace on piano and
+  strings, war with chanting men and great drums, space, each in the sound of your age; the owner's own songs for an epic
+  battle or a golden age after a long peace. A Music lab plays each mood on demand. Placeholder music for now.
+
 ## 1.68 (v133, 2026-12-15): the hydrogen bomb
 - A new technology, Thermonuclear Weapons (after Nuclear Weapons and Computing): a hydrogen bomb ten times a nuke, in
   area and in killing, from silos, bombers and interplanetary missiles (Command → 🎯 Strike); it weighs as three nukes on

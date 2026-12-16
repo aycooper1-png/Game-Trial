@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/23-hud-menus-cards.js · The HUD: icons, Build and Command modes, the build menu, building cards.
-// Part 23 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 23 of 46 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // ======================================================================
 // HUD
@@ -456,7 +456,7 @@ function updateGameMenu() {
   const dbg = document.querySelector('#gmenu [data-act="debug"]');
   dbg.textContent = game.debug ? '⚠ Creative mode: ON' : '⚠ Do not touch'; dbg.classList.toggle('on', !!game.debug);
   const mb = document.querySelector('#gmenu button[data-act="mute"]');
-  mb.textContent = SND.muted ? '🔇 Sound off' : '🔊 Sound on'; mb.title = SND.muted ? 'Sound is off: tap to turn it on' : 'Sound is on: tap to mute'; mb.classList.toggle('on', !SND.muted);
+  mb.textContent = SND.muted ? '🔇 Music off' : '🎵 Music on'; mb.title = SND.muted ? 'Music is off: tap to turn it on' : 'Music is on: tap to turn it off'; mb.classList.toggle('on', !SND.muted);
   $('mode-btn').textContent = '⚙ Mode: ' + modeName();
 }
 function placeMapNav() {

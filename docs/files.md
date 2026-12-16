@@ -33,7 +33,9 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `tests/r104porters.mjs`, `tests/r104storage.mjs` | (v104) The old and new porter ways side by side on a saved game; storage buildings, full stores and selling. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
-| `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see `docs/decisions.md`, Sound). |
+| `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see `docs/decisions.md`, Sound); switched off since 1.69 (music replaced them). |
+| `music/` | The owner's own songs (1.69, AAC m4a, 128 kbps, converted from the Opus files the owner sent): `heros-ascent-1/2` (epic battles), `luminous-resolution`, `weight-of-silence-1/2` (a golden age after a long peace). Played by `js/46-music.js`. |
+| `js/46-music.js` | The music: made up as the game runs (see `docs/code-map.md`, Music). |
 | `README.md` | Player-facing feature list, with a **handoff section at the top** (every link, the owner's working rules, the technical must-knows, where things stand; owner, 2026-12-03: "your memory … is about to be erased"). Update both when features change, and keep the handoff's "Where things stand" and version current. |
 | `tests/` | Playwright test scripts (`docs/testing.md`); `tests/check.mjs` is the one-command check, `tests/pw.mjs` says where Playwright and Chrome are. Not loaded by the game. |
 | `CLAUDE.md` | This file. `AGENTS.md` points here (other AI tools look for that name). |

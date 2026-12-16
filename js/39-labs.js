@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/39-labs.js · The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one).
-// Part 39 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 39 of 46 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // v96 (owner, 2026-12-07; the answers are in docs/decisions.md, "The test lab"). A lab is a small ready-made world
 // where one feature can be used at once and nothing else: its buildings, commands and screens are open, every other
@@ -131,6 +131,15 @@ const LAB_LIST = [
     intro: 'Build farms (tap a mechanized farm for a mega farm: a square of fields), woodcutters, quarries and mines on the right ground, oil derricks and rigs, refineries and power plants. Watch the stock and the rates in the top bar. A full store stops its collectors: build storage (tap one to enlarge it), or tap a resource in the top bar and switch on Sell excess.',
     techs: ['irrigation', 'mechfarm', 'petroleum', 'electricity', 'electronics', 'steam', 'metallurgy', 'mechanics', 'railways', 'printing', 'automobile'], res: { wood: 1500, stone: 1500, iron: 1000, gold: 2000, wheat: 1500, oil: 300, chips: 60 },
     build: ['farm', 'farm2', 'farm3', 'farm4', 'cabin', 'camp', 'derrick', 'rig', 'refinery', 'burner', 'oilplant', 'solar', 'granary', 'lumberyard', 'lumberyard2', 'lumberyard3', 'stoneyard', 'stoneyard2', 'stoneyard3', 'warehouse', 'warehouse2', 'warehouse3', 'vault', 'vault2', 'vault3', 'oiltanks', 'oiltanks2', 'oiltanks3'], cmd: [], ui: [], setup: C => { labGrow(C, 40); const n = labNear(C); if (n) labMeet(n); } },
+  // (1.69) music: each mood and age on demand
+  { id: 'music', icon: '🎵', name: 'Music', blurb: 'The music: peace, war, an epic battle, a golden age, space and the theme, in the sound of each age.',
+    intro: 'Tap a mood to hear its music now (the speaker turns on by itself). ⏳ changes the age the music is written for: ancient, gunpowder, modern, the stars. In the game a piece plays now and then, with quiet gaps between; war music whenever you are at war; your own songs for an epic battle or a golden age after a long peace.',
+    techs: [], res: { wood: 500, stone: 500, gold: 500, wheat: 1000 }, build: [], cmd: [], ui: [], setup: () => {},
+    acts: () => [{ label: '🌾 Peace', fn: () => musPlayNow('peace') }, { label: '⚔ War', fn: () => musPlayNow('war') }, { label: '🏛 The theme', fn: () => musPlayNow('theme') },
+      { label: '🌌 Space', fn: () => musPlayNow('space') }, { label: '🔥 Epic battle (made up)', fn: () => musPlayNow('epic') }, { label: '🔥 Epic battle (your song)', fn: () => musPlayNow('epic', 1) },
+      { label: '🌟 Golden age (made up)', fn: () => musPlayNow('golden') }, { label: '🌟 Golden age (your song)', fn: () => musPlayNow('golden', 1) },
+      { label: '⏳ Next age', fn: () => { MUS.labG = ((MUS.labG == null ? MUS_ERA[Math.min(9, realmEra())] : MUS.labG) + 1) % 4; toast('Music of the ' + ['ancient', 'gunpowder', 'modern', 'starfaring'][MUS.labG] + ' ages'); } },
+      { label: '🔇 Stop', fn: () => toggleMute(true) }] },
 ];
 const LAB_ID_ = typeof LAB_ID !== 'undefined' ? LAB_ID : null;
 const LAB = LAB_ID_ ? LAB_LIST.find(L => L.id === LAB_ID_) || null : null;

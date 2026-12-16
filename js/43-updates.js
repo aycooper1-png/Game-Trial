@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/43-updates.js · The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update.
-// Part 43 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 43 of 46 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Owner, 2026-12-09: "an update log in the game itself, where it says every update since version 1 and summarizes the
 // update with a single sentence", from the Command menu (the 📜 button beside the tutorial's 📖; on a computer hovering
@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.69', '2026-12-16', 'The game has music! Chanting warriors and thundering drums in war, gentle tunes in peace, starlight in space, and a few very special songs for your greatest moments. Tap 🔇 in the ☰ menu.', 134],
   ['1.68', '2026-12-15', 'Meet the hydrogen bomb: ten times a nuke, one blinding flash and a cloud that swallows the sky. Use with care (the neighbours will talk).', 133],
   ['1.67', '2026-12-15', 'Rockets got smarter: they land on any free pad (or circle until one opens), rest and get upgraded at the factory, and a rocket you fly to the Moon can found a whole colony.', 132],
   ['1.66.1', '2026-12-15', 'Big fleets get a tune-up: porters find their way and their next job a little quicker.', 131],

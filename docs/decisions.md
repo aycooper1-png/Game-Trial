@@ -133,6 +133,10 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   setting under that command. **Off by default**, and paid in stone.
 
 ## Sound
+- **2026-12-16 (1.69, owner): the sound effects are switched off; music replaced them** ("music should replace previous
+  sound effects", then "Remove them, music only"). Everything below about the effects describes what was built (v59 on)
+  and is kept switched off (`SND_FX = false`); the recordings stay in `sounds/`. The speaker button and "starts muted"
+  now apply to the music (section "Music").
 - The sounds are the owner's own recording, cut into `sounds/` (files: `porter`, `handcart`, `horse`, `wagon`,
   `truck`, `autohauler`, `fight`, `worker1-1` … `worker1-6`, `worker2`, `worker3`, `worker4`). The owner approved the
   cuts. `handcart` is the second half of the wagon sound (owner's choice).
@@ -160,6 +164,38 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   is opened** (the setting isn't saved). No volume slider (owner: the phone's volume is enough).
 - Gaps between loop repeats are minimised (owner's request) by crossfading each loop's end into its start.
 - Multiplayer: each player hears only their own screen and has their own mute.
+
+## Music (2026-12-16; built in 1.69, placeholder music)
+The owner first offered background music of their own (Suno links); Suno no longer lets the owner download, so the AI
+offered three ways and the owner chose "Option 3": music made by the game itself. The owner then sent five of their own
+songs: four "inspired by the original theme" ("The Weight of Silence" 1 and 2, "The Hero's Ascent" 1 and 2; "the
+original was a lot more powerful, emotional and primal", "ancient epic music") and one of several peace songs
+("Luminous Resolution"); the war songs, missing, were "viking style chants with dramatic epic drums and chaotic
+background music", and "it changed as tech changed as well". The owner asked the AI to be inspired by them and to work
+out the original theme. After the samples: "for now you can commit it after you put through some refinements of your
+own, for example better instrument sounds and slightly better generation- this will be placeholder music". Answers:
+- **3) Peace and space change with the age too: "yes"** (war already did). Four sounds (*AI's grouping*): ancient
+  (Ancient, Classical, Medieval), gunpowder (Renaissance, Industrial), modern (Modern, Atomic, Space Age), the stars
+  (Interplanetary, Stellar).
+- **4) "music should replace previous sound effects" → "Remove them, music only"**: the effects are off; the speaker
+  button turns the music on and off; **music starts muted every time** (owner chose "Start muted").
+- **5) "now and then with quiet gaps"** (*AI's numbers*: 30–90 s between pieces; a piece is 40–100 s).
+- **6) war music: "war"**, i.e. whenever you are at war (not only while fighting is on screen). When a war breaks out
+  the drums come within a few seconds (*AI's*: 2–5 s after the piece playing fades over 3 s).
+- **7) "sometimes you can even play the soundtracks I gave you if there is a golden age after a long peace or if there
+  is an epic battle of huge proportions"**: the owner's songs are in `music/` (converted to AAC so every iPhone plays
+  them). The AI's choices: **an epic battle** = troops in the fight (your attacks and raids on you) at least 400 and at
+  least 35% of your whole army, for 20 seconds → "The Hero's Ascent" (1 or 2); **a golden age after a long peace** = one
+  of your territories in a golden age and no war with you for 20 minutes → "Luminous Resolution" or "The Weight of
+  Silence" (1 or 2); each song at most once in 25 minutes of game time, otherwise made-up music for that moment.
+- **The theme** as the AI heard it in the four songs: E minor, slow (about 129 beats a minute, notes held long); the
+  tune E–G–A (long)–B (very long), D–C–B–G–F♯, F♯–D, E (long), D–C–B–D♯ and home to E, over E minor, D, C, A minor and
+  a long B major. It is the first piece when you turn the music on (in peace), and the peace melody is often the theme
+  turned major. Peace follows "Luminous Resolution" (C major, the Canon chords, arpeggios, no drums). War: chanting men,
+  war cries, great drums and horns calling the theme in the ancient sound; snares, timpani, racing strings and brass
+  for gunpowder; a pounding synth bass and electronic drums for modern and later; chaos (clashing strings, metal) behind.
+- **Multiplayer:** each player hears their own music and has their own button (as the effects were).
+- **The Music lab** plays each mood and age on demand (the test lab's rule: new features get a lab).
 
 ## Tutorial
 - **Offered on every new world** (including someone's very first visit) and to the **second player when they join**.

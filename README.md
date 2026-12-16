@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.68**, build v133).
+stand. It was checked against the code on 2026-12-03 (game version **1.69**, build v134).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.68**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-15, 1.68 / build v133)**
+**Where things stand (2026-12-16, 1.69 / build v134)**
+- **1.69:** music (placeholder, made by the game, `js/46-music.js`; the owner's songs in `music/`); the sound effects switched off (owner).
 - **1.68:** the hydrogen bomb (Thermonuclear Weapons; 10× a nuke; silos, bombers, interplanetary missiles; counts as 3 nukes for play style); the nations using nuclear weapons waits on the owner's answers (`docs/open-questions.md`).
 - **1.67:** rocket fixes from the owner's 12 answers (landing on any open pad, orbit waiting, storage and refits at the factory, best model, bigger settler ship, hand-flown colonies with a rocket tower, stations round any planet, 75 s); `r47pads` was already failing before (3 checks), left as it was.
 - **1.66.1:** Grok's first review (R01): speed work and one route bug done; P5–P7 open (see `docs/open-items.md`). Grok's reviews live in `grok-bot/`.
@@ -115,7 +116,7 @@ change was shown before and after first, in three drafts.
 - **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
   **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.
   The army switches moved to the base's and fortress's cards. **☰** (the map's top-right corner) holds New map, Mode,
-  Send my game, Sound, Tutorial, Update log and Do not touch; **⌂** (home) sits beside it. To switch domains, tap one
+  Send my game, Music, Tutorial, Update log and Do not touch; **⌂** (home) sits beside it. To switch domains, tap one
   of your domains (the Next domain button was removed in 1.55.1).
 - **Building cards:** **🗑** in the corner (still asks first), rarer actions under **⋯**, On / Off switches (bases
   training, forts defending, the university), and a buy button that says plainly what you buy and what **one** costs
@@ -533,11 +534,10 @@ the first number for very big updates, the middle for new features, the last for
 Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
 
 ## Sound
-The game starts muted: tap the small speaker next to **Do not touch** in the Command panel to turn sound on. You only hear what you're zoomed in on, at full volume when fully zoomed in, fading as you zoom out and silent before buildings turn into map icons.
-- **Haulers on the move:** porters, handcarts, pack horses, carriages and caravans, trucks and self-driving haulers each have their own sound (electric trucks are silent).
-- **Land battles** fought by troops, yours or the nations', when you're zoomed in on them. Nothing in space, and missiles are silent.
-- **Builders:** zoom right in on a construction site and tap one of the builders while they work. Each one has a few things to say, in order, and then he's had enough.
-- With lots going on, only the few nearest the middle of the screen are heard for each kind of sound, so it never turns into a din.
+**Music (1.69)** replaced the sound effects. The game starts with it off: tap **🔇 Music off** in the ☰ menu to turn it on. The game makes the music up as it goes (placeholder music, inspired by the owner's own songs): first the game's theme, then a piece now and then with quiet gaps between.
+- **Peace:** piano or lyre, strings and a flute, often singing the theme turned major. **War** (whenever you are at war): chanting men, war cries, great drums and horns calling the theme; with gunpowder, snares, timpani and brass; in the modern ages a pounding bass and electronic drums. **Space** (on another world, or zoomed out to the stars): slow chords and bells. Each sounds of your age.
+- **Great moments** play the owner's own songs: an epic battle (a huge share of your army fighting) or a golden age after a long peace.
+- The Music lab (test lab) plays each mood on demand.
 
 ## Creative mode
 **Do not touch** (Command menu) switches creative mode on, after a warning: every resource is infinite and every technology is researched. Beware: the world remembers (see Round 25). Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.

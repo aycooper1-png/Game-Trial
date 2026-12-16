@@ -1,6 +1,6 @@
 'use strict';
 // Game Trial · js/45-realm.js · Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like).
-// Part 45 of 45 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
+// Part 45 of 46 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Owner, 2026-12-14: events inside your own land, "other than just porters going on strike", each with reasons that make
 // it more or less likely: a golden age for caring for your people a long time, a triumph for winning a big or dangerous
