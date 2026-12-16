@@ -217,6 +217,20 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **Top bar:** `updateHud()` (totals, each territory's own stock line `.terrn`, the people bar with upkeep).
 - **Saving:** `saveGame()` / `loadGame(sv)` in the browser's localStorage (key `SAVE_KEY`), automatically every
   10 s. **A new field that must survive a reload has to be added to both.** (Envoys are not saved.)
+- **Music, 1.70 (the owner's songs):** `MUS_SONGS` (each song: `name`, `pools` {mood: weight} for `peace`, `golden`,
+  `space`, `tense`, `action`, `epic`; `cue` (moments: `start`, `firstWar`, `triumph`, `warEnd`, `loss`, `alien`,
+  `spaceBattle`); `late`; `after: 'space'`; `p` its measured style {root, mode, bpm, bright, perc, drive, half}).
+  `musMood()` now returns epic / action (fighting now) / tense (at war, no fighting) / golden / space / peace, and calls
+  `musCue('spaceBattle')` for fighting on another world in the Space Age. `musFlags()` = `game.mus` (saved: `start`,
+  `war`, `space`, `alien`; old saves over 10 min get `start`). `musLate()`, `musCue(kind)` (from `setWar` (warEnd),
+  `realmWarEnd` (triumph), a territory falling in `js/04-territory.js` (loss), `vsArrive` and `krLand` (alien),
+  `fireIPBM` (spaceBattle); `MUS_CUE_RANK`), `musSongFor(mood, peek)` (never `MUS.lastId`, nor a song that failed
+  (`MUS.bad`), nor a late / not-yet song; a fresh cue's song first; then the theme for a new world, Fimbulwinter's Call
+  for the first war; else weighted by how long ago it played), `musProfileFor(mood)`, `musGenMood`, `musWrite(mood)`.
+  `musStart` plays a song through `MUS.el` (or a backup buffer); a song that can't load is marked bad and a backup piece
+  stands in (`MUS.backupNow`). `stepMusic` after a song: a quiet gap, or (`MUS_CFG.fillChance`) a short gap and a
+  backup piece (`MUS.fill`). The backup writers (`musPeace`, `musWar`, `musSpace`) follow `MUS.prof` (set by
+  `musRender(mood, g, prof)`) through `musKeyOf`. `musPlayNow(kind, arg)` for the lab ('song', 'mood', 'cue', 'gen').
 - **Music** (`js/46-music.js`, 1.69): `MUS` (the conductor's state: `cur` the piece playing `{mood, src|el, gain, end,
   track?, lab?}`, `next` the piece written and waiting, `busy` (writing one), `gapUntil`, `mood`/`since`, `epicT`,
   `played` (when each of the owner's songs last played, game time), `first` (the theme comes first), `el`/`elGain`

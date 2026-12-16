@@ -182,7 +182,7 @@ own, for example better instrument sounds and slightly better generation- this w
 - **5) "now and then with quiet gaps"** (*AI's numbers*: 30–90 s between pieces; a piece is 40–100 s).
 - **6) war music: "war"**, i.e. whenever you are at war (not only while fighting is on screen). When a war breaks out
   the drums come within a few seconds (*AI's*: 2–5 s after the piece playing fades over 3 s).
-- **7) "sometimes you can even play the soundtracks I gave you if there is a golden age after a long peace or if there
+- **(Replaced in 1.70 by "The owner's songs" below, where every song has its uses.)** **7) "sometimes you can even play the soundtracks I gave you if there is a golden age after a long peace or if there
   is an epic battle of huge proportions"**: the owner's songs are in `music/` (converted to AAC so every iPhone plays
   them). The AI's choices: **an epic battle** = troops in the fight (your attacks and raids on you) at least 400 and at
   least 35% of your whole army, for 20 seconds → "The Hero's Ascent" (1 or 2); **a golden age after a long peace** = one
@@ -203,6 +203,46 @@ own, for example better instrument sounds and slightly better generation- this w
   motif grown into its melody (repeated, answered, moved, turned upside down), its own accompaniment pattern, its own
   drum beat, chant rhythm and war-cry places, its own instruments from the age's set, and its own form. The theme now
   comes only as the first piece after turning music on, and in about one peace piece in eight (*AI's*).
+
+
+### The owner's songs (2026-12-16; built in 1.70)
+The owner: "Ok, I want us to actually use my music now. I'm gonna give you a whole bunch of songs and tell you roughly when
+they are for" (14 more songs; "make sure to include the music I already gave you"; "infer what the previous five songs I
+gave you should be used for"). The owner's words for each:
+- **Stone-Resonant Chant** "is the original theme and is the first song played in a new world".
+- **Earth to Stars** "is peaceful" (its title "for later reference when we have more songs"); **Curious Horizons** "is
+  peaceful"; **Measured Minor** (calm; "the rest should be self-explanatory"); **Ascension Protocol** "can just be a
+  peaceful song for later game".
+- **Half-Time Strategy** "is for tense war situations"; **Half-Time Pulse** "is an action song"; **Blood of the North** "is
+  a war song"; **The Final Stand** "is a Warsong".
+- **Fimbulwinter's Call** "is played the first time a player gets in a war in that world and can be played later on in
+  war as well"; **Fimbulwinter's Call (late game)** "is played in later game wars In addition to the other types".
+- **Frostfield Annihilation** "is for when there are battles in the space age and the battles are taking place in outer
+  space as well. After that point they can be played in any battle."
+- **The Descending Motif** "can be played anytime"; **First Contact** "can be played whenever for now".
+- "for a lot of songs that get played in specific scenarios ie the original theme playing at the beginning, they can play
+  again later on in the game in situations where they can fit the ambiance properly."
+The AI's guesses for the first five (owner did not object; "use your judgement"): **The Hero's Ascent** 1 and 2 (bright,
+heroic): a war won (a triumph) and epic battles; **The Weight of Silence** 1 and 2 (darker, calm): when a war ends, when
+a territory of yours falls, and now and then in peace; **Luminous Resolution**: peace, golden ages most of all.
+Answers to the AI's questions:
+1) the made-up music: "keep it as backup, and update it to accurately reflect all the new music I introduced" (each
+   backup piece is now written in the style of one of the mood's songs: its key, mode, speed, brightness and drums, as
+   the AI measured them; the Half-Time songs give a half-time beat).
+2) gaps between songs: "yes, sometimes leave a longer gap and let the new version of the backup … play for a bit"
+   (*AI's*: after about one song in three in calm times, a backup piece with 15–30 s of quiet before it).
+3) tense / action: "use you judgement, keep in mind I want it to be that **no song ever plays 2x in a row**" (*AI's*:
+   tense = at war with nobody fighting just now; action = fighting now, your attacks or raids on you; the ordinary war
+   songs play in both).
+4) the later game: "between a and b" (Industrial and Modern) → *AI's*: from half the Industrial age's technologies on.
+5) Frostfield: fighting on another world and missiles fired between worlds "both count".
+6) Earth to Stars: "those titles are for later reference" (it is a peace song).
+7) First Contact also when aliens are first met: "sure".
+- **Note (owner):** "the procedurally generated music will be mixed in like its own songs (on top of being used as a
+  backup and to avoid doing the same song twice in a row if they are no other options- which I want it to do regardless)
+  **if I approve of it** (what I put in parenthesis … can be implemented into the game immediately)". So: backup music
+  now plays as backup, in some longer gaps, and when only a repeat would be left; **mixing it in as songs in its own
+  right waits for the owner's approval** (`docs/open-questions.md`).
 
 ## Tutorial
 - **Offered on every new world** (including someone's very first visit) and to the **second player when they join**.

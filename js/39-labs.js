@@ -131,14 +131,18 @@ const LAB_LIST = [
     intro: 'Build farms (tap a mechanized farm for a mega farm: a square of fields), woodcutters, quarries and mines on the right ground, oil derricks and rigs, refineries and power plants. Watch the stock and the rates in the top bar. A full store stops its collectors: build storage (tap one to enlarge it), or tap a resource in the top bar and switch on Sell excess.',
     techs: ['irrigation', 'mechfarm', 'petroleum', 'electricity', 'electronics', 'steam', 'metallurgy', 'mechanics', 'railways', 'printing', 'automobile'], res: { wood: 1500, stone: 1500, iron: 1000, gold: 2000, wheat: 1500, oil: 300, chips: 60 },
     build: ['farm', 'farm2', 'farm3', 'farm4', 'cabin', 'camp', 'derrick', 'rig', 'refinery', 'burner', 'oilplant', 'solar', 'granary', 'lumberyard', 'lumberyard2', 'lumberyard3', 'stoneyard', 'stoneyard2', 'stoneyard3', 'warehouse', 'warehouse2', 'warehouse3', 'vault', 'vault2', 'vault3', 'oiltanks', 'oiltanks2', 'oiltanks3'], cmd: [], ui: [], setup: C => { labGrow(C, 40); const n = labNear(C); if (n) labMeet(n); } },
-  // (1.69) music: each mood and age on demand
-  { id: 'music', icon: '🎵', name: 'Music', blurb: 'The music: peace, war, an epic battle, a golden age, space and the theme, in the sound of each age.',
-    intro: 'Tap a mood to hear its music now (the speaker turns on by itself). ⏳ changes the age the music is written for: ancient, gunpowder, modern, the stars. In the game a piece plays now and then, with quiet gaps between; war music whenever you are at war; your own songs for an epic battle or a golden age after a long peace.',
+  // (1.69, 1.70) music: the owner's songs by mood and moment, and the backup music, on demand
+  { id: 'music', icon: '🎵', name: 'Music', blurb: 'The owner\'s songs for each mood and moment (peace, tense war, action, epic battles, triumphs, the end of a war, first contact, battles in space), and the backup music.',
+    intro: 'Tap a mood or a moment to hear a song for it now (the speaker turns on by itself; the song\'s name shows). In the game a song plays now and then, with quiet gaps between, never the same twice in a row; the theme starts every new world. Backup music is made up by the game in the style of the songs: it fills some longer gaps and stands in when no song fits. ⏳ changes the age the backup music is written for.',
     techs: [], res: { wood: 500, stone: 500, gold: 500, wheat: 1000 }, build: [], cmd: [], ui: [], setup: () => {},
-    acts: () => [{ label: '🌾 Peace', fn: () => musPlayNow('peace') }, { label: '⚔ War', fn: () => musPlayNow('war') }, { label: '🏛 The theme', fn: () => musPlayNow('theme') },
-      { label: '🌌 Space', fn: () => musPlayNow('space') }, { label: '🔥 Epic battle (made up)', fn: () => musPlayNow('epic') }, { label: '🔥 Epic battle (your song)', fn: () => musPlayNow('epic', 1) },
-      { label: '🌟 Golden age (made up)', fn: () => musPlayNow('golden') }, { label: '🌟 Golden age (your song)', fn: () => musPlayNow('golden', 1) },
-      { label: '⏳ Next age', fn: () => { MUS.labG = ((MUS.labG == null ? MUS_ERA[Math.min(9, realmEra())] : MUS.labG) + 1) % 4; toast('Music of the ' + ['ancient', 'gunpowder', 'modern', 'starfaring'][MUS.labG] + ' ages'); } },
+    acts: () => [{ label: '🏛 The theme', fn: () => musPlayNow('song', { id: 'stone-resonant-chant', mood: 'peace' }) }, { label: '🌾 Peace', fn: () => musPlayNow('mood', 'peace') },
+      { label: '🌟 Golden age', fn: () => musPlayNow('mood', 'golden') }, { label: '🌌 Space', fn: () => musPlayNow('mood', 'space') },
+      { label: '⚔ Tense war', fn: () => musPlayNow('mood', 'tense') }, { label: '🔥 Fighting', fn: () => musPlayNow('mood', 'action') }, { label: '💥 Epic battle', fn: () => musPlayNow('mood', 'epic') },
+      { label: '❄ First war', fn: () => musPlayNow('song', { id: 'fimbulwinters-call', mood: 'tense' }) }, { label: '🏆 Triumph', fn: () => musPlayNow('cue', 'triumph') },
+      { label: '🕯 A war ends', fn: () => musPlayNow('cue', 'warEnd') }, { label: '👽 First contact', fn: () => musPlayNow('song', { id: 'first-contact', mood: 'peace' }) },
+      { label: '🚀 Battle in space', fn: () => musPlayNow('song', { id: 'frostfield-annihilation', mood: 'action' }) },
+      { label: '🎼 Backup: peace', fn: () => musPlayNow('gen', 'peace') }, { label: '🎼 Backup: war', fn: () => musPlayNow('gen', 'action') }, { label: '🎼 Backup: space', fn: () => musPlayNow('gen', 'space') },
+      { label: '⏳ Next age (backup)', fn: () => { MUS.labG = ((MUS.labG == null ? MUS_ERA[Math.min(9, realmEra())] : MUS.labG) + 1) % 4; toast('Backup music of the ' + ['ancient', 'gunpowder', 'modern', 'starfaring'][MUS.labG] + ' ages'); } },
       { label: '🔇 Stop', fn: () => toggleMute(true) }] },
 ];
 const LAB_ID_ = typeof LAB_ID !== 'undefined' ? LAB_ID : null;

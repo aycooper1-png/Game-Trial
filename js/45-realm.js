@@ -367,6 +367,7 @@ function realmWarEnd(n, dead = false) {
   if (took >= 60) lines.push(`${took} tiles taken from ${n.short}. Garlands, trumpets, and a triumph through ${cn}.`);
   if (St.war && !dead) lines.push(`Another war, another triumph. The crowds in ${cn} know the parade route by heart now.`);
   if (!lines.length) lines.push(`Victory over ${n.full}! ${cn} throws a triumph in your honour.`);
+  typeof musCue === 'function' && musCue('triumph');
   rNote('🏛 A Triumph', `${pickOne(lines)} <b>For 5 minutes your troops fight harder, and for 10 the nations think twice before crossing you.</b>`);
   if ((grandD || grandC) && (G.tris || 0) < RLM.tri.statues) {
     G.tris = (G.tris || 0) + 1;

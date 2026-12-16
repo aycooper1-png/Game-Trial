@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.70', '2026-12-16', 'Your realm has a real soundtrack now: nineteen songs, from a stone-carved chant at the dawn of the world to Viking war cries and battles among the stars. Tap 🔇 in the ☰ menu.', 136],
   ['1.69.1', '2026-12-16', 'Fixes the music from 1.69: every piece is brand new now, with its own tune, chords, beat and instruments. No more déjà vu.', 135],
   ['1.69', '2026-12-16', 'The game has music! Chanting warriors and thundering drums in war, gentle tunes in peace, starlight in space, and a few very special songs for your greatest moments. Tap 🔇 in the ☰ menu.', 134],
   ['1.68', '2026-12-15', 'Meet the hydrogen bomb: ten times a nuke, one blinding flash and a cloud that swallows the sky. Use with care (the neighbours will talk).', 133],

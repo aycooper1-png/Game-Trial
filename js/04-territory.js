@@ -359,7 +359,7 @@ function recomputeNetwork() {
   if (game.started) for (const c of game.countries) {
     if (!c.alive || c.tiles) continue;               // every tile of it was taken
     c.alive = false; c.people = 0;
-    toast(`${c.full} has fallen!`);
+    toast(`${c.full} has fallen!`); typeof musCue === 'function' && musCue('loss');
   }
   if (game.started && !game.over && WORLD === 0 && !game.countries.some(c => c.alive) && !worldsWithYou().length) {
     game.over = true; game.driving = null; game.aiming = false;

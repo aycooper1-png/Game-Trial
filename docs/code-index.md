@@ -23,7 +23,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 17 | `js/16-tick-save.js` | 694 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 909 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1600 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
-| 20 | `js/19-megaprojects-missiles.js` | 559 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
+| 20 | `js/19-megaprojects-missiles.js` | 560 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 534 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1870 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 23 | `js/22-input-camera.js` | 637 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
@@ -43,14 +43,14 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 37 | `js/36-protectorates-diplomacy.js` | 696 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 40 | `js/39-labs.js` | 354 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `js/39-labs.js` | 358 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 193 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 194 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
-| 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
-| 47 | `js/46-music.js` | 594 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
+| 46 | `js/45-realm.js` | 423 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
+| 47 | `js/46-music.js` | 687 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
 | 48 | `game.js` | 180 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
@@ -389,7 +389,7 @@ The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/19-megaprojects-missiles.js`: `DYSON` 11 · `MEGA` 18 · `megaOf` 22 · `megaFrac` 23 · `MEGA_BOOM` 29 · `megaPause` 30 · `megaResume` 31 · `megaBlowUp` 32 · `megaBringDown` 39 · `megaHome` 47 · `askMegaCancel` 51 · `megaChunk` 60 · `worldAnchor` 61 · `worldOrbitR` 62 · `dysonStage` 63 · `normalizeDyson` 65 · `megaPos` 71 · `megaShuttleBack` 78 · `startMega` 82 · `stepMega` 95 · `megaLaunch` 125 · `stepDyson` 142 · `dysonPower` 143 · `buildDysonRocket` 144 · `launchDyson` 145 · `buildWarp` 146 · `megaRunPos` 148 · `WARP` 160 · `warpFree` 161 · `me` 161 · `warpUsers` 162 · `stepWarpUsers` 164 · `warpPath` 178 · `drawDyson` 186 · `drawMegaBoom` 200 · `megaBlast` 210 · `drawSwarm` 238 · `drawWarp` 285 · `drawWarpDrive` 300 · `drawReceiverBeams` 375 · `drawReceiverGlow` 389 · `drawReceiverSkyBeams` 402 · `BOMBER` 417 · `bomberAirports` 418 · `sendBomber` 419 · `skyDanger` 435 · `stepBombers` 447 · `bomberPos` 468 · `drawBombers` 469 · `bombing` 494 · `setBombing` 495 · `IPBM` 503 · `ipbmSilos` 504 · `fireIPBM` 509 · `stepIPBMs` 525 · `drawIPBMs` 541
+`js/19-megaprojects-missiles.js`: `DYSON` 11 · `MEGA` 18 · `megaOf` 22 · `megaFrac` 23 · `MEGA_BOOM` 29 · `megaPause` 30 · `megaResume` 31 · `megaBlowUp` 32 · `megaBringDown` 39 · `megaHome` 47 · `askMegaCancel` 51 · `megaChunk` 60 · `worldAnchor` 61 · `worldOrbitR` 62 · `dysonStage` 63 · `normalizeDyson` 65 · `megaPos` 71 · `megaShuttleBack` 78 · `startMega` 82 · `stepMega` 95 · `megaLaunch` 125 · `stepDyson` 142 · `dysonPower` 143 · `buildDysonRocket` 144 · `launchDyson` 145 · `buildWarp` 146 · `megaRunPos` 148 · `WARP` 160 · `warpFree` 161 · `me` 161 · `warpUsers` 162 · `stepWarpUsers` 164 · `warpPath` 178 · `drawDyson` 186 · `drawMegaBoom` 200 · `megaBlast` 210 · `drawSwarm` 238 · `drawWarp` 285 · `drawWarpDrive` 300 · `drawReceiverBeams` 375 · `drawReceiverGlow` 389 · `drawReceiverSkyBeams` 402 · `BOMBER` 417 · `bomberAirports` 418 · `sendBomber` 419 · `skyDanger` 435 · `stepBombers` 447 · `bomberPos` 468 · `drawBombers` 469 · `bombing` 494 · `setBombing` 495 · `IPBM` 503 · `ipbmSilos` 504 · `fireIPBM` 509 · `stepIPBMs` 526 · `drawIPBMs` 542
 
 ## 21. `js/20-worlds.js`
 
@@ -728,14 +728,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 152: the ready-made world
-- line 260: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 279: the lab bar
-- line 317: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 156: the ready-made world
+- line 264: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 283: the lab bar
+- line 321: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 144 · `LAB` 145 · `labSpeed` 146 · `labBuildOK` 147 · `labCmdOK` 148 · `labUiOK` 149 · `labNo` 150 · `labTech` 153 · `labGrow` 159 · `labSettle` 167 · `labPlace` 169 · `labTroops` 185 · `labCars` 186 · `labNear` 187 · `labNearWar` 189 · `labMeet` 197 · `labMoods` 198 · `g_op` 199 · `labForts` 201 · `labSecond` 209 · `labTriumph` 237 · `labDisaster` 245 · `labEvent` 251 · `labNextAge` 252 · `labStart` 261 · `labBar` 280 · `labMarks` 305 · `LABLOG` 318 · `labLog` 319 · `labClock` 320 · `labReport` 328 · `labBugDialog` 336 · `labBugSend` 343
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 148 · `LAB` 149 · `labSpeed` 150 · `labBuildOK` 151 · `labCmdOK` 152 · `labUiOK` 153 · `labNo` 154 · `labTech` 157 · `labGrow` 163 · `labSettle` 171 · `labPlace` 173 · `labTroops` 189 · `labCars` 190 · `labNear` 191 · `labNearWar` 193 · `labMeet` 201 · `labMoods` 202 · `g_op` 203 · `labForts` 205 · `labSecond` 213 · `labTriumph` 241 · `labDisaster` 249 · `labEvent` 255 · `labNextAge` 256 · `labStart` 265 · `labBar` 284 · `labMarks` 309 · `LABLOG` 322 · `labLog` 323 · `labClock` 324 · `labReport` 332 · `labBugDialog` 340 · `labBugSend` 347
 
 ## 41. `js/40-water.js`
 
@@ -787,7 +787,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 151 · `SEEN_KEY` 152 · `updateIdx` 154 · `isTweak` 160 · `showUpdateLog` 173 · `updateNotice` 180
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 152 · `SEEN_KEY` 153 · `updateIdx` 155 · `isTweak` 161 · `showUpdateLog` 174 · `updateNotice` 181
 
 ## 45. `js/44-relay.js`
 
@@ -813,12 +813,12 @@ Your people: a hidden mood in each territory, and the realm's events (golden age
 - line 237: petitions: a town asks for something (not too often)
 - line 264: the realm as a whole: triumph's glow, the jubilee, a great inventor, peace and prosperity, space
 - line 347: triumphs: a big or dangerous war won
-- line 377: statues: the people raise one (never built by hand); C null = your capital on the home world
-- line 403: the nations: golden ages and war weariness, a few nations a look (kept cheap: owner)
+- line 378: statues: the people raise one (never built by hand); C null = your capital on the home world
+- line 404: the nations: golden ages and war weariness, a few nations a look (kept cheap: owner)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/45-realm.js`: `RLM` 17 · `pickOne` 36 · `realmG` 38 · `realmOf` 45 · `realmGoldK` 47 · `realmWorkK` 48 · `realmGrowK` 49 · `realmAtkK` 50 · `realmFearK` 51 · `realmGoldIn` 55 · `rNote` 61 · `realmStyle` 67 · `bigTown` 71 · `townName` 72 · `rmT` 75 · `realmStep` 76 · `realmTerritory` 101 · `realmGolden` 179 · `realmGreatGolden` 194 · `realmFestival` 200 · `realmRefugees` 210 · `realmShot` 221 · `realmHit` 228 · `farmsOf` 238 · `realmPetition` 239 · `realmPetCheck` 253 · `realmRealm` 265 · `realmFreed` 342 · `realmWarEnd` 349 · `STATUE_TYPES` 378 · `realmStatue` 379 · `rmNi` 404 · `realmNations` 405 · `natGrowK` 421
+`js/45-realm.js`: `RLM` 17 · `pickOne` 36 · `realmG` 38 · `realmOf` 45 · `realmGoldK` 47 · `realmWorkK` 48 · `realmGrowK` 49 · `realmAtkK` 50 · `realmFearK` 51 · `realmGoldIn` 55 · `rNote` 61 · `realmStyle` 67 · `bigTown` 71 · `townName` 72 · `rmT` 75 · `realmStep` 76 · `realmTerritory` 101 · `realmGolden` 179 · `realmGreatGolden` 194 · `realmFestival` 200 · `realmRefugees` 210 · `realmShot` 221 · `realmHit` 228 · `farmsOf` 238 · `realmPetition` 239 · `realmPetCheck` 253 · `realmRealm` 265 · `realmFreed` 342 · `realmWarEnd` 349 · `STATUE_TYPES` 379 · `realmStatue` 380 · `rmNi` 405 · `realmNations` 406 · `natGrowK` 422
 
 ## 47. `js/46-music.js`
 
@@ -826,16 +826,16 @@ Music: made up as the game runs, by mood and age, with quiet gaps; the owner's o
 
 **Sections**
 
-- line 40: timbres: one cycle of each instrument's sound, shaped by the resonances of a voice, a reed, a horn
-- line 70: the instruments, played into one recording
-- line 178: composing: a piece is a list of notes, written before it is played
-- line 198: the building blocks of a new piece: a key, chords, a motif grown into a melody, accompaniment, a beat
-- line 452: recording a piece (in the quiet before it plays)
-- line 470: the conductor: what to play, and when
+- line 62: timbres: one cycle of each instrument's sound, shaped by the resonances of a voice, a reed, a horn
+- line 92: the instruments, played into one recording
+- line 200: composing: a piece is a list of notes, written before it is played
+- line 220: the building blocks of a new piece: a key, chords, a motif grown into a melody, accompaniment, a beat
+- line 485: recording a piece (in the quiet before it plays)
+- line 505: the conductor: what to play, and when
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_TRACKS` 29 · `MUS_ERA` 33 · `musRnd` 36 · `musPick` 37 · `musHz` 38 · `MUS_VOW` 41 · `MUS_TIMBRE` 42 · `MUS_WAVES` 53 · `musCoef` 55 · `musBand` 71 · `MUS_THEME` 179 · `musTriad` 184 · `MUS_MAJ` 186 · `musCompose` 188 · `MUS_SCALES` 199 · `MUS_MINORISH` 200 · `MUS_NEXT` 202 · `musDeg` 207 · `musChord` 209 · `musProg` 215 · `musVoice` 226 · `musMotif` 235 · `musMelody` 245 · `musPattern` 271 · `musPeace` 280 · `musBeat` 329 · `musWar` 338 · `musSpace` 394 · `musThemePiece` 413 · `musRender` 453 · `musMood` 472 · `musCalm` 489 · `musFighting` 490 · `musTrackFor` 492 · `musUnlock` 500 · `musStart` 514 · `musFadeOut` 532 · `musGap` 541 · `stepMusic` 543 · `musPlayNow` 580 · `musMute` 590
+`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_SONGS` 34 · `MUS_ERA` 55 · `musRnd` 58 · `musPick` 59 · `musHz` 60 · `MUS_VOW` 63 · `MUS_TIMBRE` 64 · `MUS_WAVES` 75 · `musCoef` 77 · `musBand` 93 · `MUS_THEME` 201 · `musTriad` 206 · `MUS_MAJ` 208 · `musCompose` 210 · `MUS_SCALES` 221 · `MUS_MINORISH` 222 · `MUS_NEXT` 224 · `musDeg` 229 · `musChord` 231 · `musProg` 237 · `musVoice` 248 · `musMotif` 257 · `musMelody` 267 · `musPattern` 293 · `musKeyOf` 302 · `musClamp` 303 · `musPeace` 306 · `musBeat` 360 · `musWar` 369 · `musSpace` 427 · `musThemePiece` 446 · `musRender` 486 · `musMood` 508 · `musCalm` 528 · `musFighting` 529 · `musFlags` 530 · `musLate` 532 · `MUS_CUE_RANK` 540 · `musCue` 541 · `musSongFor` 550 · `musProfileFor` 570 · `musGenMood` 574 · `musUnlock` 577 · `musStart` 592 · `musFadeOut` 617 · `musGap` 626 · `musWrite` 628 · `stepMusic` 634 · `musPlayNow` 670 · `musMute` 683
 
 ## 48. `game.js`
 

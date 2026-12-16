@@ -107,7 +107,7 @@ function vsC() {
 // they arrive: the scene, then he stands in your main territory with a "!" over his head
 function vsArrive() {
   const A = alState(), V = A.vs;
-  V.state = 'here'; V.at = null; V.since0 = game.time;
+  V.state = 'here'; V.at = null; V.since0 = game.time; typeof musCue === 'function' && musCue('alien');
   if (WORLD !== 0) viewWorld(0);
   const M = cutMain(), C = M.C;
   // a spot just south of the middle of your main territory, on your land
@@ -561,7 +561,7 @@ function krWarn(K, next) {
 // it lands: the hive on that world, a first patch round it, the scene (the first time)
 function krLand(K, first, P = K) {
   const w = P.w;
-  K.state = 'here'; if (first) K.at = null;
+  K.state = 'here'; if (first) { K.at = null; typeof musCue === 'function' && musCue('alien'); }
   const hive = { w, x: P.x, y: P.y, age: 0, hp: KRN.queenHp, dead: false, mounds: [] };
   K.hives.push(hive);
   onWorld(w, () => { krNewMap(w); krSeed(w, Math.floor(P.x), Math.floor(P.y), KRN.seed); });

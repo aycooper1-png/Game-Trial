@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.70 (v136, 2026-12-16): the owner's own songs
+- 19 songs by the owner now play: the theme (Stone-Resonant Chant) opens every new world; peaceful songs in peace and
+  space, tense and action songs in war, great ones for epic battles; the first war, a triumph, the end of a war, a lost
+  territory, meeting aliens and battles in space each have their song; later-game songs come in the later game. Never
+  the same song twice in a row. The game's own music now plays as a backup, in the style of the songs.
+
 ## 1.69.1 (v135, 2026-12-16): music that doesn't repeat
 - Every piece is new: its own key, speed, chords, melody, beat, instruments and shape. The theme comes only at the
   start and now and then in peace (owner: the music was "the same thing again and again").

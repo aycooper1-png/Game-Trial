@@ -5,6 +5,11 @@ answer and nothing waits on them unseen. **When the owner answers one, record th
 (and the digest in `CLAUDE.md`, section 4 when it is a standing rule) and take it off this list.** When you ask the
 owner something that stays unanswered at the end of a round, add it here.
 
+## Music: the backup music as songs of its own? (asked 2026-12-16, after 1.70)
+The owner will decide whether the backup music (made up by the game, now in the style of the owner's songs) is "mixed in
+like its own songs" once they have heard it. Until then it plays only as backup, in some longer gaps, and when only a
+repeat would be left (decisions: "The owner's songs").
+
 ## The nations and nuclear weapons (asked 2026-12-15, after 1.68)
 The owner wants the nations to get nukes and hydrogen bombs "eventually", "the same as any regular player" (decisions:
 "The hydrogen bomb", item 4). Asked before building: (1) which nations and difficulties (only Hard and Murder? the dumb

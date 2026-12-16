@@ -14,21 +14,43 @@
 // context) during the quiet gap before it, then played back. Nothing here touches the game's state or Math.random.
 // Every number here is the AI's.
 // =====================================================================================================
-const MUS = { cur: null, next: null, busy: false, gapUntil: 0, mood: null, since: 0, checkAt: 0, epicT: 0, played: {}, first: true, el: null, elGain: null, last: null, rs: 0x9e3779b9 };
+const MUS = { cur: null, next: null, busy: false, gapUntil: 0, mood: null, since: 0, checkAt: 0, epicT: 0, played: {}, bad: {}, el: null, elGain: null, lastId: null, lastMood: null, fill: false, backupNow: false, cue: null, lab: false, prof: null, rs: 0x9e3779b9 };
 const MUS_CFG = {
   sr: 32000,                       // the recordings' sample rate (light on a phone's memory)
-  gap: [30, 90],                   // quiet seconds between pieces
+  gap: [30, 90],                   // quiet seconds between pieces (owner: "yes")
+  fillChance: 0.3, fillGap: [15, 30],   // sometimes a longer gap with a backup piece in it (owner), quiet before and after it
+  songLevel: 0.8,                  // the owner's songs' loudness
   warGap: [2, 5],                  // when a war breaks out: the drums come soon
   fade: 3,                         // seconds to fade a piece out when the mood changes
   epic: { min: 400, share: 0.35, hold: 20 },   // an epic battle: at least this many troops in the fight, and this share of your army, for this long
   longPeace: 1200,                 // a "long peace": 20 minutes without a war with you
   trackRest: 1500,                 // one of the owner's songs plays at most once in this long (game seconds)
-  level: { peace: 0.55, golden: 0.6, space: 0.5, war: 0.7, epic: 0.75, theme: 0.62 },
+  level: { peace: 0.5, golden: 0.55, space: 0.48, war: 0.62, epic: 0.66, theme: 0.58 },   // backup pieces, a little under the songs
 };
-// the owner's own songs (music/), for the great moments only
-const MUS_TRACKS = {
-  epic: ['heros-ascent-1', 'heros-ascent-2'],
-  golden: ['luminous-resolution', 'weight-of-silence-1', 'weight-of-silence-2'],
+// the owner's songs (music/), and when each plays (owner, 2026-12-16; the first five's uses the AI's guess, owner: "use
+// your judgement"). pools: the moods it may play in, with a weight; cue: the moments it plays for; late: only in the later
+// game; after: only once that has happened in this game. p: its style as measured by the AI (key 0 = C, mode, beats a
+// minute, brightness, share of drums, drive), which the backup music follows.
+const MUS_SONGS = {
+  'stone-resonant-chant': { name: "Stone-Resonant Chant", pools: { peace: 0.8, golden: 1, space: 0.5 }, cue: ['start'], p: { root: 4, mode: 'minor', bpm: 125, bright: 957, perc: 0.038, drive: 1.36 } },
+  'earth-to-stars': { name: "Earth to Stars", pools: { peace: 1, golden: 1, space: 1 }, p: { root: 4, mode: 'phryg', bpm: 78, bright: 900, perc: 0.211, drive: 2.12 } },
+  'curious-horizons': { name: "Curious Horizons", pools: { peace: 1, golden: 0.7, space: 1 }, p: { root: 4, mode: 'minor', bpm: 99, bright: 645, perc: 0.054, drive: 1.98 } },
+  'measured-minor': { name: "Measured Minor", pools: { peace: 1, space: 0.8 }, p: { root: 7, mode: 'dorian', bpm: 99, bright: 1056, perc: 0.045, drive: 1.47 } },
+  'luminous-resolution': { name: "Luminous Resolution", pools: { peace: 1, golden: 2 }, p: { root: 0, mode: 'major', bpm: 134, bright: 736, perc: 0.013, drive: 1.34 } },
+  'ascension-protocol': { name: "Ascension Protocol", pools: { peace: 1, golden: 1, space: 1.5 }, late: 1, p: { root: 4, mode: 'minor', bpm: 125, bright: 1785, perc: 0.058, drive: 1.32 } },
+  'the-descending-motif': { name: "The Descending Motif", pools: { peace: 0.7, golden: 0.5, space: 0.7, tense: 0.5, action: 0.3 }, p: { root: 0, mode: 'dorian', bpm: 117, bright: 503, perc: 0.016, drive: 1.07 } },
+  'first-contact': { name: "First Contact", pools: { peace: 0.6, space: 0.8, tense: 0.4, action: 0.4 }, cue: ['alien'], p: { root: 7, mode: 'mixo', bpm: 104, bright: 1655, perc: 0.149, drive: 2.07 } },
+  'weight-of-silence-1': { name: "The Weight of Silence", pools: { peace: 0.5, space: 0.4 }, cue: ['warEnd', 'loss'], p: { root: 4, mode: 'minor', bpm: 125, bright: 1049, perc: 0.035, drive: 1.23 } },
+  'weight-of-silence-2': { name: "The Weight of Silence (II)", pools: { peace: 0.5, space: 0.4 }, cue: ['warEnd', 'loss'], p: { root: 4, mode: 'minor', bpm: 125, bright: 1160, perc: 0.037, drive: 1.26 } },
+  'heros-ascent-1': { name: "The Hero's Ascent", pools: { epic: 1.5, golden: 0.4 }, cue: ['triumph'], p: { root: 4, mode: 'minor', bpm: 134, bright: 2182, perc: 0.078, drive: 1.24 } },
+  'heros-ascent-2': { name: "The Hero's Ascent (II)", pools: { epic: 1.5, golden: 0.4 }, cue: ['triumph'], p: { root: 4, mode: 'minor', bpm: 85, bright: 2182, perc: 0.071, drive: 1.25 } },
+  'fimbulwinters-call': { name: "Fimbulwinter's Call", pools: { tense: 1, action: 1, epic: 0.6 }, cue: ['firstWar'], p: { root: 2, mode: 'major', bpm: 144, bright: 2092, perc: 0.113, drive: 1.87 } },
+  'blood-of-the-north': { name: "Blood of the North", pools: { tense: 0.8, action: 1.2, epic: 1 }, p: { root: 2, mode: 'phryg', bpm: 110, bright: 1901, perc: 0.139, drive: 1.82 } },
+  'the-final-stand': { name: "The Final Stand", pools: { tense: 0.8, action: 1, epic: 1.2 }, p: { root: 0, mode: 'major', bpm: 125, bright: 1828, perc: 0.077, drive: 1.45 } },
+  'half-time-strategy': { name: "Half-Time Strategy", pools: { tense: 2.5 }, p: { root: 5, mode: 'minor', bpm: 144, bright: 1806, perc: 0.126, drive: 1.49, half: 1 } },
+  'half-time-pulse': { name: "Half-Time Pulse", pools: { action: 2.5, epic: 0.5 }, p: { root: 2, mode: 'minor', bpm: 144, bright: 2108, perc: 0.165, drive: 1.81, half: 1 } },
+  'fimbulwinters-call-late': { name: "Fimbulwinter's Call (late)", pools: { tense: 1, action: 1.2, epic: 1 }, late: 1, p: { root: 2, mode: 'minor', bpm: 110, bright: 2016, perc: 0.119, drive: 1.72 } },
+  'frostfield-annihilation': { name: "Frostfield Annihilation", pools: { action: 1, epic: 1.2 }, cue: ['spaceBattle'], after: 'space', p: { root: 2, mode: 'phryg', bpm: 110, bright: 2096, perc: 0.116, drive: 1.97 } },
 };
 const MUS_ERA = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3];   // the ten ages -> four sounds: ancient, gunpowder, modern, the stars
 
@@ -276,18 +298,23 @@ function musPattern(R, pick, kind) {
   return [[-1, 0]];
 }
 
-// peace (and a golden age): a new key, chords, motif, accompaniment and instruments every time
+// a song's style turned into a key: its keynote placed between A2 and G#3, its mode (phrygian peace becomes minor)
+const musKeyOf = (P, calm) => { const mode = calm && P.mode === 'phryg' ? 'minor' : !calm && (P.mode === 'major' || P.mode === 'lydian') ? 'mixo' : P.mode; return { root: 45 + ((P.root - 9 + 12) % 12), sc: MUS_SCALES[mode], minor: !!MUS_MINORISH[mode] }; };
+const musClamp = (x, a, b) => Math.max(a, Math.min(b, x));
+// peace (and a golden age): a new key, chords, motif, accompaniment and instruments every time; since 1.70 in the
+// style of one of the owner's peaceful songs (MUS.prof: its key, mode, speed, brightness, drums)
 function musPeace(add, T, g, golden, R, pick) {
-  const scale = golden ? pick(['major', 'lydian', 'major', 'mixo']) : pick(['major', 'major', 'major', 'mixo', 'lydian', 'dorian', 'minor']);
-  const K = { root: 48 + pick([0, 2, 3, 5, 7, -2, -4]), sc: MUS_SCALES[scale], minor: !!MUS_MINORISH[scale] };
-  const beat = 0.42 + R() * 0.2;
+  const PR = MUS.prof, scale = golden ? pick(['major', 'lydian', 'major', 'mixo']) : pick(['major', 'major', 'major', 'mixo', 'lydian', 'dorian', 'minor']);
+  const K = PR ? musKeyOf(PR, true) : { root: 48 + pick([0, 2, 3, 5, 7, -2, -4]), sc: MUS_SCALES[scale], minor: !!MUS_MINORISH[scale] };
+  const beat = PR ? musClamp(60 / PR.bpm * (0.95 + R() * 0.1), 0.4, 0.68) : 0.42 + R() * 0.2;
+  const drums = PR && PR.perc > 0.1, bright = PR && PR.bright > 1400;
   const leads = [[['voice', 'reed'], ['voice', 'soft'], ['pluck', 0]], [['voice', 'soft'], ['voice', 'str'], ['voice', 'reed'], ['pluck', 0]], [['voice', 'soft'], ['voice', 'str'], ['piano', 0], ['voice', 'reed']], [['bell', 0], ['voice', 'synth'], ['voice', 'choirU'], ['piano', 0]]][g];
   const accs = [['pluck'], ['pluck', 'piano'], ['piano', 'piano', 'pluck'], ['bell', 'piano']][g];
   const sections = pick([['intro', 'A', 'B', 'A'], ['intro', 'A', 'A', 'B'], ['A', 'B', 'C', 'A'], ['intro', 'A', 'B'], ['intro', 'A', 'C', 'B', 'A']]);
   const theme = !golden && R() < 0.12;                 // now and then the theme, turned major, for old times' sake
   let t = T, prevV = null, melA = null;
   const progs = { A: musProg(K, pick([4, 4, 8]), R, pick), B: musProg(K, pick([4, 8]), R, pick, pick([3, 5, 1])), C: musProg(K, 4, R, pick, pick([5, 3])) };
-  const leadA = pick(leads), leadB = R() < 0.5 ? leadA : pick(leads);
+  const leadA = bright && g < 3 ? pick([['voice', 'str'], ['voice', 'horn'], ['voice', 'choirA']]) : pick(leads), leadB = R() < 0.5 ? leadA : pick(leads);
   for (const sec of sections) {
     const bars = sec === 'intro' ? pick([2, 4]) : 8, prog = progs[sec === 'intro' ? 'A' : sec];
     const chords = Array.from({ length: bars }, (_, i) => prog[Math.floor(i * prog.length / Math.max(bars, prog.length)) % prog.length]);
@@ -304,6 +331,10 @@ function musPeace(add, T, g, golden, R, pick) {
         for (const m of notes) accI === 'bell' ? add(tb + bt * beat, 'bell', m + 12, 0.045 * loud, -0.3, 2, 1.2) : add(tb + bt * beat, accI, m + (accI === 'pluck' ? 12 : 0), (bt % 2 === 0 ? 0.08 : 0.06) * loud / (k < 0 ? 1.6 : 1), -0.3, 0);
       }
       if (golden && bar % 4 === 0) add(tb, 'bell', v[2] + 24, 0.05, 0.5, 3.5);
+      if (drums && sec !== 'intro') for (let b = 0; b < 4; b++) {   // a light beat, as in the owner's livelier peaceful songs
+        if (g <= 1) add(tb + b * beat, 'frame', b % 2 ? 0.08 : 0.13, 0.3);
+        else { if (b % 2 === 0) add(tb + b * beat, 'kick', 0.25); add(tb + b * beat + beat / 2, 'hat', 0.03, 0.3); }
+      }
     }
     if (sec !== 'intro') {
       let mel;
@@ -336,10 +367,12 @@ function musBeat(R, pick, g, density) {
 }
 // war: by age, made fresh each time: drums, a driving low part, the men's chant and war cries, horns, chaos
 function musWar(add, T, g, epic, R, pick) {
-  const scale = pick(['minor', 'minor', 'phryg', 'dorian']), K = { root: pick([52, 50, 48, 45, 47]), sc: MUS_SCALES[scale], minor: true };
-  const beat = [0.4, 0.38, 0.36, 0.35][g] + R() * 0.07, parts = epic ? ['intro', 'A', 'B', 'C', 'A', 'B'] : pick([['intro', 'A', 'B', 'C', 'B'], ['intro', 'A', 'B', 'A'], ['intro', 'B', 'C', 'A', 'B']]);
+  const PR = MUS.prof, scale = pick(['minor', 'minor', 'phryg', 'dorian']), K = PR ? Object.assign(musKeyOf(PR, false), { minor: true }) : { root: pick([52, 50, 48, 45, 47]), sc: MUS_SCALES[scale], minor: true };
+  const half = PR && PR.half, beat = PR ? musClamp(60 / PR.bpm * (0.95 + R() * 0.1), 0.34, 0.6) : [0.4, 0.38, 0.36, 0.35][g] + R() * 0.07, parts = epic ? ['intro', 'A', 'B', 'C', 'A', 'B'] : pick([['intro', 'A', 'B', 'C', 'B'], ['intro', 'A', 'B', 'A'], ['intro', 'B', 'C', 'A', 'B']]);
   const progs = { A: musProg(K, pick([2, 4, 4]), R, pick), B: musProg(K, 4, R, pick, pick([0, 5, 3])) };
-  const beats = { A: musBeat(R, pick, g, 0.6 + R() * 0.3), B: musBeat(R, pick, g, 0.8 + R() * 0.3) };
+  const dens = PR ? musClamp((PR.drive - 1.2) * 0.9 + 0.35, 0.3, 1) : 0.7;
+  const beats = { A: musBeat(R, pick, g, dens * (0.8 + R() * 0.3)), B: musBeat(R, pick, g, dens * (1 + R() * 0.3)) };
+  if (half) for (const k of ['A', 'B']) { beats[k].low = [0, pick([10, 11, 6])]; beats[k].mid = [8]; }   // a half-time beat (the owner's "Half-Time" songs)
   const ost = Array.from({ length: 16 }, (_, s) => (s === 0 || R() < 0.45 ? pick([0, 0, 0, 7, 12, 3]) : null));   // the low part's figure
   const chant = musMotif(R, pick, 'bold'), cryAt = pick([[3.5], [3.5, 7.5], [7.5], [1.5, 3.5]]), vow = g >= 2 ? 'choirA' : pick(['choirO', 'choirO', 'choirA']);
   const hornTb = g >= 2 ? pick(['horn', 'synth']) : 'horn';
@@ -392,8 +425,8 @@ function musWar(add, T, g, epic, R, pick) {
 }
 // space: a drifting scale, slow chords that go where they like, far bells; later ages a pulse
 function musSpace(add, T, g, R, pick) {
-  const scale = pick(['lydian', 'dorian', 'major', 'mixo', 'minor']), K = { root: 45 + Math.floor(R() * 10), sc: MUS_SCALES[scale], minor: !!MUS_MINORISH[scale] };
-  const beat = 0.6 + R() * 0.3, bars = pick([10, 12, 14]), prog = musProg(K, pick([4, 6, 8]), R, pick), per = pick([1, 2]);
+  const PR = MUS.prof, scale = pick(['lydian', 'dorian', 'major', 'mixo', 'minor']), K = PR ? musKeyOf(PR, true) : { root: 45 + Math.floor(R() * 10), sc: MUS_SCALES[scale], minor: !!MUS_MINORISH[scale] };
+  const beat = PR ? musClamp(120 / PR.bpm, 0.6, 0.95) : 0.6 + R() * 0.3, bars = pick([10, 12, 14]), prog = musProg(K, pick([4, 6, 8]), R, pick), per = pick([1, 2]);
   const chords = Array.from({ length: bars }, (_, i) => prog[Math.floor(i / per) % prog.length]);
   const mel = musMelody(K, chords, bars, beat, R, pick, { lo: K.root + 14, hi: K.root + 36, base: 9, style: 'sparse', rest: 0.35 });
   const pad = g === 0 ? 'str' : pick(['choirU', 'soft', 'choirU']), pulse = g >= 2 && R() < 0.7, pat = musPattern(R, pick, 'arp');
@@ -450,10 +483,12 @@ function musThemePiece(add, T, g, R) {
 }
 
 // ---------- recording a piece (in the quiet before it plays) ----------
-function musRender(mood, g) {
+function musRender(mood, g, prof) {
   const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   if (!OAC) return Promise.reject(new Error('no offline audio'));
-  const sc = musCompose(mood, g), sr = MUS_CFG.sr, ac = new OAC(2, Math.ceil(sc.len * sr), sr);
+  MUS.prof = prof || null;
+  let sc; try { sc = musCompose(mood, g); } finally { MUS.prof = null; }
+  const sr = MUS_CFG.sr, ac = new OAC(2, Math.ceil(sc.len * sr), sr);
   const { I } = musBand(ac);
   for (const [t, fn, a] of sc.ev) I[fn](t, ...a);
   return new Promise((ok, no) => {
@@ -468,18 +503,22 @@ function musRender(mood, g) {
 }
 
 // ---------- the conductor: what to play, and when ----------
-// the mood: an epic battle, war, a golden age after a long peace, space, or peace
+// the moods: an epic battle; at war, "action" (fighting now) or "tense" (no fighting just now); a golden age after a
+// long peace; space (on another world, or zoomed out to the stars); peace
 function musMood() {
   const t = game.time, foes = game.nations.filter(n => n.alive && n.hostile);
-  if (foes.length || game.raids.length) {
-    let fight = 0;
-    for (const a of game.attacks) fight += a.units || 0;
-    for (const r of game.raids) if (!r.done) fight += r.budget || 0;
+  let fight = 0;
+  for (const a of game.attacks) fight += a.units || 0;
+  for (const r of game.raids) if (!r.done) fight += r.budget || 0;
+  if (foes.length || fight > 0) {
     const army = Math.max(1, totalUnits());
     const huge = fight >= MUS_CFG.epic.min && fight >= MUS_CFG.epic.share * army;
     MUS.epicT = huge ? MUS.epicT + 1 : 0;           // (checked every second)
+    // a battle in space: fighting on another world, once you are in the Space Age (or a missile between worlds: musCue)
+    if (fight > 0 && WORLD && realmEra() >= 7) musCue('spaceBattle');
     if (MUS.epicT >= MUS_CFG.epic.hold) return 'epic';
-    if (foes.length) return 'war';
+    if (fight > 0.5) return 'action';
+    if (foes.length) return 'tense';
   } else MUS.epicT = 0;
   const lastWar = game.nations.reduce((a, n) => Math.max(a, n.peaceP || 0), 0);
   if (t - lastWar >= MUS_CFG.longPeace && game.countries.some(C => C.realm && C.realm.ga > t)) return 'golden';
@@ -487,14 +526,52 @@ function musMood() {
   return 'peace';
 }
 const musCalm = m => m === 'peace' || m === 'golden' || m === 'space' || m === 'theme';
-const musFighting = m => m === 'war' || m === 'epic';
-// one of the owner's songs for this moment, if one hasn't played too lately
-function musTrackFor(mood) {
-  const list = MUS_TRACKS[mood];
-  if (!list) return null;
-  const free = list.filter(k => !(MUS.played[k] > game.time - MUS_CFG.trackRest));
-  return free.length ? musPick(free) : null;
+const musFighting = m => m === 'tense' || m === 'action' || m === 'epic' || m === 'war';
+const musFlags = () => game.mus || (game.mus = {});   // saved with the game: start (the theme played), war (first war), space (a battle in space)
+// the later game: half way through the Industrial age (half its technologies) or any later age (owner: "between a and b")
+function musLate() {
+  const e = realmEra();
+  if (e >= 5) return true;
+  if (e < 4) return false;
+  const four = CFG.techs.filter(t => t.era === 4);
+  return four.filter(t => game.research.done.has(t.id)).length * 2 >= four.length;
 }
+// something happened that has its own song: the first war, a triumph, a war's end, a big loss, aliens, a battle in space
+const MUS_CUE_RANK = { loss: 1, warEnd: 1, triumph: 2, alien: 3, firstWar: 3, spaceBattle: 3 };
+function musCue(kind) {
+  if (kind === 'spaceBattle') { if (musFlags().space) return; musFlags().space = 1; }
+  if (kind === 'alien') { if (musFlags().alien) return; musFlags().alien = 1; }
+  if (!SND.ctx || SND.muted) return;
+  const now = SND.ctx.currentTime, C = MUS.cue;
+  if (C && now - C.t < 120 && MUS_CUE_RANK[C.kind] > MUS_CUE_RANK[kind]) return;
+  MUS.cue = { kind, t: now };
+}
+// a song for this mood: never the one that just played; the ones not heard for a while are likelier
+function musSongFor(mood, peek) {
+  const now = SND.ctx.currentTime, late = musLate(), F = musFlags(), C = MUS.cue && now - MUS.cue.t < 120 ? MUS.cue.kind : null;
+  const ok = (k, S) => k !== MUS.lastId && !MUS.bad[k] && (!S.late || late) && (!S.after || F[S.after]);
+  if (C) { const list = Object.keys(MUS_SONGS).filter(k => (MUS_SONGS[k].cue || []).includes(C) && ok(k, MUS_SONGS[k])); if (list.length) { if (!peek) MUS.cue = null; return musPick(list); } }
+  if (!F.start && musCalm(mood) && ok('stone-resonant-chant', MUS_SONGS['stone-resonant-chant'])) return 'stone-resonant-chant';
+  if (musFighting(mood) && !F.war && ok('fimbulwinters-call', MUS_SONGS['fimbulwinters-call'])) return 'fimbulwinters-call';
+  const pool = mood === 'theme' ? 'peace' : mood, list = [];
+  let sum = 0;
+  for (const k in MUS_SONGS) {
+    const S = MUS_SONGS[k], w0 = (S.pools[pool] || 0);
+    if (!w0 || !ok(k, S)) continue;
+    const ago = MUS.played[k] == null ? 1e9 : now - MUS.played[k], w = w0 * Math.max(0.15, Math.min(2, ago / 900));
+    list.push([k, w]); sum += w;
+  }
+  if (!sum) return null;
+  let r = musRnd() * sum;
+  for (const [k, w] of list) if ((r -= w) <= 0) return k;
+  return list[list.length - 1][0];
+}
+// the style a backup piece is written in: one of the songs of its mood (its key, mode, speed, brightness, drums)
+function musProfileFor(mood) {
+  const pool = mood === 'theme' ? 'peace' : mood, list = Object.keys(MUS_SONGS).filter(k => MUS_SONGS[k].pools[pool]);
+  return list.length ? MUS_SONGS[musPick(list)].p : null;
+}
+const musGenMood = m => (m === 'tense' || m === 'action' ? 'war' : m);
 // on the tap that turns music on: one player for the owner's songs, started (silently) by that tap, so an iPhone lets
 // it play later; each song is fetched only when it plays
 function musUnlock() {
@@ -511,23 +588,31 @@ function musUnlock() {
     document.addEventListener('visibilitychange', () => { if (document.hidden && MUS.cur && MUS.cur.el) el.pause(); else if (!document.hidden && MUS.cur && MUS.cur.el && !SND.muted) el.play().catch(() => {}); });
   } catch (e) { MUS.el = null; }
 }
+// start a piece: one of the owner's songs (through the one player) or a written piece
 function musStart(item) {
-  const c = SND.ctx, now = c.currentTime, lvl = MUS_CFG.level[item.mood] || 0.6;
-  if (item.track) {
-    const el = MUS.el, g = MUS.elGain, v = (document.querySelector('script[src*="game.js"]') || {}).src?.split('?v=')[1] || '1';
-    el.src = `music/${item.track}.m4a?v=${v}`;
-    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(lvl * 0.85, now + 2);
-    const P = MUS.cur = { mood: item.mood, track: item.track, gain: g, el, end: now + 400 };
+  const c = SND.ctx, now = c.currentTime, lvl = MUS_CFG.level[musGenMood(item.mood)] || 0.6;
+  MUS.lastId = item.song || null;
+  if (item.song) {
+    const el = MUS.el, g = MUS.elGain, v = (document.querySelector('script[src*="game.js"]') || {}).src?.split('?v=')[1] || '1', id = item.song;
+    el.src = `music/${id}.m4a?v=${v}`;
+    g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(MUS_CFG.songLevel, now + 1.5);
+    const P = MUS.cur = { mood: item.mood, song: id, gain: g, el, end: now + 400 };
+    const fail = () => { if (MUS.cur !== P) return; MUS.bad[id] = 1; MUS.cur = null; MUS.backupNow = true; MUS.gapUntil = 0; };   // can't be played: a backup piece instead
     el.onloadedmetadata = () => { if (MUS.cur === P && isFinite(el.duration)) P.end = SND.ctx.currentTime + el.duration - el.currentTime; };
     el.onended = () => { if (MUS.cur === P) P.end = 0; };
-    const p = el.play(); if (p && p.catch) p.catch(() => { if (MUS.cur === P) P.end = 0; });
-    MUS.played[item.track] = game.time;
+    el.onerror = fail;
+    const p = el.play(); if (p && p.catch) p.catch(fail);
+    MUS.played[id] = now;
+    if (id === 'stone-resonant-chant') musFlags().start = 1;
+    if (musFighting(item.mood)) musFlags().war = 1;
+    if (MUS.lab) toast('🎵 ' + MUS_SONGS[id].name);
     return;
   }
   const src = c.createBufferSource(), gain = c.createGain();
   src.buffer = item.buf; gain.gain.value = lvl * item.k;
   src.connect(gain); gain.connect(SND.master); src.start(now + 0.05);
-  MUS.cur = { mood: item.mood, src, gain, end: now + item.buf.duration };
+  MUS.cur = { mood: item.mood, gen: 1, src, gain, end: now + item.buf.duration };
+  if (MUS.lab) toast('🎼 Backup music: ' + musGenMood(item.mood));
 }
 function musFadeOut(sec) {
   const P = MUS.cur;
@@ -535,10 +620,16 @@ function musFadeOut(sec) {
   const c = SND.ctx, now = c.currentTime;
   try { P.gain.gain.cancelScheduledValues(now); P.gain.gain.setValueAtTime(P.gain.gain.value, now); P.gain.gain.linearRampToValueAtTime(0, now + sec); } catch (e) {}
   if (P.src) try { P.src.stop(now + sec + 0.05); } catch (e) {}
-  if (P.el) setTimeout(() => { try { P.el.pause(); } catch (e) {} }, sec * 1000 + 100);
+  if (P.el) setTimeout(() => { if (!MUS.cur || MUS.cur.el !== P.el) try { P.el.pause(); } catch (e) {} }, sec * 1000 + 100);
   MUS.cur = null;
 }
 const musGap = r => r[0] + musRnd() * (r[1] - r[0]);
+// write a backup piece in the background, in the style of one of the mood's songs
+function musWrite(mood) {
+  const era = MUS_ERA[Math.min(9, realmEra())];
+  MUS.busy = true;
+  musRender(musGenMood(mood), era, musProfileFor(mood)).then(r => { MUS.busy = false; r.mood = mood; if (!SND.muted) MUS.next = r; }, () => { MUS.busy = false; });
+}
 // called every frame; does its work once a second
 function stepMusic() {
   if (SND.muted || !SND.ctx || document.hidden) return;
@@ -546,45 +637,47 @@ function stepMusic() {
   if (now < MUS.checkAt) return;
   MUS.checkAt = now + 1;
   if (!MUS.seeded) { MUS.seeded = true; MUS.rs = (Date.now() ^ 0x5bd1e995) >>> 0 || 1; }
-  const mood = musMood(), era = MUS_ERA[Math.min(9, realmEra())];
+  const mood = musMood();
   if (mood !== MUS.mood) { MUS.mood = mood; MUS.since = now; }
-  const P = MUS.cur;
-  if (musCalm(mood) && now - MUS.since > 8) MUS.last = MUS.last && musFighting(MUS.last) ? null : MUS.last;
-  if (P && now >= P.end) { MUS.cur = null; MUS.gapUntil = now + musGap(MUS_CFG.gap); }
-  if (MUS.gapUntil > 1e8 && !P) MUS.gapUntil = now + musGap(MUS_CFG.gap);   // after a piece played from the lab
-  else if (P && P.lab) return;                     // chosen in the lab: it plays to the end
+  const P = MUS.cur, cue = MUS.cue && now - MUS.cue.t < 120;
+  if (P && now >= P.end) {                        // a piece ended: a quiet gap, sometimes a longer one with a backup piece in it
+    MUS.cur = null;
+    if (P.song && !musFighting(mood) && musRnd() < MUS_CFG.fillChance) { MUS.fill = true; MUS.gapUntil = now + musGap(MUS_CFG.fillGap); }
+    else MUS.gapUntil = now + musGap(MUS_CFG.gap);
+  } else if (P && P.lab) return;                   // chosen in the lab: it plays to the end
   else if (P) {
-    // the mood changed under the piece: war breaks out, or the war is over, or a battle grows huge
-    const wrong = (musFighting(mood) && musCalm(P.mood)) || (musCalm(mood) && musFighting(P.mood) && now - MUS.since > 8) || (mood === 'epic' && P.mood === 'war' && musTrackFor('epic'));
-    if (wrong) { musFadeOut(MUS_CFG.fade); MUS.gapUntil = now + MUS_CFG.fade + (musFighting(mood) ? musGap(MUS_CFG.warGap) : musGap(MUS_CFG.gap)); MUS.next = null; }
+    // the mood changed under the piece: war breaks out, the war is over, a battle grows huge, aliens, a battle in space
+    const urgent = cue && (MUS.cue.kind === 'alien' || MUS.cue.kind === 'spaceBattle') && P.song !== 'first-contact' && P.song !== 'frostfield-annihilation';
+    const wrong = (musFighting(mood) && musCalm(P.mood)) || (musCalm(mood) && musFighting(P.mood) && now - MUS.since > 8) || (mood === 'epic' && P.gen) || urgent;
+    if (wrong) { musFadeOut(MUS_CFG.fade); MUS.gapUntil = now + MUS_CFG.fade + (musFighting(mood) || cue ? musGap(MUS_CFG.warGap) : musGap(MUS_CFG.gap)); MUS.next = null; MUS.fill = false; }
     return;
   }
-  // nothing playing: a war that has just broken out doesn't wait for the end of a quiet gap
-  if (musFighting(mood) && !musFighting(MUS.last) && MUS.gapUntil > now + 6) MUS.gapUntil = now + musGap(MUS_CFG.warGap);
-  const want = MUS.first && musCalm(mood) ? 'theme' : mood;
-  if (MUS.next && (MUS.next.mood !== want || MUS.next.g !== era)) MUS.next = null;   // written for another mood or age
-  if (!MUS.next && !MUS.busy) {
-    const tr = (mood === 'epic' || mood === 'golden') && !MUS.first ? musTrackFor(mood) : null;
-    if (tr && MUS.el) MUS.next = { mood, g: era, track: tr };
-    else {
-      MUS.busy = true;
-      musRender(want, era).then(r => { MUS.busy = false; if (!SND.muted) MUS.next = r; }, () => { MUS.busy = false; MUS.gapUntil = now + 30; });
-    }
-  }
-  if (MUS.next && now >= MUS.gapUntil) {
-    const it = MUS.next; MUS.next = null; MUS.first = false; MUS.last = it.mood;
+  // nothing playing: a war that has just broken out (or a moment with its own song) doesn't wait for a long gap
+  if ((musFighting(mood) && !musFighting(MUS.lastMood)) || cue) MUS.gapUntil = Math.min(MUS.gapUntil, now + musGap(MUS_CFG.warGap));
+  if (MUS.next && musGenMood(MUS.next.mood) !== musGenMood(mood)) MUS.next = null;   // written for another mood
+  // a backup piece: in a long gap, when a song can't be played, or when only the song just heard would fit
+  let song = null;
+  if (!MUS.fill && !MUS.backupNow) { song = musSongFor(mood, true); if (!song) MUS.backupNow = true; }
+  if ((MUS.fill || MUS.backupNow) && !MUS.next && !MUS.busy) musWrite(mood);
+  if (now < MUS.gapUntil) return;
+  if (song) { song = musSongFor(mood) || song; MUS.lastMood = mood; musStart({ mood, song }); return; }
+  if (MUS.next) {
+    const it = MUS.next; MUS.next = null; MUS.fill = false; MUS.backupNow = false; MUS.lastMood = mood;
     musStart(it);
   }
 }
-// the Music lab: play a mood now (the age's sound chosen in the lab, else your age's); the owner's songs for epic and golden
-function musPlayNow(mood, track) {
+// the Music lab: a song or a backup piece now (the speaker turns on by itself); it plays to the end
+function musPlayNow(kind, arg) {
   if (SND.muted) toggleMute(false);
   if (!SND.ctx) return;
-  musFadeOut(0.4); MUS.next = null; MUS.first = false;
-  const g = MUS.labG != null ? MUS.labG : MUS_ERA[Math.min(9, realmEra())], go = it => { MUS.gapUntil = 1e9; MUS.last = it.mood; musStart(it); if (MUS.cur) MUS.cur.lab = true; };
-  if (track) { const k = musPick(MUS_TRACKS[mood]); return go({ mood, g, track: k }); }
-  toast('Writing the music…');
-  MUS.busy = true; musRender(mood, g).then(it => { MUS.busy = false; go(it); }, () => { MUS.busy = false; toast('This browser cannot make the music.'); });
+  musFadeOut(0.4); MUS.next = null; MUS.lab = true;
+  const go = it => { MUS.gapUntil = 1e9; MUS.lastMood = it.mood; musStart(it); if (MUS.cur) MUS.cur.lab = true; };
+  if (kind === 'song') return go({ mood: arg.mood || 'peace', song: arg.id });
+  if (kind === 'mood') { const s = musSongFor(arg); return s ? go({ mood: arg, song: s }) : toast('No song of that kind can play just now (not the one just heard).'); }
+  if (kind === 'cue') { MUS.cue = { kind: arg, t: SND.ctx.currentTime }; const s = musSongFor('peace'); return s ? go({ mood: arg === 'spaceBattle' ? 'action' : 'peace', song: s }) : toast('That song just played.'); }
+  toast('Writing the backup music…');
+  const g = MUS.labG != null ? MUS.labG : MUS_ERA[Math.min(9, realmEra())];
+  MUS.busy = true; musRender(musGenMood(arg), g, musProfileFor(arg)).then(it => { MUS.busy = false; it.mood = arg; go(it); }, () => { MUS.busy = false; toast('This browser cannot make the music.'); });
 }
 // the speaker button: music on or off (it starts off every time the game is opened)
 function musMute(off) {

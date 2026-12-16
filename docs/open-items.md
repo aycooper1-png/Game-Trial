@@ -211,6 +211,11 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   notice and the gold Build button say so). The card pictures were composed from the game's own sprites (not painted).
 - People bar (v70): the note under the bar (`.bar-note`) is always two lines tall and `#people-rate` at most two, so the bottom panel no longer jumps up and down as "stores last…" / hunger notes come and go (owner, 2026-12-01).
 - Top bar (v83): from 1281 to 1560 px the rates beside the labels may be cut short with "…" (nothing overlaps any more). Checked in Chrome at phone, tablet and desktop sizes, not on a real iPhone.
+- **Music (1.70):** the owner's songs play by mood and moment; the backup music follows each song's measured style
+  (key, mode, speed, brightness, drums; measured by the AI, not heard). The music folder is about 63 MB; each song is
+  fetched only when it plays (about 3.5 MB). The tense / action split, the later game (half the Industrial age), the
+  long-gap backup (about one song in three) and the moments' songs (triumph, war's end, lost territory) are the AI's.
+  Whether the backup music becomes songs of its own waits on the owner. Not tried on a real iPhone.
 - **Music (1.69):** placeholder music made by the game; no AI has heard it (checked by its notes, loudness and timings);
   not tried on a real iPhone (the first tap on the speaker unlocks it; the owner's songs play through one player started
   by that tap). Writing a piece takes about a third of its length here, in the quiet gap before it; on an old phone it

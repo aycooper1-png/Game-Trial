@@ -518,6 +518,7 @@ function fireIPBM(tx, ty) {
   for (const r in cost) C.res[r] -= cost[r];
   S.b.ready = game.time + CFG.weapons.missile.reload * 4;
   const T = WORLDS[S.w === 0 ? WORLD : S.w].trip * IPBM.trip + 8;
+  typeof musCue === 'function' && musCue('spaceBattle');
   game.ipbms.push({ at: game.time, from: S.w, to: WORLD, tx: tx + 0.5, ty: ty + 0.5, t: 0, T, nuke, fx: S.b.i });
   toast(`Interplanetary missile launched from ${WORLDS[S.w].short === 'Home' ? 'home' : WORLDS[S.w].name}: ${Math.round(T)} s to impact.`);
   setAiming(false);

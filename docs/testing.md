@@ -335,7 +335,11 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     and to hire troops). It runs about 5 minutes: the imports are carried by a few slow haulers.
   - Multiplayer: `r7mp` (run as `node r7mp.mjs coop`), `r12riv` (Rivals: the second player's farms, research,
     expansion, wars, losing land, trades, reload). `r7mp2` needs a real internet connection and fails offline.
-  - Music (1.69): `r169music` (~10 min: starts off, no effects fetched, the button says Music on, every mood in every
+  - Music (1.70): `r170music` (~5 min: starts off; the theme first in a new world and playing; the 19 songs served; each
+    mood's songs; no repeat in 1,800 picks; later-game songs; the first war, triumph, war's end, loss, aliens (once), a
+    battle in space and Frostfield joining the battles; no song fits → backup; backup music in six songs' styles; a song
+    that can't load → backup; the marks saved; Music off). It replaced `r169music` (removed), described next:
+  - Music (1.69, removed in 1.70): `r169music` (~10 min: starts off, no effects fetched, the button says Music on, every mood in every
     age written and recorded without long silence (and how long that takes), the conductor's moods (peace, war, an epic
     battle after 20 s, space zoomed out, a golden age after a long peace but not after a recent war), the owner's five
     songs served and one playing through the player, Music off stops it). `node r169music.mjs 8765 wav` also saves each
