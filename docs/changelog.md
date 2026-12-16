@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.68 (v133, 2026-12-15): the hydrogen bomb
+- A new technology, Thermonuclear Weapons (after Nuclear Weapons and Computing): a hydrogen bomb ten times a nuke, in
+  area and in killing, from silos, bombers and interplanetary missiles (Command → 🎯 Strike); it weighs as three nukes on
+  your reputation; a new blast: a white flash, shockwaves and a towering mushroom cloud.
+
 ## 1.67 (v132, 2026-12-15): rocket fixes
 - Rockets land on any open launch pad or landing pad, and wait in orbit when none is free; idle reusable rockets go back
   to a rocket factory for storage and are refitted there; factories build the best model you can afford; the big settler

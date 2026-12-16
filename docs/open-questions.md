@@ -5,6 +5,13 @@ answer and nothing waits on them unseen. **When the owner answers one, record th
 (and the digest in `CLAUDE.md`, section 4 when it is a standing rule) and take it off this list.** When you ask the
 owner something that stays unanswered at the end of a round, add it here.
 
+## The nations and nuclear weapons (asked 2026-12-15, after 1.68)
+The owner wants the nations to get nukes and hydrogen bombs "eventually", "the same as any regular player" (decisions:
+"The hydrogen bomb", item 4). Asked before building: (1) which nations and difficulties (only Hard and Murder? the dumb
+nations never? Peaceful never?); (2) at whom (only a nation at war with them; you, each other, both?); (3) how often (a
+limit, a reload, only when losing badly?); (4) any warning first (a threat by courier, a notice that a nation has the
+bomb?); (5) whether nukes should also sour every nation's opinion of whoever uses them (today only the victim is angered).
+
 ## The next big projects (asked 2026-12-01)
 
 The owner chose the next projects: (1) the technologies (the yellow ones on the tech tree), (2) the aliens in the game,

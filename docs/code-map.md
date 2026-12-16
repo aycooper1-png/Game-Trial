@@ -314,6 +314,11 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **Round 26:**
   - *Peace* (item 3; v82 below): `setWar('P', n, false)` sets `n.peaceP` (time of peace) and calls `callOff(n)` (every attack on
     that nation done with `calledOff`; armies marching to it re-routed home; `endAttack` gives one "called off" toast).
+    1.68 hydrogen bomb: `CFG.hbomb {radius 35, damage 400, kill 10, cost}`, tech `hbomb`; `game.warhead === 'hbomb'`
+    (`setWarhead`, an MP order); `fireMissile` / `sendBomber` (`B.hb`) / `fireIPBM` pass `nuke: 'h'` to `explode`, which
+    uses `CFG.hbomb`, adds `styleAdd('hnukes')` (`aggression()` +6 each, so with `nukes` = 3 nukes; the aliens see 1)
+    and a blast `{hb: 1, life: 5}` drawn by `drawHBomb` (js/31); `nukeFallout` burns out the whole radius and kills ×10
+    (cap 0.98). The nations never fire nuclear weapons (owner's item 4 pending).
     Missiles, bombers and interplanetary missiles carry `at` (launch time); `explode` / `nukeFallout(x, y, R, m)` don't
     `provoke` when `firedBeforePeace(m, who)`. `quietClaim` (counter, before `claim`): land handed over (`handOver`,
     total surrender in `doSurrender`) no longer calls `provoke` (it used to restart the war at once: a real bug).

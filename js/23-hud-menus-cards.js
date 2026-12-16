@@ -14,7 +14,7 @@ const costHtml = (cost, C) => Object.entries(cost).map(([r, n]) =>
 // settings that are orders too (in co-op the second player's choice has to reach the host's game)
 function setAutoDefend(on) { game.autoDefend = !!on; }
 function setRecruit(on) { game.recruit = !!on; }
-function setWarhead(k) { game.warhead = k === 'nuke' ? 'nuke' : 'conventional'; }
+function setWarhead(k) { game.warhead = k === 'nuke' || k === 'hbomb' ? k : 'conventional'; }
 // a docked reusable rocket drops its run: its load back into the territory's stock, the plan forgotten
 function shuttleUnload(sh, C) {
   if (C) for (const r in sh.cargo || {}) if (sh.cargo[r] > 0) C.res[r] = (C.res[r] || 0) + sh.cargo[r];
@@ -350,7 +350,9 @@ function updateCmdMenu() {
   $('btn-strike').hidden = !canFire && !canBomb; $('btn-strike').classList.toggle('on', !!game.aiming || bombing);
   $('warhead-row').hidden = true;                  // (the warhead is chosen with Strike)
   document.querySelectorAll('[data-warhead]').forEach(b => b.classList.toggle('on', game.warhead === b.dataset.warhead));
-  $('warhead-cost').textContent = game.warhead === 'nuke' ? Object.entries(CFG.nuke.cost).map(([r, n]) => `${n} ${r}`).join(' · ') : '';
+  const wc = game.warhead === 'hbomb' ? CFG.hbomb.cost : game.warhead === 'nuke' ? CFG.nuke.cost : null;
+  $('warhead-cost').textContent = wc ? Object.entries(wc).map(([r, n]) => `${n} ${r}`).join(' · ') : '';
+  const hbb = document.querySelector('[data-warhead="hbomb"]'); if (hbb) hbb.hidden = !game.research.done.has('hbomb');   // (1.68)
   const ws = WORLDS.filter(P => P.id === WORLD || worldsWithYou().includes(P) || game.colonyShips.some(s => s.w === P.id));
   $('world-row').hidden = ws.length < 2;
   const wb = $('world-buttons'), wkey = ws.map(P => P.id).join(',') + ':' + WORLD;
@@ -470,7 +472,10 @@ function strikeChoice() {
   const opts = [];
   if (silo) opts.push({ label: '🚀 Missile', act: () => { setWarhead('conventional'); setAiming(true); } });
   if (nukes) opts.push({ label: `☢ Nuclear missile · ${Object.entries(CFG.nuke.cost).map(([r, n]) => `${n} ${r}`).join(', ')}`, cls: 'danger', act: () => { setWarhead('nuke'); setAiming(true); } });
-  if (bomb) opts.push({ label: '✈ Nuclear bomber', cls: 'danger', act: () => setBombing(true) });
+  const hb = game.research.done.has('hbomb'), hbc = Object.entries(CFG.hbomb.cost).map(([r, n]) => `${n} ${r}`).join(', ');   // (1.68) the hydrogen bomb
+  if (hb && silo) opts.push({ label: `☢☢ Hydrogen bomb · ${hbc}`, cls: 'danger', act: () => { setWarhead('hbomb'); setAiming(true); } });
+  if (bomb) opts.push({ label: '✈ Nuclear bomber', cls: 'danger', act: () => { setWarhead('nuke'); setBombing(true); } });
+  if (bomb && hb) opts.push({ label: '✈ Hydrogen bomber', cls: 'danger', act: () => { setWarhead('hbomb'); setBombing(true); } });
   if (!opts.length) return toast('Nothing to strike with yet: build a missile silo.');
   if (opts.length === 1) return opts[0].act();
   showModal(`<div class="md-title">🎯 Strike</div><div class="md-body">Choose what to strike with, then ${say('click', 'tap')} the target.</div>`, [...opts, { label: 'Cancel', act: () => {} }]);

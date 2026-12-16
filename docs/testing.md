@@ -173,6 +173,9 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     the bug report's text and its GitHub address).
   - v95: `r61wallsave` (two fortresses and a wall: saved, still there after reopening twice). `check.mjs` now also checks
     that the save holds walls, roads, buildings, links, haulers, nations and the haze (each by name).
+  - 1.68: `r168hbomb.mjs` (War lab, ~2 min: the tech's place, the Strike menu's hydrogen choices, radius 35, ground burnt
+    out (≈ 4.5× a nuke's tiles), people killed, counted as 3 nukes for play style and 1 for the aliens, a silo paying 60
+    uranium, a hydrogen bomber; screenshot /tmp/r168hb.png).
   - 1.67: `r167rockets.mjs` (fresh map, ~3 min: a Moon colony with only a launch pad gets its rocket; a second waits in
     orbit and lands when a landing pad goes up; an idle rocket is stored at a Moon factory and refitted one model; the
     factory card lists it; `fabMk` best / lower / wait; settler numbers; 75 s; no station round the Moon, one round Aries;

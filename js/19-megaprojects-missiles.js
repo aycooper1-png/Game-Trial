@@ -420,12 +420,15 @@ function sendBomber(tx, ty) {
   const A = bomberAirports().sort((p, q) => tileDist(p.i, tx, ty) - tileDist(q.i, tx, ty))[0];
   if (!A) return toast('Bombers fly from an airport: build one first');
   if (tileDist(A.i, tx, ty) > BOMBER.range) return toast(`Too far: bombers reach ${BOMBER.range} tiles from an airport`);
-  const C = countryAt(A.i), miss = missingFor(BOMBER.cost, C);
-  if (miss) return toast(`A nuclear bomber sortie costs ${costText(BOMBER.cost)}: ${C.short} is short of ${miss}`);
-  for (const r in BOMBER.cost) C.res[r] -= BOMBER.cost[r];
+  // (1.68) with the hydrogen warhead chosen, the bomber carries a hydrogen bomb: the difference in price on top
+  const hb = game.warhead === 'hbomb' && game.research.done.has('hbomb');
+  const cost = hb ? addCost(BOMBER.cost, Object.fromEntries(Object.entries(CFG.hbomb.cost).map(([r, n]) => [r, Math.max(0, n - (CFG.nuke.cost[r] || 0))]))) : BOMBER.cost;
+  const C = countryAt(A.i), miss = missingFor(cost, C);
+  if (miss) return toast(`A ${hb ? 'hydrogen' : 'nuclear'} bomber sortie costs ${costText(cost)}: ${C.short} is short of ${miss}`);
+  for (const r in cost) C.res[r] -= cost[r];
   const [x0, y0] = tileCenter(A.i);
-  game.bombers.push({ at: game.time, x0, y0, x1: tx + 0.5, y1: ty + 0.5, d: 0, len: Math.hypot(tx + 0.5 - x0, ty + 0.5 - y0), back: false, hit: 0, w: WORLD, home: A.i });
-  toast('A nuclear bomber takes off. Air defenses along its way may bring it down.');
+  game.bombers.push({ at: game.time, x0, y0, x1: tx + 0.5, y1: ty + 0.5, d: 0, len: Math.hypot(tx + 0.5 - x0, ty + 0.5 - y0), back: false, hit: 0, w: WORLD, home: A.i, ...(hb ? { hb: 1 } : {}) });
+  toast(`A ${hb ? 'hydrogen' : 'nuclear'} bomber takes off. Air defenses along its way may bring it down.`);
   setBombing(false);
 }
 // how dangerous the sky over a point is for a bomber: enemy air defenses, forts' flak, and their fighters (if they can fly)
@@ -455,7 +458,7 @@ function stepBombers(dt) {
       if (p > 0) { B.flak = game.time; if (Math.random() < p) { B.down = true; game.blasts.push({ x, y, t: 0, R: 1.2, life: 1.2, big: false, seed: (x * 13 + y * 7) | 0 }); floatText(x, y - 2, 'Bomber shot down', '#ff7a6b'); continue; } }
     }
     if (!B.back && B.d >= B.len) {                 // over the target: the bomb goes
-      explode(B.x1, B.y1, { w: 'missile', nuke: true, ai: -1, at: B.at });
+      explode(B.x1, B.y1, { w: 'missile', nuke: B.hb ? 'h' : true, ai: -1, at: B.at });
       B.back = true; B.d = 0;
       [B.x0, B.y0, B.x1, B.y1] = [B.x1, B.y1, B.x0, B.y0];
     } else if (B.back && B.d >= B.len) B.done = true;   // home again
@@ -507,10 +510,11 @@ function fireIPBM(tx, ty) {
   if (needsComputer('An interplanetary missile')) return;
   const S = ipbmSilos().find(o => (o.b.ready || 0) <= game.time);
   if (!S) return toast(ipbmSilos().length ? 'Every silo on your other worlds is reloading' : 'No missile silo on your other worlds');
-  const nuke = game.warhead === 'nuke' && game.research.done.has('nukes');
-  const cost = addCost(nuke ? CFG.nuke.cost : CFG.weapons.missile.cost, IPBM.extra);
+  const hb = game.warhead === 'hbomb' && game.research.done.has('hbomb');   // (1.68)
+  const nuke = hb ? 'h' : game.warhead === 'nuke' && game.research.done.has('nukes');
+  const cost = addCost(hb ? CFG.hbomb.cost : nuke ? CFG.nuke.cost : CFG.weapons.missile.cost, IPBM.extra);
   const C = onWorld(S.w, () => countryAt(S.b.i)), miss = C && missingFor(cost, C);
-  if (!C || miss) return toast(`An interplanetary ${nuke ? 'nuclear ' : ''}missile costs ${costText(cost)}${C ? `: ${C.short} is short of ${miss}` : ''}`);
+  if (!C || miss) return toast(`An interplanetary ${hb ? 'hydrogen ' : nuke ? 'nuclear ' : ''}missile costs ${costText(cost)}${C ? `: ${C.short} is short of ${miss}` : ''}`);
   for (const r in cost) C.res[r] -= cost[r];
   S.b.ready = game.time + CFG.weapons.missile.reload * 4;
   const T = WORLDS[S.w === 0 ? WORLD : S.w].trip * IPBM.trip + 8;

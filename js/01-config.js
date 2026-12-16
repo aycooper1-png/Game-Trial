@@ -276,6 +276,7 @@ const CFG = {
     { id: 'iceharvest',  name: 'Ice Harvesting',    era: 7, uses: ['iron', 'stone'], tags: ['econ'],  req: ['spaceflight'] },   // v97 (owner: "use your discretion for creating the tech")
     { id: 'waterloop',   name: 'Closed-loop Water Recycling', era: 7, uses: ['iron', 'chips'], tags: ['econ'], req: ['domes'] },   // v97: the yellow design, now built
     { id: 'terraform',   name: 'Terraforming',      era: 8, uses: ['uranium', 'iron'], tags: ['econ'], req: ['domes', 'fission', 'reusable'] },
+    { id: 'hbomb',       name: 'Thermonuclear Weapons', era: 7, uses: ['uranium', 'oil'], tags: ['mil'], req: ['nukes', 'computing'] },
     { id: 'bombers',     name: 'Strategic Bombers', era: 7, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['nukes', 'flight'] },
     { id: 'ipbm',        name: 'Interplanetary Missiles', era: 8, uses: ['uranium', 'oil'], tags: ['mil'], req: ['nukes', 'reusable'] },
     { id: 'casimir',     name: 'The Casimir Effect', era: 9, uses: ['uranium', 'chips'], tags: ['trans', 'econ'], req: ['qca', 'reusable'], costMult: 4 },
@@ -326,6 +327,7 @@ const CFG = {
     iceharvest:   { note: 'Ice melters: drinking water from the polar ice, on any world' },
     waterloop:    { note: 'Water recyclers: each one reclaims 95% of the water 200 people use on a dry world' },
     terraform:    { note: 'Terraformers slowly turn another world\'s land green and breathable' },
+    hbomb:        { note: 'Hydrogen bombs: a third warhead for your silos, bombers and interplanetary missiles, ten times a nuclear one (Command → 🎯 Strike)' },
     bombers:      { note: 'Nuclear bombers fly from your airports (Command → Bomber): ruinously expensive, and easy prey for air defenses' },
     ipbm:         { note: 'Missile silos can strike other worlds: aim from the world you want to hit' },
     dyson:        { note: 'A launch pad at home builds the Dyson swarm round the sun, a rocketload at a time; once it is up, Dyson receivers on any world pour out power' },
@@ -418,6 +420,9 @@ const CFG = {
   reach: { base: 14, horses: 14, automobile: 30, flight: 25, armor: 10 },
   // a nuclear warhead on one of your missiles: Command → Strike → Nuclear missile
   nuke: { radius: 11, damage: 40, cost: { uranium: 25, iron: 60, oil: 10 } },
+  // (1.68, owner: "a nuclear bomb × 10" in damage, "c": ten times the area and ten times the killing) a hydrogen bomb:
+  // radius 35 (about ten times the area), damage 400, the whole blast burnt out; its price is the AI's (2.5x a nuke)
+  hbomb: { radius: 35, damage: 400, kill: 10, cost: { uranium: 60, iron: 150, oil: 25, chips: 10 } },
   // AI personalities: each nation draws one (with a little random variation) so every game plays differently.
   personalities: [
     { id: 'warlord',  name: 'Warlord',      aggression: 0.12, military: 0.35, raidEvery: 16, raidShare: 0.5, expand: 0.04, research: 0.8, defense: 1.0, prefer: 'mil' },

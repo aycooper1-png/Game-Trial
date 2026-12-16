@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.68', '2026-12-15', 'Meet the hydrogen bomb: ten times a nuke, one blinding flash and a cloud that swallows the sky. Use with care (the neighbours will talk).', 133],
   ['1.67', '2026-12-15', 'Rockets got smarter: they land on any free pad (or circle until one opens), rest and get upgraded at the factory, and a rocket you fly to the Moon can found a whole colony.', 132],
   ['1.66.1', '2026-12-15', 'Big fleets get a tune-up: porters find their way and their next job a little quicker.', 131],
   ['1.66', '2026-12-15', 'The nations have been studying your games. On Hard and Murder they play like the best of you: richer land, smarter forts, bigger armies. Good luck.', 130],

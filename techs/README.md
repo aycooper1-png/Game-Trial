@@ -72,6 +72,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 
 ### Era 8 · Space Age
 - Technocracy [BRAINSTORM] (Society and government) · needs Computing, Republic
+- Thermonuclear Weapons [IN GAME] (Economy and industry) · needs Nuclear Weapons, Computing
 - Strategic Bombers [IN GAME] (Military) · needs Nuclear Weapons, Flight
 - Mass Central Computation [IN GAME] (Science and computing) · needs Computing, Spaceflight
 - Weather Satellites [IN GAME] (Space and the stars) · needs Spaceflight, Meteorology
@@ -913,6 +914,11 @@ Real basis: The space station's water system recovers about 98% of its water, ur
 Pictures:
 - A desert outpost with its water reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_ground.jpg): Orange sand dunes under a hazy pale sky with a bright sun. A sealed white habitat stands on the sand beside a row of tall silver tanks joined by pipes, and a low building with condensers. A single green plant shows behind a window. Heat shimmer above the dunes.
 - In the game: a desert settlement and its reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_game.jpg): The zoomed-in map from above on desert tiles: a settlement of roofs and, beside it, three round silver tank tops joined by pipes, labelled "Water reclaimer". A small "people 220 / 220" label sits under the settlement.
+
+### Thermonuclear Weapons [IN GAME]
+Space Age era · Economy and industry · needs Nuclear Weapons, Computing
+
+Does: Hydrogen bombs: a third warhead for your silos, bombers and interplanetary missiles, ten times a nuclear one (Command → 🎯 Strike)
 
 ### Strategic Bombers [IN GAME]
 Space Age era · Military · needs Nuclear Weapons, Flight

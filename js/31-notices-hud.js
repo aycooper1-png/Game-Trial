@@ -345,6 +345,77 @@ function updateHover() {
   tip.style.display = 'none';
 }
 const WEAPON_RING = { shell: 'rgba(255,170,70,0.9)', missile: 'rgba(255,122,107,0.85)' };
+// (1.68, owner: "more intense and more imposing") a hydrogen bomb: a white flash over the whole screen, two shockwaves
+// racing out, a white-hot fireball, the burnt land glowing, embers flung out, and a towering mushroom cloud: a fiery
+// stem with a condensation collar, a rolling cap lit from inside, and a pale ice cap above it early on
+function drawHBomb(b, sx, sy, r0) {
+  const t = b.t, fade = 1 - t, seed = b.seed || 1, P = (j, k) => hash2(seed, j, k);
+  const puff = (x, y, r, col) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); };
+  if (t < 0.1) {                                    // the flash, over the whole screen (half a second)
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = `rgba(255,253,240,${0.92 * (1 - t / 0.1)})`; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height); ctx.restore();
+  }
+  // the land at ground zero, burning (fire adds light: 'lighter'), then a scorched ring
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  let g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r0 * 1.2), gl = Math.max(0, 1 - t * 1.4);
+  g.addColorStop(0, `rgba(255,170,70,${0.8 * gl})`); g.addColorStop(0.5, `rgba(220,60,20,${0.5 * gl})`); g.addColorStop(1, 'rgba(120,20,5,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, sy, r0 * 1.2, r0 * 0.78, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.beginPath(); ctx.ellipse(sx, sy, r0, r0 * 0.65, 0, 0, Math.PI * 2);
+  ctx.strokeStyle = `rgba(30,20,15,${0.35 * Math.min(1, t * 3) * fade})`; ctx.lineWidth = Math.max(2, r0 * 0.12); ctx.stroke();
+  // two shockwaves: a white condensation ring and the dark pressure front behind it
+  for (const [k, col, w] of [[1, '255,255,255', 0.08], [0.86, '45,30,28', 0.05]]) {
+    const rr = r0 * (0.2 + 2.4 * Math.pow(t, 0.5)) * k, a = Math.max(0, 0.8 * (1 - t * 1.3));
+    if (a <= 0) continue;
+    ctx.beginPath(); ctx.ellipse(sx, sy, rr, rr * 0.62, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${col},${a})`; ctx.lineWidth = Math.max(2, r0 * w * (1 - t * 0.5)); ctx.stroke();
+  }
+  // the base surge: a ring of dust rolling out along the ground
+  const rise = Math.min(1, t * 1.3), show = Math.min(1, t * 6), hgt = r0 * 2.7 * rise, top = sy - hgt;
+  for (let j = 0; j < 16; j++) {
+    const a = (j / 16) * Math.PI * 2 + P(j, 71), d = r0 * (0.35 + 0.75 * rise) * (0.85 + P(j, 72) * 0.3);
+    puff(sx + Math.cos(a) * d, sy + Math.sin(a) * d * 0.6, r0 * (0.14 + 0.1 * rise), `rgba(${120 + j * 3},${100 + j * 2},${88 + j * 2},${0.55 * show * (1 - t * 0.7)})`);
+  }
+  // the stem: billows rising, fire at the foot
+  const sw0 = r0 * 0.3, cap = r0 * 0.95 * (0.4 + 0.8 * rise), sw1 = cap * 0.24;
+  for (let j = 0; j < 14; j++) {
+    const u = j / 13, y = sy - hgt * u, w = sw0 + (sw1 - sw0) * Math.sqrt(u), jx = (P(j, 81) - 0.5) * w * 0.5;
+    const hot = Math.max(0, 1 - u * 1.8) * Math.max(0, 1 - t * 1.2);
+    puff(sx + jx, y, w * (0.8 + P(j, 82) * 0.3), `rgba(${Math.round(110 + 145 * hot)},${Math.round(90 + 60 * hot)},${Math.round(80 - 20 * hot)},${0.88 * show * (1 - t * 0.45)})`);
+  }
+  const cy = sy - hgt * 0.5;                        // a condensation collar round the stem
+  if (rise > 0.35) { ctx.beginPath(); ctx.ellipse(sx, cy, sw1 * 2.6, sw1 * 0.6, 0, 0, Math.PI * 2); ctx.strokeStyle = `rgba(245,245,240,${0.75 * Math.max(0, 1 - t * 1.3)})`; ctx.lineWidth = Math.max(2, sw1 * 0.4); ctx.stroke(); }
+  // the cap: a rolling ring of billows, dark below, lit from inside early, with a pale ice cap riding on top
+  const capA = 0.92 * Math.min(1, rise * 2) * (1 - t * 0.5), inner = Math.max(0, 1 - t * 1.6);
+  ctx.beginPath(); ctx.ellipse(sx, top + cap * 0.22, cap * 1.08, cap * 0.4, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(62,44,40,${capA})`; ctx.fill();
+  for (let ring = 0; ring < 3; ring++) {
+    const n = 12 - ring * 3, rw = cap * (1 - ring * 0.28), ry = top - cap * ring * 0.2;
+    for (let j = 0; j < n; j++) {
+      const a = (j / n) * Math.PI * 2 + P(j + ring * 20, 83), px = sx + Math.cos(a) * rw * 0.82, py = ry + Math.sin(a) * rw * 0.3;
+      const lit = Math.sin(a) < 0 ? 1 : 0.55;       // the far side lit, the near side in shadow
+      puff(px, py, rw * (0.3 + P(j + ring * 20, 84) * 0.1), `rgba(${Math.round((150 + 70 * inner) * lit)},${Math.round((118 + 30 * inner) * lit)},${Math.round(100 * lit)},${capA})`);
+    }
+  }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';   // the fire still burning in its heart
+  g = ctx.createRadialGradient(sx, top, 0, sx, top, cap * 0.8);
+  g.addColorStop(0, `rgba(255,150,60,${0.7 * inner * Math.min(1, rise * 2)})`); g.addColorStop(1, 'rgba(255,80,20,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(sx, top, cap * 0.8, cap * 0.45, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  if (t < 0.45 && rise > 0.2) { ctx.beginPath(); ctx.ellipse(sx, top - cap * 0.62, cap * 0.9, cap * 0.15, 0, 0, Math.PI * 2); ctx.fillStyle = `rgba(236,242,248,${0.6 * (1 - t / 0.45)})`; ctx.fill(); }
+  // embers flung out and up
+  for (let j = 0; j < 30; j++) {
+    const a = P(j, 91) * Math.PI * 2, d = r0 * (0.5 + P(j, 92) * 1.5) * Math.min(1, t * 2.4);
+    const ex = sx + Math.cos(a) * d, ey = sy + Math.sin(a) * d * 0.6 - r0 * 1.5 * t * P(j, 93) + r0 * 1.7 * t * t;
+    puff(ex, ey, Math.max(1.3, r0 * 0.02), `rgba(255,${150 + (j % 5) * 20},60,${0.95 * Math.max(0, 1 - t * 1.5)})`);
+  }
+  // the fireball at its foot, white-hot early
+  if (t < 0.5) {
+    const u = t / 0.5, fr = r0 * (0.5 + 0.55 * Math.sqrt(u));
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    g = ctx.createRadialGradient(sx, sy - fr * 0.25, 0, sx, sy, fr);
+    g.addColorStop(0, `rgba(255,255,245,${1 - u})`); g.addColorStop(0.3, `rgba(255,215,120,${0.95 * (1 - u)})`);
+    g.addColorStop(0.7, `rgba(240,90,30,${0.7 * (1 - u)})`); g.addColorStop(1, 'rgba(120,20,10,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, fr, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+}
 function drawMissiles(z) {
   // burnt ground where something landed, fading over time
   for (const sc of game.scorch) {
@@ -449,6 +520,7 @@ function drawMissiles(z) {
   for (const b of game.blasts) {
     const [sx, sy] = lifted(b.x, b.y, b.air, z), r0 = Math.max(b.big ? 16 : 9, (b.R + 1) * z);
     const tf = Math.min(1, b.t * 2.2), ease = 1 - (1 - tf) * (1 - tf);     // the fire is over in under half the blast's life
+    if (b.hb) { drawHBomb(b, sx, sy, r0); continue; }   // (1.68) a hydrogen bomb: its own, far bigger picture
     if (b.nuke) {                                  // a nuclear flash, and the mushroom cloud rising over it
       ctx.beginPath(); ctx.arc(sx, sy, r0 * (0.6 + b.t * 1.6), 0, Math.PI * 2); ctx.fillStyle = `rgba(255,250,220,${0.5 * (1 - b.t)})`; ctx.fill();
       const hgt = r0 * 1.6 * Math.min(1, b.t * 1.6), cap = r0 * 0.55 * (0.6 + b.t * 0.6);

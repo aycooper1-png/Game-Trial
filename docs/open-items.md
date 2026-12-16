@@ -243,6 +243,10 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - R01-P1: long searches round water are still about a third of the step time in the friend's 4,000-hauler game; the
   backwards-search idea was measured and dropped (see decisions, "Grok's reviews").
 
+## The hydrogen bomb (1.68)
+- The nations don't use nuclear weapons yet: the owner wants them to "eventually"; questions in `docs/open-questions.md`.
+- The price (60 uranium, 150 iron, 25 oil, 10 chips) and the 98% cap are the AI's, never played over a long game.
+
 ## Rockets (1.67)
 - Tested in the browser on fresh maps only (`r167rockets`); never over a long game with many rockets, nor on a real iPhone.
   Porters towing rockets between pads and factories adds traffic; the idle times (`STORE`) are AI's numbers.

@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.67**, build v132).
+stand. It was checked against the code on 2026-12-03 (game version **1.68**, build v133).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.67**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-15, 1.67 / build v132)**
+**Where things stand (2026-12-15, 1.68 / build v133)**
+- **1.68:** the hydrogen bomb (Thermonuclear Weapons; 10× a nuke; silos, bombers, interplanetary missiles; counts as 3 nukes for play style); the nations using nuclear weapons waits on the owner's answers (`docs/open-questions.md`).
 - **1.67:** rocket fixes from the owner's 12 answers (landing on any open pad, orbit waiting, storage and refits at the factory, best model, bigger settler ship, hand-flown colonies with a rocket tower, stations round any planet, 75 s); `r47pads` was already failing before (3 checks), left as it was.
 - **1.66.1:** Grok's first review (R01): speed work and one route bug done; P5–P7 open (see `docs/open-items.md`). Grok's reviews live in `grok-bot/`.
 - **1.66:** the nations learned from the seven saved games (owner): Normal a little, Hard and Murder fully; never played against a real player yet.
@@ -97,7 +98,7 @@ stand. It was checked against the code on 2026-12-03 (game version **1.67**, bui
 | Q | Command button | Command menu |
 | Click or drag, then Enter | Tap or drag, then Confirm | Place a building |
 | 1 / 2 / 3 | Command menu | Expand / Attack / Expedition (keys still work; the menu has only Expedition) |
-| F | Command → 🎯 Strike | Missiles (conventional or nuclear) or a bomber |
+| F | Command → 🎯 Strike | Missiles (conventional, nuclear or hydrogen) or a bomber |
 | Arrows/WASD, Space, X | Steering pad | Drive an expedition, or fly a rocket |
 | Space · W/S · A/D · Enter | Engine · ▲▼ · ◀▶ · button | Rocket: engine · throttle · turn · make a station |
 | Drag · scroll | Drag · pinch | Pan · zoom |
@@ -220,6 +221,7 @@ change was shown before and after first, in three drafts.
 - **Gold** is stored and spent: in trade, to rush a building, to hire troops at a base or fortress, and in trades, treaties and surrender terms. The gold in your treasury also speeds research and training and toughens your troops.
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
 - **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads.
+- **The hydrogen bomb (1.68):** Thermonuclear Weapons (after Nuclear Weapons and Computing) adds a third warhead for silos, bombers and interplanetary missiles: ten times a nuke's reach and killing (35 tiles; the ground under it burnt out), for 60 uranium, 150 iron, 25 oil and 10 chips. The world remembers: it weighs as three nukes on your play style.
 - **Mega farm (1.64):** with Electronics, tap a mechanized farm (or use Upgrade all) to make it a mega farm: its fields spread into a square 11 tiles wide (up to 120 fields) and every field gives 4.5x the wheat, so the more fields it has, the more it grows. It costs 400 wood, 40 stone, 40 iron, 20 oil and 5 chips; placing one shows its square in dashed yellow. Its own fields are always harvested by it.
 - **Wheat:** farms turn plain land (never mountains) into fields. Nobody goes hungry while there's wheat in store, even if you eat more than you grow; the people bar shows how long the stores will last.
 - **Full stores (v104):** when a territory's store of something is full, its collectors fill their own yard and then stop (no power used, no haulers sent); their card says so. Gold too.

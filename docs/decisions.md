@@ -2222,6 +2222,27 @@ does not deviate from what I want. If it's simply improving how well the game ru
 - **Grok's visual ideas, batch 1 (V01-1 to V01-7):** owner, 2026-12-15: "You can move those into brainstorming". They are a
   card on the brainstorm page ("Tidier labels and notices"); nothing built, nothing decided.
 
+## The hydrogen bomb (2026-12-15; built in 1.68)
+The owner: "I want to add a hydrogen bomb. Can you please draft the technology and where would go in … make the hydrogen
+bomb like a nuclear bomb * 10 in terms of damage". The AI drafted a technology and asked five questions; the answers:
+"1)c 2) All three 3) I like your idea, do it 4) no, as a matter of fact, I would like them to get access to all those
+bombs. Eventually. There is no reason why the higher level AIS should not be able to use them the same as any regular
+player. 5) mostly yes, but I want you to make some additions to the artwork as well. I want it to seem more intense and
+more imposing".
+- **The technology:** Thermonuclear Weapons, after Nuclear Weapons and Computing (the AI's draft, accepted).
+- **1) c: ten times the area and ten times the killing.** Radius 35 tiles against the nuke's 11 (area about 10×), damage
+  400 against 40; ground zero burnt out over the whole radius (a nuke: the inner quarter); people and troops killed ten
+  times as hard, at most 98% of a territory's people (a nuke: 80%) (*the 98% is the AI's*).
+- **2) All three carriers:** silos (a third warhead in 🎯 Strike), bombers (Hydrogen bomber) and interplanetary missiles.
+- **3) The AI's idea, accepted:** a hydrogen bomb counts as **3 nukes** for your play style (aggression), and as **one
+  nuke** for the aliens (the Kraal's "2 nukes", the Vel'Shari promise).
+- **Price (*AI's*):** 60 uranium, 150 iron, 25 oil, 10 chips (about 2.5× a nuke); a silo takes 5× as long to reload.
+- **5) The art:** a bigger blast, more intense and imposing: a white flash over the whole screen, a burning ground zero,
+  two shockwave rings, a dust surge, a towering billowing mushroom with a collar and an ice cap, flung embers (1.68).
+- **4) The nations will get nukes and hydrogen bombs "eventually", "the same as any regular player", at least the
+  higher-level ones.** Not built yet: this is a big balance change, so the AI asked follow-up questions first
+  (`docs/open-questions.md`). Today no nation fires a nuclear weapon.
+
 ## Rocket fixes (2026-12-15; built in 1.67)
 The owner asked for a comparison of how rockets work against everything said before; the AI listed 12 differences.
 The owner's answers (close to their words):

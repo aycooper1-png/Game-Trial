@@ -674,7 +674,7 @@ const WIN_LINES = [
 ];
 function aggression() {                            // how hard you played (AI's weights): betrayals and nukes count most
   const S = game.style || {};
-  return (S.wars || 0) * 1 + (S.betray || 0) * 3 + (S.missiles || 0) * 0.5 + (S.nukes || 0) * 3;
+  return (S.wars || 0) * 1 + (S.betray || 0) * 3 + (S.missiles || 0) * 0.5 + (S.nukes || 0) * 3 + (S.hnukes || 0) * 6;   // (a hydrogen bomb: as 3 nukes)
 }
 function winProgress() {
   const done = game.research.done, all = CFG.techs, left = all.filter(t => !done.has(t.id));

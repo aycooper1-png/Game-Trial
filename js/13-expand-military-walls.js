@@ -733,11 +733,12 @@ function fireMissile(tx, ty) {
   if (!inR.length) return toast(`Out of range: missile silos reach ${CFG.weapons.missile.range} tiles`);
   if (!ready) return toast(`Reloading: ${Math.ceil(Math.min(...inR.map(o => o.b.ready)) - game.time)}s`);
   const s = ready.b, Wp = ready.Wp, C = countryAt(s.i);
-  const nuke = game.warhead === 'nuke' && Wp === CFG.weapons.missile && game.research.done.has('nukes');
-  const cost = nuke ? CFG.nuke.cost : Wp.cost, miss = missingFor(cost, C);
-  if (miss) return toast(`${C.short} doesn't have enough ${miss} for a ${nuke ? 'nuclear missile' : Wp.name.toLowerCase()} (needs ${Object.entries(cost).map(([r, n]) => `${n} ${r}`).join(', ')})`);
+  const hb = game.warhead === 'hbomb' && Wp === CFG.weapons.missile && game.research.done.has('hbomb');   // (1.68)
+  const nuke = hb || (game.warhead === 'nuke' && Wp === CFG.weapons.missile && game.research.done.has('nukes'));
+  const cost = hb ? CFG.hbomb.cost : nuke ? CFG.nuke.cost : Wp.cost, miss = missingFor(cost, C);
+  if (miss) return toast(`${C.short} doesn't have enough ${miss} for a ${hb ? 'hydrogen bomb' : nuke ? 'nuclear missile' : Wp.name.toLowerCase()} (needs ${Object.entries(cost).map(([r, n]) => `${n} ${r}`).join(', ')})`);
   for (const [r, n] of Object.entries(cost)) C.res[r] -= n;
-  if (nuke) { s.ready = game.time + Wp.reload * 3; launchShot(s, tx + 0.5, ty + 0.5, 'missile', null, true); toast('Nuclear missile launched.'); return; }
+  if (nuke) { s.ready = game.time + Wp.reload * (hb ? 5 : 3); launchShot(s, tx + 0.5, ty + 0.5, 'missile', null, hb ? 'h' : true); toast(hb ? 'Hydrogen bomb launched.' : 'Nuclear missile launched.'); return; }
   // a powered weapon reloads slower when its country is short of power
   s.rd = Wp.reload / (CFG.buildings[s.type].use ? Math.max(0.25, C.sat) : 1);
   s.ready = game.time + s.rd;
@@ -788,9 +789,11 @@ function loseSettlement(i, frac = 1) {
   who.people -= Math.min(who.people, who.people * settlementCap(b) / who.cap * frac);
 }
 function explode(x, y, m) {
-  const Wp0 = CFG.weapons[m.w], Wp = m.nuke ? { ...Wp0, radius: CFG.nuke.radius, damage: CFG.nuke.damage } : Wp0;
+  const hb = m.nuke === 'h', N = hb ? CFG.hbomb : CFG.nuke;   // (1.68) a hydrogen bomb: m.nuke is 'h'
+  const Wp0 = CFG.weapons[m.w], Wp = m.nuke ? { ...Wp0, radius: N.radius, damage: N.damage } : Wp0;
   const R = Wp.radius, cx = Math.floor(x), cy = Math.floor(y), before = everyone();
   if (m.ai < 0 && (m.w === 'missile' || m.nuke)) styleAdd(m.nuke ? 'nukes' : 'missiles', 1);   // yours
+  if (m.ai < 0 && hb) styleAdd('hnukes', 1);        // (1.68, owner) a hydrogen bomb weighs as 3 nukes on how you play (one for the aliens)
   if (m.ai < 0 && m.nuke) vsOnNuke();               // a promise to the Vel'Shari broken
   krBlast(x, y, R, !!m.nuke);                       // the swarm under it burns
   if (m.nuke) nukeFallout(x, y, R, m);
@@ -840,7 +843,7 @@ function explode(x, y, m) {
   if (BLAST.on) { if (touched) BLAST.dirty = true; BLAST.list.push({ x, y, R, before, lost }); }
   else if (touched) recomputeBuildings();
   const killed = BLAST.on ? 0 : Math.round(before - everyone()) + lost;
-  game.blasts.push({ x, y, t: 0, R, life: m.nuke ? 3.2 : m.w === 'missile' ? 1.7 : 1.1, big: m.w === 'missile', nuke: !!m.nuke, seed: (x * 31 + y * 17) | 0 });
+  game.blasts.push({ x, y, t: 0, R, life: hb ? 5 : m.nuke ? 3.2 : m.w === 'missile' ? 1.7 : 1.1, big: m.w === 'missile', nuke: !!m.nuke, ...(hb ? { hb: 1 } : {}), seed: (x * 31 + y * 17) | 0 });
   game.scorch.push({ x, y, R, t: 0 });
   const parts = [];
   if (killed) parts.push(`${killed} killed`);
@@ -865,24 +868,24 @@ function floatText(x, y, text, color) { game.floats.push({ x, y, text, color, t:
 // a nuclear blast: besides wrecking every building in reach, it kills the people and troops of whoever lives there,
 // in proportion to how much of their land it covers, and burns out the land at its centre
 function nukeFallout(x, y, R, m) {
-  const share = new Map();
+  const share = new Map(), hb = m && m.nuke === 'h', gz = hb ? 1 : 0.25, K = hb ? CFG.hbomb.kill : 1;   // (1.68) a hydrogen bomb: all of it burnt out, ten times the killing
   for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
     if (dx * dx + dy * dy > R * R || !inb(Math.floor(x) + dx, Math.floor(y) + dy)) continue;
     const i = idx(Math.floor(x) + dx, Math.floor(y) + dy), who = nationAt(i) || countryAt(i);
     if (who) share.set(who, (share.get(who) || 0) + 1);
-    if (aiOf[i] && dx * dx + dy * dy < R * R * 0.25) {   // ground zero: nobody's land any more
+    if (aiOf[i] && dx * dx + dy * dy < R * R * gz) {   // ground zero: nobody's land any more
       const n = game.nations[aiOf[i] - 1];
       n.tiles--; n.sx -= i % W; n.sy -= (i / W) | 0; aiOf[i] = 0; n.front && n.front.delete(i); paintTerr(i); if (building[i]) removeBuilding(i);
     }
   }
   for (const [who, t] of share) {
-    const f = Math.min(0.8, 3 * t / Math.max(1, who.tiles));
+    const f = Math.min(hb ? 0.98 : 0.8, 3 * K * t / Math.max(1, who.tiles));
     who.people *= 1 - f;
     if (who.units != null) who.units *= 1 - f;
     if (who.col && !firedBeforePeace(m, who)) provoke(who);
   }
-  for (const at of game.attacks) if (Math.hypot(at.lx - x, at.ly - y) < R) at.units *= 0.2;
-  for (const r of game.raids) if (r.lx != null && Math.hypot(r.lx - x, r.ly - y) < R) r.budget *= 0.2;
+  for (const at of game.attacks) if (Math.hypot(at.lx - x, at.ly - y) < R) at.units *= hb ? 0.02 : 0.2;
+  for (const r of game.raids) if (r.lx != null && Math.hypot(r.lx - x, r.ly - y) < R) r.budget *= hb ? 0.02 : 0.2;
   game.landDirty = true; game.bldDirty = true;
 }
 

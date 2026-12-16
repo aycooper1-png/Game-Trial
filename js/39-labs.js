@@ -17,8 +17,8 @@
 // acts: the ⚡ menu's triggers · setup(C): the ready-made world
 const LAB_LIST = [
   { id: 'war', icon: '⚔', name: 'War', blurb: 'Troops, forts, gun nests, mortars, air defence, missile silos and bombers, against a neighbour already at war with you.',
-    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport. Small cut-off pockets of their land with nothing built in them give up to you by themselves (and yours to them). ⚡ switches the difficulty: on Hard and Murder the nations play like the best players did.',
-    techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'nukes', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 200, chips: 200 },
+    intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport (nuclear or, with Thermonuclear Weapons, a hydrogen bomb: ten times the blast). Small cut-off pockets of their land with nothing built in them give up to you by themselves (and yours to them). ⚡ switches the difficulty: on Hard and Murder the nations play like the best players did.',
+    techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'computing', 'nukes', 'hbomb', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 400, chips: 200 },
     build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); },
     // (1.66) the nations that learned from players' games: switch the difficulty, then let the neighbour think for a while
     // and watch where its forts, gun nests and mortars go (a few tiles inside its border, facing you)
