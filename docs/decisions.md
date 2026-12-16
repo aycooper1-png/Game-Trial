@@ -241,8 +241,11 @@ Answers to the AI's questions:
 - **Note (owner):** "the procedurally generated music will be mixed in like its own songs (on top of being used as a
   backup and to avoid doing the same song twice in a row if they are no other options- which I want it to do regardless)
   **if I approve of it** (what I put in parenthesis … can be implemented into the game immediately)". So: backup music
-  now plays as backup, in some longer gaps, and when only a repeat would be left; **mixing it in as songs in its own
-  right waits for the owner's approval** (`docs/open-questions.md`).
+  now plays as backup, in some longer gaps, and when only a repeat would be left; mixing it in as songs in its own
+  right waited for the owner's approval.
+- **Approved (owner, 2026-12-16, after the backup sample): "It's all good, you can put it in"** (1.70.1): the game's own
+  music is mixed in as pieces of their own, about one piece in five after a song (*AI's share*), never instead of a
+  moment's song, the theme of a new world or the first war's song.
 
 ## Tutorial
 - **Offered on every new world** (including someone's very first visit) and to the **second player when they join**.

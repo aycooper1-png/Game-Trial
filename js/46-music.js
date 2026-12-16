@@ -20,6 +20,7 @@ const MUS_CFG = {
   gap: [30, 90],                   // quiet seconds between pieces (owner: "yes")
   fillChance: 0.3, fillGap: [15, 30],   // sometimes a longer gap with a backup piece in it (owner), quiet before and after it
   songLevel: 0.8,                  // the owner's songs' loudness
+  genShare: 0.2,                   // the game's own music mixed in as pieces of their own (owner approved, 2026-12-16): about one piece in five
   warGap: [2, 5],                  // when a war breaks out: the drums come soon
   fade: 3,                         // seconds to fade a piece out when the mood changes
   epic: { min: 400, share: 0.35, hold: 20 },   // an epic battle: at least this many troops in the fight, and this share of your army, for this long
@@ -643,7 +644,7 @@ function stepMusic() {
   if (P && now >= P.end) {                        // a piece ended: a quiet gap, sometimes a longer one with a backup piece in it
     MUS.cur = null;
     if (P.song && !musFighting(mood) && musRnd() < MUS_CFG.fillChance) { MUS.fill = true; MUS.gapUntil = now + musGap(MUS_CFG.fillGap); }
-    else MUS.gapUntil = now + musGap(MUS_CFG.gap);
+    else { MUS.gapUntil = now + musGap(MUS_CFG.gap); MUS.genTurn = !!P.song && musRnd() < MUS_CFG.genShare; }
   } else if (P && P.lab) return;                   // chosen in the lab: it plays to the end
   else if (P) {
     // the mood changed under the piece: war breaks out, the war is over, a battle grows huge, aliens, a battle in space
@@ -656,13 +657,15 @@ function stepMusic() {
   if ((musFighting(mood) && !musFighting(MUS.lastMood)) || cue) MUS.gapUntil = Math.min(MUS.gapUntil, now + musGap(MUS_CFG.warGap));
   if (MUS.next && musGenMood(MUS.next.mood) !== musGenMood(mood)) MUS.next = null;   // written for another mood
   // a backup piece: in a long gap, when a song can't be played, or when only the song just heard would fit
+  // (or its turn as a piece of its own: not when a moment, the theme of a new world or the first war wants its song)
+  const F = musFlags(), genTurn = MUS.genTurn && !cue && F.start && !(musFighting(mood) && !F.war);
   let song = null;
-  if (!MUS.fill && !MUS.backupNow) { song = musSongFor(mood, true); if (!song) MUS.backupNow = true; }
-  if ((MUS.fill || MUS.backupNow) && !MUS.next && !MUS.busy) musWrite(mood);
+  if (!MUS.fill && !MUS.backupNow && !genTurn) { song = musSongFor(mood, true); if (!song) MUS.backupNow = true; }
+  if ((MUS.fill || MUS.backupNow || genTurn) && !MUS.next && !MUS.busy) musWrite(mood);
   if (now < MUS.gapUntil) return;
   if (song) { song = musSongFor(mood) || song; MUS.lastMood = mood; musStart({ mood, song }); return; }
   if (MUS.next) {
-    const it = MUS.next; MUS.next = null; MUS.fill = false; MUS.backupNow = false; MUS.lastMood = mood;
+    const it = MUS.next; MUS.next = null; MUS.fill = false; MUS.backupNow = false; MUS.genTurn = false; MUS.lastMood = mood;
     musStart(it);
   }
 }

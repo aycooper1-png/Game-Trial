@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.70**, build v136).
+stand. It was checked against the code on 2026-12-03 (game version **1.70.1**, build v137).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.70**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-16, 1.70 / build v136)**
+**Where things stand (2026-12-16, 1.70.1 / build v137)**
+- **1.70.1:** the game's own music mixed in as pieces of their own, about one in five (owner approved).
 - **1.70:** the owner's 19 songs by mood and moment (`MUS_SONGS`); the made-up music is backup in their style; mixing it in as songs waits on the owner.
 - **1.69.1:** the music is truly generated now (every piece a new key, chords, melody, beat, instruments); owner found 1.69 repeating.
 - **1.69:** music (placeholder, made by the game, `js/46-music.js`; the owner's songs in `music/`); the sound effects switched off (owner).
@@ -539,7 +540,7 @@ Every new world starts by offering a short guided tour (tap **No thanks** to ski
 **Music** replaced the sound effects (1.69). The game starts with it off: tap **🔇 Music off** in the ☰ menu to turn it on.
 - **The owner's songs (1.70):** the theme, *Stone-Resonant Chant*, opens every new world. Then a song now and then, with quiet between, never the same one twice in a row: peaceful songs in peace (*Ascension Protocol* in the later game), tense songs while at war, driving ones while fighting, great ones in an epic battle.
 - **Moments with their own song:** your first war (*Fimbulwinter's Call*), a triumph (*The Hero's Ascent*), the end of a war or a lost territory (*The Weight of Silence*), meeting aliens (*First Contact*), a battle in space (*Frostfield Annihilation*, which then joins every battle).
-- **Backup music:** the game makes up music in the style of the songs; it plays in some longer gaps, and whenever no song fits.
+- **The game's own music:** the game makes up music in the style of the songs. Since 1.70.1 about one piece in five is one of these, never heard before; it also fills some longer gaps, and plays whenever no song fits.
 - The Music lab (test lab) plays every kind of song and moment on demand.
 ## Creative mode
 **Do not touch** (Command menu) switches creative mode on, after a warning: every resource is infinite and every technology is researched. Beware: the world remembers (see Round 25). Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.

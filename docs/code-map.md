@@ -229,7 +229,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   for the first war; else weighted by how long ago it played), `musProfileFor(mood)`, `musGenMood`, `musWrite(mood)`.
   `musStart` plays a song through `MUS.el` (or a backup buffer); a song that can't load is marked bad and a backup piece
   stands in (`MUS.backupNow`). `stepMusic` after a song: a quiet gap, or (`MUS_CFG.fillChance`) a short gap and a
-  backup piece (`MUS.fill`). The backup writers (`musPeace`, `musWar`, `musSpace`) follow `MUS.prof` (set by
+  backup piece (`MUS.fill`); 1.70.1: after a song, `MUS.genTurn` (chance `MUS_CFG.genShare`) makes the next piece the
+  game's own, unless a cue, the new world's theme or the first war wants its song. The backup writers (`musPeace`, `musWar`, `musSpace`) follow `MUS.prof` (set by
   `musRender(mood, g, prof)`) through `musKeyOf`. `musPlayNow(kind, arg)` for the lab ('song', 'mood', 'cue', 'gen').
 - **Music** (`js/46-music.js`, 1.69): `MUS` (the conductor's state: `cur` the piece playing `{mood, src|el, gain, end,
   track?, lab?}`, `next` the piece written and waiting, `busy` (writing one), `gapUntil`, `mood`/`since`, `epicT`,

@@ -215,7 +215,7 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   (key, mode, speed, brightness, drums; measured by the AI, not heard). The music folder is about 63 MB; each song is
   fetched only when it plays (about 3.5 MB). The tense / action split, the later game (half the Industrial age), the
   long-gap backup (about one song in three) and the moments' songs (triumph, war's end, lost territory) are the AI's.
-  Whether the backup music becomes songs of its own waits on the owner. Not tried on a real iPhone.
+  The game's own music is mixed in at about one piece in five (1.70.1, owner approved; the share is the AI's). Not tried on a real iPhone.
 - **Music (1.69):** placeholder music made by the game; no AI has heard it (checked by its notes, loudness and timings);
   not tried on a real iPhone (the first tap on the speaker unlocks it; the owner's songs play through one player started
   by that tap). Writing a piece takes about a third of its length here, in the quiet gap before it; on an old phone it

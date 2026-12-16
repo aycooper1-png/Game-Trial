@@ -70,6 +70,11 @@ for (const [mood, g] of [['peace', 0], ['golden', 2], ['space', 3], ['action', 0
 // a song that can't load: a backup piece stands in
 const fb = await p.evaluate(async () => { (0, eval)(`MUS_SONGS['zz-missing'] = { name: 'Missing', pools: { peace: 100 }, p: MUS_SONGS['measured-minor'].p }; musFadeOut(0.05); MUS.next = null; MUS.lab = false; MUS.lastId = null; musStart({ mood: 'peace', song: 'zz-missing' })`); await new Promise(ok => setTimeout(ok, 1500)); const r = (0, eval)(`({ bad: !!MUS.bad['zz-missing'], backup: MUS.backupNow || !!MUS.cur && !!MUS.cur.gen || MUS.busy || !!MUS.next })`); (0, eval)(`delete MUS_SONGS['zz-missing']`); return r; });
 ok(fb.bad && fb.backup, 'a song that cannot load is skipped for a backup piece', fb);
+// the game's own music as a piece of its own (owner approved): on its turn a piece is written instead of a song
+const mix = await E(`(() => { musFadeOut(0.05); MUS.next = null; MUS.lab = false; MUS.cue = null; MUS.busy = false; musFlags().start = 1; MUS.fill = false; MUS.backupNow = false; MUS.genTurn = true; MUS.gapUntil = 0; MUS.checkAt = 0; stepMusic();
+  return { writing: MUS.busy || !!MUS.next, song: MUS.cur && MUS.cur.song || null, share: MUS_CFG.genShare }; })()`);
+ok(mix.writing && !mix.song, 'on its turn the game\'s own music plays as a piece of its own (about 1 in 5)', mix);
+await p.waitForFunction(() => (0, eval)('!MUS.busy'), null, { timeout: 120000, polling: 500 });
 // the marks are saved with the game
 const sv = await E(`(() => { saveGame(); const s = JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); return s.mus || (s.home && s.home.mus) || null; })()`);
 ok(sv && sv.start === 1 && sv.war === 1 && sv.space === 1 && sv.alien === 1, 'the music\'s marks are saved with the game', sv);

@@ -4,6 +4,9 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.70.1 (v137, 2026-12-16): the game's own music mixed in
+- The game's own music (in the style of the owner's songs) now plays as pieces of their own, about one in five.
+
 ## 1.70 (v136, 2026-12-16): the owner's own songs
 - 19 songs by the owner now play: the theme (Stone-Resonant Chant) opens every new world; peaceful songs in peace and
   space, tense and action songs in war, great ones for epic battles; the first war, a triumph, the end of a war, a lost
