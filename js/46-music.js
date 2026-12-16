@@ -195,99 +195,218 @@ function musCompose(mood, g) {
   else T = musThemePiece(add, T, g, R);
   return { ev, len: T + 1.5 };
 }
-// peace: the Canon chords (or a cousin of them), an arpeggio, a melody from the theme turned major
-function musPeace(add, T, g, golden, R, pick) {
-  const beat = [0.5, 0.48, 0.47, 0.5][g], key = pick([0, 0, 7, -3]);
-  const progs = [[[48, 0], [43, 0], [45, 1], [40, 1], [41, 0], [48, 0], [50, 1], [43, 0]], [[48, 0], [45, 1], [41, 0], [43, 0]], [[41, 0], [43, 0], [40, 1], [45, 1]], [[48, 0], [41, 0], [45, 1], [43, 0]]];
-  const prog = pick(progs).map(([r, mi]) => [r + key, mi]), bars = golden ? 24 : pick([16, 20, 24]);
-  const arpI = ['pluck', 'pluck', 'piano', 'bell'][g], lead = [['voice', 'reed'], ['voice', 'soft'], ['voice', 'soft'], ['bell', 0]][g];
-  // the melody: the theme turned major, or a free one walking over the chords
-  const tune = R() < 0.6 ? MUS_THEME.tune.map(([m, n]) => [MUS_MAJ[m] + key, n]) : null;
-  let mt = T + 4 * 4 * beat, mi = 0, walk = 64 + key;
-  for (let bar = 0; bar < bars; bar++) {
-    const [r, minor] = prog[bar % prog.length], ch = musTriad(r, minor), tb = T + bar * 4 * beat;
-    ch.forEach((m, i) => add(tb, 'voice', m + 12, 4 * beat, golden ? 0.05 : 0.035, (i - 1) * 0.5, g === 3 ? 'soft' : 'str', { n: 2, att: 1.2, rel: 1.4, lp: 0 }));
-    if (bar === 0 || g !== 3) add(tb, 'voice', r - 12 + (r < 46 ? 12 : 0), 4 * beat, 0.05, 0, 'str', { n: 1, att: 0.6, rel: 1 });
-    const arp = [ch[0], ch[1] + 12, ch[2] + 12, ch[0] + 24, ch[2] + 12, ch[1] + 12, ch[0] + 12, ch[2] + 12];
-    if (bar >= 2 || bar === 0) for (let b = 0; b < 8; b++) if (b % 2 === 0 || R() < 0.75) add(tb + b * beat / 2, arpI, arp[b] + (g === 3 ? 12 : 0), (b % 4 === 0 ? 0.09 : 0.06), -0.3, 0);
-    if (golden && bar % 4 === 0) add(tb, 'bell', ch[0] + 36, 0.05, 0.5, 3.5);
-  }
-  // the melody comes in after four bars, and rests in the middle third
-  const end = T + bars * 4 * beat - 4 * beat;
-  if (tune) {
-    for (const [m, n] of tune) { if (mt + n * beat > end) break; lead[0] === 'bell' ? add(mt, 'bell', m + 12, 0.1, 0.25, 1.4, 2.5) : add(mt, 'voice', m + 12, n * beat * 0.95, 0.1, 0.25, lead[1], { n: 1, att: 0.08, rel: 0.25, vib: 18, breath: lead[1] === 'reed' ? 0.05 : 0.04 }); mt += n * beat; }
-  } else {
-    for (let bar = 4; bar < bars - 1; bar++) {
-      if (bar >= bars / 2 - 1 && bar < bars / 2 + 1) continue;
-      const [r, minor] = prog[bar % prog.length], tones = musTriad(r, minor).map(x => x + 24);
-      let b = 0;
-      while (b < 4) {
-        const n = pick([1, 1, 2, 2, 3]), target = pick(tones);
-        walk = Math.abs(target - walk) > 7 ? walk + Math.sign(target - walk) * pick([2, 3, 4]) : target;
-        const len = Math.min(n, 4 - b), t0 = T + (bar * 4 + b) * beat;
-        lead[0] === 'bell' ? add(t0, 'bell', walk + 12, 0.1, 0.25, 1.4, 2.5) : add(t0, 'voice', walk, len * beat * 0.95, 0.1, 0.25, lead[1], { n: 1, att: 0.08, rel: 0.25, vib: 18, breath: 0.04 });
-        b += len;
-      }
-    }
-  }
-  const last = prog[0];
-  musTriad(last[0], last[1]).forEach((m, i) => add(T + bars * 4 * beat, 'voice', m + 12, 4 * beat, 0.04, (i - 1) * 0.5, 'str', { n: 2, att: 0.3, rel: 2.5 }));
-  return T + bars * 4 * beat + 4 * beat;
+// ---------- the building blocks of a new piece: a key, chords, a motif grown into a melody, accompaniment, a beat ----------
+const MUS_SCALES = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10], dorian: [0, 2, 3, 5, 7, 9, 10], mixo: [0, 2, 4, 5, 7, 9, 10], lydian: [0, 2, 4, 6, 7, 9, 11], phryg: [0, 1, 3, 5, 7, 8, 10] };
+const MUS_MINORISH = { minor: 1, dorian: 1, phryg: 1 };
+// where a chord likes to go next (scale degrees 0..6), for major-ish and minor-ish keys
+const MUS_NEXT = {
+  maj: [[3, 4, 5, 1, 2, 3, 4, 5], [4, 6, 4, 3], [5, 3, 5, 1], [4, 0, 1, 4, 5], [0, 5, 0, 3, 2], [1, 3, 4, 2, 3], [0, 2, 0]],
+  min: [[5, 6, 3, 2, 4, 5, 6, 3], [4, 6, 4], [5, 6, 3, 5], [4, 0, 6, 4], [0, 5, 0, 3], [6, 2, 3, 1, 6], [2, 0, 5, 2]],
+};
+// the note of scale degree d (any whole number) in key K
+const musDeg = (K, d) => K.root + 12 * Math.floor(d / 7) + K.sc[((d % 7) + 7) % 7];
+// a chord on degree c: three notes (in a minor key the fifth degree's chord is major, as in the old music)
+function musChord(K, c) {
+  const n = [musDeg(K, c), musDeg(K, c + 2), musDeg(K, c + 4)];
+  if (K.minor && ((c % 7) + 7) % 7 === 4) n[1] += (n[1] - n[0] === 3 ? 1 : 0);
+  return n;
 }
-// war: by age. Drums, a chant, war cries, horns calling the theme, and chaos behind
-function musWar(add, T, g, epic, R, pick) {
-  const beat = [0.43, 0.4, 0.375, 0.36][g];
-  const progs = [[52, 52, 50, 48], [52, 48, 50, 47], [52, 45, 48, 47], [52, 50, 48, 50]];
-  const prog = pick(progs), parts = epic ? ['intro', 'A', 'B', 'C', 'A2', 'B2', 'end'] : ['intro', 'A', 'B', 'C', 'A2', 'end'];
-  let t = T;
-  for (const part of parts) {
-    const bars = part === 'intro' ? 2 : part === 'C' ? 4 : part === 'end' ? 1 : 8;
+// a progression of n chords that starts at home and leans back home at its end
+function musProg(K, n, R, pick, start) {
+  const tab = MUS_NEXT[K.minor ? 'min' : 'maj'], out = [start == null ? 0 : start];
+  while (out.length < n) {
+    let d = pick(tab[out[out.length - 1]]);
+    if (out.length === n - 1) d = pick(K.minor ? [4, 6, 3, 4] : [4, 4, 3, 1]);   // the turn for home
+    if (d === out[out.length - 1]) d = (d + 3) % 7;
+    out.push(d);
+  }
+  return out;
+}
+// the notes of a chord placed close to the last one (smooth movement), around a centre pitch
+function musVoice(notes, prev, centre) {
+  return notes.map((m, i) => {
+    const want = prev ? prev[i] : centre + i * 4;
+    let best = m, bd = 1e9;
+    for (let o = -36; o <= 36; o += 12) { const x = m + o, dd = Math.abs(x - want) + Math.abs(x - centre) * 0.15; if (dd < bd) { bd = dd; best = x; } }
+    return best;
+  }).sort((a, b) => a - b);
+}
+// a motif: a bar of rhythm (beats) and the steps the tune takes (in scale degrees)
+function musMotif(R, pick, style) {
+  const pools = {
+    calm: [[2, 1, 1], [1, 1, 2], [1.5, 0.5, 2], [3, 1], [1, 0.5, 0.5, 2], [2, 2], [1, 1, 1, 1], [0.5, 0.5, 1, 2], [1, 2, 1]],
+    bold: [[1.5, 0.5, 2], [1, 1, 2], [0.5, 0.5, 1, 2], [2, 1, 1], [1, 0.5, 0.5, 1, 1], [3, 1], [0.75, 0.25, 1, 2]],
+    sparse: [[4], [3, 1], [2, 2], [2, 1, 1], [1, 3]],
+  }, rhythm = pick(pools[style]).slice();
+  const leap = style === 'bold' ? 0.35 : 0.2, steps = rhythm.map(() => (R() < leap ? pick([2, 3, -2, -3, 4, -4]) : pick([1, -1, 1, -1, 0, 2, -2])));
+  return { rhythm, steps, up: R() < 0.5 ? 1 : -1 };
+}
+// a melody over the chords: the motif repeated, answered, moved and turned upside down, its strong notes on the chord
+function musMelody(K, chords, bars, beat, R, pick, o) {
+  const notes = [], lo = o.lo, hi = o.hi, a = musMotif(R, pick, o.style), b = musMotif(R, pick, o.style);
+  const form = pick([['a', 'a', 'b', 'a2'], ['a', 'b', 'a', 'b2'], ['a', 'a2', 'b', 'b2'], ['a', 'b', 'b2', 'a2'], ['a', 'a', 'a2', 'b']]);
+  let d = pick([2, 4, 0, 7]) + o.base;
+  for (let bar = 0; bar < bars; bar++) {
+    const kind = form[bar % 4], m0 = kind[0] === 'a' ? a : b, inv = kind.length > 1 && R() < 0.5 ? -1 : 1;
+    const c = chords[bar], tones = [c, c + 2, c + 4].map(x => ((x % 7) + 7) % 7);
+    if (o.rest && R() < o.rest && bar % 4 !== 0) continue;   // a breath
+    let t = 0;
+    m0.rhythm.forEach((len, i) => {
+      if (i > 0 || bar % 4 === 0) d += m0.steps[i] * inv * (kind.length > 1 && i === 0 ? m0.up : 1);
+      if (t === 0 || len >= 1.5) {                      // strong notes land on the chord
+        let best = d, bd = 9;
+        for (let x = d - 3; x <= d + 3; x++) if (tones.includes(((x % 7) + 7) % 7) && Math.abs(x - d) < bd) { bd = Math.abs(x - d); best = x; }
+        d = best;
+      }
+      while (musDeg(K, d) > hi) d -= 7; while (musDeg(K, d) < lo) d += 7;
+      const last = bar === bars - 1 && i === m0.rhythm.length - 1;
+      if (last) { d = tones[0] + 7 * Math.floor(d / 7); if (musDeg(K, d) < lo) d += 7; }
+      notes.push({ t: (bar * 4 + t) * beat, m: musDeg(K, d), dur: (last ? Math.max(len, 2) : len) * beat });
+      t += len;
+    });
+  }
+  return notes;
+}
+// an accompaniment pattern for a bar: which chord notes, when (in beats)
+function musPattern(R, pick, kind) {
+  if (kind === 'arp') { const shapes = [[0, 1, 2, 3, 2, 1, 0, 1], [0, 2, 1, 3, 1, 2, 0, 2], [0, 1, 2, 1, 3, 1, 2, 1], [0, 2, 3, 2, 1, 2, 3, 2], [3, 2, 1, 0, 1, 2, 3, 2]]; const s = pick(shapes); const tri = R() < 0.3; return (tri ? [0, 1, 2, 3, 1, 2, 0, 1, 2, 3, 2, 1] : s).map((k, i) => [k, i * (tri ? 1 / 3 : 0.5)]); }
+  if (kind === 'alberti') return [0, 2, 1, 2, 0, 2, 1, 2].map((k, i) => [k, i * 0.5]);
+  if (kind === 'pulse') { const acc = pick([[0, 1.5, 2, 3], [0, 1, 2, 3], [0, 0.5, 1.5, 2.5, 3], [0, 2, 2.5, 3.5]]); return acc.map(t => [-1, t]); }
+  if (kind === 'broken') return [[0, 0], [-1, 1], [1, 2], [-1, 3]];
+  return [[-1, 0]];
+}
+
+// peace (and a golden age): a new key, chords, motif, accompaniment and instruments every time
+function musPeace(add, T, g, golden, R, pick) {
+  const scale = golden ? pick(['major', 'lydian', 'major', 'mixo']) : pick(['major', 'major', 'major', 'mixo', 'lydian', 'dorian', 'minor']);
+  const K = { root: 48 + pick([0, 2, 3, 5, 7, -2, -4]), sc: MUS_SCALES[scale], minor: !!MUS_MINORISH[scale] };
+  const beat = 0.42 + R() * 0.2;
+  const leads = [[['voice', 'reed'], ['voice', 'soft'], ['pluck', 0]], [['voice', 'soft'], ['voice', 'str'], ['voice', 'reed'], ['pluck', 0]], [['voice', 'soft'], ['voice', 'str'], ['piano', 0], ['voice', 'reed']], [['bell', 0], ['voice', 'synth'], ['voice', 'choirU'], ['piano', 0]]][g];
+  const accs = [['pluck'], ['pluck', 'piano'], ['piano', 'piano', 'pluck'], ['bell', 'piano']][g];
+  const sections = pick([['intro', 'A', 'B', 'A'], ['intro', 'A', 'A', 'B'], ['A', 'B', 'C', 'A'], ['intro', 'A', 'B'], ['intro', 'A', 'C', 'B', 'A']]);
+  const theme = !golden && R() < 0.12;                 // now and then the theme, turned major, for old times' sake
+  let t = T, prevV = null, melA = null;
+  const progs = { A: musProg(K, pick([4, 4, 8]), R, pick), B: musProg(K, pick([4, 8]), R, pick, pick([3, 5, 1])), C: musProg(K, 4, R, pick, pick([5, 3])) };
+  const leadA = pick(leads), leadB = R() < 0.5 ? leadA : pick(leads);
+  for (const sec of sections) {
+    const bars = sec === 'intro' ? pick([2, 4]) : 8, prog = progs[sec === 'intro' ? 'A' : sec];
+    const chords = Array.from({ length: bars }, (_, i) => prog[Math.floor(i * prog.length / Math.max(bars, prog.length)) % prog.length]);
+    const accI = pick(accs), pat = musPattern(R, pick, pick(['arp', 'arp', 'alberti', 'broken', 'pulse'])), padTb = g === 3 ? pick(['soft', 'choirU']) : pick(['str', 'str', 'soft']);
+    const loud = sec === 'intro' ? 0.7 : sec === 'C' ? 0.85 : 1;
     for (let bar = 0; bar < bars; bar++) {
-      const tb = t + bar * 4 * beat, r = prog[bar % 4], full = part !== 'intro' && part !== 'C', big = part === 'A2' || part === 'B2';
-      if (part === 'end') {
-        add(tb, 'taiko', 1, 0.8); add(tb, 'timp', 40, 0.7);
-        musTriad(52, 1).forEach((m, i) => add(tb, 'voice', m, 6 * beat, 0.07, (i - 1) * 0.6, g >= 2 ? 'choirA' : 'choirO', { n: 3, att: 0.05, rel: 2 }));
-        continue;
+      const tb = t + bar * 4 * beat, v = prevV = musVoice(musChord(K, chords[bar]), prevV, 60);
+      if (R() < 0.85 || bar === 0) v.forEach((m, i) => add(tb, 'voice', m, 4 * beat, (golden ? 0.05 : 0.035) * loud, (i - 1) * 0.5, padTb, { n: 2, att: 0.9, rel: 1.2 }));
+      add(tb, 'voice', musDeg(K, chords[bar]) - 12 - (musDeg(K, chords[bar]) > 52 ? 12 : 0), 4 * beat, 0.045 * loud, 0, 'str', { n: 1, att: 0.4, rel: 0.8 });
+      const ext = [v[0], v[1], v[2], v[0] + 12];
+      for (const [k, bt] of pat) {
+        if (R() < 0.12 && bt > 0) continue;
+        const notes = k < 0 ? v : [ext[k]];
+        for (const m of notes) accI === 'bell' ? add(tb + bt * beat, 'bell', m + 12, 0.045 * loud, -0.3, 2, 1.2) : add(tb + bt * beat, accI, m + (accI === 'pluck' ? 12 : 0), (bt % 2 === 0 ? 0.08 : 0.06) * loud / (k < 0 ? 1.6 : 1), -0.3, 0);
       }
-      // drums
-      if (g <= 1 || part === 'intro') [[0, 0.8, 1], [1.5, 0.5, 1.3], [2, 0.75, 1], [2.75, 0.4, 1.4], [3, 0.6, 1.1]].forEach(([b, v, p]) => { if (part !== 'intro' || b === 0 || bar === 1) add(tb + b * beat, 'taiko', v * (part === 'C' ? 0.6 : 1), p, (R() - 0.5) * 0.4); });
-      if (g === 0) for (let b = 0; b < 8; b++) add(tb + b * beat / 2, 'frame', 0.13 + (b % 2 ? 0 : 0.07), 0.5);
-      if (g === 1 && full) { for (let b = 0; b < 8; b++) add(tb + b * beat / 2, 'snare', b % 2 ? 0.08 : 0.14, 0.2); add(tb, 'timp', r - 12, 0.55); add(tb + 2 * beat, 'timp', r - 12, 0.4); if (bar % 4 === 3) for (let k = 0; k < 12; k++) add(tb + 2 * beat + k * beat / 6, 'snare', 0.05 + k * 0.012, 0.2); }
-      if (g >= 2 && part !== 'intro') { [0, 1.5, 2, 3].forEach(b => add(tb + b * beat, 'kick', 0.55)); add(tb + beat, 'snare', 0.2); add(tb + 3 * beat, 'snare', 0.22); for (let b = 0; b < 8; b++) add(tb + b * beat / 2, 'hat', 0.05, 0.3); if (bar % 4 === 0) add(tb, 'taiko', 0.8, 1); }
-      if (part === 'C') { if (bar === 0) add(tb, 'voice', r + 12, 16 * beat, 0.03, -0.5, 'str', { n: 3, spread: 60, att: 3, rel: 2, vib: 30 }); if (bar === 0) add(tb, 'voice', r + 13, 16 * beat, 0.03, 0.5, 'str', { n: 3, spread: 60, att: 3, rel: 2, vib: 30 }); if (bar === 3) add(tb, 'swell', 4 * beat, 0.08); continue; }
-      if (part === 'intro') { if (bar === 1) add(tb, 'swell', 4 * beat, 0.06); continue; }
-      // the low part: a drone and chant (ancient), racing strings (gunpowder), a pounding bass (modern and later)
-      if (g === 0) { add(tb, 'voice', 40, 4 * beat, 0.06, 0, 'str', { n: 2, att: 0.3, rel: 0.5, lp: 900 }); }
-      if (g === 1) for (let b = 0; b < 16; b++) add(tb + b * beat / 4, 'voice', r + 12 + [0, 7, 12, 7][b % 4] + (b >= 8 ? 3 : 0), beat / 4 * 0.85, 0.05, 0.3, 'str', { n: 1, att: 0.01, rel: 0.05, vib: 0 });
-      if (g >= 2) for (let b = 0; b < 16; b++) add(tb + b * beat / 4, 'bass', r - 12 + (b % 4 === 3 ? 12 : 0), beat / 4 * 0.9, 0.14);
-      if (g === 3) for (let b = 0; b < 8; b++) add(tb + b * beat / 2, 'bell', musTriad(r, r === 52)[b % 3] + 24, 0.04, (b % 2 ? 0.5 : -0.5), 2, 0.5);
-      // the men chant: a call and an answer (in every age; more voices when it is big)
-      const vow = g >= 2 ? 'choirA' : 'choirO', cv = big ? 0.12 : 0.09;
-      if (bar % 2 === 0) { add(tb, 'voice', r - 12, beat * 1.8, cv, -0.2, vow, { n: 3, att: 0.05, rel: 0.3, spread: 22 }); add(tb + 2 * beat, 'voice', r - 10 + (r === 47 ? 1 : 0), beat * 1.8, cv, 0.2, vow, { n: 3, att: 0.05, rel: 0.3, spread: 22 }); }
-      else { add(tb, 'voice', r - 12, beat * 3.4, cv, 0, vow, { n: 3, att: 0.05, rel: 0.4, spread: 22 }); if (g <= 1 || big) add(tb + beat * 3.5, 'shout', r - 7, 0.16); }
-      // the horns call the theme's head; when big, the choir sings it above
-      if (part === 'B' || part === 'B2' || (big && bar % 2 === 0)) {
-        const h = MUS_THEME.heads[bar % 4]; let ht = tb;
-        for (const [m, n] of h) { add(ht, 'voice', m - (g >= 2 ? 0 : 12), n * beat, 0.07, -0.3, 'horn', { n: 3, att: 0.1, rel: 0.2, lp: 2400, scoop: 90, spread: 16 }); if (big) add(ht, 'voice', m, n * beat, 0.06, 0.2, 'choirA', { n: 3, att: 0.1, rel: 0.3 }); ht += n * beat; }
+      if (golden && bar % 4 === 0) add(tb, 'bell', v[2] + 24, 0.05, 0.5, 3.5);
+    }
+    if (sec !== 'intro') {
+      let mel;
+      if (theme && sec === 'A') { let mt = 0; mel = []; for (const [m, n] of MUS_THEME.tune) { if (mt + n > bars * 4) break; mel.push({ t: mt * beat, m: MUS_MAJ[m] + (K.root - 48) + 12, dur: n * beat }); mt += n; } }
+      else if (sec === 'A' && melA && R() < 0.7) mel = melA.map(n => ({ t: n.t, m: n.m + (R() < 0.15 ? pick([2, -1]) : 0), dur: n.dur }));   // the A tune comes back, a little changed
+      else mel = musMelody(K, chords, bars, beat, R, pick, { lo: K.root + 10, hi: K.root + 31, base: 7, style: sec === 'C' ? 'sparse' : 'calm', rest: 0.15 });
+      if (sec === 'A' && !melA) melA = mel;
+      const L = sec === 'B' ? leadB : leadA;
+      for (const n of mel) {
+        if (L[0] === 'voice') add(t + n.t, 'voice', n.m, n.dur * 0.95, 0.1, 0.25, L[1], { n: 1, att: 0.07, rel: 0.25, vib: 16, breath: L[1] === 'reed' || L[1] === 'soft' ? 0.04 : 0, lp: L[1] === 'synth' ? 2200 : 0 });
+        else if (L[0] === 'bell') add(t + n.t, 'bell', n.m + 12, 0.1, 0.25, 1.4, 2.5);
+        else add(t + n.t, L[0], n.m + (L[0] === 'pluck' ? 12 : 0), 0.11, 0.25, 0);
       }
-      if (g <= 1 && R() < 0.3) add(tb + Math.floor(R() * 8) * beat / 2, 'bell', 70 + Math.floor(R() * 12), 0.025, (R() - 0.5) * 1.6, 2.76, 1.5);   // clanging metal
     }
     t += bars * 4 * beat;
   }
+  const v = musVoice(musChord(K, 0), prevV, 60);
+  v.forEach((m, i) => add(t, 'voice', m, 4 * beat, 0.04, (i - 1) * 0.5, 'str', { n: 2, att: 0.3, rel: 2.5 }));
+  return t + 4 * beat;
+}
+
+// a bar of drums: sixteen steps, the beat made fresh for each piece (the same within a section, so it grooves)
+function musBeat(R, pick, g, density) {
+  const b = { low: [], mid: [], hi: [] };
+  b.low.push(0); if (R() < 0.9) b.low.push(8);
+  for (let s = 1; s < 16; s++) if (s !== 8 && R() < density * (s % 4 === 0 ? 0.45 : s % 2 === 0 ? 0.25 : 0.1)) b.low.push(s);
+  if (g <= 1) { for (let s = 0; s < 16; s += 2) if (R() < 0.55 + density * 0.4) b.hi.push(s); for (const s of [4, 12]) if (R() < 0.7) b.mid.push(s); }
+  else { b.mid.push(4, 12); for (let s = 0; s < 16; s++) if (s % 2 === 0 || R() < density * 0.4) b.hi.push(s); }
+  return b;
+}
+// war: by age, made fresh each time: drums, a driving low part, the men's chant and war cries, horns, chaos
+function musWar(add, T, g, epic, R, pick) {
+  const scale = pick(['minor', 'minor', 'phryg', 'dorian']), K = { root: pick([52, 50, 48, 45, 47]), sc: MUS_SCALES[scale], minor: true };
+  const beat = [0.4, 0.38, 0.36, 0.35][g] + R() * 0.07, parts = epic ? ['intro', 'A', 'B', 'C', 'A', 'B'] : pick([['intro', 'A', 'B', 'C', 'B'], ['intro', 'A', 'B', 'A'], ['intro', 'B', 'C', 'A', 'B']]);
+  const progs = { A: musProg(K, pick([2, 4, 4]), R, pick), B: musProg(K, 4, R, pick, pick([0, 5, 3])) };
+  const beats = { A: musBeat(R, pick, g, 0.6 + R() * 0.3), B: musBeat(R, pick, g, 0.8 + R() * 0.3) };
+  const ost = Array.from({ length: 16 }, (_, s) => (s === 0 || R() < 0.45 ? pick([0, 0, 0, 7, 12, 3]) : null));   // the low part's figure
+  const chant = musMotif(R, pick, 'bold'), cryAt = pick([[3.5], [3.5, 7.5], [7.5], [1.5, 3.5]]), vow = g >= 2 ? 'choirA' : pick(['choirO', 'choirO', 'choirA']);
+  const hornTb = g >= 2 ? pick(['horn', 'synth']) : 'horn';
+  let t = T, melB = null;
+  for (const part of parts) {
+    const bars = part === 'intro' ? pick([2, 4]) : part === 'C' ? 4 : 8, big = epic || (part === 'B' && t > T + 30);
+    const prog = progs[part === 'B' ? 'B' : 'A'], bt = beats[part === 'B' || part === 'C' ? 'B' : 'A'];
+    const chords = Array.from({ length: bars }, (_, i) => prog[i % prog.length]);
+    for (let bar = 0; bar < bars; bar++) {
+      const tb = t + bar * 4 * beat, r = musDeg(K, chords[bar]) - (musDeg(K, chords[bar]) > 50 ? 12 : 0), q = beat / 4;
+      const fill = bar === bars - 1 && part !== 'C';
+      // drums
+      if (part !== 'C' || bar >= 2) {
+        for (const s of bt.low) if (part !== 'intro' || s === 0 || bar === bars - 1) g >= 2 && part !== 'intro' ? add(tb + s * q, 'kick', 0.55) : add(tb + s * q, 'taiko', s === 0 ? 0.8 : 0.55, 1 + (s % 4) * 0.08, (R() - 0.5) * 0.4);
+        if (part !== 'intro') {
+          for (const s of bt.mid) add(tb + s * q, g === 0 ? 'taiko' : 'snare', g === 0 ? 0.5 : 0.18, 1.4, 0.2);
+          for (const s of bt.hi) g === 0 ? add(tb + s * q, 'frame', 0.13 + (s % 4 === 0 ? 0.06 : 0), 0.5) : g === 1 ? add(tb + s * q, 'snare', 0.07, 0.3) : add(tb + s * q, 'hat', 0.05, 0.3);
+          if (g >= 2 && bar % 4 === 0) add(tb, 'taiko', 0.75, 1);
+          if (g === 1 && bar % 2 === 0) add(tb, 'timp', r - 12, 0.5);
+        }
+        if (fill) for (let k = 0; k < 8; k++) add(tb + 2 * beat + k * beat / 4, g === 0 ? 'taiko' : 'snare', g === 0 ? 0.3 + k * 0.05 : 0.06 + k * 0.02, 1.2 + k * 0.03, 0);
+      }
+      if (part === 'intro') { if (bar === bars - 1) add(tb, 'swell', 4 * beat, 0.06); continue; }
+      if (part === 'C') {                              // a break: clashing strings and metal, then the drums return
+        if (bar === 0) for (const k of [0, 1, 6]) add(tb, 'voice', r + 12 + k, 16 * beat, 0.03, (R() - 0.5) * 1.4, 'str', { n: 3, spread: 50, att: 3, rel: 2, vib: 30 });
+        if (R() < 0.6) add(tb + Math.floor(R() * 8) * beat / 2, 'bell', 70 + Math.floor(R() * 12), 0.03, (R() - 0.5) * 1.6, 2.76, 1.5);
+        if (bar === 3) add(tb, 'swell', 4 * beat, 0.08);
+        continue;
+      }
+      // the low part
+      if (g === 0) add(tb, 'voice', r, 4 * beat, 0.055, 0, 'str', { n: 2, att: 0.2, rel: 0.4, lp: 900 });
+      else for (let s = 0; s < 16; s++) if (ost[s] != null) g === 1 ? add(tb + s * q, 'voice', r + 12 + ost[s], q * 0.85, 0.05, 0.3, 'str', { n: 1, att: 0.01, rel: 0.05, vib: 0 }) : add(tb + s * q, 'bass', r + ost[s] - 12, q * 0.9, 0.14);
+      // the men's chant: its own rhythm each piece, on the chord's notes; war cries where the piece puts them
+      let ct = 0; chant.rhythm.forEach((len, i) => { const m = r - 12 + [0, 7, 3, 5, 0][i % 5] + (chant.steps[i] > 2 ? 12 : 0); add(tb + ct * beat, 'voice', Math.max(38, m), len * beat * 0.9, big ? 0.11 : 0.085, (i % 2 ? 0.2 : -0.2), vow, { n: 3, att: 0.04, rel: 0.25, spread: 22 }); ct += len; });
+      if (g <= 1 || big) for (const c of cryAt) if (c < 4 || bar % 2) add(tb + (c % 4) * beat, 'shout', r - 5, 0.15);
+      if (g <= 1 && R() < 0.25) add(tb + Math.floor(R() * 8) * beat / 2, 'bell', 70 + Math.floor(R() * 12), 0.022, (R() - 0.5) * 1.6, 2.76, 1.5);
+      if (g === 3 && bar % 2 === 0) for (let s = 0; s < 8; s++) add(tb + s * beat / 2, 'bell', musChord(K, chords[bar])[s % 3] + 24, 0.035, s % 2 ? 0.5 : -0.5, 2, 0.5);
+    }
+    // the horns: in B a melody of their own (made from a bold motif), sometimes the theme's call
+    if (part === 'B') {
+      const mel = melB || (melB = R() < 0.2 ? (() => { let ht = 0; const out = []; for (let k = 0; k < 4; k++) for (const [m, n] of MUS_THEME.heads[k]) { out.push({ t: ht * beat, m: m - 52 + K.root + (g >= 2 ? 0 : -12), dur: n * beat }); ht += n; } return out; })()
+        : musMelody(K, chords, bars, beat, R, pick, { lo: K.root - (g >= 2 ? 0 : 10), hi: K.root + (g >= 2 ? 22 : 12), base: 2, style: 'bold', rest: 0.1 }));
+      for (const n of mel) { add(t + n.t, 'voice', n.m, n.dur, 0.07, -0.3, hornTb, { n: 3, att: 0.08, rel: 0.2, lp: 2400, scoop: 80, spread: 16 }); if (big) add(t + n.t, 'voice', n.m + 12, n.dur, 0.055, 0.2, 'choirA', { n: 3, att: 0.1, rel: 0.3 }); }
+    }
+    t += bars * 4 * beat;
+  }
+  add(t, 'taiko', 0.9, 1); add(t, 'timp', K.root - 12, 0.7);
+  musChord(K, 0).forEach((m, i) => add(t, 'voice', m - 12, 6 * beat, 0.07, (i - 1) * 0.6, vow, { n: 3, att: 0.05, rel: 2 }));
   return t + 6 * beat;
 }
-// space: slow chords with a soft choir, the theme's notes far away on bells; later ages add a pulse
+// space: a drifting scale, slow chords that go where they like, far bells; later ages a pulse
 function musSpace(add, T, g, R, pick) {
-  const beat = 0.7, progs = [[[52, 1], [48, 0], [50, 0], [47, 0]], [[52, 1], [50, 0], [48, 0], [50, 0]], [[45, 1], [48, 0], [52, 1], [47, 0]]];
-  const prog = pick(progs), bars = 12, notes = [64, 67, 69, 71, 74, 72, 71, 66, 62, 64];
+  const scale = pick(['lydian', 'dorian', 'major', 'mixo', 'minor']), K = { root: 45 + Math.floor(R() * 10), sc: MUS_SCALES[scale], minor: !!MUS_MINORISH[scale] };
+  const beat = 0.6 + R() * 0.3, bars = pick([10, 12, 14]), prog = musProg(K, pick([4, 6, 8]), R, pick), per = pick([1, 2]);
+  const chords = Array.from({ length: bars }, (_, i) => prog[Math.floor(i / per) % prog.length]);
+  const mel = musMelody(K, chords, bars, beat, R, pick, { lo: K.root + 14, hi: K.root + 36, base: 9, style: 'sparse', rest: 0.35 });
+  const pad = g === 0 ? 'str' : pick(['choirU', 'soft', 'choirU']), pulse = g >= 2 && R() < 0.7, pat = musPattern(R, pick, 'arp');
+  let prevV = null;
   for (let bar = 0; bar < bars; bar++) {
-    const [r, mi] = prog[bar % 4], tb = T + bar * 4 * beat, ch = musTriad(r, mi);
-    ch.forEach((m, i) => add(tb, 'voice', m + 12, 4 * beat, 0.035, (i - 1) * 0.8, g === 0 ? 'str' : 'choirU', { n: 2, att: 1.8, rel: 2, vib: 6 }));
-    add(tb, 'voice', r - 12, 4 * beat, 0.04, 0, 'soft', { n: 1, att: 1, rel: 1.5, vib: 0 });
-    if (bar >= 1) for (let b = 0; b < 2; b++) if (R() < 0.8) add(tb + b * 2 * beat + (R() < 0.3 ? beat : 0), 'bell', notes[(bar * 2 + b) % notes.length] + 12, 0.09, (R() - 0.5) * 1.4, 3.5, 4);
-    if (g >= 2 && bar >= 4) for (let b = 0; b < 8; b++) add(tb + b * beat / 2, 'bell', ch[b % 3] + 24 + (b >= 4 ? 7 : 0), 0.035, b % 2 ? 0.6 : -0.6, 2, 0.6);
-    if (g === 3 && bar >= 6) for (let b = 0; b < 4; b++) add(tb + b * beat, 'kick', 0.25);
+    const tb = T + bar * 4 * beat, v = prevV = musVoice(musChord(K, chords[bar]), prevV, 62);
+    if (bar % per === 0) v.forEach((m, i) => add(tb, 'voice', m, 4 * beat * per, 0.035, (i - 1) * 0.8, pad, { n: 2, att: 1.8, rel: 2, vib: 6 }));
+    if (bar % per === 0) add(tb, 'voice', v[0] - 24, 4 * beat * per, 0.04, 0, 'soft', { n: 1, att: 1, rel: 1.5, vib: 0 });
+    if (pulse && bar >= 2) for (const [k, bt] of pat) if (k >= 0) add(tb + bt * beat, 'bell', [v[0], v[1], v[2], v[0] + 12][k] + 12, 0.03, k % 2 ? 0.6 : -0.6, 2, 0.6);
+    if (g === 3 && bar >= bars / 2) for (let b = 0; b < 4; b++) add(tb + b * beat, 'kick', 0.22);
+    if (R() < 0.15) add(tb, 'swell', 4 * beat, 0.03);
   }
+  for (const n of mel) add(T + n.t, 'bell', n.m, 0.09, (R() - 0.5) * 1.4, 3.5, 4);
   return T + bars * 4 * beat + 1;
 }
 // the theme: once on its own (the old reed, or the age's lead), then a bridge, then the whole band

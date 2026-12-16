@@ -196,6 +196,13 @@ own, for example better instrument sounds and slightly better generation- this w
   for gunpowder; a pounding synth bass and electronic drums for modern and later; chaos (clashing strings, metal) behind.
 - **Multiplayer:** each player hears their own music and has their own button (as the effects were).
 - **The Music lab** plays each mood and age on demand (the test lab's rule: new features get a lab).
+- **1.69.1 (owner, 2026-12-16): "This music isn't generative like you said, it's literally just the same thing again
+  and again every couple of minutes."** It was true: the peace tune was mostly the theme, and the beats, chant, arpeggio
+  and horn calls were fixed patterns. Now every piece is new: its own key and scale (major, mixolydian, lydian, dorian,
+  minor, phrygian by mood), speed, chord progression (chords choose where to go next, leaning home at the end), a new
+  motif grown into its melody (repeated, answered, moved, turned upside down), its own accompaniment pattern, its own
+  drum beat, chant rhythm and war-cry places, its own instruments from the age's set, and its own form. The theme now
+  comes only as the first piece after turning music on, and in about one peace piece in eight (*AI's*).
 
 ## Tutorial
 - **Offered on every new world** (including someone's very first visit) and to the **second player when they join**.

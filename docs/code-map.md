@@ -228,7 +228,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   instruments for one recording (`voice`, `pluck`, `piano`, `bell`, `shout`, `taiko`, `frame`, `snare`, `hat`, `timp`,
   `kick`, `bass`, `swell`) with a hall reverb and a compressor. `musCompose(mood, g)` writes a piece as a list of
   notes (`musPeace`, `musWar`, `musSpace`, `musThemePiece`; `MUS_THEME` holds the theme's chords, tune and the horn
-  calls; `MUS_MAJ` turns it major); `musRender` records it in an `OfflineAudioContext` (quick: about a third of its
+  calls; `MUS_MAJ` turns it major). Since 1.69.1 every piece is generated fresh from building blocks: `MUS_SCALES`,
+  `MUS_NEXT` (where each chord likes to go), `musDeg`, `musChord`, `musProg` (a progression leaning home), `musVoice`
+  (smooth chord placement), `musMotif` / `musMelody` (a motif grown into a melody over the chords, strong notes on the
+  chord), `musPattern` (arpeggio, Alberti, pulse, broken), `musBeat` (a 16-step drum bar); `musRender` records it in an `OfflineAudioContext` (quick: about a third of its
   length in Chrome here) and evens its loudness. `musMood()` (epic / war / golden / space / peace), `musTrackFor`,
   `musStart`, `musFadeOut`, `stepMusic()` (from `frame()` after `stepSound`, works once a second: ends a piece, fades a
   piece the mood has left (calm ↔ war after 8 s; war → epic when a song is free), writes the next piece in the quiet

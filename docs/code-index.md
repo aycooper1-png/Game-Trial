@@ -47,10 +47,10 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 196 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 192 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 193 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 422 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
-| 47 | `js/46-music.js` | 475 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
+| 47 | `js/46-music.js` | 594 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
 | 48 | `game.js` | 180 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
@@ -787,7 +787,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 150 · `SEEN_KEY` 151 · `updateIdx` 153 · `isTweak` 159 · `showUpdateLog` 172 · `updateNotice` 179
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 151 · `SEEN_KEY` 152 · `updateIdx` 154 · `isTweak` 160 · `showUpdateLog` 173 · `updateNotice` 180
 
 ## 45. `js/44-relay.js`
 
@@ -829,12 +829,13 @@ Music: made up as the game runs, by mood and age, with quiet gaps; the owner's o
 - line 40: timbres: one cycle of each instrument's sound, shaped by the resonances of a voice, a reed, a horn
 - line 70: the instruments, played into one recording
 - line 178: composing: a piece is a list of notes, written before it is played
-- line 333: recording a piece (in the quiet before it plays)
-- line 351: the conductor: what to play, and when
+- line 198: the building blocks of a new piece: a key, chords, a motif grown into a melody, accompaniment, a beat
+- line 452: recording a piece (in the quiet before it plays)
+- line 470: the conductor: what to play, and when
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_TRACKS` 29 · `MUS_ERA` 33 · `musRnd` 36 · `musPick` 37 · `musHz` 38 · `MUS_VOW` 41 · `MUS_TIMBRE` 42 · `MUS_WAVES` 53 · `musCoef` 55 · `musBand` 71 · `MUS_THEME` 179 · `musTriad` 184 · `MUS_MAJ` 186 · `musCompose` 188 · `musPeace` 199 · `musWar` 238 · `musSpace` 280 · `musThemePiece` 294 · `musRender` 334 · `musMood` 353 · `musCalm` 370 · `musFighting` 371 · `musTrackFor` 373 · `musUnlock` 381 · `musStart` 395 · `musFadeOut` 413 · `musGap` 422 · `stepMusic` 424 · `musPlayNow` 461 · `musMute` 471
+`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_TRACKS` 29 · `MUS_ERA` 33 · `musRnd` 36 · `musPick` 37 · `musHz` 38 · `MUS_VOW` 41 · `MUS_TIMBRE` 42 · `MUS_WAVES` 53 · `musCoef` 55 · `musBand` 71 · `MUS_THEME` 179 · `musTriad` 184 · `MUS_MAJ` 186 · `musCompose` 188 · `MUS_SCALES` 199 · `MUS_MINORISH` 200 · `MUS_NEXT` 202 · `musDeg` 207 · `musChord` 209 · `musProg` 215 · `musVoice` 226 · `musMotif` 235 · `musMelody` 245 · `musPattern` 271 · `musPeace` 280 · `musBeat` 329 · `musWar` 338 · `musSpace` 394 · `musThemePiece` 413 · `musRender` 453 · `musMood` 472 · `musCalm` 489 · `musFighting` 490 · `musTrackFor` 492 · `musUnlock` 500 · `musStart` 514 · `musFadeOut` 532 · `musGap` 541 · `stepMusic` 543 · `musPlayNow` 580 · `musMute` 590
 
 ## 48. `game.js`
 

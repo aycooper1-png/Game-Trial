@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.69**, build v134).
+stand. It was checked against the code on 2026-12-03 (game version **1.69.1**, build v135).
 
 **Every link**
 
@@ -44,7 +44,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.69**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-16, 1.69 / build v134)**
+**Where things stand (2026-12-16, 1.69.1 / build v135)**
+- **1.69.1:** the music is truly generated now (every piece a new key, chords, melody, beat, instruments); owner found 1.69 repeating.
 - **1.69:** music (placeholder, made by the game, `js/46-music.js`; the owner's songs in `music/`); the sound effects switched off (owner).
 - **1.68:** the hydrogen bomb (Thermonuclear Weapons; 10× a nuke; silos, bombers, interplanetary missiles; counts as 3 nukes for play style); the nations using nuclear weapons waits on the owner's answers (`docs/open-questions.md`).
 - **1.67:** rocket fixes from the owner's 12 answers (landing on any open pad, orbit waiting, storage and refits at the factory, best model, bigger settler ship, hand-flown colonies with a rocket tower, stations round any planet, 75 s); `r47pads` was already failing before (3 checks), left as it was.
@@ -534,7 +535,7 @@ the first number for very big updates, the middle for new features, the last for
 Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
 
 ## Sound
-**Music (1.69)** replaced the sound effects. The game starts with it off: tap **🔇 Music off** in the ☰ menu to turn it on. The game makes the music up as it goes (placeholder music, inspired by the owner's own songs): first the game's theme, then a piece now and then with quiet gaps between.
+**Music (1.69)** replaced the sound effects. The game starts with it off: tap **🔇 Music off** in the ☰ menu to turn it on. The game makes the music up as it goes (placeholder music, inspired by the owner's own songs): first the game's theme, then a piece now and then with quiet gaps between. Every piece is new (1.69.1): its own key, speed, chords, melody, beat and instruments.
 - **Peace:** piano or lyre, strings and a flute, often singing the theme turned major. **War** (whenever you are at war): chanting men, war cries, great drums and horns calling the theme; with gunpowder, snares, timpani and brass; in the modern ages a pounding bass and electronic drums. **Space** (on another world, or zoomed out to the stars): slow chords and bells. Each sounds of your age.
 - **Great moments** play the owner's own songs: an epic battle (a huge share of your army fighting) or a golden age after a long peace.
 - The Music lab (test lab) plays each mood on demand.
