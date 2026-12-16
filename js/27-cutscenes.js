@@ -43,7 +43,7 @@ const homeRivals = () => onWorld(0, () => game.nations.filter(n => n.alive && n.
 // play a scene here and, as the host of a multiplayer game, on the friend's screen too (or as soon as the friend is in)
 function cutPlay(id, opt = {}) {
   const S0 = { main: cutMain(), rivals: cutRivals() };
-  if (MP.role === 'host') { MP.cutMsg = { t: 'cut', id, level: opt.level || 1, one: !!opt.one, main: { x: S0.main.x, y: S0.main.y, name: S0.main.name }, rivals: S0.rivals }; MP.cutSent = mpSend(MP.cutMsg); }
+  if (MP.role === 'host') { MP.cutMsg = { t: 'cut', id, level: opt.level || 1, one: !!opt.one, main: opt.main || { x: S0.main.x, y: S0.main.y, name: S0.main.name }, rivals: S0.rivals }; MP.cutSent = mpSend(MP.cutMsg); }
   cutStart(id, { ...opt, rivals: S0.rivals });
 }
 // the friend's side: the host's scene (an alien scene ends this multiplayer game for both: a fresh world each)
@@ -898,26 +898,113 @@ function introQuote(g, t) {
   }
 }
 CUT_SCENES.intro = [
-  { d: INTRO.out, cam: (e, t, S) => { introEnds(S); introView(S.from, S.galaxy, introEase(e)); }, draw: (g, e, t) => introQuote(g, t) },
+  { d: INTRO.out, cam: (e, t, S) => { introEnds(S); introView(S.from, S.galaxy, Math.pow(introEase(e), 1.7)); },   // (2026-12-16) slowly at first, then faster
+    draw: (g, e, t, S) => { if (S.art) titleArt(g, 1 - c01(t / 3), CUT.t); introQuote(g, t); } },
   { d: INTRO.hold, cam: (e, t, S) => { introEnds(S); cutCam(S.galaxy, { ...S.galaxy, zoom: S.galaxy.zoom * 1.06 }, e); }, draw: (g, e, t) => introQuote(g, INTRO.out + t) },
   { d: INTRO.back, cam: (e, t, S) => { introEnds(S); introView(S.earth, { ...S.galaxy, zoom: S.galaxy.zoom * 1.06 }, 1 - introEase(e)); }, draw: (g, e, t) => introQuote(g, INTRO.out + INTRO.hold + t) },
   { d: INTRO.tail, cam: (e, t, S) => { introEnds(S); cutCam(S.earth, S.earth, 0); }, draw: (g, e, t) => introQuote(g, INTRO.out + INTRO.hold + INTRO.back + t) },
 ];
 // played once per device (any player, new or old, the first time they open the game after this was added); never on a
 // copy someone sent; the game waits while it plays. `then` runs afterwards (the tutorial's offer, an owed cutscene)
+// (2026-12-16, owner: the opening "shows for every new world"; it was once per device) a new world, not a copy someone
+// sent, not a multiplayer game (the game would wait for one player only), not the test lab
 function introWanted() {
-  if (params.has('shared')) return false;
+  if (params.has('shared') || MP.role || LAB) return false;
   if (navigator.webdriver && !params.has('introtest')) return false;   // the tests' browsers (except the one that tests this)
-  try { return localStorage.getItem(INTRO_KEY) !== '1'; } catch (e) { return false; }
+  return !RESUME || noSave;
 }
-function introPlay() {
+function introPlay(fromTitle) {
   if (WORLD !== 0) viewWorld(0);
   const from = { x: cam.x, y: cam.y, zoom: cam.zoom };
-  cutStart('intro', { done: () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode: it may play again */ } } });
-  CUT.S.from = from;
+  cutStart('intro', { done: () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode */ } if (typeof tip === 'function') setTimeout(() => tip('tutorial'), 1500); } });
+  CUT.S.from = from; CUT.S.art = !!fromTitle;
   introEnds(CUT.S);
   CUT.v0 = { x: CUT.S.earth.x, y: CUT.S.earth.y, zoom: CUT.S.earth.zoom, rot: cam.rot };   // it ends on the whole Earth
 }
+// ---------- the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
+// trigger a cutscene lasting 30ish seconds and a song I will give you called shower should play, after that point it will
+// be incorporated as regular music for the game in that playthrough. It does not play before that point.") Once per game.
+// The camera eases onto the pad, the rocket lifts off, the view pulls out (slowly, then faster) until the world it's bound
+// for is in sight, and the rocket crosses to it. main: { x, y (the pad), w (the world it flies to), name (that world's) }
+const COLONY_CUT = { pad: 4, lift: 7, out: 9, cross: 8, back: 2 };   // seconds (the AI's)
+function colonyFirst(fx, fy, w) {
+  const st = cutState();
+  musFlags().colony = 1;                            // Shower joins the music from now on
+  if (st.seen.colony || !WORLDS[w]) return;
+  st.seen.colony = true;
+  cutPlay('colony', { main: { x: fx, y: fy, w, name: WORLDS[w].name } });
+}
+// where the world w is in the sky of the world in hand (game units), or null
+function colonyTarget(w) {
+  if (WORLD) return typeof skyWorldPos === 'function' ? skyWorldPos(w) : null;
+  const B = WORLDS[w] && LOCK[WORLDS[w].body];
+  return B ? B.pos() : null;
+}
+// a view that shows both the world in hand and the target (or just the whole world)
+function colonyWide(S) {
+  const T = colonyTarget(S.main.w);
+  if (!T) return cutPlanet(2.4);
+  const cx = (DISK.cx + T[0]) / 2, cy = (DISK.cy + T[1]) / 2, span = Math.hypot(T[0] - DISK.cx, T[1] - DISK.cy) + DISK.R * 2.6;
+  return { x: cx, y: cy, zoom: Math.min(cw, ch) / span };
+}
+// a rocket on the overlay: nose along ang (screen radians), its flame behind
+function cutRocket(g, x, y, ang, s, fire) {
+  g.save(); g.translate(x, y); g.rotate(ang + Math.PI / 2); g.scale(s, s);
+  if (fire > 0) {
+    const fl = 10 + 8 * fire + Math.random() * 4;
+    const gr = g.createLinearGradient(0, 6, 0, 6 + fl); gr.addColorStop(0, 'rgba(255,250,220,0.95)'); gr.addColorStop(0.4, 'rgba(255,170,60,0.85)'); gr.addColorStop(1, 'rgba(255,80,20,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(-3, 6); g.quadraticCurveTo(0, 6 + fl * 1.2, 3, 6); g.closePath(); g.fill();
+  }
+  g.fillStyle = '#e9edf2'; g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(4.2, -6, 3.6, 6); g.lineTo(-3.6, 6); g.quadraticCurveTo(-4.2, -6, 0, -12); g.fill();
+  g.fillStyle = '#c0392b'; g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(2.6, -9, 2.9, -7); g.lineTo(-2.9, -7); g.quadraticCurveTo(-2.6, -9, 0, -12); g.fill();
+  g.fillStyle = '#5c6b7a'; g.beginPath(); g.moveTo(3.6, 2); g.lineTo(6.5, 7.5); g.lineTo(3.4, 6); g.closePath(); g.fill(); g.beginPath(); g.moveTo(-3.6, 2); g.lineTo(-6.5, 7.5); g.lineTo(-3.4, 6); g.closePath(); g.fill();
+  g.fillStyle = '#7fc8ff'; g.beginPath(); g.arc(0, -3.5, 1.4, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+// the music: Shower, from the lift-off (with the music on)
+function colonyMusic() {
+  if (SND.muted || !SND.ctx || !MUS.el || !MUS_SONGS.shower) return;
+  musFadeOut(1); MUS.next = null; MUS.gapUntil = 1e9;
+  musStart({ mood: 'space', song: 'shower' });
+  if (MUS.cur) MUS.cur.lab = true;                  // it plays to its end, whatever the mood does meanwhile
+}
+// how far along the rocket is while the view widens: a steady part of the screen ahead of the world (the share of the way)
+function colonyAhead(S, z) {
+  const T = colonyTarget(S.main.w) || [DISK.cx, DISK.cy - DISK.R * 8], span = Math.max(1, Math.hypot(T[0] - DISK.cx, T[1] - DISK.cy) - DISK.R * 1.05);
+  return Math.min(0.35, 0.26 * Math.min(cw, ch) / z / span);
+}
+// the rocket on its way: f = 0 at the world's edge, 1 at the target; drawn where it really is, with its trail
+function colonyFly(g, S, f, fire) {
+  const T = colonyTarget(S.main.w) || [DISK.cx, DISK.cy - DISK.R * 8];
+  const dx = T[0] - DISK.cx, dy = T[1] - DISK.cy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const sx = DISK.cx + ux * DISK.R * 1.05, sy = DISK.cy + uy * DISK.R * 1.05, span = L - DISK.R * 1.05;
+  const at = q => { const b = Math.sin(q * Math.PI) * span * 0.08; return [sx + ux * span * q - uy * b, sy + uy * span * q + ux * b]; };
+  g.strokeStyle = 'rgba(255,220,160,0.4)'; g.lineWidth = 2; g.beginPath();
+  for (let q = 0; q <= 24; q++) { const [wx, wy] = at(f * q / 24), [px, py] = toScreen(wx, wy); if (q) g.lineTo(px, py); else g.moveTo(px, py); }
+  g.stroke();
+  const [wx, wy] = at(f), [px, py] = toScreen(wx, wy), [nx, ny] = toScreen(...at(Math.min(1, f + 0.01)));
+  cutRocket(g, px, py, Math.atan2(ny - py, nx - px), 0.8, fire);
+}
+const colonyPad = S => ({ x: S.main.x, y: S.main.y, zoom: Math.max(6, cutPlanetZoom(1) * 9) });
+CUT_SCENES.colony = [
+  { d: COLONY_CUT.pad, cam: (e, t, S) => cutCam(CUT.v0, colonyPad(S), cE(e)),
+    draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y); cutRocket(g, x, y - 6, -Math.PI / 2, 1.4, 0);
+      cutText(g, 'The first colony ship', cutN(t - 0.6, 24), { y: 0.2, size: 28, caps: true, band: 0.4, glow: 'rgba(255,220,150,0.5)' }); } },
+  { d: COLONY_CUT.lift, cam: (e, t, S) => { if (t < 0.05 && !S.music) { S.music = true; colonyMusic(); } cutCam(colonyPad(S), cutPlanet(1.2), Math.pow(e, 2.2)); },
+    draw: (g, e, t, S) => { const [x, y] = toScreen(S.main.x, S.main.y), rise = Math.pow(e, 1.7) * ch * 0.38;
+      for (let k = 0; k < 14; k++) { const a = c01(1 - t / 3) * (0.5 - k * 0.03); if (a > 0) { g.fillStyle = `rgba(220,220,215,${a})`; g.beginPath(); g.arc(x + Math.sin(k * 2.3) * (10 + t * 9), y - 2 + Math.cos(k * 1.7) * 3, 6 + t * 5, 0, Math.PI * 2); g.fill(); } }
+      g.strokeStyle = 'rgba(255,230,190,0.35)'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y - 4); g.lineTo(x, y - 6 - rise); g.stroke();
+      cutRocket(g, x, y - 6 - rise, -Math.PI / 2, 1.4 - 0.6 * e, 1);
+      cutText(g, `Bound for ${S.main.name}`, cutN(t - 1, 24), { y: 0.2, size: 24, band: 0.35, glow: 'rgba(160,200,255,0.5)' }); } },
+  { d: COLONY_CUT.out, cam: (e, t, S) => introView(cutPlanet(1.2), colonyWide(S), Math.pow(e, 1.8)),
+    draw: (g, e, t, S) => colonyFly(g, S, colonyAhead(S, cam.zoom) * c01(e * 3), 0.7) },
+  { d: COLONY_CUT.cross, cam: (e, t, S) => cutCam(colonyWide(S), colonyWide(S), 1),
+    draw: (g, e, t, S) => { const f0 = colonyAhead(S, colonyWide(S).zoom); colonyFly(g, S, f0 + (1 - f0) * cE(e), 0.5);
+      if (e > 0.85) { const T = colonyTarget(S.main.w); if (T) { const [tx, ty] = toScreen(T[0], T[1]); cutRing(g, tx, ty, 10 + 60 * (e - 0.85) / 0.15, 6, 'rgba(255,230,170,0.9)', 1 - (e - 0.85) / 0.15); } }
+      cutText(g, 'A new world awaits', cutN(t - 2, 22), { y: 0.82, size: 24, band: 0.4, weight: 'italic 400', glow: 'rgba(255,240,200,0.3)' }); } },
+  { d: COLONY_CUT.back, cam: (e, t, S) => introView(CUT.v0, colonyWide(S), 1 - cE(e)) },
+];
+
 // anything that would start while a scene plays waits for its end
 const cutQueue = [];
 function cutLater(fn) { if (CUT.on) { cutQueue.push(fn); return true; } return false; }
@@ -1411,3 +1498,180 @@ function cutPreview() {
   };
   setTimeout(go, 900);
 }
+
+// =====================================================================================================
+// ---------- the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
+// game but with extra artwork to make it really nice)"; "the in game cutscene smoothly transitions from it: it starts on
+// the title screen, the extra details fade as the cutscene starts, and the zoom out starts slowly and speeds up"; the
+// opening "shows for every new world"; "double clicking the scene brings up a skip option at the bottom right, which fades
+// after 5 seconds if not clicked"; the menu: a new single-player game, continue single player, a new multiplayer game,
+// continue a multiplayer game you were hosting). The title is a scene of its own (the game waits behind it): the real
+// home world, whole, with the artwork on top (a glow of air round it, night on one side with city lights, drifting
+// clouds, the Sun's glare, the name). Continue flies down to where you left off; New game asks how the nations play and
+// opens a new world, which starts on the same view and goes straight into the opening. Not in the test lab, a copy
+// someone sent, a multiplayer game, or the game's own reload after an update. The artwork's details are the AI's.
+// =====================================================================================================
+const TITLE = { on: false, art: null, leaveT: 2.6, fadeIn: 1.6, hostKey: 'gt-last-host', newKey: 'gt-newstart' };
+function titleWanted() {
+  if (LAB || params.has('shared') || MP.role || params.get('join')) return false;
+  if (navigator.webdriver && !params.has('titletest')) return false;   // the tests' browsers (except the one that tests this)
+  return true;
+}
+// the home world's whole face, a little to one side of the menu
+function titleView() {
+  const top = ch > cw ? ch * 0.075 + Math.min(64, cw / 7.5) * 1.6 : ch * 0.2;          // under the name
+  const bot = (TITLE.menuTop || ch - (ch > cw ? 250 : ch * 0.09 + 240)) - 16;            // above the menu
+  const r = Math.max(60, Math.min(cw * 0.42, (bot - top) * 0.46)), z = r / DISK.R, my = (top + bot) / 2;
+  return { x: DISK.cx, y: DISK.cy + (ch / 2 - my) / z, zoom: z };
+}
+// remembers the last game you hosted, so the title can offer to go on hosting it (a single-player new game forgets it)
+function titleNoteHost() {
+  try { if (MP.role === 'host') localStorage.setItem(TITLE.hostKey, location.search); } catch (e) { /* storage blocked */ }
+}
+// the artwork, made once: a cloud layer (soft noise), and the stars' glints
+function titleArtMake() {
+  const n = 512, c = document.createElement('canvas'); c.width = c.height = n;
+  const g = c.getContext('2d'), rnd = cRand(SEED * 7 + 3);
+  for (let k = 0; k < 260; k++) {                  // clouds: soft white blobs in streaks along the latitudes
+    const y = rnd() * n, x = rnd() * n, w = 20 + rnd() * 70, h = w * (0.18 + rnd() * 0.25), a = 0.05 + rnd() * 0.12;
+    const gr = g.createRadialGradient(x, y, 0, x, y, w); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.translate(x, y); g.scale(1, h / w); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, w, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  TITLE.art = { clouds: c, lights: titleLights() };
+}
+// a seeded random-number maker for the artwork
+function cRand(s) { let a = s >>> 0 || 1; return () => { a ^= a << 13; a >>>= 0; a ^= a >> 17; a ^= a << 5; a >>>= 0; return a / 4294967296; }; }
+// the settlements of the home world (every nation's and yours), as warm points for the night side
+function titleLights() {
+  const L = [];
+  try { onWorld(0, () => { for (const b of game.buildings) if (b.type === 'settlement' && !b.site) L.push([b.i % W + 0.5, ((b.i / W) | 0) + 0.5, 1]); for (const n of game.nations) if (n.alive !== false && isFinite(n.lx) && isFinite(n.ly)) L.push([n.lx, n.ly, 1.6]); }); } catch (e) {}
+  return L;
+}
+// the artwork over the planet; a = how much of it shows (1 on the title, fading to 0 as the opening starts)
+function titleArt(g, a, t) {
+  if (a <= 0.01) return;
+  if (!TITLE.art) titleArtMake();
+  const P = cutPlanetOnScreen(), sun = -0.78 * Math.PI;   // the light comes from the upper left
+  const lx = Math.cos(sun), ly = Math.sin(sun);
+  g.save(); g.globalAlpha = a;
+  // a deep vignette round the edges
+  const vg = g.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.8);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,8,0.7)'); g.fillStyle = vg; g.fillRect(0, 0, cw, ch);
+  // the Sun's glare beyond the planet's rim, and a soft streak of light across the screen
+  const sx = P.x + lx * P.r * 1.9, sy = P.y + ly * P.r * 1.9;
+  const sg = g.createRadialGradient(sx, sy, 0, sx, sy, P.r * 1.6); sg.addColorStop(0, 'rgba(255,248,225,0.55)'); sg.addColorStop(0.15, 'rgba(255,220,160,0.18)'); sg.addColorStop(1, 'rgba(255,200,140,0)');
+  g.globalCompositeOperation = 'lighter'; g.fillStyle = sg; g.fillRect(0, 0, cw, ch); g.globalCompositeOperation = 'source-over';
+  g.save(); g.beginPath(); g.arc(P.x, P.y, P.r, 0, Math.PI * 2); g.clip();
+  // drifting clouds (two layers at different speeds)
+  const C = TITLE.art.clouds, s = P.r * 2.2;
+  for (const [sp, al, sc] of [[0.006, 0.9, 1], [0.011, 0.55, 1.4]]) {
+    const off = ((t * sp) % 1) * s * sc;
+    g.globalAlpha = a * al;
+    for (let k = -1; k <= 1; k++) g.drawImage(C, P.x - s * sc / 2 + off + k * s * sc, P.y - s * sc / 2, s * sc, s * sc);
+  }
+  g.globalAlpha = a;
+  // night on the side away from the Sun, with the towns' lights in it
+  const ng = g.createLinearGradient(P.x + lx * P.r, P.y + ly * P.r, P.x - lx * P.r, P.y - ly * P.r);
+  ng.addColorStop(0, 'rgba(0,0,10,0)'); ng.addColorStop(0.5, 'rgba(0,0,12,0.05)'); ng.addColorStop(0.72, 'rgba(2,4,20,0.62)'); ng.addColorStop(1, 'rgba(1,2,12,0.86)');
+  g.fillStyle = ng; g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
+  g.globalCompositeOperation = 'lighter';
+  for (const [x, y, k] of TITLE.art.lights) {
+    const [px, py] = toScreen(x, y), d = ((px - P.x) * -lx + (py - P.y) * -ly) / P.r;   // how far into the night
+    if (d < 0.2) continue;
+    const al = Math.min(1, (d - 0.2) * 2.2) * (0.75 + 0.25 * Math.sin(t * 2 + x));
+    const r = Math.max(2, P.r * 0.012 * k);
+    const lg = g.createRadialGradient(px, py, 0, px, py, r * 3); lg.addColorStop(0, `rgba(255,214,140,${0.9 * al})`); lg.addColorStop(1, 'rgba(255,170,80,0)');
+    g.fillStyle = lg; g.fillRect(px - r * 3, py - r * 3, r * 6, r * 6);
+  }
+  // a sunlit edge
+  const rg = g.createRadialGradient(P.x - lx * P.r * 0.25, P.y - ly * P.r * 0.25, P.r * 0.85, P.x, P.y, P.r * 1.02);
+  rg.addColorStop(0, 'rgba(160,210,255,0)'); rg.addColorStop(1, 'rgba(170,215,255,0.28)'); g.fillStyle = rg; g.fillRect(P.x - P.r, P.y - P.r, P.r * 2, P.r * 2);
+  g.restore();
+  // the air: a blue glow hugging the planet, brightest on the day side
+  g.globalCompositeOperation = 'lighter';
+  const ag = g.createRadialGradient(P.x, P.y, P.r * 0.97, P.x, P.y, P.r * 1.14); ag.addColorStop(0, 'rgba(110,180,255,0.5)'); ag.addColorStop(0.4, 'rgba(80,150,255,0.18)'); ag.addColorStop(1, 'rgba(60,120,255,0)');
+  g.fillStyle = ag; g.beginPath(); g.arc(P.x, P.y, P.r * 1.14, 0, Math.PI * 2); g.arc(P.x, P.y, P.r * 0.97, 0, Math.PI * 2, true); g.fill();
+  const dg = g.createRadialGradient(P.x + lx * P.r * 0.6, P.y + ly * P.r * 0.6, 0, P.x + lx * P.r * 0.6, P.y + ly * P.r * 0.6, P.r * 0.9);
+  dg.addColorStop(0, 'rgba(140,200,255,0.25)'); dg.addColorStop(1, 'rgba(140,200,255,0)'); g.fillStyle = dg;
+  g.beginPath(); g.arc(P.x, P.y, P.r * 1.12, 0, Math.PI * 2); g.arc(P.x, P.y, P.r * 0.995, 0, Math.PI * 2, true); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  // the name
+  if (TITLE.on) {
+    const size = Math.min(64, cw / 7.5), ty = ch > cw ? ch * 0.075 + size * 0.6 : ch * 0.12;
+    g.font = `700 ${size}px ${CUT_SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.shadowColor = 'rgba(255,220,150,0.55)'; g.shadowBlur = size * 0.5;
+    const tg = g.createLinearGradient(0, ty - size / 2, 0, ty + size / 2); tg.addColorStop(0, '#fff6dc'); tg.addColorStop(1, '#e2b965');
+    g.fillStyle = tg; g.fillText('GAME TRIAL', cw / 2, ty);
+    g.shadowBlur = 0; g.font = `italic 400 ${Math.max(13, size * 0.3)}px ${CUT_SERIF}`; g.fillStyle = 'rgba(240,230,205,0.85)';
+    g.fillText('From one settlement to the stars', cw / 2, ty + size * 0.8);
+  }
+  g.restore();
+}
+CUT_SCENES.title = [
+  { d: 1e9, cam: (e, t, S) => {
+      const v = titleView();
+      if (S.leave == null) { cutCam(v, v, 0); return; }
+      const f = c01((CUT.t - S.leave) / TITLE.leaveT);   // Continue: down to where you left off
+      introView(v, CUT.v0, introEase(f));
+      if (f >= 1) { TITLE.on = false; cutEnd(); }
+    },
+    draw: (g, e, t, S) => titleArt(g, (S.leave == null ? c01(t / TITLE.fadeIn) : 1 - c01((CUT.t - S.leave) / (TITLE.leaveT * 0.6))), CUT.t) },
+];
+// the menu under the name
+function titleMenu() {
+  let host = null; try { host = localStorage.getItem(TITLE.hostKey); } catch (e) {}
+  const saved = !!RESUME && !noSave, hosted = saved && !!host;
+  let m = $('title');
+  if (!m) { m = document.createElement('div'); m.id = 'title'; document.body.appendChild(m); }
+  const B = (id, ic, txt, sub) => `<button id="${id}"><b>${ic} ${txt}</b>${sub ? `<span>${sub}</span>` : ''}</button>`;
+  m.innerHTML = `<div class="tt-box">
+    ${saved && !hosted ? B('tt-cont', '▶', 'Continue', `${fmtTime(game.time)} played`) : ''}
+    ${B('tt-new', '🌍', 'New game', 'A new world, alone against the nations')}
+    ${hosted ? B('tt-host', '▶', 'Continue hosting', `Your multiplayer game, ${fmtTime(game.time)} played`) : ''}
+    ${B('tt-mp', '🎮', 'New multiplayer game', 'Host a game for a friend, or join theirs')}
+  </div>`;
+  const go = f => () => { m.classList.add('gone'); setTimeout(() => m.remove(), 700); f(); };
+  if ($('tt-cont')) $('tt-cont').onclick = go(() => { CUT.S.leave = CUT.t; });
+  if ($('tt-host')) $('tt-host').onclick = go(() => { location.search = host; });
+  $('tt-new').onclick = () => askNewGame(true);
+  $('tt-mp').onclick = () => mpSetup();
+  requestAnimationFrame(() => { m.classList.add('show'); const bx = m.querySelector('.tt-box'); TITLE.menuTop = bx ? bx.getBoundingClientRect().top : 0; });
+}
+// the page opens on the title (game.js); a new world chosen there opens on the same view and goes into the opening
+function titleStart() {
+  let fresh = false; try { fresh = sessionStorage.getItem(TITLE.newKey) === '1'; sessionStorage.removeItem(TITLE.newKey); } catch (e) {}
+  if (fresh) return openingStart(true);
+  TITLE.on = true;
+  if (WORLD !== 0) viewWorld(0);
+  const v0 = { x: cam.x, y: cam.y, zoom: cam.zoom, rot: cam.rot };
+  cutStart('title', {});
+  CUT.v0 = v0;
+  document.body.classList.add('titling');
+  titleMenu();
+  const off = () => { if (!TITLE.on) { document.body.classList.remove('titling'); const m = $('title'); if (m) m.remove(); return; } setTimeout(off, 300); }; off();
+}
+// New game on the title of a world never played (no save) in the same mode: straight into the opening, no reload
+function titleNewHere() {
+  TITLE.on = false; CUT.on = false; CUT.S = null; document.body.classList.remove('cutting', 'titling');
+  const m = $('title'); if (m) m.remove();
+  openingStart(true);
+}
+// a new world from the title: the same view, the artwork fading as the opening begins
+function openingStart(fromTitle) {
+  if (WORLD !== 0) viewWorld(0);
+  const v = titleView(); cam.x = v.x; cam.y = v.y; cam.zoom = v.zoom;
+  introPlay(fromTitle);
+}
+// a double tap (or double click) on the opening brings up Skip at the bottom right; untouched, it fades after 5 s
+const SKIP = { at: 0, el: null, t: null };
+function skipTap() {
+  if (!CUT.on || CUT.id !== 'intro') return;
+  const now = performance.now();
+  if (now - SKIP.at > 400) { SKIP.at = now; return; }
+  SKIP.at = 0;
+  let b = SKIP.el;
+  if (!b) { b = SKIP.el = document.createElement('button'); b.id = 'cut-skip'; b.textContent = 'Skip ⏭'; document.body.appendChild(b);
+    b.onclick = e => { e.stopPropagation(); b.classList.remove('show'); if (CUT.on && CUT.id === 'intro') { CUT.t = 1e9; } }; }
+  b.classList.add('show'); clearTimeout(SKIP.t); SKIP.t = setTimeout(() => b.classList.remove('show'), 5000);
+}
+cutCv.addEventListener('pointerup', skipTap);

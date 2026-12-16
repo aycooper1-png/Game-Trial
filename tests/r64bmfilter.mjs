@@ -1,5 +1,6 @@
 // v99 (owner, 2026-12-07): the Build menu's kinds: All, then a small icon per kind of building under the research box;
-// tapping one shows only that kind; it opens on All every time; locked buildings still show. Phone and desktop.
+// tapping one shows only that kind. (1.59: only kinds with something to build; 2026-12-16, 1.71, owner: it opens on the
+// section you left it on, it was All every time.) Phone and desktop.
 // Usage: node r64bmfilter.mjs [port]
 import { chromium, CHROME } from './pw.mjs';
 const port = process.argv[2] || 8765;
@@ -14,17 +15,18 @@ for (const [w, h, n] of [[390, 844, 'phone'], [1300, 900, 'desktop']]) {
   const ok = (name, c, ...x) => { console.log((c ? 'ok   ' : 'FAIL ') + n + ': ' + name, ...x); if (!c) bad.push(n + ': ' + name); };
   await E("tutEnd(); CUT.on && cutEnd(); document.querySelectorAll('#notes .note').forEach(e => e.remove()); toggleBuildMenu(true); 0");
   let r = JSON.parse(await E("JSON.stringify({ btns: [...document.querySelectorAll('#bm-filter .bmf')].map(e => e.dataset.k || 'All'), on: document.querySelector('.bmf.on').dataset.k, cats: document.querySelectorAll('#bm-grid .bm-cat').length, below: document.getElementById('bm-filter').previousElementSibling.id })"));
-  ok('All, then one button for each kind (and Crafting), under the research box', r.btns[0] === 'All' && r.btns.includes('Energy') && r.btns.includes('Space') && r.btns.includes('Crafting') && r.below === 'research-box', JSON.stringify(r));
-  ok('it opens on All, every kind shown', r.on === '' && r.cats === r.btns.length - 1, JSON.stringify(r));
-  await page.click('.bmf[data-k="Space"]'); await page.waitForTimeout(200);
-  r = JSON.parse(await E("JSON.stringify({ cats: [...document.querySelectorAll('#bm-grid .bm-cat')].map(e => e.textContent), cards: document.querySelectorAll('#bm-grid .bm-card').length, locked: document.querySelectorAll('#bm-grid .bm-card.locked').length })"));
-  ok('Space shows only the space buildings, locked ones included', r.cats.length === 1 && r.cats[0] === 'Space' && r.cards > 3 && r.locked > 0, JSON.stringify(r));
-  await page.click('.bmf[data-k="Crafting"]'); await page.waitForTimeout(200);
+  ok('All, then one button for each kind you can build, under the research box', r.btns[0] === 'All' && r.btns.length >= 3 && r.below === 'research-box', JSON.stringify(r));
+  ok('a fresh player starts on All, every kind shown', r.on === '' && r.cats >= r.btns.length - 1, JSON.stringify(r));
+  const k = r.btns[2];
+  await page.click(`.bmf[data-k="${k}"]`); await page.waitForTimeout(200);
   r = JSON.parse(await E("JSON.stringify([...document.querySelectorAll('#bm-grid .bm-cat')].map(e => e.textContent))"));
-  ok('Crafting shows only crafting', r.length === 1 && r[0] === 'Crafting', JSON.stringify(r));
+  ok(`${k} shows only that kind`, r.length === 1 && r[0] === k, JSON.stringify(r));
   await E('toggleBuildMenu(false); toggleBuildMenu(true); 0');
   r = await E("document.querySelector('.bmf.on').dataset.k");
-  ok('closed and opened again: back on All', r === '', r);
+  ok('closed and opened again: still on that kind (1.71)', r === k, r);
+  await page.click('.bmf[data-k=""]'); await page.waitForTimeout(200);
+  await E('toggleBuildMenu(false); toggleBuildMenu(true); 0');
+  ok('All, left on All, opens on All', await E("document.querySelector('.bmf.on').dataset.k") === '');
   ok('no errors', !errs.length, errs.join('\n'));
 }
 console.log(bad.length ? `\n${bad.length} FAILED` : '\nALL OK');

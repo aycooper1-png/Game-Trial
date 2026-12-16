@@ -151,3 +151,53 @@ function sndBuilderSays(b, k) {
   src.connect(gain); gain.connect(SND.master); src.start();
   SND.talking = { site: b.site, k, src, until: SND.ctx.currentTime + SND.buf[clip].duration };
 }
+
+// =====================================================================================================
+// ---------- (2026-12-16, owner: "Yes, but I do not like the sound effects that I had, you may make your own. (Note: The
+// music should be slightly faded so that the sound effects can be heard over it)") the game's own sounds, made as they
+// play (no recordings): expanding, placing a building, a building finished (on screen), a discovery, a new age, war,
+// a victory, a town taken, a grander name. Behind the same speaker button as the music; the music sits a little lower
+// (MUS_CFG.underFx) and dips briefly under each sound. Every number here is the AI's.
+// =====================================================================================================
+const SFX = { last: {}, gap: { expand: 0.15, place: 0.1, built: 1.2, tech: 2, age: 4, war: 3, win: 3, capture: 2, title: 3 }, vol: 0.5 };
+function sfx(kind, x, y) {
+  if (SND.muted || !SND.ctx || SND.ctx.state !== 'running' || document.hidden || (typeof CUT !== 'undefined' && CUT.on && kind !== 'war')) return;
+  if (x != null && y != null && typeof toScreen === 'function') { const [sx, sy] = toScreen(x, y); if (sx < -40 || sy < -40 || sx > cw + 40 || sy > ch + 40) return; }   // only what you can see
+  const ac = SND.ctx, t = ac.currentTime;
+  if (t - (SFX.last[kind] || -9) < (SFX.gap[kind] || 0.2)) return;
+  SFX.last[kind] = t;
+  const out = ac.createGain(); out.gain.value = SFX.vol; out.connect(SND.master);
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const tone = (at, m, dur, vol, type, opt) => {
+    opt = opt || {};
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'sine'; o.frequency.setValueAtTime(hz(m + (opt.from || 0)), at);
+    if (opt.from) o.frequency.exponentialRampToValueAtTime(hz(m), at + (opt.glide || 0.08));
+    let node = o;
+    if (opt.lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(opt.lp, at); if (opt.lpTo) f.frequency.exponentialRampToValueAtTime(opt.lpTo, at + dur); o.connect(f); node = f; }
+    g.gain.setValueAtTime(0.0001, at); g.gain.linearRampToValueAtTime(vol, at + (opt.att || 0.005)); g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    node.connect(g); g.connect(out); o.start(at); o.stop(at + dur + 0.05);
+  };
+  const bell = (at, m, dur, vol) => { tone(at, m, dur, vol, 'sine'); tone(at, m + 12, dur * 0.6, vol * 0.35, 'sine'); tone(at, m + 19.02, dur * 0.35, vol * 0.18, 'sine'); };
+  const noise = (at, dur, vol, f, q, type) => {
+    const n = ac.createBufferSource(), b = ac.createBuffer(1, Math.ceil(ac.sampleRate * dur), ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    n.buffer = b; const bp = ac.createBiquadFilter(), g = ac.createGain(); bp.type = type || 'bandpass'; bp.frequency.value = f; bp.Q.value = q || 1;
+    g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); n.connect(bp); bp.connect(g); g.connect(out); n.start(at);
+  };
+  const drum = (at, vol) => { tone(at, 31, 0.5, vol, 'sine', { from: 7, glide: 0.12 }); noise(at, 0.08, vol * 0.5, 900, 0.8, 'lowpass'); };
+  const brass = (at, m, dur, vol) => { tone(at, m, dur, vol, 'sawtooth', { lp: 600, lpTo: 1800, att: 0.05, from: -1, glide: 0.1 }); tone(at, m + 0.08, dur, vol * 0.7, 'sawtooth', { lp: 500, lpTo: 1500, att: 0.06 }); };
+  let len = 0.6;
+  switch (kind) {
+    case 'expand': noise(t, 0.35, 0.12, 1400, 0.7); tone(t + 0.02, 67, 0.35, 0.18, 'triangle'); tone(t + 0.09, 74, 0.4, 0.15, 'triangle'); break;   // a breath of wind and a lift
+    case 'place': noise(t, 0.06, 0.35, 900, 2); tone(t, 50, 0.14, 0.3, 'sine', { from: 5, glide: 0.04 }); len = 0.3; break;   // a wooden knock
+    case 'built': bell(t, 72, 0.9, 0.16); bell(t + 0.09, 76, 0.9, 0.14); bell(t + 0.18, 79, 1.1, 0.14); len = 1.2; break;   // a bright chime
+    case 'tech': [72, 76, 79, 84, 88].forEach((m, k) => bell(t + k * 0.07, m, 0.8, 0.1)); len = 1.2; break;   // a sparkle
+    case 'age': [55, 59, 62, 67].forEach((m, k) => brass(t + k * 0.04, m, 1.6, 0.06)); bell(t + 0.3, 79, 1.6, 0.1); len = 1.8; break;   // a swelling chord
+    case 'war': drum(t, 0.5); brass(t + 0.05, 45, 1.3, 0.12); brass(t + 0.05, 52, 1.3, 0.07); drum(t + 0.7, 0.4); len = 1.5; break;   // a war horn and drums
+    case 'win': [60, 64, 67].forEach((m, k) => brass(t + k * 0.16, m, k === 2 ? 1.1 : 0.3, 0.09)); brass(t + 0.32, 72, 1.1, 0.06); noise(t + 0.32, 1, 0.08, 6000, 0.5, 'highpass'); drum(t + 0.32, 0.4); len = 1.5; break;   // a fanfare
+    case 'capture': brass(t, 62, 0.25, 0.09); brass(t + 0.16, 67, 0.6, 0.09); drum(t + 0.16, 0.35); len = 0.9; break;
+    case 'title': bell(t, 76, 1.2, 0.12); bell(t + 0.18, 83, 1.4, 0.12); len = 1.4; break;
+    default: return;
+  }
+  if (typeof musDuck === 'function') musDuck(len);
+}

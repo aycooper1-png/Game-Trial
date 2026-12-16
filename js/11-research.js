@@ -225,7 +225,8 @@ function researchPace(uni) {
 function completeTech(id, quiet = false) {
   const RS = game.research, t = TECH[id], era0 = realmEra();
   RS.done.add(id); RS.cur = null;
-  if (realmEra() > era0) { game.bldDirty = true; if (!quiet && game.started) newAgeNote(realmEra()); }   // a new age: settlements hold more, look new (v90)
+  if (realmEra() > era0) { game.bldDirty = true; if (!quiet && game.started) { newAgeNote(realmEra()); typeof sfx === 'function' && sfx('age'); } }
+  else if (!quiet && game.started) typeof sfx === 'function' && sfx('tech');   // a new age: settlements hold more, look new (v90)
   if (RS.q) RS.q = RS.q.filter(x => x !== id);
   graphVer++;
   if (id === 'petroleum') { revealOil('oil'); game.bldDirty = true; }

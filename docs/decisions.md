@@ -133,6 +133,9 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
   setting under that command. **Off by default**, and paid in stone.
 
 ## Sound
+- **2026-12-16 (1.71, owner): new sound effects, made by the game** ("I do not like the sound effects that I had, you may
+  make your own. (Note: The music should be slightly faded so that the sound effects can be heard over it)"): decisions,
+  "The Map Conquest decisions", 3c. The old recordings stay off.
 - **2026-12-16 (1.69, owner): the sound effects are switched off; music replaced them** ("music should replace previous
   sound effects", then "Remove them, music only"). Everything below about the effects describes what was built (v59 on)
   and is kept switched off (`SND_FX = false`); the recordings stay in `sounds/`. The speaker button and "starts muted"
@@ -166,6 +169,9 @@ AI** (the owner gave only the rule), it is marked *(AI's number)*: you may sugge
 - Multiplayer: each player hears only their own screen and has their own mute.
 
 ## Music (2026-12-16; built in 1.69, placeholder music)
+- **Shower (2026-12-16, 1.71, owner):** the owner's song "Shower" plays with the first colony ship's scene and from then on
+  joins the music of that game (space, peace, golden ages); it never plays before that point (decisions: "The Map
+  Conquest decisions", 5a; `MUS_SONGS.shower`, `after: 'colony'`).
 The owner first offered background music of their own (Suno links); Suno no longer lets the owner download, so the AI
 offered three ways and the owner chose "Option 3": music made by the game itself. The owner then sent five of their own
 songs: four "inspired by the original theme" ("The Weight of Silence" 1 and 2, "The Hero's Ascent" 1 and 2; "the
@@ -1728,7 +1734,7 @@ Owner: "Please make the building menu more streamlined with options up top for j
 energy or space etc) or for looking at all of them like you can now. These options will be indicated by small buttons
 below the technology area. There will be an all button followed by a bunch of buttons with little icons for each
 different type of building and when you press on those, the buildings in those categories will show up." Answers: (1)
-**it opens on All every time**; (2) icons "like a little energy icon for energy or a pickaxe icon for resources etc,
+**it opens on All every time** (replaced 2026-12-16 by the owner: it now opens on the section you left it on, decisions: "The Map Conquest decisions", F7); (2) icons "like a little energy icon for energy or a pickaxe icon for resources etc,
 figure it out and make it look good"; (3) ~~locked buildings still show in each kind~~ (replaced in 1.59: hidden); (4) empty kinds: left to the AI.
 *Built (AI's choices):* a row under the research box: All, then Housing (a house), Food (wheat), Resources (a pickaxe),
 Transport (a wheel), Military (a shield), Energy (a bolt), Computing (a chip), Space (a rocket), Crafting (a wrench), each
@@ -2373,3 +2379,99 @@ much cargo again: ok; a stalled load leaves after **75 seconds** (owner's number
   while picking where a hand-flown rocket comes down, it lands near the middle of that map (it can't stay up); the
   rocket tower takes the town style's colours; the big settler ship's goods menu shows the model your factories would
   build now; stations round Aries are supplied from Aries' pads.
+
+## The Map Conquest decisions (2026-12-16; part built in 1.71)
+The owner asked for a comparison with yclen's Map Conquest (https://yclen.github.io/map-conquest/), and then for an
+outside reviewer's recommendations to be weighed the same way. Both are in the shared doc "Map Conquest: features worth
+adopting" (https://claude.ai/artifact/HeNs7y7ZEQDLrPrcb5TGa7), where the owner wrote a **Decision** under each one. The
+decisions, close to the owner's words (built = in 1.71; waiting = see `docs/open-questions.md`):
+
+**From Map Conquest**
+- **F1 A lobby** (waiting, partly built): in favour. The background is space or the whole planet, like the title screen;
+  options: a new single-player game, continue single player, a new multiplayer game, continue a multiplayer game you were
+  hosting; "single player is never slowed by any of this"; multiplayer **up to 4 players for now**; a brief notice when
+  someone joins or leaves; icons at the bottom of the menu for who is on and off. *Built: the title screen's menu (below).
+  Waiting: 4 players, public games, the joins and leaves.*
+- **F2 Troop numbers on the fronts** (waiting): in favour, "visually distinct from the other game. Show me what it looks
+  like and the differences between the two for my approval before implementing", and evaluate how it pairs with the
+  indicators of whom you fight. *A mockup was sent (pills kept, a bar of what is left under each, a ring of people round
+  a town under attack; the enemy's bar in its own colour, never plain red, so it doesn't vanish on a red outline).*
+- **F3 An event log**: "fine, put it in the menu". *Built: 📰 Event log in ☰.*
+- **F4 City zones** (waiting): "do it with one important caveat": walls and forts keep their own rules for defending, "as
+  I have laid out beforehand", and **troops cannot attack past the wall unless they break through or go around**; balance
+  it properly with the cut-off pocket rules; "before implementing please test for any potential balance issues".
+- **F5 Smoother fronts** (waiting): implement, but **instead of the old pocket rule**: if a small enough empty pocket is
+  created, **some of the troops attacking past it are diverted to conquer it**; "cool, relatively smooth battlefronts
+  unless specific circumstances cause it to be otherwise"; test for issues before implementing.
+- **F6 Ports** (waiting): "any ship can sail from any port to any port"; territories can ask for more resources ("I think
+  I already have some version of that, which you can improve a bit if needed"); "I want my rule to stand if there is no
+  port built" (round 18: across water with no link, no import).
+- **F7 A recent-builds bar**: no; **"from now on, you stay in the section of the build menu that you selected before you
+  left it last time"** (this replaced v99's "it opens on All every time"). And: the ✕ of many windows was behind or under
+  the menu button: **move the menu button to the other side** so the ✕ is never blocked. *Built.*
+- **F8 Names that grow**: "I thought I already had features like this with even more names added like empire and so on.
+  If it's not in there for multiplayer, then add it". *It was there (`TITLE_TIERS`); built: the co-op second player now
+  sees the "X is now Y!" too.*
+- **F9 Nuclear scars** (built): nuclear wasteland, **not permanent**: it fades slowly **from the outside in**, over **up to
+  1–2 game years** (a year = the four seasons); **H-bombs leave a massive blackened crater**; ordinary nukes a **smaller,
+  less dark crater with a greenish tinge, which takes longer to fade (closer to 2 years)**; "a bit visually distinct from
+  the other game"; **only trees are destroyed; gold stays; uranium goes only on a direct hit, and even then not for
+  certain**; **trees regrow after 7–10 min (H-bomb) and 20–30 min (atom bomb), depending on how direct the hit was**.
+- **F10 Nuclear plants** (built): "from now on plants must be built by the sea. Plants already on regular land can stay."
+  *AI's choice: on a world with no sea at all (the Moon, a dry Aries) a reactor may stand anywhere.*
+- **F11 A test bot** (later): "you may implement one when testing the game for issues. It should not detract from any of
+  the work you do." (For the F4/F5 balance tests.)
+
+**The reviewer's recommendations**
+- **1a A title screen** (built): "a beautiful super high def view of the planet earth (how it looks in the game but with
+  extra artwork to make it really nice)"; the opening "smoothly transitions from it: it starts on the title screen, the
+  extra details fade as the cutscene starts, and the zoom out starts slowly and speeds up"; **the opening shows for every
+  new world** (this replaced "once per device"); **double-clicking the scene brings up a skip option at the bottom right,
+  which fades after 5 seconds if not clicked** (this replaced "unskippable" for the opening only; the other scenes stay
+  unskippable).
+- **1b Objectives unlock the first controls** (waiting): "in the beginning of the game, the main initial functions will be
+  unlocked with an objective ie, expand, build farm, etc. the regular tutorial will just be in the menu for now. This will
+  not continue to happen as the game progresses and new technology unlocks."
+- **1c**: "the tutorial we already have should just be in the menu." *Built: no offer on a new world; a tip says where.*
+- **1d** (waiting, with 1b): a reward the first time you achieve each first objective, giving access to the full controls;
+  "anyone playing the game should have access to the full controls within a few minutes, even if they're a little kid…
+  that simple and intuitive."
+- **2a Quick start**: "please explain that before I make a decision" (explained, with 1b and 4b: waiting).
+- **2b A simplified view** (waiting): a toggle at the bottom of the menu: "are you an idiot": yes gives a simplified view,
+  no the regular view.
+- **2c Early research rewards**: "this can happen with some technologies, but generally no. I want it to stay the way I
+  set it." (Nothing changed.)
+- **3a Feedback**: "make the improvements that you can while not slowing the game down". *Built: a widening ring where you
+  expand or place a building, the new sounds.*
+- **3b A lighter top bar**: "can be lighter if you are zoomed out of all specific territories and you are just looking at
+  your general inventory and you don't see any of the territory inventories. Otherwise, no." *Built: zoomed out (below the
+  city zoom) the bar shows the totals alone (no rates, no room left; it keeps its height and its red !); zoomed in, the
+  full bar with the territory under each total.*
+- **3c Sounds**: "Yes, but I do not like the sound effects that I had, you may make your own. (Note: The music should be
+  slightly faded so that the sound effects can be heard over it)". *Built (AI's sounds and moments).*
+- **3d A livelier first settlement** (waiting): "I like how it sounds, but I would have to see how it would be implemented
+  and what you mean by the bad side of this."
+- **4a Tips**: "tips show up the first time in each new game and they will also indicate that the ! means that there's an
+  issue". *Built.*
+- **4b An objective checklist** (waiting): for the first 10 minutes, a small checkbox in a corner with the next thing to do;
+  once done, that function appears and stays; "together with 2A if we can figure it out correctly, otherwise… we should
+  not do this. Let's continue working on this."
+- **4c A controls box** (waiting): "You need to elaborate before I make a decision on this".
+- **5a The first colony ship** (built): "when the first colony ship to another planet is launched it should trigger a
+  cutscene lasting 30ish seconds and a song I will give you called shower should play, after that point it will be
+  incorporated as regular music for the game In that playthrough. It does not play before that point."
+- **5b A step-by-step reveal** (waiting): only "if you can figure out a way to make up for the downsides without making the
+  game any more complicated… Bring what you can do to me and tell me whether or not you're able to succeed".
+- **5c Failure explanations**: "same as one of my previous recommendations, only the first time." *Built, with the tips.*
+- **5d Packaging**: "let's see what we can do to improve that" (the title screen is the first step).
+
+**The AI's choices in what was built (1.71), all open to change:** the event log keeps 60 entries (war, peace, raids,
+towns taken and lost, nations fallen, your territories fallen) with Go buttons; the craters' colours and rings, H crater
+75% of the blast radius, atom 70%, fading over 1,920 s (H) and 3,600 s (atom) at the middle, sooner at the rim; uranium
+within 2 tiles of the middle, each deposit gone at 50%; the sounds (expanding, placing, a building finished on screen, a
+discovery, a new age, war, a triumph, a town taken, a grander name), the music 15% lower always and dipping to 55% under
+a sound; the tips' words and moments (the red !, hunger, thirst, raids, war declared on you, a territory fallen,
+disasters, a strike, where the tutorial is); the title's artwork (clouds, night with the towns' lights, the air's glow,
+the Sun's glare, the name "GAME TRIAL" and "From one settlement to the stars"); the colony scene's parts (4 s on the pad,
+7 lifting off, 9 pulling out, 8 crossing, 2 back: 30 s); a saved game from before 1.71 has seen every tip. Not on the
+title or the opening: the test lab, a copy someone sent, multiplayer games, the game's own reload after an update.

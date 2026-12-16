@@ -4,6 +4,21 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.71 (v138, 2026-12-16): a title screen, sounds, tips and nuclear craters
+- The game opens on a title screen: your whole world with clouds, night lights and a glowing sky, and a menu (Continue,
+  New game, New multiplayer game, Continue hosting).
+- Every new world starts with the opening, straight from the title; a double tap shows Skip.
+- The tutorial now lives in the ☰ menu; first-time tips explain the red ! and what to do the first time something goes
+  wrong (hunger, raids, war, disasters, strikes…).
+- 📰 Event log in the ☰ menu: wars, peace, raids, towns won and lost, with Go buttons.
+- New sound effects made by the game, with the music a little quieter under them.
+- Nuclear blasts leave craters (black for hydrogen bombs, greenish for atom bombs) that fade over one or two years; the
+  forests grow back; gold stays, uranium only sometimes goes.
+- New nuclear reactors must stand on the coast.
+- The first colony ship to another world gets its own scene, with the song "Shower", which then joins the music.
+- The Build menu remembers its section; ☰ and ⌂ moved to the left so they never cover a window's ✕; the top bar is lighter
+  when you're zoomed out; a ring shows where you expand or build; the co-op friend sees grander names too.
+
 ## 1.70.1 (v137, 2026-12-16): the game's own music mixed in
 - The game's own music (in the style of the owner's songs) now plays as pieces of their own, about one in five.
 

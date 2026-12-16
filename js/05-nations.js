@@ -150,7 +150,7 @@ function recomputeNations() {
   for (const n of game.nations) {
     if (n.tiles) { n.lx = n.sx / n.tiles + 0.5; n.ly = n.sy / n.tiles + 0.5; }
     n.people = Math.min(n.people, n.cap);          // lost land or settlements: the people who lived there are gone
-    if (n.alive && !n.tiles) { if (n.hostile && n.lastBy === 'P') realmWarEnd(n, true); n.alive = false; n.people = 0; alWiped(n); if (n.lastBy === 'K') toast(`The Kraal ate ${n.full}.`); else if (n.lastBy === 'P') toast(`You conquered ${n.full}!`); else toast(`${n.full} has fallen.`); }
+    if (n.alive && !n.tiles) { if (n.lastBy === 'P' || n.hostile) typeof evLog === 'function' && evLog('💀', n.lastBy === 'P' ? `You conquered ${n.full}` : `${n.full} has fallen`, n.lx, n.ly); if (n.hostile && n.lastBy === 'P') realmWarEnd(n, true); n.alive = false; n.people = 0; alWiped(n); if (n.lastBy === 'K') toast(`The Kraal ate ${n.full}.`); else if (n.lastBy === 'P') toast(`You conquered ${n.full}!`); else toast(`${n.full} has fallen.`); }
   }
 }
 const nationAt = i => (aiOf[i] ? game.nations[aiOf[i] - 1] : null);
@@ -191,7 +191,7 @@ function aiTake(n, i) {
   if (c) { game.lost.set(i, game.time); if (game.style) game.style.lost = (game.style.lost || 0) + 1; }   // yours until a moment ago: your troops may take it back
   if (c && building[i] === BLD_CODE.fort) game.lostForts.set(i, game.time);   // a fortress lost: worth fighting to get back
   if (NET[i] & 2) { const w = wallAtTile(i); if (w) damageWall(w, wallMax(w)); }   // over the wall: that stretch is breached
-  if (c && building[i] === BLD_CODE.settlement) lootSettlement(buildingAt(i), c, n);   // and what was stored there
+  if (c && building[i] === BLD_CODE.settlement) { lootSettlement(buildingAt(i), c, n); typeof evLog === 'function' && evLog('🏚', `${n.full} took one of your towns`, x, y); }   // and what was stored there
   loseSettlement(i);                               // a captured settlement's people are theirs now
   const lost = buildingAt(i);
   if (lost && underway(lost)) removeBuilding(i);   // a half-built site is simply lost
@@ -521,7 +521,8 @@ function aiThink(n) {
     const budget = Math.floor(n.units * P.raidShare * (Bn && n.units >= aiUnitCap(n) * 0.7 ? 1 + 0.6 * Bn : 1));
     if (budget >= 3) {
       n.units -= budget; n.lastRaid = game.time;
-      game.raids.push({ n: n.id, budget, start: budget, work: 0, tx: tgt % W + 0.5, ty: ((tgt / W) | 0) + 0.5, lx: null, ly: null });
+      typeof tip === 'function' && tip('raid'); game.raids.push({ n: n.id, budget, start: budget, work: 0, tx: tgt % W + 0.5, ty: ((tgt / W) | 0) + 0.5, lx: null, ly: null });
+      typeof evLog === 'function' && evLog('🔥', `${n.full} raids your land`, tgt % W, (tgt / W) | 0);
       toast(`${n.full} sends ${budget} ${unitStats(n.R).type.name} into your land! Your fortresses defend.`);
     }
   }
@@ -725,6 +726,7 @@ function aiBattles() {
       for (const al of game.alliances) al.members = al.members.filter(m => m !== lose.id);
       game.alliances = game.alliances.filter(al => al.members.length > 1);
       news(`⚔ ${lose.full} has fallen`, `${win.full} has conquered the last of its land.`, cares(win));
+      if (cares(win) || cares(lose)) typeof evLog === 'function' && evLog('💀', `${win.full} conquered ${lose.full}`, lose.lx, lose.ly);
     }
   }
 }

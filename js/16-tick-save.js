@@ -172,7 +172,7 @@ function tick(dt, global = true) {
     c.eat = eat;
     c.foodCap = Math.max(0, c.prod.wheat - (c.feedWheat || 0)) / WH.perPerson;   // how many people the fields feed (after haulers and troops)
     const starving = c.res.wheat <= 0;
-    if (starving) c.res.wheat = 0;
+    if (starving) { c.res.wheat = 0; if (c.people > c.foodCap && !WORLD) typeof tip === 'function' && tip('starve'); }
     c.cap = c.housing;
     if (starving && c.people > c.foodCap) {        // the stores are empty: people drift down to what the fields feed
       c.growth = -Math.max(0.05, (c.people - c.foodCap) * WH.starveShrink);
@@ -455,7 +455,7 @@ function worldSave() {
       walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
-      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {}, manual: !!game.research.manual }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], tribs: WORLD ? undefined : game.tribs || [], hidden: WORLD ? undefined : game.hidden || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, mus: WORLD ? undefined : game.mus || null, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [], sellX: WORLD ? undefined : game.sellX || {},
+      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {}, manual: !!game.research.manual }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], tribs: WORLD ? undefined : game.tribs || [], hidden: WORLD ? undefined : game.hidden || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, mus: WORLD ? undefined : game.mus || null, evlog: WORLD ? undefined : game.evlog || [], tips: WORLD ? undefined : game.tips || null, evNew: WORLD ? undefined : game.evNew || 0, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [], sellX: WORLD ? undefined : game.sellX || {},
       wv: WORLD ? undefined : 1,                   // (v97: saved after water came in)
       clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0, volcMap: WORLD ? undefined : VOLC_NEW ? 1 : 0, dumbMap: WORLD ? undefined : DUMB_NEW ? 1 : 0,
       countries: game.countries.map(c => {
@@ -550,7 +550,7 @@ function loadGame(sv) {
   });
   const RS = sv.research || {};
   if (home) game.realm = sv.realm || null;      // (1.65) the realm's events
-  if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.mus = sv.mus || (sv.time > 600 ? { start: 1 } : {}); game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }
+  if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.mus = sv.mus || (sv.time > 600 ? { start: 1 } : {}); game.evlog = sv.evlog || []; game.evNew = sv.evNew || 0; game.tips = sv.tips || (sv.evlog ? {} : { warn: 1, starve: 1, raid: 1, war: 1, fallen: 1, disaster: 1, strike: 1, thirst: 1 }); /* (2026-12-16) first-time tips: an older game has seen them all */ game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
     const v = sv.runs[k], n = sv.runs[k + 1];
@@ -652,7 +652,8 @@ function loadGame(sv) {
   if (home) (sv.worlds || []).forEach((sw, w) => { if (sw && WORLDS[w]) { if (!worldGenerated(w)) genWorld(w); onWorld(w, () => loadGame(sw)); } });
 }
 function newGame(mode) {
-  noSave = true;                                   // don't let the unload autosave bring the old game back
+  noSave = true;
+  try { sessionStorage.setItem(TITLE.newKey, '1'); localStorage.removeItem(TITLE.hostKey); } catch (e) { /* private mode */ }   // (2026-12-16) the new world opens with the opening; it is no hosted game                                   // don't let the unload autosave bring the old game back
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage blocked: nothing to clear */ }
   const q = mode && mode !== 'normal' ? '?mode=' + mode : '';
   if (location.search === q) location.reload(); else location.search = q;   // the same address again: reload, or nothing would happen

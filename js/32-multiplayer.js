@@ -765,7 +765,7 @@ function mpOnMsg(m) {
     MP.joined = true; MP.style = m.style; MP.nid = m.nid;
     if (mpRival()) rivStart(m.sv); else mpApply(m.sv, true);
     closeModal();
-    if (!(mpRival() && RESUME && game.mpNid === MP.nid)) setTimeout(() => tutStart(), 600);   // a newcomer gets the tour too (not when coming back to their realm)
+    if (!(mpRival() && RESUME && game.mpNid === MP.nid)) setTimeout(() => tip('tutorial'), 600);   // (2026-12-16, owner: the tutorial is in the menu now) a newcomer is told where the tour is (not when coming back to their realm)
     notify('🎮 Joined', mpRival() ? 'Your own realm: every building, vehicle, technology and space programme, as in any game. The other human and the computer nations are your neighbours.' : 'You share this empire with the host: your orders count as theirs.');
     return;
   }
@@ -823,6 +823,17 @@ function mpApplyRest(sv, live, was, camWas, first) {
   useWorld(0);
   for (const k of ['armies', 'attacks', 'raids', 'pushes', 'missiles', 'blasts']) if (Array.isArray(live[k])) game[k] = live[k];
   if (Array.isArray(live.cars)) game.cars = live.cars;
+  // (2026-12-16, owner: names that grow, "if it's not in there for multiplayer, then add it"): in co-op the friend is told
+  // too when a territory of the realm takes a grander name (the host's game announces it in retitle)
+  if (MP.role === 'guest') {
+    const T = MP.titles || (MP.titles = {});
+    for (const c of game.countries) {
+      if (!c || !c.alive) continue;
+      const o = T[c.id];
+      if (o && !first && c.tier > o.tier && o.full !== c.full) { toast(`${o.full} is now ${c.full}!`); floatText(c.lx, c.ly - 3, `Now ${c.full}`, '#f2c14e'); }
+      T[c.id] = { tier: c.tier, full: c.full };
+    }
+  }
   if (sv.aliens !== undefined) { const key = sv.aliens ? JSON.stringify(sv.aliens.kr && sv.aliens.kr.maps || null) : ''; if (key !== MP.alKey) { MP.alKey = key; const was2 = WORLD; useWorld(0); alLoadObj(sv.aliens); useWorld(was2); } else game.aliens = sv.aliens; }   // the aliens (co-op: the host's)
   if (sv.clim !== undefined) { const w2 = WORLD; useWorld(0); climRemote(sv.clim); useWorld(w2); }   // the climate (co-op: the host's)
   if (was && worldGenerated(was)) useWorld(was);

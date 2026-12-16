@@ -370,6 +370,7 @@ function launchColony(pad, w, tx, ty) {
   const warp = warpFree(WORLD) && WORLDS[F.w].trip > 40;   // a long way: through the Alcubierre drive, if it's here
   const trip = worldGap(WORLD, F.w);              // (from wherever the pad is: the Moon to Aries is not the trip from home)
   game.colonyShips.push({ w: F.w, tx, ty, n: COLONY.people, kit: { ...COLONY.kit }, t: 0, T: warp ? WARP.trip : trip, fx, fy, from: WORLD, warp });
+  if (typeof colonyFirst === 'function') colonyFirst(fx, fy, F.w);   // (2026-12-16) the first colony ship's scene and Shower
   if (warp) game.warp.busy = 'colony';
   floatText(fx, fy - 1.5, `Colony ship to ${WORLDS[F.w].short}!`, '#f2c14e');
   toast(warp ? `The colony ship docks with the Alcubierre drive: ${WORLDS[F.w].name} in ${WARP.trip} s.` : `The colony ship is on its way to ${WORLDS[F.w].name}: ${trip} s.`);

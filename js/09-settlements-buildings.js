@@ -158,7 +158,7 @@ let stampWorld = 0;
 function marksHere() { if (stampWorld !== WORLD) recomputeBuildings(); }   // call before reading them for the world in hand
 const isHarvested = i => harvStamp[i] === harvN;
 // can a collector of this type work tile t? `side` is whose land it stands on (see sideOf): yours or a nation's
-const harvestable = (t, side, kinds) => hasDep(t) && sideOf(t) === side && kinds.includes(deposits[depositOf[t]].type) && (!scarN || WORLD || SCAR[t] !== 2 || deposits[depositOf[t]].type !== 'forest');   // (a burnt forest gives no wood until it grows back)
+const harvestable = (t, side, kinds) => hasDep(t) && sideOf(t) === side && kinds.includes(deposits[depositOf[t]].type) && (!scarN || WORLD || !treeBare(t) || deposits[depositOf[t]].type !== 'forest');   // (a burnt or nuked forest gives no wood until it grows back)
 // Every deposit tile goes to the nearest collector that can work it. For your countries the counts land in the
 // country's totals (people-run and rig-run separately) and on the collector itself (b.work, for the hover text).
 // Nations mine the same way; all that matters for them is how many iron tiles they work.
@@ -178,7 +178,7 @@ function recomputeHarvest() {
       const x = cx + o[q], y = cy + o[q + 1];
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const t = y * W + x, d = depositOf[t];
-      if (d < 0 || !canSee(d) || sideOf(t) !== side || !kinds.includes(deposits[d].type) || !(!scarN || WORLD || SCAR[t] !== 2 || deposits[d].type !== 'forest')) continue;
+      if (d < 0 || !canSee(d) || sideOf(t) !== side || !kinds.includes(deposits[d].type) || !(!scarN || WORLD || !treeBare(t) || deposits[d].type !== 'forest')) continue;
       const d2 = sq && deposits[d].farm === b.i ? 0 : o[q + 2];   // (1.64) a mega farm's own fields are its own, whoever stands nearer
       if (harvStamp[t] !== harvN || d2 < harvD[t]) { harvStamp[t] = harvN; harvD[t] = d2; harvBy[t] = k; }
     }
@@ -413,6 +413,8 @@ function lootSettlement(b, fromC, toNation) {
 // you take one of a nation's settlements: you get its share of their stores (by the land it served)
 function lootNation(b, n, C) {
   if (!b || b.type !== 'settlement' || !n || !C) return;
+  typeof evLog === 'function' && evLog('🏰', `You took a town from ${n.full}`, b.i % W, (b.i / W) | 0);   // (2026-12-16) the event log
+  typeof sfx === 'function' && sfx('capture');
   const f = clamp(settlementLand(b).length / Math.max(1, n.tiles), 0.05, 0.5), got = {};
   for (const r of RESOURCES) {
     const have = r === 'iron' ? n.iron || 0 : (n.stock || {})[r] || 0, k = have * f;

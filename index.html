@@ -14,7 +14,7 @@
   <title>Game Trial · Map Factory remake</title>
   <meta name="description" content="Game Trial, a Map Factory remake. For AI or developers working on it: source code at https://github.com/aycooper1-png/Game-Trial and handoff notes (read first) at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Crect y=%228%22 width=%2216%22 height=%228%22 rx=%223%22 fill=%22%23f2c14e%22/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="style.css?v=137">
+  <link rel="stylesheet" href="style.css?v=138">
 </head>
 <body>
   <!-- For AI assistants and developers reading this page. Moved off-screen (not "hidden", so page readers keep it);
@@ -119,7 +119,7 @@
     <div class="gm-grid">
       <button data-act="new">🗺 New map</button><button data-act="mode" id="mode-btn">Mode</button>
       <button data-act="sendsave" title="Make a link (or a file) of your game to send to someone">📤 Send my game</button><button data-act="mute" class="mute" title="Music is off: tap to turn it on" aria-label="Music on or off">🔇</button>
-      <button data-act="tutorial" title="Tutorial: the guided tour, from the start">📖 Tutorial</button><button data-act="updates" title="Update log: every update since version 1, newest first">📜 Update log</button>
+      <button data-act="tutorial" title="Tutorial: the guided tour, from the start">📖 Tutorial</button><button data-act="updates" title="Update log: every update since version 1, newest first">📜 Update log</button><button data-act="events" id="ev-btn" title="Event log: wars, raids, conquests and lost territories, with Go to fly there">📰 Event log</button>
       <button data-act="debug" class="debug">⚠ Do not touch</button>
     </div>
   </div>
@@ -235,53 +235,53 @@
 
   <!-- the game's code, in parts by system (js/01 … js/40), loaded in this order; game.js (last) starts the game.
        Every part shares one global scope. On every publish raise ?v=N on every line here and on style.css. -->
-  <script src="fflate.min.js?v=137"></script>
-  <script src="js/01-config.js?v=137"></script>
-  <script src="js/02-helpers-sprites.js?v=137"></script>
-  <script src="js/03-world-mapgen.js?v=137"></script>
-  <script src="js/04-territory.js?v=137"></script>
-  <script src="js/05-nations.js?v=137"></script>
-  <script src="js/06-diplomacy.js?v=137"></script>
-  <script src="js/07-trade.js?v=137"></script>
-  <script src="js/08-roads-paths.js?v=137"></script>
-  <script src="js/09-settlements-buildings.js?v=137"></script>
-  <script src="js/10-logistics-imports.js?v=137"></script>
-  <script src="js/11-research.js?v=137"></script>
-  <script src="js/12-bridges.js?v=137"></script>
-  <script src="js/13-expand-military-walls.js?v=137"></script>
-  <script src="js/14-fleet-porters.js?v=137"></script>
-  <script src="js/15-raze.js?v=137"></script>
-  <script src="js/16-tick-save.js?v=137"></script>
-  <script src="js/17-render.js?v=137"></script>
-  <script src="js/18-solar-system.js?v=137"></script>
-  <script src="js/19-megaprojects-missiles.js?v=137"></script>
-  <script src="js/20-worlds.js?v=137"></script>
-  <script src="js/21-space.js?v=137"></script>
-  <script src="js/22-input-camera.js?v=137"></script>
-  <script src="js/23-hud-menus-cards.js?v=137"></script>
-  <script src="js/24-computing-cais.js?v=137"></script>
-  <script src="js/25-sound.js?v=137"></script>
-  <script src="js/26-galaxy.js?v=137"></script>
-  <script src="js/27-cutscenes.js?v=137"></script>
-  <script src="js/28-aliens.js?v=137"></script>
-  <script src="js/29-climate.js?v=137"></script>
-  <script src="js/30-tutorial.js?v=137"></script>
-  <script src="js/31-notices-hud.js?v=137"></script>
-  <script src="js/32-multiplayer.js?v=137"></script>
-  <script src="js/33-tech-tree.js?v=137"></script>
-  <script src="js/34-raiders-events.js?v=137"></script>
-  <script src="js/35-age-styles.js?v=137"></script>
-  <script src="js/36-protectorates-diplomacy.js?v=137"></script>
-  <script src="js/37-surrender.js?v=137"></script>
-  <script src="js/38-explore.js?v=137"></script>
-  <script src="js/39-labs.js?v=137"></script>
-  <script src="js/40-water.js?v=137"></script>
-  <script src="js/41-dispatch.js?v=137"></script>
-  <script src="js/42-storage-sales.js?v=137"></script>
-  <script src="js/43-updates.js?v=137"></script>
-  <script src="js/44-relay.js?v=137"></script>
-  <script src="js/45-realm.js?v=137"></script>
-  <script src="js/46-music.js?v=137"></script>
-  <script src="game.js?v=137"></script>
+  <script src="fflate.min.js?v=138"></script>
+  <script src="js/01-config.js?v=138"></script>
+  <script src="js/02-helpers-sprites.js?v=138"></script>
+  <script src="js/03-world-mapgen.js?v=138"></script>
+  <script src="js/04-territory.js?v=138"></script>
+  <script src="js/05-nations.js?v=138"></script>
+  <script src="js/06-diplomacy.js?v=138"></script>
+  <script src="js/07-trade.js?v=138"></script>
+  <script src="js/08-roads-paths.js?v=138"></script>
+  <script src="js/09-settlements-buildings.js?v=138"></script>
+  <script src="js/10-logistics-imports.js?v=138"></script>
+  <script src="js/11-research.js?v=138"></script>
+  <script src="js/12-bridges.js?v=138"></script>
+  <script src="js/13-expand-military-walls.js?v=138"></script>
+  <script src="js/14-fleet-porters.js?v=138"></script>
+  <script src="js/15-raze.js?v=138"></script>
+  <script src="js/16-tick-save.js?v=138"></script>
+  <script src="js/17-render.js?v=138"></script>
+  <script src="js/18-solar-system.js?v=138"></script>
+  <script src="js/19-megaprojects-missiles.js?v=138"></script>
+  <script src="js/20-worlds.js?v=138"></script>
+  <script src="js/21-space.js?v=138"></script>
+  <script src="js/22-input-camera.js?v=138"></script>
+  <script src="js/23-hud-menus-cards.js?v=138"></script>
+  <script src="js/24-computing-cais.js?v=138"></script>
+  <script src="js/25-sound.js?v=138"></script>
+  <script src="js/26-galaxy.js?v=138"></script>
+  <script src="js/27-cutscenes.js?v=138"></script>
+  <script src="js/28-aliens.js?v=138"></script>
+  <script src="js/29-climate.js?v=138"></script>
+  <script src="js/30-tutorial.js?v=138"></script>
+  <script src="js/31-notices-hud.js?v=138"></script>
+  <script src="js/32-multiplayer.js?v=138"></script>
+  <script src="js/33-tech-tree.js?v=138"></script>
+  <script src="js/34-raiders-events.js?v=138"></script>
+  <script src="js/35-age-styles.js?v=138"></script>
+  <script src="js/36-protectorates-diplomacy.js?v=138"></script>
+  <script src="js/37-surrender.js?v=138"></script>
+  <script src="js/38-explore.js?v=138"></script>
+  <script src="js/39-labs.js?v=138"></script>
+  <script src="js/40-water.js?v=138"></script>
+  <script src="js/41-dispatch.js?v=138"></script>
+  <script src="js/42-storage-sales.js?v=138"></script>
+  <script src="js/43-updates.js?v=138"></script>
+  <script src="js/44-relay.js?v=138"></script>
+  <script src="js/45-realm.js?v=138"></script>
+  <script src="js/46-music.js?v=138"></script>
+  <script src="game.js?v=138"></script>
 </body>
 </html>

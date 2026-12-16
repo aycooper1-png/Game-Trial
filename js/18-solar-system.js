@@ -1538,7 +1538,7 @@ function drawVehicle(e, z) {
 
 // country names written across their territory when you're zoomed out (hidden up close, where you see the details)
 function drawCountryLabels(z) {
-  if (z < 0.15) return;
+  if (z < 0.15 || CUT.on && (CUT.id === 'title' || CUT.id === 'intro')) return;   // (2026-12-16) the title and the opening show the world bare
   const under = (people, sx, sy, size, color, units) => {   // the population, in smaller type under the name, and troops in green below it
     const s2 = Math.max(10, size * 0.6), txt = `${fmtNum(people)} people`;
     ctx.font = `700 ${s2}px 'Segoe UI', Inter, Arial, sans-serif`; ctx.letterSpacing = '0px';

@@ -250,7 +250,7 @@ function retitle(c, quiet) {
   const old = c.full;
   c.full = titleFor(c);
   if (grew && !quiet && old !== c.full) {
-    toast(`${old} is now ${c.full}!`);
+    toast(`${old} is now ${c.full}!`); typeof sfx === 'function' && sfx('title');
     floatText(c.lx, c.ly - 3, `Now ${c.full}`, '#f2c14e');
   }
 }
@@ -359,7 +359,7 @@ function recomputeNetwork() {
   if (game.started) for (const c of game.countries) {
     if (!c.alive || c.tiles) continue;               // every tile of it was taken
     c.alive = false; c.people = 0;
-    toast(`${c.full} has fallen!`); typeof musCue === 'function' && musCue('loss');
+    toast(`${c.full} has fallen!`); if (game.countries.some(d => d.alive)) typeof tip === 'function' && tip('fallen'); typeof musCue === 'function' && musCue('loss'); typeof evLog === 'function' && evLog('🏳', `${c.full} has fallen`, c.lx, c.ly);
   }
   if (game.started && !game.over && WORLD === 0 && !game.countries.some(c => c.alive) && !worldsWithYou().length) {
     game.over = true; game.driving = null; game.aiming = false;

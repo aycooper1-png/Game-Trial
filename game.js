@@ -86,14 +86,18 @@ function start() {
   if (ld) ld.remove();
   try { saneCamera(); } catch (e) { console.error(e); }   // a saved camera looking at empty space: back over your land
   setTimeout(checkFresh, 3000);                    // a phone still running an older copy of the game picks up the new one
-  if (introWanted() && !LAB) introPlay();                 // the opening: once per device (the tutorial's offer and any owed scene wait for it)
+  titleNoteHost();                                 // (2026-12-16) the title offers to go on hosting the last game you hosted
+  let freshNow = false; try { freshNow = sessionStorage.getItem('gt-fresh-now') === '1'; } catch (e) { /* private mode */ }
+  if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world
+  else if (introWanted()) openingStart(false);      // the opening: every new world (2026-12-16; it was once per device)
   cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
   if (params.has('shared')) sharedHint();
   if (LAB) labStart();                             // the test lab: its ready-made world, its bar, its short text (v96)
   else if (MP.role) { /* the waiting room or the join screen says hello */ }
   else if (params.has('shared')) { /* the banner says it all */ }
+  else if (TITLE.on || CUT.on) { /* the title or the opening is on the screen */ }
   else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 20 s.`);
-  else tutStart();                                 // a new world: the tutorial offers itself (one tap to say no thanks)
+  else setTimeout(() => tip('tutorial'), 3000);    // a new world: (2026-12-16, owner: "the tutorial we already have should just be in the menu") a word on where it is
   if (!params.has('shared') && !LAB) setTimeout(askResearch, 2500);
   if (!params.has('shared') && !LAB) setTimeout(updateNotice, 4000);   // v105: once after an update, what is new   // nothing being researched: ask the player to choose (v88)
   // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy

@@ -265,3 +265,15 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - `r47pads` fails 3 checks, on 1.66.1 too (colony ship lift-off, the card's NOW slot, dragging onto NEXT): not looked into.
 - Hand-flown rockets: a one-way rocket only (reusable ones can't be flown by hand: owner "ok for now"). AI nations'
   stations still only round home.
+
+## The Map Conquest decisions, first part (1.71)
+- **Not checked on a real iPhone:** the title screen (its artwork's speed on an older phone, the menu over the safe area),
+  the double tap for Skip, the new sounds through the phone's speaker, the music's dip.
+- The title screen has no test in `tests/` yet (a script checked it). The opening no longer plays for multiplayer
+  games (the game would wait for one player only); nor do the title or the tips in the test lab.
+- The colony scene uses the planets' real positions: when the target is far, the crossing is shown wide and small.
+- Nuclear craters only on the home world (`SCAR` is home-only, as the climate scars were); craters on other worlds show
+  only the old blast marks.
+- The event log logs from the host's side; the co-op second player's log is their own copy of what they saw (not synced).
+- Old: `tests/r64bmfilter.mjs` had been failing since 1.59 (it expected kinds that 1.59 hides); fixed this round.
+- Waiting on the owner: everything listed in `docs/open-questions.md`, "The Map Conquest decisions: questions".

@@ -115,6 +115,32 @@ function closeModal() {
   setTimeout(() => { if (modalOpen) return; if (MP.waiting) mpWaitingRoom(); else if (mpGuest() && !MP.joined) mpJoinScreen(); }, 0);
 }
 
+// (2026-12-16, owner: "fine, put it in the menu") the event log: wars, raids, conquests and lost territories, newest
+// first, each with a Go that flies the camera there. Kept with the game (the last EVLOG_MAX).
+const EVLOG_MAX = 60;
+function evLog(icon, text, x, y, w) {
+  if (!game.evlog) game.evlog = [];
+  game.evlog.unshift({ t: Math.round(game.time), ic: icon, s: text, x: x == null || !isFinite(x) ? null : Math.round(x), y: y == null || !isFinite(y) ? null : Math.round(y), w: w == null ? WORLD : w });
+  if (game.evlog.length > EVLOG_MAX) game.evlog.length = EVLOG_MAX;
+  game.evNew = (game.evNew || 0) + 1;
+}
+// where a nation is, roughly (the middle of its land)
+const evAt = n => n && n.tiles ? [n.sx / n.tiles, n.sy / n.tiles] : [n && n.lx, n && n.ly];
+function evGo(e) {
+  if (e.x == null) return;
+  if ((e.w || 0) !== WORLD) viewWorld(e.w || 0);
+  cam.anim = null; cam.x = e.x + 0.5; cam.y = e.y + 0.5; cam.zoom = Math.max(cam.zoom, 4);
+}
+function showEventLog() {
+  game.evNew = 0;
+  const L = game.evlog || [], ago = t => { const s = Math.max(0, game.time - t); return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : `${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min ago`; };
+  const rows = L.length ? L.map((e, k) => `<div class="ev-row"><span class="ev-ic">${e.ic}</span><div class="ev-s">${e.s}<div class="ev-t">${ago(e.t)}</div></div>${e.x != null ? `<button class="ev-go" data-k="${k}">Go</button>` : ''}</div>`).join('')
+    : '<p class="muted">Nothing yet: wars, raids, conquests and lost territories will be listed here.</p>';
+  showModal(`<div class="md-title">📰 Event log</div><div class="md-body"><div class="ev-list">${rows}</div></div>`, [{ label: 'Close', act: () => {} }]);
+  for (const b of document.querySelectorAll('#md-text .ev-go')) b.addEventListener('click', () => { const e = L[+b.dataset.k]; closeModal(); if (e) evGo(e); });
+  updateGameMenu();
+}
+
 // 1.55 (owner): one "Send per tap" row: the same share of your people to expand and of your troops to attack
 function setPct(p) {
   game.sendPct = p; game.troopPct = p;
@@ -144,7 +170,7 @@ let uniWarn = false, uniWarnAt = 0;
 function warnMark(el, on) {
   if (!el) return;
   let m = el.querySelector(':scope > .warn-mark');
-  if (on && !m) { m = document.createElement('span'); m.className = 'warn-mark'; m.textContent = '!'; el.appendChild(m); }
+  if (on && !m) { m = document.createElement('span'); m.className = 'warn-mark'; m.textContent = '!'; el.appendChild(m); typeof tip === 'function' && tip('warn'); }
   else if (!on && m) m.remove();
 }
 function updateHud() {
@@ -174,10 +200,15 @@ function updateHud() {
   }
   for (const L of game.links) for (const V of L.ships) if (V.cargo) for (const r of RESOURCES) inc[r] += V.cargo[r] || 0;
   // with more than one territory: the selected (or zoomed-in) territory's own stock, small, under each total
+  // (2026-12-16, owner: "The bar can be lighter if you are zoomed out of all specific territories and you are just looking
+  // at your general inventory… Otherwise, no.") zoomed out: the totals alone, without the rates or the room left (the bar
+  // keeps its height); zoomed in: the full bar, with the territory you're looking at (or the one selected) under each total
   let here = null;
-  if (live.length > 1) {                           // zoomed in: the territory you're looking at; zoomed out: the one selected
+  const zoomedOut = cam.zoom < CFG.cityZoom;
+  $('topbar').classList.toggle('light', zoomedOut);
+  if (live.length > 1 && !zoomedOut) {
     const [wx, wy] = toWorld(cw / 2, ch / 2), t = tileAt(wx, wy);
-    here = (cam.zoom >= CFG.cityZoom && owner[t] && countryAt(t)) || C;
+    here = (owner[t] && countryAt(t)) || C;
   }
   $('res-oil').hidden = !oilKnown();
   $('res-uranium').hidden = !uraniumKnown();
@@ -592,4 +623,30 @@ function drawBuildPreview(z) {
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
     ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(242,193,78,0.85)'; ctx.stroke(); ctx.setLineDash([]);
   }
+}
+
+// =====================================================================================================
+// ---------- first-time tips (2026-12-16, owner: "tips show up the first time in each new game and they will also indicate
+// that the ! means that there's an issue"; and "5c… only the first time": the first time something goes wrong, a short
+// word on why and what to do). Each tip shows once per game (game.tips, saved), as a notice with "Got it". The words
+// and the moments are the AI's.
+// =====================================================================================================
+const TIPS = {
+  warn: ['❗ A red ! means trouble', 'Whenever a box or button gets a small red <b>!</b>, something there needs you: a stock running out, people at their limit, power short. Tap it to see what.'],
+  starve: ['🌾 Your people are hungry', 'A territory has run out of wheat, so its people will shrink to what its fields feed. Build more farms near your settlements, and keep a few porters free to carry the harvest home.'],
+  thirst: ['💧 Out of water', 'There is no water to drink here, and thirst works faster than hunger. Build ice melters (and later water recyclers), or bring water by rocket.'],
+  raid: ['🔥 Raiders!', 'An enemy is raiding your land. Fight back by tapping their land, build walls and forts along the border it comes from, or make peace: peace ends the raids.'],
+  war: ['⚔ War has come to you', 'Another nation has declared war on you. Tap their land to attack or to talk peace. Forts and walls along that border help it hold.'],
+  fallen: ['🏳 A territory has fallen', 'When a territory loses all its land or people, it is gone. Keep your people growing (houses and wheat), and defend the borders that face an enemy.'],
+  disaster: ['🌋 Disasters', 'Fires, floods, storms and quakes come with the seasons and the climate. Damaged buildings are rebuilt by themselves with a little stone and wood; anything destroyed you build again. They never come on Peaceful.'],
+  tutorial: ['📖 New here?', 'The tutorial is in the ☰ menu (📖): it shows you round in a few minutes, one button at a time.'],
+  strike: ['✊ A strike', 'Haulers strike when they are overworked and underpaid: keep some gold in hand and enough porters for the work, and strikes become rare.'],
+};
+function tip(id, extra) {
+  if (!game.started || LAB_ID) return;   // not in the test lab
+  if (!game.tips) game.tips = {};
+  if (game.tips[id] || !TIPS[id]) return;
+  game.tips[id] = 1;
+  const [title, body] = TIPS[id];
+  notify(title, body + (extra ? ' ' + extra : ''), [{ label: 'Got it', act: () => {} }], null, null, false, 'tip');
 }

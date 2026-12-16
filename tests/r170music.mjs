@@ -23,7 +23,7 @@ ok(first.song === 'stone-resonant-chant' && first.t > 0.5 && first.start, 'the f
 ok(first.fx === 0, 'no sound effects');
 
 const songs = await p.evaluate(async () => { const r = {}; for (const k of Object.keys(MUS_SONGS)) r[k] = (await fetch(`music/${k}.m4a`, { method: 'HEAD' })).status; return r; });
-ok(Object.keys(songs).length === 19 && Object.values(songs).every(s => s === 200), 'all 19 songs are served', songs);
+ok(Object.keys(songs).length === 20 && Object.values(songs).every(s => s === 200), 'all 20 songs are served (Shower too, 2026-12-16)', songs);
 
 const r = await E(`(() => { const r = {}; musFadeOut(0.05); MUS.cue = null;
   const pool = (mood, n = 300) => { const seen = {}; let rep = 0; for (let i = 0; i < n; i++) { const s = musSongFor(mood); if (s === MUS.lastId) rep++; seen[s] = (seen[s] || 0) + 1; MUS.lastId = s; MUS.played[s] = SND.ctx.currentTime; } return { seen, rep }; };

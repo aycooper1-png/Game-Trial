@@ -26,6 +26,8 @@ const MUS_CFG = {
   epic: { min: 400, share: 0.35, hold: 20 },   // an epic battle: at least this many troops in the fight, and this share of your army, for this long
   longPeace: 1200,                 // a "long peace": 20 minutes without a war with you
   trackRest: 1500,                 // one of the owner's songs plays at most once in this long (game seconds)
+  underFx: 0.85,                   // (2026-12-16, owner: the music "slightly faded so that the sound effects can be heard over it")
+  duck: 0.55,                      // and it dips to this share for a moment under each sound effect
   level: { peace: 0.5, golden: 0.55, space: 0.48, war: 0.62, epic: 0.66, theme: 0.58 },   // backup pieces, a little under the songs
 };
 // the owner's songs (music/), and when each plays (owner, 2026-12-16; the first five's uses the AI's guess, owner: "use
@@ -51,6 +53,8 @@ const MUS_SONGS = {
   'half-time-strategy': { name: "Half-Time Strategy", pools: { tense: 2.5 }, p: { root: 5, mode: 'minor', bpm: 144, bright: 1806, perc: 0.126, drive: 1.49, half: 1 } },
   'half-time-pulse': { name: "Half-Time Pulse", pools: { action: 2.5, epic: 0.5 }, p: { root: 2, mode: 'minor', bpm: 144, bright: 2108, perc: 0.165, drive: 1.81, half: 1 } },
   'fimbulwinters-call-late': { name: "Fimbulwinter's Call (late)", pools: { tense: 1, action: 1.2, epic: 1 }, late: 1, p: { root: 2, mode: 'minor', bpm: 110, bright: 2016, perc: 0.119, drive: 1.72 } },
+  // (2026-12-16, owner) Shower: first heard in the first colony ship's scene, then part of the music in that playthrough
+  'shower': { name: "Shower", pools: { space: 1.5, peace: 0.7, golden: 1 }, after: 'colony', p: { root: 7, mode: 'major', bpm: 144, bright: 1100, perc: 0.161, drive: 1.55 } },
   'frostfield-annihilation': { name: "Frostfield Annihilation", pools: { action: 1, epic: 1.2 }, cue: ['spaceBattle'], after: 'space', p: { root: 2, mode: 'phryg', bpm: 110, bright: 2096, perc: 0.116, drive: 1.97 } },
 };
 const MUS_ERA = [0, 0, 0, 1, 1, 2, 2, 2, 3, 3];   // the ten ages -> four sounds: ancient, gunpowder, modern, the stars
@@ -575,6 +579,16 @@ function musProfileFor(mood) {
 const musGenMood = m => (m === 'tense' || m === 'action' ? 'war' : m);
 // on the tap that turns music on: one player for the owner's songs, started (silently) by that tap, so an iPhone lets
 // it play later; each song is fetched only when it plays
+// all music goes through one bus a little under the sound effects, and dips for a moment under each of them (2026-12-16)
+function musBus() {
+  if (!MUS.bus) { MUS.bus = SND.ctx.createGain(); MUS.bus.gain.value = MUS_CFG.underFx; MUS.bus.connect(SND.master); }
+  return MUS.bus;
+}
+function musDuck(sec) {
+  if (!MUS.bus || !SND.ctx) return;
+  const g = MUS.bus.gain, now = SND.ctx.currentTime, lo = MUS_CFG.underFx * MUS_CFG.duck;
+  try { g.cancelScheduledValues(now); g.setValueAtTime(g.value, now); g.linearRampToValueAtTime(lo, now + 0.06); g.setValueAtTime(lo, now + sec * 0.7); g.linearRampToValueAtTime(MUS_CFG.underFx, now + sec + 0.6); } catch (e) {}
+}
 function musUnlock() {
   if (MUS.el || !SND.ctx) return;
   try {
@@ -583,7 +597,7 @@ function musUnlock() {
     w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
     d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true);
     el.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
-    const src = SND.ctx.createMediaElementSource(el), gain = SND.ctx.createGain(); gain.gain.value = 0; src.connect(gain); gain.connect(SND.master);
+    const src = SND.ctx.createMediaElementSource(el), gain = SND.ctx.createGain(); gain.gain.value = 0; src.connect(gain); gain.connect(musBus());
     MUS.el = el; MUS.elGain = gain;
     const p = el.play(); if (p && p.catch) p.catch(() => {});
     document.addEventListener('visibilitychange', () => { if (document.hidden && MUS.cur && MUS.cur.el) el.pause(); else if (!document.hidden && MUS.cur && MUS.cur.el && !SND.muted) el.play().catch(() => {}); });
@@ -611,7 +625,7 @@ function musStart(item) {
   }
   const src = c.createBufferSource(), gain = c.createGain();
   src.buffer = item.buf; gain.gain.value = lvl * item.k;
-  src.connect(gain); gain.connect(SND.master); src.start(now + 0.05);
+  src.connect(gain); gain.connect(musBus()); src.start(now + 0.05);
   MUS.cur = { mood: item.mood, gen: 1, src, gain, end: now + item.buf.duration };
   if (MUS.lab) toast('🎼 Backup music: ' + musGenMood(item.mood));
 }

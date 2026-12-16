@@ -142,7 +142,7 @@ const CFG = {
     oilplant: { cat: 'Energy', name: 'Oil power plant', tech: 'petroleum', cost: { stone: 30, iron: 20 }, gen: 14,
                desc: 'Burns oil for 14 MW, up to 0.3 oil/s. Only burns what the domain needs. No oil, no power.' },
     reactor: { cat: 'Energy', name: 'Nuclear reactor', tech: 'fission', cost: { stone: 80, iron: 60 }, gen: 45,
-               desc: '45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power.' },
+               desc: '45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power. Built on the coast: the sea cools it (anywhere on a world with no sea).' },
     solar:   { cat: 'Energy', name: 'Solar panel', tech: 'electronics', cost: { stone: 10, iron: 5, silicon: 4 }, gen: 1.5,
                desc: '1.5 MW, free, forever. Each panel takes a tile you can\'t use for anything else.' },
     // space: rockets fly from launch pads; ice drills on the polar caps make their fuel (oil does too, slower and dearer)

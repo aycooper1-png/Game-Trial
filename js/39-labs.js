@@ -22,7 +22,7 @@ const LAB_LIST = [
     build: ['base', 'fort', 'mortar', 'turret', 'airdef', 'silo', 'airport'], cmd: ['attack'], ui: ['troops', 'fire'], meet: 'near', nations: true, setup: C => { labNearWar(C, 220); labPlace(C, 'base', 6, 14); labPlace(C, 'fort', 10, 20); labPlace(C, 'mortar', 8, 16); labTroops(80); },
     // (1.66) the nations that learned from players' games: switch the difficulty, then let the neighbour think for a while
     // and watch where its forts, gun nests and mortars go (a few tiles inside its border, facing you)
-    acts: () => [{ label: '🧠 Hard nations (learned from players)', fn: () => setGameMode('hard') },
+    acts: () => [{ label: '🧠 Hard nations (learned from players)', fn: () => setGameMode('hard') }, { label: '📰 Event log', fn: () => showEventLog() },
       { label: '💀 Murder mode', fn: () => setGameMode('murder') }, { label: '🙂 Normal nations', fn: () => setGameMode('normal') },
       { label: '⏩ Your neighbour thinks for 2 minutes', fn: () => { const n = game.nations.filter(m => m.alive && m.hostile)[0]; if (!n) return toast('No neighbour at war with you.'); n.iron = Math.max(n.iron || 0, 3000); for (let k = 0; k < 60; k++) aiThink(n); toast(`${n.full} has had two minutes to think.`); } }] },
   { id: 'walls', icon: '🧱', name: 'Walls and forts', blurb: 'Fortresses and the walls between them, with a hostile neighbour testing them.',
@@ -143,6 +143,9 @@ const LAB_LIST = [
       { label: '🚀 Battle in space', fn: () => musPlayNow('song', { id: 'frostfield-annihilation', mood: 'action' }) },
       { label: '🎼 Backup: peace', fn: () => musPlayNow('gen', 'peace') }, { label: '🎼 Backup: war', fn: () => musPlayNow('gen', 'action') }, { label: '🎼 Backup: space', fn: () => musPlayNow('gen', 'space') },
       { label: '⏳ Next age (backup)', fn: () => { MUS.labG = ((MUS.labG == null ? MUS_ERA[Math.min(9, realmEra())] : MUS.labG) + 1) % 4; toast('Backup music of the ' + ['ancient', 'gunpowder', 'modern', 'starfaring'][MUS.labG] + ' ages'); } },
+      { label: '🚿 Shower', fn: () => musPlayNow('song', { id: 'shower', mood: 'space' }) },
+      { label: '🚀 First colony ship scene', fn: () => { cutState().seen.colony = false; colonyFirst(activeCountry().lx, activeCountry().ly, WORLDS.findIndex((w, k) => k && /aries/i.test(w.name)) > 0 ? WORLDS.findIndex((w, k) => k && /aries/i.test(w.name)) : 1); } },
+      { label: '🔔 Sound effects', fn: () => { if (SND.muted) toggleMute(false); ['expand', 'place', 'built', 'tech', 'age', 'war', 'win', 'capture', 'title'].forEach((k, j) => setTimeout(() => { SFX.last = {}; sfx(k); toast('Sound: ' + k); }, 300 + j * 1800)); } },
       { label: '🔇 Stop', fn: () => toggleMute(true) }] },
 ];
 const LAB_ID_ = typeof LAB_ID !== 'undefined' ? LAB_ID : null;

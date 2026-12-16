@@ -43,8 +43,8 @@ function callOff(n) {
 function setWar(a, b, on) {
   if (on && !MODE().war && !warByYou) return;     // peaceful: nobody goes to war but you (1.65.2, owner), and those who join yours
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
-    if (on && !was) { warBegins(n); pocketAll = true; }   // (1.62.1: a new war with you: old pockets of its land count again)
-    if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { typeof musCue === 'function' && musCue('warEnd'); realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
+    if (on && !was) { warBegins(n); pocketAll = true; if (!warByYou) typeof tip === 'function' && tip('war'); typeof sfx === 'function' && sfx('war'); typeof evLog === 'function' && evLog('⚔', `War with ${n.full}`, ...evAt(n)); }   // (1.62.1: a new war with you: old pockets of its land count again)
+    if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { typeof evLog === 'function' && evLog('🕊', `Peace with ${n.full}`, ...evAt(n)); typeof musCue === 'function' && musCue('warEnd'); realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
   if (on && !game.dip.wars.has(opKey(a, b))) pocketAll = true;   // (1.62.1) a new war: look for old pockets between them
   if (!on && game.dip.wars.has(opKey(a, b))) pocketPeace(a + 1, b + 1);   // (1.63) the peace hands over the pockets the war cut off
   if (on) game.dip.wars.add(opKey(a, b)); else game.dip.wars.delete(opKey(a, b));

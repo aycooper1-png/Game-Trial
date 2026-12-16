@@ -150,7 +150,15 @@ function vegColor(v, i, h) {
 }
 // land the climate has changed (home only): 1 cooled lava, 2 burnt forest, 3 crater floor
 let SCAR = null, scarN = 0;
-const SCAR_COL = [null, [[52, 48, 48], [80, 72, 70]], [[58, 52, 40], [88, 78, 58]], [[64, 58, 48], [104, 92, 72]]];   // 3: a rift valley a quake dropped (v97)
+const SCAR_COL = [null, [[52, 48, 48], [80, 72, 70]], [[58, 52, 40], [88, 78, 58]], [[64, 58, 48], [104, 92, 72]],   // 3: a rift valley a quake dropped (v97)
+  [[14, 12, 12], [34, 30, 28]],                    // 4: a hydrogen bomb's crater, blackened at its heart (2026-12-16, owner)
+  [[92, 104, 72], [120, 132, 92]],                 // 5: an atom bomb's crater, lighter, with a green tinge (owner)
+  [[34, 30, 28], [58, 52, 46]],                    // 6: a hydrogen bomb's crater, charred, further out
+  [[64, 58, 50], [92, 84, 72]],                    // 7: a hydrogen bomb's crater, scorched, at the rim
+  [[118, 126, 90], [146, 152, 110]]];              // 8: an atom bomb's crater, its pale green rim
+// the trees a nuclear blast stripped, and when each grows back (the burnt forests of fires are SCAR 2)
+let TREEOFF = null;
+const treeBare = i => !!SCAR && (SCAR[i] === 2 || (!!TREEOFF && (TREEOFF.get(i) || 0) > game.time));
 // wheat lost or gained on a tile of a biome, the lie of the land: fields are sown only where wheat can grow
 const vegSowable = t => !VEG || WORLD || VEG[t] !== 5;
 
@@ -534,7 +542,9 @@ function disStart(k, w, at) {
   if (d.at == null) return;
   CL.dis.push(d);
 }
-function disTell(d, title, body) { d.told = true; notify(title, body, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true); }
+// a disaster's notice, with the first-time tip on disasters (2026-12-16)
+function disNote(...a) { notify(...a); typeof tip === 'function' && tip('disaster'); }
+function disTell(d, title, body) { d.told = true; typeof tip === 'function' && tip('disaster'); notify(title, body, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true); }
 function disFocus(d) {
   if (d.w !== WORLD) viewWorld(d.w);
   if (d.k === 'solar') return;
@@ -559,7 +569,7 @@ function disStrike(d) {
     d.flow = volcStart(d); d.end = t + 50; d.lava = [];
     CL.fx.push({ k: 'ash', w: 0, x: d.x + windDir(d.y) * 30, y: d.y, r: 55, farm: 0.5, until: t + CLIM.season, then: 'rich' });
     climHurtNations(d.x, d.y, 30, 0.15);
-    notify(`🌋 ${d.name} erupts!`, 'Lava runs down its slopes, destroying whatever stands in its way. Ash falls downwind: the harvest there is halved this season, but the soil will be rich for years after.', [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+    disNote(`🌋 ${d.name} erupts!`, 'Lava runs down its slopes, destroying whatever stands in its way. Ash falls downwind: the harvest there is halved this season, but the soil will be rich for years after.', [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
   } else if (d.k === 'quake') {
     let dmg = 0, hurt = 0;
     const proof = d.w === 0 && game.research.done.has('quakeproof') ? 0.3 : 1;
@@ -572,27 +582,27 @@ function disStrike(d) {
     d.shake = t;
     const rup = quakeRupture(d);                   // v97: a big one breaks the surface (a ridge or a rift), and may lay bare a vein
     const nv = quakeVolcano(d);                    // v102: now and then a new volcano rises where it struck
-    notify(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.${rup ? ' ' + rup : ''}${nv ? ' ' + nv : ''}`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+    disNote(`🌐 ${quakeName(d.w)} (magnitude ${d.mag.toFixed(1)})`, `${placeName(d.w, d.x, d.y)} on ${wn} shook. ${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged (your haulers bring stone and wood to mend them).` : 'None of your buildings were damaged.'}${hurt ? ` ${hurt} settlement${hurt > 1 ? 's' : ''} hurt.` : ''}${nat.length ? ` ${nat.map(n => n.short).join(', ')} hit too.` : ''} Cracked roads are closed for mending.${rup ? ' ' + rup : ''}${nv ? ' ' + nv : ''}`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
     if (d.w === 0 && biome[idx(clamp(Math.floor(d.x), 0, W - 1), clamp(Math.floor(d.y), 0, H - 1))] === OCEAN && d.mag >= 6.8) disStart('tsunami', 0, { x: d.x, y: d.y });
   } else if (d.k === 'flood' || d.k === 'tsunami') {
     floodStrike(d);
   } else if (d.k === 'fire') {
     d.end = t + 400;
-    notify('🔥 Wildfire!', `A fire has broken out near ${placeName(0, d.x, d.y)}. It spreads with the wind through forest and dry grass; roads, water and bare land stop it, and rain puts it out. You can send troops to fight it.`,
+    disNote('🔥 Wildfire!', `A fire has broken out near ${placeName(0, d.x, d.y)}. It spreads with the wind through forest and dry grass; roads, water and bare land stop it, and rain puts it out. You can send troops to fight it.`,
       [{ label: 'Send troops', act: () => fireTroops(d.id) }, { label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
   } else if (d.k === 'drought') {
     d.end = t + d.dur;
-    notify('🏜 Drought', `The rains have failed round ${placeName(0, d.x, d.y)}: the harvest there is halved for a season${game.research.done.has('irrigation') ? ' (irrigation saves half the loss)' : ''}.`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
+    disNote('🏜 Drought', `The rains have failed round ${placeName(0, d.x, d.y)}: the harvest there is halved for a season${game.research.done.has('irrigation') ? ' (irrigation saves half the loss)' : ''}.`, [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
   } else if (d.k === 'meteor') {
     meteorHit(d, d.x, d.y, d.R);
     if (d.shower) { d.left = d.shower; d.next = t + 5; }
   } else if (d.k === 'solar') {
     d.end = t + d.dur; CL.solar = { until: d.end };
-    if (!shielded()) notify('☀ Solar storm', 'The storm from the Sun has reached us: your computers, the C.A.I.S. and your self-driving and electric haulers have stopped until it passes (a minute or two). Radiation Shielding would protect them.', null, null, null, true, 'warn');
+    if (!shielded()) disNote('☀ Solar storm', 'The storm from the Sun has reached us: your computers, the C.A.I.S. and your self-driving and electric haulers have stopped until it passes (a minute or two). Radiation Shielding would protect them.', null, null, null, true, 'warn');
     else toast('☀ A solar storm: your shielded computers ride it out. Look at the lights over the poles.');
   } else if (d.k === 'gdust') {
     d.end = t + d.dur;
-    notify('🟤 Aries: global dust storm', 'The dust covers the whole planet: everything on Aries moves slowly and the greenhouses get less light until it clears.', null, null, null, true, 'weather');
+    disNote('🟤 Aries: global dust storm', 'The dust covers the whole planet: everything on Aries moves slowly and the greenhouses get less light until it clears.', null, null, null, true, 'weather');
   }
 }
 // a place's name for a message: the nearest territory or nation
@@ -887,7 +897,7 @@ function floodStrike(d) {
   }
   for (const R2 of roads) if (R2.tiles && R2.tiles.some(i => set.has(i))) { R2.works = Math.max(R2.works || 0, d.end); R2.floodBy = d.id; }
   climHurtNations(d.x, d.y, d.r, 0.05);
-  notify(d.k === 'tsunami' ? '🌊 The tsunami strikes' : '🌊 Flood', `The sea is over the low coast near ${placeName(0, d.x, d.y)}. ${farms ? `${farms} farm${farms > 1 ? 's' : ''} lost this season's harvest. ` : ''}${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged. ` : ''}${lost.size ? 'Settlements lost a tenth of their wheat, wood and stone. ' : ''}Roads under water are closed until it drains (about 90 s). Walls along a coast hold the sea back.`,
+  disNote(d.k === 'tsunami' ? '🌊 The tsunami strikes' : '🌊 Flood', `The sea is over the low coast near ${placeName(0, d.x, d.y)}. ${farms ? `${farms} farm${farms > 1 ? 's' : ''} lost this season's harvest. ` : ''}${dmg ? `${dmg} building${dmg > 1 ? 's' : ''} damaged. ` : ''}${lost.size ? 'Settlements lost a tenth of their wheat, wood and stone. ' : ''}Roads under water are closed until it drains (about 90 s). Walls along a coast hold the sea back.`,
     [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
   // walls hold the sea back: tiles behind (or on) one of your walls stay dry
   if (game.walls.length) d.tiles = d.tiles.filter(i => !WBLK[i] && !wallShield(i));
@@ -988,9 +998,50 @@ function meteorHit(d, x, y, R) {
   if (wrecked) recomputeBuildings();
   if (!d.toldHit) {
     d.toldHit = true;
-    notify('☄ A meteor struck ' + WORLDS[d.w].name, `It struck near ${placeName(d.w, x, y)} and left a crater${wrecked ? `: ${wrecked} building${wrecked > 1 ? 's' : ''} destroyed` : ''}.${d.gift ? ` It left ${d.gift} in the crater.` : ''}${d.shower ? ' More are falling: a meteor shower.' : ''}`,
+    disNote('☄ A meteor struck ' + WORLDS[d.w].name, `It struck near ${placeName(d.w, x, y)} and left a crater${wrecked ? `: ${wrecked} building${wrecked > 1 ? 's' : ''} destroyed` : ''}.${d.gift ? ` It left ${d.gift} in the crater.` : ''}${d.shower ? ' More are falling: a meteor shower.' : ''}`,
       [{ label: 'Show me', act: () => disFocus(d) }], null, () => disFocus(d), true);
   }
+}
+// ---- (2026-12-16, owner) a nuclear blast scars the land, and the scar is not permanent: it fades slowly from the outside
+// in. A hydrogen bomb leaves a large blackened crater (about a year to fade: a year is the four seasons); an atom bomb a
+// smaller, lighter one with a green tinge that takes longer (closer to two years). Only the trees go (they grow back after
+// 7-10 minutes for a hydrogen bomb, 20-30 for an atom bomb, longer the nearer the middle); gold and everything else stay;
+// uranium goes only on a direct hit, and even then not for certain. Home world only, like the climate's other marks.
+const NUKE_SCAR = { h: { scar: 4, rings: [4, 6, 7], rr: 0.75, fade: 1920, trees: [420, 600] }, a: { scar: 5, rings: [5, 5, 8], rr: 0.7, fade: 3600, trees: [1200, 1800] }, direct: 2, uranium: 0.5 };   // (fade and the direct-hit share: the AI's)
+function nukeScar(x, y, R, hb) {
+  if (WORLD) return;
+  const S = hb ? NUKE_SCAR.h : NUKE_SCAR.a, t = game.time, CR = R * S.rr, cx = Math.floor(x), cy = Math.floor(y);
+  if (!TREEOFF) TREEOFF = new Map();
+  for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
+    const d = Math.hypot(dx, dy);
+    if (d > R || !inb(cx + dx, cy + dy)) continue;
+    const i = idx(cx + dx, cy + dy);
+    if (!isLand(i) || biome[i] === POLAR) continue;
+    const dep = depositOf[i], tree = dep >= 0 && deposits[dep] && deposits[dep].type === 'forest';
+    const treeUntil = tree ? Math.round(t + S.trees[0] + (S.trees[1] - S.trees[0]) * (1 - d / R)) : 0;
+    if (tree) TREEOFF.set(i, Math.max(TREEOFF.get(i) || 0, treeUntil));
+    if (d <= CR && (!SCAR || !SCAR[i] || SCAR[i] >= 4)) {
+      const until = Math.round(t + S.fade * (0.3 + 0.7 * (1 - d / CR)));   // the rim fades first, the middle last
+      const code = S.rings[d < CR * 0.45 ? 0 : d < CR * 0.8 ? 1 : 2];   // darkest at the heart, paler towards the rim
+      climScarRaw(i, code); CL.landEd.push([0, i, biome[i], code, until, treeUntil]); repaintTile(i);
+    } else if (tree) { if (!SCAR) SCAR = new Uint8Array(N); CL.landEd.push([0, i, biome[i], 0, 0, treeUntil]); repaintTile(i); }
+  }
+  // uranium: only a direct hit, and not for certain
+  const hit = new Set();
+  for (let dy = -NUKE_SCAR.direct; dy <= NUKE_SCAR.direct; dy++) for (let dx = -NUKE_SCAR.direct; dx <= NUKE_SCAR.direct; dx++) {
+    if (!inb(cx + dx, cy + dy)) continue;
+    const dep = depositOf[idx(cx + dx, cy + dy)];
+    if (dep >= 0 && deposits[dep] && deposits[dep].type === 'uranium') hit.add(dep);
+  }
+  for (const dep of hit) if (Math.random() < NUKE_SCAR.uranium) {
+    const tiles = deposits[dep].tiles.slice();
+    climDepGone(tiles); CL.deps.push([0, '-', tiles]);   // (kept, so a reload takes it away again)
+  }
+  game.landDirty = true;
+}
+// a deposit's tiles stop being a deposit (a nuclear direct hit on uranium)
+function climDepGone(tiles) {
+  for (const t of tiles) if (depositOf[t] >= 0) { const dp = deposits[depositOf[t]]; dp.tiles = dp.tiles.filter(x => x !== t); depositOf[t] = -1; repaintTile(t); }
 }
 // one crater: a raised rim round a dusty floor (as the Moon's own craters are drawn), made the same way every time
 function stampCrater(cx, cy, R) {
@@ -1013,9 +1064,9 @@ function climLand(w, i, b) { CL.landEd.push([w, i, b, 0, 0]); }
 function climEdits(w) {
   onWorld(w, () => {
     for (const [w2, x, y, R] of CL.craters) if (w2 === w) stampCraterQuiet(x, y, R);
-    for (const [w2, i, b, v, until] of CL.landEd) if (w2 === w) { biome[i] = b; if (!w && v && (!until || until > game.time)) climScarRaw(i, v); }
+    for (const [w2, i, b, v, until, tr] of CL.landEd) if (w2 === w) { biome[i] = b; if (!w && v && (!until || until > game.time)) climScarRaw(i, v); if (!w && tr && tr > game.time) { if (!TREEOFF) TREEOFF = new Map(); if (!SCAR) SCAR = new Uint8Array(N); TREEOFF.set(i, tr); } }
     if (!w) (CL.born || []).forEach((V, j) => volcStamp(V, (VOLC_NEW ? VGEN.length : 0) + j));   // volcanoes a quake raised (v102)
-    for (const [w2, type, tiles] of CL.deps) if (w2 === w) { const ft = tiles.filter(t => depositOf[t] < 0); if (ft.length) addDeposit(type, ft); }
+    for (const [w2, type, tiles] of CL.deps) if (w2 === w) { if (type === '-') { climDepGone(tiles); continue; } const ft = tiles.filter(t => depositOf[t] < 0); if (ft.length) addDeposit(type, ft); }
     if (!w) VOLC = null, COAST = null;
     if (terrainCtx) paintTerrain();
   });
@@ -1031,6 +1082,16 @@ function climFxExpire() {
     let any = false;
     CL.landEd = CL.landEd.filter(e => { if (e[3] === 2 && e[4] && e[4] < t) { onWorld(0, () => { if (SCAR && SCAR[e[1]] === 2) { climScarRaw(e[1], 0); repaintTile(e[1]); } }); any = true; return false; } return true; });
     if (any) toast('🌲 A burnt forest has grown back');
+    // (2026-12-16) a nuclear crater fades tile by tile, and the trees it stripped grow back
+    let trees = false;
+    CL.landEd = CL.landEd.filter(e => {
+      if (e[3] < 4 && !e[5]) return true;
+      let keep = false;
+      if (e[5]) { if (e[5] < t) { e[5] = 0; if (TREEOFF) TREEOFF.delete(e[1]); onWorld(0, () => repaintTile(e[1])); trees = true; } else keep = true; }
+      if (e[3] >= 4) { if (e[4] && e[4] < t) { e[3] = 0; onWorld(0, () => { if (SCAR && SCAR[e[1]] >= 4) { climScarRaw(e[1], 0); repaintTile(e[1]); } }); } else keep = true; }
+      return keep;
+    });
+    if (trees && !CL.treesTold) { CL.treesTold = true; toast('🌲 The forests round the blast are growing back'); }
   }
 }
 // where a quake can strike: along a fault (home: a few long faults, made from the seed; Moon and Aries: anywhere)
@@ -1150,7 +1211,7 @@ function wxSevere(dt) {
           const i = idx(clamp(Math.floor(p.x), 0, W - 1), clamp(Math.floor(p.y), 0, H - 1));
           if (biome[i] !== OCEAN && game.buildings.some(b => owner[b.i] && Math.hypot(b.i % W - p.x, ((b.i / W) | 0) - p.y) < 40)) {
             s.surged = true;
-            notify('🌀 A hurricane comes ashore', `It has reached the coast near ${placeName(0, p.x, p.y)}: its wind damages what lies in its path, and the storm surge brings the sea over the low coast.`, [{ label: 'Show me', act: () => { cam.x = p.x; cam.y = p.y; cam.zoom = Math.max(cam.zoom, 3); } }], null, null, true, 'weather');
+            disNote('🌀 A hurricane comes ashore', `It has reached the coast near ${placeName(0, p.x, p.y)}: its wind damages what lies in its path, and the storm surge brings the sea over the low coast.`, [{ label: 'Show me', act: () => { cam.x = p.x; cam.y = p.y; cam.zoom = Math.max(cam.zoom, 3); } }], null, null, true, 'weather');
             const d = { id: ++CL.seq, k: 'flood', w: 0, x: p.x, y: p.y, r: 40, at: game.time, st: 'on', t0: game.time };
             CL.dis.push(d); floodStrike(d);
           }
@@ -1217,7 +1278,7 @@ function evRun(k, C, X) {
     const why = (C.res.gold || 0) < 150 ? pickOne([`${C.short}'s haulers say they haven't been paid properly in weeks.`, `"No coin, no cart!" ${C.short}'s haulers have downed tools: the treasury is thin and they know it.`])
       : (R.busy || 0) > 0.8 ? pickOne([`${C.short}'s haulers have been worked off their feet. They have stopped until they get a rest and a raise.`, `Dawn to dusk, every day: ${C.short}'s haulers are exhausted, and they've stopped work.`])
       : `${C.short}'s haulers have stopped work until they get a little more.`;
-    notify('✊ The haulers are on strike', `${why} Pay ${price} gold, or they sit for a minute.`,
+    typeof tip === 'function' && tip('strike'); notify('✊ The haulers are on strike', `${why} Pay ${price} gold, or they sit for a minute.`,
       [{ label: `Pay ${price} gold`, cls: 'go', act: () => { if ((C.res.gold || 0) >= price) { C.res.gold -= price; toast('Back to work'); } else { CL.strike = { c: C.id, until: game.time + 60 }; toast(`${C.short} hasn't the gold: they sit for a minute`); } } },
         { label: 'Let them sit', act: () => { CL.strike = { c: C.id, until: game.time + 60 }; } }], null, go, true);
   } else if (k === 'collapse') {
@@ -1807,7 +1868,7 @@ function climSaveObj() {
 function climLoadObj(o) {
   CL = { t0: 0, dis: [], next: 0, evNext: 0, landEd: [], craters: [], deps: [], fx: [], seq: 0, warned: {}, born: [] };
   for (const k in WXS) delete WXS[k];
-  SCAR = null; scarN = 0;
+  SCAR = null; scarN = 0; TREEOFF = null;
   if (!o) { CL.t0 = game.time; return; }       // a game saved before the climate came: its clock starts now, in spring
   Object.assign(CL, { t0: o.t0 || 0, dis: o.dis || [], next: o.next || 0, evNext: o.evNext || 0, landEd: o.landEd || [], craters: o.craters || [], deps: o.deps || [], fx: o.fx || [], seq: o.seq || 0, comet: o.comet || 0 });
   CL.born = Array.isArray(o.born) ? o.born : [];   // volcanoes a quake raised (v102)

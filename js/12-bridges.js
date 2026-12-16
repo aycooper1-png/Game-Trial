@@ -76,6 +76,12 @@ function buildBridge(a, c) {
   floatText(...tileCenter(p.b), `Bridge: ${p.len} tiles${free ? ` · new land for ${C.short}` : other && other !== C ? ` · joins ${other.short}` : ''}`, '#7bd389');
   return true;
 }
+// does the world in hand have any sea? (counted again when its land changes)
+function worldHasSea() {
+  const k = WORLD + ':' + landVer;
+  if (worldHasSea.k !== k) { worldHasSea.k = k; worldHasSea.v = biome.indexOf(OCEAN) >= 0; }
+  return worldHasSea.v;
+}
 function canBuild(i, type) {
   if (!isLand(i)) return biome[i] === OCEAN ? "Can't build on water" : biome[i] === ICE ? "Can't build on the ice wall" : "That's outer space";
   if (!owner[i]) return 'Must be inside your territory';
@@ -91,6 +97,9 @@ function canBuild(i, type) {
     if (!ladderSteps(type, have.type)) return 'Something is already built here';
   } else if (hasDep(i) && !isField(i) && (!def.on || def.farm)) return "Can't build on a resource deposit (collectors can go beside it)";
   if (type === 'port' && !isCoastal(i)) return 'Ports must be on the coast';
+  // (2026-12-16, owner: "from now on plants must be built by the sea"; those already inland stay): a reactor is cooled
+  // by the sea. On a world with no sea at all (the Moon, a dry Aries) it may stand anywhere (the AI's choice).
+  if (type === 'reactor' && !isCoastal(i) && worldHasSea()) return 'Nuclear reactors must be on the coast: the sea cools them';
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
   if (type === 'melter' && biome[i] !== POLAR) return 'Ice melters go on the polar ice (the Moon has it at its poles too)';
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';

@@ -84,6 +84,7 @@ function initUI() {
     else if (act === 'mute') toggleMute();
     else if (act === 'tutorial') { tutStart(); return; }
     else if (act === 'updates') { showUpdateLog(); return; }   // v105: the update log
+    else if (act === 'events') { showEventLog(); return; }     // (2026-12-16) the event log
     else if (act === 'climate') { showForecast(); return; }
     else if (act === 'sendsave') { sendMyGame(); return; }
     else if (act === 'bomber') { toggleCmdMenu(false, true); setBombing(!bombing); }
@@ -153,6 +154,7 @@ function confirmGhost() {
   if (g.type === 'bridge') { if (g.a >= 0 && g.i >= 0 && buildBridge(g.a, g.i)) setTool(null); else updateConfirm(); return; }
   if (!g.set && !TOUCH) { toast('Click where it should go first'); return; }
   if (tryBuild(g.i, g.type)) {
+    typeof sfx === 'function' && sfx('place'); game.puffs.push({ x: g.i % W + 0.5, y: ((g.i / W) | 0) + 0.5, t: 0, seed: 0, ring: 'rgba(160,230,170,1)', r: 1.6 });
     if (!TOUCH) g.set = false;                     // desktop: the next one follows the mouse again
     toast(`${CFG.buildings[g.type].name} placed. ${say('Click to place another, or press Esc', 'Tap elsewhere to place another, or Done')}.`);
   }
@@ -209,7 +211,6 @@ let buildOpen = false, cmdOpen = false;
 function toggleBuildMenu(force) {
   const was = buildOpen;
   buildOpen = force === undefined ? !buildOpen : force;
-  if (buildOpen && !was) bmKind = null;            // it always opens on All (owner, v99)
   $('buildmenu').classList.toggle('show', buildOpen);
   if (buildOpen) { renderBuildMenu(); toggleCmdMenu(false, true); setAiming(false); closeDiplomacy(); showBuildingCard(null); }
   setMode(game.mode);
@@ -238,7 +239,9 @@ function researchHtml() {
 // building ... small buttons below the technology area. There will be an all button followed by a bunch of buttons with
 // little icons for each different type of building"): All, then one small icon per kind; opens on All every time (owner);
 // locked buildings still show in each kind (owner); a kind with nothing unlocked yet is dimmed, still tappable (AI's choice).
-let bmKind = null;
+// (2026-12-16, owner: "you stay in the section of the build menu that you selected before you left it last time")
+let bmKind = (() => { try { return localStorage.getItem('gt-bmkind') || null; } catch (e) { return null; } })();
+const bmRemember = () => { try { if (bmKind) localStorage.setItem('gt-bmkind', bmKind); else localStorage.removeItem('gt-bmkind'); } catch (e) { /* private mode */ } };
 const BM_ICON = {                                  // little icons, drawn for the game (24 × 24)
   Housing: '<path d="M4 11.5 L12 4.5 L20 11.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M6.5 10.5 V19.5 H17.5 V10.5" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10.3" y="14" width="3.4" height="5.5" fill="currentColor"/>',
   Food: '<path d="M12 21 V8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="9.6" cy="9" rx="1.7" ry="3" transform="rotate(-28 9.6 9)"/><ellipse cx="14.4" cy="9" rx="1.7" ry="3" transform="rotate(28 14.4 9)"/><ellipse cx="9.6" cy="13.6" rx="1.7" ry="3" transform="rotate(-28 9.6 13.6)"/><ellipse cx="14.4" cy="13.6" rx="1.7" ry="3" transform="rotate(28 14.4 13.6)"/><ellipse cx="12" cy="4.6" rx="1.5" ry="2.6"/></g>',
@@ -281,7 +284,7 @@ function bmFilterRow() {
   row.innerHTML = `<button class="bmf all${bmKind ? '' : ' on'}" data-k="" role="tab" aria-selected="${!bmKind}">All</button>` +
     kinds.filter(anyOpen).map(c => `<button class="bmf${bmKind === c ? ' on' : ''}" data-k="${c}" role="tab" aria-selected="${bmKind === c}" title="${c}" aria-label="${c}"><svg viewBox="0 0 24 24" width="18" height="18">${BM_ICON[c] || ''}</svg><span>${c}</span></button>`).join('');
   row.scrollLeft = sx; const onB = row.querySelector('.bmf.on'); if (onB && (onB.offsetLeft < row.scrollLeft || onB.offsetLeft + onB.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollLeft = onB.offsetLeft - 8;   // the chosen one stays in view
-  for (const b of row.querySelectorAll('.bmf')) b.addEventListener('click', e => { e.stopPropagation(); bmKind = b.dataset.k || null; renderBuildMenu(); $('bm-grid').scrollTop = 0; const sh = $('buildmenu'); if (sh.scrollTop > row.offsetTop) sh.scrollTop = row.offsetTop - 8; });
+  for (const b of row.querySelectorAll('.bmf')) b.addEventListener('click', e => { e.stopPropagation(); bmKind = b.dataset.k || null; bmRemember(); renderBuildMenu(); $('bm-grid').scrollTop = 0; const sh = $('buildmenu'); if (sh.scrollTop > row.offsetTop) sh.scrollTop = row.offsetTop - 8; });
 }
 function renderBuildMenu() {
   const C = activeCountry();
@@ -458,6 +461,7 @@ function updateGameMenu() {
   const mb = document.querySelector('#gmenu button[data-act="mute"]');
   mb.textContent = SND.muted ? '🔇 Music off' : '🎵 Music on'; mb.title = SND.muted ? 'Music is off: tap to turn it on' : 'Music is on: tap to turn it off'; mb.classList.toggle('on', !SND.muted);
   $('mode-btn').textContent = '⚙ Mode: ' + modeName();
+  const ev = $('ev-btn'); if (ev) ev.textContent = game.evNew ? `📰 Event log (${game.evNew} new)` : '📰 Event log';
 }
 function placeMapNav() {
   const tb = $('topbar'), y = tb ? Math.round(tb.getBoundingClientRect().bottom) + 8 : 8;

@@ -44,6 +44,7 @@ function waterStep(c, dt) {
   if (c.res.water > 0) { c.thirsty = false; return; }
   c.res.water = 0; c.thirsty = use > 0;
   if (c.people > 0 && c.thirsty) {
+    typeof tip === 'function' && tip('thirst');
     if ((c.growth || 0) > 0) c.people -= c.growth * dt;   // nobody new is born without water (undo this step's growth)
     const g = -Math.max(0.2, c.people * WT.thirst);
     c.growth = g; c.people = Math.max(0, c.people + g * dt);

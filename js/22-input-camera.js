@@ -317,8 +317,10 @@ function nextCountry(dir) {
   const j = alive.indexOf(activeCountry());
   flyToCountry(alive[(j + (dir < 0 ? alive.length - 1 : 1)) % alive.length]);
 }
-function askNewGame() {
-  modePicker('Start a new map?', 'This deletes your saved game. Pick how the other nations play (you can change it later from the ☰ menu):', m => newGame(m));
+function askNewGame(fromTitle) {
+  const here = fromTitle && (!RESUME || noSave);   // (2026-12-16) the title of a world never played: this one is new already
+  modePicker(here ? 'A new world' : 'Start a new map?', here ? 'Pick how the other nations play (you can change it later from the ☰ menu):' : 'This deletes your saved game. Pick how the other nations play (you can change it later from the ☰ menu):',
+    m => { if (here && m === (game.gmode || 'normal')) titleNewHere(); else newGame(m); });
   const b = document.createElement('button');      // or play with a friend
   b.className = 'mode-btn mp'; b.innerHTML = '<b>🎮 Multiplayer</b><span>Play with a friend: host a game and give them the code, or join theirs. Rivals or co-op.</span>';
   b.onclick = () => { closeModal(); mpSetup(); };

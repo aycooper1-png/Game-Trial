@@ -21,7 +21,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.70.1**, build v137).
+stand. It was checked against the code on 2026-12-03 (game version **1.71**, build v138).
 
 **Every link**
 
@@ -44,7 +44,12 @@ stand. It was checked against the code on 2026-12-03 (game version **1.70.1**, b
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-16, 1.70.1 / build v137)**
+**Where things stand (2026-12-16, 1.71 / build v138)**
+- **1.71:** the first part of the owner's decisions in the Map Conquest doc: the title screen and its menu, the opening on
+  every new world (skippable by a double tap), the tutorial only in ☰, first-time tips, the 📰 event log, new sound effects,
+  nuclear craters, reactors on the coast, the first colony ship's scene with Shower, the Build menu's remembered section,
+  ☰ and ⌂ on the left, a lighter top bar zoomed out. **Many questions wait** (`docs/open-questions.md`): 4 players, ports,
+  troop numbers (mockup sent), city zones and walls, smoother fronts, objectives as a quick start, the simplified view.
 - **1.70.1:** the game's own music mixed in as pieces of their own, about one in five (owner approved).
 - **1.70:** the owner's 19 songs by mood and moment (`MUS_SONGS`); the made-up music is backup in their style; mixing it in as songs waits on the owner.
 - **1.69.1:** the music is truly generated now (every piece a new key, chords, melody, beat, instruments); owner found 1.69 repeating.
@@ -118,8 +123,8 @@ change was shown before and after first, in three drafts.
 - **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with nothing built on it and none of their troops in it, gives up and becomes yours by itself. Pockets left from an earlier war count again as soon as a new war with that nation starts (1.62.1). When a war ends, the peace hands its pockets over too (1.63). Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
 - **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
   **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.
-  The army switches moved to the base's and fortress's cards. **☰** (the map's top-right corner) holds New map, Mode,
-  Send my game, Music, Tutorial, Update log and Do not touch; **⌂** (home) sits beside it. To switch domains, tap one
+  The army switches moved to the base's and fortress's cards. **☰** (the map's top-**left** corner since 1.71, so it never covers a window's ✕) holds New map, Mode,
+  Send my game, Music, Tutorial, Update log, **📰 Event log** (1.71: wars, peace, raids, towns won and lost, with Go) and Do not touch; **⌂** (home) sits beside it. To switch domains, tap one
   of your domains (the Next domain button was removed in 1.55.1).
 - **Building cards:** **🗑** in the corner (still asks first), rarer actions under **⋯**, On / Off switches (bases
   training, forts defending, the university), and a buy button that says plainly what you buy and what **one** costs
@@ -224,7 +229,12 @@ change was shown before and after first, in three drafts.
 - **Trade** (tap Gold in the top bar, Trade on a settlement, or "Trade with…" on a nation's panel): pick a nation or **Everyone**, then what you **get** and what you **give** (+1, +10, +100 or type a number). Prices follow supply and demand across the map: what everyone holds against what they want. Gold settles the difference at the market price, if you like. One nation: your offer goes by courier, and they accept, refuse or counter. Everyone: each nation sends back its own price, and you take the one you like. Nations at war with you won't trade, and at war with most of them, prices to you climb. Goods are carried by porters (by boat across water). A **standing order** repeats a deal whenever you run low (nations can ask you for one too); either side can cancel it.
 - **Gold** is stored and spent: in trade, to rush a building, to hire troops at a base or fortress, and in trades, treaties and surrender terms. The gold in your treasury also speeds research and training and toughens your troops.
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
-- **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads.
+- **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads. **New reactors must stand on the coast** (1.71: the sea cools them;
+  older ones inland stay; on a world with no sea, anywhere).
+- **Nuclear craters (1.71):** a hydrogen bomb leaves a big blackened crater, an atom bomb a smaller greenish one that lasts
+  longer; they fade from the rim inward over one to two years (a year is four seasons). Only the trees die and grow back
+  (7–10 minutes after a hydrogen bomb, 20–30 after an atom bomb, sooner at the edge); gold stays; uranium only goes on a
+  direct hit, and not always.
 - **The hydrogen bomb (1.68):** Thermonuclear Weapons (after Nuclear Weapons and Computing) adds a third warhead for silos, bombers and interplanetary missiles: ten times a nuke's reach and killing (35 tiles; the ground under it burnt out), for 60 uranium, 150 iron, 25 oil and 10 chips. The world remembers: it weighs as three nukes on your play style.
 - **Mega farm (1.64):** with Electronics, tap a mechanized farm (or use Upgrade all) to make it a mega farm: its fields spread into a square 11 tiles wide (up to 120 fields) and every field gives 4.5x the wheat, so the more fields it has, the more it grows. It costs 400 wood, 40 stone, 40 iron, 20 oil and 5 chips; placing one shows its square in dashed yellow. Its own fields are always harvested by it.
 - **Wheat:** farms turn plain land (never mountains) into fields. Nobody goes hungry while there's wheat in store, even if you eat more than you grow; the people bar shows how long the stores will last.
@@ -533,15 +543,32 @@ Preview page with the rules written out: https://aycooper1-png.github.io/Game-Tr
 The 📜 button in the Command menu (beside the tutorial's 📖; hover over either on a computer to see what it does) lists every update since version 1, newest first, each with its date and a short, friendly line about what's new. Versions read big.normal.small:
 the first number for very big updates, the middle for new features, the last for small tweaks (tweaks bring no pop-up). The first time you open the game after an update, a notice says what's new; if you missed several, it names them and shows the latest (the rest are in the log).
 
+## The title screen and the opening (1.71)
+The game opens on a **title screen**: your whole world with clouds, night and its towns' lights, a glowing sky and the Sun's
+glare, and a menu: **Continue**, **New game**, **New multiplayer game** (host or join) and **Continue hosting** (when your
+last game was one you hosted). Continue flies down to where you left off. A **new world** starts on the same view and goes
+into the **opening** (out to the whole galaxy and back, with Pascal's words): it plays for every new world; **double tap**
+and **Skip** appears at the bottom right for 5 seconds. Not in multiplayer, the test lab or a game someone sent you.
+
+**First-time tips** (1.71): once per game, a short note the first time a red **!** appears (it means something needs you;
+tap it), and the first time something goes wrong (hunger, thirst, raids, a war declared on you, a fallen territory,
+disasters, a strike), saying why and what to do.
+
 ## Tutorial
-Every new world starts by offering a short guided tour (tap **No thanks** to skip it). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
+**Since 1.71 the tutorial is in the ☰ menu (📖)**; a new world no longer offers it (a tip says where it is). It walks you through the basics step by step, pointing at the real buttons, with **Next**, **Back** and **Skip tutorial** on every step. At the end you can carry on with an **Advanced** part (new territories, ports, moving troops, the central computer, space, multiplayer). The game waits while you read (in multiplayer it keeps going). The 📖 book in the Command panel starts the tour again from the beginning.
 
 ## Sound
+**Sound effects (1.71)**, made by the game: expanding, placing a building, a building finished nearby, a discovery, a new
+age, war, a triumph, a town taken, a grander name. They share the speaker button with the music, which sits a little lower
+and dips under each sound.
+
 **Music** replaced the sound effects (1.69). The game starts with it off: tap **🔇 Music off** in the ☰ menu to turn it on.
 - **The owner's songs (1.70):** the theme, *Stone-Resonant Chant*, opens every new world. Then a song now and then, with quiet between, never the same one twice in a row: peaceful songs in peace (*Ascension Protocol* in the later game), tense songs while at war, driving ones while fighting, great ones in an epic battle.
 - **Moments with their own song:** your first war (*Fimbulwinter's Call*), a triumph (*The Hero's Ascent*), the end of a war or a lost territory (*The Weight of Silence*), meeting aliens (*First Contact*), a battle in space (*Frostfield Annihilation*, which then joins every battle).
 - **The game's own music:** the game makes up music in the style of the songs. Since 1.70.1 about one piece in five is one of these, never heard before; it also fills some longer gaps, and plays whenever no song fits.
-- The Music lab (test lab) plays every kind of song and moment on demand.
+- **Shower (1.71):** the owner's song plays with the **first colony ship's scene** (30 seconds: lift-off, out into space,
+  across to the new world) and from then on joins that game's music; never before.
+- The Music lab (test lab) plays every kind of song and moment on demand, the colony scene, Shower and the sound effects.
 ## Creative mode
 **Do not touch** (Command menu) switches creative mode on, after a warning: every resource is infinite and every technology is researched. Beware: the world remembers (see Round 25). Press it again and choose **Off, keep this map**: your stock goes back to exactly what it was before (the technologies stay researched). Or switch it off and start a new map.
 

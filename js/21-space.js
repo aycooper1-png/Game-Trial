@@ -570,6 +570,7 @@ function rkDown(R, tx, ty) {
   game.rkLand = null;
   if (tx == null) { tx = W / 2; ty = H / 2; }
   game.colonyShips.push({ w: R.w, tx, ty, n: R.n, kit: R.kit, t: 0, T: 2, fx: tx, fy: ty, from: R.w, rk: true });
+  musFlags().colony = 1;                            // (2026-12-16) a hand-flown colony: Shower joins the music (no scene: you flew it there)
 }
 function toggleEngine(f) {
   if (!f) return;
@@ -1031,6 +1032,7 @@ function settleShuttle(pi, w, tx, ty, how) {
   game.shuttles = game.shuttles.filter(x => x !== sh);
   const [fx, fy] = tileCenter(pi), warp = !canReachWorld(sh, w) && warpFree(WORLD);
   game.colonyShips.push({ w, tx, ty, n: SETTLE.people, kit, t: 0, T: warp ? WARP.trip : WORLDS[w].trip / shMk(sh).speed, fx, fy, from: WORLD, warp, big: true });
+  if (typeof colonyFirst === 'function') colonyFirst(fx, fy, w);   // (2026-12-16) the first colony ship's scene and Shower
   if (warp) game.warp.busy = 'colony';
   floatText(fx, fy - 1.5, `Reusable rocket to ${WORLDS[w].short}: it won't come back`, '#f2c14e');
   notify('🚀 A reusable rocket has gone for good', `It is flying ${SETTLE.people} settlers and ${costText(kit)} to ${WORLDS[w].name}, and will not come back.`);

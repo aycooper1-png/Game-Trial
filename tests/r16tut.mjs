@@ -1,5 +1,5 @@
 import { chromium, CHROME } from './pw.mjs';
-// Tutorial: offered on a new world, pauses single player, Next/Back, highlight, skip asks, advanced part, book button restarts.
+// Tutorial: (2026-12-16) no longer offered on a new world: started here as the ☰ menu's 📖 does; pauses single player, Next/Back, highlight, skip asks, advanced part, book button restarts.
 const W = process.argv[2] === 'phone' ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } : { viewport: { width: 1300, height: 820 } };
 const tag = process.argv[2] === 'phone' ? 'phone' : 'desk';
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
@@ -8,6 +8,8 @@ const errs = []; page.on('pageerror', e => errs.push('PAGEERROR ' + e.message + 
 await page.goto('http://localhost:8765/?seed=42');
 await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
 await page.waitForTimeout(800);
+await page.evaluate(() => (0, eval)('tutStart()'));   // (2026-12-16) the tutorial is in the menu now
+await page.waitForTimeout(1200);   // (a new world's first half second runs before the pause)
 const log = [];
 const st = () => page.evaluate(() => { const T = window.__game.TUT; return [T.on, T.part, T.i, document.querySelector('#tut .tut-title')?.textContent, !document.getElementById('tut-hl').hidden]; });
 log.push(['on a new world', await st()]);

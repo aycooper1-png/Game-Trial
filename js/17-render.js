@@ -47,7 +47,7 @@ function tileColor(i) {
   const dep = depositOf[i];
   if (depVisible(dep)) {
     const t = deposits[dep].type;
-    if (t === 'forest') { if (!(SCAR && !WORLD && SCAR[i] === 2)) c = hash2(x, y, SEED + 1) > 0.5 ? FOREST_A : FOREST_B; }   // (burnt: bare until it grows back)
+    if (t === 'forest') { if (!(SCAR && !WORLD && treeBare(i))) c = hash2(x, y, SEED + 1) > 0.5 ? FOREST_A : FOREST_B; }   // (burnt: bare until it grows back)
     else if (t === 'stone') c = mix(STONE_C, [120, 124, 128], hash2(x, y, SEED + 2) * 0.5);
     else if (t === 'iron') c = mix(IRON_C, [110, 66, 50], hash2(x, y, SEED + 3) * 0.5);
     else if (t === 'gold') c = mix([226, 190, 70], [176, 140, 40], hash2(x, y, SEED + 4) * 0.6);
@@ -180,7 +180,7 @@ function ptsBox(pts) {                             // a line of [x, y] points (r
 const lineSeen = (L, z) => !L.pts || !L.pts.length || inView(ptsBox(L.pts), 3 + 30 / z);
 let skyFar = false;                                // zoomed out so far the solar system is a speck (labels would pile up)
 function pill(x, y, text, { bg = 'rgba(20,26,37,0.9)', fg = '#eef2f8', border = null, dot = null, size = 12, bold = 700 } = {}) {
-  if ((skyFar && !CUT.on) || (CUT.on && CUT.id === 'intro')) return 0;
+  if ((skyFar && !CUT.on) || (CUT.on && (CUT.id === 'intro' || CUT.id === 'title'))) return 0;
   if (y + size < -4 || y - size > ch + 4) return String(text).length * size * 0.6 + (dot ? 30 : 20);   // well above or below the screen: nothing to draw (a rough width)
   ctx.font = `${bold} ${size}px 'Segoe UI', Inter, Arial, sans-serif`;
   const tw = ctx.measureText(text).width;
@@ -869,6 +869,13 @@ function drawCrew(b, z) {
 function drawPuffs(z) {
   for (const p of game.puffs) {
     const [sx, sy] = toScreen(p.x, p.y), k = p.t;
+    if (p.ring) {                                  // (2026-12-16) a ring that widens and fades: where you expand or place a building
+      const e = 1 - (1 - k) * (1 - k);
+      ctx.strokeStyle = p.ring; ctx.globalAlpha = 0.9 * (1 - k); ctx.lineWidth = Math.max(2, z * 0.35) * (1 - k * 0.6);
+      ctx.beginPath(); ctx.ellipse(sx, sy, Math.max(6, z * p.r * e), Math.max(4, z * p.r * e * 0.6), 0, 0, Math.PI * 2); ctx.stroke();
+      if (k < 0.3) { ctx.beginPath(); ctx.ellipse(sx, sy, Math.max(4, z * p.r * e * 0.55), Math.max(3, z * p.r * e * 0.33), 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = 1; continue;
+    }
     for (let j = 0; j < 9; j++) {
       const a = j / 9 * Math.PI * 2 + p.seed, r = z * (0.4 + k * 1.6), s2 = z * (0.25 + k * 0.5);
       ctx.fillStyle = `rgba(190,170,140,${0.55 * (1 - k)})`;

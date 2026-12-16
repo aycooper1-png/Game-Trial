@@ -367,3 +367,14 @@ cd <repo folder>/tests && node r13.mjs                # run any test
 - 1.55 (v109): `r155top.mjs` (the top bar's height at four widths, icons only), `r155build.mjs` (one-line research, short lines, ⓘ, no upgrades listed), `r155cards.mjs` (🗑, ⋯, switches, buy button, per building), `r155cmd.mjs` (Command menu, ☰ menu, Next domain, the Attack / Talk choice and the battle taps, Strike, a haze tap exploring), `r155dip.mjs` (tabs, reasons, chances, agreed treaties and ✕, Make peace and Treaties windows), `r155trade.mjs` (Buy / Sell, a standing deal, Sell what won't fit, a promise pausing a deal and refusing new ones, the switches saved, the swap view). `r16tut`, `r18raze`, `r50uni`, `r105updates` were updated for the moved buttons.
 - 1.54.3 (v108): `r1543.mjs` (research picks itself on a new game with no Choose notice; porters the old way before Radio and the dispatcher's after, with the 📻 notice; the tree's Auto / I choose switch; I choose leaves nothing picked and asks; saved; back to Auto picks again). `r51pick.mjs` now switches to I choose first (it tests choosing). `r104porters.mjs` forces each way with `PORTER_MODE`.
 - v105: `r105updates.mjs` (the update log newest first back to version 1, 📖 and 📜 side by side with their tips, the notice for a player who missed three updates, none the second time, none for a new player, this update only for a player who had a save).
+
+## The Map Conquest decisions, first part (1.71)
+- `tests/r171.mjs` (~1 min): the event log (logged, counted, listed, saved), every sound effect plays and the music sits
+  under them, an inland reactor refused for the coast, an H-bomb's crater and bare trees that pass, a tip shows once, the
+  Build menu keeps its section, the lighter top bar zoomed out, the colony scene once with Shower.
+- `tests/r42intro.mjs` was rewritten: the opening on every new world, no tutorial offer after it, a saved game opens
+  without it, a creative world gets the kings, a new map plays it again. `tests/r16tut.mjs` starts the tutorial by hand
+  (it is only in the menu now). `tests/r64bmfilter.mjs` brought up to date (1.59's hidden kinds; 1.71's remembered kind).
+  `tests/r170music.mjs` counts 20 songs.
+- The title screen was checked with a script (phone and desktop; New game → the opening → a double tap → Skip; Continue
+  flies down; no errors), not yet a test in `tests/`. Test pages need `?titletest` to see the title.

@@ -819,8 +819,9 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **The opening (v67)** (right after `CUT_SCENES`): `INTRO_KEY` (`localStorage` `gt-intro-seen`, set by the scene's
   `done`), `INTRO` (seconds), `INTRO_QUOTE` (`[from, to, text]`), `introView(a, b, f)` (zoom by scale, the middle moving in
   step with the view's width), `introEnds(S)` (`S.earth` = `cutPlanet(1)`, `S.galaxy` = round the black hole `SMBH`),
-  `introEase`, `introQuote(g, t)`, `CUT_SCENES.intro`, `introWanted()` (not for a shared copy; not in a Playwright browser
-  unless `?introtest=1`), `introPlay()` (from `start`, right after `checkFresh` is booked). `cutQueue` / `cutLater(fn)`: what
+  `introEase`, `introQuote(g, t)`, `CUT_SCENES.intro`, `introWanted()` (**1.71: a new world**, `!RESUME || noSave`; not a
+  shared copy, multiplayer or the lab; not in a Playwright browser unless `?introtest=1`), `introPlay(fromTitle)` (from
+  `openingStart`, called by `start` or the title; `INTRO_KEY` is still set but no longer read). See "The title screen" below. `cutQueue` / `cutLater(fn)`: what
   would start while a scene plays waits for `cutEnd` (used by `tutStart`, `cutFromHost`, and `cutOnOpen` at start, which
   now decides from `wasCreative`, the creative mode the game was opened in). `checkFresh` waits while a scene plays.
   `GAL.draw` draws during the opening only (other scenes draw their own pictures), without star names; `pill` draws
@@ -1062,8 +1063,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   heights, 38 / 50 px) still apply. Things below the bar follow its height through `--top-h` (`updateHud`).
 
 ### The Build menu's kinds (v99, `js/23-hud-menus-cards.js`)
-- `#bm-filter` (in `index.html`, between `#research-box` and `#bm-grid`), `bmKind` (null = All; reset when the menu opens,
-  in `toggleBuildMenu`), `BM_ICON` (24 × 24 SVG per kind, `currentColor`), `bmFilterRow()` (called by `renderBuildMenu`,
+- `#bm-filter` (in `index.html`, between `#research-box` and `#bm-grid`), `bmKind` (null = All; **1.71: kept when the menu
+  closes, and remembered in `localStorage` `gt-bmkind` by `bmRemember()`**; it was reset on every opening), `BM_ICON` (24 × 24 SVG per kind, `currentColor`), `bmFilterRow()` (called by `renderBuildMenu`,
   which skips the other kinds and Crafting when one is chosen). Styles `.bmf`, `.bmf.on`, `.bmf.dim` (end of `style.css`).
   Test: `tests/r64bmfilter.mjs`.
 
@@ -1186,3 +1187,45 @@ server of your own, see `tests/r17mp.mjs`).
 - **Top bar** (`index.html`): the resource boxes' `.lbl` hold only their rate (words gone; `title` names them); icons
   show on every width (`style.css` 1.55 rules: scaled up; on 761–1560 px a 13 px icon sits where the word was).
 
+
+## The Map Conquest decisions, first part (1.71)
+- **The title screen** (`js/27-cutscenes.js`, end): `TITLE` (`on`, `art`, `menuTop`, `leaveT`, `fadeIn`, `hostKey`
+  `gt-last-host`, `newKey` `gt-newstart` in `sessionStorage`), `titleWanted()` (not lab, shared, multiplayer, a join
+  link, a Playwright browser unless `?titletest`), `titleStart()` (from `start` in `game.js` unless the game's own update
+  reload `gt-fresh-now`): a scene `CUT_SCENES.title` (one endless part; `S.leave` set by Continue flies down to `CUT.v0`
+  with `introView`, then `cutEnd`), `titleView()` (the planet sized between the name and the menu; `TITLE.menuTop` measured
+  when the menu shows), `titleMenu()` (`#title` with `#tt-cont` / `#tt-new` / `#tt-host` / `#tt-mp`), `titleArt(g, a, t)`
+  (vignette, Sun glare, two cloud layers from `titleArtMake()`, night with `titleLights()`, a sunlit rim, the air's glow, the
+  name), `cRand(seed)`, `titleNoteHost()` (a host's `location.search` saved), `titleNewHere()` (New game on a world never
+  played, same mode: no reload), `openingStart(fromTitle)` (puts the camera on `titleView()`, then `introPlay`). `newGame()`
+  sets `gt-newstart` (and forgets the hosted game); the next load skips the menu and goes into the opening.
+  `askNewGame(fromTitle)`. CSS: `body.titling` (the menu and `#modal` stay visible while `body.cutting` hides the rest),
+  `#title`, `#cut-skip`. Labels (`drawCountryLabels`, `pill`) are hidden during the title and the opening.
+- **Skipping the opening**: `SKIP`, `skipTap()` on `cutCv` `pointerup`: two taps within 0.4 s show `#cut-skip`, which
+  fades after 5 s; tapping it sets `CUT.t = 1e9` (the scene ends).
+- **The first colony ship's scene**: `COLONY_CUT`, `colonyFirst(fx, fy, w)` (from the colony rocket in `js/20-worlds.js` and
+  the big settler ship in `js/21-space.js`; the hand-flown rocket only sets `musFlags().colony`), `colonyTarget`,
+  `colonyWide`, `colonyAhead`, `colonyFly` (the rocket in world positions along an arc), `cutRocket`, `colonyMusic`,
+  `colonyPad`, `CUT_SCENES.colony`; once per game (`cutState().seen.colony`), sent to the second player by `cutPlay`.
+  Shower: `MUS_SONGS.shower` with `after: 'colony'` (`music/shower.m4a`).
+- **The event log** (`js/31-notices-hud.js`): `EVLOG_MAX` 60, `evLog(icon, text, x, y, w)` (into `game.evlog`, newest
+  first; `game.evNew`), `evAt(n)`, `evGo(e)`, `showEventLog()`; `#ev-btn` in `#gmenu` (`act === 'events'`, the count in
+  `updateGameMenu`). Logged from `setWar` (war, peace), the territory-fallen code (`js/04`), raids, nations wiped out or
+  conquered, `aiTake` (a town lost) and `lootNation` (a town taken). Saved (`evlog`, `evNew`).
+- **First-time tips**: `TIPS`, `tip(id)` (once per game in `game.tips`, saved; an older save has seen them all; never in
+  the lab). From `warnMark` (the red !), starving (`js/16`), thirst (`js/40`), `setWar` (war on you), raids (`js/05`),
+  a territory fallen (`js/04`), `disNote` / `disTell` (disasters, `js/29`), the strike, and after the opening (`tutorial`).
+- **Sound effects** (`js/25-sound.js`, end): `SFX`, `sfx(kind, x, y)` (made with the audio context; off while muted, hidden,
+  during a scene except war, or off screen when a place is given; each kind has a minimum gap), `musDuck(sec)` and
+  `musBus()` in `js/46-music.js` (all music through one gain at `MUS_CFG.underFx` 0.85, dipping to `duck` 0.55).
+- **Nuclear craters** (`js/29-climate.js`): `NUKE_SCAR`, `nukeScar(x, y, R, hb)` (home world only; called by `nukeFallout`),
+  `SCAR` codes 4–8 in `SCAR_COL`, `TREEOFF` and `treeBare(i)` (used by the harvest checks in `js/09` and the forest drawing in
+  `js/17`), `climDepGone(tiles)`; entries in `CL.landEd` (`[0, i, biome, code, until, treeUntil]`) and `CL.deps`
+  (`[0, '-', tiles]`) so it all comes back on load; `climFxExpire` regrows the trees and fades the craters.
+- **Reactors on the coast**: `canBuild` in `js/12-bridges.js` (`worldHasSea()`, cached per world and `landVer`).
+- **Feedback**: `game.puffs` entries with `ring` and `r` (a widening ring, `drawPuffs`), from `startPush` and the Build
+  menu's placing.
+- **The lighter top bar**: `updateHud` sets `#topbar.light` when `cam.zoom < CFG.cityZoom`; CSS hides `.res .rate`
+  (keeping its room) and `.capn`.
+- **Names that grow, co-op guest**: `mpApplyRest` compares `MP.titles` and shows "X is now Y!".
+- **The menu buttons on the left**: `#mapnav` and `#gmenu` (`style.css`), `#mapnav` under open panels (`z-index` 5).

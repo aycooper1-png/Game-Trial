@@ -20,6 +20,8 @@ function startPush(tx, ty) {
   src.people -= n;
   game.pushes.push({ id: pushId++, country: src.id, tx, ty, budget: n, start: n, work: 0, mx: null, my: null, lx: null, ly: null });
   researchDid('expand');                           // learning by doing (v89)
+  game.puffs.push({ x: tx + 0.5, y: ty + 0.5, t: 0, seed: 0, ring: 'rgba(255,236,170,1)', r: 3 });   // (2026-12-16) a ring where you expand
+  typeof sfx === 'function' && sfx('expand');                      // (2026-12-16) the game's own sounds
 }
 
 function stepPush(p, dt) {
@@ -886,6 +888,7 @@ function nukeFallout(x, y, R, m) {
   }
   for (const at of game.attacks) if (Math.hypot(at.lx - x, at.ly - y) < R) at.units *= hb ? 0.02 : 0.2;
   for (const r of game.raids) if (r.lx != null && Math.hypot(r.lx - x, r.ly - y) < R) r.budget *= hb ? 0.02 : 0.2;
+  if (typeof nukeScar === 'function') nukeScar(x, y, R, hb);   // (2026-12-16) the scar, the trees, a direct hit on uranium
   game.landDirty = true; game.bldDirty = true;
 }
 

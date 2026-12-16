@@ -54,7 +54,13 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-16 (v137 = 1.70.1: the game's own music mixed in as pieces of their own, about one in five (owner approved). v136 = **1.70**: the owner's 19 songs play (owner): the theme first in a new world; peace, golden, space, tense war, fighting, epic battles; the first war, triumphs, a war's end, lost territories, aliens and battles in space each their song; later-game songs; never the same song twice in a row; the made-up music became backup in the songs' styles (as songs of its own only if the owner approves). v135 = 1.69.1: the music truly generated, every piece new (owner: it repeated). v134 = **1.69**: music (owner): made up by the game as placeholder music, inspired by the owner's songs and the theme heard in them; by mood and age, with quiet gaps; the owner's own songs for epic battles and golden ages after a long peace; it replaced the sound effects; new part `js/46-music.js`; songs in `music/`; a Music lab. v133 = **1.68**: the hydrogen bomb (owner): Thermonuclear Weapons after Nuclear Weapons and Computing; 10× a nuke in area and killing; silos, bombers, interplanetary missiles; 3 nukes for play style, 1 for the aliens; a new blast picture; the nations using nukes waits on questions. v132 = **1.67**: rocket fixes (owner): any rocket lands on an open launch or landing pad, else waits in orbit; idle reusable rockets stored and refitted at a rocket factory; factories build the best affordable model; bigger settler ship; a hand-flown rocket with settlers founds a colony with the rocket as its tower; stations round any planet, none round moons; stalled loads leave after 75 s. v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
+Last updated: 2026-12-16 (v138 = **1.71**: the owner's decisions in the Map Conquest doc, first part (owner): a title screen
+(the whole planet with artwork, a menu: Continue, New game, New multiplayer game, Continue hosting), the opening on every
+new world from it, skippable by a double tap; the tutorial only in ☰; first-time tips (the red !, hunger, raids…); an
+event log in ☰; the game's own sound effects with the music a little lower; nuclear craters that fade and bare trees that
+regrow; reactors on the coast; the first colony ship's scene with the owner's song Shower; the Build menu keeps its
+section; ☰ and ⌂ moved left; a lighter top bar when zoomed out; the co-op guest sees grander names; many questions
+waiting. v137 = 1.70.1: the game's own music mixed in as pieces of their own, about one in five (owner approved). v136 = **1.70**: the owner's 19 songs play (owner): the theme first in a new world; peace, golden, space, tense war, fighting, epic battles; the first war, triumphs, a war's end, lost territories, aliens and battles in space each their song; later-game songs; never the same song twice in a row; the made-up music became backup in the songs' styles (as songs of its own only if the owner approves). v135 = 1.69.1: the music truly generated, every piece new (owner: it repeated). v134 = **1.69**: music (owner): made up by the game as placeholder music, inspired by the owner's songs and the theme heard in them; by mood and age, with quiet gaps; the owner's own songs for epic battles and golden ages after a long peace; it replaced the sound effects; new part `js/46-music.js`; songs in `music/`; a Music lab. v133 = **1.68**: the hydrogen bomb (owner): Thermonuclear Weapons after Nuclear Weapons and Computing; 10× a nuke in area and killing; silos, bombers, interplanetary missiles; 3 nukes for play style, 1 for the aliens; a new blast picture; the nations using nukes waits on questions. v132 = **1.67**: rocket fixes (owner): any rocket lands on an open launch or landing pad, else waits in orbit; idle reusable rockets stored and refitted at a rocket factory; factories build the best affordable model; bigger settler ship; a hand-flown rocket with settlers founds a colony with the rocket as its tower; stations round any planet, none round moons; stalled loads leave after 75 s. v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
 v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
 come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
 ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
@@ -471,6 +477,15 @@ is a reminder, not a replacement: before changing a system, read its sections in
   Habitats) founds a colony where you tap, **the rocket as its tower**; **stations from any planet round that planet,
   none round moons**; a stalled load leaves after **75 s**. Hand-flying reusable rockets: not for now.
 
+**The Map Conquest decisions** (decisions: "The Map Conquest decisions", 1.71; many parts wait on questions)
+- Built: 📰 event log in ☰; first-time tips once per game (the red ! means trouble; hunger, thirst, raids, war, a fallen
+  territory, disasters, strikes); **nuclear craters** (H-bomb: big, black; atom: smaller, greenish, slower) fading from
+  the rim over 1–2 game years, **only trees die** (regrow in 7–10 min H, 20–30 min atom, by nearness), gold stays, uranium
+  only on a direct hit and not always; **new reactors only on the coast** (old ones stay; anywhere on a world with no sea,
+  AI's); zoomed out of every territory a **lighter top bar** (totals only); a ring where you expand or place a building.
+  Waiting: 4 players, troop-number bars (mockup sent), city zones and walls, smoother fronts with diverted troops, ports
+  to any port, objectives as the quick start, the simplified view, and more (`docs/open-questions.md`).
+
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,
   bombers and interplanetary missiles; **3 nukes for play style, 1 for the aliens**; price *AI's*. The nations will get
@@ -480,8 +495,10 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - 1.60: before a telescope you can't zoom out past your own world (owner).
 - ~1,000 stars from the map's seed, real scale, the solar system unchanged, the same galaxy for both players; **nothing
   beyond the solar system can be reached yet**; galaxy cards show facts and resources only (no techs or aliens); no
-  Galaxy button. The Moon is 0.83 of home's width for now. A telescope ladder decides how far you can zoom out. The opening
-  scene plays once per device, unskippable.
+  Galaxy button. The Moon is 0.83 of home's width for now. A telescope ladder decides how far you can zoom out. **1.71 (owner): the
+  game opens on a title screen** (the whole home world with artwork, a menu: Continue, New game, New multiplayer game,
+  Continue hosting); **the opening plays for every new world** from that view (the artwork fades, the zoom starts slowly
+  and speeds up); **a double tap shows Skip at the bottom right, fading after 5 s**; other scenes stay unskippable.
 - v102 (decisions: "Volcanoes in the land"): on new maps volcanoes are part of the land (tall cones, calderas, cinder cones, lava
   shields, placed as real ones; old lava channels lava follows; deposits round them); older maps none, but a strong quake
   may raise a cinder cone on any map (owner). v97: disasters redrawn; great quakes break the ground in a jagged line, a new ridge or a rift, sometimes a vein (owner).
@@ -507,7 +524,10 @@ is a reminder, not a replacement: before changing a system, read its sections in
   Hero's Ascent; war's end or a lost territory: The Weight of Silence; aliens: First Contact; a battle in space:
   Frostfield Annihilation, then in any battle); later-game songs from half the Industrial age; **never the same song
   twice in a row**; songs may return wherever they fit; quiet gaps, sometimes longer with backup music in them; the
-  made-up music is backup in the songs' styles and, **1.70.1 (owner approved), mixed in as pieces of their own** (about one in five); starts muted. Tutorial: offered on every new world and to a joining second player, very
+  made-up music is backup in the songs' styles and, **1.70.1 (owner approved), mixed in as pieces of their own** (about one in five); starts muted. **1.71 (owner): new sound effects made by the game** (expanding, placing, finished, discoveries, ages,
+  war, triumphs, towns taken, grander names), the music always a little lower and dipping under them; **Shower** plays with
+  the first colony ship's scene (once per game, 30 s) and then joins that game's music, never before. Tutorial: **1.71
+  (owner): only in the ☰ menu** (a tip says where; no offer on a new world or to a joining second player), very
   easy to skip, rings the real buttons, Next / Back, skip asks first, pauses single player; core 17 steps + Advanced 12;
   simple and humorous; creative mode and sound left out; the 📖 button restarts it. Multiplayer: Host / Join with a
   6-character code; stability first; the second player can do everything but creative mode.
@@ -519,7 +539,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **Screens** (decisions: v70, v83, v89)
 - **Simpler controls (1.55, owner; decisions: "The controls review")**: a tap expands, explores (haze), or at war offers
   Attack / Talk (then 20 s of taps that attack, *AI's*); the Command menu holds Expedition, 🎯 Strike, one Send per tap
-  row, the army and alliances; ☰ with ⌂ in the map's corner (no Map button; **no Next domain button**, 1.55.1, owner: tap a domain's land); cards: 🗑, ⋯ More, On / Off
+  row, the army and alliances; ☰ with ⌂ in the map's **left** corner (1.71, owner: so they never cover a window's ✕; no Map button; **no Next domain button**, 1.55.1, owner: tap a domain's land); cards: 🗑, ⋯ More, On / Off
   switches, "Buy 1 … · costs"; **Connect to road stays on every building but settlements, Request porter stays** (owner);
   diplomacy: Talk · Deals · Pressure, reasons, chances, agreed treaties with ✕, Make peace window; trade: Buy / Sell,
   "every time I run low", Sell what won't fit, standing deals with switches and a permission switch, **trade never works
@@ -534,7 +554,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   reminders fade after 15 s on screen; offers keep 30 s (v89); v97 by importance: weather 4 s, warnings 10 s (owner: "shorten
   warnings a bit"), "Show me" alone is not an offer; on a phone one piece of news at a time. Trouble shows as a
   small red ! on the box or button (not a pop-up). The Build menu (v99): All, then an icon per kind under the research box;
-  opens on All every time; **1.59: locked buildings hidden, and only the best version of each listed, built straight away for its own price; the basic collectors come back while you're short of power for a mining rig; Upgrade all on farms and collectors** (owner; decisions: "Build menu, diplomacy and trade, round 2"). On a phone the territory name and season badge sit in the
+  **1.71 (owner): opens on the section you left it on**; **1.59: locked buildings hidden, and only the best version of each listed, built straight away for its own price; the basic collectors come back while you're short of power for a mining rig; Upgrade all on farms and collectors** (owner; decisions: "Build menu, diplomacy and trade, round 2"). On a phone the territory name and season badge sit in the
   gold and power row (v100, owner approved from a picture): no text made smaller.
 
 **Speed work** (decisions: rounds 24, 27; round 30 part 2)
