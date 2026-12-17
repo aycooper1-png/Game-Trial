@@ -1260,3 +1260,12 @@ server of your own, see `tests/r17mp.mjs`).
   or the nation's `hex`, walking people; animated by `performance.now()`).
 - **The controls box:** the CONTROLS panel `#help`; `CTL_BOX`, `helpStart()` (from `start`), `showControls()` (toggle,
   from ⌨ Controls `#ctl-btn.pc-only` in `#gmenu`), `body.help-off`, `localStorage` `gt-help-seen`.
+
+## Inland reactors (1.72.1)
+- `RWATER` (cap 120, use 0.5/s, ask at half, load 60, again 45 s), `needsCool(b)` (a reactor not on the coast, on a world
+  with sea: `worldHasSea` in `js/12-bridges.js`), `coolArrive(b, amt)`, `stepReactorWater(dt)` (every second, with
+  `stepDirect`), all at the end of `js/10-logistics-imports.js`. `b.cool` (saved). `recomputeBuildings` counts an inland
+  reactor in `c.pw.reactors` only with water; `impArrive` pours water sent to a reactor into its tank. A load goes as a
+  hub job (`game.hubJobs`, `then: { type: 'site', site, imp: true }`) from the nearest settlement (stocked water: ice
+  melters, or a dry world) or from the territory's nearest coastal building (sea water, free). `canBuild` no longer
+  refuses inland reactors.

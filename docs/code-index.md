@@ -14,13 +14,13 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 8 | `js/07-trade.js` | 946 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1271 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 440 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
-| 11 | `js/10-logistics-imports.js` | 870 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
+| 11 | `js/10-logistics-imports.js` | 913 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 327 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
-| 13 | `js/12-bridges.js` | 406 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
+| 13 | `js/12-bridges.js` | 405 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1339 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 15 | `js/14-fleet-porters.js` | 1423 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 695 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 696 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 916 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1665 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 560 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 197 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 197 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 198 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 424 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 704 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -226,16 +226,17 @@ Logistics: stock per territory, links (sea, rail, air), goods and troops between
 - line 6: logistics: every domain keeps its own (hidden) stock. Links join domains: sea routes, rail and air
 - line 65: goods sent between your territories
 - line 146: troops between your territories across the water
-- line 421: (1.61) food and water for a territory running out
-- line 499: shipping materials between worlds
-- line 511: importing from your other territories on this world
-- line 520: round 28: which way goods go between your territories
-- line 663: importing for something you hire or buy (troops at a base or fort, a hauler at a settlement)
-- line 807: (2026-12-17, owner: "any ship can sail from any port to any port"; then "keep routes, but boats can leave
+- line 422: (1.61) food and water for a territory running out
+- line 500: shipping materials between worlds
+- line 512: importing from your other territories on this world
+- line 521: round 28: which way goods go between your territories
+- line 664: importing for something you hire or buy (troops at a base or fort, a hauler at a settlement)
+- line 808: (2026-12-17, owner: "any ship can sail from any port to any port"; then "keep routes, but boats can leave
+- line 873: (2026-12-17, owner: "I want nuclear power plants to be able to function away from water if they can be given
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/10-logistics-imports.js`: `CARGO_RES` 11 · `emptyBox` 12 · `boxSum` 13 · `underway` 14 · `LINK_FLEET` 16 · `rideSpeed` 17 · `linkStats` 18 · `unloadAt` 26 · `intraArrive` 39 · `toYard` 50 · `yardDone` 55 · `linkByEnds` 70 · `hasCarOn` 71 · `QUAY_MAX` 73 · `quayLoad` 74 · `sendConsignment` 76 · `boardLink` 100 · `tradeFromPort` 118 · `LINK_DEAD` 127 · `rescueQuay` 128 · `troopW` 150 · `amphibious` 151 · `troopLeg` 152 · `troopsAtQuay` 170 · `impArrive` 187 · `deliver` 202 · `outputShare` 215 · `LOAD_DRAG` 220 · `linkLoad` 221 · `carFull` 229 · `SCHED` 232 · `inboundTo` 234 · `loadAt` 238 · `topUp` 290 · `incomingTo` 306 · `graphCache` 321 · `graphStamp` 321 · `linkGraph` 322 · `routesTo` 336 · `giversTo` 352 · `siteNeeds` 360 · `dispatchSupplies` 367 · `SHARE` 429 · `shareNeeds` 430 · `finishSite` 465 · `cancelSite` 479 · `nearestCountryTo` 483 · `shipInId` 504 · `buildAuto` 504 · `worldGap` 505 · `rocketPorts` 506 · `hasAI` 510 · `importWay` 515 · `WAY` 528 · `fuelSec` 529 · `linkRuns` 536 · `wayMemo` 540 · `haulSecs` 542 · `legScore` 553 · `rideScore` 563 · `bestWay` 575 · `importPlan` 607 · `askImport` 618 · `importAndBuild` 629 · `sendImports` 642 · `sendBy` 650 · `buyImportPlan` 667 · `askBuyImport` 673 · `importAndBuy` 684 · `buyArrived` 695 · `shipInPlan` 710 · `askShipIn` 730 · `tryBuildShipped` 750 · `tryBuild` 769 · `DIRECT` 815 · `directFor` 817 · `isWaiting` 823 · `boatFree` 824 · `directSail` 826 · `stepDirect` 852
+`js/10-logistics-imports.js`: `CARGO_RES` 11 · `emptyBox` 12 · `boxSum` 13 · `underway` 14 · `LINK_FLEET` 16 · `rideSpeed` 17 · `linkStats` 18 · `unloadAt` 26 · `intraArrive` 39 · `toYard` 50 · `yardDone` 55 · `linkByEnds` 70 · `hasCarOn` 71 · `QUAY_MAX` 73 · `quayLoad` 74 · `sendConsignment` 76 · `boardLink` 100 · `tradeFromPort` 118 · `LINK_DEAD` 127 · `rescueQuay` 128 · `troopW` 150 · `amphibious` 151 · `troopLeg` 152 · `troopsAtQuay` 170 · `impArrive` 187 · `deliver` 203 · `outputShare` 216 · `LOAD_DRAG` 221 · `linkLoad` 222 · `carFull` 230 · `SCHED` 233 · `inboundTo` 235 · `loadAt` 239 · `topUp` 291 · `incomingTo` 307 · `graphCache` 322 · `graphStamp` 322 · `linkGraph` 323 · `routesTo` 337 · `giversTo` 353 · `siteNeeds` 361 · `dispatchSupplies` 368 · `SHARE` 430 · `shareNeeds` 431 · `finishSite` 466 · `cancelSite` 480 · `nearestCountryTo` 484 · `shipInId` 505 · `buildAuto` 505 · `worldGap` 506 · `rocketPorts` 507 · `hasAI` 511 · `importWay` 516 · `WAY` 529 · `fuelSec` 530 · `linkRuns` 537 · `wayMemo` 541 · `haulSecs` 543 · `legScore` 554 · `rideScore` 564 · `bestWay` 576 · `importPlan` 608 · `askImport` 619 · `importAndBuild` 630 · `sendImports` 643 · `sendBy` 651 · `buyImportPlan` 668 · `askBuyImport` 674 · `importAndBuy` 685 · `buyArrived` 696 · `shipInPlan` 711 · `askShipIn` 731 · `tryBuildShipped` 751 · `tryBuild` 770 · `DIRECT` 816 · `directFor` 818 · `isWaiting` 824 · `boatFree` 825 · `directSail` 827 · `stepDirect` 853 · `RWATER` 881 · `needsCool` 882 · `coolArrive` 883 · `stepReactorWater` 890
 
 ## 12. `js/11-research.js`
 
@@ -259,11 +260,11 @@ Bridges: building one, one kind of traffic at a time, upgrades, roads over them,
 **Sections**
 
 - line 5: bridges: a stone span over the water
-- line 172: bridges: one kind of traffic at a time, troops first; upgrade, connect to the road, deconstruct
+- line 171: bridges: one kind of traffic at a time, troops first; upgrade, connect to the road, deconstruct
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/12-bridges.js`: `bridgeAt` 6 · `bridgeEnd` 7 · `bridgeCost` 8 · `bridgePlan` 11 · `railable` 36 · `lgArr` 39 · `lgKey` 39 · `lgMemo` 40 · `landGroup` 41 · `bridgeEndsOf` 60 · `addBridge` 61 · `buildBridge` 66 · `worldHasSea` 80 · `canBuild` 85 · `planFor` 111 · `totalCost` 115 · `missingFor` 121 · `shortfall` 126 · `linkedStock` 132 · `empireCap` 137 · `placeBuilding` 138 · `afterBuilt` 150 · `BRIDGE` 179 · `brMaps` 180 · `bridgeOf` 181 · `tileAtXY` 187 · `stepBridges` 188 · `shipKind` 205 · `canCross` 207 · `bridgeGate` 221 · `bridgeNear` 226 · `bridgeKey` 236 · `bridgeByKey` 237 · `bridgeUpCost` 238 · `bridgeRoaded` 239 · `bridgeRoadPlan` 241 · `brEndTile` 257 · `deckRoaded` 258 · `bridgeEndDone` 260 · `bridgeEndPlan` 267 · `bridgeEndName` 292 · `bridgeSel` 296 · `showBridgeCard` 297 · `bridgeConnect` 320 · `bridgeUpgrade` 345 · `bridgeClose` 355 · `bridgeGone` 365 · `roadToBridge` 390
+`js/12-bridges.js`: `bridgeAt` 6 · `bridgeEnd` 7 · `bridgeCost` 8 · `bridgePlan` 11 · `railable` 36 · `lgArr` 39 · `lgKey` 39 · `lgMemo` 40 · `landGroup` 41 · `bridgeEndsOf` 60 · `addBridge` 61 · `buildBridge` 66 · `worldHasSea` 80 · `canBuild` 85 · `planFor` 110 · `totalCost` 114 · `missingFor` 120 · `shortfall` 125 · `linkedStock` 131 · `empireCap` 136 · `placeBuilding` 137 · `afterBuilt` 149 · `BRIDGE` 178 · `brMaps` 179 · `bridgeOf` 180 · `tileAtXY` 186 · `stepBridges` 187 · `shipKind` 204 · `canCross` 206 · `bridgeGate` 220 · `bridgeNear` 225 · `bridgeKey` 235 · `bridgeByKey` 236 · `bridgeUpCost` 237 · `bridgeRoaded` 238 · `bridgeRoadPlan` 240 · `brEndTile` 256 · `deckRoaded` 257 · `bridgeEndDone` 259 · `bridgeEndPlan` 266 · `bridgeEndName` 291 · `bridgeSel` 295 · `showBridgeCard` 296 · `bridgeConnect` 319 · `bridgeUpgrade` 344 · `bridgeClose` 354 · `bridgeGone` 364 · `roadToBridge` 389
 
 ## 14. `js/13-expand-military-walls.js`
 
@@ -325,11 +326,11 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 - line 6: simulation tick
 - line 357: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
 - line 398: saving
-- line 662: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 663: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 358 · `toggleDebug` 359 · `debugOn` 365 · `debugOff` 380 · `noSave` 399 · `saveWarned` 400 · `slowFrames` 401 · `SAVE_T` 402 · `saveGame` 403 · `inHand` 426 · `worldSave` 427 · `greenRuns` 500 · `loadGame` 509 · `newGame` 654 · `WIN_LINES` 666 · `aggression` 676 · `winProgress` 680 · `checkVictory` 686
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 358 · `toggleDebug` 359 · `debugOn` 365 · `debugOff` 380 · `noSave` 399 · `saveWarned` 400 · `slowFrames` 401 · `SAVE_T` 402 · `saveGame` 403 · `inHand` 426 · `worldSave` 427 · `greenRuns` 500 · `loadGame` 509 · `newGame` 655 · `WIN_LINES` 667 · `aggression` 677 · `winProgress` 681 · `checkVictory` 687
 
 ## 18. `js/17-render.js`
 
@@ -796,7 +797,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 155 · `SEEN_KEY` 156 · `updateIdx` 158 · `isTweak` 164 · `showUpdateLog` 177 · `updateNotice` 184
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 156 · `SEEN_KEY` 157 · `updateIdx` 159 · `isTweak` 165 · `showUpdateLog` 178 · `updateNotice` 185
 
 ## 45. `js/44-relay.js`
 

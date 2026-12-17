@@ -2417,8 +2417,15 @@ decisions, close to the owner's words (built = in 1.71; waiting = see `docs/open
   less dark crater with a greenish tinge, which takes longer to fade (closer to 2 years)**; "a bit visually distinct from
   the other game"; **only trees are destroyed; gold stays; uranium goes only on a direct hit, and even then not for
   certain**; **trees regrow after 7–10 min (H-bomb) and 20–30 min (atom bomb), depending on how direct the hit was**.
-- **F10 Nuclear plants** (built): "from now on plants must be built by the sea. Plants already on regular land can stay."
-  *AI's choice: on a world with no sea at all (the Moon, a dry Aries) a reactor may stand anywhere.*
+- **F10 Nuclear plants** (built 1.71; **replaced 2026-12-17, 1.72.1**): it was "from now on plants must be built by the
+  sea. Plants already on regular land can stay." Now (owner): **"I want nuclear power plants to be able to function away
+  from water if they can be given water either from ice or from porters bringing water from the ocean periodically" (the
+  rest at the AI's discretion, "no further questions")**. Built: a reactor may stand anywhere; on the coast (or on a world
+  with no sea) the sea cools it as before; inland it keeps a tank of cooling water and runs only while it has some. *The
+  AI's choices: tank 120, use 0.5 a second, a load of 60 sent for when half empty (one at a time, again after 45 s),
+  from the territory's water stock where it has ice melters (or on a dry world), else fetched from the sea by a porter at
+  the territory's nearest building on the coast on the same land (a port is best); with neither, a notice says what to
+  build. Older inland reactors (built before 1.71) now need water too.*
 - **F11 A test bot** (later): "you may implement one when testing the game for issues. It should not detract from any of
   the work you do." (For the F4/F5 balance tests.)
 

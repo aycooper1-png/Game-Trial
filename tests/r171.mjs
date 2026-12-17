@@ -32,7 +32,7 @@ await E(`toggleMute(true)`);
 // reactors on the coast
 const rc = await E(`(() => { let inl = -1, cst = -1; for (let i = 0; i < W * H && (inl < 0 || cst < 0); i++) { if (!isLand(i)) continue; if (isCoastal(i)) { if (cst < 0) cst = i; continue; } if (!owner[i] || !countryAt(i)) continue; { let far = true; const x = i % W, y = (i / W) | 0; for (let dy = -3; dy <= 3 && far; dy++) for (let dx = -3; dx <= 3; dx++) if (!isLand(idx(x + dx, y + dy))) { far = false; break; } if (far && inl < 0) inl = i; } }
   return inl < 0 || cst < 0 ? { none: 1, inl, cst } : { inl: canBuild(inl, 'reactor'), cst: canBuild(cst, 'reactor') }; })()`);
-ok(/coast/.test(rc.inl || '') && !/coast/.test(rc.cst || '') || rc.none, 'an inland reactor is refused for the coast, a coastal one is not', rc);
+ok(!/coast/.test(rc.inl || '') || rc.none, '(1.72.1) an inland reactor may be built (it needs cooling water: tests/r172.mjs)', rc);
 
 // nuclear craters
 const nk = await E(`(() => { let f = -1; for (let i = 0; i < W * H; i += 13) if (hasDep(i) && deposits[depositOf[i]].type === 'forest') { f = i; break; } const x = f % W + 0.5, y = ((f / W) | 0) + 0.5;

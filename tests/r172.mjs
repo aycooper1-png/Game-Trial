@@ -103,6 +103,29 @@ async function open(q, vw = { width: 390, height: 844 }) {
   }
   await p.close();
 }
+// (1.72.1) an inland reactor's cooling water (the links lab)
+{
+  const [p, E] = await open('&lab=links', { width: 1200, height: 800 });
+  await E(`document.querySelectorAll('button').forEach(b => { if (/^Start/.test(b.textContent)) b.click(); })`);
+  const r = await E(`(() => {
+    const C = game.countries.find(c => c.alive); labTech('fission'); C.res.uranium = 500;
+    // an inland tile of C, three tiles from any water
+    let t = -1; for (const i of game.buildings.length ? [] : []) {}
+    for (let i = 0; i < W * H && t < 0; i++) { if (!owner[i] || countryAt(i) !== C || building[i] || !isLand(i)) continue; let far = true; const x = i % W, y = (i / W) | 0; for (let dy = -3; dy <= 3 && far; dy++) for (let dx = -3; dx <= 3; dx++) if (!isLand(idx(x + dx, y + dy))) { far = false; break; } if (far && !canBuild(i, 'reactor')) t = i; }
+    if (t < 0) return { none: 1 };
+    const keep = { ...C.res }; for (const r of Object.keys(C.res)) C.res[r] = 1e6; tryBuild(t, 'reactor'); const bb = buildingAt(t); if (bb && bb.site) finishSite(bb); Object.assign(C.res, keep); C.res.uranium = 500;
+    recomputeBuildings();
+    return { t, built: !!buildingAt(t), reactors: C.pw.reactors, cool: buildingAt(t).cool || 0, coast: isCoastal(t), ports: byType('port').filter(x => countryAt(x.i) === C).length };
+  })()`);
+  ok(r.built && !r.coast && r.reactors === 0, '(1.72.1) an inland reactor stands, but runs only with cooling water', r);
+  for (let s = 0; s < 6; s++) await E('tickAll(1)');
+  ok(await E(`[...document.querySelectorAll('#notes .nt')].some(x => /needs cooling water/.test(x.textContent))`), 'no building on the coast: a notice says what to build');
+  await E(`labPlace(game.countries.find(c => c.alive), 'port', 2, 40)`);
+  for (let s = 0; s < 120; s++) await E('tickAll(1)');
+  const rw = await E(`(() => { const C = game.countries.find(c => c.alive), bb = buildingAt(${r.t}); recomputeBuildings(); return { cool: bb.cool, reactors: C.pw.reactors, jobs: game.hubJobs.filter(h => h.res.water && !h.done).length }; })()`);
+    ok(rw.cool > 0 && rw.reactors === 1 && rw.jobs <= 1, 'with a port, porters fetch sea water and it runs (one load at a time)', rw);
+  await p.close();
+}
 // the title says Ad Infinitum
 {
   const [p, E] = await open('&titletest');

@@ -242,7 +242,7 @@ function tick(dt, global = true) {
   game.scorch = game.scorch.filter(sc => sc.t < 1);
   aiTimer += dt; aiFireTimer += dt; supplyTimer += dt;
   if (roadsDirty && Math.abs(game.time - roadsAt) > 1) { const t0 = performance.now(); buildRoads(); game.roadMs = Math.max(game.roadMs || 0, performance.now() - t0); }   // at most once a second
-  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); stepDirect(1); }
+  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); stepDirect(1); stepReactorWater(1); }
   if (aiFireTimer > 0.5) {
     aiFireTimer = 0; if (global) { aiFire(); yourMortars(); }
     for (const b of game.buildings) if (b.dmg && b.type !== 'fort') {     // damage mends slowly (fortresses need mending by soldiers), and a mending settlement holds more again
@@ -467,7 +467,7 @@ function worldSave() {
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool ? Math.round(b.cool) : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,
@@ -570,6 +570,7 @@ function loadGame(sv) {
     if (sb.lvl) b.lvl = sb.lvl;
     if (sb.rk) b.rk = 1;                          // (1.67) a colony founded by a hand-flown rocket: the rocket is its tower
     if (sb.gl != null) b.gl = sb.gl;
+    if (sb.cool) b.cool = sb.cool;                 // (2026-12-17) an inland reactor's cooling water
     if (sb.why) { b.why = sb.why; b.when = sb.when; }   // (1.65) a statue: why the people raised it               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
     if (sb.fab) b.fab = { kind: sb.fab.kind || 'oneway', q: sb.fab.q || [], cur: sb.fab.cur || null, t: sb.fab.t || 0, st: sb.fab.st || 0 };

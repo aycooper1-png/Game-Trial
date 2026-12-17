@@ -385,3 +385,4 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   ⌨ Controls, a direct sailing in the links lab (a third territory, a chain of two sea routes; the boat goes home after
   90 s), the name on the title and the page.
 - New URL switches for tests: `?objtest` (the first goals in a Playwright browser), `?revealtest` (the reveal).
+- 1.72.1: `tests/r172.mjs` also builds an inland reactor in the links lab: stopped without water, a notice, then a port and porters bring sea water and it runs; `tests/r171.mjs` now checks an inland reactor may be built.

@@ -186,6 +186,7 @@ function troopsAtQuay(on) {
 // goods reach the site they were sent for: what it still needs, it takes; anything over goes into the stock
 function impArrive(C, site, res) {
   const b = buildingAt(site), C2 = (b && countryAt(b.i)) || C;
+  if (b && !b.site && b.type === 'reactor' && res.water > 0) { res = { ...res }; coolArrive(b, res.water); delete res.water; if (boxSum(res) < 0.01) return; }   // (2026-12-17) cooling water
   if (!b || !b.site) { if (!buyArrived(site, res, C2)) storeIn(C2, res); return; }
   const S = b.site;
   S.imported = S.imported || {};
@@ -865,5 +866,47 @@ function stepDirect(dt) {
     else if (L.ships.length) continue;             // nowhere for the boat to go back to: the sailing stays
     game.links = game.links.filter(X => X !== L);
     graphVer++;
+  }
+}
+
+// =====================================================================================================
+// ---------- (2026-12-17, owner: "I want nuclear power plants to be able to function away from water if they can be given
+// water either from ice or from porters bringing water from the ocean periodically"; the rest at the AI's discretion)
+// A reactor on the coast is cooled by the sea (and so is any reactor on a world with no sea, as before). One inland keeps
+// its own tank of cooling water (b.cool, saved) and runs only while there is some. When the tank is half empty, a load is
+// sent for: from the territory's stock of water (its ice melters), else fetched by a porter from the sea at the
+// territory's nearest building on the coast, on the same land (a port is ideal). With neither, a notice says what to build.
+// Every number is the AI's.
+// =====================================================================================================
+const RWATER = { cap: 120, use: 0.5, ask: 0.5, load: 60, again: 45 };
+const needsCool = b => b.type === 'reactor' && !isCoastal(b.i) && worldHasSea();
+function coolArrive(b, amt) {
+  const was = b.cool > 0;
+  b.cool = Math.min(RWATER.cap, (b.cool || 0) + amt); b.coolAsk = 0;
+  floatText(b.i % W + 0.5, ((b.i / W) | 0) - 0.6, `💧 +${Math.round(amt)} cooling water`, '#9fd0ff');
+  if (!was) game.bldDirty = true;                  // back on
+}
+// every second: inland reactors use their water, and ask for more in time
+function stepReactorWater(dt) {
+  for (const b of byType('reactor')) {
+    if (b.site || !owner[b.i] || !needsCool(b)) continue;
+    const C = countryAt(b.i);
+    if (!C) continue;
+    if (b.cool > 0 && !(b.zapped > game.time)) { b.cool = Math.max(0, b.cool - RWATER.use * dt); if (b.cool <= 0) { game.bldDirty = true; floatText(b.i % W + 0.5, ((b.i / W) | 0) - 0.6, 'Out of cooling water: stopped', '#ff7a6b'); } }
+    if ((b.cool || 0) >= RWATER.cap * RWATER.ask || game.time - (b.coolAsk || -1e9) < RWATER.again) continue;
+    if (game.hubJobs.some(h => !h.done && h.then && h.then.site === b.i && h.res.water > 0.5)) continue;   // a load is already on its way
+    b.coolAsk = game.time;
+    if ((C.res.water || 0) >= RWATER.load && (!worldWet(WORLD) || byType('melter').some(m => !m.site && countryAt(m.i) === C))) {   // from the ice melters' water
+      const S = nearestSettlement(C, ...tileCenter(b.i));
+      if (S && sameLand(S.i, b.i)) { C.res.water -= RWATER.load; game.hubJobs.push({ c: C.id, at: S.i, res: { water: RWATER.load }, then: { type: 'site', site: b.i, imp: true }, car: null, since: game.time }); continue; }
+    }
+    let best = -1, bd = Infinity;                  // from the sea: at the nearest building of this territory on the coast
+    for (const o of game.buildings) {
+      if (o.site || !isCoastal(o.i) || countryAt(o.i) !== C || !sameLand(o.i, b.i)) continue;
+      const d = tileDist(o.i, ...tileCenter(b.i));
+      if (d < bd) { bd = d; best = o.i; }
+    }
+    if (best >= 0) { game.hubJobs.push({ c: C.id, at: best, res: { water: RWATER.load }, then: { type: 'site', site: b.i, imp: true }, car: null, since: game.time }); continue; }
+    if (!b.coolWarned) { b.coolWarned = true; notify('☢ A reactor needs cooling water', `The reactor inland in ${C.short} has no water. Build something of ${C.short}'s on the coast (a port is best) so porters can fetch water from the sea, or ice melters for water of your own.`, null, null, null, false, 'warn'); }
   }
 }

@@ -288,3 +288,5 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   storage at once.
 - The CONTROLS panel hides after 5 minutes once per device; old saves on a device that never had it get the 5 minutes.
 - 4 players, city zones and smoother fronts are not built (`docs/open-questions.md`).
+- **1.72.1, inland reactors:** older saves' inland reactors (built before 1.71) now stop until water comes; a territory
+  with nothing on the coast and no ice melters gets one notice per reactor. The tank's numbers were never played through.

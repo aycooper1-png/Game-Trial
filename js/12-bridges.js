@@ -99,7 +99,6 @@ function canBuild(i, type) {
   if (type === 'port' && !isCoastal(i)) return 'Ports must be on the coast';
   // (2026-12-16, owner: "from now on plants must be built by the sea"; those already inland stay): a reactor is cooled
   // by the sea. On a world with no sea at all (the Moon, a dry Aries) it may stand anywhere (the AI's choice).
-  if (type === 'reactor' && !isCoastal(i) && worldHasSea()) return 'Nuclear reactors must be on the coast: the sea cools them';
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
   if (type === 'melter' && biome[i] !== POLAR) return 'Ice melters go on the polar ice (the Moon has it at its poles too)';
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';

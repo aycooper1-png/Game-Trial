@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.72**, build v139).
+stand. It was checked against the code on 2026-12-03 (game version **1.72.1**, build v140).
 
 **Every link**
 
@@ -47,7 +47,8 @@ stand. It was checked against the code on 2026-12-03 (game version **1.72**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-17, 1.72 / build v139)**
+**Where things stand (2026-12-17, 1.72.1 / build v140)**
+- **1.72.1:** reactors inland again, cooled by water porters fetch from the sea or bring from ice melters (owner).
 - **1.72:** the owner's answers: the name Ad Infinitum, the first goals (`js/47-objectives.js`), the step-by-step reveal,
   "Are you an idiot?" (the simplified view), direct sailings, crater land nobody's and dear, troop bars and town rings,
   lively towns up close, the CONTROLS panel for the first minutes. **Next:** 4 players (public / private, Co-op teams
@@ -236,8 +237,9 @@ change was shown before and after first, in three drafts.
 - **Trade** (tap Gold in the top bar, Trade on a settlement, or "Trade with…" on a nation's panel): pick a nation or **Everyone**, then what you **get** and what you **give** (+1, +10, +100 or type a number). Prices follow supply and demand across the map: what everyone holds against what they want. Gold settles the difference at the market price, if you like. One nation: your offer goes by courier, and they accept, refuse or counter. Everyone: each nation sends back its own price, and you take the one you like. Nations at war with you won't trade, and at war with most of them, prices to you climb. Goods are carried by porters (by boat across water). A **standing order** repeats a deal whenever you run low (nations can ask you for one too); either side can cancel it.
 - **Gold** is stored and spent: in trade, to rush a building, to hire troops at a base or fortress, and in trades, treaties and surrender terms. The gold in your treasury also speeds research and training and toughens your troops.
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
-- **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads. **New reactors must stand on the coast** (1.71: the sea cools them;
-  older ones inland stay; on a world with no sea, anywhere).
+- **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads. **Reactors** (1.72.1) can stand anywhere: on the coast the sea cools
+  them; inland they need cooling water, which porters fetch from the sea at your nearest building on the coast (a port
+  is best) or bring from your ice melters, a load whenever the tank is half empty; with no water they stop.
 - **Crater land (1.72) belongs to no one** (yours too) and costs 4 times as much to claim after a hydrogen bomb, 7 times
   after an atom bomb, until the crater fades.
 - **Nuclear craters (1.71):** a hydrogen bomb leaves a big blackened crater, an atom bomb a smaller greenish one that lasts

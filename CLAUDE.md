@@ -54,7 +54,8 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-17 (v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
+Last updated: 2026-12-17 (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
+fetched from the sea by porters (owner). v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
 repository stay Game Trial); five first goals open the controls one by one (bigger counts, owner "b"), with gifts, no
 starving meanwhile, a box at the top left, new part `js/47-objectives.js`; the step-by-step reveal (Pressure after a war,
 standing deals after a trade, storage after a full store, "New: …"); "Are you an idiot?" (the simplified view) at the
@@ -487,8 +488,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - Built: 📰 event log in ☰; first-time tips once per game (the red ! means trouble; hunger, thirst, raids, war, a fallen
   territory, disasters, strikes); **nuclear craters** (H-bomb: big, black; atom: smaller, greenish, slower) fading from
   the rim over 1–2 game years, **only trees die** (regrow in 7–10 min H, 20–30 min atom, by nearness), gold stays, uranium
-  only on a direct hit and not always; **new reactors only on the coast** (old ones stay; anywhere on a world with no sea,
-  AI's); zoomed out of every territory a **lighter top bar** (totals only); a ring where you expand or place a building.
+  only on a direct hit and not always; **reactors anywhere** (1.72.1, owner, replacing 1.71's coast-only rule): on the coast the sea cools
+  them; **inland they need cooling water, from ice melters or fetched from the sea by porters** (tank and loads AI's); zoomed out of every territory a **lighter top bar** (totals only); a ring where you expand or place a building.
 - **1.72 (the owner's answers, 2026-12-17):** **the game is called Ad Infinitum**; crater land **belongs to no one** and
   costs **×4 (H-bomb) / ×7 (atom)** to claim while scarred (AI's numbers); **boats keep their routes but leave them when
   needed**: two sea routes or more in a row and a boat sails straight there (direct sailing; troops too; both ends need a

@@ -252,7 +252,7 @@ function recomputeBuildings() {
     if (b.type === 'solar' && !zap) c.pw.solar++;
     if (b.type === 'receiver' && !zap) c.pw.receivers++;
     if (b.type === 'oilplant' && !zap) c.pw.oilplants++;
-    if (b.type === 'reactor' && !zap) c.pw.reactors++;
+    if (b.type === 'reactor' && !zap && !(needsCool(b) && !(b.cool > 0))) c.pw.reactors++;   // (2026-12-17) an inland one runs only with cooling water
     if (def.workers) c.pw.workers += def.workers;
     if (b.type === 'port') c.geo.port++;
   }
