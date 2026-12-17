@@ -80,14 +80,14 @@ const miss = [...races.flatMap(r => [...r.pics.map(p => p[0]), ...(r.refs || [])
 if (miss.length) console.log('NO DESCRIPTION FOR', miss);
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Trial · Aliens (plain version for AIs)</title>
+<title>Ad Infinitum · Aliens (plain version for AIs)</title>
 <style>body{max-width:980px;margin:0 auto;padding:16px;background:#0b0f18;color:#e8edf5;font:16px/1.5 Arial,sans-serif}a{color:#7fb8ff}
 img{width:100%;max-width:450px;border-radius:8px;display:block}.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
 figure{margin:0}figcaption{font-size:13px;color:#9fb0c8}section{border-top:1px solid #232c3d;margin-top:24px}h1 .tag,h2 .tag{font-size:13px;color:#f2c14e}
 h2{color:#f2c14e;font-size:14px;letter-spacing:1px;text-transform:uppercase}section>h1{font-size:28px}.line{font-style:italic}.d{color:#c8d3e3;font-size:13px}</style></head><body>
-<h1>Game Trial · Aliens: design preview (plain version)</h1>
+<h1>Ad Infinitum · Aliens: design preview (plain version)</h1>
 <p>This page has no scripts: every picture is a real image file and all the information is written out, so any AI or
-reader can use it. The 14 designs are proposals for the game Game Trial (${SITE}/); none of them is in the game yet.
+reader can use it. The 14 designs are proposals for the game Ad Infinitum (${SITE}/); none of them is in the game yet.
 The same information as text: <a href="README.md">README.md</a>. One sheet per race (pictures and text in one image):
 the <a href="sheets/">sheets folder</a>, and all portraits together: <a href="sheets/all-portraits.jpg">sheets/all-portraits.jpg</a>.
 The interactive page: <a href="../aliens.html">aliens.html</a>.
@@ -105,8 +105,8 @@ ${order.map(c => races.filter(r => r.cat === c).map(r => `<section id="${r.id}">
 `);
 
 // 5. the same as plain text (Markdown), with full links to every image
-const md = [`# Game Trial · Aliens: design preview (text version)`, '',
-  `Proposals for the game Game Trial (${SITE}/). The Vel'Shari and the Kraal Swarm are in the game as rare encounters (since 2026-12-02); the others are not in the game yet. Made from \`aliens.html\` and`,
+const md = [`# Ad Infinitum · Aliens: design preview (text version)`, '',
+  `Proposals for the game Ad Infinitum (${SITE}/). The Vel'Shari and the Kraal Swarm are in the game as rare encounters (since 2026-12-02); the others are not in the game yet. Made from \`aliens.html\` and`,
   `\`aliens-art.js\` by \`tools/render-aliens.mjs\` (run it again after changing them).`, '',
   `- Plain page with every picture: ${SITE}/aliens/`, `- All portraits in one image: ${SITE}/aliens/sheets/all-portraits.jpg`,
   `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`,
@@ -132,7 +132,7 @@ fs.writeFileSync(path.join(OUT, 'aliens-all.txt'), md.join('\n').replace(/\*\*/g
   await pg.setContent(`<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font:11px/1.45 Arial,sans-serif;color:#111;margin:0}
 section{page-break-before:always}h1{font-size:20px;margin:0 0 4px}h2{font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:8px 0 2px;color:#7a5a00}
 figure{margin:6px 0;break-inside:avoid;display:flex;gap:10px;align-items:flex-start}img{width:300px;border-radius:4px;flex:none}figcaption{font-size:10.5px}</style></head><body>
-<h1>Game Trial · Aliens: design preview (all in one)</h1><p>Proposals for the game Game Trial (${SITE}/); none of them is in the game yet. Every picture has a written description beside it. Online: ${SITE}/aliens/</p>
+<h1>Ad Infinitum · Aliens: design preview (all in one)</h1><p>Proposals for the game Ad Infinitum (${SITE}/); none of them is in the game yet. Every picture has a written description beside it. Online: ${SITE}/aliens/</p>
 ${order.map(c => races.filter(r => r.cat === c).map(r => `<section>${textHtml(r, false)}<h2>Reference pictures (the owner's)</h2>${(r.refs || []).map(([f, cap]) => fig(f, cap)).join('')}<h2>Drawn for the game</h2>${r.pics.map(([p, cap]) => fig('pics/' + p + '.jpg', cap)).join('')}</section>`).join('')).join('')}</body></html>`, { waitUntil: 'load' });
   await pg.pdf({ path: path.join(OUT, 'aliens-all.pdf'), format: 'A4', margin: { top: '14mm', bottom: '14mm', left: '12mm', right: '12mm' }, printBackground: true });
   await pg.close();

@@ -2475,3 +2475,37 @@ disasters, a strike, where the tutorial is); the title's artwork (clouds, night 
 the Sun's glare, the name "GAME TRIAL" and "From one settlement to the stars"); the colony scene's parts (4 s on the pad,
 7 lifting off, 9 pulling out, 8 crossing, 2 back: 30 s); a saved game from before 1.71 has seen every tip. Not on the
 title or the opening: the test lab, a copy someone sent, multiplayer games, the game's own reload after an update.
+
+## The Map Conquest decisions: the answers (2026-12-17)
+The owner's answers to the questions of 2026-12-16 (and the follow-ups), close to their words:
+1. **Up to 4 players** (waiting: its own update after 1.72): **Co-op is the option at the very bottom**; it "puts people
+   into teams if there are more than 2 players"; **only 2 players can control one territory (realm) at a time**; **the teams
+   fight each other**; with 3 players, a team of 2 and one alone ("yes"); **the host picks the teams** ("he can pick where
+   the joiner will go"). Rivals: everyone for themselves. Games: **solo, multiplayer, co-op, and private multiplayer /
+   co-op**; choosing multiplayer asks **private or public**; **a private game can't be seen or joined from the general
+   menu**: you choose Join multiplayer and type the code; public games are listed (1b: "public", then this note).
+2. **Ports:** (a) **keep the routes, but boats can leave them when needed**; (b) **troop boats too**: yes; (c) **both
+   territories still need a port**: yes. *Built in 1.72 as direct sailings (decisions above, F6; numbers the AI's).*
+3. **Nuclear craters: the land belongs to no one** (yours too), **hard to claim after a hydrogen bomb, even harder after
+   an ordinary nuke**. *Built in 1.72: ×4 and ×7 the usual cost of the tile while its scar lasts (the AI's numbers).*
+4. **Objectives as the quick start:** "generally yes, but make the numbers bigger, like 3 farms and 7 lumber camps"; asked
+   whether that clashes with full controls "within a few minutes", the owner chose **(b): the bigger numbers must be met
+   before the next controls unlock** (a slower start). People can't starve while the objectives last (approved with the
+   proposal of 2026-12-16).
+5. **Simplified view:** "generally ok, but simplify it a bit more"; the label **exactly as written** ("are you an idiot").
+6. **A livelier settlement:** yes, **on every settlement, of every age**, but **only when zoomed in very closely** (so it
+   costs nothing the rest of the time).
+7. **The controls box** (computers only, the first minutes, and "Controls" in ☰): ok.
+8. **The step-by-step reveal** (the Pressure tab after the first war, standing deals after the first trade, storage after
+   a store fills, "New: …" tips; anything urgent always shown): ok.
+9. **Troop numbers:** the mockup approved (the pills kept, a bar of what is left under each, a ring of people round a town
+   under attack, the enemy's bar in its own colour).
+10. **The game's name: Ad Infinitum** (the project and its repository keep the name Game Trial).
+*Built in 1.72 (2026-12-17): 2, 3, 4 (strict, as "b"), 5, 6, 7, 8, 9, 10. The AI's choices in them: the goals' wording,
+the third goal counts woodcutters **or** mining camps (a start with few forests can't jam it), the fourth is "look at the
+technologies" (research picks itself, so "start one" would be done at once), the gift (30 wood, 30 stone, 20 gold), the
+goals end with the tutorial and are skipped by older games, multiplayer and the lab; "storage after a store fills" counts
+wood, stone, iron, wheat, oil or uranium at 95% of its room; the simplified view also hides the per-territory numbers,
+what is on its way, the Build menu's kinds, weather news and the troop bars ("simplify it a bit more"), and shows the
+label as "Are you an idiot?" with Yes / No; towns come alive from zoom 20 (the closest is 40); the controls box is the
+existing CONTROLS panel, shown 5 minutes once per device; a direct sailing ends after 90 s idle, at most 4 at once.*

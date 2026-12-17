@@ -337,6 +337,7 @@ function aiConsider(n, offer) {
 }
 // carry out a trade between you (the territory nearest them on the home world) and a nation: the goods are carried
 function doTrade(n, offer, C0) {
+  typeof reveal === 'function' && reveal('trade');   // (2026-12-17) standing deals, once you've traded
   onWorld(0, () => {
     const C = C0 || nearestDomain(n.lx, n.ly);
     const give = {}, get = {};
@@ -615,7 +616,7 @@ function trDraw() {
     <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · ${fmtG(price)} gold each · you have ${fmtNum(have)}${cap != null ? ` of ${fmtNum(cap)}` : ''}</div>
     <div class="tr-amt"><input type="range" id="tr-range" min="0" max="${top}" step="${top > 2000 ? 10 : 1}" value="${amt}"><input type="number" id="tr-num" min="0" value="${amt}" ${TR.edit ? '' : 'hidden'}></div>
     <div class="tr-amt-row"><span><b class="tr-edit" title="Tap to type an amount">${fmtNum(amt)} ${r}</b> ≈ ${fmtG(cost)} gold</span><span><button class="mk-chip" data-set="${have}">All I have</button><button class="mk-chip" data-set="${maxBuy}">All I can buy</button></span></div>
-    ${n ? `<div class="lbl">HOW OFTEN (BUYING)</div><div class="tr-rep"><button class="${TR.stand ? '' : 'sel'}" data-rep="0">Once</button><button class="${TR.stand ? 'sel' : ''}${canRepeat ? '' : ' off'}" data-rep="1" ${canRepeat ? '' : 'disabled'}>Every time I run low</button></div>` : '<div class="d tr-hint">Pick a nation to make a buy repeat every time you run low.</div>'}
+    ${n && revealed('trade') ? `<div class="lbl">HOW OFTEN (BUYING)</div><div class="tr-rep"><button class="${TR.stand ? '' : 'sel'}" data-rep="0">Once</button><button class="${TR.stand ? 'sel' : ''}${canRepeat ? '' : ' off'}" data-rep="1" ${canRepeat ? '' : 'disabled'}>Every time I run low</button></div>` : '<div class="d tr-hint">Pick a nation to make a buy repeat every time you run low.</div>'}
     <div class="tr-go2"><button class="mk-buy" id="tr-buy" ${amt < 1 || cost > gold + 0.01 || block ? 'disabled' : ''}>Buy · ${fmtG(cost)} gold</button><button class="mk-sell" id="tr-sell" ${amt < 1 || amt > have || block ? 'disabled' : ''}>Sell · +${fmtG(cost)} gold</button></div>
     <div class="mk-msg${TR.msg ? ' on' : ''}">${TR.msg || '&nbsp;'}</div>
     <div class="tr-swap"><button data-swap="1">Swap goods for goods ▸</button></div>

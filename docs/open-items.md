@@ -277,3 +277,14 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - The event log logs from the host's side; the co-op second player's log is their own copy of what they saw (not synced).
 - Old: `tests/r64bmfilter.mjs` had been failing since 1.59 (it expected kinds that 1.59 hides); fixed this round.
 - Waiting on the owner: everything listed in `docs/open-questions.md`, "The Map Conquest decisions: questions".
+
+## The owner's answers (1.72)
+- **Not checked on a real iPhone:** the goal box's place under ⌂ / ☰, the "Are you an idiot?" switch, towns up close.
+- **The first goals' pace was never played through**: 7 woodcutters or mining camps with porters carrying 10 may take a
+  long time (owner chose "b", strict); a map with few forests or rocks near the start could stall goal 3. Watch for it.
+- Direct sailings were tested in the lab with a hand-made chain of routes; never in a long real game. Only boats (not
+  trains or planes); at most 4 at once; a boat's place is not saved while it is on its way between routes.
+- The reveal's "store full" counts wood, stone, iron, wheat, oil and uranium at 95%; a territory that starts full opens
+  storage at once.
+- The CONTROLS panel hides after 5 minutes once per device; old saves on a device that never had it get the 5 minutes.
+- 4 players, city zones and smoother fronts are not built (`docs/open-questions.md`).

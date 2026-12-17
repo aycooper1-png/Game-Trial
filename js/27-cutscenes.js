@@ -1601,7 +1601,7 @@ function titleArt(g, a, t) {
     g.font = `700 ${size}px ${CUT_SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.shadowColor = 'rgba(255,220,150,0.55)'; g.shadowBlur = size * 0.5;
     const tg = g.createLinearGradient(0, ty - size / 2, 0, ty + size / 2); tg.addColorStop(0, '#fff6dc'); tg.addColorStop(1, '#e2b965');
-    g.fillStyle = tg; g.fillText('GAME TRIAL', cw / 2, ty);
+    g.fillStyle = tg; g.fillText('AD INFINITUM', cw / 2, ty);   // (2026-12-17, owner: "let's call the game: Ad Infinitum")
     g.shadowBlur = 0; g.font = `italic 400 ${Math.max(13, size * 0.3)}px ${CUT_SERIF}`; g.fillStyle = 'rgba(240,230,205,0.85)';
     g.fillText('From one settlement to the stars', cw / 2, ty + size * 0.8);
   }

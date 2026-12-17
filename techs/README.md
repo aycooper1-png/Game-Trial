@@ -1,4 +1,4 @@
-# Game Trial · Tech tree (text version)
+# Ad Infinitum · Tech tree (text version)
 
 The page: https://aycooper1-png.github.io/Game-Trial/techs.html (tap a technology to see it in full). Made by tools/render-techs.mjs from the game's own technologies (game.js), techs/data.js and techs/tree.js.
 
@@ -770,7 +770,7 @@ Does: Craft batteries in the Build menu: they store spare power and cover shortf
 Modern era · Economy and industry · needs Electricity
 
 Does: Uranium deposits appear on the map
-- Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power.
+- Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power. Built on the coast: the sea cools it (anywhere on a world with no sea).
 - Building: Uranium store (60 stone, 40 iron): Holds 80 uranium more in its territory. Any number. Tap it to enlarge it as you research.
 
 ### Ecology [BRAINSTORM]

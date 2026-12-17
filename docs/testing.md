@@ -378,3 +378,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   `tests/r170music.mjs` counts 20 songs.
 - The title screen was checked with a script (phone and desktop; New game → the opening → a double tap → Skip; Continue
   flies down; no errors), not yet a test in `tests/`. Test pages need `?titletest` to see the title.
+
+## The owner's answers (1.72)
+- `tests/r172.mjs` (~2 min): the first goals one by one with their gifts (`?objtest`), the reveal (`?revealtest`), the
+  simplified view's switch, crater land (nobody's, ×7 / ×4), troop bars, a town ring and a lively town (pictures in /tmp),
+  ⌨ Controls, a direct sailing in the links lab (a third territory, a chain of two sea routes; the boat goes home after
+  90 s), the name on the title and the page.
+- New URL switches for tests: `?objtest` (the first goals in a Playwright browser), `?revealtest` (the reveal).

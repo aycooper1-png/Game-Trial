@@ -198,7 +198,7 @@ function claim(i, cid, conquer = false) {
   return true;
 }
 
-const tileCost = i => CFG.tileCost[BIOME_KEY[biome[i]]];
+const tileCost = i => CFG.tileCost[BIOME_KEY[biome[i]]] * (SCAR ? craterClaim(i) : 1);   // (2026-12-17) a nuclear crater is far harder to claim
 // per-country tile stats, kept up to date one tile at a time
 function resetTileStats(c) {
   c.tiles = 0; c.sx = 0; c.sy = 0; c.box = [Infinity, Infinity, -Infinity, -Infinity];

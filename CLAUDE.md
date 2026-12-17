@@ -54,7 +54,13 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-16 (v138 = **1.71**: the owner's decisions in the Map Conquest doc, first part (owner): a title screen
+Last updated: 2026-12-17 (v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
+repository stay Game Trial); five first goals open the controls one by one (bigger counts, owner "b"), with gifts, no
+starving meanwhile, a box at the top left, new part `js/47-objectives.js`; the step-by-step reveal (Pressure after a war,
+standing deals after a trade, storage after a full store, "New: …"); "Are you an idiot?" (the simplified view) at the
+bottom of ☰; boats that leave their routes for direct sailings (troops too); nuclear craters belong to no one and cost
+×4 (H) / ×7 (atom) to claim; troop bars and town rings; smoke, flags and people in every town up close; the CONTROLS panel
+only the first minutes on a computer (⌨ Controls in ☰). Waiting: 4 players, city zones, smoother fronts. v138 = **1.71**: the owner's decisions in the Map Conquest doc, first part (owner): a title screen
 (the whole planet with artwork, a menu: Continue, New game, New multiplayer game, Continue hosting), the opening on every
 new world from it, skippable by a double tap; the tutorial only in ☰; first-time tips (the red !, hunger, raids…); an
 event log in ☰; the game's own sound effects with the music a little lower; nuclear craters that fade and bare trees that
@@ -256,7 +262,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/46-music.js`, `game.js` | **The game's code**, about 30,000 lines of plain JavaScript in 46 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/47-objectives.js`, `game.js` | **The game's code**, about 30,000 lines of plain JavaScript in 47 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `fflate.min.js` | Bundled packing library (1.57): packs a very big save. **Do not edit.** |
@@ -279,7 +285,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **46 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69). `index.html` loads `js/01-config.js` … `js/46-music.js`, then
+- **47 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72). `index.html` loads `js/01-config.js` … `js/47-objectives.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -483,8 +489,18 @@ is a reminder, not a replacement: before changing a system, read its sections in
   the rim over 1–2 game years, **only trees die** (regrow in 7–10 min H, 20–30 min atom, by nearness), gold stays, uranium
   only on a direct hit and not always; **new reactors only on the coast** (old ones stay; anywhere on a world with no sea,
   AI's); zoomed out of every territory a **lighter top bar** (totals only); a ring where you expand or place a building.
-  Waiting: 4 players, troop-number bars (mockup sent), city zones and walls, smoother fronts with diverted troops, ports
-  to any port, objectives as the quick start, the simplified view, and more (`docs/open-questions.md`).
+- **1.72 (the owner's answers, 2026-12-17):** **the game is called Ad Infinitum**; crater land **belongs to no one** and
+  costs **×4 (H-bomb) / ×7 (atom)** to claim while scarred (AI's numbers); **boats keep their routes but leave them when
+  needed**: two sea routes or more in a row and a boat sails straight there (direct sailing; troops too; both ends need a
+  port; back home after 90 s idle, AI's); **first goals** (expand 3, 3 farms, 7 woodcutters or mining camps, look at the
+  technologies, expand 5) **must be met before the next controls open** (owner "b"), a gift each, nobody starves
+  meanwhile, the tutorial ends them; old saves, labs, multiplayer skip them; **step-by-step reveal** (Pressure, standing
+  deals, storage); **"Are you an idiot?"** Yes / No at the bottom of ☰ (the label as the owner wrote it); **troop bars and
+  town rings** (mockup approved); **smoke, a flag and people in every town, only zoomed in very close**; the CONTROLS
+  panel **only the first minutes** on a computer, ⌨ Controls in ☰.
+  Waiting: **4 players** (Co-op at the bottom of the list, teams of 2 chosen by the host that fight each other; public or
+  private, a private one joined only by its code), **city zones and walls, smoother fronts** (design and balance tests
+  first).
 
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,

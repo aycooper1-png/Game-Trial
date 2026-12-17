@@ -5,32 +5,13 @@ answer and nothing waits on them unseen. **When the owner answers one, record th
 (and the digest in `CLAUDE.md`, section 4 when it is a standing rule) and take it off this list.** When you ask the
 owner something that stays unanswered at the end of a round, add it here.
 
-## The Map Conquest decisions: questions (asked 2026-12-16, after 1.71)
-The owner's decisions are in `docs/decisions.md`, "The Map Conquest decisions". Asked before building the rest:
-1. **Multiplayer for 4 (F1):** (a) with 4 players, is Co-op one shared realm and Rivals everyone for themselves, or teams?
-   (b) is every game public, or can a host choose "private, code only"? (The title's menu is built; 4 players wait.)
-2. **Ports (F6):** (a) does every port reach every port by itself, with no sea route to build, or do routes stay with
-   boats free to leave them? (b) troop boats too? (c) does "my rule stands" mean both territories need a port?
-3. **Nuclear scars (F9):** while scarred, should land belong to no one (yours too) and cost more to claim? (Built: only the
-   look, the trees and the uranium.)
-4. **Objectives as the quick start (1b, 1d, 2a, 4b):** the AI proposed: people can't starve while the objectives last; only
-   what the next objective needs is shown: expand once (unlocks Build: houses and farms) → build a farm (wood and stone
-   collectors) → build a lumber camp (research) → start a technology (Command and diplomacy) → expand three more times
-   (everything); about 4–6 minutes. Approve? Should old saves and the second player skip it?
-5. **The simplified view (2b):** it would hide the per-second rates, the rarer resources until you have some, and the
-   ⋯ More buttons; warnings always stay. OK? Keep the label exactly as written, or soften it for children?
-6. **A livelier first settlement (3d):** a larger capital for about 10 minutes, smoke, a flag, people walking; the bad
-   sides: settlements were left out of the graphics review, there are six age styles to match, other towns look plainer,
-   a little more drawing. Yes or no?
-7. **The controls box (4c):** shown only for the first few minutes on a computer, with "Controls" in ☰, never on phones.
-   Yes or no?
-8. **The step-by-step reveal (5b):** a small version: the Pressure tab after your first war, standing deals after your first
-   trade, storage after a store fills, "New: …" tips; anything urgent always shown. Yes or no?
-9. **Troop numbers (F2):** approve the mockup (`troop-numbers-mockup.html`, sent in the chat): the pills kept, a bar of
-   what is left under each, a ring of people round a town under attack?
-10. **The game's name on the title:** it says "GAME TRIAL" with "From one settlement to the stars" (the AI's words). Keep,
-   or another name?
-Still to do before F4 / F5 are built: the design and the balance tests the owner asked for (with a test bot, F11).
+## The Map Conquest decisions: what is still to do (after 1.72)
+All the questions of 2026-12-16 were answered on 2026-12-17 (`docs/decisions.md`, "The Map Conquest decisions: the
+answers"). Left, to build next, with no question open:
+- **Up to 4 players** (F1): public and private games, Co-op teams of 2 chosen by the host that fight each other. Its own
+  update: today's multiplayer joins exactly two devices.
+- **City zones and walls (F4) and smoother fronts with diverted troops (F5):** the design and the balance tests the owner
+  asked for come first (with a test bot, F11); show the owner before building.
 
 ## The nations and nuclear weapons (asked 2026-12-15, after 1.68)
 The owner wants the nations to get nukes and hydrogen bombs "eventually", "the same as any regular player" (decisions:

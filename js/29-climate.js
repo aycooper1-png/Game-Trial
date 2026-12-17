@@ -1023,7 +1023,7 @@ function nukeScar(x, y, R, hb) {
     if (d <= CR && (!SCAR || !SCAR[i] || SCAR[i] >= 4)) {
       const until = Math.round(t + S.fade * (0.3 + 0.7 * (1 - d / CR)));   // the rim fades first, the middle last
       const code = S.rings[d < CR * 0.45 ? 0 : d < CR * 0.8 ? 1 : 2];   // darkest at the heart, paler towards the rim
-      climScarRaw(i, code); CL.landEd.push([0, i, biome[i], code, until, treeUntil]); repaintTile(i);
+      climScarRaw(i, code); CL.landEd.push([0, i, biome[i], code, until, treeUntil]); craterFree(i); repaintTile(i);
     } else if (tree) { if (!SCAR) SCAR = new Uint8Array(N); CL.landEd.push([0, i, biome[i], 0, 0, treeUntil]); repaintTile(i); }
   }
   // uranium: only a direct hit, and not for certain
@@ -1039,6 +1039,32 @@ function nukeScar(x, y, R, hb) {
   }
   game.landDirty = true;
 }
+// (2026-12-17, owner: scarred land "should belong to no one. and yes, it should be hard to claim for h bombs and even
+// harder for regular nukes") a crater tile is nobody's any more, yours too, and what stood on it is gone
+function craterFree(i) {
+  const x = i % W, y = (i / W) | 0;
+  if (aiOf[i]) {
+    const n = game.nations[aiOf[i] - 1];
+    n.tiles = Math.max(0, n.tiles - 1); n.sx -= x; n.sy -= y; if (n.tiles) { n.lx = n.sx / n.tiles + 0.5; n.ly = n.sy / n.tiles + 0.5; }
+    aiOf[i] = 0; n.front && n.front.delete(i); n.warFront && n.warFront.delete(i);
+    if (building[i]) removeBuilding(i);
+  } else if (owner[i]) {
+    const c = countryAt(i);
+    if (building[i] === BLD_CODE.settlement) loseSettlement(i);
+    if (building[i]) removeBuilding(i);
+    if (c) {
+      c.tiles--; c.sx -= x; c.sy -= y; if (c.tiles) { c.lx = c.sx / c.tiles + 0.5; c.ly = c.sy / c.tiles + 0.5; }
+      if (biome[i] === MOUNTAIN) c.geo.mtn--; else if (biome[i] === DESERT) c.geo.desert--;
+      if (isCoastal(i)) c.geo.coast--;
+    }
+    owner[i] = 0; countryOf[i] = -1; game.ownedCount--; game.netDirty = true;
+  } else return;
+  for (const [dx, dy] of DIRS4) if (inb(x + dx, y + dy)) { const nb = idx(x + dx, y + dy); paintTerr(nb); if (owner[nb]) frontier.add(i); }
+  paintTerr(i); game.landDirty = game.bldDirty = true;
+}
+// how much harder a scarred tile is to claim: a hydrogen bomb's crater, and an atom bomb's even more (it lasts longer too)
+const CRATER_CLAIM = { 4: 4, 6: 4, 7: 4, 5: 7, 8: 7 };   // by scar code (the AI's numbers)
+function craterClaim(i) { return !WORLD && SCAR && SCAR[i] >= 4 ? CRATER_CLAIM[SCAR[i]] || 1 : 1; }
 // a deposit's tiles stop being a deposit (a nuclear direct hit on uranium)
 function climDepGone(tiles) {
   for (const t of tiles) if (depositOf[t] >= 0) { const dp = deposits[depositOf[t]]; dp.tiles = dp.tiles.filter(x => x !== t); depositOf[t] = -1; repaintTile(t); }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Game Trial: send your game to someone (a link, or a file when the game is too big for a link), and open one that
+<!-- Ad Infinitum: send your game to someone (a link, or a file when the game is too big for a link), and open one that
      someone sent you. It reads the save straight from this browser's storage, without starting the game, so it works
      even when the game itself won't run. See CLAUDE.md (section 3, "Sending a game"). -->
 <html lang="en">
@@ -7,7 +7,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#04050b">
-  <title>Game Trial · Send your game</title>
+  <title>Ad Infinitum · Send your game</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%232f7de1%22/%3E%3Crect y=%228%22 width=%2216%22 height=%228%22 rx=%223%22 fill=%22%23f2c14e%22/%3E%3C/svg%3E">
   <style>
     :root { --text: #e8ecf8; --dim: #9aa3c0; --gold: #f2c14e; }
@@ -94,7 +94,7 @@ async function unpack(p) {
     if (!window.DecompressionStream) throw new Error('This browser is too old to open a packed game. Try a computer, or a phone with a newer system.');
     return await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
-  throw new Error('This doesn\'t look like a Game Trial game.');
+  throw new Error('This doesn\'t look like an Ad Infinitum game.');
 }
 
 // ---------- opening: a link (#…) or a file → the game, as a view-only copy ----------
@@ -102,11 +102,11 @@ async function openShared(payload) {
   $('sending').hidden = true; $('opening').hidden = false;
   try {
     const json = await unpack(payload), sv = JSON.parse(json);
-    if (!sv || typeof sv.seed !== 'number' || !Array.isArray(sv.countries)) throw new Error('This doesn\'t look like a Game Trial game.');
+    if (!sv || typeof sv.seed !== 'number' || !Array.isArray(sv.countries)) throw new Error('This doesn\'t look like an Ad Infinitum game.');
     window.name = 'gtshared:' + json;                // carried to the game page in this tab (no size limit to speak of)
     location.replace('./?shared=1');
   } catch (e) {
-    const why = /too old|look like/.test(e.message) ? e.message : 'it doesn\'t look like a whole Game Trial game. Was the link or file cut short? Ask for it again.';
+    const why = /too old|look like/.test(e.message) ? e.message : 'it doesn\'t look like a whole Ad Infinitum game. Was the link or file cut short? Ask for it again.';
     $('openmsg').textContent = 'Could not open it: ' + why;
     $('openmsg').style.color = '#ff8a7a';
   }
@@ -152,10 +152,10 @@ $('share').addEventListener('click', async () => {
   try {
     if (big) {
       const f = file();
-      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Game Trial save' }); return say('Sent.'); }
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Ad Infinitum save' }); return say('Sent.'); }
       return download();                             // no share menu for files here: save it instead
     }
-    if (navigator.share) { await navigator.share({ title: 'Game Trial save', text: 'My Game Trial game:', url: link }); return say('Sent.'); }
+    if (navigator.share) { await navigator.share({ title: 'Ad Infinitum save', text: 'My Ad Infinitum game:', url: link }); return say('Sent.'); }
     await copy();
   } catch (e) { if (e && e.name !== 'AbortError') say('Sharing didn\'t work here: use Copy instead.', true); }
 });

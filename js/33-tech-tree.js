@@ -80,6 +80,7 @@ function ttState(id) {
   return researchWhy(id) ? 'locked' : 'open';
 }
 function openTechTree(sel) {
+  objCount('tree');                                // (2026-12-17) the first goals
   if (!labUiOK('research')) return labNo('Research');   // the test lab (v96)
   if (!TT.el) {
     TT.el = document.createElement('div');

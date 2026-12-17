@@ -1,4 +1,7 @@
-# Game Trial
+# Ad Infinitum (the Game Trial project)
+
+**The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name
+Game Trial.
 
 A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prototype) by yclen: a territory and economy game on a seeded disk world floating in space. Grow your domains, feed your people, research your way from the Wheel to reusable rockets, settle the Moon and Aries, and deal with AI nations that trade, ally, scheme and fight like people.
 
@@ -21,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.71**, build v138).
+stand. It was checked against the code on 2026-12-03 (game version **1.72**, build v139).
 
 **Every link**
 
@@ -44,7 +47,11 @@ stand. It was checked against the code on 2026-12-03 (game version **1.71**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Where things stand (2026-12-16, 1.71 / build v138)**
+**Where things stand (2026-12-17, 1.72 / build v139)**
+- **1.72:** the owner's answers: the name Ad Infinitum, the first goals (`js/47-objectives.js`), the step-by-step reveal,
+  "Are you an idiot?" (the simplified view), direct sailings, crater land nobody's and dear, troop bars and town rings,
+  lively towns up close, the CONTROLS panel for the first minutes. **Next:** 4 players (public / private, Co-op teams
+  of 2 picked by the host), then the design and balance tests for city zones and smoother fronts.
 - **1.71:** the first part of the owner's decisions in the Map Conquest doc: the title screen and its menu, the opening on
   every new world (skippable by a double tap), the tutorial only in ☰, first-time tips, the 📰 event log, new sound effects,
   nuclear craters, reactors on the coast, the first colony ship's scene with Shower, the Build menu's remembered section,
@@ -231,6 +238,8 @@ change was shown before and after first, in three drafts.
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
 - **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads. **New reactors must stand on the coast** (1.71: the sea cools them;
   older ones inland stay; on a world with no sea, anywhere).
+- **Crater land (1.72) belongs to no one** (yours too) and costs 4 times as much to claim after a hydrogen bomb, 7 times
+  after an atom bomb, until the crater fades.
 - **Nuclear craters (1.71):** a hydrogen bomb leaves a big blackened crater, an atom bomb a smaller greenish one that lasts
   longer; they fade from the rim inward over one to two years (a year is four seasons). Only the trees die and grow back
   (7–10 minutes after a hydrogen bomb, 20–30 after an atom bomb, sooner at the edge); gold stays; uranium only goes on a
@@ -543,10 +552,27 @@ Preview page with the rules written out: https://aycooper1-png.github.io/Game-Tr
 The 📜 button in the Command menu (beside the tutorial's 📖; hover over either on a computer to see what it does) lists every update since version 1, newest first, each with its date and a short, friendly line about what's new. Versions read big.normal.small:
 the first number for very big updates, the middle for new features, the last for small tweaks (tweaks bring no pop-up). The first time you open the game after an update, a notice says what's new; if you missed several, it names them and shows the latest (the rest are in the log).
 
+## The first goals (1.72)
+A new world starts with five goals in a small box under ⌂ and ☰. Each one opens more of the game, with a small gift
+(30 wood, 30 stone, 20 gold), and nobody starves until they're done:
+1. **Expand your land** 3 times (tap the land past your border) → the **Build** menu opens (settlements and farms).
+2. **Build 3 farms** → woodcutters and mining camps.
+3. **Build 7 woodcutters or mining camps** → every building, and research.
+4. **Look at the technologies** (Build → the research box) → the **Command** menu and diplomacy.
+5. **Expand five more times** → everything.
+The tutorial (📖 in ☰) opens everything at once. Not in older games, multiplayer or the test lab.
+
+**Opened when you need them** (1.72): the **Pressure** tab in diplomacy after your first war, **standing deals** in the trade
+screen after your first trade, **storage** buildings once a store is full, each with a "New: …" note.
+
+**Are you an idiot?** (1.72, at the bottom of ☰): **Yes** gives a simplified view: no rates, room left or per-territory
+numbers in the top bar, iron, oil and uranium only once you have some, no ⋯ More lists or ⓘ notes, the Build menu as one
+list, no weather news, no troop bars. **No** is the regular view. Warnings always stay.
+
 ## The title screen and the opening (1.71)
 The game opens on a **title screen**: your whole world with clouds, night and its towns' lights, a glowing sky and the Sun's
 glare, and a menu: **Continue**, **New game**, **New multiplayer game** (host or join) and **Continue hosting** (when your
-last game was one you hosted). Continue flies down to where you left off. A **new world** starts on the same view and goes
+last game was one you hosted). Continue flies down to where you left off. The name on it is **Ad Infinitum** (1.72). A **new world** starts on the same view and goes
 into the **opening** (out to the whole galaxy and back, with Pascal's words): it plays for every new world; **double tap**
 and **Skip** appears at the bottom right for 5 seconds. Not in multiplayer, the test lab or a game someone sent you.
 
@@ -636,3 +662,18 @@ unless the owner asks for a change.
 which starts the game), plus `peerjs.min.js` (the MIT-licensed PeerJS library, for multiplayer): no build step, so it runs
 straight from GitHub Pages. Every tuning number is in `CFG` in `js/01-config.js`. What every file is:
 [docs/files.md](docs/files.md).
+
+## Boats that leave their routes (1.72)
+Sea routes stay as they are, but when goods or troops would change boats at one or more ports on the way, a boat leaves
+its route and sails straight from the first port to the last (both territories still need a port). Everything sent
+afterwards goes the quick way; after a minute and a half with nothing to carry, the boat sails back to its own route.
+A route lends its only boat only when nothing waits on it; at most four such sailings at once.
+
+## Battles and towns up close (1.72)
+Under each troop number on the map a thin bar shows how much of that attack or raid is left (yours gold, a raid in its
+nation's colour). A town being raided gets a ring of its people, green, then yellow, then red, with "138 / 170".
+Zoom right in on any town, yours or a nation's, of any age: smoke from the chimneys, a flag in its owner's colour,
+people walking between the houses.
+
+On a computer the **CONTROLS** panel (bottom right) shows for your first five minutes; **⌨ Controls** in ☰ shows or hides
+it again.

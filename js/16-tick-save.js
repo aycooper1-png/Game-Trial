@@ -174,7 +174,7 @@ function tick(dt, global = true) {
     const starving = c.res.wheat <= 0;
     if (starving) { c.res.wheat = 0; if (c.people > c.foodCap && !WORLD) typeof tip === 'function' && tip('starve'); }
     c.cap = c.housing;
-    if (starving && c.people > c.foodCap) {        // the stores are empty: people drift down to what the fields feed
+    if (starving && c.people > c.foodCap && !objActive()) {   // (2026-12-17) nobody starves while the first goals last        // the stores are empty: people drift down to what the fields feed
       c.growth = -Math.max(0.05, (c.people - c.foodCap) * WH.starveShrink);
       c.people = Math.max(c.foodCap, c.people + c.growth * dt);
       c.hungry = true;
@@ -242,7 +242,7 @@ function tick(dt, global = true) {
   game.scorch = game.scorch.filter(sc => sc.t < 1);
   aiTimer += dt; aiFireTimer += dt; supplyTimer += dt;
   if (roadsDirty && Math.abs(game.time - roadsAt) > 1) { const t0 = performance.now(); buildRoads(); game.roadMs = Math.max(game.roadMs || 0, performance.now() - t0); }   // at most once a second
-  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); }
+  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); stepDirect(1); }
   if (aiFireTimer > 0.5) {
     aiFireTimer = 0; if (global) { aiFire(); yourMortars(); }
     for (const b of game.buildings) if (b.dmg && b.type !== 'fort') {     // damage mends slowly (fortresses need mending by soldiers), and a mending settlement holds more again
@@ -281,7 +281,7 @@ function tick(dt, global = true) {
   for (const v of game.cars) { const C2 = game.countries[v.country]; if (C2) C2.nCars++; }
   for (const L of game.links) {
     const A = countryAt(L.a), B = countryAt(L.b);
-    if (A && B && A !== B) { A.nLinks++; B.nLinks++; }
+    if (A && B && A !== B && !L.direct) { A.nLinks++; B.nLinks++; }   // (2026-12-17: not a direct sailing)
   }
   for (const L of game.links) {
     const A = countryAt(L.a), B = countryAt(L.b);
@@ -291,7 +291,7 @@ function tick(dt, global = true) {
     if (B && !B.nCars) for (const r of CARGO_RES) if (L.owe.b[r]) { L.out.b[r] += L.owe.b[r]; L.owe.b[r] = 0; }
     if (!L.req) L.req = { a: [], b: [] };
     if (!L.ships) L.ships = [];
-    if (A && B && A !== B) {
+    if (A && B && A !== B && !L.direct) {          // (2026-12-17: a direct sailing carries what is sent, it doesn't share the two ends' output)
       const fa = outputShare(A, B), fb = outputShare(B, A);
       for (const r of CARGO_RES) {
         if (r === 'wheat' || (!A.prod[r] && !B.prod[r])) continue;   // food stays home: each domain feeds itself (sites can still ask for it); nothing made at either end: nothing to share
@@ -455,7 +455,7 @@ function worldSave() {
       walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
       bridges: game.bridges.filter(br => !br.closing).map(br => [br.s, br.b, br.len, br.tiles, br.up ? 1 : 0]),
-      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {}, manual: !!game.research.manual }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], tribs: WORLD ? undefined : game.tribs || [], hidden: WORLD ? undefined : game.hidden || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, mus: WORLD ? undefined : game.mus || null, evlog: WORLD ? undefined : game.evlog || [], tips: WORLD ? undefined : game.tips || null, evNew: WORLD ? undefined : game.evNew || 0, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [], sellX: WORLD ? undefined : game.sellX || {},
+      research: { done: [...game.research.done], cur: game.research.cur, pts: game.research.pts, q: game.research.q || [], got: game.research.got || {}, head: game.research.head || {}, manual: !!game.research.manual }, raiders: WORLD ? undefined : game.raiders || [], raidNext: WORLD ? undefined : game.raidNext || 0, protect: WORLD ? undefined : game.protect || [], tribs: WORLD ? undefined : game.tribs || [], hidden: WORLD ? undefined : game.hidden || [], promises: WORLD ? undefined : { peaceWith: game.peaceWith || {}, noTradeP: game.noTradeP || {}, backoffN: game.backoffN || {} }, style: game.style || null, mus: WORLD ? undefined : game.mus || null, evlog: WORLD ? undefined : game.evlog || [], tips: WORLD ? undefined : game.tips || null, reveal: WORLD ? undefined : game.reveal || null, obj: WORLD ? undefined : game.obj || null, evNew: WORLD ? undefined : game.evNew || 0, cutState: game.cutState || null, aliens: WORLD ? undefined : alSaveObj(), noRoad: game.noRoad || [], sellX: WORLD ? undefined : game.sellX || {},
       wv: WORLD ? undefined : 1,                   // (v97: saved after water came in)
       clim: WORLD ? undefined : climSaveObj(), climMap: WORLD ? undefined : CLIM_NEW ? 1 : 0, volcMap: WORLD ? undefined : VOLC_NEW ? 1 : 0, dumbMap: WORLD ? undefined : DUMB_NEW ? 1 : 0,
       countries: game.countries.map(c => {
@@ -476,7 +476,7 @@ function worldSave() {
       shipments: game.shipments.map(S => ({ res: S.res, to: S.to, w: S.w, troops: S.troops, on: S.on, ...(S.pay ? { pay: S.pay } : {}) })),
       // (a load in a hauler's hands is saved as goods waiting with no yard: on loading it goes straight on to where it was headed)
       hubJobs: [...game.hubJobs.filter(H => !H.done).map(H => ({ c: H.c, at: H.at, res: H.res, then: H.then })), ...(mpLiveSave ? [] : game.cars.filter(inHand).map(v => ({ c: v.country, at: -1, res: v.cargo, then: v.job.type === 'impSite' ? { type: 'site', site: v.job.site, imp: true } : v.job.then })))], idleFleet: game.idleFleet || [],
-      links: game.links.map(L => ({ kind: L.kind, a: L.a, b: L.b, path: L.path, out: L.out || null, req: L.req || null, owe: L.owe || null,
+      links: game.links.map(L => ({ kind: L.kind, a: L.a, b: L.b, path: L.path, out: L.out || null, req: L.req || null, owe: L.owe || null, ...(L.direct ? { direct: 1, home: L.home, idle: L.idle || 0 } : {}),
         ships: (L.ships || []).map(V => ({ kind: V.kind, tier: V.tier, paid: V.paid, t: V.t, dir: V.dir, cargo: V.cargo || null, to: V.to ?? -1 })) })),
       cars: game.cars.map(v => ({ c: v.country, tier: v.tier, x: v.x, y: v.y, ...(v.space ? { sp: 1 } : {}), ...(v.call ? { call: { to: v.call.to, c: v.call.c, w: v.call.w || 0 } } : {}) })), fleetTarget: game.fleetTarget, tv: 2,
       space: {                                     // what's in orbit stays there; anything mid-flight comes home
@@ -550,7 +550,7 @@ function loadGame(sv) {
   });
   const RS = sv.research || {};
   if (home) game.realm = sv.realm || null;      // (1.65) the realm's events
-  if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.mus = sv.mus || (sv.time > 600 ? { start: 1 } : {}); game.evlog = sv.evlog || []; game.evNew = sv.evNew || 0; game.tips = sv.tips || (sv.evlog ? {} : { warn: 1, starve: 1, raid: 1, war: 1, fallen: 1, disaster: 1, strike: 1, thirst: 1 }); /* (2026-12-16) first-time tips: an older game has seen them all */ game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }
+  if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } raidSeq = 1 + game.raiders.reduce((a, c) => Math.max(a, c.id || 0), 0); game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.mus = sv.mus || (sv.time > 600 ? { start: 1 } : {}); game.evlog = sv.evlog || []; game.evNew = sv.evNew || 0; game.tips = sv.tips || (sv.evlog ? {} : { warn: 1, starve: 1, raid: 1, war: 1, fallen: 1, disaster: 1, strike: 1, thirst: 1 }); /* (2026-12-16) first-time tips: an older game has seen them all */ game.reveal = sv.reveal || null; game.obj = sv.obj || null; /* (2026-12-17) an older game sees everything */ game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }
   let i = 0;
   for (let k = 0; k < sv.runs.length; k += 2) {
     const v = sv.runs[k], n = sv.runs[k + 1];

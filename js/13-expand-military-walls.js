@@ -21,7 +21,8 @@ function startPush(tx, ty) {
   game.pushes.push({ id: pushId++, country: src.id, tx, ty, budget: n, start: n, work: 0, mx: null, my: null, lx: null, ly: null });
   researchDid('expand');                           // learning by doing (v89)
   game.puffs.push({ x: tx + 0.5, y: ty + 0.5, t: 0, seed: 0, ring: 'rgba(255,236,170,1)', r: 3 });   // (2026-12-16) a ring where you expand
-  typeof sfx === 'function' && sfx('expand');                      // (2026-12-16) the game's own sounds
+  typeof sfx === 'function' && sfx('expand');
+  objCount('expand');                              // (2026-12-17) the first goals                      // (2026-12-16) the game's own sounds
 }
 
 function stepPush(p, dt) {

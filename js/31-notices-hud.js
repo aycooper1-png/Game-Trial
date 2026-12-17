@@ -46,6 +46,7 @@ setInterval(noteClock, 250);
 function notify(title, body, buttons = null, onExpire = null, onClick = null, stay = false, kind = null) {
   const box = $('notes');
   if (!box) return;
+  if (SIMPLE && kind === 'weather') return;        // (2026-12-17) the simplified view: no weather news
   let look = null;                                 // "Show me" buttons only: not a question (v97)
   if (buttons && buttons.length && buttons.every(b => b.look || NOTE_LOOK.test(b.label))) { look = buttons; buttons = null; if (!kind) kind = stay ? 'warn' : 'news'; }
   if (kind === 'weather' || kind === 'warn') stay = true;   // kept among the answers, so a burst of news doesn't push them out
@@ -210,8 +211,10 @@ function updateHud() {
     const [wx, wy] = toWorld(cw / 2, ch / 2), t = tileAt(wx, wy);
     here = (owner[t] && countryAt(t)) || C;
   }
-  $('res-oil').hidden = !oilKnown();
-  $('res-uranium').hidden = !uraniumKnown();
+  $('res-oil').hidden = !oilKnown() || SIMPLE && !(tot.oil >= 1);
+  $('res-uranium').hidden = !uraniumKnown() || SIMPLE && !(tot.uranium >= 1);
+  if (!revealed('store') && ['wood', 'stone', 'iron', 'wheat', 'oil', 'uranium'].some(r => cap[r] > 0 && tot[r] >= cap[r] * 0.95)) reveal('store');   // (2026-12-17) a store has filled
+  const ironBox = document.querySelector('#topbar .res[data-r="iron"]'); if (ironBox) ironBox.hidden = SIMPLE && !(tot.iron >= 1);   // (2026-12-17) the simplified view: rarer goods only once you have some
   const space = game.research.done.has('spaceflight'), wet = worldWet(WORLD);
   $('res-water').hidden = !space;                  // v97: water shows once you can leave the home world
   for (const r of RESOURCES) {
@@ -650,3 +653,65 @@ function tip(id, extra) {
   const [title, body] = TIPS[id];
   notify(title, body + (extra ? ' ' + extra : ''), [{ label: 'Got it', act: () => {} }], null, null, false, 'tip');
 }
+
+// =====================================================================================================
+// ---------- the simplified view (2026-12-17, owner: "at the bottom of the menu, there is an option with a toggle. The
+// question is are you an idiot, if you toggle yes you will get a simplified view, if you toggle no, you will get a
+// regular view"; then "generally ok, but simplify it a bit more"; the label exactly as written). Per device. Yes hides:
+// the per-second rates, the room left, each territory's own line and what is on its way in the top bar; iron, oil and
+// uranium until you have some; the ⋯ More lists and the ⓘ notes on cards and in the Build menu; the Build menu's kinds
+// (everything in one list); weather news; the troop bars. Warnings, the red ! marks and every button you need stay.
+// =====================================================================================================
+let SIMPLE = false;
+try { SIMPLE = localStorage.getItem('gt-simple') === '1'; } catch (e) { /* private mode */ }
+function setSimple(on) {
+  SIMPLE = !!on;
+  try { localStorage.setItem('gt-simple', SIMPLE ? '1' : '0'); } catch (e) {}
+  applySimple();
+  if (typeof updateHud === 'function' && game.started) updateHud();
+  if (typeof renderBuildMenu === 'function' && buildOpen) renderBuildMenu();
+}
+function applySimple() {
+  document.body.classList.toggle('simple', SIMPLE);
+  const y = $('simple-yes'), n = $('simple-no');
+  if (y) y.classList.toggle('on', SIMPLE);
+  if (n) n.classList.toggle('on', !SIMPLE);
+}
+
+// =====================================================================================================
+// ---------- the step-by-step reveal (2026-12-17, owner: ok to "a small version: the Pressure tab after your first war,
+// standing deals after your first trade, storage after a store fills, 'New: …' tips; anything urgent always shown").
+// game.reveal holds what has been opened (saved); an older game, the test lab, a multiplayer guest and creative mode
+// see everything. Each opening says "New: …" once.
+// =====================================================================================================
+const REVEAL = {
+  war: ['New: Pressure', 'Now that you know war, the diplomacy window has a <b>Pressure</b> tab: demands, embargoes, denouncing.'],
+  trade: ['New: standing deals', 'You have traded: in the trade screen a buy can now repeat <b>every time you run low</b>.'],
+  store: ['New: storage', 'A store of yours is full: the Build menu now has <b>Storage</b> buildings (a granary, warehouses and more) to hold more.'],
+};
+function revealed(k) { return !game.reveal || navigator.webdriver && !params.has('revealtest') || !!game.reveal[k] || LAB_ID || MP.role === 'guest' || game.debug; }
+function reveal(k) {
+  if (!game.reveal || game.reveal[k]) return;
+  game.reveal[k] = 1;
+  if (game.started && REVEAL[k] && !LAB_ID) notify(REVEAL[k][0], REVEAL[k][1], null, null, null, false, 'news');
+  if (k === 'store' && buildOpen && typeof renderBuildMenu === 'function') renderBuildMenu();
+}
+
+// =====================================================================================================
+// ---------- the controls box (2026-12-17, owner: "ok" to 4c, "show the controls box once, then hide it": on a computer,
+// for the first few minutes, with "Controls" in ☰; never on phones). The box is the CONTROLS panel at the bottom right
+// of a computer's screen (#help). On a device that has never had it, it shows for CTL_BOX.secs of play, then hides for
+// good (localStorage gt-help-seen); ⌨ Controls in ☰ shows or hides it again. The minutes are the AI's.
+// =====================================================================================================
+const CTL_BOX = { secs: 300 };
+let helpSeen = false;
+try { helpSeen = localStorage.getItem('gt-help-seen') === '1'; } catch (e) { /* private mode */ }
+// from start (game.js): hidden at once on a device that has had its minutes; otherwise it goes when they're up
+function helpStart() {
+  if (LAB_ID) return;
+  if (helpSeen) { document.body.classList.add('help-off'); return; }
+  const left = Math.max(10, CTL_BOX.secs - (game.time || 0));
+  setTimeout(() => { document.body.classList.add('help-off'); try { localStorage.setItem('gt-help-seen', '1'); } catch (e) {} helpSeen = true; }, left * 1000);
+}
+// ⌨ Controls in ☰: show it again, or hide it
+function showControls() { document.body.classList.toggle('help-off'); }

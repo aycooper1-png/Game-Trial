@@ -232,8 +232,8 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game Trial · Tech tree (design preview)</title>
-<meta name="description" content="The full technology tree for the game Game Trial: what is in the game (green), designed technologies not in it yet (yellow), brainstormed ones (red), and each alien people's own tree. Plain HTML: every technology's details are in the page text, readable by any AI.">
+<title>Ad Infinitum · Tech tree (design preview)</title>
+<meta name="description" content="The full technology tree for the game Ad Infinitum: what is in the game (green), designed technologies not in it yet (yellow), brainstormed ones (red), and each alien people's own tree. Plain HTML: every technology's details are in the page text, readable by any AI.">
 <style>
   :root { --bg: #0b0f17; --card: #141b27; --line: #263247; --ink: #e8edf6; --dim: #9fb0c8; --gold: #f2c14e; --green: #7ee0a0; --blue: #8ec5ff; --red: #ff8a7a; --violet: #c9a8ff; --yel: #f5d76e; }
   * { box-sizing: border-box; }
@@ -357,7 +357,7 @@ const html = `<!DOCTYPE html>
 <body>
 <header>
   <h1>Tech tree</h1>
-  <p class="lead">Every technology of <a href="./">Game Trial</a>: what is in the game now, what has been designed for later,
+  <p class="lead">Every technology of <a href="./">Ad Infinitum</a>: what is in the game now, what has been designed for later,
   and ideas still being brainstormed. <b>Tap any technology</b> to see everything about it; tap outside the card or ✕ to close.
   Lines show what each one needs first. Each alien people has its own tree, and some have an ability tree (✦) that grows with them; the monsters have only abilities (the buttons below); the alien technologies humans
   can get also stand on the human tree, apart from the lines (dashed edge).</p>
@@ -513,7 +513,7 @@ if (unknown.length) console.log('Needs not matched to a technology (left as text
 // 3. plain text for any AI: the tree, then every technology in full
 const strip = h => h.replace(/<tr>/g, '\n').replace(/<\/t[dh]>/g, ' | ').replace(/<li>/g, '\n- ').replace(/<br\s*\/?>/g, '\n').replace(/<\/(p|h\d|div|table)>/g, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\n\s*\n+/g, '\n\n').trim();
 const nm = id => (N.get(id) || ALIEN_NODE[id].n).name;
-let md = `# Game Trial · Tech tree (text version)\n\nThe page: ${SITE}/techs.html (tap a technology to see it in full). Made by tools/render-techs.mjs from the game's own technologies (game.js), techs/data.js and techs/tree.js.\n\nStatus: [IN GAME] = in the game now (green on the page); [DESIGNED] = designed and refined, not in the game yet (yellow); [BRAINSTORM] = brainstormed, not refined (red). Every picture is linked and described in words.\n\n## The human tree\n\nBranches: ${TR.BRANCHES.map(b => b[1]).join(' · ')}.\n`;
+let md = `# Ad Infinitum · Tech tree (text version)\n\nThe page: ${SITE}/techs.html (tap a technology to see it in full). Made by tools/render-techs.mjs from the game's own technologies (game.js), techs/data.js and techs/tree.js.\n\nStatus: [IN GAME] = in the game now (green on the page); [DESIGNED] = designed and refined, not in the game yet (yellow); [BRAINSTORM] = brainstormed, not refined (red). Every picture is linked and described in words.\n\n## The human tree\n\nBranches: ${TR.BRANCHES.map(b => b[1]).join(' · ')}.\n`;
 const SM = { green: 'IN GAME', yellow: 'DESIGNED', red: 'BRAINSTORM' };
 TR.ERAS.forEach((era, e) => {
   const here = [...N.values()].filter(n => n.era === e); if (!here.length) return;

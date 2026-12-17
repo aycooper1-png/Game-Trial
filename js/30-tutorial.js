@@ -99,6 +99,7 @@ const TUT_STEPS = {
   ],
 };
 function tutStart(part = 'core', i = 0) {
+  objEnd();                                        // (2026-12-17) the tutorial shows every button: the first goals end, all open
   if (cutLater(() => tutStart(part, i))) return;
   TUT.on = true; TUT.part = part; TUT.i = i; TUT.asking = false;
   toggleBuildMenu(false); toggleCmdMenu(false, true); showBuildingCard(null);

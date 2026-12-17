@@ -84,7 +84,9 @@ function initUI() {
     else if (act === 'mute') toggleMute();
     else if (act === 'tutorial') { tutStart(); return; }
     else if (act === 'updates') { showUpdateLog(); return; }   // v105: the update log
-    else if (act === 'events') { showEventLog(); return; }     // (2026-12-16) the event log
+    else if (act === 'events') { showEventLog(); return; }
+    else if (act === 'controls') { showControls(); return; }   // (2026-12-17) the controls box
+    else if (act === 'simple-yes' || act === 'simple-no') { setSimple(act === 'simple-yes'); return; }   // (2026-12-17) the simplified view     // (2026-12-16) the event log
     else if (act === 'climate') { showForecast(); return; }
     else if (act === 'sendsave') { sendMyGame(); return; }
     else if (act === 'bomber') { toggleCmdMenu(false, true); setBombing(!bombing); }
@@ -271,7 +273,8 @@ function bmTypes() {
     if (d.keep && C && (C.res[d.keep] || 0) < (d.cost[d.keep] || 0)) continue;   // (1.64.1) short of its wood (the Moon, Aries): the one before stays
     for (const x of (Array.isArray(f) ? f : f ? [f] : [])) replaced.add(x);
   }
-  return open.filter(t => !replaced.has(t));
+  const ot = objTypes();                           // (2026-12-17) the first goals open the buildings a few at a time
+  return open.filter(t => !replaced.has(t) && (CFG.buildings[t].cat !== 'Storage' || revealed('store')) && (!ot || ot.includes(t)));   // (2026-12-17) storage once a store has filled
 }
 function bmFilterRow() {
   const row = $('bm-filter');
@@ -288,6 +291,7 @@ function bmFilterRow() {
 }
 function renderBuildMenu() {
   const C = activeCountry();
+  if (SIMPLE) bmKind = null;                       // (2026-12-17) the simplified view: one list
   $('bm-sub').textContent = C ? (domainCount() > 1 ? `Building in ${C.short}: it pays, or you can import the rest from your other territories` : `Building in ${C.short}: it pays for what you build`) : '';
   $('research-box').innerHTML = researchHtml();
   $('research-box').classList.toggle('lab-x', !labUiOK('research'));

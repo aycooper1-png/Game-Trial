@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Game Trial · The galaxy (design preview)</title>
-<meta name="description" content="Design preview for the game Game Trial: a procedurally generated galaxy of about 1,000 stars with realistic planets and moons on elliptical orbits. Not in the game yet. The rules are written out in plain text in the About section of this page.">
+<title>Ad Infinitum · The galaxy (design preview)</title>
+<meta name="description" content="Design preview for the game Ad Infinitum: a procedurally generated galaxy of about 1,000 stars with realistic planets and moons on elliptical orbits. Not in the game yet. The rules are written out in plain text in the About section of this page.">
 <style>
   html, body { margin: 0; height: 100%; background: #03050b; color: #e8edf6; font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; touch-action: none; }
   #cv { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
@@ -68,7 +68,7 @@
 <div id="about"><div class="in">
   <button id="aboutX" style="float:right">✕ Close</button>
   <h1>The galaxy: design preview</h1>
-  <p><b>Not in the game yet.</b> This page shows how the galaxy for <a href="./">Game Trial</a> could be made. Everything is generated
+  <p><b>Not in the game yet.</b> This page shows how the galaxy for <a href="./">Ad Infinitum</a> could be made. Everything is generated
   from the map's seed (this page uses seed <span id="seedNo"></span>; add <code>?seed=7</code> to the address for another galaxy), so the same seed
   always gives the same galaxy, and nothing has to be stored except what the player changes. Related pages:
   <a href="techs.html">technologies for the stars</a>, <a href="aliens.html">alien designs</a>.</p>
@@ -155,7 +155,7 @@
 <script>
 'use strict';
 // =====================================================================================================
-// Galaxy preview for Game Trial. Plain script, no libraries. Everything comes from SEED.
+// Galaxy preview for Ad Infinitum. Plain script, no libraries. Everything comes from SEED.
 // Units: star positions in light-years (ly); orbits in astronomical units (AU); the camera works in AU.
 // =====================================================================================================
 const SEED = (+new URLSearchParams(location.search).get('seed')) || 42;

@@ -152,7 +152,13 @@ const amphibious = () => game.research.done.has('electronics');
 function troopLeg(q, C, at) {
   const dest = liveCountry(q.dest), g = q.on.g;
   if (!dest || dest === C || sameLand(at, g)) return shipGoods({ side: 'P', C }, { side: 'P', C: dest || C }, {}, { a: at, b: g, troops: q.troops, on: q.on, landOnly: true });
-  const hop = routesTo(dest).get(C.id), hub = hop ? (hop.end === 'a' ? hop.L.a : hop.L.b) : -1;
+  let R = routesTo(dest);
+  if (R.get(C.id)) {                               // (2026-12-17) troop boats too: two boats or more in a row, and one may sail them straight there
+    const via = []; let id = C.id;
+    for (let h = R.get(id); h && via.length < 12; h = R.get(id)) { via.push({ a: h.L.a, b: h.L.b, end: h.end }); id = h.next.id; }
+    if (via.length >= 2) { directFor(via); R = routesTo(dest); }
+  }
+  const hop = R.get(C.id), hub = hop ? (hop.end === 'a' ? hop.L.a : hop.L.b) : -1;
   if (!hop || !sameLand(at, hub)) {                // no sea route on from here: they join the nearest garrison of this territory
     const G2 = garrisons().filter(b => countryAt(b.i) === C && sameLand(b.i, at)).sort((p, q2) => tileDist(p.i, ...tileCenter(at)) - tileDist(q2.i, ...tileCenter(at)))[0];
     notify('⚓ Troops stopped', `No sea route on from ${C.short} to ${dest.short}: link them with ports. The ${q.troops} troops join ${C.short}'s garrison.`);
@@ -467,6 +473,7 @@ function finishSite(b) {
   if (owner[b.i]) researchDid(S.type);            // learning by doing (v89): a new farm, port, camp... teaches your scholars
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `${CFG.buildings[S.type].name} finished`, '#7bd389');
   if (owner[b.i]) typeof sfx === 'function' && sfx('built', b.i % W + 0.5, ((b.i / W) | 0) + 0.5);
+  if (owner[b.i]) objCount(S.type === 'farm' ? 'farm' : S.type === 'cabin' || S.type === 'camp' ? 'collect' : 'other');   // (2026-12-17) the first goals
   recomputeBuildings();
 }
 function cancelSite(b) {
@@ -650,7 +657,7 @@ function sendBy(D, C, i, res, imp) {
   }
   const q = { dest: C.id, site: i, res: { ...res } };
   if (imp) q.imp = true;
-  if (way && way.via) q.via = way.via.map(h => ({ ...h }));
+  if (way && way.via) { q.via = way.via.map(h => ({ ...h })); directFor(way.via); }   // (2026-12-17) a boat may leave its route to sail straight there next time
   sendConsignment(D, q);
 }
 // ---------- importing for something you hire or buy (troops at a base or fort, a hauler at a settlement) ----------
@@ -794,4 +801,69 @@ function tryBuild(i, type) {
   if (Object.keys(short).length) toast(`${def.name} under construction in ${C.short}: waiting for ${Object.entries(short).map(([r, n]) => `${Math.ceil(n)} ${r}`).join(', ')} from your other territories`);
   else startDelivery(b);
   return true;
+}
+
+// =====================================================================================================
+// ---------- (2026-12-17, owner: "any ship can sail from any port to any port"; then "keep routes, but boats can leave
+// when needed", troop boats too, and both territories still need a port) boats that leave their routes. When goods (or
+// troops) for a territory would change boats at one or more ports on the way, a boat leaves its route and sails
+// straight from the first port to the last: a direct sailing (a link with `direct: true`, its boat's own route in
+// `home`). Everything sent afterwards goes the quick way. When it has carried nothing for DIRECT.idle seconds, the
+// boat sails back to its own route and the direct sailing ends. A route lends its only boat only when nothing waits
+// on it; at most DIRECT.max at once on a world. Numbers are the AI's.
+// =====================================================================================================
+const DIRECT = { idle: 90, max: 4 };
+// a sea consignment's way (bestWay's `via`): two or more boats in a row means a direct sailing would save the changes
+function directFor(via) {
+  if (!via || via.length < 2) return;
+  for (const h of via) { const L = linkByEnds(h.a, h.b); if (!L || L.kind !== 'sea') return; }
+  const f = via[0], l = via[via.length - 1];
+  directSail(f.end === 'a' ? f.a : f.b, l.end === 'a' ? l.b : l.a);
+}
+const isWaiting = L => boxSum(L.out.a) + boxSum(L.out.b) + boxSum(L.owe.a) + boxSum(L.owe.b) + L.req.a.length + L.req.b.length > 0.5;
+const boatFree = V => !V.cargo && !(V.transit > 0) && !(V.dwell > 0);
+// a direct sailing from port p1 to port p2, if a boat can be spared for it
+function directSail(p1, p2) {
+  if (linkByEnds(p1, p2) || linkByEnds(p2, p1)) return;
+  const A = countryAt(p1), B = countryAt(p2);
+  if (!A || !B || A === B || !buildingAt(p1) || !buildingAt(p2)) return;
+  if (game.links.filter(L => L.direct).length >= DIRECT.max) return;
+  const r = seaPath(p1, [p2]);
+  if (!r || r.to !== p2) return;
+  // a boat: from a route at this port (one of several, or its only one when nothing waits there), else one that can be spared elsewhere
+  const at = game.links.filter(L => L.kind === 'sea' && !L.direct && (L.a === p1 || L.b === p1) && countryAt(L.a) && countryAt(L.b));
+  let home = null, V = null, secs = 0;
+  for (const L of at) { const v = L.ships.find(boatFree); if (v && (L.ships.length >= 2 || !isWaiting(L))) { home = L; V = v; break; } }
+  if (!V) {
+    const donors = game.links.filter(L => L.kind === 'sea' && !L.direct && countryAt(L.a) && countryAt(L.b) && L.ships.filter(x => !(x.transit > 0)).length >= 2 && L.ships.some(boatFree));
+    if (!donors.length) return;
+    home = donors[0]; V = home.ships.find(boatFree);
+    const [vx, vy] = vehiclePos(home, V), [hx, hy] = tileCenter(p1);
+    secs = Math.max(3, Math.hypot(vx - hx, vy - hy) / Math.max(1, FLEET.boat.tiers[Math.max(0, V.tier)].speed));
+  }
+  home.ships = home.ships.filter(x => x !== V);
+  V.t = 0; V.dir = 1; V.cargo = undefined; V.to = -1; V.transit = secs; V.dwell = 0; V.held = 0;
+  game.links.push({ kind: 'sea', a: p1, b: p2, path: r.path, req: { a: [], b: [] }, out: { a: emptyBox(), b: emptyBox() }, owe: { a: emptyBox(), b: emptyBox() },
+    ships: [V], direct: true, home: [home.a, home.b], idle: 0 });
+  graphVer++;
+  floatText(p1 % W + 0.5, ((p1 / W) | 0) - 1, `A boat sails straight for ${B.short}`, '#9fd0ff');
+}
+// every second: a direct sailing that has carried nothing for a while ends, and its boat goes home
+function stepDirect(dt) {
+  for (const L of game.links.slice()) {
+    if (!L.direct) continue;
+    const busy = isWaiting(L) || L.ships.some(V => V.cargo && boxSum(V.cargo) > 0.5 || (V.cargo && V.cargo.req && V.cargo.req.length));
+    L.idle = busy ? 0 : (L.idle || 0) + dt;
+    if (L.idle < DIRECT.idle || L.ships.some(V => !boatFree(V))) continue;
+    const home = (L.home && linkByEnds(L.home[0], L.home[1])) || game.links.find(X => X.kind === 'sea' && !X.direct && (X.a === L.a || X.b === L.a || X.a === L.b || X.b === L.b));
+    if (home) for (const V of L.ships) {
+      const end = V.t <= 0 ? L.a : L.b, atA = home.a === end || home.b !== end && Math.hypot(home.a % W - end % W, ((home.a / W) | 0) - ((end / W) | 0)) < Math.hypot(home.b % W - end % W, ((home.b / W) | 0) - ((end / W) | 0));
+      const to = atA ? home.a : home.b, secs = Math.max(3, Math.hypot(to % W - end % W, ((to / W) | 0) - ((end / W) | 0)) / Math.max(1, FLEET.boat.tiers[Math.max(0, V.tier)].speed));
+      V.t = atA ? 0 : home.path.length - 1; V.dir = atA ? 1 : -1; V.cargo = undefined; V.to = -1; V.transit = secs; V.dwell = 0;
+      home.ships.push(V);
+    }
+    else if (L.ships.length) continue;             // nowhere for the boat to go back to: the sailing stays
+    game.links = game.links.filter(X => X !== L);
+    graphVer++;
+  }
 }

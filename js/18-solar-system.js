@@ -986,6 +986,8 @@ function drawTroops(z) {
     at.mx += (at.lx - at.mx) * 0.15; at.my += (at.ly - at.my) * 0.15;
     const [sx, sy] = toScreen(at.mx, at.my);
     badge(sx, sy, at.units, { size: 13, bg: 'rgba(40,24,10,0.92)', icon: helm });
+    at.peak = Math.max(at.peak || 0, at.units + (at.coming || 0));
+    troopBar(sx, sy + 14, at.units / at.peak, '#f2c14e', z);   // (2026-12-17) what is left of it
   }
   // your cars, at the tier each is working at, with what they carry up close
   if (z < SEEN_FROM.car) return;
@@ -1208,7 +1210,7 @@ function render0() {
     drawDepositsDetail(x0, y0, x1, y1, z);
     for (const b of game.buildings) {
       const x = b.i % W, y = (b.i / W) | 0;
-      if (b.type === 'settlement' && x >= x0 - 9 && x <= x1 + 9 && y >= y0 - 9 && y <= y1 + 9) { drawSettlementDetail(b, z); if (WORLD && !terraOf().done) drawDome(b, z); }
+      if (b.type === 'settlement' && x >= x0 - 9 && x <= x1 + 9 && y >= y0 - 9 && y <= y1 + 9) { drawSettlementDetail(b, z); if (z >= TOWN_LIFE.zoom) townLife(b, z); if (WORLD && !terraOf().done) drawDome(b, z); }
     }
     for (const b of game.buildings) {
       const x = b.i % W, y = (b.i / W) | 0;
@@ -1285,6 +1287,7 @@ function render0() {
     const label = `${Math.ceil(p.budget)}`;
     const w = pill(sx, sy, label, { fg: '#f2c14e', border: '#f2c14e', size: 13, bold: 800, dot: '#141a25' });
     if (SPR.person.complete) ctx.drawImage(SPR.person, sx - w / 2 + 3, sy - 9, 18, 18);
+    troopBar(sx, sy + 14, p.budget / Math.max(1, p.start || p.budget), '#f2c14e', z);   // (2026-12-17) what is left of it
   }
 
   // a nation's soldiers pushing into your land: the number left, at the advancing edge
@@ -1296,6 +1299,8 @@ function render0() {
     const w = pill(sx, sy, `  ${Math.ceil(r.budget)}`, { fg: '#fff', bg: 'rgba(60,16,16,0.92)', border: n.hex, size: 13, bold: 800, dot: n.hex });
     const hm = RAS[unitStats(n.R).helm];
     if (hm) ctx.drawImage(hm[1], sx - w / 2 + 2, sy - 11, 21, 21);
+    troopBar(sx, sy + 14, r.budget / Math.max(1, r.start || r.budget), n.hex, z);   // (2026-12-17) in the raider's own colour
+    townRing(r, z);
   }
 
   // expeditions
@@ -1394,6 +1399,44 @@ function drawSettlementDetail(b, z) {
   for (const h of sprawlOf(b)) drawSprite(ageSpriteFor(b, HK[h.type], h.type), h.x + 0.5, h.y + 0.5, z * (h.type === 'house' ? 1.2 : 1.0));
   if (b.rk) drawSprite(rkTowerSprite(b), x + 0.5, y + 0.1, z * (2.6 + lvl * 0.35));   // (1.67) the rocket that founded it, as its tower
   else drawSprite(ageSpriteFor(b, 'c' + lvl, 'settle' + (lvl + 1)), x + 0.5, y + 0.3, z * (2.5 + lvl * 0.35));
+}
+// (2026-12-17, owner: a livelier settlement "on all versions of settlements… it will only show up when you are zoomed in
+// very closely") smoke from the chimneys, a flag in its owner's colour, people walking between the houses. Every
+// settlement of every age, yours and the nations'; only from TOWN_LIFE.zoom in, so it costs nothing further out. The
+// zoom, the counts and the look are the AI's.
+const TOWN_LIFE = { zoom: 20, people: [3, 5, 7, 9], smoke: [2, 3, 4, 5] };
+function townLife(b, z) {
+  if (isRuin(b)) return;
+  const [cx, cy] = toScreen(...tileCenter(b.i));
+  if (cx < -z * 8 || cy < -z * 8 || cx > cw + z * 8 || cy > ch + z * 8) return;
+  const T = performance.now() / 1000, lvl = settlementLevel(b), hs = sprawlOf(b), seed = b.i % 997;
+  const n = aiOf[b.i] ? game.nations[aiOf[b.i] - 1] : null, col = n ? n.hex : OWN_HEX;
+  // smoke: soft grey puffs rising and drifting from a few chimneys
+  for (let k = 0; k < Math.min(TOWN_LIFE.smoke[lvl] || 2, hs.length); k++) {
+    const h = hs[(k * 7 + seed) % hs.length], [hx, hy] = toScreen(h.x + 0.5, h.y + 0.5);
+    for (let j = 0; j < 3; j++) {
+      const f = ((T * 0.35 + j / 3 + k * 0.17 + seed * 0.01) % 1), r = z * (0.12 + f * 0.28);
+      ctx.fillStyle = `rgba(215,215,220,${0.45 * (1 - f)})`;
+      ctx.beginPath(); ctx.arc(hx + z * (0.15 + f * 0.5 + Math.sin(T + j) * 0.05), hy - z * (0.45 + f * 1.3), r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // the flag: a pole beside the town's heart, the cloth waving
+  const fx = cx + z * (1.1 + lvl * 0.15), fy = cy - z * 0.2, ph = z * (1.6 + lvl * 0.2), fw = z * 0.75, fh = z * 0.45;
+  ctx.strokeStyle = '#3b3128'; ctx.lineWidth = Math.max(1, z * 0.06); ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx, fy - ph); ctx.stroke();
+  ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(fx, fy - ph);
+  for (let s = 0; s <= 6; s++) ctx.lineTo(fx + fw * s / 6, fy - ph + Math.sin(T * 4 + s * 0.9) * fh * 0.12 * s / 6);
+  for (let s = 6; s >= 0; s--) ctx.lineTo(fx + fw * s / 6, fy - ph + fh + Math.sin(T * 4 + s * 0.9) * fh * 0.12 * s / 6);
+  ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
+  // people: little figures walking to and fro between the heart and the houses
+  const np = Math.min(TOWN_LIFE.people[lvl] || 3, hs.length + 2);
+  for (let k = 0; k < np; k++) {
+    const h = hs.length ? hs[(k * 5 + seed) % hs.length] : { x: b.i % W + 1, y: ((b.i / W) | 0) + 1 };
+    const [hx, hy] = toScreen(h.x + 0.5, h.y + 0.9), sp = 0.08 + (k % 3) * 0.03, f = (Math.sin(T * sp * 6 + k * 2.1 + seed) + 1) / 2;
+    const px = cx + (hx - cx) * f, py = cy + z * 0.6 + (hy - cy - z * 0.6) * f, step = Math.sin(T * 9 + k) * z * 0.03;
+    ctx.fillStyle = ['#c0533c', '#3d6fa8', '#5e8a3c', '#b08a3a', '#7a4f9a'][(k + seed) % 5];
+    ctx.fillRect(px - z * 0.07, py - z * 0.32 + step, z * 0.14, z * 0.22);
+    ctx.fillStyle = '#e8c9a6'; ctx.beginPath(); ctx.arc(px, py - z * 0.38 + step, z * 0.07, 0, Math.PI * 2); ctx.fill();
+  }
 }
 // Zoomed out, a settlement is drawn as what it is: a cluster of little coloured blocks, one per house, in the same
 // spots as its houses up close. Red roofs for houses, blue for apartments, pale grey for city blocks, and a bright
@@ -1537,6 +1580,28 @@ function drawVehicle(e, z) {
 }
 
 // country names written across their territory when you're zoomed out (hidden up close, where you see the details)
+// (2026-12-17, owner approved the mockup) troop numbers on the fronts: a thin bar under each number that empties as the
+// troops are used up (yours gold, a raid in its nation's own colour, never plain red, so it shows on a red outline);
+// hidden when zoomed far out
+function troopBar(sx, sy, f, col, z) {
+  if (z < 0.8 || !(f >= 0) || SIMPLE) return;
+  const w = 44;
+  ctx.fillStyle = 'rgba(10,14,24,0.85)'; ctx.fillRect(sx - w / 2 - 1.5, sy - 1.5, w + 3, 7);
+  ctx.fillStyle = col; ctx.fillRect(sx - w / 2, sy, w * Math.min(1, f), 4);
+}
+// a town under attack: a ring of its territory's people (how full it is: green, then yellow, then red) and "138 / 170"
+function townRing(r, z) {
+  if (z < 0.8 || r.tx == null) return;
+  const t = idx(Math.floor(r.tx), Math.floor(r.ty)), C = countryAt(t);
+  if (!C) return;
+  const S = nearestSettlement(C, r.tx, r.ty);
+  if (!S) return;
+  const [tx, ty] = toScreen(S.i % W + 0.5, ((S.i / W) | 0) + 0.5), f = Math.max(0, Math.min(1, C.people / Math.max(1, C.cap))), R = Math.max(14, z * 2.2);
+  ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(10,14,24,0.75)'; ctx.beginPath(); ctx.arc(tx, ty, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 4; ctx.strokeStyle = f > 0.5 ? '#7bd389' : f > 0.25 ? '#f2c14e' : '#ff6b5b';
+  ctx.beginPath(); ctx.arc(tx, ty, R, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * f); ctx.stroke();
+  pill(tx, ty - R - 10, `${Math.round(C.people)} / ${Math.round(C.cap)}`, { size: 10.5, fg: '#fff' });
+}
 function drawCountryLabels(z) {
   if (z < 0.15 || CUT.on && (CUT.id === 'title' || CUT.id === 'intro')) return;   // (2026-12-16) the title and the opening show the world bare
   const under = (people, sx, sy, size, color, units) => {   // the population, in smaller type under the name, and troops in green below it

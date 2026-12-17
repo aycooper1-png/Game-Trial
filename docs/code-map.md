@@ -1229,3 +1229,34 @@ server of your own, see `tests/r17mp.mjs`).
   (keeping its room) and `.capn`.
 - **Names that grow, co-op guest**: `mpApplyRest` compares `MP.titles` and shows "X is now Y!".
 - **The menu buttons on the left**: `#mapnav` and `#gmenu` (`style.css`), `#mapnav` under open panels (`z-index` 5).
+
+## The owner's answers (1.72)
+- **The name:** "Ad Infinitum" on the title (`titleArt`), the page's `<title>`, save.html, the design pages (and their
+  tools' templates in `tools/render-*.mjs`). Code headers keep "Game Trial" (`tools/code-index.mjs` reads them).
+- **The first goals** (`js/47-objectives.js`): `OBJ_STEPS` (expand 3, farm 3, collect 7 woodcutters `cabin` or mining camps
+  `camp`, tree 1, expand2 5), `OBJ_GIFT`, `game.obj` `{ k, c }` (saved), `objActive`, `objStep`, `objBegin` (from `start`
+  for a new world; not lab, multiplayer, creative, or Playwright unless `?objtest`), `objCount(kind)` (from `startPush`,
+  `finishSite`, `openTechTree`), `objDone`, `objEnd` (from `tutStart`), `objApply` (body classes `obj-nobuild`,
+  `obj-nores`, `obj-nocmd`; `#objbox` placed under `#mapnav`), `objTypes()` (used by `bmTypes`). `openDiplomacy` waits for
+  goal 4; starving is skipped while `objActive()`.
+- **The step-by-step reveal** (`js/31-notices-hud.js`): `REVEAL`, `revealed(k)` (true for an older game with no
+  `game.reveal`, the lab, the guest, creative mode, Playwright unless `?revealtest`), `reveal(k)` ("New: …" once).
+  `game.reveal` (saved; `{}` for a new world, set in `start`). Used by the diplomacy tabs, the trade screen's "How often"
+  row, `bmTypes` (the Storage kind); triggered by `setWar`, `doTrade`, `updateHud` (wood, stone, iron, wheat, oil or uranium
+  at 95% of its room).
+- **The simplified view:** `SIMPLE` (`localStorage` `gt-simple`), `setSimple`, `applySimple` (`body.simple`), the switch
+  `.gm-simple` at the bottom of `#gmenu` (`simple-yes` / `simple-no`); hides with CSS (rates, `.capn`, `.terrn`,
+  `.incoming`, ⋯ More, ⓘ, `#bm-filter`), and in code iron / oil / uranium boxes until owned, weather news (`notify`),
+  `troopBar`; `renderBuildMenu` keeps `bmKind` null.
+- **Direct sailings** (`js/10-logistics-imports.js`, end): `DIRECT` (idle 90, max 4), `directFor(via)` (from `sendBy` and
+  `troopLeg`), `directSail(p1, p2)` (a link `{ direct: true, home: [a, b], idle }` with a boat from a route at p1, or one
+  spared elsewhere, `V.transit`), `stepDirect(dt)` (every second with `shareNeeds`; the boat goes home by `transit`).
+  Direct links don't share the ends' output (the step in `js/16`) nor count in `nLinks`; saved with `direct`, `home`,
+  `idle`; their path is not drawn as a route (only the boat).
+- **Crater land:** `craterFree(i)` (in `nukeScar`, `js/29`), `CRATER_CLAIM`, `craterClaim(i)` (in `tileCost`, `js/04`).
+- **Troop bars and town rings** (`js/18-solar-system.js`): `troopBar(sx, sy, f, col, z)` under pushes (`p.start`), raids
+  (`r.start`, the nation's `hex`) and attacks (`at.peak`); `townRing(r, z)` round the settlement a raid aims at.
+- **Towns up close:** `TOWN_LIFE` (zoom 20), `townLife(b, z)` after `drawSettlementDetail` (smoke, a flag in `OWN_HEX`
+  or the nation's `hex`, walking people; animated by `performance.now()`).
+- **The controls box:** the CONTROLS panel `#help`; `CTL_BOX`, `helpStart()` (from `start`), `showControls()` (toggle,
+  from ⌨ Controls `#ctl-btn.pc-only` in `#gmenu`), `body.help-off`, `localStorage` `gt-help-seen`.

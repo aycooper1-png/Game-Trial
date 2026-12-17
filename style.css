@@ -1114,3 +1114,29 @@ body.titling > #modal { z-index: 100003; }
 /* the opening's Skip, after a double tap: bottom right, it fades after 5 s */
 #cut-skip { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); z-index: 100004; padding: 10px 18px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity 0.6s; visibility: visible !important; }
 #cut-skip.show { opacity: 1; pointer-events: auto; }
+
+/* (2026-12-17) the simplified view ("Are you an idiot?" at the bottom of the ☰ menu) */
+#gmenu .gm-simple { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 14px; }
+#gmenu .gm-yn { display: inline-flex; border-radius: 9px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.2); }
+#gmenu .gm-yn button { padding: 6px 14px; background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer; }
+#gmenu .gm-yn button.on { background: #f2c14e; color: #141a25; font-weight: 700; }
+body.simple #topbar .res .rate { visibility: hidden; }
+body.simple #topbar .capn, body.simple #topbar .terrn, body.simple #topbar .incoming { display: none; }
+body.simple .bc-tool[aria-label="More"], body.simple .bm-i, body.simple #bm-filter { display: none !important; }
+
+/* (2026-12-17) the controls box (the CONTROLS panel on a computer): shown for the first minutes, then hidden; ⌨ Controls in ☰ brings it back */
+.pc-only { display: none; }
+@media (hover: hover) and (pointer: fine) { .pc-only { display: inline-block; } }
+body.help-off #help { visibility: hidden; }
+
+/* (2026-12-17) the first goals: the box at the top left, and what stays closed until they're met */
+body.obj-nobuild #btn-build, body.obj-nocmd #btn-cmd { visibility: hidden; }
+body.obj-nores #research-box, body.obj-nores #btn-build .rsmall { visibility: hidden; }
+#objbox { position: fixed; left: 10px; top: 148px; z-index: 4; width: 240px; padding: 9px 11px; font-size: 13px; transition: opacity 0.8s, transform 0.8s; }
+#objbox.done { opacity: 0; transform: translateY(-8px); }
+#objbox .ob-h { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #aab4c4; }
+#objbox .ob-t { font-weight: 700; margin: 3px 0 5px; }
+#objbox .ob-t b { color: #f2c14e; }
+#objbox .ob-bar { height: 5px; background: rgba(255, 255, 255, 0.1); border-radius: 3px; overflow: hidden; }
+#objbox .ob-bar i { display: block; height: 100%; background: #f2c14e; transition: width 0.4s; }
+#objbox .ob-how { margin-top: 5px; font-size: 12px; color: #cfd7e3; }

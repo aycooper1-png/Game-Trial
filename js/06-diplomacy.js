@@ -43,7 +43,7 @@ function callOff(n) {
 function setWar(a, b, on) {
   if (on && !MODE().war && !warByYou) return;     // peaceful: nobody goes to war but you (1.65.2, owner), and those who join yours
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
-    if (on && !was) { warBegins(n); pocketAll = true; if (!warByYou) typeof tip === 'function' && tip('war'); typeof sfx === 'function' && sfx('war'); typeof evLog === 'function' && evLog('⚔', `War with ${n.full}`, ...evAt(n)); }   // (1.62.1: a new war with you: old pockets of its land count again)
+    if (on && !was) { warBegins(n); pocketAll = true; typeof reveal === 'function' && reveal('war'); if (!warByYou) typeof tip === 'function' && tip('war'); typeof sfx === 'function' && sfx('war'); typeof evLog === 'function' && evLog('⚔', `War with ${n.full}`, ...evAt(n)); }   // (1.62.1: a new war with you: old pockets of its land count again)
     if (!on) { game.raids = game.raids.filter(r => r.n !== n.id); if (was) { typeof evLog === 'function' && evLog('🕊', `Peace with ${n.full}`, ...evAt(n)); typeof musCue === 'function' && musCue('warEnd'); realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
   if (on && !game.dip.wars.has(opKey(a, b))) pocketAll = true;   // (1.62.1) a new war: look for old pockets between them
   if (!on && game.dip.wars.has(opKey(a, b))) pocketPeace(a + 1, b + 1);   // (1.63) the peace hands over the pockets the war cut off
@@ -385,6 +385,7 @@ function dumbCard(n, tx = null, ty = null) {
     [{ label: 'Attack', cls: 'danger', act: () => askAttack(n, at[0], at[1]) }, { label: 'Close', act: () => {} }]);
 }
 function openDiplomacy(n, tx = null, ty = null) {
+  if (objStep() < 4) { toast('Diplomacy opens with your goals: see the box at the top left'); return; }   // (2026-12-17) the first goals
   if (n && n.dumb) return dumbCard(n, tx, ty);
   if (!labUiOK('diplo') && !(n && n.hostile && labCmdOK('attack'))) return labNo('Diplomacy');   // the test lab (v96)
   engage(n);
@@ -523,8 +524,8 @@ function renderDiplomacy() {
     ${agreed ? `<div class="dp-chips agreed">${agreed}</div>` : ''}
     ${(n.replies || []).length ? `<div class="lbl">THEIR RECENT ANSWERS</div><div class="dp-replies">${n.replies.map(x => `<div><span class="${x.ok === 'yes' ? 'g' : x.ok === 'no' ? 'r' : 'a'}">${x.ok === 'yes' ? '✓' : x.ok === 'no' ? '✕' : '↔'}</span> ${x.label}: ${x.why} <span class="d">→ ${x.then}</span></div>`).join('')}</div>` : ''}
     ${dipMoreHtml(n, 'info')}
-    ${n.hostile ? '' : `<div class="dp-tabs" role="tablist">${['talk', 'deals', 'pressure'].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" role="tab">${{ talk: 'Talk', deals: 'Deals', pressure: 'Pressure' }[k]}${k !== 'talk' ? ` <em>${count(k)}</em>` : ''}</button>`).join('')}</div>`}
-    <div class="dp-pane">${panes[tab] || panes.talk}</div>`;
+    ${n.hostile ? '' : `<div class="dp-tabs" role="tablist">${['talk', 'deals', ...(revealed('war') ? ['pressure'] : [])].map(k => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}" role="tab">${{ talk: 'Talk', deals: 'Deals', pressure: 'Pressure' }[k]}${k !== 'talk' ? ` <em>${count(k)}</em>` : ''}</button>`).join('')}</div>`}
+    <div class="dp-pane">${(tab !== 'pressure' || revealed('war')) && panes[tab] || panes.talk}</div>`;
   $('diplo').querySelectorAll('button[data-tab]').forEach(el => el.onclick = () => { dipTab = el.dataset.tab; renderDiplomacy(); });
   $('diplo').querySelectorAll('button[data-end]').forEach(el => el.onclick = e => { e.stopPropagation(); askEndTreaty(n, el.dataset.end); });
   $('dp-close').onclick = closeDiplomacy;

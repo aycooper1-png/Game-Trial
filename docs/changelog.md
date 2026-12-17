@@ -4,6 +4,19 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.72 (v139, 2026-12-17): Ad Infinitum
+- The game has a name: **Ad Infinitum**.
+- A new world starts with five goals (expand, farms, woodcutters and mining camps, the technologies, expand again): each
+  one opens more of the game, with a small gift; nobody starves until they're done. The tutorial in ☰ opens everything.
+- Some things open when you first need them: the Pressure tab after your first war, standing deals after your first
+  trade, storage buildings once a store is full.
+- "Are you an idiot?" at the bottom of the ☰ menu: Yes gives a simplified view.
+- Boats leave their routes when needed and sail straight to where goods or troops are going.
+- Nuclear craters belong to no one and are hard to claim (harder after an atom bomb).
+- Bars under the troop numbers show what's left of each attack; a town under attack shows a ring of its people.
+- Zoom right in: towns have smoke, a flag and people walking about.
+- On a computer the CONTROLS panel shows for your first minutes; ⌨ Controls in ☰ brings it back.
+
 ## 1.71 (v138, 2026-12-16): a title screen, sounds, tips and nuclear craters
 - The game opens on a title screen: your whole world with clouds, night lights and a glowing sky, and a menu (Continue,
   New game, New multiplayer game, Continue hosting).

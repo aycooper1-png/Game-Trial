@@ -86,6 +86,10 @@ function start() {
   if (ld) ld.remove();
   try { saneCamera(); } catch (e) { console.error(e); }   // a saved camera looking at empty space: back over your land
   setTimeout(checkFresh, 3000);                    // a phone still running an older copy of the game picks up the new one
+  if (!game.reveal && (!RESUME || noSave) && !LAB_ID && !MP.role) game.reveal = {};   // (2026-12-17) a new world: some things open step by step
+  if ((!RESUME || noSave) && !game.obj) objBegin(); else objApply();   // (2026-12-17) the first goals of a new world
+  helpStart();                                     // (2026-12-17) the controls box: the first minutes only
+  applySimple();                                   // (2026-12-17) the simplified view, if this device chose it
   titleNoteHost();                                 // (2026-12-16) the title offers to go on hosting the last game you hosted
   let freshNow = false; try { freshNow = sessionStorage.getItem('gt-fresh-now') === '1'; } catch (e) { /* private mode */ }
   if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world

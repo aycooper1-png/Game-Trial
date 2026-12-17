@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.72', '2026-12-17', 'Welcome to Ad Infinitum! First goals that open the game step by step, boats that sail straight where they\'re needed, towns bustling up close, battle bars, healing craters and a very honest simple mode.', 139],
   ['1.71', '2026-12-16', 'Roll out the red carpet: a gleaming title screen, an opening for every new world, brand-new sounds, a news log, handy first-time tips, and nuclear craters that slowly heal.', 138],
   ['1.70.1', '2026-12-16', 'The royal composers join the band: now and then a brand-new piece, never heard before, slips in between the songs.', 137],
   ['1.70', '2026-12-16', 'Your realm has a real soundtrack now: nineteen songs, from a stone-carved chant at the dawn of the world to Viking war cries and battles among the stars. Tap 🔇 in the ☰ menu.', 136],
