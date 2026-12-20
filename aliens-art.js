@@ -2439,15 +2439,15 @@ Object.assign(PIC, {
     return P(() => {
       // a Vel'Shari from above: the eyed tail fanned behind, four thin legs, two arms, the curved neck, the crest
       const trader = (armour) => `${shd(3, 4, 16, 6, 0.45)}
-        ${rep(7, k => { const a = 2.4 + k * 0.25; return `<path d="M-6 0L${f1(-6 + Math.cos(a) * 16)} ${f1(Math.sin(a) * 16)}" stroke="#3a1a5a" stroke-width="2.6" stroke-linecap="round"/><circle cx="${f1(-6 + Math.cos(a) * 15)}" cy="${f1(Math.sin(a) * 15)}" r="1.6" fill="#f2c14e"/><circle cx="${f1(-6 + Math.cos(a) * 15)}" cy="${f1(Math.sin(a) * 15)}" r="0.7" fill="#2a6adf"/>`; })}
+        ${rep(7, k => { const a = 2.51 + k * 0.21; return `<path d="M-6 0L${f1(-6 + Math.cos(a) * (20-Math.abs(k-3)*2))} ${f1(Math.sin(a) * 16)}" stroke="${k%2?"#362065":"#19548a"}" stroke-width="2.6" stroke-linecap="round"/><circle cx="${f1(-6 + Math.cos(a) * (19-Math.abs(k-3)*2))}" cy="${f1(Math.sin(a) * 15)}" r="1.6" fill="#f2c14e"/><circle cx="${f1(-6 + Math.cos(a) * (19-Math.abs(k-3)*2))}" cy="${f1(Math.sin(a) * 15)}" r="0.7" fill="#2a6adf"/>`; })}
         ${[[-3, -1], [-1, 1], [2, -1], [4, 1]].map(([x, s]) => `<path d="M${x} 0q1 ${s * 6} ${s * 1} ${s * 10}" stroke="#4a2a7a" stroke-width="1" fill="none"/>`).join('')}
         <ellipse rx="8" ry="4.6" fill="${rgu([[0, '#b78ae6'], [0.5, '#6a3aa6'], [1, '#2a1048']], -2, -2, 10)}" filter="${M.flesh(6)}"/>
         <path d="M-4 -2q4 -1.6 8 0M-4 1q4 1.4 8 0" stroke="#7fd0ff" stroke-width="0.5" fill="none" opacity="0.7"/>
-        ${armour ? `<path d="M-6 -3.6h11l2 3.6l-2 3.6h-11z" fill="${lgu([[0, '#fff2b8'], [0.5, '#d4af37'], [1, '#6a4a10']], 0, -4, 0, 4)}" filter="${M.metal(7)}" opacity="0.95"/><path d="M-6 0h13" stroke="#6a4a10" stroke-width="0.5"/>` : ''}
+        ${armour ? `<path d="M-7 -4L2 -6 7 0 2 6 -7 4 -4 0Z" fill="${lgu([[0, '#fff2b8'], [0.5, '#d4af37'], [1, '#6a4a10']], 0, -4, 0, 4)}" filter="${M.metal(7)}" opacity="0.95"/><path d="M-6 0h13" stroke="#6a4a10" stroke-width="0.5"/>` : ''}
         <path d="M5 -3q5 -6 8 -3M5 3q5 6 8 3" stroke="#6a3aa6" stroke-width="1.4" fill="none" stroke-linecap="round"/>
-        <path d="M6 0q6 -4 11 -1" stroke="#6a3aa6" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <ellipse cx="18" cy="-1" rx="2.8" ry="2.2" fill="#8a5ac8"/><path d="M20.4 -1.6l3 1l-3 0.8z" fill="#f2c14e"/>
-        ${rep(5, k => `<path d="M17 ${-2 + k}l-${6 + k}  ${-2 + k * 1}" stroke="${k % 2 ? '#f2c14e' : '#e0402a'}" stroke-width="0.9" stroke-linecap="round"/>`)}
+        <path d="M5 0C10 -9 13 1 18 -1" stroke="#6a3aa6" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <ellipse cx="18" cy="-1" rx="2.8" ry="2.2" fill="#8a5ac8"/><path d="M20 -2Q26 -3 25 1L23 0L20 1Z" fill="#f2c14e"/>
+        ${rep(5, k => `<path d="M17 ${-2 + k}q-4 -4 -${6+k} ${-7+k*1.65}" stroke="${k % 2 ? '#f2c14e' : '#e0402a'}" stroke-width="0.9" stroke-linecap="round"/>`)}
         ${armour ? `<path d="M10 4L26 -9" stroke="#3a2a10" stroke-width="1.1"/><path d="M25 -10l3 -2.4l-0.6 3.4z" fill="#7fe0ff" filter="${glowF(1, 2)}"/>` : ''}`;
       const skiff = () => `${cast('M-14 0l8 -7h16l6 7l-6 7h-16z', 6, 0.45)}<path d="M-14 0l8 -7h16l6 7l-6 7h-16z" fill="${lgu([[0, '#fff2b8'], [0.5, '#d4af37'], [1, '#5a3a08']], 0, -7, 0, 7)}" filter="${M.metal(9)}"/>
         <path d="M-10 0h24" stroke="#6a4a10" stroke-width="0.6"/>${dome(2, 0, 3.4, ['#dff6ff', '#3a9adf', '#0a2a5a'])}${glow(2, 0, 9, '#4cc9f0', 0.6)}
@@ -2460,7 +2460,7 @@ Object.assign(PIC, {
         <circle cx="-2" cy="0" r="1.2" fill="#3a2a10"/><path d="M-22 -6q-8 6 0 12" stroke="#7fe0ff" stroke-width="1.2" fill="none" opacity="0.6" filter="${bl(1)}"/>`;
       return `${ground(['#d8c89a', '#cdbb88', '#e2d4a8', '#c4b07c'], 20, 140, { tp: ['#ffffff', '#efe2c0', '#a89870'], ta: 0.5 })}
       ${water(0, 0, 300, 26, 12)}<path d="M0 26 Q80 32 150 25 T300 28 V22 H0Z" fill="#e8dcb8" opacity="0.8"/>
-      ${urow([[44, UG(44, 100, -20, 1.25, trader(false)), 'Vel\'Shari', 'standard'], [116, UG(116, 100, -20, 1.25, trader(true)), 'Plume-guard', 'soldier'],
+      ${urow([[44, UG(44, 100, -20, 1.25, trader(false)), 'Vel\'Shari', 'standard'], [116, UG(116, 100, -20, 1.33, trader(true)), 'Plume-guard', 'soldier'],
         [186, UG(186, 98, -10, 1.3, skiff()), 'Escort skiff', 'soldier (hired)'], [258, UG(258, 100, -10, 1.15, sled()), 'Sail-sled', 'porter']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.3, vig: 0.25, grain: 0.03 });
@@ -2468,8 +2468,8 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Lumen
   lumen_units() {
     return P(() => {
-      const colony = (k = 1, flash = false) => `${rep(5, j => `<circle cx="${f1(-6 - j * 4.4)}" cy="${f1(Math.sin(j) * 2)}" r="${f1(2.2 - j * 0.25)}" fill="${rgu([[0, '#fff0f8'], [0.6, '#d68ac8'], [1, '#5a2a6a']], -6 - j * 4.4, 0, 3)}"/>`)}
-        ${rep(6, j => { const a = j / 6 * 6.28; return `<circle cx="${f1(Math.cos(a) * 5.6)}" cy="${f1(Math.sin(a) * 5.6)}" r="3.2" fill="${rgu([[0, '#fff8e0', 0.95], [0.7, '#c8e8ff', 0.5], [1, '#88b8e8', 0.2]], Math.cos(a) * 5.6 - 1, Math.sin(a) * 5.6 - 1, 4)}" stroke="#a8c8f0" stroke-width="0.4"/>`; })}
+      const colony = (k = 1, flash = false) => `${rep(5, j => `<circle cx="${f1(-6 - j * 4.4)}" cy="${f1(Math.sin(j * 1.2) * 3.4)}" r="${f1(2.2 - j * 0.25)}" fill="${rgu([[0, '#fff0f8'], [0.6, '#d68ac8'], [1, '#5a2a6a']], -6 - j * 4.4, 0, 3)}"/>`)}
+        ${rep(6, j => { const a = j / 6 * 6.28; return `<circle cx="${f1(Math.cos(a) * 5.6)}" cy="${f1(Math.sin(a) * 5.6)}" r="4.1" fill="${rgu([[0, '#fff8e0', 0.95], [0.7, '#c8e8ff', 0.5], [1, '#88b8e8', 0.2]], Math.cos(a) * 5.6 - 1, Math.sin(a) * 5.6 - 1, 4)}" stroke="#a8c8f0" stroke-width="0.4"/>`; })}
         ${glow(0, 0, flash ? 22 : 12, flash ? '#ffffff' : '#7ae0ff', flash ? 1 : 0.8)}${dome(0, 0, 4.2, ['#ffffff', '#7ae0ff', '#2a5a9a'])}
         ${rep(3, j => `<circle r="${7 + j * 4}" fill="none" stroke="${flash ? '#fff' : ['#7ae0ff', '#c68aff', '#ffd06a'][j]}" stroke-width="${flash ? 1.2 : 0.6}" opacity="${0.7 - j * 0.18}"/>`)}`;
       const pod = () => `${rep(4, j => `${shd(-12 + j * 8 + 6, 12, 4, 2, 0.25)}<circle cx="${-12 + j * 8}" cy="${j % 2 ? -3 : 1}" r="4.4" fill="${rgu([[0, '#fffaf0', 0.95], [0.7, '#e8d8b8', 0.6], [1, '#a89878', 0.4]], -13 + j * 8, -2, 5)}" stroke="#b8a888" stroke-width="0.4"/>`)}
@@ -2477,20 +2477,20 @@ Object.assign(PIC, {
         <path d="M-6 12.5h12M0 9v7" stroke="#3a2a5a" stroke-width="0.4"/>`;
       return `<rect width="300" height="200" fill="${lgu([[0, '#e8b070'], [0.4, '#f0d0a0'], [0.7, '#d89a60'], [1, '#b87040']], 0, 0, 0, 200)}"/>
       <rect width="300" height="200" fill="#fff" filter="${cloud('#fff0d8', { f: 0.02, seed: 31, k: 4, mid: 0.55 })}" opacity="0.7"/>
-      ${urow([[60, UG(60, 96, 0, 1.6, colony()), 'Lumen colony', 'standard'],
+      ${urow([[60, UG(60, 96, 0, 1.86, colony()), 'Lumen colony', 'standard'],
         [150, `${UG(140, 86, 0, 0.9, colony(1, true))}${UG(164, 96, 0, 0.75, colony(1, true))}${UG(146, 112, 0, 0.8, colony(1, true))}`, 'Glare-swarm', 'defence (blinds, never kills)'],
-        [240, UG(240, 96, -8, 1.5, pod()), 'Drift-pod', 'porter']])}
+        [240, UG(240, 96, -16, 1.34, pod()), 'Drift-pod', 'porter']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.4, vig: 0.2, grain: 0.03 });
   },
   // ---------------------------------------------------------------- the Stoneborn
   stone_units() {
     return P(() => {
-      const born = (guard) => `${shd(4, 6, 16, 8, 0.5)}${legsN(3, 7, 7, '#3a3632', 2.2)}
+      const born = (guard) => `${shd(4, 6, 16, 8, 0.5)}${legsN(3, 7, 9, '#3a3632', 3.1)}
         <ellipse rx="${guard ? 14 : 12}" ry="${guard ? 10 : 8.4}" fill="${rgu([[0, '#9a8e84'], [0.5, '#5a4e46'], [1, '#2a2420']], -4, -4, 16)}" filter="${M.rock(4)}"/>
         <ellipse rx="${guard ? 14 : 12}" ry="${guard ? 10 : 8.4}" fill="#fff" filter="${tex(['#c86a3a', '#7a4a2a', '#3a2a20'], { f: 0.35, seed: 7, k: 2 })}" opacity="0.35"/>
         ${guard ? rep(10, k => { const a = k / 10 * 6.28; return `<circle cx="${f1(Math.cos(a) * 11)}" cy="${f1(Math.sin(a) * 7.6)}" r="1.6" fill="${rgu([[0, '#d8d4cc'], [1, '#4a4642']], Math.cos(a) * 11 - 0.6, Math.sin(a) * 7.6 - 0.6, 2)}"/>`; }) + `<path d="M-12 0h24" stroke="#2a2420" stroke-width="1.4"/><path d="M-10 -5h20M-10 5h20" stroke="#2a2420" stroke-width="0.7"/>` : ''}
-        ${rep(5, k => `<path d="M${-8 + k * 4} -1l1.4 -4l1.4 4l-1.4 2z" fill="${lgu([[0, '#dff6ff'], [0.5, '#4cc9f0'], [1, '#1a5a8a']], 0, -5, 0, 2)}"/>`)}${glow(0, -2, 10, '#4cc9f0', 0.35)}
+        ${rep(5, k => `<path d="M${-8 + k * 4} -1l1.8 ${-5-Math.min(k,4-k)*2}l1.8 ${5+Math.min(k,4-k)*2}l-1.8 3z" fill="${lgu([[0, '#dff6ff'], [0.5, '#4cc9f0'], [1, '#1a5a8a']], 0, -5, 0, 2)}"/>`)}${glow(0, -2, 10, '#4cc9f0', 0.35)}
         <ellipse cx="${guard ? 14 : 12}" cy="0" rx="3.6" ry="4.2" fill="${rgu([[0, '#8a8078'], [1, '#2a2420']], 11, -1, 5)}"/><circle cx="${guard ? 15.6 : 13.6}" cy="-1.6" r="0.7" fill="#ff9a3a"/><circle cx="${guard ? 15.6 : 13.6}" cy="1.6" r="0.7" fill="#ff9a3a"/>`;
       const tracks = (w, h) => `<rect x="${-w / 2}" y="${-h / 2 - 3}" width="${w}" height="3.4" rx="1.4" fill="#2a2622"/><rect x="${-w / 2}" y="${h / 2 - 0.4}" width="${w}" height="3.4" rx="1.4" fill="#2a2622"/>${rep(Math.floor(w / 2.4), k => `<path d="M${-w / 2 + k * 2.4} ${-h / 2 - 3}v3.4M${-w / 2 + k * 2.4} ${h / 2 - 0.4}v3.4" stroke="#5a544c" stroke-width="0.5"/>`)}`;
       const siege = () => `${cast('M-14 -9h26l10 9l-10 9h-26z', 8, 0.5)}${tracks(28, 16)}${box(-14, -8, 24, 16, 6, lgu([[0, '#8a6a4a'], [1, '#3a2a1a']], 0, -8, 0, 8), '#1a120a', { f: M.metal(6) })}
@@ -2500,7 +2500,7 @@ Object.assign(PIC, {
         ${k ? `<path d="M-13 0h5" stroke="#1a1a1e" stroke-width="1.6"/>` + rep(5, j => `<circle cx="${-5 + (j % 3) * 4.6}" cy="${-2.4 + (j > 2 ? 4.6 : 0)}" r="2" fill="${rgu([[0, '#e8a06a'], [1, '#6a3a1a']], -6 + (j % 3) * 4.6, -3, 3)}"/>`) : `<path d="M-8.5 -6l-4 6l4 6" fill="#ff9a3a" opacity="0.8"/>${glow(0, 0, 5, '#ff9a3a', 0.6)}`}</g>`);
       return `${ground(['#6e6458', '#7a6e60', '#645a4e', '#84786a'], 20, 77, { tp: ['#ffffff', '#cfc4b4', '#6a5e50'], ta: 0.55 })}
       ${rock(14, 30, 9, 5, ['#9a8e80', '#5a5046', '#2a2420'])}${rock(286, 44, 8, 9, ['#9a8e80', '#5a5046', '#2a2420'])}
-      ${urow([[42, UG(42, 98, -15, 1.25, born(false)), 'Stoneborn', 'standard'], [110, UG(110, 98, -15, 1.15, born(true)), 'Shellguard', 'soldier'],
+      ${urow([[42, UG(42, 98, -15, 1.25, born(false)), 'Stoneborn', 'standard'], [110, UG(110, 98, -15, 1.39, born(true)), 'Shellguard', 'soldier'],
         [178, UG(178, 98, -10, 1.2, siege()), 'Siege-crawler', 'soldier (bores under walls)'], [256, UG(256, 98, 0, 0.95, train()), 'Crawler-train', 'porter']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.25, vig: 0.3, grain: 0.04 });
@@ -2509,15 +2509,15 @@ Object.assign(PIC, {
   myco_units() {
     return P(() => {
       const cap = (r, c, vein) => `${spireShd(0, 0, r * 0.5, r * 1.6, 0.45)}${ao(0, 0, r)}${dome(0, 0, r, c, { f: M.soft(r) })}
-        ${rep(9, k => { const a = k / 9 * 6.28; return `<path d="M0 0L${f1(Math.cos(a) * r * 0.92)} ${f1(Math.sin(a) * r * 0.92)}" stroke="${vein}" stroke-width="${f1(r * 0.05)}" opacity="0.8" filter="${glowF(1, 1.6)}"/>`; })}
+        ${rep(9, k => { const a = k / 9 * 6.28; return `<path d="M0 0Q${f1(Math.cos(a+.45)*r*.62)} ${f1(Math.sin(a+.45)*r*.62)} ${f1(Math.cos(a) * r * 0.92)} ${f1(Math.sin(a) * r * 0.92)}" stroke="${vein}" stroke-width="${f1(r * 0.05)}" opacity="0.8" filter="${glowF(1, 1.6)}"/>`; })}
         <circle r="${f1(r * 0.98)}" fill="none" stroke="${vein}" stroke-width="${f1(r * 0.08)}" opacity="0.6" filter="${glowF(1.5, 1.8)}"/><circle r="${f1(r * 0.22)}" fill="${c[0]}" opacity="0.7"/>`;
       const walker = () => `${shd(3, 5, 17, 8, 0.35)}<path d="M-16 2Q-18 -8 -6 -10Q6 -14 14 -6Q20 2 12 8Q0 14 -10 10Q-18 8 -16 2z" fill="${rgu([[0, '#fff0a0'], [0.6, '#e8c040'], [1, '#8a6a10']], -4, -6, 18)}" filter="${M.wet(5)}"/>
         ${rep(7, k => { const a = k / 7 * 6.28; return `<path d="M${f1(Math.cos(a) * 12)} ${f1(Math.sin(a) * 8)}q${f1(Math.cos(a) * 4)} ${f1(Math.sin(a) * 2)} ${f1(Math.cos(a) * 7)} ${f1(Math.sin(a) * 5)}" stroke="#d8b030" stroke-width="1.6" fill="none" stroke-linecap="round"/>`; })}
         ${[[-6, -4], [2, -5], [-2, 3], [7, 1]].map(([x, y]) => box(x, y, 5, 4, 2, lgu([[0, '#c8a070'], [1, '#7a5430']], 0, y, 0, y + 4), '#4a3018')).join('')}`;
       return `${ground(['#2e2a3a', '#3a3446', '#262230', '#423a50'], 20, 93, { tp: ['#ffffff', '#a89ac0', '#3a3446'], ta: 0.5 })}
       ${(() => { seedAt(5); return rep(40, () => `<path d="M${f1(rr(0, 300))} ${f1(rr(0, 160))}q${f1(rr(-20, 20))} ${f1(rr(-10, 10))} ${f1(rr(-40, 40))} ${f1(rr(-20, 20))}" stroke="#d8d0e8" stroke-width="0.5" fill="none" opacity="0.35"/>`); })()}
-      ${urow([[50, UG(50, 92, 0, 1, cap(22, ['#e8c8ff', '#8a4ad8', '#2a0a5a'], '#7ae0ff')), 'Speaker', 'standard'],
-        [128, `${UG(120, 96, 0, 1, cap(11, ['#c8e8a0', '#5a8a3a', '#1a3a10'], '#d8ff7a'))}${UG(140, 86, 0, 1, cap(9, ['#c8e8a0', '#5a8a3a', '#1a3a10'], '#d8ff7a'))}<circle cx="140" cy="112" r="16" fill="#c8ff7a" opacity="0.25" filter="${bl(5)}"/>`, 'Sporeguard', 'soldier (poison spores)'],
+      ${urow([[50, UG(50, 92, 0, 1, cap(26, ['#e8c8ff', '#8a4ad8', '#2a0a5a'], '#7ae0ff')), 'Speaker', 'standard'],
+        [128, `${UG(120, 96, 0, 1, cap(14, ['#c8e8a0', '#5a8a3a', '#1a3a10'], '#d8ff7a'))}${UG(140, 86, 0, 1, cap(9, ['#c8e8a0', '#5a8a3a', '#1a3a10'], '#d8ff7a'))}<circle cx="140" cy="112" r="16" fill="#c8ff7a" opacity="0.25" filter="${bl(5)}"/>`, 'Sporeguard', 'soldier (poison spores)'],
         [196, rep(4, k => `${dome(178 + k * 12, 100 + (k % 2) * 8, 3.4, ['#f0ead0', '#b8a880', '#5a4a30'])}<circle cx="${178 + k * 12}" cy="${100 + (k % 2) * 8}" r="5" fill="none" stroke="#3a3446" stroke-width="1.6" opacity="0.6"/>`), 'Puffball mines', 'soldier (buried)'],
         [262, UG(262, 98, -10, 1.15, walker()), 'Walker', 'porter']])}
       ${badge('UNITS')}`;
@@ -2526,9 +2526,9 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Thalassi
   thal_units() {
     return P(() => {
-      const thal = (armour) => `${rep(8, k => { const a = k / 8 * 6.28 + 0.2, b = a + 0.5; return `<path d="M${f1(Math.cos(a) * 5)} ${f1(Math.sin(a) * 5)}Q${f1(Math.cos(a) * 14)} ${f1(Math.sin(a) * 14)} ${f1(Math.cos(b) * 20)} ${f1(Math.sin(b) * 20)}" stroke="${lgu([[0, '#6a5ad8'], [1, '#2a6ab8']], 0, 0, 20, 0)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${rep(3, j => `<circle cx="${f1(Math.cos(a + j * 0.12) * (9 + j * 4))}" cy="${f1(Math.sin(a + j * 0.12) * (9 + j * 4))}" r="0.7" fill="#ffd060" filter="${glowF(0.8, 2)}"/>`)}`; })}
+      const thal = (armour) => `${rep(8, k => { const a = k / 8 * 6.28 + 0.2, b = a + (k%2 ? .73 : .31); return `<path d="M${f1(Math.cos(a) * 5)} ${f1(Math.sin(a) * 5)}Q${f1(Math.cos(a) * 14)} ${f1(Math.sin(a) * 14)} ${f1(Math.cos(b) * 20)} ${f1(Math.sin(b) * 20)}" stroke="${lgu([[0, '#6a5ad8'], [1, '#2a6ab8']], 0, 0, 20, 0)}" stroke-width="2.6" fill="none" stroke-linecap="round"/>${rep(3, j => `<circle cx="${f1(Math.cos(a + j * 0.12) * (9 + j * 4))}" cy="${f1(Math.sin(a + j * 0.12) * (9 + j * 4))}" r="0.7" fill="#ffd060" filter="${glowF(0.8, 2)}"/>`)}`; })}
         <ellipse rx="7" ry="8.4" fill="${rgu([[0, '#b8a8ff'], [0.5, '#5a4ab8'], [1, '#1a1a5a']], -2, -3, 10)}" filter="${M.wet(4)}"/>
-        ${armour ? `<ellipse rx="7.6" ry="9" fill="none" stroke="${lgu([[0, '#f0e8c0'], [1, '#8a7a4a']], 0, -9, 0, 9)}" stroke-width="2.2"/><path d="M0 -9v18" stroke="#c8b880" stroke-width="1"/>` : ''}
+        ${armour ? `<ellipse rx="7.6" ry="9" fill="none" stroke="${lgu([[0, '#f0e8c0'], [1, '#8a7a4a']], 0, -9, 0, 9)}" stroke-width="2.2"/><path d="M0 -9L-4 0 0 9 4 0Z" stroke="#c8b880" stroke-width="1"/>` : ''}
         ${rep(6, k => `<circle cx="${f1(Math.cos(k) * 4)}" cy="${f1(Math.sin(k * 1.7) * 5)}" r="0.8" fill="#ffd060" filter="${glowF(1, 2)}"/>`)}`;
       const eel = () => `<path d="M-26 0C-18 -10 -8 10 0 0S18 -10 26 0" stroke="${lgu([[0, '#1a3a5a'], [1, '#3a8aa8']], -26, 0, 26, 0)}" stroke-width="5" fill="none" stroke-linecap="round"/>
         <path d="M-26 0C-18 -10 -8 10 0 0S18 -10 26 0" stroke="#7ae0ff" stroke-width="0.8" fill="none" opacity="0.8"/>
@@ -2539,7 +2539,7 @@ Object.assign(PIC, {
         ${box(-6, -3.4, 12, 6.8, 1, lgu([[0, '#e8c070'], [1, '#8a6a2a']], 0, -3, 0, 4), '#4a3a10')}<circle cx="12" cy="0" r="2" fill="#ffd060" filter="${glowF(1, 2)}"/>`;
       return `<rect width="300" height="200" fill="${rgu([[0, '#1a3a6a'], [0.6, '#0e1e3e'], [1, '#04081a']], 150, 60, 220)}"/>
       ${(() => { seedAt(9); return rep(40, () => `<circle cx="${f1(rr(0, 300))}" cy="${f1(rr(0, 155))}" r="${f1(rr(0.3, 1.2))}" fill="#7ae0ff" opacity="${f1(rr(0.2, 0.7))}"/>`); })()}
-      ${urow([[46, UG(46, 92, 0, 1.25, thal(false)), 'Thalassi', 'standard'], [116, UG(116, 92, 20, 1.15, thal(true)), 'Reef-warden', 'soldier (shell armour)'],
+      ${urow([[46, UG(46, 92, 0, 1.25, thal(false)), 'Thalassi', 'standard'], [116, UG(116, 92, 20, 1.34, thal(true)), 'Reef-warden', 'soldier (shell armour)'],
         [190, UG(190, 94, -10, 1.15, eel()), 'Shock-eel', 'soldier (tamed)'], [262, UG(262, 94, -10, 1.15, jet()), 'Jet-pod', 'porter']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.45, vig: 0.35, grain: 0.04 });
@@ -2547,10 +2547,10 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Skaari
   skaari_units() {
     return P(() => {
-      const raptor = (lance, sd) => `${shd(3, 4, 14, 5, 0.5)}<path d="M-16 0q5 -1 10 -2" stroke="#7a4a1a" stroke-width="2.6" stroke-linecap="round"/>
+      const raptor = (lance, sd) => `${shd(3, 4, 14, 5, 0.5)}<path d="M-20 3Q-13 -3 -6 -2" stroke="#7a4a1a" stroke-width="2.6" stroke-linecap="round"/>
         <path d="M-2 -4l-3 -6M2 -4l-2 -6M-2 4l-3 6M2 4l-2 6" stroke="#5a3410" stroke-width="1.4" stroke-linecap="round"/>
         <ellipse rx="8" ry="4.2" fill="${rgu([[0, '#f0c070'], [0.6, '#c88a36'], [1, '#5a3410']], -1, -1, 9)}" filter="${M.feather(sd)}"/>
-        ${rep(5, k => `<path d="M${-6 + k * 2.6} -3.4l-2 -3M${-6 + k * 2.6} 3.4l-2 3" stroke="#e8b04a" stroke-width="0.9"/>`)}
+        ${rep(5, k => `<path d="M${-6 + k * 2.6} -3.4l-5 -4M${-6 + k * 2.6} 3.4l-5 4" stroke="#e8b04a" stroke-width="0.9"/>`)}
         ${lance ? `<path d="M-5 -3.6h10l2 3.6l-2 3.6h-10z" fill="${lgu([[0, '#9ab8d8'], [1, '#2a4a6a']], 0, -4, 0, 4)}" filter="${M.metal(sd)}" opacity="0.95"/>` : ''}
         <path d="M7 0q4 0 8 -0.6" stroke="#c88a36" stroke-width="2.6" stroke-linecap="round"/><path d="M14 -0.6l-3 -3M14 -0.6l-3.6 0.4" stroke="#d92b2b" stroke-width="1.1"/>
         ${lance ? `<path d="M-4 -4.6L20 -6.4" stroke="#4cc9f0" stroke-width="1.1"/><circle cx="20" cy="-6.4" r="1.1" fill="#bff4ff" filter="${glowF(1, 2)}"/>` : `<path d="M4 3l4 3" stroke="#9aaabe" stroke-width="1"/>`}`;
@@ -2561,7 +2561,7 @@ Object.assign(PIC, {
         <path d="M-18 0l26 -10l14 10l-14 10z" fill="${lgu([[0, '#a8b4c4'], [1, '#3a4656']], 0, -10, 0, 10)}" filter="${M.metal(8)}"/><path d="M-6 0h24" stroke="#d92b2b" stroke-width="1.6"/>
         ${box(-8, -5, 8, 10, 1, lgu([[0, '#e8c070'], [1, '#8a6a2a']], 0, -5, 0, 5), '#4a3a10')}${glow(-18, 0, 8, '#ff9a3a', 0.7)}`;
       return `${ground(['#7a7a74', '#86857e', '#6e6e68', '#8e8c84'], 20, 162, { tp: ['#ffffff', '#cfcac2', '#7a766e'], ta: 0.55 })}
-      ${urow([[42, UG(42, 98, -15, 1.35, raptor(false, 3)), 'Skaari', 'standard'], [112, `${UG(102, 90, -15, 1.1, raptor(true, 4))}${UG(122, 106, -15, 1.1, raptor(true, 5))}`, 'Raptor lancers', 'soldier (pack)'],
+      ${urow([[42, UG(42, 98, -15, 1.48, raptor(false, 3)), 'Skaari', 'standard'], [112, `${UG(102, 90, -15, 1.1, raptor(true, 4))}${UG(122, 106, -15, 1.1, raptor(true, 5))}`, 'Raptor lancers', 'soldier (pack)'],
         [186, UG(186, 96, -10, 1.15, walker()), 'Rail-lance walker', 'soldier'], [258, UG(258, 98, -15, 1.05, skiff()), 'Drop-skiff', 'porter (raids, loot)']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.3, vig: 0.25, grain: 0.04 });
@@ -2570,8 +2570,8 @@ Object.assign(PIC, {
   arb_units() {
     return P(() => {
       const arbiter = () => `${spireShd(0, 0, 5, 30, 0.45)}${ao(0, 0, 10, 8, 0.4)}
-        <path d="M-12 -7Q-2 -10 6 -6L6 6Q-2 10 -12 7Q-15 0 -12 -7z" fill="${rgu([[0, '#9a9ea8'], [0.6, '#4a4e58'], [1, '#14161c']], -4, -3, 14)}" filter="${M.cloth(4)}"/>
-        <path d="M-12 -7Q-15 0 -12 7M-8 -8.4v16.8M-4 -8.8v17.6" stroke="#3a86ff" stroke-width="0.7" fill="none" opacity="0.9" filter="${glowF(1, 1.8)}"/>
+        <path d="M-17 -10Q-6 -6 6 -6L6 6Q-6 6 -17 10L-14 0Z" fill="${rgu([[0, '#9a9ea8'], [0.6, '#4a4e58'], [1, '#14161c']], -4, -3, 14)}" filter="${M.cloth(4)}"/>
+        <path d="M-16 -9L-13 0 -16 9M-8 -8.4v16.8M-4 -8.8v17.6" stroke="#3a86ff" stroke-width="0.7" fill="none" opacity="0.9" filter="${glowF(1, 1.8)}"/>
         <path d="M2 -6q5 -3 9 -1M2 6q5 3 9 1" stroke="#6a6e78" stroke-width="1.6" fill="none" stroke-linecap="round"/>
         <ellipse cx="6" cy="0" rx="5" ry="5.8" fill="${rgu([[0, '#e8ecf4'], [0.6, '#9a9ea8'], [1, '#4a4e58']], 4, -2, 7)}"/>
         <path d="M7 -4.4q4 0.6 2.6 3.4q-2.6 0 -2.6 -3.4zM7 4.4q4 -0.6 2.6 -3.4q-2.6 0 -2.6 3.4z" fill="#000"/><circle cx="8.4" cy="-2.8" r="0.4" fill="#7ab8ff"/><circle cx="8.4" cy="2.8" r="0.4" fill="#7ab8ff"/>
@@ -2581,7 +2581,7 @@ Object.assign(PIC, {
         ${cast('M-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0', 24, 0.45, 1.6)}${dome(0, 0, 9, ['#8a8e96', '#25282e', '#08090b'])}<circle cx="0" cy="0" r="3" fill="#00ff88" filter="${glowF(1.5, 2)}"/>`;
       return `${grass(171)}
       <circle cx="230" cy="40" r="46" fill="${rgu([[0, '#1a1410'], [0.6, '#2a2018', 0.9], [1, '#3a2a18', 0]], 230, 40, 46)}"/>
-      ${urow([[56, UG(56, 96, -10, 1.35, arbiter()), 'Arbiter', 'standard'], [150, UG(150, 92, 0, 1.25, sentinel()), 'Sentinel', 'watcher (records)'], [240, UG(240, 96, 0, 1, enforcer()), 'Enforcer', 'soldier']])}
+      ${urow([[56, UG(56, 96, -10, 1.35, arbiter()), 'Arbiter', 'standard'], [150, UG(150, 92, 0, 1.05, sentinel()), 'Sentinel', 'watcher (records)'], [240, UG(240, 96, 0, 1, enforcer()), 'Enforcer', 'soldier']])}
       ${T(150, 194, 'No porters: they bring nothing and take nothing.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS')}`;
     }, { bloom: 0.3, vig: 0.3, grain: 0.04 });
@@ -2589,7 +2589,7 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Remnant
   rem_units() {
     return P(() => {
-      const probe = (war) => `${shd(3, 5, 14, 6, 0.5)}${legsN(3, 5, war ? 12 : 10, '#141418', 1.6, 1.6, -2.35)}
+      const probe = (war) => `${shd(3, 5, 14, 6, 0.5)}${rep(2,j => '<path transform="scale(1 '+(j?-1:1)+')" d="M-4 -2L-12 -6 -15 -4M-2 -4L-5 -14 -9 -16M2 -4L6 -13 10 -15M4 -2L13 -6 16 -3" fill="none" stroke="#141418" stroke-width="1.6"/>' )}
         <ellipse rx="${war ? 9 : 7.4}" ry="${war ? 7 : 6}" fill="${rgu([[0, '#4a4a54'], [0.5, '#1a1a20'], [1, '#050508']], -2, -2, 9)}" filter="${M.metal(5)}"/>
         ${war ? `<path d="M-6 -4h12M-6 4h12" stroke="#3a3a44" stroke-width="0.8"/><path d="M8 0H26" stroke="#2a0a0a" stroke-width="2.4"/><path d="M8 0H34" stroke="#ff2a1a" stroke-width="0.9" filter="${glowF(1.5, 2.4)}"/>` : ''}
         ${rep(5, k => `<circle cx="${f1(5 + (k % 2) * 1.6)}" cy="${f1(-2.4 + k * 1.2)}" r="0.9" fill="#ff2a1a" filter="${glowF(1, 2.2)}"/>`)}`;
@@ -2598,20 +2598,20 @@ Object.assign(PIC, {
         ${rep(6, k => box(-15 + (k % 3) * 8, -6 + Math.floor(k / 3) * 7, 6, 5, 1.5, lgu([[0, '#9a9aa6'], [1, '#4a4a54']], 0, 0, 0, 5), '#2a2a30'))}
         <circle cx="-20" cy="0" r="1.2" fill="#ff2a1a" filter="${glowF(1, 2)}"/>`;
       return `<rect width="300" height="200" fill="#7a7a7e"/>${rep(16, i => rep(11, j => `<rect x="${i * 19 + 1}" y="${j * 19 + 1}" width="17" height="17" fill="${(i + j) % 3 ? '#8a8a8e' : '#727276'}"/>`))}
-      ${urow([[56, UG(56, 96, -15, 1.3, probe(false)), 'Spider-probe', 'standard (worker)'], [150, UG(150, 96, -15, 1.15, probe(true)), 'Cutter-probe', 'soldier'], [242, UG(242, 96, -5, 1.1, conv()), 'Converter', 'porter (eats hills into parts)']])}
+      ${urow([[56, UG(56, 96, -15, 1.04, probe(false)), 'Spider-probe', 'standard (worker)'], [150, UG(150, 96, -15, 1.28, probe(true)), 'Cutter-probe', 'soldier'], [242, UG(242, 96, -5, 1.1, conv()), 'Converter', 'porter (eats hills into parts)']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.35, vig: 0.3, grain: 0.03 });
   },
   // ---------------------------------------------------------------- the Choir
   choir_units() {
     return P(() => {
-      const spiral = (s, c) => `${glow(0, 0, 22 * s, c, 0.6)}<path d="${Array.from({ length: 60 }, (_, k) => { const a = k * 0.32, r = 1 + k * 0.32 * s; return `${k ? 'L' : 'M'}${f1(Math.cos(a) * r)} ${f1(Math.sin(a) * r)}`; }).join('')}" stroke="#fff4d0" stroke-width="1.4" fill="none" filter="${glowF(1.5, 2)}"/>
+      const spiral = (s, c) => `${glow(0, 0, 22 * s, c, 0.6)}<path d="${Array.from({ length: 60 }, (_, k) => { const a = k * 0.32 + Math.sin(k*.32)*.28, r = 1 + k * 0.32 * s; return `${k ? 'L' : 'M'}${f1(Math.cos(a) * r)} ${f1(Math.sin(a) * r)}`; }).join('')}" stroke="#fff4d0" stroke-width="1.4" fill="none" filter="${glowF(1.5, 2)}"/>
         ${rep(14, k => { const a = k * 1.4, r = 2 + k * 1.3 * s; return `<circle cx="${f1(Math.cos(a) * r)}" cy="${f1(Math.sin(a) * r)}" r="0.9" fill="#fff"/>`; })}`;
-      const lash = () => `<path d="M-24 10Q-16 -26 0 -24Q16 -22 22 10" stroke="#ffb040" stroke-width="7" fill="none" opacity="0.5" filter="${bl(3)}"/><path d="M-24 10Q-16 -26 0 -24Q16 -22 22 10" stroke="#fff0b0" stroke-width="2" fill="none" filter="${glowF(2, 2.4)}"/>
+      const lash = () => `<path d="M-28 13C-13 -8 -28 -30 1 -26S10 4 28 11" stroke="#ffb040" stroke-width="7" fill="none" opacity="0.5" filter="${bl(3)}"/><path d="M-28 13C-13 -8 -28 -30 1 -26S10 4 28 11" stroke="#fff0b0" stroke-width="2" fill="none" filter="${glowF(2, 2.4)}"/>
         ${rep(8, k => `<path d="M${-20 + k * 5.4} ${f1(-10 - Math.sin(k / 7 * 3.14) * 12)}l${f1((k - 4) * 0.8)} -6" stroke="#fff0b0" stroke-width="0.7"/>`)}${glow(22, 10, 14, '#fff0b0', 0.9)}${glow(-24, 10, 10, '#ffb040', 0.7)}`;
       return `<rect width="300" height="200" fill="${rgu([[0, '#ffe07a'], [0.5, '#ff9a2a'], [1, '#c83a0a']], 150, 80, 260)}"/>
       <rect width="300" height="200" fill="#fff" filter="${cloud('#ffd060', { f: 0.05, seed: 44, k: 6, mid: 0.5 })}" opacity="0.5" style="mix-blend-mode:multiply"/>
-      ${urow([[70, UG(70, 92, 0, 1.25, spiral(1, '#ffe8a0')), 'Choir-spiral', 'standard (one voice)'], [210, UG(210, 100, 0, 1.4, lash()), 'Flare-lash', 'soldier (hurls plasma)']])}
+      ${urow([[70, UG(70, 92, 0, 1.68, spiral(1, '#ffe8a0')), 'Choir-spiral', 'standard (one voice)'], [210, UG(210, 100, 0, 1.4, lash()), 'Flare-lash', 'soldier (hurls plasma)']])}
       ${T(150, 194, 'No porters: nothing leaves the star.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS')}`;
     }, { bloom: 0.5, vig: 0.3, grain: 0.03 });
@@ -2619,10 +2619,10 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Archive
   arch_units() {
     return P(() => {
-      const avatar = () => `${rep(3, k => `<ellipse rx="${10 + k * 5}" ry="${(10 + k * 5) * 0.4}" transform="rotate(${k * 50 - 30})" fill="none" stroke="#7ab8ff" stroke-width="0.9" opacity="${0.8 - k * 0.2}" filter="${glowF(1, 2)}"/>`)}
+      const avatar = () => `${rep(3, k => `<ellipse rx="${10 + k * 5}" ry="${(10 + k * 5) * 0.4}" transform="rotate(${k * 60 - 30})" fill="none" stroke="#7ab8ff" stroke-width="0.9" opacity="${0.92 - k * 0.16}" filter="${glowF(1, 2)}"/>`)}
         ${glow(0, 0, 18, '#4a8aff', 0.8)}<ellipse rx="4" ry="6" fill="${rgu([[0, '#ffffff'], [0.5, '#8ac8ff'], [1, '#2a5aff']], -1, -2, 7)}"/><circle cy="-8" r="2.6" fill="#dff0ff"/>
         <path d="M-1 -3l2 3l-2 2l2 4" stroke="#fff" stroke-width="0.6" fill="none" filter="${glowF(1, 2)}"/>`;
-      const warden = () => `${glow(0, 0, 20, '#7ae0ff', 0.5)}<path d="M0 -16L14 0L0 16L-14 0Z" fill="#7ae0ff" opacity="0.18" stroke="#bff4ff" stroke-width="1" filter="${glowF(1, 2)}"/>
+      const warden = () => `${glow(0, 0, 20, '#7ae0ff', 0.5)}<path d="M0 -19L6 -5 14 0 6 5 0 19 -6 5 -14 0 -6 -5Z" fill="#7ae0ff" opacity="0.18" stroke="#bff4ff" stroke-width="1" filter="${glowF(1, 2)}"/>
         <path d="M0 -16L0 16M-14 0L14 0M-7 -8L7 8M7 -8L-7 8" stroke="#bff4ff" stroke-width="0.6" opacity="0.8"/><circle r="3" fill="#ffffff" filter="${glowF(1.5, 2.4)}"/>
         ${rep(4, k => { const a = k * 1.57 + 0.78; return `<path d="M${f1(Math.cos(a) * 14)} ${f1(Math.sin(a) * 14)}l${f1(Math.cos(a) * 6)} ${f1(Math.sin(a) * 6)}" stroke="#bff4ff" stroke-width="1.2" filter="${glowF(1, 2)}"/>`; })}`;
       return `${ground(['#2a2e3a', '#323646', '#24283a', '#3a3e50'], 20, 188, { tp: ['#ffffff', '#8a90a8', '#2a2e3a'], ta: 0.5 })}
@@ -2637,11 +2637,11 @@ Object.assign(PIC, {
       const bug = (s, soldier, brute) => `${shd(2, 3, 10 * s, 4 * s, 0.5)}${legsN(3, 3 * s, 6 * s, '#140e08', 1.2 * s)}
         <ellipse cx="${-4 * s}" rx="${6 * s}" ry="${4.4 * s}" fill="${rgu([[0, soldier ? '#7a8a3a' : '#5a4a3a'], [0.6, soldier ? '#3a4a1a' : '#2a2018'], [1, '#0a0804']], -6 * s, -2 * s, 7 * s)}" filter="${M.chitin(4)}"/>
         <ellipse cx="${3 * s}" rx="${4 * s}" ry="${3.4 * s}" fill="${rgu([[0, '#5a4a3a'], [1, '#0a0804']], 2 * s, -1 * s, 5 * s)}" filter="${M.chitin(5)}"/>
-        ${soldier ? `<circle cx="${-5 * s}" r="${2.4 * s}" fill="#b8ff3a" opacity="0.8" filter="${glowF(1, 1.8)}"/><path d="M${7 * s} 0q${8 * s} ${-2 * s} ${14 * s} ${2 * s}" stroke="#b8ff3a" stroke-width="${1.4 * s}" fill="none" opacity="0.8" filter="${glowF(1, 2)}"/>` : ''}
-        ${brute ? `<path d="M${6 * s} ${-2 * s}l${6 * s} ${-4 * s}M${6 * s} ${2 * s}l${6 * s} ${4 * s}" stroke="#d8d0b0" stroke-width="${1.4 * s}" stroke-linecap="round"/><path d="M${-9 * s} ${-3 * s}l${2 * s} ${-2 * s}l${2 * s} ${2 * s}M${-5 * s} ${-3.6 * s}l${2 * s} ${-2 * s}l${2 * s} ${2 * s}" stroke="#2a2018" stroke-width="${0.8 * s}" fill="#4a3a2a"/>` : `<path d="M${6 * s} -1l${3 * s} ${-2 * s}M${6 * s} 1l${3 * s} ${2 * s}" stroke="#2a2018" stroke-width="${0.6 * s}"/>`}`;
+        ${soldier && !brute ? `<circle cx="${-5 * s}" r="${2.4 * s}" fill="#b8ff3a" opacity="0.8" filter="${glowF(1, 1.8)}"/><path d="M${7 * s} 0q${8 * s} ${-2 * s} ${14 * s} ${2 * s}" stroke="#b8ff3a" stroke-width="${1.4 * s}" fill="none" opacity="0.8" filter="${glowF(1, 2)}"/>` : ''}
+        ${brute ? `<path d="M${6 * s} ${-2 * s}Q13 -8 15 -1M6 2Q13 8 15 1" fill="none" stroke="#d8d0b0" stroke-width="${1.4 * s}" stroke-linecap="round"/><path d="M${-9 * s} ${-3 * s}l${2 * s} ${-2 * s}l${2 * s} ${2 * s}M${-5 * s} ${-3.6 * s}l${2 * s} ${-2 * s}l${2 * s} ${2 * s}" stroke="#2a2018" stroke-width="${0.8 * s}" fill="#4a3a2a"/>` : `<path d="M${6 * s} -1l${3 * s} ${-2 * s}M${6 * s} 1l${3 * s} ${2 * s}" stroke="#2a2018" stroke-width="${0.6 * s}"/>`}`;
       return `${ground(['#5a4a3a', '#4a3e30', '#6a5844', '#3e3428'], 20, 201, { tp: ['#ffffff', '#a89070', '#3a2e22'], ta: 0.5 })}
-      ${urow([[60, `${rep(6, k => UG(44 + (k % 3) * 14, 88 + Math.floor(k / 3) * 14 + (k % 2) * 3, -20 + k * 9, 0.8, bug(1, false, false)))}`, 'Worker', 'standard (strips the land)'],
-        [150, UG(150, 96, -15, 1.7, bug(1, true, false)), 'Acid soldier', 'soldier (eats through walls)'],
+      ${urow([[60, `${rep(6, k => UG(44 + (k % 3) * 14, 88 + Math.floor(k / 3) * 14 + (k % 2) * 3, -20 + k * 9, 0.65, bug(1, false, false)))}`, 'Worker', 'standard (strips the land)'],
+        [150, UG(150, 96, -15, 1.51, bug(1, true, false)), 'Acid soldier', 'soldier (eats through walls)'],
         [240, UG(240, 96, -10, 2.4, bug(1, true, true)), 'Brood-brute', 'soldier (breaks forts)']])}
       ${T(150, 194, 'No porters: the workers carry everything.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS')}`;
@@ -2650,15 +2650,15 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Void Leviathans
   lev_units() {
     return P(() => {
-      const lev = (s, sd) => `<path d="M-30 0Q-20 -10 10 -9Q26 -7 32 0Q26 7 10 9Q-20 10 -30 0z" fill="${lgu([[0, '#3a4a6a'], [0.5, '#1a2236'], [1, '#05080e']], 0, -10, 0, 10)}" filter="${M.wet(sd)}"/>
-        <path d="M-6 -8L-16 -22L4 -9M-6 8L-16 22L4 9" fill="#141c2e" stroke="#4a6a9a" stroke-width="0.5"/><path d="M-30 0L-40 -8L-36 0L-40 8z" fill="#141c2e"/>
-        ${(() => { seedAt(sd); return rep(30, () => `<circle cx="${f1(rr(-26, 28))}" cy="${f1(rr(-6, 6))}" r="${f1(rr(0.3, 0.9))}" fill="#bfe4ff" opacity="${f1(rr(0.4, 1))}"/>`); })()}
+      const lev = (s, sd) => `<path d="M-32 0Q-10 -6 10 -11C37 -15 37 15 10 11Q-10 6 -32 0Z" fill="${lgu([[0, '#3a4a6a'], [0.5, '#1a2236'], [1, '#05080e']], 0, -10, 0, 10)}" filter="${M.wet(sd)}"/>
+        <path d="M-9 -5Q-11 -15 -24 -26Q-3 -24 10 -9M-9 5Q-11 15 -24 26Q-3 24 10 9" fill="#141c2e" stroke="#4a6a9a" stroke-width="0.5"/><path d="M-25 0L-41 -14L-36 0L-41 14Z" fill="#141c2e"/>
+        ${(() => { seedAt(sd); return rep(30, () => `<circle cx="${f1(rr(-13, 26))}" cy="${f1(rr(-6, 6))}" r="${f1(rr(0.3, 0.9))}" fill="#bfe4ff" opacity="${f1(rr(0.4, 1))}"/>`); })()}
         <path d="M26 -3q4 3 0 6" stroke="#05080e" stroke-width="1.4" fill="none"/>`;
       const remora = () => `<path d="M-10 0Q-6 -4 4 -3.4Q10 -2 12 0Q10 2 4 3.4Q-6 4 -10 0z" fill="${lgu([[0, '#6a5a7a'], [1, '#1a1222']], 0, -4, 0, 4)}" filter="${M.wet(3)}"/>
         <circle cx="11" cy="0" r="2.2" fill="#2a0a1a" stroke="#ff6a9a" stroke-width="0.6"/>${rep(4, k => `<path d="M${11 + Math.cos(k * 1.57) * 2} ${Math.sin(k * 1.57) * 2}l${Math.cos(k * 1.57)} ${Math.sin(k * 1.57)}" stroke="#ffd0e0" stroke-width="0.6"/>`)}`;
       return `${space(1, { seed: 61 })}
       ${urow([[90, UG(90, 92, -8, 1.8, lev(1, 5)), 'Void Leviathan', 'standard'],
-        [222, `${rep(5, k => UG(196 + (k % 3) * 18, 84 + Math.floor(k / 3) * 18 + (k % 2) * 5, 160 + k * 8, 1.1, remora()))}${box(236, 108, 22, 12, 2, lgu([[0, '#c8ccd4'], [1, '#4a4e56']], 0, 108, 0, 120), '#2a2e36')}`, 'Remora swarm', 'soldier (eats your station\'s metal)']])}
+        [222, `${rep(5, k => UG(196 + (k % 3) * 18, 84 + Math.floor(k / 3) * 18 + (k % 2) * 5, 160 + k * 8, 0.71, remora()))}${box(236, 108, 22, 12, 2, lgu([[0, '#c8ccd4'], [1, '#4a4e56']], 0, 108, 0, 120), '#2a2e36')}`, 'Remora swarm', 'soldier (eats your station\'s metal)']])}
       ${T(150, 194, 'No porters: they carry nothing but hunger.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS · IN SPACE')}`;
     }, { bloom: 0.4, vig: 0.3, grain: 0.03 });
@@ -2666,10 +2666,10 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Gravemaw
   maw_units() {
     return P(() => {
-      const finger = (h) => `${spireShd(0, 0, 1.6, h, 0.45)}<circle r="3.4" fill="#2a1e16"/>${rep(3, k => `<circle cx="${f1(-k * 0.6)}" cy="${f1(-k * 0.8)}" r="${f1(2.2 - k * 0.45)}" fill="${rgu([[0, '#fff4e8'], [1, '#b8a898']], -k * 0.6 - 0.6, -k * 0.8 - 0.6, 2.4)}" stroke="#8a7a6a" stroke-width="0.4"/>`)}`;
+      const finger = (h) => `${spireShd(0, 0, 1.6, h, 0.45)}<circle r="3.4" fill="#2a1e16"/>${rep(3, k => `<circle cx="${f1(-k * 0.6)}" cy="${f1(-k * 2.1)}" r="${f1(2.2 - k * 0.45)}" fill="${rgu([[0, '#fff4e8'], [1, '#b8a898']], -k * 0.6 - 0.6, -k * 2.1 - 0.6, 2.4)}" stroke="#8a7a6a" stroke-width="0.4"/>`)}`;
       return `${ground(['#6a5a44', '#5e503c', '#76644c', '#54462f'], 20, 213, { tp: ['#ffffff', '#c8b898', '#4a3e2c'], ta: 0.5 })}
-      ${urow([[62, `${rep(7, k => { const a = k / 7 * 6.28; return UG(f1(62 + Math.cos(a) * 20), f1(94 + Math.sin(a) * 20), 0, 1.2, finger(10 + k % 3 * 4)); })}`, 'Listening-finger', 'standard (the warning)'],
-        [200, `${cast('M150 140 Q180 110 220 118', 10, 0.5, 4)}${mawArm([150, 140], [170, 108], [204, 126], [236, 102], 11, 8, 41, { n: 11, head: 16 })}`, 'Eating tentacle', 'soldier (drags things down)']])}
+      ${urow([[62, `${rep(7, k => { const a = k / 7 * 6.28; return UG(f1(62 + Math.cos(a) * 20), f1(94 + Math.sin(a) * 20), k * 51-90, 1.35, finger(10 + k % 3 * 4)); })}`, 'Listening-finger', 'standard (the warning)'],
+        [200, `${cast('M147 138 C141 49 217 135 229 81', 10, 0.5, 4)}${mawArm([145, 132], [131, 40], [218, 139], [229, 81], 23, 14, 41, { n: 11, head: 29 })}`, 'Eating tentacle', 'soldier (drags things down)']])}
       ${T(150, 194, 'No porters: what it takes goes down, not away.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS')}`;
     }, { bloom: 0.3, vig: 0.4, grain: 0.04 });
@@ -2678,9 +2678,9 @@ Object.assign(PIC, {
   bloom_units() {
     return P(() => {
       const runner = () => `${shd(3, 4, 10, 4, 0.45)}${rep(9, k => { const a = k / 9 * 6.28; return `<path d="M0 0q${f1(Math.cos(a) * 8)} ${f1(Math.sin(a) * 4)} ${f1(Math.cos(a) * 14)} ${f1(Math.sin(a) * 9)}" stroke="#c8203a" stroke-width="1.4" fill="none" stroke-linecap="round"/>`; })}
-        ${glow(0, 0, 14, '#ff4a6a', 0.7)}${dome(0, 0, 7, ['#ffb0c0', '#c8203a', '#3a0410'], { f: M.wet(5) })}<circle cx="-2" cy="-2" r="1.6" fill="#ffe0e8" opacity="0.8"/>`;
+        ${glow(0, 0, 14, '#ff4a6a', 0.7)}${dome(0, 0, 9, ['#ffb0c0', '#c8203a', '#3a0410'], { f: M.wet(5) })}<circle cx="-2" cy="-2" r="1.6" fill="#ffe0e8" opacity="0.8"/>`;
       return `${grass(221)}
-      ${urow([[72, bloomFilm('M40 76 Q60 62 84 70 Q104 78 102 100 Q100 120 76 122 Q52 124 42 108 Q30 92 40 76z', 27), 'Bloom patch', 'standard (the film)'],
+      ${urow([[72, bloomFilm('M24 88Q16 76 37 77T46 67Q39 51 61 60T92 57Q114 54 101 71T117 77Q134 80 113 91T119 111Q117 119 99 115T81 131Q70 139 62 120T40 119Q21 131 32 113T23 105Q9 102 24 88Z', 27)+'<path d="M16 64L32 82 40 84M31 82L11 85M97 77L118 66 123 54M118 66L137 65M109 101L131 115 141 113M130 115L133 126M62 119L51 135 35 139M51 135L50 146M30 110Q55 103 68 91T113 82M68 91Q76 78 87 62M68 91Q84 100 95 119M68 91Q52 89 45 75M80 85L102 94M51 102L55 116" fill="none" stroke="#ff8a76" stroke-width="1.4" opacity=".78"/>', 'Bloom patch', 'standard (the film)'],
         [212, `${UG(196, 90, -10, 1.2, runner())}${UG(226, 106, 15, 1, runner())}<path d="M150 98 Q170 96 186 92" stroke="#c8203a" stroke-width="3" fill="none" opacity="0.5"/>`, 'Spore-runner', 'soldier (rolls ahead, bursts)']])}
       ${T(150, 194, 'No porters: the wind carries its spores.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS')}`;
