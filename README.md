@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-03 (game version **1.72.1**, build v140).
+stand. It was checked against the code on 2026-12-19 (game version **1.72.1**, build v140).
 
 **Every link**
 
@@ -44,8 +44,31 @@ stand. It was checked against the code on 2026-12-03 (game version **1.72.1**, b
 | Brainstorm of later content (nothing decided) | https://aycooper1-png.github.io/Game-Trial/future.html |
 | Climate, seasons, weather, disasters, events (design + science; built since v79) | https://aycooper1-png.github.io/Game-Trial/weather.html |
 | Galaxy preview (rules in its About panel; the galaxy itself is in the game since v66) | https://aycooper1-png.github.io/Game-Trial/galaxy.html |
+| The Map Conquest comparison doc (yclen's Map Conquest, https://yclen.github.io/map-conquest/, weighed feature by feature, with the owner's **Decision** under each; also an outside reviewer's recommendations) | https://claude.ai/artifact/HeNs7y7ZEQDLrPrcb5TGa7 (recorded in `docs/decisions.md`, "The Map Conquest decisions" and "…: the answers") |
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
+
+**Starting a new chat: what to do next (written 2026-12-19, at the end of the chat that made 1.68–1.72.1)**
+- **The game is called Ad Infinitum** (owner, 2026-12-17); the project, repository and notes keep the name Game Trial.
+- **Next, already agreed (no questions open):** **multiplayer for up to 4 players**, its own update. The owner's rules
+  (`docs/decisions.md`, "The Map Conquest decisions: the answers", item 1): game kinds **solo, multiplayer, co-op, and
+  private multiplayer / co-op**; choosing multiplayer asks **public or private**; public games are listed in the title
+  screen's menu (the title and its menu exist since 1.71, `js/27-cutscenes.js`); **a private game can't be seen or joined
+  from that menu**: only Join multiplayer and its code; **Co-op is the option at the very bottom**; with more than 2
+  players Co-op makes **teams of at most 2 sharing one realm**, **the host picks who goes where**, **the teams fight each
+  other**; with 3 players a team of 2 and one alone; Rivals is everyone for themselves; a brief notice when someone joins
+  or leaves and icons of who is on and off at the bottom of the menu (F1); single player never slowed. Today's multiplayer
+  joins exactly 2 devices (`js/32-multiplayer.js`, `js/44-relay.js`; Rivals, protectorates and surrender assume two
+  humans), so this is a rebuild: plan it in stages, keep lag in mind (the owner's friend found a long 2-player co-op game
+  laggy on a phone, 1.61). Map Conquest itself allows 8; the AI advised 4 first, measure, then maybe more.
+- **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
+  design and **balance tests before building** (with a test bot, F11), shown to them first.
+- **Older open items:** the nations using nukes and hydrogen bombs (questions in `docs/open-questions.md`); Grok's review
+  R01-P5–P7 (`docs/open-items.md`, `grok-bot/STATUS.md`); the tech tree page's questions.
+- **How the owner works now (2026-12-18/19):** they watch their usage, may move to the $20 Pro plan, and asked once to
+  "minimize your efforts in areas you don't need to look at" to save tokens: keep reading and testing to what a request
+  needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
+  mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
 **Where things stand (2026-12-17, 1.72.1 / build v140)**
 - **1.72.1:** reactors inland again, cooled by water porters fetch from the sea or bring from ice melters (owner).
@@ -55,9 +78,9 @@ stand. It was checked against the code on 2026-12-03 (game version **1.72.1**, b
   of 2 picked by the host), then the design and balance tests for city zones and smoother fronts.
 - **1.71:** the first part of the owner's decisions in the Map Conquest doc: the title screen and its menu, the opening on
   every new world (skippable by a double tap), the tutorial only in ☰, first-time tips, the 📰 event log, new sound effects,
-  nuclear craters, reactors on the coast, the first colony ship's scene with Shower, the Build menu's remembered section,
-  ☰ and ⌂ on the left, a lighter top bar zoomed out. **Many questions wait** (`docs/open-questions.md`): 4 players, ports,
-  troop numbers (mockup sent), city zones and walls, smoother fronts, objectives as a quick start, the simplified view.
+  nuclear craters, reactors on the coast (replaced in 1.72.1), the first colony ship's scene with Shower, the Build menu's
+  remembered section, ☰ and ⌂ on the left, a lighter top bar zoomed out. Its questions were all answered on 2026-12-17
+  (built in 1.72, except 4 players and F4 / F5, above).
 - **1.70.1:** the game's own music mixed in as pieces of their own, about one in five (owner approved).
 - **1.70:** the owner's 19 songs by mood and moment (`MUS_SONGS`); the made-up music is backup in their style; mixing it in as songs waits on the owner.
 - **1.69.1:** the music is truly generated now (every piece a new key, chords, melody, beat, instruments); owner found 1.69 repeating.

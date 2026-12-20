@@ -234,6 +234,9 @@ Standing preferences:
    same where it should); **anything that changes how the game plays or looks, or goes against a decision: report it to
    the owner and wait** (decisions: "Grok's reviews"). Its reviews are in `grok-bot/reviews/`, its status list in
    `grok-bot/STATUS.md`; name the finding IDs (e.g. `R01-P3`) in the commit message.
+10c. **Mind the owner's usage** (2026-12-18/19): they watch how much a chat uses and asked to "minimize your efforts in
+   areas you don't need to look at": read and test what a request needs (Step 1 still applies), skip the rest, and keep
+   rounds in fresh chats rather than one very long chat. The README handoff's "Starting a new chat" says what comes next.
 10. **Don't tune anything to the owner's own games**: base balance on in-game criteria only (owner, 2026-11-29). Their
    saved games in `tests/fixtures/` are for finding bugs and measuring speed.
 
