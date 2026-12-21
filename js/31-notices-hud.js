@@ -273,7 +273,7 @@ function updateHud() {
       : C.hungry ? `<span style="color:var(--bad)">Not enough food to grow</span>`
       : C.growth > 0 ? `+${C.growth.toFixed(1)} / sec` : C.growth < 0 ? `<span style="color:var(--bad)">Overcrowded: ${C.growth.toFixed(1)} / sec</span>` : (C.people >= C.cap - 0.5 ? 'Full' : ''));
   const left = C.prod.wheat < (C.eat || 0) && C.res.wheat > 0 ? C.res.wheat / ((C.eat || 0) - C.prod.wheat) : Infinity;   // living off the stores
-  $('bar-note').innerHTML = `fields feed ${fmtNum(C.foodCap || 0)}${(C.feedWheat || 0) >= 0.05 ? ` · upkeep ${(C.feedWheat).toFixed(1)}/s` : ''}${left < 600 ? ` <span style="color:${left < 60 ? 'var(--bad)' : '#f0a64a'}">· stores last ${left < 60 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'}</span>` : ''} · ${C.pw.workers ? `${fmtNum(Math.min(C.people, C.pw.workers))} at work` : 'nobody at work'}${C.staff < 0.999 ? ` (need ${C.pw.workers})` : ''}`;
+  $('bar-note').innerHTML = `food supports ${fmtNum(C.foodCap || 0)}${(C.feedWheat || 0) >= 0.05 ? ` · upkeep ${(C.feedWheat).toFixed(1)}/s` : ''}${left < 600 ? ` <span style="color:${left < 60 ? 'var(--bad)' : '#f0a64a'}">· stores last ${left < 60 ? Math.round(left) + ' s' : Math.round(left / 60) + ' min'}</span>` : ''} · ${C.pw.workers ? `${fmtNum(Math.min(C.people, C.pw.workers))} at work` : 'nobody at work'}${C.staff < 0.999 ? ` (need ${C.pw.workers})` : ''}`;
   $('bar-note').classList.toggle('neg', C.staff < 0.999 || !!C.hungry);
   // research on the Build button
   const f = researchFrac(), t = game.research.cur && TECH[game.research.cur];
@@ -336,7 +336,7 @@ function updateHover() {
       info += ` · ${CFG.buildings[hb.type].name}`;
       if (hb.site) info += ` · under construction: needs ${Object.entries(hb.site.need).filter(([, v]) => v >= 0.5).map(([r, v]) => `${Math.ceil(v)} ${r}`).join(', ') || 'nothing more'}`;
       else if (hb.type === 'base' || hb.type === 'fort') info += ` · ${Math.floor(hb.units || 0)} / ${garrisonCap(hb)} units${hb.training ? ' · training' : ''}`;
-      if (HARVESTS[hb.type] && hb.work) info += ` · works ${DEP_KINDS.filter(k => hb.work[k]).map(k => `${hb.work[k]} ${k} tiles`).join(', ') || 'nothing in reach'}`;
+      if (HARVESTS[hb.type] && hb.work) info += ` · works ${DEP_KINDS.filter(k => hb.work[k]).map(k => `${hb.work[k]} ${CFG.buildings[hb.type].fish ? 'water' : k} tiles`).join(', ') || 'nothing in reach'}`;
     }
     else if (hasDep(t.i) && owner[t.i] && (marksHere(), !isHarvested(t.i))) {
       const k = deposits[depositOf[t.i]].type;
@@ -636,11 +636,11 @@ function drawBuildPreview(z) {
 // =====================================================================================================
 const TIPS = {
   warn: ['❗ A red ! means trouble', 'Whenever a box or button gets a small red <b>!</b>, something there needs you: a stock running out, people at their limit, power short. Tap it to see what.'],
-  starve: ['🌾 Your people are hungry', 'A territory has run out of wheat, so its people will shrink to what its fields feed. Build more farms near your settlements, and keep a few porters free to carry the harvest home.'],
+  starve: ['🌾 Your people are hungry', 'A territory has run out of food. Build more farms or fisheries near your settlements, and keep a few porters free to carry the harvest home.'],
   thirst: ['💧 Out of water', 'There is no water to drink here, and thirst works faster than hunger. Build ice melters (and later water recyclers), or bring water by rocket.'],
   raid: ['🔥 Raiders!', 'An enemy is raiding your land. Fight back by tapping their land, build walls and forts along the border it comes from, or make peace: peace ends the raids.'],
   war: ['⚔ War has come to you', 'Another nation has declared war on you. Tap their land to attack or to talk peace. Forts and walls along that border help it hold.'],
-  fallen: ['🏳 A territory has fallen', 'When a territory loses all its land or people, it is gone. Keep your people growing (houses and wheat), and defend the borders that face an enemy.'],
+  fallen: ['🏳 A territory has fallen', 'When a territory loses all its land or people, it is gone. Keep your people growing (houses and food), and defend the borders that face an enemy.'],
   disaster: ['🌋 Disasters', 'Fires, floods, storms and quakes come with the seasons and the climate. Damaged buildings are rebuilt by themselves with a little stone and wood; anything destroyed you build again. They never come on Peaceful.'],
   tutorial: ['📖 New here?', 'The tutorial is in the ☰ menu (📖): it shows you round in a few minutes, one button at a time.'],
   strike: ['✊ A strike', 'Haulers strike when they are overworked and underpaid: keep some gold in hand and enough porters for the work, and strikes become rare.'],

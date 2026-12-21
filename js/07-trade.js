@@ -322,7 +322,7 @@ const tradeNations = () => game.nations.filter(n => n.alive && n.tiles && !n.dum
 function aiConsider(n, offer) {
   const op = getOp('P', n.id), get = offer.give.res || {}, giv = offer.ask.res || {};
   if (n.hostile) return { accept: false, why: "It won't trade with you while you're at war. Ask for peace first." };
-  for (const r in giv) if ((giv[r] || 0) > natHave(n, r) + 0.01) return { accept: false, why: `It doesn't have ${fmtNum(giv[r])} ${r} to give.` };
+  for (const r in giv) if ((giv[r] || 0) > natHave(n, r) + 0.01) return { accept: false, why: `It doesn't have ${fmtNum(giv[r])} ${saleWord(r)} to give.` };
   const gold = (get.gold || 0) > 0 || (giv.gold || 0) > 0, towns = (offer.ask.towns || []).length + (offer.give.towns || []).length;
   // anyone can refuse: a nation that dislikes you won't deal at all (much less likely when gold is on the table)
   if (op < (gold ? -60 : -30)) return { accept: false, why: `It doesn't want to deal with you (${opWord(op).toLowerCase()}).` };
@@ -390,8 +390,8 @@ function takeQuote(id) {
   if (game.time > q.until) return toast(`${n.short}'s price has expired: ask again`);
   if (n.hostile) return toast(`You're at war with ${n.short}`);
   const C = onWorld(0, () => liveCountry(q.C)) || tradeC(), deal = quoteDeal(q);
-  for (const r in deal.give.res) if (deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return toast(`${C.short} doesn't have ${fmtNum(deal.give.res[r])} ${r}`);
-  for (const r in deal.ask.res) if (deal.ask.res[r] > natHave(n, r) + 0.01) return toast(`${n.short} no longer has ${fmtNum(deal.ask.res[r])} ${r}`);
+  for (const r in deal.give.res) if (deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return toast(`${C.short} doesn't have ${fmtNum(deal.give.res[r])} ${saleWord(r)}`);
+  for (const r in deal.ask.res) if (deal.ask.res[r] > natHave(n, r) + 0.01) return toast(`${n.short} no longer has ${fmtNum(deal.ask.res[r])} ${saleWord(r)}`);
   doTrade(n, deal, C);
   game.quotes = game.quotes.filter(x => x !== q);
   notify(`✓ Deal with ${n.short}`, `${costText(deal.ask.res)} on its way to ${C.short}${boxSum(deal.give.res) ? `; your ${costText(deal.give.res)} goes to them` : ''}.`);
@@ -520,7 +520,7 @@ function trDrawSwap() {
   if (!list.includes(TR.pick)) TR.pick = list[0];
   const ns = tradeNations(), n = TR.p >= 0 ? game.nations[TR.p] : null, human = n && n.human && rivals();
   const coin = `<span class="mk-coin">${SVG.goldI}</span>`;
-  const chip = (box, side) => Object.keys(box).filter(r => box[r] > 0).map(r => `<span class="tr-item"><span class="ri">${SVG[RES_ICON[r]]}</span>${fmtNum(box[r])} ${r}<button data-del="${side}:${r}" title="Remove">✕</button></span>`).join('') || '<span class="d">nothing yet</span>';
+  const chip = (box, side) => Object.keys(box).filter(r => box[r] > 0).map(r => `<span class="tr-item"><span class="ri">${SVG[RES_ICON[r]]}</span>${fmtNum(box[r])} ${saleWord(r)}<button data-del="${side}:${r}" title="Remove">✕</button></span>`).join('') || '<span class="d">nothing yet</span>';
   const deal = trDeal(), mv = r => mktPrice(r);
   const balTxt = TR.mkt && deal.bal ? (deal.bal > 0 ? `<div class="tr-bal">+ ${fmtG(deal.bal)} gold from you, at the market price</div>` : `<div class="tr-bal g">+ ${fmtG(-deal.bal)} gold to you, at the market price</div>`) : '';
   const towns = side => {                          // land: only with one nation
@@ -615,7 +615,7 @@ function trDraw() {
     <div class="mk-grid">${list.map(k => `<button class="mk-tile${k === r ? ' sel' : ''}" data-r="${k}"><span class="mk-ic">${SVG[RES_ICON[k]]}</span><span class="tr-price">${fmtG(mktPrice(k))} g</span></button>`).join('')}</div>
     <div class="mk-line"><b>${r[0].toUpperCase() + r.slice(1)}</b> · ${fmtG(price)} gold each · you have ${fmtNum(have)}${cap != null ? ` of ${fmtNum(cap)}` : ''}</div>
     <div class="tr-amt"><input type="range" id="tr-range" min="0" max="${top}" step="${top > 2000 ? 10 : 1}" value="${amt}"><input type="number" id="tr-num" min="0" value="${amt}" ${TR.edit ? '' : 'hidden'}></div>
-    <div class="tr-amt-row"><span><b class="tr-edit" title="Tap to type an amount">${fmtNum(amt)} ${r}</b> ≈ ${fmtG(cost)} gold</span><span><button class="mk-chip" data-set="${have}">All I have</button><button class="mk-chip" data-set="${maxBuy}">All I can buy</button></span></div>
+    <div class="tr-amt-row"><span><b class="tr-edit" title="Tap to type an amount">${fmtNum(amt)} ${saleWord(r)}</b> ≈ ${fmtG(cost)} gold</span><span><button class="mk-chip" data-set="${have}">All I have</button><button class="mk-chip" data-set="${maxBuy}">All I can buy</button></span></div>
     ${n && revealed('trade') ? `<div class="lbl">HOW OFTEN (BUYING)</div><div class="tr-rep"><button class="${TR.stand ? '' : 'sel'}" data-rep="0">Once</button><button class="${TR.stand ? 'sel' : ''}${canRepeat ? '' : ' off'}" data-rep="1" ${canRepeat ? '' : 'disabled'}>Every time I run low</button></div>` : '<div class="d tr-hint">Pick a nation to make a buy repeat every time you run low.</div>'}
     <div class="tr-go2"><button class="mk-buy" id="tr-buy" ${amt < 1 || cost > gold + 0.01 || block ? 'disabled' : ''}>Buy · ${fmtG(cost)} gold</button><button class="mk-sell" id="tr-sell" ${amt < 1 || amt > have || block ? 'disabled' : ''}>Sell · +${fmtG(cost)} gold</button></div>
     <div class="mk-msg${TR.msg ? ' on' : ''}">${TR.msg || '&nbsp;'}</div>
@@ -689,7 +689,7 @@ function tradePropose(nid, get, give, opt = {}) {
   const towns = opt.towns || { give: [], ask: [] };
   const deal = { give: { res: { ...give }, towns: (towns.give || []).slice() }, ask: { res: { ...get }, towns: (towns.ask || []).slice() } };
   if (opt.mkt) { const d = Math.round((mktValue(get) - mktValue(give)) * 10) / 10; if (d > 0) deal.give.res.gold = (deal.give.res.gold || 0) + d; else if (d < 0) deal.ask.res.gold = (deal.ask.res.gold || 0) - d; }
-  for (const r in deal.give.res) if (!opt.stand && deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} only has ${fmtNum(Math.max(0, C.res[r] || 0))} ${r}.` };
+  for (const r in deal.give.res) if (!opt.stand && deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} only has ${fmtNum(Math.max(0, C.res[r] || 0))} ${saleWord(r)}.` };
   if (rivals() && n.human) { rivOffer('trade', { give: deal.give.res, ask: deal.ask.res }); return { accept: true, why: 'Offer sent: they decide.' }; }
   if (n.hostile) return { accept: false, why: `You're at war with ${n.short}.` };
   { const why = tradeBlock(n); if (why) return { accept: false, why: `Embargoed: ${why}.` }; }   // (1.55: idea 35)
@@ -704,7 +704,7 @@ function tradePropose(nid, get, give, opt = {}) {
   const what = [boxSum(deal.ask.res) ? `you get ${costText(deal.ask.res)}` : '', boxSum(deal.give.res) ? `you give ${costText(deal.give.res)}` : '', deal.give.towns.length || deal.ask.towns.length ? 'settlements' : ''].filter(Boolean).join('; ');
   const gift = !boxSum(deal.ask.res) && !deal.ask.towns.length;
   return envoyTo(n, gift ? `Sending a gift (${what})` : `Proposing a trade (${what})`, () => {
-    for (const r in deal.give.res) if (deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} no longer has ${fmtNum(deal.give.res[r])} ${r}.` };
+    for (const r in deal.give.res) if (deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} no longer has ${fmtNum(deal.give.res[r])} ${saleWord(r)}.` };
     const r = gift ? { accept: true, why: 'They gladly accept your gift (opinion up).' } : aiConsider(n, deal);
     if (r.accept) doTrade(n, deal, C);
     return r.accept ? r : withCounter(n, r, 'trade', { offer: deal });
@@ -782,7 +782,7 @@ function showStationCard(st) {
   lines.push(`<b>${Math.floor(st.people)} / ${cap} people</b>${inc.people ? ` · <span class="g">+${inc.people} on the way up</span>` : ''}`);
   if (n) lines.push(`Run by ${n.full}.`);
   else {
-    lines.push(`Stock: ${['wood', 'stone', 'iron'].map(r => `${Math.floor(st.res[r])} ${r}`).join(', ')} · level ${st.level}`);
+    lines.push(`Stock: ${['wood', 'stone', 'iron'].map(r => `${Math.floor(st.res[r])} ${saleWord(r)}`).join(', ')} · level ${st.level}`);
     lines.push(`Water: ${fmtNum(st.res.water || 0)}${st.res.water > 0 ? '' : ' · <span class="a">its people are dying of thirst: a supply rocket brings water</span>'}${game.research.done.has('waterloop') ? ' (it recycles 95% of it)' : ''}`);
     lines.push(`Its people are all scientists: each counts ${S.research}x toward your research.`);
     const E = S.expand, can = Object.keys(E).every(r => st.res[r] >= E[r]);
@@ -814,7 +814,7 @@ function showBuildingCard(b) {
     lines.push(`<span class="g">Materials coming by reusable rocket from ${WORLDS[b.site.shipIn].name}${o ? `: ${costText(o.res)} still to come${o.sh != null ? ' (one is on its way)' : ''}` : ''}.</span>`);
   }
   if (b.site && b.site.wet && !(b.site.cars > 0)) lines.push('<span class="r">Its materials are across the water: porters, carts and trucks can\'t swim. Build a bridge, or a port or airport at both ends.</span>');
-  else if (b.site) lines.push(`<span class="a">${(b.site.cars || 0) > 0 ? `Materials on their way: ${b.site.cars} hauler${b.site.cars > 1 ? 's' : ''}${boxSum(siteHaul(b.site)) - (b.site.claim || 0) >= 0.5 ? `, ${Math.ceil(boxSum(siteHaul(b.site)) - (b.site.claim || 0))} more to carry` : ''}` : (b.site.pending || 0) > 0.5 ? 'Materials on their way by train' : b.site.ready ? 'Waiting for a free car (buy more at any settlement)' : 'Waiting for ' + (Object.entries(b.site.need).filter(([, v]) => v >= 0.5).map(([r, v]) => `${Math.ceil(v)} ${r}`).join(', ') || 'a delivery')}</span>`);
+  else if (b.site) lines.push(`<span class="a">${(b.site.cars || 0) > 0 ? `Materials on their way: ${b.site.cars} hauler${b.site.cars > 1 ? 's' : ''}${boxSum(siteHaul(b.site)) - (b.site.claim || 0) >= 0.5 ? `, ${Math.ceil(boxSum(siteHaul(b.site)) - (b.site.claim || 0))} more to carry` : ''}` : (b.site.pending || 0) > 0.5 ? 'Materials on their way by train' : b.site.ready ? 'Waiting for a free car (buy more at any settlement)' : 'Waiting for ' + (Object.entries(b.site.need).filter(([, v]) => v >= 0.5).map(([r, v]) => `${Math.ceil(v)} ${saleWord(r)}`).join(', ') || 'a delivery')}</span>`);
   if (b.type === 'settlement') lines.push(`Holds ${Math.round(settlementCap(b))} people from ${b.tiles} tiles in reach. Roads join it to the other settlements of ${C ? C.short : 'its domain'} by themselves, and haulers bring harvests here.`);
   if ((b.type === 'base' || b.type === 'fort') && !underway(b) && C && unitStats().type) btns.push({ label: `Hire ${MERC.n} troops · ${mercCost()} gold${goldOf(C) < mercCost() && buyImportPlan(b, { gold: mercCost() }) ? ' (import…)' : ''}`, act: () => { hireTroops(b); refreshCard(true); }, off: (goldOf(C) < mercCost() && !buyImportPlan(b, { gold: mercCost() })) || (b.units || 0) >= garrisonCap(b) - 0.5 });
   // (1.55, owner: the settlement's Trade button is gone: trade opens from the gold in the top bar and from diplomacy)
@@ -841,7 +841,7 @@ function showBuildingCard(b) {
     if (ws.length) btns.push({ label: `Wall: upgrades and repairs (${wallGroupOf(ws[0]).length} stretch${wallGroupOf(ws[0]).length > 1 ? 'es' : ''})`, act: () => showWallCard(ws[0]) });
   }
   if (HARVESTS[b.type] && b.work) {
-    const w = DEP_KINDS.filter(k => b.work[k]).map(k => `${b.work[k]} ${k === 'wheat' ? 'field' : k} tiles`).join(', ');
+    const w = DEP_KINDS.filter(k => b.work[k]).map(k => `${b.work[k]} ${k === 'wheat' ? (CFG.buildings[b.type].fish ? 'water' : 'field') : k} tiles`).join(', ');
     const load = boxSum(b.buf || {});
     lines.push(`Works ${w || 'nothing in reach'}${load >= 0.5 ? ` · ${fmtNum(load)} waiting for a hauler` : ''}`);
     if (b.stopFull || (b.full && C && yardStopped(b, C))) lines.push(`<span class="a">Stopped: ${C.short}'s store of ${Object.keys(b.buf).filter(r => b.buf[r] >= 0.01).map(saleWord).join(' and ')} is full.</span> A storage building holds more; Sell excess (tap it in the top bar) keeps it working.`);
@@ -899,7 +899,7 @@ function showBuildingCard(b) {
     let toSite = 0;
     for (const H of game.hubJobs) if (!H.done && H.at === b.i) { add(H.res); if (H.then && H.then.type === 'site') toSite++; }
     for (const L of game.links) for (const e of ['a', 'b']) if ((e === 'a' ? L.a : L.b) === b.i) { add((L.out || {})[e] || {}); for (const q of (L.req || {})[e] || []) add(q.res); }
-    const txt = Object.entries(box).filter(([, v]) => v >= 0.5).map(([r, v]) => `${fmtNum(v)} ${r}`).join(', ');
+    const txt = Object.entries(box).filter(([, v]) => v >= 0.5).map(([r, v]) => `${fmtNum(v)} ${saleWord(r)}`).join(', ');
     lines.push(txt ? `<b>In this ${HUB_NAME[linkKind(b.type)]}:</b> ${txt}${toSite ? ` · ${toSite} load${toSite > 1 ? 's' : ''} for building sites, waiting for a hauler` : ''}` : `Its inventory is empty.`);
     if (linkKind(b.type) === 'rail') lines.push(stationNearSettlement(C, b.i) ? 'By a settlement: goods for your stock are unloaded straight into it here.' : 'Goods unloaded here wait for a hauler to take them on.');
   }
@@ -910,7 +910,7 @@ function showBuildingCard(b) {
   if (b.type === 'university' && !underway(b) && C) {   // what it costs now, and why; the on/off switch (owner, 2026-12-03)
     const B = uniBill();
     lines.push(game.uniOff ? '<b class="a">Closed by you:</b> no upkeep, and no research from Mechanics on.' : b.unpaid ? `<b class="r">Closed:</b> your territories${WORLD ? ' here' : ''} can't pay its gold, or even half its wheat. Research from Mechanics on has stopped; it reopens by itself once they can.` : uniWheatK < 0.98 ? `<b>Open:</b> research is ${Math.round((uniBonus() - 1) * 100)}% faster <span class="a">(short of wheat: only ${Math.round(uniWheatK * 100)}% of it paid; all of it makes it 15%)</span>.` : '<b>Open:</b> research is 15% faster.');
-    lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} wheat a second</b> (${Math.round(B.share * 100)}% of your realm's gold income and of its wheat to spare). It grows with your realm's size, income and progress. Gold must be paid in full; with less than half the wheat it closes.`);
+    lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} food a second</b> (${Math.round(B.share * 100)}% of your realm's gold income and of its wheat to spare). It grows with your realm's size, income and progress. Gold must be paid in full; with less than half the wheat it closes.`);
     btns.push({ kind: 'switch', label: '🎓 University open', tip: 'Off: no upkeep, and no research from Mechanics on', on: !game.uniOff, act: on => setUniOn(on) });   // (1.55: a switch)
   }
   if (b.type === 'pad' && !underway(b)) padCard(b, C, lines, btns);   // missions, the queue, Build…, Colony ship…, Fly the rocket
@@ -930,6 +930,7 @@ function showBuildingCard(b) {
   const fam = upFamOf(b.type);                     // (1.59) upgrade every one of this kind as you can afford it
   if (fam && !b.site && (nextUp(b.type) || UPFAM[fam].types.some(t => t !== b.type && nextUp(t)))) {
     btns.push({ kind: 'switch', label: `Upgrade all ${UPFAM[fam].name}`, tip: 'Every one in every domain is upgraded to the best version you have researched, one at a time, whenever that domain can pay for it', on: !!(game.autoUp && game.autoUp[fam]), act: on => setAutoUp(fam, on) });
+    if (fam === 'farm' && isUnlocked('farm4')) btns.push({ kind: 'switch', label: 'Include Mega Farms', tip: 'Allow automatic upgrades to spend 5 chips per Mega Farm. Manual upgrades are always available.', on: !!game.autoUp?.mega, act: on => setAutoUp('mega', on) });
   }
   for (const [t, d] of Object.entries(CFG.buildings)) {          // upgrades that sit on this one
     const from = Array.isArray(d.from) ? d.from : [d.from];

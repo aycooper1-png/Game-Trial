@@ -121,7 +121,7 @@ function genWorld(w) {
   biome = new Uint8Array(N); landmass = new Int32Array(N).fill(-1); owner = new Uint8Array(N); depositOf = new Int16Array(N).fill(-1);
   building = new Uint8Array(N); aiOf = new Uint8Array(N); comp = new Int32Array(N).fill(-1); countryOf = new Int16Array(N).fill(-1);
   NET = new Uint8Array(N); DEFM = new Uint8Array(N); WBLK = new Uint8Array(N); WSIDE = new Uint8Array(N); wallSig = ''; bridgeAt = new Uint8Array(N); bridgeEnd = new Uint8Array(N);
-  deposits = []; frontier = new Set(); roads = []; roadsDirty = true; roadsAt = -9; graphNet = null; lastSettlements = -1; graphCache = null; graphStamp = -1;
+  deposits = []; frontier = new BattleFront(); roads = []; roadsDirty = true; roadsAt = -9; graphNet = null; lastSettlements = -1; graphCache = null; graphStamp = -1;
   planCache = { key: null, val: null }; netTimer = landTimer = aiTimer = aiFireTimer = supplyTimer = transferTimer = defendTimer = terraTimer = invTimer = repTimer = aiTimer2 = 0;   // every world keeps its own clocks (a shared one gave each job to one world only)
   terrainCanvas = document.createElement('canvas'); terrainCtx = null; fillLayer = makeLayer(); borderLayer = makeLayer(); picsOff = false; terrVer = 0;
   Object.assign(game, { countries: [], active: 0, landTiles: 0, ownedCount: 0, buildings: [], links: [], hubs: { road: [], sea: [], rail: [], air: [] },

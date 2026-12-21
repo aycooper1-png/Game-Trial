@@ -46,7 +46,7 @@ function setSellExcess(r, on) {
   if (on) X[r] = true; else delete X[r];
   toast(on ? `Selling excess ${saleWord(r)}: what your stores can't hold goes to the nations for gold` : `Not selling excess ${saleWord(r)} any more`);
 }
-const saleWord = r => (r === 'rfuel' ? 'rocket fuel' : r);
+const saleWord = r => r === 'wheat' ? 'food' : (r === 'rfuel' ? 'rocket fuel' : r);
 
 // ---------- selling, every few seconds (on each world in hand, from tickAll) ----------
 function stepSales() {
@@ -143,7 +143,7 @@ function showResCard(rs) {
   btns.push({ label: 'Close', act: () => {} });
   showModal(h, btns);
 }
-const resLabel = r => ({ rfuel: 'Rocket fuel', chips: 'Chips', batteries: 'Batteries' })[r] || r.charAt(0).toUpperCase() + r.slice(1);
+const resLabel = r => ({ wheat: 'Food', rfuel: 'Rocket fuel', chips: 'Chips', batteries: 'Batteries' })[r] || r.charAt(0).toUpperCase() + r.slice(1);
 // tapping the resources in the top bar (gold keeps opening the market)
 function bindResCards() {
   for (const el of document.querySelectorAll('#topbar .res[data-r]')) {
@@ -163,7 +163,7 @@ function bindResCards() {
 // On a farm's or a collector's card: switch it on and every one of that kind, in every domain, is
 // upgraded to the next version you have researched, one at a time per domain, the cheapest first, and only when the
 // domain has the whole cost in its own stores (so it never empties them or asks to import). Off by default.
-const UPFAM = { farm: { name: 'farms', types: ['farm', 'farm2', 'farm3', 'farm4'] }, mine: { name: 'cabins, camps and derricks', types: ['cabin', 'camp', 'derrick', 'rig'] } };   // (owner: not the telescope: there is only one)
+const UPFAM = { fish: { name: 'fisheries', types: ['fishhut','fishdock','fishery','fishplant'] }, farm: { name: 'farms', types: ['farm', 'farm2', 'farm3', 'farm4'] }, mine: { name: 'cabins, camps and derricks', types: ['cabin', 'camp', 'derrick', 'rig'] } };   // (owner: not the telescope: there is only one)
 const upFamOf = type => Object.keys(UPFAM).find(f => UPFAM[f].types.includes(type)) || null;
 // the next version of a building that you have researched (or null)
 function nextUp(type) {
@@ -173,11 +173,11 @@ function nextUp(type) {
   }
   return null;
 }
-function setAutoUp(fam, on) { if (!UPFAM[fam]) return; (game.autoUp || (game.autoUp = {}))[fam] = !!on; }
+function setAutoUp(fam, on) { if (!UPFAM[fam] && fam !== 'mega') return; (game.autoUp || (game.autoUp = {}))[fam] = !!on; }
 const autoUpT = [];                              // (each world its own clock)
 function stepAutoUp(dt) {
   const A = game.autoUp;
-  if (!A || !(A.farm || A.mine) || (autoUpT[WORLD] = (autoUpT[WORLD] || 0) + dt) < 3) return;
+  if (!A || !(A.farm || A.fish || A.mine) || (autoUpT[WORLD] = (autoUpT[WORLD] || 0) + dt) < 3) return;
   autoUpT[WORLD] = 0;
   for (const fam of Object.keys(UPFAM)) {
     if (!A[fam]) continue;
@@ -186,7 +186,7 @@ function stepAutoUp(dt) {
     for (const b of game.buildings) {
       if (!T.includes(b.type) || b.site || underway(b) || !owner[b.i] || busy.has(countryOf[b.i])) continue;
       const nx = nextUp(b.type);
-      if (!nx) continue;
+      if (!nx || (nx === 'farm4' && !A.mega)) continue;
       const c = boxSum(CFG.buildings[nx].cost), was = best.get(countryOf[b.i]);
       if (!was || c < was.c) best.set(countryOf[b.i], { b, nx, c });
     }

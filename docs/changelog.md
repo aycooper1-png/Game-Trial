@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.73 · The Yossi update 2.0 (v141, 2026-12-20)
+
+Build fisheries on the shore, choose building levels, and protect your chips with a separate Mega Farm switch. Find your buildings from the menu and pause to give orders. Zoom in to watch towns change with each age. Large battles search nearby borders more efficiently. On Hard and Murder, rivals can press an advantage after taking a town.
+
 ## 1.72.1 (v140, 2026-12-17): reactors inland
 - Nuclear reactors can stand away from the sea again: inland they need cooling water, which porters fetch from the sea
   (at your nearest building on the coast, a port is best) or bring from your ice melters. Without water they stop.

@@ -985,8 +985,9 @@ function drawTroops(z) {
     if (at.mx == null) { at.mx = at.lx; at.my = at.ly; }
     at.mx += (at.lx - at.mx) * 0.15; at.my += (at.ly - at.my) * 0.15;
     const [sx, sy] = toScreen(at.mx, at.my);
-    badge(sx, sy, at.units, { size: 13, bg: 'rgba(40,24,10,0.92)', icon: helm });
     at.peak = Math.max(at.peak || 0, at.units + (at.coming || 0));
+    if (sx < -80 || sy < -60 || sx > cw+80 || sy > ch+60) continue;
+    badge(sx, sy, at.units, { size: 13, bg: 'rgba(40,24,10,0.92)', icon: helm });
     troopBar(sx, sy + 14, at.units / at.peak, '#f2c14e', z);   // (2026-12-17) what is left of it
   }
   // your cars, at the tier each is working at, with what they carry up close
@@ -1216,6 +1217,10 @@ function render0() {
       const x = b.i % W, y = (b.i / W) | 0;
       if (b.type === 'settlement' || x < x0 || x > x1 || y < y0 || y > y1) continue;
       drawSprite(spriteOf(b), x + 0.5, y + 0.5 + (DRILL_ANIM[b.type] ? drillJolt(b) : 0), z * (b.type === 'solar' ? 1.15 : 1.25), underway(b) ? 0.45 : 1);
+      if (z >= 16 && b.fishLane && !b.stopFull && !underway(b) && CFG.buildings[b.type].boat) {
+        const l = .85 + (b.fishLane - .85) * (.5 - .5 * Math.cos(game.time * .78 + b.i));
+        drawSprite('catch' + CFG.buildings[b.type].boat, x+.5+b.fishDX*l, y+.5+b.fishDY*l, z*.9);
+      }
       if (z >= 6 && DRILL_ANIM[b.type] && !underway(b)) drawDrill(b, z);
     }
     drawWorkers(x0, y0, x1, y1, z);
@@ -1269,6 +1274,7 @@ function render0() {
   drawDomes(z);
   drawTroops(z);
   drawIdleMarks(z);
+  markFound(z);
   drawWallFx(z);
   drawFog();                                       // the haze over what you haven't explored (v94)
   drawExplorers(z);
@@ -1409,7 +1415,7 @@ function townLife(b, z) {
   if (isRuin(b)) return;
   const [cx, cy] = toScreen(...tileCenter(b.i));
   if (cx < -z * 8 || cy < -z * 8 || cx > cw + z * 8 || cy > ch + z * 8) return;
-  const T = performance.now() / 1000, lvl = settlementLevel(b), hs = sprawlOf(b), seed = b.i % 997;
+  const T = game.time, lvl = settlementLevel(b), hs = sprawlOf(b), seed = b.i % 997;
   const n = aiOf[b.i] ? game.nations[aiOf[b.i] - 1] : null, col = n ? n.hex : OWN_HEX;
   // smoke: soft grey puffs rising and drifting from a few chimneys
   for (let k = 0; k < Math.min(TOWN_LIFE.smoke[lvl] || 2, hs.length); k++) {
@@ -1428,14 +1434,16 @@ function townLife(b, z) {
   for (let s = 6; s >= 0; s--) ctx.lineTo(fx + fw * s / 6, fy - ph + fh + Math.sin(T * 4 + s * 0.9) * fh * 0.12 * s / 6);
   ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1; ctx.stroke();
   // people: little figures walking to and fro between the heart and the houses
+  const era = Math.max(0,AGE_STYLE[ageOf(b)][0]-1);
   const np = Math.min(TOWN_LIFE.people[lvl] || 3, hs.length + 2);
   for (let k = 0; k < np; k++) {
     const h = hs.length ? hs[(k * 5 + seed) % hs.length] : { x: b.i % W + 1, y: ((b.i / W) | 0) + 1 };
     const [hx, hy] = toScreen(h.x + 0.5, h.y + 0.9), sp = 0.08 + (k % 3) * 0.03, f = (Math.sin(T * sp * 6 + k * 2.1 + seed) + 1) / 2;
-    const px = cx + (hx - cx) * f, py = cy + z * 0.6 + (hy - cy - z * 0.6) * f, step = Math.sin(T * 9 + k) * z * 0.03;
-    ctx.fillStyle = ['#c0533c', '#3d6fa8', '#5e8a3c', '#b08a3a', '#7a4f9a'][(k + seed) % 5];
-    ctx.fillRect(px - z * 0.07, py - z * 0.32 + step, z * 0.14, z * 0.22);
-    ctx.fillStyle = '#e8c9a6'; ctx.beginPath(); ctx.arc(px, py - z * 0.38 + step, z * 0.07, 0, Math.PI * 2); ctx.fill();
+    const px = cx + (hx - cx) * f, py = cy + z * 0.6 + (hy - cy - z * 0.6) * f;
+    if (px < -20 || px > cw+20 || py < -20 || py > ch+20) continue;
+    const facing = (hx-cx)*Math.cos(T*sp*6+k*2.1+seed)<0 ? 4 : 0;
+    const frame = townWalker(era,(k+seed)%6, facing + (Math.floor(T*8+k)%4));
+    ctx.drawImage(frame,Math.round(px-z*.4),Math.round(py-z*.525),z*.8,z*.6);
   }
 }
 // Zoomed out, a settlement is drawn as what it is: a cluster of little coloured blocks, one per house, in the same
@@ -1502,12 +1510,12 @@ function drawHarvestPreview(i, type, z) {
   const cid = sideOf(i), kinds = HARVESTS[type], upgrade = type === 'rig';
   marksHere();
   if (owner[i] && z >= 1.5) eachInOffs(i, harvOffs(type), t => {
-    if (!harvestable(t, cid, kinds)) return;
+    if (CFG.buildings[type].fish ? biome[t] !== OCEAN : !harvestable(t, cid, kinds)) return;
     const [sx, sy] = toScreen(t % W, (t / W) | 0);
     ctx.fillStyle = isHarvested(t) && !upgrade ? 'rgba(150,158,170,0.45)' : 'rgba(123,211,137,0.45)';
     ctx.fillRect(sx, sy, z + 0.5, z + 0.5);
   });
-  if (sqOf(type)) reachSquare(i, '#7bd389', z, [5, 5], sqOf(type)); else reachRing(i, '#7bd389', z, [5, 5], CFG.collectorReach);
+  if (sqOf(type)) reachSquare(i, '#7bd389', z, [5, 5], sqOf(type)); else reachRing(i, '#7bd389', z, [5, 5], CFG.buildings[type].fish ? 3 : CFG.collectorReach);
 }
 // pointing at (or near) a settlement shows what it is and how many people live there; nothing is written on it otherwise
 function drawSettlementHover(z) {

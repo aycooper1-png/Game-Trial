@@ -474,7 +474,7 @@ function finishSite(b) {
   if (owner[b.i]) researchDid(S.type);            // learning by doing (v89): a new farm, port, camp... teaches your scholars
   floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1, `${CFG.buildings[S.type].name} finished`, '#7bd389');
   if (owner[b.i]) typeof sfx === 'function' && sfx('built', b.i % W + 0.5, ((b.i / W) | 0) + 0.5);
-  if (owner[b.i]) objCount(S.type === 'farm' ? 'farm' : S.type === 'cabin' || S.type === 'camp' ? 'collect' : 'other');   // (2026-12-17) the first goals
+  if (owner[b.i]) objCount((S.type === 'farm' || S.type === 'fishhut') ? 'farm' : S.type === 'cabin' || S.type === 'camp' ? 'collect' : 'other');   // (2026-12-17) the first goals
   recomputeBuildings();
 }
 function cancelSite(b) {

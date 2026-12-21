@@ -94,8 +94,12 @@ const CFG = {
     // the one housing building. It has no capacity of its own: it unlocks the capacity of the land around it.
     settlement: { cat: 'Housing', name: 'Settlement', cost: { wood: 40, stone: 40 }, people: 20,
                desc: 'Houses the people the land within 12 tiles can support, and grows from hamlet to city as you own more of it. Costs 20 settlers. Spread them out: land is only counted once.' },
+    fishhut: {"cat": "Food", "name": "Fishing Hut", "fish": 1, "boat": 0, "cost": {"wood": 20, "stone": 5}, "workers": 3, "desc": "Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.", "short": "Food from nearby water \u00b7 1\u00d7 catch"},
+    fishdock: {"cat": "Food", "name": "Fishing Dock", "fish": 2, "boat": 1, "cost": {"wood": 30, "stone": 20}, "workers": 4, "desc": "Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.", "short": "Food from nearby water \u00b7 2\u00d7 catch", "tech": "sailing", "from": "fishhut"},
+    fishery: {"cat": "Food", "name": "Commercial Fishery", "fish": 4, "boat": 2, "cost": {"wood": 60, "stone": 30, "iron": 25}, "workers": 5, "desc": "Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.", "short": "Food from nearby water \u00b7 4\u00d7 catch", "tech": "mechanics", "from": "fishdock"},
+    fishplant: {"cat": "Food", "name": "Industrial Fishery", "fish": 7, "boat": 3, "cost": {"wood": 110, "iron": 60, "oil": 25, "chips": 4}, "workers": 6, "desc": "Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.", "short": "Food from nearby water \u00b7 7\u00d7 catch", "tech": "electronics", "from": "fishery"},
     farm:    { cat: 'Food', name: 'Farm', cost: { wood: 20, stone: 5 }, workers: 4, on: ['wheat'], farm: 1,
-               desc: 'Turns the plain land within 3 tiles into wheat fields and works them. Your people eat wheat: no new farms, no new people.' },
+               desc: 'Turns the plain land within 3 tiles into wheat fields and works them. Haulers take the harvest home as food.' },
     farm2:   { cat: 'Food', name: 'Irrigated farm', tech: 'irrigation', from: 'farm', cost: { wood: 20, stone: 20 }, workers: 4, on: ['wheat'], farm: 1.7,
                desc: 'Tap a farm to upgrade it: canals and crop rotation, 1.7x the wheat from the same fields.' },
     farm3:   { cat: 'Food', name: 'Mechanized farm', tech: 'mechfarm', from: 'farm2', cost: { stone: 20, iron: 20, oil: 10 }, workers: 2, on: ['wheat'], farm: 2.8,
@@ -563,7 +567,7 @@ CFG.buildings.granary.cat = 'Storage';
 // possible"; the full text (desc) opens with the card's ⓘ. Upgrades (anything with from) are not in the Build list.
 const BLD_SHORT = {
   settlement: 'Home for everyone the land around it can feed. Spread them out: land only counts once.',
-  farm: 'Wheat from the plains nearby. No wheat, no people. No pressure.',
+  farm: 'Grow food on the nearby plains.',
   farm4: 'A square of wheat 11 tiles wide, steered by GPS. Eats a forest of wood to build.',
   cabin: 'Chops the forest nearby. Two side by side squabble over the same trees.',
   camp: 'Digs stone, iron and gold nearby (uranium and cobalt later). Cobalt? Slowly. Very slowly.',
@@ -579,7 +583,7 @@ const BLD_SHORT = {
   solar: '1.5 MW from sunshine, free, forever. Takes up its tile.',
   pad: 'Fuels rockets from its own tank and sends them up. Rockets come from the rocket factory.',
   university: "Research 15% faster. Only one: it's very exclusive.",
-  granary: '+150 wheat stored, for winters, droughts and other surprises.',
+  granary: '+150 food stored, for winters, droughts and other surprises.',
   telescope: 'See past the solar system. Upgrade it to see the whole galaxy. Only one.',
   rocketfab: 'Builds the rockets your launch pads need. 8 MW.',
   drill: 'Polar ice into rocket fuel. Polar ice only. 6 MW.',

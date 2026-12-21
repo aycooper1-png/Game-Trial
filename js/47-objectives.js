@@ -14,8 +14,8 @@
 // The counts follow the owner's examples (3 farms, 7 camps); the rest, the gifts and the wording are the AI's.
 // =====================================================================================================
 const OBJ_STEPS = [
-  { k: 'expand', n: 3, text: 'Expand your land', how: 'Tap the land just past your border', opens: 'The Build menu is open: settlements and farms.' },
-  { k: 'farm', n: 3, text: 'Build farms', how: 'Build → a farm on the plains near a settlement', opens: 'Woodcutters and mining camps are open.' },
+  { k: 'expand', n: 3, text: 'Expand your land', how: 'Tap the land just past your border', opens: 'The Build menu is open: settlements, farms and fishing huts.' },
+  { k: 'farm', n: 3, text: 'Build farms or fishing huts', how: 'Build a farm on plains or a fishing hut beside water', opens: 'Woodcutters and mining camps are open.' },
   { k: 'collect', n: 7, text: 'Build woodcutters or mining camps', how: 'Build → a woodcutter by a forest, a mining camp by rock', opens: 'Every building and research are open.' },
   { k: 'tree', n: 1, text: 'Look at the technologies', how: 'Build → tap the research box at the top', opens: 'The Command menu and diplomacy are open.' },
   { k: 'expand2', n: 5, text: 'Expand five more times', how: 'Tap the land past your border', opens: 'Everything is open. The world is yours to win!' },
@@ -71,5 +71,5 @@ function objApply() {
 function objTypes() {
   const k = objStep();
   if (k >= 3) return null;
-  return k >= 2 ? ['settlement', 'farm', 'cabin', 'camp'] : ['settlement', 'farm'];
+  return k >= 2 ? ['settlement', 'farm', 'fishhut', 'cabin', 'camp'] : ['settlement', 'farm', 'fishhut'];
 }

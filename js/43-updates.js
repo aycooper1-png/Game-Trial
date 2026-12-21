@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.73', '2026-12-20', 'The Yossi update 2.0 — Cast your nets, pick a building level, find any building and pause to plan your next move while sharper rivals wait on Hard and Murder!', 141],
   ['1.72.1', '2026-12-17', 'Fixes the reactors from 1.71: build them inland too, porters keep them cool with sea water or melted ice.', 140],
   ['1.72', '2026-12-17', 'Welcome to Ad Infinitum! First goals that open the game step by step, boats that sail straight where they\'re needed, towns bustling up close, battle bars, healing craters and a very honest simple mode.', 139],
   ['1.71', '2026-12-16', 'Roll out the red carpet: a gleaming title screen, an opening for every new world, brand-new sounds, a news log, handy first-time tips, and nuclear craters that slowly heal.', 138],

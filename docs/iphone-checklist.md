@@ -24,3 +24,6 @@ from the items it covers).
 9. **Going away and back.** Switch to another app for a minute, come back: the game carries on (in multiplayer it
    reconnects by itself).
 10. **What the update was about.** Try the thing the report describes, on the phone, the way you'd normally play.
+
+## 1.73 · The Yossi update 2.0
+Open Build → Food with no chips and cycle all researched levels. Check the two farm switches, then reload. Find a farm from ☰ and cycle across territories. Pause a battle, issue orders and resume. At maximum zoom check the shoreline boats and town walkers while panning.

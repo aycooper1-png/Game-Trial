@@ -2148,7 +2148,7 @@ small spots automatically surrendering … if two nations have tiny spots that s
 destroy a nation"; "sometimes it'll be a cannon is all that's left of a nation and it doesn't even have land but it's still alive".
 *Found (AI) and fixed:*
 - **Moon farm (bug, from 1.64):** the Build menu listed only the best farm, the mega farm (400 wood), on worlds without
-  wood. Now the version before stays listed while the territory holds less than the mega farm's wood (`keep: 'wood'`).
+  wood. The wood-only fallback was replaced in 1.73 by full affordability and tier arrows.
 - **Random peace, and troops leaving one nation when attacking another (bug):** a beaten nation (few troops, no raid in
   3 minutes) left the war by itself at 2% a check, and a grey nation's war fizzled after 3–6 minutes, even while you were
   attacking it; the attack was then called off and its troops went home. Now neither happens while you have an attack on
@@ -2516,3 +2516,14 @@ wood, stone, iron, wheat, oil or uranium at 95% of its room; the simplified view
 what is on its way, the Build menu's kinds, weather news and the troop bars ("simplify it a bit more"), and shows the
 label as "Are you an idiot?" with Yes / No; towns come alive from zoom 20 (the closest is 40); the controls box is the
 existing CONTROLS panel, shown 5 minutes once per device; a direct sailing ends after 90 s idle, at most 4 at once.*
+
+## 1.73 · The Yossi update 2.0 (2026-12-20)
+
+Owner clarification: “2.0” belongs to the release name only. The game remains on the 1.x series.
+Owner supersedes 1.59 and 1.64.1. Default to the highest locally affordable unlocked tier, including storage, telescopes and collectors. Keep manual selection during placement. Auto Upgrade needs a separate saved opt-in before spending chips on Mega Farms. Older saves default off.
+The four fishing tiers work nearby water exclusively by nearest collector. Catch multipliers are 1/2/4/7. Keep wheat as the save and trade key for a single Food pool. No variety bonus. Decorative boats from Sailing on. Find buildings from Menu across generated worlds. Pause is host-controlled, plans apply on resume and are session-only.
+
+On Hard and Murder the best lesson now keeps reserves, puts wartime bases closer to the line and follows a capture toward a weak town if at least a quarter of the wave remains. Raiders and Warlords look farther. The original game abstracts national provisions. No player data in game.
+Age-appropriate residents at zoom 20+ use cached poses. The border index is lazy at 800 tiles, per world, and preserves iteration order.
+
+Owner approved the name The Yossi update 2.0, four fishing tiers (1×, 2×, 4×, 7×), artwork and changing boats from the dock, all five outfit stages, host-only pause with orders, no food variety bonus and no favorites yet. Put names and favorites in future.html only. Tuning choices (AI’s numbers): fishing radius and minimum separation 3, workers 3/4/5/6, costs in CFG.buildings, boats at zoom 16, border indexing at 800 tiles in 16-tile blocks. Warlords and Raiders keep at least 20% in reserve, others 25%. Follow-up range 30 or 22 tiles, only with at least 5 troops and 25% of the wave left. AI nations retain their existing abstract supply model.

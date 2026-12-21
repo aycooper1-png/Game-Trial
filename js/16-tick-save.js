@@ -103,7 +103,7 @@ function tick(dt, global = true) {
     if (!owner[b.i] || !HARVESTS[b.type] || !b.work || underway(b)) continue;
     const C = countryAt(b.i);
     if (!C || !C.alive) continue;
-    const rig = b.type === 'rig', farm = B[b.type].farm || 1;
+    const rig = b.type === 'rig', farm = B[b.type].fish || B[b.type].farm || 1;
     if (!b.buf) b.buf = {};
     // v104: its yard full and its territory's store full of what it holds: it stops, and draws no power (owner)
     b.stopFull = !!b.full && yardStopped(b, C);
@@ -113,7 +113,7 @@ function tick(dt, global = true) {
       if (!n) continue;
       // cobalt is hard rock: a miner's camp only scratches at it (a quarter speed); a mining rig cuts it properly (double)
       const hard = k === 'cobalt' ? (rig ? CFG.cobaltRig : CFG.cobaltCamp) : 1;
-      const rate = k === 'wheat' ? n * WH.perTile * farm * C.staff * worldFarm() * (1 + ((C.fx && C.fx.wheat) || 0)) * (b.climK ?? 1) : n * CFG.prodPerTile[k] * hard * (rig ? CFG.power.rigMult * (C.sat ?? 1) : b.type === 'refinery' ? C.staff * (C.sat ?? 1) : C.staff);
+      const rate = k === 'wheat' ? n * WH.perTile * farm * C.staff * (B[b.type].fish ? 1 : worldFarm()) * (1 + ((C.fx && C.fx.wheat) || 0)) * (b.climK ?? 1) : n * CFG.prodPerTile[k] * hard * (rig ? CFG.power.rigMult * (C.sat ?? 1) : b.type === 'refinery' ? C.staff * (C.sat ?? 1) : C.staff);
       const rk = rate * (k === 'gold' ? realmGoldK(C) : realmWorkK(C));   // (1.65) a golden age's gold; war weariness slows work
       if (k === 'gold') { gold += rk; C.goldRate += rk; }
       const r = DEP_RES[k];

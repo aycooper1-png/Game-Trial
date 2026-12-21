@@ -156,6 +156,7 @@ function confirmGhost() {
   if (g.type === 'bridge') { if (g.a >= 0 && g.i >= 0 && buildBridge(g.a, g.i)) setTool(null); else updateConfirm(); return; }
   if (!g.set && !TOUCH) { toast('Click where it should go first'); return; }
   if (tryBuild(g.i, g.type)) {
+    if (planning) { if (!TOUCH) g.set = false; updateConfirm(); return; }
     typeof sfx === 'function' && sfx('place'); game.puffs.push({ x: g.i % W + 0.5, y: ((g.i / W) | 0) + 0.5, t: 0, seed: 0, ring: 'rgba(160,230,170,1)', r: 1.6 });
     if (!TOUCH) g.set = false;                     // desktop: the next one follows the mouse again
     toast(`${CFG.buildings[g.type].name} placed. ${say('Click to place another, or press Esc', 'Tap elsewhere to place another, or Done')}.`);
@@ -170,7 +171,7 @@ function domainCount() {
 }
 // placing a building its territory can't pay for: what would really happen, said plainly
 function shortLine(C, short, i) {
-  const what = Object.keys(short).join(', ');
+  const what = Object.keys(short).map(saleWord).join(', ');
   if (domainCount() < 2) return `<span class="r">Not enough ${what}: ${C.short} needs ${costText(short)} more</span>`;
   const here = importPlan(C, short, i);
   if (here) return `<span class="a">${C.short} is short of ${what}: you'll be asked to import it from ${here.from.map(f => game.countries[f.id].short).join(', ')}</span>`;
@@ -214,7 +215,7 @@ function toggleBuildMenu(force) {
   const was = buildOpen;
   buildOpen = force === undefined ? !buildOpen : force;
   $('buildmenu').classList.toggle('show', buildOpen);
-  if (buildOpen) { renderBuildMenu(); toggleCmdMenu(false, true); setAiming(false); closeDiplomacy(); showBuildingCard(null); }
+  if (buildOpen) { if (!was) tierPick.clear(); renderBuildMenu(); toggleCmdMenu(false, true); setAiming(false); closeDiplomacy(); showBuildingCard(null); }
   setMode(game.mode);
 }
 function toggleCmdMenu(force, keepMode) {
@@ -257,24 +258,62 @@ const BM_ICON = {                                  // little icons, drawn for th
   Crafting: '<path d="M14.5 4.5 A4 4 0 0 0 10 9.5 L4 15.5 L6.5 18 L12.5 12 A4 4 0 0 0 17.5 7.5 L15 10 L13 9 L12.5 7 Z" fill="currentColor"/><path d="M14 14 L19.5 19.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
 // the row of kinds under the research box
-// (1.59, owner 2026-12-11) what the Build menu shows: only what you can build now (nothing locked: "it won't just be
-// greyed out"), and of a building with better versions, the best one you have (owner: "the more advanced option will be
-// buildable, not the original basic one"): an irrigated farm instead of a farm, a mining rig instead of the logger's
-// cabin, miner's camp and oil derrick, the best telescope. A better version built straight away costs just its own price
-// (owner: "the cost of just building the better version is just that"). A version that needs power you haven't got to
-// spare (the mining rig) doesn't hide the ones it replaces (owner, answer 1b).
+// Choose once when opening the menu. A manual choice survives HUD refreshes and repeat placement.
+const tierPick = new Map(), tierGroups = new Map();
 function bmTypes() {
-  const open = Object.keys(CFG.buildings).filter(t => isUnlocked(t)), C = activeCountry();
-  const spare = C && C.mw ? (C.mw.max || 0) - (C.mw.need || 0) : 0;
-  const replaced = new Set();
+  const C = activeCountry(), ot = objTypes(), B = CFG.buildings;
+  const open = Object.keys(B).filter(t => isUnlocked(t) && (!ot || ot.includes(t)) && (B[t].cat !== 'Storage' || revealed('store')));
+  const spare = (C?.mw?.max || 0) - (C?.mw?.need || 0);
+  const affordable = t => game.debug || (!missingFor(B[t].cost,C) && (!B[t].use || spare >= B[t].use));
+  const groups = new Map();
   for (const t of open) {
-    const d = CFG.buildings[t], f = d.from;
-    if (d.use && spare < d.use) continue;          // short of power: the basic ones stay
-    if (d.keep && C && (C.res[d.keep] || 0) < (d.cost[d.keep] || 0)) continue;   // (1.64.1) short of its wood (the Moon, Aries): the one before stays
-    for (const x of (Array.isArray(f) ? f : f ? [f] : [])) replaced.add(x);
+    let root = t;
+    while (typeof B[root].from === 'string') root = B[root].from;
+    if (open.includes('rig') && B.rig.from.includes(t)) root = 'rig';
+    if (!groups.has(root)) groups.set(root, []);
+    groups.get(root).push(t);
   }
-  const ot = objTypes();                           // (2026-12-17) the first goals open the buildings a few at a time
-  return open.filter(t => !replaced.has(t) && (CFG.buildings[t].cat !== 'Storage' || revealed('store')) && (!ot || ot.includes(t)));   // (2026-12-17) storage once a store has filled
+  tierGroups.clear();
+  const shown = [];
+  for (const [root, types] of groups) {
+    const choices = types.length > 1 ? types.filter(affordable) : types;
+    let selected = tierPick.get(root);
+    if (!types.includes(selected)) {
+      selected = choices.at(-1) || types[0];
+      if (root === 'rig' && selected !== 'rig') {
+        // Distinct resources still need separate entry points when the powered rig is out of reach.
+        for (const t of types) if (t !== 'rig') { shown.push(t); tierGroups.set(t,{root,types}); }
+        continue;
+      }
+    }
+    shown.push(selected);
+    if (types.length > 1) tierGroups.set(selected,{root,types});
+  }
+  return shown;
+}
+function addTierSwitch(el,type) {
+  const group = tierGroups.get(type);
+  if (!group) return;
+  const {root,types} = group, n = types.indexOf(type);
+  const row = document.createElement('div');
+  row.className = 'tier-row';
+  row.innerHTML = '<button aria-label="Previous building">◀</button><span>' + (root === 'rig' ? 'Type ' : 'Level ') + (n+1) + ' / ' + types.length + '</span><button aria-label="Next building">▶</button>';
+  row.addEventListener('click', e => {
+    e.stopPropagation();
+    if (e.target.tagName !== 'BUTTON') return;
+    const next = types[(n + (e.target === row.firstChild ? -1 : 1) + types.length) % types.length];
+    tierPick.set(root,next);
+    const y = el.getBoundingClientRect().top;
+    renderBuildMenu();
+    const card = $('bm-grid').querySelector('[data-tier="'+next+'"]');
+    if (card) {
+      const panel = $('bm-grid').scrollHeight > $('bm-grid').clientHeight ? $('bm-grid') : $('buildmenu');
+      panel.scrollTop += card.getBoundingClientRect().top - y;
+      card.scrollIntoView({block:'nearest'});
+    }
+  });
+  el.dataset.tier = type;
+  el.querySelector('.bm-body').appendChild(row);
 }
 function bmFilterRow() {
   const row = $('bm-filter');
@@ -321,6 +360,7 @@ function renderBuildMenu() {
         <div class="bm-body"><div class="bm-name">${hint ? '★ ' : ''}${b.name}${hint ? ' <span class="bm-next">next step: a space station</span>' : ''}</div>
         <div class="bm-desc">${b.short || b.desc || ''}</div>${b.short && b.desc ? `<div class="bm-more">${b.desc}</div>` : ''}
         <div class="bm-foot"><div class="cost">${costHtml(b.cost, C)}</div><div class="bm-status">${status}</div></div></div>`;
+      addTierSwitch(el,type);
       const iB = el.querySelector('.bm-i');            // ⓘ: the full description opens right there (1.55)
       if (iB) iB.addEventListener('click', e => { e.stopPropagation(); el.classList.toggle('info'); });
       if (open) el.addEventListener('click', () => { toggleBuildMenu(false); setTool(type); });
@@ -469,7 +509,7 @@ function updateGameMenu() {
 }
 function placeMapNav() {
   const tb = $('topbar'), y = tb ? Math.round(tb.getBoundingClientRect().bottom) + 8 : 8;
-  if (placeMapNav.y !== y) { placeMapNav.y = y; $('mapnav').style.top = y + 'px'; $('gmenu').style.top = (y + 46) + 'px'; }
+  if (placeMapNav.y !== y) { placeMapNav.y = y; document.documentElement.style.setProperty('--finder-y', y+'px'); $('mapnav').style.top = y + 'px'; $('gmenu').style.top = (y + 46) + 'px'; }
 }
 // Strike: missiles (conventional or nuclear) or a bomber; with one choice it starts at once
 function strikeChoice() {

@@ -56,7 +56,7 @@ function squareOf(S) {
 }
 const sqOf = type => (CFG.buildings[type] && CFG.buildings[type].sq) || 0;
 const fieldOffs = type => sqOf(type) ? squareOf(sqOf(type)) : reachOf(CFG.wheat.radius);   // where a farm sows
-const harvOffs = type => sqOf(type) ? squareOf(sqOf(type)) : reachOf(CFG.collectorReach);  // where a collector harvests
+const harvOffs = type => CFG.buildings[type]?.fish ? reachOf(3) : sqOf(type) ? squareOf(sqOf(type)) : reachOf(CFG.collectorReach);  // where a collector harvests
 function eachInOffs(i, o, fn) {
   const cx = i % W, cy = (i / W) | 0;
   for (let k = 0; k < o.length; k += 3) {
@@ -150,7 +150,7 @@ function settlementGain(i) {
 
 // ---------- collectors: each works the deposit tiles within its reach ----------
 const HARVESTS = { cabin: ['forest'], camp: ['stone', 'iron', 'gold', 'uranium', 'cobalt'], derrick: ['oil'], rig: ['forest', 'stone', 'iron', 'gold', 'oil', 'uranium', 'cobalt'], refinery: ['silicon'],
-  farm: ['wheat'], farm2: ['wheat'], farm3: ['wheat'], farm4: ['wheat'] };
+  fishhut: [], fishdock: [], fishery: [], fishplant: [], farm: ['wheat'], farm2: ['wheat'], farm3: ['wheat'], farm4: ['wheat'] };
 const harvStamp = new Int32Array(N), harvD = new Uint16Array(N), harvBy = new Int32Array(N);
 let harvN = 0;
 // the served/worked marks above are one set, shared by every world: which world they were last worked out for
@@ -171,27 +171,43 @@ function recomputeHarvest() {
   const o0 = reachOf(R), seen = {};
   const canSee = d => { const ty = deposits[d].type; return seen[ty] !== undefined ? seen[ty] : (seen[ty] = depVisible(d)); };
   list.forEach((b, k) => {
-    const side = sideOf(b.i), kinds = HARVESTS[b.type], sq = sqOf(b.type), o = sq ? harvOffs(b.type) : o0, no = o.length;
+    const fishing = CFG.buildings[b.type].fish;
+    const side = sideOf(b.i), kinds = HARVESTS[b.type], sq = sqOf(b.type), o = sq || fishing ? harvOffs(b.type) : o0, no = o.length;
     b.work = depBox(); b.sample = [];             // a few of the tiles it works, for its workers to walk out to
     const cx = b.i % W, cy = (b.i / W) | 0;
     for (let q = 0; q < no; q += 3) {
       const x = cx + o[q], y = cy + o[q + 1];
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const t = y * W + x, d = depositOf[t];
-      if (d < 0 || !canSee(d) || sideOf(t) !== side || !kinds.includes(deposits[d].type) || !(!scarN || WORLD || !treeBare(t) || deposits[d].type !== 'forest')) continue;
+      if (fishing ? biome[t] !== OCEAN : d < 0 || !canSee(d) || sideOf(t) !== side || !kinds.includes(deposits[d].type) || !(!scarN || WORLD || !treeBare(t) || deposits[d].type !== 'forest')) continue;
       const d2 = sq && deposits[d].farm === b.i ? 0 : o[q + 2];   // (1.64) a mega farm's own fields are its own, whoever stands nearer
       if (harvStamp[t] !== harvN || d2 < harvD[t]) { harvStamp[t] = harvN; harvD[t] = d2; harvBy[t] = k; }
     }
   });
   list.forEach((b, k) => {
-    const o = sqOf(b.type) ? harvOffs(b.type) : o0, no = o.length;
+    const o = sqOf(b.type) || CFG.buildings[b.type].fish ? harvOffs(b.type) : o0, no = o.length;
+    const fishing = CFG.buildings[b.type].fish;
+    if (fishing) b.fishLane = 0;
     const mine = owner[b.i], pw = mine ? game.countries[countryOf[b.i]].pw : null, into = mine ? (b.type === 'rig' ? pw.rigDep : pw.colDep) : null;
     const cx = b.i % W, cy = (b.i / W) | 0;
     for (let q = 0; q < no; q += 3) {
       const x = cx + o[q], y = cy + o[q + 1];
       if (x < 0 || y < 0 || x >= W || y >= H) continue;
       const t = y * W + x;
-      if (harvStamp[t] !== harvN || harvBy[t] !== k || depositOf[t] < 0) continue;
+      if (harvStamp[t] !== harvN || harvBy[t] !== k || (!fishing && depositOf[t] < 0)) continue;
+      if (fishing) {
+        b.work.wheat++;
+        if (mine) { into.wheat++; pw.fields += fishing; }
+        // Decorative boats sail only along a continuous straight strip of worked water.
+        if (CFG.buildings[b.type].boat && (!o[q] || !o[q+1]) && o[q+2] > b.fishLane ** 2) {
+          const step = Math.sign(o[q]) + W * Math.sign(o[q+1]);
+          const len = Math.sqrt(o[q+2]);
+          let j = 1;
+          while (j < len && harvStamp[b.i+j*step] === harvN && harvBy[b.i+j*step] === k) j++;
+          if (j === len) { b.fishLane = len; b.fishDX = Math.sign(o[q]); b.fishDY = Math.sign(o[q+1]); }
+        }
+        continue;
+      }
       const kind = deposits[depositOf[t]].type;
       b.work[kind]++;
       if (b.sample.length < 6 && (b.work[kind] * 7) % 5 < 2) b.sample.push(t);
@@ -297,6 +313,29 @@ function claimedTile(t, self, kind, R) {
 }
 function harvestWhy(i, type, have) {
   const def = CFG.buildings[type], kinds = COLLECT_KINDS(type);
+  if (def.fish) {
+    if (!isCoastal(i)) return 'Place on land directly beside water';
+    if (have) return null;
+    // At least three tiles between centres guarantees every dock retains its first
+    // adjacent water tile. Include construction sites. Use the local grid, not a realm scan.
+    const near = [];
+    const cx = i%W, cy = Math.floor(i/W);
+    for (let y=Math.max(0,cy-6); y<=Math.min(H-1,cy+6); y++) {
+      for (let x=Math.max(0,cx-6); x<=Math.min(W-1,cx+6); x++) {
+        const t = y*W+x;
+        if (!building[t]) continue;
+        const b = buildingAt(t);
+        if (!b || !CFG.buildings[b.type]?.fish) continue;
+        if ((cx-x)**2+(cy-y)**2 < 9) return 'Leave at least 3 tiles between fisheries';
+        near.push(b);
+      }
+    }
+    let free = false;
+    eachInReach(i, t => {
+      if (biome[t] === OCEAN && !near.some(b => (b.i%W - t%W)**2 + (Math.floor(b.i/W)-Math.floor(t/W))**2 <= 9)) free = true;
+    }, 3);
+    return free ? null : 'All fishing grounds here are already worked';
+  }
   if (!kinds || have) return null;                 // (an upgrade works what the old one worked; 1.59: a mining rig built straight away is checked)
   const side = sideOf(i);
   if (def.farm) {

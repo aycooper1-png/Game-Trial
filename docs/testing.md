@@ -386,3 +386,6 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   90 s), the name on the title and the page.
 - New URL switches for tests: `?objtest` (the first goals in a Playwright browser), `?revealtest` (the reveal).
 - 1.72.1: `tests/r172.mjs` also builds an inland reactor in the links lab: stopped without water, a notice, then a port and porters bring sea water and it runs; `tests/r171.mjs` now checks an inland reactor may be built.
+
+## 1.73 checks
+Serve the root locally on port 8800 and run `node tests/yossi.mjs` (or set GAME_URL to a local root with trailing slash). Uses pw.mjs. Covers no-chip farm fallback, manual tier, queue and Mega Farm preference in the save, difficulty gates, border ordering and finder. Also run tests/check.mjs as usual. On a shoreline check that close placement fails, adjacent catch areas never count a tile twice, and haulers collect food. For multiplayer use two same-origin tabs with tr=bc in both modes and verify the guest cannot resume. Compare attacks with an identical random stream and starting state to check iteration order.

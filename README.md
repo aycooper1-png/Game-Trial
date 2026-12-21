@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-19 (game version **1.72.1**, build v140).
+stand. It was checked against the code on 2026-12-20 (game version **1.73**, build v141).
 
 **Every link**
 
@@ -70,7 +70,9 @@ stand. It was checked against the code on 2026-12-19 (game version **1.72.1**, b
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-17, 1.72.1 / build v140)**
+**Where things stand (2026-12-20, 1.73 / build v141)**
+
+- **The Yossi update 2.0** adds fishing and Food, building levels, Find buildings, pause and era-specific walkers. Hard and Murder use lessons from another player game. See the controls below.
 - **1.72.1:** reactors inland again, cooled by water porters fetch from the sea or bring from ice melters (owner).
 - **1.72:** the owner's answers: the name Ad Infinitum, the first goals (`js/47-objectives.js`), the step-by-step reveal,
   "Are you an idiot?" (the simplified view), direct sailings, crater land nobody's and dear, troop bars and town rings,
@@ -126,6 +128,13 @@ stand. It was checked against the code on 2026-12-19 (game version **1.72.1**, b
   check. The full list of open items is [docs/open-items.md](docs/open-items.md).
 
 ## Controls
+
+### The Yossi update 2.0
+
+- Tap **Ⅱ** beside Home to pause. Explore the map, inspect a building or give orders. The host controls both players’ clocks. Resume to apply planned orders in sequence. They can fail if a previous order used the supplies. Resume before leaving because pending orders are not saved.
+- Open **☰ → Find buildings**. Search by name or category and filter by world or territory. Tap a group to jump to a highlighted building, use ◀ and ▶ for another, or tap the name to reopen the list.
+- **Food** combines grain and fish. Your old grain supply carries over. Put a Fishing Hut on land beside water. Leave at least three tiles between fisheries. Each water tile within three tiles goes to the nearest fishery. A hauler brings the catch home. Sailing opens the Fishing Dock (2×), Mechanics the Commercial Fishery (4×) and Electronics the Industrial Fishery (7×). The little boats show activity and need no crews of their own.
+- Zoom in on towns to see their inhabitants change with the ages. On Hard and Murder, watch your neighboring towns after a defeat. An enemy with troops to spare can press on to another weak town.
 
 | Desktop | Phone | Action |
 |---|---|---|
@@ -201,7 +210,7 @@ change was shown before and after first, in three drafts.
 - Gold you mine goes straight into research.
 
 ### 2. Build and Command
-- **The Build menu by kind** (v99): under the research box, **All** and then a small icon for each kind of building (Housing, Food, Resources, Transport, Military, Energy, Computing, Space, Crafting). Tap one to see only that kind; the menu opens on All every time. **1.59:** only what you can build now is listed (a kind with nothing in it has no button), and of a building with better versions only the best one you have, built straight away for its own price (an irrigated or mechanized farm instead of a farm, a large or great store, a mining rig instead of the logger's cabin, miner's camp and oil derrick: those come back while you haven't the power to spare for a rig). A farm's or a collector's card has **Upgrade all** (On / Off): every one in every domain is upgraded to the best version you have researched, one at a time per domain, whenever that domain can pay for it from its own stores.
+- **The Build menu by kind** (v99): under the research box, **All** and then a small icon for each kind of building (Housing, Food, Resources, Transport, Military, Energy, Computing, Space, Crafting). Tap one to see only that kind. In **1.73**, use the arrows below a building to select any unlocked tier. The menu starts with the best version the active territory can afford locally. You can pick another for repeated placement. Building directly costs only that version’s price. **Upgrade all** upgrades one building per family per domain at a time. Farm automation stops at Mechanized until you turn on **Include Mega Farms**. That choice persists across saves. Manually building or upgrading a Mega Farm still works independently.
 - **Build:** pick a building, tap or click the map to place it, drag it if you like, then **Confirm**.
 - **Command:** click past your border to spend people on free land, or the haze to explore. Click a nation to open **diplomacy**; at war, a small Attack / Talk choice (1.55).
 - **Your buildings:** click one to see what it's doing: connect it to a road, build a wall, upgrade it, buy vehicles, fly a rocket.
@@ -270,7 +279,7 @@ change was shown before and after first, in three drafts.
   (7–10 minutes after a hydrogen bomb, 20–30 after an atom bomb, sooner at the edge); gold stays; uranium only goes on a
   direct hit, and not always.
 - **The hydrogen bomb (1.68):** Thermonuclear Weapons (after Nuclear Weapons and Computing) adds a third warhead for silos, bombers and interplanetary missiles: ten times a nuke's reach and killing (35 tiles; the ground under it burnt out), for 60 uranium, 150 iron, 25 oil and 10 chips. The world remembers: it weighs as three nukes on your play style.
-- **Mega farm (1.64):** with Electronics, tap a mechanized farm (or use Upgrade all) to make it a mega farm: its fields spread into a square 11 tiles wide (up to 120 fields) and every field gives 4.5x the wheat, so the more fields it has, the more it grows. It costs 400 wood, 40 stone, 40 iron, 20 oil and 5 chips; placing one shows its square in dashed yellow. Its own fields are always harvested by it.
+- **Mega farm (1.64):** with Electronics, tap a mechanized farm (or enable both Upgrade all and Include Mega Farms) to make it a mega farm: its fields spread into a square 11 tiles wide (up to 120 fields) and every field gives 4.5x the wheat, so the more fields it has, the more it grows. It costs 400 wood, 40 stone, 40 iron, 20 oil and 5 chips; placing one shows its square in dashed yellow. Its own fields are always harvested by it.
 - **Wheat:** farms turn plain land (never mountains) into fields. Nobody goes hungry while there's wheat in store, even if you eat more than you grow; the people bar shows how long the stores will last.
 - **Full stores (v104):** when a territory's store of something is full, its collectors fill their own yard and then stop (no power used, no haulers sent); their card says so. Gold too.
 - **Storage buildings (v104, the Storage kind in the Build menu):** lumber yard (wood), stone yard (stone), warehouse (iron, cobalt, silicon), chip store, battery store, oil tanks, rocket fuel tanks, water tower, vault (gold), uranium store, and the granary (wheat). Each holds twice a territory's starting storage of its goods; tap one to enlarge it as you research: a large one holds 5 times, a great one 12 times (a badge of gold bars shows the size).

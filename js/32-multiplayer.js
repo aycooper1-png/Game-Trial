@@ -258,7 +258,7 @@ function mpStart() {
     let last = performance.now();
     setInterval(() => {
       const now = performance.now(), dt = Math.min(2, (now - last) / 1000); last = now;
-      if (!document.hidden || !MP.conn) return;
+      if (planning || !document.hidden || !MP.conn) return;
       try { for (let k = 0; k < Math.round(dt * CFG.tickHz); k++) tickAll(1 / CFG.tickHz); } catch (e) { console.error(e); }
     }, 500);
   }
@@ -705,12 +705,14 @@ function rivOnAnswer(m) {
 }
 
 function mpOnMsg(m) {
+  if (m.t === 'plan') { if (mpGuest()) setPlanning(!!m.on); return; }
+  if (mpGuest() && (m.t === 'hello' || m.t === 'back')) setPlanning(!!m.paused);
   if (m.t === 'cut') { if (MP.role === 'guest') cutFromHost(m); return; }
   if (MP.role === 'host') {
     if (m.t === 'rejoin' && MP.live && !MP.waiting) {   // the friend's line dropped and is back: carry on where we were
       LINK.gone = false;
       if (mpRival()) { const n = game.nations[MP.nid]; if (n) n.human = true; RIV.at = SNAP_EVERY; }
-      const svB = mpRival() ? null : mpSnapshot(); mpSend({ t: 'back', sv: svB }); if (svB) mpSentFull(svB);
+      const svB = mpRival() ? null : mpSnapshot(); mpSend({ t: 'back', paused: planning, sv: svB }); if (svB) mpSentFull(svB);
       if (MP.cutMsg && !MP.cutSent && CUT.on) MP.cutSent = mpSend(MP.cutMsg);
       MP.lastSnap = 0;
       toast('Your friend is back.');
@@ -721,7 +723,7 @@ function mpOnMsg(m) {
       if (mpRival() && MP.nid < 0) { let k = -1; try { k = +(localStorage.getItem('gt-mp-' + MP.room) ?? -1); } catch (e) { /* storage blocked */ } MP.nid = game.nations[k] && game.nations[k].alive ? k : mpPickNation(); try { localStorage.setItem('gt-mp-' + MP.room, MP.nid); } catch (e) { /* storage blocked */ } }
       if (mpRival()) { const n = game.nations[MP.nid]; n.human = true; n.hostile = n.hostile || false; RIV.prev = {}; RIV.pend = {}; RIV.lastUnits = null; }
       MP.waiting = false; closeModal();
-      const svH = mpSnapshot(); mpSend({ t: 'hello', style: MP.style, nid: MP.nid, sv: svH }); if (!mpRival()) mpSentFull(svH);
+      const svH = mpSnapshot(); mpSend({ t: 'hello', paused: planning, style: MP.style, nid: MP.nid, sv: svH }); if (!mpRival()) mpSentFull(svH);
       if (MP.cutMsg && !MP.cutSent && CUT.on) MP.cutSent = mpSend(MP.cutMsg);   // a scene that started before the friend was in
       if (mpRival()) RIV.at = SNAP_EVERY;            // and the world straight after
       const c0 = MP.conn; MP.conn = null;          // (this one is for the host only)
@@ -729,7 +731,7 @@ function mpOnMsg(m) {
       MP.conn = c0;
       return;
     }
-    if (m.t === 'cmd') return mpRunCmd(m);
+    if (m.t === 'cmd' && MP_ORDERS.includes(m.fn) && !MP_HOST_ONLY.includes(m.fn) && Array.isArray(m.args)) return planning ? planOrder(m) : mpRunCmd(m);
     if (m.t === 'perf') { MP.guestMs = +m.ms || 0; return; }   // (1.61) how long the friend took to load a full update
     if (m.t === 'realm') return rivApplyRealm(m);
     if (m.t === 'war') return rivOnWar(m);
@@ -939,6 +941,11 @@ function mpWrap() {
     if (typeof orig !== 'function') continue;
     MP_FN[name] = orig;
     const wrapped = function (...args) {
+      if (planning && MP.ui && !MP.depth && !MP_HOST_ONLY.includes(name) && name !== 'dipAction') {
+        const cmd={t:'cmd', fn:name, args:args.map(mpRef),w:WORLD};
+        if (mpGuest() && !mpRival()) { mpSend(cmd); toast('Sent to host for resume'); return true; }
+        return planOrder(cmd,true);
+      }
       if (!mpGuest() || !MP.ui || MP.depth) return orig.apply(this, args);   // only the outermost order is sent
       if (MP_HOST_ONLY.includes(name)) { toast('Only the host can change that.'); return false; }
       if (mpRival()) return orig.apply(this, args);   // rivals: your realm runs in your own game
@@ -952,9 +959,15 @@ function mpWrap() {
     try { eval(`${name} = wrapped`); } catch (e) { delete MP_FN[name]; }
   }
 }
-function mpRunCmd(m) {
-  const fn = MP_FN[m.fn];
+function mpRunCmd(m,local=false) {
+  const fn = Object.hasOwnProperty.call(MP_FN,m.fn) && MP_FN[m.fn];
   if (!fn) return;
-  const go = () => { buildAuto = buildAuto || 'remote'; try { fn(...m.args.map(mpDeref)); } catch (e) { console.warn('mp order', m.fn, e); } finally { if (buildAuto === 'remote') buildAuto = null; } };
-  if (m.w && worldGenerated(m.w)) onWorld(m.w, go); else go();
+  const go = () => {
+    const prior=buildAuto;
+    if (!local && !buildAuto) buildAuto='remote';
+    try { fn(...m.args.map(mpDeref)); }
+    catch (e) { console.warn('mp order',m.fn,e); if (local) toast('That order is no longer available.'); }
+    finally { buildAuto=prior; }
+  };
+  if (m.w !== WORLD && (!m.w || worldGenerated(m.w))) onWorld(m.w || 0, go); else go();
 }

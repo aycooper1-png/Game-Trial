@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-17 (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
+Last updated: 2026-12-20 (v141 = 1.73, **The Yossi update 2.0**). Menu locator, planning pause controlled by host, food from fisheries and farms, manual building tiers, separate automatic Mega Farm permission, era-specific inhabitants, Hard and Murder tactics and a local border search. See docs/decisions.md under 1.73. Previous update (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
 fetched from the sea by porters (owner). v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
 repository stay Game Trial); five first goals open the controls one by one (bigger counts, owner "b"), with gifts, no
 starving meanwhile, a box at the top left, new part `js/47-objectives.js`; the step-by-step reveal (Pressure after a war,
@@ -574,7 +574,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   reminders fade after 15 s on screen; offers keep 30 s (v89); v97 by importance: weather 4 s, warnings 10 s (owner: "shorten
   warnings a bit"), "Show me" alone is not an offer; on a phone one piece of news at a time. Trouble shows as a
   small red ! on the box or button (not a pop-up). The Build menu (v99): All, then an icon per kind under the research box;
-  **1.71 (owner): opens on the section you left it on**; **1.59: locked buildings hidden, and only the best version of each listed, built straight away for its own price; the basic collectors come back while you're short of power for a mining rig; Upgrade all on farms and collectors** (owner; decisions: "Build menu, diplomacy and trade, round 2"). On a phone the territory name and season badge sit in the
+  **1.71 (owner): opens on the section you left it on**; **1.73 replaces best-only selection**. Locked buildings stay hidden. Choose unlocked tiers with arrows, default to the highest affordable, and opt into automatic Mega Farms separately. On a phone the territory name and season badge sit in the
   gold and power row (v100, owner approved from a picture): no text made smaller.
 
 **Speed work** (decisions: rounds 24, 27; round 30 part 2)

@@ -891,7 +891,7 @@ function fleetSummary(kind) {
   const behind = list.filter(v => lvl(v) < tgt).length;
   return { list, count: list.length, open, tgt, nxt, up, upCost: up ? sumTo(nxt) : null, behind, leftCost: behind ? sumTo(tgt) : null };
 }
-const costText = cost => Object.entries(cost).map(([r, n]) => `${Math.ceil(n)} ${r}`).join(', ') || 'free';
+const costText = cost => Object.entries(cost).map(([r, n]) => `${Math.ceil(n)} ${saleWord(r)}`).join(', ') || 'free';
 const multCost = (cost, k) => Object.fromEntries(Object.entries(cost).map(([r, n]) => [r, n * k]));
 function orderUpgrade(kind) {
   // one step at a time: the next model up (never skipping one). Once ordered, the one after can be ordered at once.
@@ -1191,7 +1191,7 @@ function stepAttack(at, dt) {
   const aiForts = byType('fort').filter(b => b.type === 'fort' && aiOf[b.i] === n.id + 1);
   // the front: tiles of that nation (or free land) touching your land, nearest the target
   const cands = [];
-  for (const i of frontier) {
+  for (const i of frontier.near(at.lx, at.ly, at.defend ? 24 : 14)) {
     if (owner[i] || (aiOf[i] && aiOf[i] !== n.id + 1) || !isLand(i)) continue;
     if (at.defend && !(game.lost.has(i) && aiOf[i])) continue;   // defenders only take back what was yours
     const x = i % W, y = (i / W) | 0;

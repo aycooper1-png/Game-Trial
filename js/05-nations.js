@@ -329,6 +329,25 @@ function aiAlly(n, mode) {
 // also kept huge armies and struck with big, well-timed waves. lessonK: learn (all players) / best (the best games) for a
 // nation: 0 for the dumb nations (they stay dumb) and on Easy and Peaceful.
 const lessonK = (n, k) => (n && !n.dumb ? MODE()[k] || 0 : 0);
+// Yossi's run: exploit a break in the line, but never empty the garrison.
+// No saved positions, map seeds or free resources. 'best' is Hard and Murder only.
+function momentum(n) {
+  return lessonK(n,'best') && !n.human ? (n.pers.aggression >= .08 ? 1 : .5) : 0;
+}
+function followCapture(n,r,i) {
+  const k=momentum(n);
+  if (!k || r.budget < Math.max(5,r.start*.25)) return;
+  const x=i%W, y=Math.floor(i/W);
+  let best=Infinity, target=null;
+  for (const b of byType('settlement')) {
+    if (b.type !== 'settlement' || b.i===i || !owner[b.i] || isRuin(b)) continue;
+    const d=tileDist(b.i,x,y);
+    if (d > 14 + 16*k) continue;
+    const score=d + DEFM[b.i]*.9 + (b.units||0)*.2;
+    if (score<best && score<16+20*k) { best=score; target=b.i; }
+  }
+  if (target !== null) { r.tx=target%W+.5; r.ty=Math.floor(target/W)+.5; }
+}
 const LESSONS = {
   value: { iron: 14, gold: 14, uranium: 10, oil: 9, stone: 6, silicon: 8, cobalt: 8, forest: 2, wheat: 4 },   // free land worth reaching for (AI's)
   terrain: { mountain: 7, desert: 4 },              // land players avoided where they could (AI's)
@@ -360,7 +379,8 @@ function aiDefSpot(n, type, towns) {
   if (Math.random() >= lessonK(n, 'learn')) return -1;
   if (type === 'silo') return aiSpot(n, n.lx, n.ly, 8);
   if (type === 'airdef') { const T = towns.slice().sort((a, b) => (b.base || 0) - (a.base || 0))[0]; return T ? aiSpot(n, T.i % W, (T.i / W) | 0, 4) : -1; }
-  const R = LESSONS.inset[type];
+  const kFront = type === 'base' && n.hostile ? momentum(n) : 0;
+  const R = kFront ? [8-4*kFront,14-5*kFront] : LESSONS.inset[type];
   if (!R) return -1;
   const t = aiThreat(n);
   if (t == null) return -1;
@@ -512,13 +532,16 @@ function aiThink(n) {
   if (n.hostile && ready && !treaty('truce', n.id) && game.time - (n.lastRaid ?? -99) >= P.raidEvery / Math.max(0.3, Math.min(1.3, M.war ? M.aggr : 1)) &&   // (1.65.2: a war you started on Peaceful is fought in earnest)
       !game.raids.some(r => r.n === n.id) && touching) {
     let tgt = n.warFront.values().next().value, bd = Infinity;
+    const drive = momentum(n);
     for (const b of game.buildings) {
       if (!owner[b.i]) continue;
       // a sharp nation goes for your weakest spot: lightly defended, worth taking, not too far
       const d = tileDist(b.i, n.lx, n.ly) - (b.type === 'settlement' ? 15 : 0) + (M.smart ? DEFM[b.i] * 0.6 - (b.type === 'settlement' ? 10 : 0) : 0);
-      if (d < bd) { bd = d; tgt = b.i; }
+      const score = d + (drive && b.type === 'settlement' ? drive * (Math.min(30,(b.units||0)*.25) - 6) : 0);
+      if (score < bd) { bd = score; tgt = b.i; }
     }
-    const budget = Math.floor(n.units * P.raidShare * (Bn && n.units >= aiUnitCap(n) * 0.7 ? 1 + 0.6 * Bn : 1));
+    const wave = Math.floor(n.units * P.raidShare * (Bn && n.units >= aiUnitCap(n) * 0.7 ? 1 + 0.6 * Bn : 1));
+    const budget = Bn ? Math.min(wave, Math.floor(n.units*(.7+.1*momentum(n)))) : wave;
     if (budget >= 3) {
       n.units -= budget; n.lastRaid = game.time;
       typeof tip === 'function' && tip('raid'); game.raids.push({ n: n.id, budget, start: budget, work: 0, tx: tgt % W + 0.5, ty: ((tgt / W) | 0) + 0.5, lx: null, ly: null });
@@ -596,7 +619,10 @@ function stepRaid(r, dt) {
     const militia = c.C ? 0.15 * c.C.people / Math.max(1, c.C.tiles) : 0;    // your people fight for their homes
     r.budget -= militia / them.hp;
     if (c.C) c.C.people = Math.max(0, c.C.people - militia * A.killShare);
-    aiTake(n, c.f); r.took = (r.took || 0) + 1;
+    const town = building[c.f] === BLD_CODE.settlement && momentum(n);
+    aiTake(n, c.f);
+    if (town) followCapture(n,r,c.f);
+    r.took = (r.took || 0) + 1;
     r.lx = c.f % W + 0.5; r.ly = ((c.f / W) | 0) + 0.5;
   }
   if (r.budget < 0.5) {

@@ -1269,3 +1269,9 @@ server of your own, see `tests/r17mp.mjs`).
   hub job (`game.hubJobs`, `then: { type: 'site', site, imp: true }`) from the nearest settlement (stocked water: ice
   melters, or a dry world) or from the territory's nearest coastal building (sea water, free). `canBuild` no longer
   refuses inland reactors.
+
+## 1.73 additions
+- js/48-yossi.js loads before game.js. buildingList groups owned tiles on generated worlds on demand. visitFound rechecks ownership. markFound draws the ring. townWalker lazily caches poses per era, outfit and direction for townLife.
+- planning stops the frame accumulator and the hidden host timer. mpWrap captures player orders in plans. setPlanning(false) dispatches them via mpRunCmd, using tile and world references. The host shares pause with plan, hello and back. No plans in snapshots or saves.
+- bmTypes, tierPick and addTierSwitch in 23 select unlocked tiers. Auto-upgrade in 42 checks game.autoUp.mega, saved in space.autoUp. fishhut, fishdock, fishery and fishplant use building codes 81–84. The nearest-water pass in recomputeHarvest writes b.work.wheat and a visual fishLane. Production in 16 uses the existing wheat yard and transport pipeline.
+- BattleFront in 03 is a Set per world. Its near method builds a lazy spatial index for stepAttack and retains insertion order. momentum and followCapture in 05 use the existing best difficulty gate.

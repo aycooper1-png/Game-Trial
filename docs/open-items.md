@@ -290,3 +290,6 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - 4 players, city zones and smoother fronts are not built (`docs/open-questions.md`).
 - **1.72.1, inland reactors:** older saves' inland reactors (built before 1.71) now stop until water comes; a territory
   with nothing on the coast and no ice melters gets one notice per reactor. The tank's numbers were never played through.
+
+## 1.73
+Phone checks used Chromium emulation. Still to verify on physical phones and across a real network. Pending plans live in memory and disappear on reload. Orders that depend on the same supplies can fail on resume. Long campaign balance of fishing and the new wartime behavior needs player feedback. The controlled attack benchmark isolates the front search and combat, not whole-device frame rate.

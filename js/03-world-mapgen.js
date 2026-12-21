@@ -139,7 +139,42 @@ const game = {
   lost: new Map(),                 // tiles invaders took from you (and when): your defenders take them back
   lostForts: new Map(),            // your fortresses they captured: worth a real effort to retake
 };
-let frontier = new Set();   // unowned land tiles touching our territory
+// Large battles only need the nearby border. Index lazily per world and keep Set
+// insertion order to preserve tie breaks and the order of random draws in stepAttack.
+class BattleFront extends Set {
+  bucket(i) { return Math.floor(i%W/16) + Math.floor(i/W/16)*Math.ceil(W/16); }
+  indexTile(i) {
+    const key = this.bucket(i);
+    if (!this.blocks.has(key)) this.blocks.set(key,new Set());
+    this.blocks.get(key).add(i);
+    this.order.set(i,this.nextOrder++);
+  }
+  add(i) {
+    if (this.blocks && !this.has(i)) this.indexTile(i);
+    return super.add(i);
+  }
+  delete(i) {
+    if (this.blocks && this.order.delete(i)) this.blocks.get(this.bucket(i)).delete(i);
+    return super.delete(i);
+  }
+  clear() { this.blocks=null; this.order=null; super.clear(); }
+  near(x,y,r) {
+    if (this.size < 800) return this;
+    if (!this.blocks) {
+      this.blocks = new Map(); this.order = new Map(); this.nextOrder = 0;
+      for (const i of this) this.indexTile(i);
+    }
+    const hits=[], cols=Math.ceil(W/16);
+    for (let by=Math.max(0,Math.floor((y-r)/16)); by<=Math.floor((y+r)/16); by++) {
+      for (let bx=Math.max(0,Math.floor((x-r)/16)); bx<cols && bx<=Math.floor((x+r)/16); bx++) {
+        const block=this.blocks.get(by*cols+bx);
+        if (block) for (const i of block) if (Math.abs(i%W-x)<=r && Math.abs(Math.floor(i/W)-y)<=r) hits.push(i);
+      }
+    }
+    return hits.sort((a,b)=>this.order.get(a)-this.order.get(b));
+  }
+}
+let frontier = new BattleFront();   // unowned land tiles touching our territory
 
 // ======================================================================
 // map generation

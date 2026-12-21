@@ -74,7 +74,7 @@ function start() {
   if (params.has('shared')) noSave = true;         // someone else's game, opened to look at: never saved
   if (LAB) noSave = true;                          // the test lab never saves (v96)
   initUI();
-  if (MP.role) mpStart();
+  if (MP.role) mpStart(); else mpWrap();
   // every 20 s (v89: was 10; each save writes the whole realm, a noticeable pause on a phone in a big game); (1.57) a realm
   // so big that a save takes over a quarter of a second (dozens of planets) saves every minute instead (AI's numbers;
   // it still saves whenever the page is hidden or closed)
@@ -145,7 +145,7 @@ function start() {
     last = now;
     acc += dt * labSpeed();                        // (the test lab's ×4, v96)
     if (TUT.on && !MP.role && game.time > 0.5) acc = 0;
-    if (CUT.on) acc = 0;                           // a cutscene pauses the game   // the tutorial pauses a single-player game (multiplayer keeps going); a new world gets its first moment so the numbers are filled in
+    if (CUT.on || planning) acc = 0;                           // a cutscene pauses the game   // the tutorial pauses a single-player game (multiplayer keeps going); a new world gets its first moment so the numbers are filled in
     // the game's steps get at most FRAME_BUDGET ms of each frame: in a very big realm the game then runs slower than
     // real time instead of freezing the screen (a phone could otherwise spend seconds per frame catching up)
     const t0 = performance.now();
