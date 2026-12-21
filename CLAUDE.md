@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-21 (v144 = **1.76**). Title playlist and new-world intro music.
+Last updated: 2026-12-21 (v145 = **1.77**). Battle Lock and cut-off pockets.
 See js/50-lobby.js and js/51-rooms.js. Private Co-op remains two players. See docs/testing.md for loopback WebRTC.
 Previous release (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
 The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
@@ -360,7 +360,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - 1.62 (owner; decisions: "Vassal states follow your wars…"): **a vassal state's wars follow its overlord's** (peace with
   everyone the overlord is at peace with; its wars on the overlord's enemies end with the overlord's; new wars only on the
   overlord's enemies; a war declared on it is its own, with the aid asks); **during a war a cut-off pocket of ≤ 60 tiles
-  (AI's) with nothing built and none of its side's troops, surrounded by one enemy, passes to that enemy**, for everyone;
+  (1.77) without settlements, military buildings or active defenders, surrounded by one enemy, passes to that enemy**, for everyone;
   **1.63: when a war ends, the peace hands such pockets over too** (owner: "B"); at peace all along they stay.
   1.64.1 (a friend's notes; decisions: "A friend's notes after more play"): pockets shut in together (two enemies' side by
   side, or with shut-in free land) give up as one; a nation can't leave a war on its own while you attack it or for 3 min
@@ -561,7 +561,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 
 **Screens** (decisions: v70, v83, v89)
 - **Simpler controls (1.55, owner; decisions: "The controls review")**: a tap expands, explores (haze), or at war offers
-  Attack / Talk (then 20 s of taps that attack, *AI's*); the Command menu holds Expedition, 🎯 Strike, one Send per tap
+  Attack / Talk (1.77, Battle Lock until ×, peace, defeat or choosing a new target); the Command menu holds Expedition, 🎯 Strike, one Send per tap
   row, the army and alliances; ☰ with ⌂ in the map's **left** corner (1.71, owner: so they never cover a window's ✕; no Map button; **no Next domain button**, 1.55.1, owner: tap a domain's land); cards: 🗑, ⋯ More, On / Off
   switches, "Buy 1 … · costs"; **Connect to road stays on every building but settlements, Request porter stays** (owner);
   diplomacy: Talk · Deals · Pressure, reasons, chances, agreed treaties with ✕, Make peace window; trade: Buy / Sell,

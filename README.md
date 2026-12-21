@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-21 (game version **1.76**, build v144).
+stand. It was checked against the code on 2026-12-21 (game version **1.77**, build v145).
 
 **Every link**
 
@@ -50,7 +50,7 @@ stand. It was checked against the code on 2026-12-21 (game version **1.76**, bui
 
 **Current handoff (2026-12-20)**
 
-- Ad Infinitum 1.76 supports four independent players in public or private Rivals. Co-op remains two people
+- Ad Infinitum 1.77 supports four independent players in public or private Rivals. Co-op remains two people
   on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
 - **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
   design and **balance tests before building** (with a test bot, F11), shown to them first.
@@ -61,7 +61,9 @@ stand. It was checked against the code on 2026-12-21 (game version **1.76**, bui
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-21, 1.76 / build v144)**
+**Where things stand (2026-12-21, 1.77 / build v145)**
+
+- **1.77** adds Battle Lock and lets surrounded farms, mines and roads change hands.
 
 - **1.76** adds title music and starts the theme with the opening scene of each new world.
 
@@ -153,10 +155,10 @@ stand. It was checked against the code on 2026-12-21 (game version **1.76**, bui
 The owner asked for the controls and options to be "much more streamlined and simplified" (not the drawings); every
 change was shown before and after first, in three drafts.
 - **Tapping the map does the obvious thing:** free land expands, the haze explores, a nation at peace opens diplomacy,
-  a nation at war offers **⚔ Attack / 💬 Talk** where you tapped (after Attack, taps on that nation attack straight away
-  for 20 seconds). Holding a finger down still sends an expedition.
+  a nation at war offers **⚔ Attack / 💬 Talk** where you tapped. After sending troops, **Battle Lock** lets you tap the same enemy to attack again.
+  Tap **×** beside the name to get Attack / Talk back. Orders already sent continue. Peace or defeat clears the lock. Holding a finger down still sends an expedition.
 - **Finishing a war** (1.64.1): a beaten nation can't walk out of a war while you are attacking it (or for 3 minutes after); it may ask for peace. An attack that runs out of enemy land where it is marches on to that nation's nearest land touching yours (up to 40 tiles).
-- **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with nothing built on it and none of their troops in it, gives up and becomes yours by itself. Pockets left from an earlier war count again as soon as a new war with that nation starts (1.62.1). When a war ends, the peace hands its pockets over too (1.63). Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
+- **Cut-off pockets** (1.62): during a war, a small piece of enemy land (up to 60 tiles) cut off inside yours, with no settlement, military building or active defending troops, gives up and becomes yours by itself. Farms, other civilian buildings and roads pass with the land. Every five game seconds, the game rechecks pockets that troops were holding. Pockets left from an earlier war count again as soon as a new war with that nation starts (1.62.1). When a war ends, the peace hands its pockets over too (1.63). Your own cut-off pockets in their land fall to them the same way, and the nations do it to each other.
 - **The Command menu:** Expedition, **🎯 Strike** (missiles, a nuclear missile or the bomber, chosen when you strike), one
   **Send per tap** row (the same share of your people to expand and of your troops to attack), your army, alliances.
   The army switches moved to the base's and fortress's cards. **☰** (the map's top-**left** corner since 1.71, so it never covers a window's ✕) holds New map, Mode,

@@ -1192,3 +1192,11 @@ body.network-game [data-act="debug"] { display:none !important; }
 #title #music-switch { position:absolute; top:3px; right:5px; }
 #open-worlds > div:first-child { min-height:26px; line-height:26px; }
 body.cutting:not(.titling) > #music-switch { visibility:visible !important; position:fixed; z-index:100001; left:12px; bottom:max(14px,env(safe-area-inset-bottom)); }
+
+#mapnav #battle-lock {
+  max-width:calc(100vw - 150px); padding:0 10px; border-color:#dc8466; background:#301d20f5;
+  color:#ffdab8; font:bold 13px system-ui; cursor:pointer; display:flex; align-items:center; gap:8px;
+}
+#mapnav #battle-lock[hidden] { display:none; }
+#battle-lock span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#battle-lock::after { content:"×"; font-size:20px; }

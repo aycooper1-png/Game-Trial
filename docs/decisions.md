@@ -2559,3 +2559,8 @@ New private Rivals codes use the top band of the sixth character. Old Co-op stay
 ## 1.76 · Opening music (2026-12-21)
 
 The owner chose a 90/10 title opening and mute reset for new games. Reuse heros-ascent-1 and stream a separate Fimbulwinter title cut. Use independent randomness to preserve seeded gameplay. Keep the first-war cue intact. Start Stone-Resonant Chant with the intro and retry blocked playback on interaction.
+
+
+## 1.77 · Battle Lock and cut-off territory (2026-12-21)
+
+Owner chose 1A, 2A, 3A. Keep 60 tiles. Only settlements, military buildings and active defenders hold surrounded pockets. Use the same rule in both directions and between AI nations. Recheck defenders locally. Battle Lock has one target and no timeout. Only successful player attacks set it. × clears the shortcut and leaves dispatched troops alone.

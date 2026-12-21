@@ -550,19 +550,18 @@ function tryIntercept(m) {
     return;
   }
 }
-// ---------- (1.62) cut-off pockets of land ----------
-// Owner (2026-12-13): "random very small bits of enemy territory will get subsumed within my own territory, however, my
-// soldiers won't take care of it". During a war, a pocket of one side's land cut off from the rest of it and wholly
-// surrounded by its enemy's land (or the sea) passes to that enemy, when it is small (at most POCKET.most tiles, owner's
-// "b": AI's number) and holds nothing built (no building, road or wall) and no troops of its side ("If there is any
-// building or actual thing that has been conquered or built, then it is kept"). For everyone (owner: yes): your pockets
-// inside a nation's land fall to it as theirs fall to you, and between the nations. Not with the other player in Rivals
-// (each game holds its own land). Checked every POCKET.every seconds of game time, on the home world.
+// Cut-off pockets on the home world. Civilian buildings and transport links pass with the land.
+// Only settlements, military buildings and active defenders protect a pocket (1.77).
+const pocketProtected = new Set(Object.keys(BLD_CODE).filter(k => k === 'settlement' || CFG.buildings[k]?.cat === 'Military').map(k => BLD_CODE[k]));
 const POCKET = { most: 60, every: 5 };
 // Only land near tiles that changed hands is looked at (pocketNote, from claim, aiTake and aiSeize): a pocket is always
 // made by a change beside it. The first check after a load looks at the whole map once.
 let pocketT = 0, pocketQ = null, pocketSeen = null, pocketScan = 0, pocketQ2 = null, pocketSeen2 = null, pocketScan2 = 0, pocketAll = true, pocketRecent = [];
-function pocketNote(i) { if (pocketRecent.length < 50000) pocketRecent.push(i); }
+function pocketNote(i) {
+  if (WORLD !== 0) return;
+  if (pocketRecent.length < 50000) pocketRecent.push(i);
+  else pocketAll = true;
+}
 // (1.63, owner: "b") when a war ends, the peace hands over the pockets it cut off: the next check looks over the whole
 // map once more and treats the two sides as still at war (sides: 0 = you, k = nation k - 1)
 let pocketPairs = [];
@@ -584,27 +583,29 @@ function pocketStep(dt) {
   const foes = (a, b) => a !== b && !human(a) && !human(b) && (pairs.has(a < b ? a + ':' + b : b + ':' + a) || (a === 0 ? !!game.nations[b - 1].hostile : b === 0 ? !!game.nations[a - 1].hostile : atWar(a - 1, b - 1)));
   if (!pocketSeen || pocketSeen.length !== N) { pocketSeen = new Uint32Array(N); pocketQ = new Int32Array(N); pocketSeen2 = new Uint32Array(N); pocketQ2 = new Int32Array(N); }
   const seen2 = pocketSeen2, C2 = pocketQ2;
-  const seen = pocketSeen, Q = pocketQ, stamp = ++pocketScan, most = POCKET.most;
+  const seen = pocketSeen, Q = pocketQ, stamp = (pocketScan += 2), most = POCKET.most;
   const all = pocketAll; pocketAll = false;
   const found = [];
   // one piece of a side's land from tile i0: its tiles (all of them on the whole-map look; at most most + 1 otherwise),
-  // whether anything is built on it, and the one side all round it (-1: more than one, or free land)
+  // whether a protected building is on it, and the one side all round it (-1: more than one, or free land)
   const look = i0 => {
     const s0 = owner[i0] ? 0 : aiOf[i0] ? aiOf[i0] : -1;
-    if (s0 < 0 || !warring[s0] || seen[i0] === stamp) return;
+    if (s0 < 0 || !warring[s0] || seen[i0] >= stamp) return;
     nbs.length = 0;
     let head = 0, tail = 0, ring = -2, built = false, mixed = false;
     Q[tail++] = i0; seen[i0] = stamp;
+    // A later seed touching an aborted search belongs to the same oversized component.
+    const tooBig = () => { for (let k = 0; k < tail; k++) seen[Q[k]] = stamp + 1; };
     while (head < tail) {
-      if (!all && tail > most) return;             // too big to be a pocket
+      if (!all && tail > most) return tooBig();             // too big to be a pocket
       const i = Q[head++], x = i % W;
-      if (!built && (building[i] || NET[i])) built = true;
+      if (!built && pocketProtected.has(building[i])) built = true;
       for (let d = 0; d < 4; d++) {                // (written out: on the whole-map look this runs over most of the map)
         let j;
         if (d === 0) { if (x === W - 1) continue; j = i + 1; } else if (d === 1) { if (x === 0) continue; j = i - 1; }
         else if (d === 2) { j = i + W; if (j >= N) continue; } else { j = i - W; if (j < 0) continue; }
         const sj = owner[j] ? 0 : aiOf[j] ? aiOf[j] : -1;
-        if (sj === s0) { if (seen[j] !== stamp) { seen[j] = stamp; Q[tail++] = j; } continue; }
+        if (sj === s0) { if (seen[j] === stamp + 1) return tooBig(); if (seen[j] !== stamp) { seen[j] = stamp; Q[tail++] = j; } continue; }
         if (sj >= 0 && nbs.length < 6 && !nbs.includes(sj)) nbs.push(sj);
         if (ring === -1) continue;
         if (sj < 0) { if (isLand(j)) { ring = -1; mixed = true; } continue; }   // free land beside it: not cut off by itself (the sea is fine)
@@ -617,7 +618,7 @@ function pocketStep(dt) {
   };
   // (1.64.1) a small piece of land shut in together with others: two enemies' pockets side by side, or a pocket beside a
   // patch of free land that is itself shut in (a corner by the sea), all inside one side R. The whole group (at most
-  // POCKET.most tiles, nothing built) counts as one pocket; each side in it at war with R gives up its tiles to R.
+  // POCKET.most tiles, no protected buildings) counts as one pocket; each side in it at war with R gives up its tiles to R.
   const nbs = [];
   const cluster = (i0, R) => {
     const st = ++pocketScan2;
@@ -626,7 +627,7 @@ function pocketStep(dt) {
     while (head < tail) {
       if (tail > most) return false;
       const i = C2[head++], x = i % W;
-      if (building[i] || NET[i]) return false;
+      if (pocketProtected.has(building[i])) return false;
       for (let d = 0; d < 4; d++) {
         let j;
         if (d === 0) { if (x === W - 1) continue; j = i + 1; } else if (d === 1) { if (x === 0) continue; j = i - 1; }
@@ -646,14 +647,16 @@ function pocketStep(dt) {
   if (all) { for (let i = 0; i < N; i++) look(i); }
   else for (const c of recent) { const x = c % W, y = (c / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inb(x + dx, y + dy)) look(idx(x + dx, y + dy)); }
   if (!found.length) return;
-  // what may not change hands: a road or wall on it (from the roads themselves), or troops of its own side standing there
+  // Revisit only defended pockets on the next pass, even if no border changes as troops leave.
   const moved = found.filter(m => {
     const T = new Set(m.tiles);
-    for (const r of roads) for (const t of r.tiles || []) if (T.has(t)) return false;
-    const at = (x, y) => T.has(idx(clamp(Math.floor(x), 0, W - 1), clamp(Math.floor(y), 0, H - 1)));
-    if (m.from === 0) { for (const a of game.armies) if (a.x != null && at(a.x, a.y)) return false; }
-    else for (const r of game.raids) if (!r.done && r.n === m.from - 1 && r.lx != null && at(r.lx, r.ly)) return false;
-    return true;
+    const at = (x, y) => x != null && y != null && T.has(idx(Math.floor(x), Math.floor(y)));
+    const held = m.from === 0
+      ? game.armies.some(a => !a.done && a.n >= 1 && at(a.x, a.y)) ||
+        game.attacks.some(a => !a.done && a.units >= 1 && at(a.lx, a.ly))
+      : game.raids.some(r => !r.done && r.n === m.from - 1 && r.budget >= 1 && at(r.lx, r.ly));
+    if (held) pocketNote(m.tiles[0]);
+    return !held;
   });
   if (!moved.length) return;
   const got = {}, lost = {};

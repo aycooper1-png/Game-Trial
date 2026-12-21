@@ -175,6 +175,7 @@ function warnMark(el, on) {
   else if (!on && m) m.remove();
 }
 function updateHud() {
+  battleHud();
   ttTick();                                        // the open tech tree's progress (v88)
   colonyHint();
   $('dpad').classList.toggle('show', !!(game.driving || game.flying) && TOUCH);

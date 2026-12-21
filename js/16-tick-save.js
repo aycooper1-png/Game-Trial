@@ -457,7 +457,7 @@ function worldSave() {
     const data = {
       green: WORLD ? greenRuns() : undefined, terra: WORLD ? planetTerra[WORLD] || null : undefined, sk: WORLD ? shrinkOf(WORLD) : undefined,
       v: SAVE_V, seed: SEED, savedAt: Date.now(), gmode: game.gmode, time: game.time, active: game.active, peakPop: game.peakPop,
-      sendPct: game.sendPct, troopPct: game.troopPct, recruit: game.recruit, warhead: game.warhead, debug: !!game.debug, debugSnap: game.debugSnap || null,
+      battleTarget: !MP.role ? game.battle?.n : undefined, sendPct: game.sendPct, troopPct: game.troopPct, recruit: game.recruit, warhead: game.warhead, debug: !!game.debug, debugSnap: game.debugSnap || null,
       connects: game.connects.map(c => (c.lanes > 1 ? [c.a, c.b, packLine(c), c.pick ? 1 : 0, c.lanes] : c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])),   // (lanes saved since 2026-11-29: they were lost on reload)
       walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
       roads: roads.map(r => ({ k: r.key, s: r.side, a: r.a, b: r.b, c: r.cut ?? null, p: packLine(r), ...(roadWorks(r) ? { w: Math.round(r.works - game.time) } : {}), ...(r.len0 != null ? { l0: Math.round(r.len0 * 10) / 10 } : {}), ...(r.lanes > 1 ? { n: r.lanes } : {}) })),
@@ -613,6 +613,7 @@ function loadGame(sv) {
   game.active = sv.active;
   if (home) {
     Object.assign(game, { debugSnap: sv.debugSnap || null, murderSet: true, gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50, recruit: sv.recruit !== false, warhead: sv.warhead || 'conventional' });
+    if (!MP.role) game.battle = !params.has('shared') && Number.isInteger(sv.battleTarget) ? { n: sv.battleTarget } : null;
     game.troopPct = game.sendPct; setPct(game.sendPct);   // (1.55: one Send per tap share for people and troops)
     game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.standAuto = sv.standAuto !== false; game.standAsk = sv.standAsk === 'never' ? 'never' : 'ask'; for (const o of game.standing) o.asked = false;   // (1.55) game.standSeq = sv.standSeq || 0;
     game.alliances = sv.alliances || []; game.autoDefend = sv.autoDefend !== false; game.fallback = !!sv.fallback; game.mpNid = sv.mpNid ?? null;

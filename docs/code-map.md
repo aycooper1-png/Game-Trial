@@ -656,8 +656,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `aiTake`, `aiSeize`, `removeBuilding`), or over the whole map once after `loadGame` and after any new war (`setWar`
   sets `pocketAll`, 1.62.1), and after any peace (`setWar(…, false)` calls `pocketPeace(a, b)`, 1.63: the pair goes in
   `pocketPairs` and counts as at war for the next check): a piece of one side's
-  land of at most `POCKET.most` 60 tiles, all round it one side it is at war with or water, no `building`/`NET` tile, no
-  road of `roads` and none of its side's troops (your `game.armies`, the nation's `game.raids`), passes: `claim(…, true)`
+  land of at most `POCKET.most` 60 tiles, all round it one side it is at war with or water, no
+  settlement, military building or active defender (armies, attacks and raids), passes: `claim(…, true)`
   under `quietClaim` to you, `aiTake` to a nation from you, `aiSeize` between nations; a toast tells you. Never between
   the two players in Rivals (`n.human`).
 - **v94 (exploring, switched off in 1.60):** all in `js/38-explore.js` unless named. `FOG` (every number), `HAZE_RGB`.
@@ -1155,8 +1155,9 @@ server of your own, see `tests/r17mp.mjs`).
 ## Simpler controls (1.55)
 - **Taps** (`js/22-input-camera.js`, `commandClick`): `hazeTap` (fog on, not charted, not yours, `!explored(i)`, not
   aiming an expedition or attack) → `startExplore`; a known nation with `n.hostile` (and `game.cmd === 'expand'`) →
-  `enemyTap(n, t)`: the `#tapchoice` bubble at `mouse` (Attack → `game.battle = { n, until }`, `BATTLE_KEEP` 20 s, then
-  `guardedAttack`; Talk → `openDiplomacy`); while `game.battle` holds, taps on that nation attack at once.
+  `enemyTap(n, t)`: the `#tapchoice` bubble at `mouse` (Attack → `guardedAttack` → `playerAttack`, Talk → `openDiplomacy`).
+  A successful player attack sets `game.battle` until ×, peace, defeat or a replacement target. `battleHud` updates
+  #battle-lock in the map controls. Single-player saves carry battleTarget. Multiplayer locks stay local.
   `tapChoiceClose()` on every `clickAt` and after 6 s. The lab check uses the tap's intent (explore / attack / cmd).
 - **Command menu** (`index.html` `#cmdmenu`): the old `data-cmd` expand / attack / explore and `data-act` fire / bomber
   buttons are kept **hidden** (`class="gone"`); `#btn-strike` (`data-act="strike"` → `strikeChoice()`: missile,

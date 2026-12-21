@@ -172,6 +172,7 @@ function buildFronts() {
   }
 }
 function aiClaim(n, i) {
+  if (!pocketAll) pocketNote(i);
   const x = i % W, y = (i / W) | 0;
   aiOf[i] = n.id + 1; n.tiles++; n.sx += x; n.sy += y;
   n.front.delete(i);

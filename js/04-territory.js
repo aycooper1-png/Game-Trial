@@ -169,7 +169,6 @@ function claim(i, cid, conquer = false) {
   const x = i % W, y = (i / W) | 0;
   if (aiOf[i]) {
     if (!conquer) return false;
-    pocketNote(i);                                 // (1.62) land changing hands: the pocket check looks round it
     const n = game.nations[aiOf[i] - 1];
     n.lastBy = 'P';
     if (building[i] === BLD_CODE.settlement && liveCountry(cid)) lootNation(buildingAt(i), n, liveCountry(cid));   // their stores in it are yours
@@ -179,6 +178,7 @@ function claim(i, cid, conquer = false) {
     if (!quietClaim) provoke(n);                   // taken by force: war (land handed over in a deal or a surrender is not)
     game.bldDirty = true;
   }
+  if (conquer || !pocketAll) pocketNote(i);   // claiming neutral land can close a ring too
   owner[i] = 1;
   countryOf[i] = cid;
   game.landDirty = true;                           // the settlement in reach of this tile now holds more

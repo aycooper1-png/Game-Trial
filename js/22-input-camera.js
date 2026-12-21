@@ -175,6 +175,7 @@ function commandClick(t) {
     if (!foe) return toast("Pick a nation's land to attack (tap Expand to claim free land).");
     guardedAttack(foe, t.x, t.y); return;
   }
+  if (foe?.hostile && game.battle?.n === foe.id) return enemyTap(foe, t);
   if (owner[t.i] && building[t.i] && cam.zoom >= 3) return showBuildingCard(buildingAt(t.i));
   if (cam.zoom >= 3) { const [wx, wy] = toWorld(mouse.x, mouse.y), b = bldUnderTap(wx, wy); if (b) return showBuildingCard(b); }   // (1.62.1)
   if (cam.zoom >= 2 && game.walls.length) { const [wx, wy] = toWorld(mouse.x, mouse.y), w = wallNear(wx, wy); if (w && (owner[w.a] || owner[w.b])) return showWallCard(w); }
@@ -190,12 +191,34 @@ function commandClick(t) {
   if (foe) return openDiplomacy(foe, t.x, t.y);   // a nation: diplomacy (attack, war, peace, alliances, trade)
   startPush(t.x, t.y);
 }
-// a nation you're at war with, tapped: Attack or Talk, right where you tapped. Once you attack, more taps on that nation
-// attack straight away for BATTLE_KEEP seconds (each attack starts the count again), so a battle doesn't take two taps
-// each time (owner: 1a). (AI's number: 20 s.)
-const BATTLE_KEEP = 20;
+// Only a successful player order locks a target. Automated attacks never change tap behaviour.
+function playerAttack(n, tx, ty) {
+  if (!launchAttack(n, tx, ty)) return false;
+  if (game.cmd === 'attack') game.cmd = 'expand';
+  game.battle = { n: n.id };
+  battleHud();
+  return true;
+}
+function clearBattleLock() {
+  game.battle = null;
+  $('battle-lock').hidden = true;
+}
+function battleHud() {
+  const b = $('battle-lock');
+  if (!game.battle) { if (!b.hidden) b.hidden = true; return; }
+  const n = game.nations[game.battle.n];
+  if (!n?.alive || !n.hostile || !n.tiles) return clearBattleLock();
+  b.hidden = WORLD !== 0;
+  if (b.dataset.target !== n.short) {
+    b.onclick = clearBattleLock;
+    b.dataset.target = n.short;
+    b.textContent = ''; b.appendChild(document.createElement('span')).textContent = '⚔ Attacking ' + n.short;
+    b.title = 'Stop quick attacks against ' + n.full + ' (troops already sent keep fighting)';
+    b.setAttribute('aria-label', b.title);
+  }
+}
 function enemyTap(n, t) {
-  if (game.battle && game.battle.n === n.id && game.time < game.battle.until) { game.battle.until = game.time + BATTLE_KEEP; return guardedAttack(n, t.x, t.y); }
+  if (game.battle?.n === n.id && n.hostile && n.alive) return guardedAttack(n, t.x, t.y);
   tapChoiceClose();
   const el = document.createElement('div'); el.id = 'tapchoice';
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0), send = Math.floor(avail * game.troopPct / 100);
@@ -207,7 +230,7 @@ function enemyTap(n, t) {
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     tapChoiceClose();
-    if (b.dataset.a === 'attack') { game.battle = { n: n.id, until: game.time + BATTLE_KEEP }; guardedAttack(n, t.x, t.y); }
+    if (b.dataset.a === 'attack') guardedAttack(n, t.x, t.y);
     else openDiplomacy(n, t.x, t.y);
   });
   tapChoiceClose.t = setTimeout(tapChoiceClose, 6000);
@@ -222,7 +245,7 @@ function askAttack(n, tx, ty) {
       : `<span class="r">You have no troops ready.</span> ${isUnlocked('base') ? 'Military bases train them.' : `Research ${TECH.warrior.name} for military bases.`}`}
     They have about <b>${fmtNum(n.units)} ${them.type.name}</b> · ${n.pers.name}${n.hostile ? ' · at war with you' : ''}.
     ${far ? `<br>Your borders don't touch: the troops will cross ${Math.round(plan.gap)} tiles of open country (you can strike up to ${strikeReach()}) and take a foothold.` : ''}</div>`,
-    [{ label: 'Attack', cls: 'danger', act: () => launchAttack(n, tx, ty), off: send < 1 },
+    [{ label: 'Attack', cls: 'danger', act: () => guardedAttack(n, tx, ty), off: send < 1 },
      { label: far ? 'No, expand toward them' : 'No, stop at the border', act: () => { startPush(tx, ty); toast(`Your border will stop at ${n.short}'s.`); } }]);
 }
 canvas.addEventListener('mouseenter', () => { mouse.in = true; });

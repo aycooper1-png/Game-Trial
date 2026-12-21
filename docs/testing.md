@@ -408,3 +408,8 @@ is advanced in the test. Also run `node tests/check.mjs`. On phones try steps 9â
 ## Music (1.76)
 
 Serve the repository at http://127.0.0.1:8765/ or set GAME_URL to a server root with trailing slash. Run `node tests/music.mjs` with the usual Playwright settings. Tests cover the 90/10 boundary, simulated track end, real media playback, intro, mute, Continue and a new difficulty with desktop and touch input.
+
+
+## 1.77 Â· Battle Lock and cut-off territory (2026-12-21)
+
+Serve the game on port 8765 and run node tests/battle.mjs for desktop and touch. Run r162war, r1621 and r1641 with the saved games for both ownership directions, peace and mixed pockets. The older tests now use a fortress for protected land and check the 1.73 farm tier switch.

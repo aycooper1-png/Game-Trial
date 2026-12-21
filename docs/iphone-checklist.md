@@ -36,3 +36,8 @@ second device, then return. Check the star and AI label in ☰ and confirm both 
 
 
 - [ ] 1.76 · On a fresh visit, check title playback after the first tap, mute, start a new difficulty, hear the intro theme, mute again and check Continue stays silent.
+
+
+## 1.77 · Battle Lock and cut-off territory (2026-12-21)
+
+- [ ] In a war tap Attack. After 30 seconds tap the same nation. Confirm the new order, tap × beside the enemy name, then tap their land again for Attack / Talk.

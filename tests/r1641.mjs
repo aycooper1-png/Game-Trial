@@ -23,6 +23,7 @@ const r = await p.evaluate(() => (0, eval)(`(() => { const r = {};
   for (const t of ['irrigation', 'mechfarm', 'electronics']) game.research.done.add(t);
   const C = activeCountry(), keep = C.res.wood;
   C.res.wood = 50; r.poor = bmTypes().filter(t => /^farm/.test(t));
+  r.canSwitch = tierGroups.get('farm3')?.types.includes('farm4');
   C.res.wood = 5000; r.rich = bmTypes().filter(t => /^farm/.test(t));
   C.res.wood = keep;
   // 2. a war you are pressing
@@ -73,7 +74,7 @@ const r = await p.evaluate(() => (0, eval)(`(() => { const r = {};
   if (z) { z.R.add('sailing'); const t0 = z.tiles; z.people = 500; z.stuck = 10; z.hostile = false; const keepT = z.tiles; z.tiles = 40; const before = game.buildings.length; Math.random = () => 0.01; try { aiOverseas(z); } finally { Math.random = rnd; } r.noColony = game.buildings.length === before; z.tiles = keepT; }
   return r; })()`));
 console.log(JSON.stringify(r));
-ok(r.poor.includes('farm3') && r.poor.includes('farm4'), 'short of wood: the mechanized farm stays beside the mega farm', r.poor);
+ok(r.poor.includes('farm3') && r.canSwitch, 'short of wood: show the mechanized farm and keep the mega farm on the tier switch', r.poor);
 ok(!r.rich.includes('farm3') && r.rich.includes('farm4'), 'with the wood: only the mega farm', r.rich);
 ok(r.pressed && !r.e1, 'a beaten nation stays at war while you press it', r.e1);
 ok(r.left && !r.e2, 'and may leave it 3 minutes after you stop', r.e2);

@@ -1,8 +1,8 @@
 // 1.62 (owner): 1. a vassal state's wars follow its overlord's: peace with everyone the overlord is at peace with, its
 // wars on the overlord's enemies end when the overlord's do, it may start a war only on the overlord's enemies; a war
-// declared on it later it fights on its own. 2. During a war, a small cut-off pocket (at most 60 tiles, nothing built,
+// declared on it later it fights on its own. 2. During a war, a small cut-off pocket (at most 60 tiles, no settlement or military building,
 // none of its side's troops) wholly surrounded by its enemy's land passes to that enemy: theirs to you, yours to them;
-// not at peace, not with something built in it (until that goes).
+// not at peace, not with a fortress in it (until that goes).
 // Usage: node r162war.mjs [port]   (on the owner's game tests/fixtures/owner-dec06.txt)
 import { chromium, CHROME } from './pw.mjs';
 import fs from 'fs'; import zlib from 'zlib';
@@ -34,7 +34,7 @@ const r = await p.evaluate(() => (0, eval)(`(() => { const r = {}, G = window.__
   r.ok2 = A2.every(i => owner[i] && !building[i]);
   if (r.ok2) {
     for (const i of A2) aiTake(n, i); setWar('P', n.id, false); pocketT = 99; pocketStep(0); r.peaceKept = A2.filter(i => owner[i]).length;   // (1.63: the peace hands it over)
-    setWar('P', n.id, true); for (const i of A2) aiTake(n, i); building[A2[5]] = BLD_CODE.camp || 1; pocketNote(A2[5]); pocketT = 99; pocketStep(0); r.builtKept = A2.filter(i => aiOf[i] === n.id + 1).length;
+    setWar('P', n.id, true); for (const i of A2) aiTake(n, i); building[A2[5]] = BLD_CODE.fort; pocketNote(A2[5]); pocketT = 99; pocketStep(0); r.builtKept = A2.filter(i => aiOf[i] === n.id + 1).length;
     building[A2[5]] = 0; pocketNote(A2[5]); pocketT = 99; pocketStep(0); r.afterGone = A2.filter(i => owner[i]).length;
   }
   pocketAll = true; pocketT = 99; const t1 = performance.now(); pocketStep(0); r.wholeMs = performance.now() - t1;
@@ -55,7 +55,7 @@ ok(r.theirsToYou === 16, 'their cut-off pocket inside your land becomes yours', 
 ok(r.yoursToThem === 16, 'your cut-off pocket inside theirs becomes theirs', r.yoursToThem);
 ok(r.ms < 30, 'the check near changed land is quick', Math.round(r.ms) + ' ms');
 ok(r.ok2 && r.peaceKept === 16, 'the war ends before the check: the peace hands the pocket over (1.63)', r.peaceKept);
-ok(r.ok2 && r.builtKept === 16, 'with something built in it, it stays', r.builtKept);
+ok(r.ok2 && r.builtKept === 16, 'with a fortress in it, it stays', r.builtKept);
 ok(r.ok2 && r.afterGone === 16, 'once that is gone, it gives up', r.afterGone);
 ok(r.peaceWithFriend, 'the new vassal makes peace with a nation you are at peace with');
 ok(r.stillAtWarWithYourFoe && r.follows, 'it keeps fighting your enemy, alongside you');
