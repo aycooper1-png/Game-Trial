@@ -41,7 +41,7 @@ function tribStep() {
       let left = t.amt, paid = 0;
       for (const c of game.countries.filter(q => q.alive).sort((a, b) => goldOf(b) - goldOf(a))) { const k = Math.floor(Math.min(left, Math.max(0, c.res.gold || 0))); if (k >= 1) { c.res.gold -= k; left -= k; paid += k; } if (left < 1) break; }
       if (!paid) continue;
-      if (rivHuman(t.r)) mpSend({ t: 'trib', gold: paid });
+      if (rivHuman(t.r)) mpSend({ to: t.r, t: 'trib', gold: paid });
       else game.nations[t.r].stock.gold = (game.nations[t.r].stock.gold || 0) + paid;
       continue;
     }
@@ -72,13 +72,13 @@ function tribRefuses(n, t) {
 function tribStop(n, t) {
   if (t.p === 'P') {
     tribEnd(t);
-    if (rivHuman(n.id)) { mpSend({ t: 'tribStop' }); return { accept: true, why: `You stopped paying ${n.short}: they decide what to do about it.` }; }
+    if (rivHuman(n.id)) { mpSend({ to: n.id, t: 'tribStop' }); return { accept: true, why: `You stopped paying ${n.short}: they decide what to do about it.` }; }
     addOp('P', n.id, -20);
     if (MODE().war && !n.hostile && Math.random() < (t.until == null ? 0.5 : 0.35)) { setWar('P', n.id, true); n.warSince = game.time; callAllies('P', n.id); return { accept: true, why: `You stopped paying: ${n.full} declares war on you!` }; }
     return { accept: true, why: `You stopped paying ${n.short}. They are angry, but let it be for now.` };
   }
   tribEnd(t);
-  if (rivHuman(n.id)) mpSend({ t: 'tribFree' });
+  if (rivHuman(n.id)) mpSend({ to: n.id, t: 'tribFree' });
   addOp('P', n.id, 12);
   return { accept: true, why: `You let ${n.short} off its tribute: they are grateful.` };
 }
@@ -199,7 +199,7 @@ function svCede(nid, w, tiles) {
   const n = game.nations[nid];
   const go = () => { for (const i of tiles) cedeTile(n, i); game.netDirty = true; game.bldDirty = true; game.landDirty = true; };
   if (w === WORLD) go(); else if (worldGenerated(w)) onWorld(w, go);
-  if (rivHuman(nid) && tiles.length) mpSend({ t: 'cede', w, tiles });
+  if (rivHuman(nid) && tiles.length) mpSend({ to: nid, t: 'cede', w, tiles });
 }
 // the other player handed us land (Rivals): it joins our nearest territory on that world (a new one if we have none there)
 function svOnCede(m) {
@@ -297,7 +297,7 @@ function svGive0(n, T) {
   setWar('P', n.id, false); n.lost = 0; addOp('P', n.id, 5);
   const goods = {};
   for (const r in T.res || {}) { const k = Math.floor(Math.min(T.res[r] || 0, Math.max(0, C.res[r] || 0))); if (k >= 1) { C.res[r] -= k; goods[r] = k; } }
-  if (boxSum(goods)) { if (rivHuman(n.id)) mpSend({ t: 'svGoods', res: goods }); else shipGoods({ side: 'P', C }, { side: n.id }, goods); done.push(costText(goods)); }
+  if (boxSum(goods)) { if (rivHuman(n.id)) mpSend({ to: n.id, t: 'svGoods', res: goods }); else shipGoods({ side: 'P', C }, { side: n.id }, goods); done.push(costText(goods)); }
   if (T.people) { const k = Math.floor(Math.min(T.people, Math.max(0, C.people - 1))); C.people -= k; if (!rivHuman(n.id)) n.people += k; if (k) done.push(`${k} people`); }
   if (T.soldiers) {
     let left = Math.floor(T.soldiers);
@@ -381,7 +381,7 @@ function svApply(nid, dir, T) {
   if (!n || !n.alive) return;
   if (T.dictate) { if (!svWin[nid]) return; delete svWin[nid]; }
   if (dir === 'take') {
-    if (rivHuman(nid)) { mpSend({ t: 'svDecide', T }); if (T.annex) notify(`🏳 You annex ${T.annex.length} of ${n.short}'s territories`, 'Their land is joining yours.'); else { svRivGet(n, T); notify(`🏳 ${n.short}: your terms are set`, svSummary(T)); } return; }
+    if (rivHuman(nid)) { mpSend({ to: nid, t: 'svDecide', T }); if (T.annex) notify(`🏳 You annex ${T.annex.length} of ${n.short}'s territories`, 'Their land is joining yours.'); else { svRivGet(n, T); notify(`🏳 ${n.short}: your terms are set`, svSummary(T)); } return; }
     doSurrender(n, T);
   } else svGive(n, T);
 }
@@ -557,7 +557,7 @@ function svDip(n, o, say2, envoy) {
   if (rivHuman(n.id)) {
     const doms = o.dir === 'give' && T.total ? svMyDomains().filter(D => !(T.planet && D.w !== 0)).map(D => [D.w, D.id, D.name, D.tiles, D.people]) : null;
     if (o.dir === 'give' && T.total && T.planet) T.doms = svMyDomains().filter(D => D.w === 0).map(D => [D.w, D.id]);
-    mpSend({ t: 'offer', kind: 'surr', dir: o.dir, T, doms });
+    mpSend({ to: n.id, t: 'offer', kind: 'surr', dir: o.dir, T, doms });
     return say2({ accept: true, why: 'Sent: they decide.' });
   }
   if (o.dir === 'take') {                          // your demand: answered at once, as it always was
@@ -592,12 +592,12 @@ function svRivMsg(m) {
     const T = m.T, give = m.dir === 'give';       // give: they surrender to you; take: they demand your surrender
     const text = give ? `${n.full} offers its surrender: ${svSummary(T)}.` : `${n.full} demands your surrender: ${svSummary(T)}.`;
     offerTo(n, give ? 'their surrender' : 'your surrender', text, () => {
-      if (give && T.total) { mpSend({ t: 'answer', kind: 'surr', yes: true, dir: m.dir, T }); svRivWinChoice(n, m.doms || []); return; }
-      if (give) { svRivGet(n, T); mpSend({ t: 'answer', kind: 'surr', yes: true, dir: m.dir, T }); notify(`🏳 ${n.short} has surrendered`, svSummary(T)); return; }
-      if (T.total) { setWar('P', n.id, false); mpSend({ t: 'answer', kind: 'surr', yes: true, dir: m.dir, T, doms: svMyDomains().map(D => [D.w, D.id, D.name, D.tiles, D.people]) }); notify(`🏳 You surrendered to ${n.short}`, 'They decide what becomes of you.'); return; }
-      const done = svGive(n, T); mpSend({ t: 'answer', kind: 'surr', yes: true, dir: m.dir, T }); notify(`🏳 You surrendered to ${n.short}`, `Handed over: ${done.join(', ') || 'nothing but your word'}.`);
-    }, () => mpSend({ t: 'answer', kind: 'surr', yes: false }), 'Accept', 'Refuse', null, () => {
-      mpSend({ t: 'answer', kind: 'surr', yes: false, countering: true });
+      if (give && T.total) { mpSend({ to: n.id, t: 'answer', kind: 'surr', yes: true, dir: m.dir, T }); svRivWinChoice(n, m.doms || []); return; }
+      if (give) { svRivGet(n, T); mpSend({ to: n.id, t: 'answer', kind: 'surr', yes: true, dir: m.dir, T }); notify(`🏳 ${n.short} has surrendered`, svSummary(T)); return; }
+      if (T.total) { setWar('P', n.id, false); mpSend({ to: n.id, t: 'answer', kind: 'surr', yes: true, dir: m.dir, T, doms: svMyDomains().map(D => [D.w, D.id, D.name, D.tiles, D.people]) }); notify(`🏳 You surrendered to ${n.short}`, 'They decide what becomes of you.'); return; }
+      const done = svGive(n, T); mpSend({ to: n.id, t: 'answer', kind: 'surr', yes: true, dir: m.dir, T }); notify(`🏳 You surrendered to ${n.short}`, `Handed over: ${done.join(', ') || 'nothing but your word'}.`);
+    }, () => mpSend({ to: n.id, t: 'answer', kind: 'surr', yes: false }), 'Accept', 'Refuse', null, () => {
+      mpSend({ to: n.id, t: 'answer', kind: 'surr', yes: false, countering: true });
       svOpen([n], give ? 'demand' : 'offer', T);
     });
     return true;

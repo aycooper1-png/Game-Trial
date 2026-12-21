@@ -41,7 +41,7 @@ function tickAll(dt) {
   useWorld(0); tick(dt, true);
   stepPlanets(dt, was);
   if (MP.role === 'host') { useWorld(0); mpHostTick(dt); }
-  if (MP.role) { useWorld(0); rivTick(dt); }
+  if (MP.role) { useWorld(0); if (ROOM) roomTick(dt); else rivTick(dt); }
   useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt); climTickAll(dt); fogTick(dt);
   let g = 0;                                       // the treasury: every domain's gold, on every world
   for (const P of WORLDS) { const cs = P.id === WORLD ? game.countries : worldData[P.id] ? worldData[P.id].g.countries : []; for (const c of cs) if (c.alive) g += Math.max(0, c.res.gold || 0); }
@@ -255,6 +255,7 @@ function tick(dt, global = true) {
   if (global) pocketStep(dt);                      // (1.62) small cut-off pockets of land pass to the enemy around them
   if (global) for (const n of game.nations) {
     if (!n.alive) continue;
+    if (ROOM && n.human) continue;
     // AI nations mine iron (the tiles their camps work, plus a trickle) into the same kind of capped store as yours
     const have = n.iron ?? CFG.iron.aiStart, cap = n.ironCap || CFG.storage.iron.base;
     n.ironRate = (n.ironTiles || 0) * CFG.prodPerTile.iron + CFG.iron.aiTrickle;
@@ -263,12 +264,15 @@ function tick(dt, global = true) {
     aiTrain(n, dt);
     // their other goods (what they can trade): a little a second for each tile they own, up to what they can store
     const S = n.stock || (n.stock = resBox()), scap = 200 + n.tiles * 0.5;
+    // A caretaker must not discard an empire's existing stores to fit the smaller AI cap.
+    const keep = n.caretaker ? { ...S } : null;
     S.wood = Math.min(scap, S.wood + n.tiles * 0.0012 * dt); S.stone = Math.min(scap, S.stone + n.tiles * 0.001 * dt);
     S.wheat = Math.min(scap, S.wheat + n.tiles * 0.0012 * dt * (WORLD ? 1 : nationWheat(n)));   // (the seasons reap for them too)
     if (n.R.has("petroleum")) S.oil = Math.min(scap * 0.5, S.oil + n.tiles * 0.0003 * dt);
     if (n.R.has('fission')) S.uranium = Math.min(60, S.uranium + n.tiles * 0.00004 * dt);
     S.gold = Math.min(scap * 0.6, (S.gold || 0) + n.tiles * 0.0002 * dt * natGrowK(n));   // their treasury (1.65: more in a golden age)
     if (n.R.has('electronics')) { S.silicon = Math.min(60, (S.silicon || 0) + n.tiles * 0.00002 * dt); S.cobalt = Math.min(50, (S.cobalt || 0) + n.tiles * 0.000015 * dt); }
+    if (keep) for (const k of RESOURCES) if (keep[k] > S[k]) S[k] = keep[k];
     // on Hard and Murder, an advanced nation runs its own central computer (and in time an AI)
     n.comp = MODE().smart ? ['computing', 'mccs', 'qca', 'cais'].filter(t => n.R.has(t)).length : 0;
     // and regrow toward their capacity
@@ -357,12 +361,14 @@ function tick(dt, global = true) {
 // ---------- debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map ----------
 const DEBUG_RES = 1e7;
 function toggleDebug() {
+  if (MP.role) return;
   if (!game.debug) return askCreative();
   showModal('<div class="md-title">Switch creative mode off?</div><div class="md-body">Keep this map: your stock goes back to what it was before you switched creative mode on (technologies you have stay researched). Or start a new map without it.</div>',
     [{ label: 'Off, keep this map', cls: 'go', act: debugOff }, { label: 'Off, and start a new map', cls: 'danger', act: () => newGame(game.gmode) }, { label: 'Keep it on', act: () => {} }]);
 }
 // creative mode on (after the warning): infinite stock, every technology
 function debugOn() {
+  if (MP.role) return;
   if (game.debug) return;
   {
     game.debug = true;
@@ -406,6 +412,7 @@ function saveGame() {
   try {
     useWorld(0);
     const data = worldSave();
+    if (ROOM) data.roomState = roomState();
     data.worlds = WORLDS.map(P => P.id && worldData[P.id] ? onWorld(P.id, worldSave) : null);
     if (was !== 0 && camOf[0]) data.cam = camOf[0];   // the view saved is home's
     useWorld(was);

@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.75 · Open Multiplayer (v143, 2026-12-20)
+
+Start a named world right away or join one from the top of the opening screen. Four players can compete in public
+or by code. Players can reclaim their empire on the same device, with AI care after a minute away and automatic
+hosting transfers. Creative mode is gone from multiplayer. Private two-player Co-op remains available.
+
 ## 1.74 · Vel'Shari Contract Vault (v142, 2026-12-20)
 
 Tap the envoy to hire individual Plume Guards or book freight, food relief, troop transfers and colony flights.

@@ -54,7 +54,9 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-20 (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
+Last updated: 2026-12-20 (v143 = **1.75**). Public and private Rivals for four, host handoff and one-minute AI grace.
+See js/50-lobby.js and js/51-rooms.js. Private Co-op remains two players. See docs/testing.md for loopback WebRTC.
+Previous release (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
 The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
 after attack, all for the future galaxy. Previous release (v141 = 1.73, **The Yossi update 2.0**). Menu locator, planning pause controlled by host, food from fisheries and farms, manual building tiers, separate automatic Mega Farm permission, era-specific inhabitants, Hard and Murder tactics and a local border search. See docs/decisions.md under 1.73. Previous update (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
 fetched from the sea by porters (owner). v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
@@ -63,7 +65,7 @@ starving meanwhile, a box at the top left, new part `js/47-objectives.js`; the s
 standing deals after a trade, storage after a full store, "New: …"); "Are you an idiot?" (the simplified view) at the
 bottom of ☰; boats that leave their routes for direct sailings (troops too); nuclear craters belong to no one and cost
 ×4 (H) / ×7 (atom) to claim; troop bars and town rings; smoke, flags and people in every town up close; the CONTROLS panel
-only the first minutes on a computer (⌨ Controls in ☰). Waiting: 4 players, city zones, smoother fronts. v138 = **1.71**: the owner's decisions in the Map Conquest doc, first part (owner): a title screen
+only the first minutes on a computer (⌨ Controls in ☰). Waiting: Co-op teams, city zones, smoother fronts. v138 = **1.71**: the owner's decisions in the Map Conquest doc, first part (owner): a title screen
 (the whole planet with artwork, a menu: Continue, New game, New multiplayer game, Continue hosting), the opening on every
 new world from it, skippable by a double tap; the tutorial only in ☰; first-time tips (the red !, hunger, raids…); an
 event log in ☰; the game's own sound effects with the music a little lower; nuclear craters that fade and bare trees that
@@ -227,7 +229,7 @@ Standing preferences:
 4. **Every change must make the game better.** Review the graphics you touch, check the phone layout, fix bugs.
 5. **Report honestly**, including what you could not test and side effects.
 6. **Plain language** with the owner. No code words.
-7. **Multiplayer parity:** the second player must be able to do everything the host can, except creative mode.
+7. **Multiplayer parity:** players have equal gameplay controls. Creative mode is disabled for everyone in multiplayer (1.75).
 8. No security constraints were given.
 9. **Every report after an update ends with the game's link** (owner, 2026-11-29): https://aycooper1-png.github.io/Game-Trial/ ,
    **but only when the game was changed**, not in replies that only ask or explain (owner, 2026-11-29).
@@ -504,9 +506,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   deals, storage); **"Are you an idiot?"** Yes / No at the bottom of ☰ (the label as the owner wrote it); **troop bars and
   town rings** (mockup approved); **smoke, a flag and people in every town, only zoomed in very close**; the CONTROLS
   panel **only the first minutes** on a computer, ⌨ Controls in ☰.
-  Waiting: **4 players** (Co-op at the bottom of the list, teams of 2 chosen by the host that fight each other; public or
-  private, a private one joined only by its code), **city zones and walls, smoother fronts** (design and balance tests
-  first).
+  **1.75** implements four-player Rivals, public and private. The host chooses teams only in a future
+  optional Co-op mode. Still waiting: city zones and walls, smoother fronts (design and balance tests first).
 
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,
@@ -552,7 +553,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   (owner): only in the ☰ menu** (a tip says where; no offer on a new world or to a joining second player), very
   easy to skip, rings the real buttons, Next / Back, skip asks first, pauses single player; core 17 steps + Advanced 12;
   simple and humorous; creative mode and sound left out; the 📖 button restarts it. Multiplayer: Host / Join with a
-  6-character code; stability first; the second player can do everything but creative mode.
+  6-character code; stability first; creative mode is unavailable to all multiplayer players.
   1.61: co-op sends the whole game only when the map changed, at most every 8–30 s (by the friend's load time), slim
   updates in between (the owner, as the friend on a phone, found a long game unplayable).
   1.57.1: when no direct line comes up in 10 s, the friend's game goes through a relay of free public message services

@@ -396,3 +396,10 @@ Serve locally on port 8765 and run `node tests/contracts.mjs`. Checks both viewp
 envoy, including renewal and dismissal, hostile wave damage, charter site selection, Moon landing, invalid
 orders, shipment timing and charges, troop conservation, failed delivery, saves and the Alien encounters lab.
 For a manual check open ?lab=aliens, start, tap ⚡ to call the trader, then ⚡ and Contract Vault.
+
+## 1.75 · Open Multiplayer (2026-12-20)
+
+With Python websockets installed, run `python tests/room-server.py` and `python -m http.server 8765` in
+separate terminals, then `node tests/rooms.mjs`. Uses real PeerJS data channels with loopback signalling,
+a local STUN binding responder and MQTT directory. Browser contexts have distinct storage. The AI timer
+is advanced in the test. Also run `node tests/check.mjs`. On phones try steps 9–10 of the iPhone checklist.

@@ -99,6 +99,7 @@ function cutOnOpen() {
 }
 // creative mode switched on: the stern question first, then (once per game) the warning scene
 function askCreative() {
+  if (MP.role) return;
   showModal('<div class="md-title">⚠ Break the laws of this world?</div><div class="md-body">Creative mode gives you infinite resources and every technology at once. <b>The world will remember this.</b> Others may take notice, and every time you come back to a world you have bent this way, they will make you pay for it. There may be no undoing what follows.</div>',
     [{ label: 'Do it anyway', cls: 'danger', act: () => { debugOn(); if (!cutState().seen.creative) { cutState().seen.creative = true; cutPlay('creative'); } } }, { label: 'Leave the world alone', cls: 'go', act: () => {} }]);
 }
@@ -1519,7 +1520,7 @@ function titleWanted() {
 }
 // the home world's whole face, a little to one side of the menu
 function titleView() {
-  const top = ch > cw ? ch * 0.075 + Math.min(64, cw / 7.5) * 1.6 : ch * 0.2;          // under the name
+  const top = Math.min(ch * .22, 169) + Math.min(64, cw / 7.5, ch * .072) * 1.85;          // under the name
   const bot = (TITLE.menuTop || ch - (ch > cw ? 250 : ch * 0.09 + 240)) - 16;            // above the menu
   const r = Math.max(60, Math.min(cw * 0.42, (bot - top) * 0.46)), z = r / DISK.R, my = (top + bot) / 2;
   return { x: DISK.cx, y: DISK.cy + (ch / 2 - my) / z, zoom: z };
@@ -1597,7 +1598,7 @@ function titleArt(g, a, t) {
   g.globalCompositeOperation = 'source-over';
   // the name
   if (TITLE.on) {
-    const size = Math.min(64, cw / 7.5), ty = ch > cw ? ch * 0.075 + size * 0.6 : ch * 0.12;
+    const size = Math.min(64, cw / 7.5, ch * .072), ty = ch < 541 && cw > ch ? ch * .54 : Math.min(ch * .22, 169) + size * .55;
     g.font = `700 ${size}px ${CUT_SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.shadowColor = 'rgba(255,220,150,0.55)'; g.shadowBlur = size * 0.5;
     const tg = g.createLinearGradient(0, ty - size / 2, 0, ty + size / 2); tg.addColorStop(0, '#fff6dc'); tg.addColorStop(1, '#e2b965');
@@ -1628,13 +1629,15 @@ function titleMenu() {
     ${saved && !hosted ? B('tt-cont', '▶', 'Continue', `${fmtTime(game.time)} played`) : ''}
     ${B('tt-new', '🌍', 'New game', 'A new world, alone against the nations')}
     ${hosted ? B('tt-host', '▶', 'Continue hosting', `Your multiplayer game, ${fmtTime(game.time)} played`) : ''}
-    ${B('tt-mp', '🎮', 'New multiplayer game', 'Host a game for a friend, or join theirs')}
+    ${B('tt-open', '🌐', 'Open multiplayer', 'Start a public world · up to 4 players')}
+    ${B('tt-mp', '🎮', 'Private multiplayer / Co-op', 'Host privately or enter a code')}
   </div>`;
   const go = f => () => { m.classList.add('gone'); setTimeout(() => m.remove(), 700); f(); };
   if ($('tt-cont')) $('tt-cont').onclick = go(() => { CUT.S.leave = CUT.t; });
   if ($('tt-host')) $('tt-host').onclick = go(() => { location.search = host; });
   $('tt-new').onclick = () => askNewGame(true);
   $('tt-mp').onclick = () => mpSetup();
+  lobbyTitle(m);
   requestAnimationFrame(() => { m.classList.add('show'); const bx = m.querySelector('.tt-box'); TITLE.menuTop = bx ? bx.getBoundingClientRect().top : 0; });
 }
 // the page opens on the title (game.js); a new world chosen there opens on the same view and goes into the opening

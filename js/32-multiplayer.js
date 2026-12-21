@@ -66,6 +66,7 @@ function mpBusy() {
   return !!dc && ((dc.bufferedAmount || 0) + (c.bufferSize || 0) * 16000 > MP_NET.busy);
 }
 function mpSend(msg) {
+  if (ROOM) return roomSend(msg);
   if (!mpOpen()) return false;
   if (msg && typeof msg === 'object') msg.vw = viewW;   // (1.57) which planet this player is looking at
   try { MP.conn.send(JSON.stringify(msg)); LINK.tx = performance.now(); return true; } catch (e) { console.warn('mp send', e); return false; }
@@ -295,21 +296,24 @@ function mpWaitingRoom() {
 }
 // ---------- starting a multiplayer game (from New map): host one, or join one with a code ----------
 function mpSetup() {
-  showModal(`<div class="md-title">🎮 Multiplayer</div><div class="md-body">Two players on one map.
+  showModal(`<div class="md-title">🎮 Multiplayer</div><div class="md-body">Choose a world.
     <div class="mode-list">
-      <button class="mode-btn mp" id="mp-go-host"><b>Host a game</b><span>Choose the settings and get a code to give your friend.</span></button>
+      <button class="mode-btn mp" id="mp-go-open"><b>Open multiplayer</b><span>Anyone can join · 4 players</span></button>
+      <button class="mode-btn mp" id="mp-go-private"><b>Private Rivals</b><span>Invite by code · 4 players</span></button>
       <button class="mode-btn mp" id="mp-go-join"><b>Join a game</b><span>Type the code your friend gave you.</span></button>
+      <button class="mode-btn mp" id="mp-go-host"><b>Co-op</b><span>Two players share one empire · private code</span></button>
     </div></div>`, [{ label: 'Cancel', act: () => {} }]);
+  $('mp-go-open').onclick = () => lobbyForm(null,'',true);
+  $('mp-go-private').onclick = () => lobbyForm(null,'',false);
   $('mp-go-host').onclick = () => { closeModal(); mpHostSetup(); };
   $('mp-go-join').onclick = () => { closeModal(); mpJoinSetup(); };
 }
 function mpHostSetup() {
-  let style = 'rivals', mode = game.gmode || 'normal';
+  let style = 'coop', mode = game.gmode || 'normal';
   const draw = () => {
     showModal(`<div class="md-title">Host a game</div><div class="md-body">You host a new map. When you start, you get a code for your friend; the game begins once they join.
       <div class="lbl" style="margin-top:8px">HOW YOU PLAY</div>
       <div class="mode-list">
-        <button class="mode-btn${style === 'rivals' ? ' sel' : ''}" data-style="rivals"><b>Rivals</b><span>Each of you runs your own realm, among the computer nations. Trade, ally or fight each other.</span></button>
         <button class="mode-btn${style === 'coop' ? ' sel' : ''}" data-style="coop"><b>Co-op</b><span>You both command one shared empire.</span></button>
       </div>
       <div class="lbl" style="margin-top:8px">THE OTHER NATIONS</div>
@@ -335,6 +339,7 @@ function mpJoinSetup(typed, msg) {
 function mpJoin(text) {
   const c = mpReadCode(text);
   if (!c) return mpJoinSetup(text, 'That isn\'t a game code: it has 6 letters and digits (never 0, O, 1 or I). Check it with your friend.');
+  if (c.style === 'rivals' && MP_ABC.indexOf(c.code[5]) >= 20) return lobbyForm(c.code, c.code);
   saveGame();                                      // your own single-player game stays as it is
   noSave = true;
   location.search = `?join=${c.code}&seed=${c.seed}&style=${c.style}${c.mode !== 'normal' ? '&mode=' + c.mode : ''}${mpTestQ()}`;
@@ -526,7 +531,7 @@ function rivApplyRealm(m) {
   RIV.applying = true;
   try {
     for (const [k, lost] of Object.entries(m.dmg || {})) {   // fights the friend worked out
-      if (+k === MP.nid) loseUnits(lost);                     // against my realm
+      if (+k === (ROOM ? ROOM.id : MP.nid)) loseUnits(lost);                     // against my realm
       else { const a = game.nations[k]; if (a) a.units = Math.max(0, a.units - lost); }
     }
     if (RIV.lastUnits != null && n.units < RIV.lastUnits - 0.5) RIV.hostDmg += RIV.lastUnits - n.units;   // fights worked out here
@@ -535,11 +540,12 @@ function rivApplyRealm(m) {
       onWorld(Wd.w, () => {
         const want = new Set(); eachRun(Wd.runs, i => want.add(i));
         const prev = RIV.prev[Wd.w] || new Set(), pend = RIV.pend[Wd.w] || (RIV.pend[Wd.w] = new Set()), gain = RIV.gain[Wd.w] || (RIV.gain[Wd.w] = new Set());
-        for (const i of prev) if (aiOf[i] !== nid1) { RIV.lost.push([Wd.w, i, owner[i] ? MP.nid : aiOf[i] ? aiOf[i] - 1 : -1]); pend.add(i); }   // taken from the friend here
+        for (const i of prev) if (aiOf[i] !== nid1) { RIV.lost.push([Wd.w, i, owner[i] ? (ROOM ? ROOM.id : MP.nid) : aiOf[i] ? aiOf[i] - 1 : -1]); pend.add(i); }   // taken from the friend here
         for (let i = 0; i < N; i++) if (aiOf[i] === nid1 && !prev.has(i) && !want.has(i) && !gain.has(i)) { gain.add(i); RIV.won.push([Wd.w, i]); }   // won for the friend here (their wars with the nations)
         for (const i of [...pend]) if (!want.has(i)) pend.delete(i);   // they've given it up: done
         for (const i of [...gain]) if (want.has(i) || aiOf[i] !== nid1) gain.delete(i);   // they've taken it up (or lost it again)
-        for (let i = 0; i < N; i++) if (aiOf[i] === nid1 && !want.has(i) && !gain.has(i)) aiRelease(n, i);
+        // Newly gained land was marked above. Only previous tiles can need release.
+        for (const i of prev) if (aiOf[i] === nid1 && !want.has(i) && !gain.has(i)) aiRelease(n, i);
         for (const i of want) if (!pend.has(i) && aiOf[i] !== nid1) setTileTo(i, MP.nid);
         const now = new Set(); for (const i of want) if (aiOf[i] === nid1) now.add(i);
         for (const i of gain) now.add(i);
@@ -578,7 +584,7 @@ function rivApplyWorld(m) {
       if (!n) return;
       Object.assign(n, { alive: s.alive, people: s.people, units: s.units, iron: s.iron, stock: s.stock || n.stock, R: new Set(s.R || []) });
       if (k === MP.nid) Object.assign(n, { full: s.full, short: s.short, hex: s.hex || n.hex, human: true });
-      if (k !== MP.nid && game.time - (RIV.sentAt[k] ?? -99) > 6 && !!n.hostile !== !!s.war) { setWar('P', k, !!s.war); }   // my wars with the nations, as the host's game has them
+      if ((!ROOM || k !== ROOM.id) && k !== MP.nid && game.time - (RIV.sentAt[k] ?? -99) > 6 && !!n.hostile !== !!s.war) { setWar('P', k, !!s.war); }   // my wars with the nations, as the host's game has them
       if (k !== MP.nid) RIV.agreed[k] = !!n.hostile;
       RIV.seen[k] = n.units;
     });
@@ -598,9 +604,9 @@ function rivTick(dt) {
 }
 // the friend's first look: the nation picked for them becomes their own realm (a full player), the host's a nation
 function rivStart(sv) {
-  if (RESUME && game.mpNid === MP.nid) { RIV.ready = true; noSave = false; game.nations[MP.nid].human = true; return; }   // back again: their own save already has it all
+  if (!ROOM && RESUME && game.mpNid === MP.nid) { RIV.ready = true; noSave = false; game.nations[MP.nid].human = true; return; }   // back again: their own save already has it all
   noSave = false;
-  loadGame(toGuestView(sv, MP.nid));
+  loadGame(ROOM ? sv : toGuestView(sv, MP.nid));
   forWorlds(() => { game.fog = fogNew(); }); game.known = {}; game.fogT0 = game.time; for (const n of game.nations) n.knowsP = false;   // a realm of their own: its own haze (v94)
   const C = game.countries[0];
   if (C) {
@@ -651,14 +657,15 @@ function rivGiveBack(h) {
   const back = () => { const C = liveCountry(h.c) || activeCountry(); if (C) for (const r in h.give) C.res[r] = (C.res[r] || 0) + h.give[r]; };
   if (worldGenerated(h.w)) onWorld(h.w, back);
 }
-function rivOffer(kind, offer) {                   // peace or a trade, to the other human
+function rivOffer(kind, offer, target) {
+  if (ROOM && target != null) return roomAs(target, () => rivOffer(kind, offer));                   // peace or a trade, to the other human
   if (kind === 'trade') {                          // what you offer is set aside until they answer, so it can't be spent meanwhile
     const n = game.nations[MP.nid], C = (n && nearestDomain(n.lx, n.ly)) || activeCountry();
     if (!C) return;
     const give = {};
     for (const r in offer.give || {}) { const k = Math.min(offer.give[r] || 0, Math.max(0, C.res[r] || 0)); if (k > 0) { give[r] = k; C.res[r] -= k; } }
     offer = { give, ask: offer.ask || {} };
-    const h = { give, c: C.id, w: WORLD };
+    const h = { give, c: C.id, w: WORLD, target: MP.nid };
     RIV_HELD.push(h);
     setTimeout(() => rivGiveBack(h), 60000);       // no answer at all (the line dropped): it comes back
   }
@@ -667,18 +674,18 @@ function rivOffer(kind, offer) {                   // peace or a trade, to the o
 }
 function rivOnOffer(m) {
   const n = game.nations[MP.nid];
-  if (m.kind === 'peace') return offerTo(n, 'peace?', `${n.full} asks for peace.`, () => { setWar('P', MP.nid, false); mpSend({ t: 'answer', kind: 'peace', yes: true }); }, () => mpSend({ t: 'answer', kind: 'peace', yes: false }), 'Make peace', 'Refuse');
+  if (m.kind === 'peace') return offerTo(n, 'peace?', `${n.full} asks for peace.`, () => { setWar('P', n.id, false); mpSend({ to: n.id, t: 'answer', kind: 'peace', yes: true }); }, () => mpSend({ to: n.id, t: 'answer', kind: 'peace', yes: false }), 'Make peace', 'Refuse');
   if (m.kind === 'trade') {
     const give = m.offer.give || {}, ask = m.offer.ask || {};   // theirs: give is what they give me
     return offerTo(n, 'a trade?', `${n.short} offers ${resWord(give) || 'nothing'} for ${resWord(ask) || 'nothing'}.`, () => {
       const C = activeCountry();
-      if (!C) { toast('You have no territory here to trade from.'); return mpSend({ t: 'answer', kind: 'trade', yes: false }); }
-      for (const r in ask) if ((C.res[r] || 0) < ask[r]) { toast(`You don't have ${ask[r]} ${r}.`); return mpSend({ t: 'answer', kind: 'trade', yes: false }); }
+      if (!C) { toast('You have no territory here to trade from.'); return mpSend({ to: n.id, t: 'answer', kind: 'trade', yes: false }); }
+      for (const r in ask) if ((C.res[r] || 0) < ask[r]) { toast(`You don't have ${ask[r]} ${r}.`); return mpSend({ to: n.id, t: 'answer', kind: 'trade', yes: false }); }
       for (const r in ask) C.res[r] -= ask[r];
       storeIn(C, give);
-      mpSend({ t: 'answer', kind: 'trade', yes: true, offer: m.offer });
-    }, () => mpSend({ t: 'answer', kind: 'trade', yes: false }), 'Accept', 'Decline', null, () => {
-      mpSend({ t: 'answer', kind: 'trade', yes: false, countering: true });   // their terms go into your panel: change them and send them back
+      mpSend({ to: n.id, t: 'answer', kind: 'trade', yes: true, offer: m.offer });
+    }, () => mpSend({ to: n.id, t: 'answer', kind: 'trade', yes: false }), 'Accept', 'Decline', null, () => {
+      mpSend({ to: n.id, t: 'answer', kind: 'trade', yes: false, countering: true });   // their terms go into your panel: change them and send them back
       dipDraft = { give: { res: { ...ask }, towns: [] }, ask: { res: { ...give }, towns: [] } };
       dipMsg = `<span class="d">↔ Countering ${n.short}'s trade: change the terms and propose them.</span>`;
       openDiplomacy(n);
@@ -689,7 +696,7 @@ function rivOnAnswer(m) {
   const n = game.nations[MP.nid], C = activeCountry();
   if (m.kind === 'peace') { notify(m.yes ? `🕊 ${n.short} agreed to peace` : `${n.short} refused peace`, ''); return; }
   if (m.kind === 'trade') {
-    const h = RIV_HELD[0];                         // answers come back in the order the offers went out
+    const h = ROOM ? RIV_HELD.find(x => x.target === MP.nid) : RIV_HELD[0];                         // answers come back in the order the offers went out
     if (!m.yes) { if (h) rivGiveBack(h); return notify(m.countering ? `↔ ${n.short} is making a counter-offer` : `${n.short} turned down your trade`, m.countering ? 'Their terms will come as an offer.' : ''); }
     const give = m.offer.give || {}, ask = m.offer.ask || {};
     if (h) RIV_HELD.shift();                       // already set aside when you offered

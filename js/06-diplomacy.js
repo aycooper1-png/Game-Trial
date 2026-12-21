@@ -555,13 +555,13 @@ function dipAction(n, act, tx, ty) {
       [{ label: 'Declare war', cls: 'danger', act: () => { styleAdd('wars', 1); if (allied('P', n.id)) leaveAlliance('P', true); provoke(n); n.warSince = game.time; renderDiplomacy(); } }, { label: 'Cancel', act: () => {} }]);
   }
   if (rivals() && n.human) {                        // the other human decides for themselves
-    if (act === 'peace') { rivOffer('peace'); return say2({ accept: true, why: 'Offer sent: they decide.' }); }
+    if (act === 'peace') { rivOffer('peace', null, n.id); return say2({ accept: true, why: 'Offer sent: they decide.' }); }
     if (act === 'trade') { closeDiplomacy(); return showTrade(n.id); }
     if (act === 'trade-old') {
       const C = nearestDomain(n.lx, n.ly), give = { ...dipDraft.give.res }, ask = { ...dipDraft.ask.res };
       for (const r in give) if (give[r] > (C.res[r] || 0)) return say2({ accept: false, why: `${C.short} only has ${fmtNum(C.res[r])} ${r}.` });
       if (!boxSum(give) && !boxSum(ask)) return say2({ accept: false, why: 'Put something in the offer first.' });
-      rivOffer('trade', { give, ask }); dipDraft = { give: { res: {}, towns: [] }, ask: { res: {}, towns: [] } };
+      rivOffer('trade', { give, ask }, n.id); dipDraft = { give: { res: {}, towns: [] }, ask: { res: {}, towns: [] } };
       return say2({ accept: true, why: 'Offer sent: they decide.' });
     }
     if (act === 'protask' || act.startsWith('prot:')) { const envoy0 = () => {}; if (dipMore(n, act, say2, envoy0)) return; }   // protectorates between players (v92)

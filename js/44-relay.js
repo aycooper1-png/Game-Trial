@@ -59,12 +59,12 @@ function relayRead(S, chunk) {
     if (type === 2) {                              // signed in: listen on our channel, and keep the line alive
       if (body[1] === 0) {
         S.ready = true; S.tries = 0;
-        S.ws.send(relayBytes(0x82, [Uint8Array.from([0, 1]), Uint8Array.from(relayStr(relayTopic(MP.role === 'host' ? 'h' : 'g'))), Uint8Array.from([0])]));
+        S.ws.send(relayBytes(0x82, [Uint8Array.from([0, 1]), Uint8Array.from(relayStr(S.topic || relayTopic(MP.role === 'host' ? 'h' : 'g'))), Uint8Array.from([0])]));
         clearInterval(S.ping); S.ping = setInterval(() => { try { S.ws.send(Uint8Array.from([0xC0, 0])); } catch (e) { /* closing */ } }, 20000);
       }
     } else if (type === 3) {                       // a message
       const tl = (body[0] << 8) | body[1], qos = (b[o] >> 1) & 3, start = 2 + tl + (qos ? 2 : 0);
-      relayPiece(RELAY_TD.decode(body.subarray(start)));
+      (S.receive || relayPiece)(RELAY_TD.decode(body.subarray(start)));
     }
     o = k + n;
   }

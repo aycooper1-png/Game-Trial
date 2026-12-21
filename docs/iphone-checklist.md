@@ -27,3 +27,9 @@ from the items it covers).
 
 ## 1.73 · The Yossi update 2.0
 Open Build → Food with no chips and cycle all researched levels. Check the two farm switches, then reload. Find a farm from ☰ and cycle across territories. Pause a battle, issue orders and resume. At maximum zoom check the shoreline boats and town walkers while panning.
+
+## 1.75 · Open Multiplayer (2026-12-20)
+
+9. With two devices in a public world, switch away from the founder for over 60 seconds. Keep playing on the
+second device, then return. Check the star and AI label in ☰ and confirm both still control their own land.
+10. On the title, join a listed game, try a private code, verify the roster and check that creative is absent.

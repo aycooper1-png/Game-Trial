@@ -8,8 +8,7 @@ owner something that stays unanswered at the end of a round, add it here.
 ## The Map Conquest decisions: what is still to do (after 1.72)
 All the questions of 2026-12-16 were answered on 2026-12-17 (`docs/decisions.md`, "The Map Conquest decisions: the
 answers"). Left, to build next, with no question open:
-- **Up to 4 players** (F1): public and private games, Co-op teams of 2 chosen by the host that fight each other. Its own
-  update: today's multiplayer joins exactly two devices.
+- **Co-op teams** (F1): optional, host-picked 2v2 or 2v1 under Co-op later. Public and private Rivals shipped in 1.75.
 - **City zones and walls (F4) and smoother fronts with diverted troops (F5):** the design and the balance tests the owner
   asked for come first (with a test bot, F11); show the owner before building.
 

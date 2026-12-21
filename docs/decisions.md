@@ -2540,3 +2540,17 @@ Initial tuning chosen for testing: defensive guards against national raids, up t
 renewals at 300 gold each. Flights charge once (60 relief, 180 freight, 240 troops, 500 colony).
 The README lists capacities and times. No trust farming from short flights or dismissals. Existing hover rentals,
 Kraal aid, trade pacts and arrival conditions remain separate. Prepaid flights continue after the envoy leaves.
+
+## 1.75 · Open Multiplayer (2026-12-20)
+
+Owner 1–7: four players, immediate play, farthest eligible country from all human realms, remembered display
+names, no host moderation, no creative for anyone. Migrate to a capable player and back to the original host.
+If nobody can host, wait for the founder. Save optional host-selected Co-op teams for a separate update.
+8–13: found a distant settlement when out of nations. Keep land and buildings and a large share of estimated
+inventory, no research or army inheritance. Give disconnected players 60 seconds, then prefix their name with AI
+and remove it on return. Minimize disruption first, overhead second. Custom world names, join/leave notices and status.
+
+Chosen defaults: 75% of each resource plus 80 wood, 80 stone, 100 food, 30 iron and 20 gold. Four persistent seats,
+same-browser rejoin keyed independently of display name. List every 3.5 seconds and expire stale worlds at 12 seconds.
+Directory traffic contains the public name, code and occupied seats. No saves or private room ads go through it.
+New private Rivals codes use the top band of the sixth character. Old Co-op stays on the two-player path.

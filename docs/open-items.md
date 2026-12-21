@@ -287,7 +287,7 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - The reveal's "store full" counts wood, stone, iron, wheat, oil and uranium at 95%; a territory that starts full opens
   storage at once.
 - The CONTROLS panel hides after 5 minutes once per device; old saves on a device that never had it get the 5 minutes.
-- 4 players, city zones and smoother fronts are not built (`docs/open-questions.md`).
+- Co-op teams, city zones and smoother fronts are not built (`docs/open-questions.md`).
 - **1.72.1, inland reactors:** older saves' inland reactors (built before 1.71) now stop until water comes; a territory
   with nothing on the coast and no ice melters gets one notice per reactor. The tank's numbers were never played through.
 
@@ -299,3 +299,11 @@ Phone checks used Chromium emulation. Still to verify on physical phones and acr
 Balance and natural late-game arrival need a long playthrough. Tests use Chromium emulation, not physical
 phones or two linked players. Guards defend against nation raids. Kraal assistance remains its own deal.
 Interstellar fares, scaled guards, Lumen defenses and floating colonies await playable galaxy worlds.
+
+## 1.75 · Open Multiplayer (2026-12-20)
+
+No physical phone or external carrier test. PeerJS address availability and ICE connectivity affect election
+speed. Contact loss, browser suspension or partitions can delay or interrupt syncing. A replacement uses the
+latest mirrored map, not an exact copy of every in-flight task. AI uses the nation economy while the browser
+retains the player's detailed local save. Public discovery depends on third-party brokers. Four-player Rivals
+needs WebRTC. No adversarial or long late-game mobile load test. Optional Co-op teams remain deferred.

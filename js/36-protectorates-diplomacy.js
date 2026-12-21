@@ -339,7 +339,7 @@ function protStep() {
         const k = Math.floor(Math.min(Math.max(0, c.res[r]), Math.max(0, (c.prod || {})[r] || 0) * 60 * p.tax));
         if (k >= 1) { c.res[r] -= k; paid[r] = (paid[r] || 0) + k; }
       }
-      if (rivHuman(p.r)) { if (boxSum(paid)) mpSend({ t: 'tax', res: paid }); }   // to the other player (Rivals)
+      if (rivHuman(p.r)) { if (boxSum(paid)) mpSend({ to: p.r, t: 'tax', res: paid }); }   // to the other player (Rivals)
       else for (const r in paid) { if (r === 'iron') R.iron = (R.iron || 0) + paid[r]; else R.stock[r] = (R.stock[r] || 0) + paid[r]; }
       if (boxSum(paid)) notify(`📜 Tax to ${R.short}`, `As their ${protWord(p)} you paid ${costText(paid)} (${Math.round(p.tax * 100)}% of this minute's income).`);
       if (p.lim.army && totalUnits() > p.lim.army) {
@@ -367,7 +367,7 @@ function protRebel(p) {
 function protDefied(p, what) {
   const R = game.nations[p.r];
   realmFreed(p);                                   // (1.65) ten minutes free: Liberty
-  if (rivHuman(p.r)) { protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`); rivProtEnd(`Your ${protWord(p)} broke free of your rule (${what}).`); return; }
+  if (rivHuman(p.r)) { protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`); rivProtEnd(p.r, `Your ${protWord(p)} broke free of your rule (${what}).`); return; }
   protEnd(p, `You defied ${R.full} by ${what}: you are no longer its ${protWord(p)}.`);
   addOp('P', R.id, p.kind === 'friendly' ? -20 : -35);
   if (MODE().war && Math.random() < (p.kind === 'friendly' ? 0.2 : 0.5) && !R.hostile) { setWar('P', R.id, true); R.warSince = game.time; callAllies('P', R.id); notify(`⚔ ${R.short} declares war`, `${R.full} will not stand for your defiance.`); }
@@ -509,7 +509,7 @@ function dipMore(n, act, say2, envoy) {
   if (act === 'svoffer') { svOpen([n], 'offer'); return true; }
   if (act === 'trib:stop' || act === 'trib:free') { const t = act === 'trib:stop' ? tribOf('P', n.id) : tribOf(n.id, 'P'); say2(t ? tribStop(n, t) : { accept: false, why: 'No tribute between you.' }); return true; }
   if (act === 'prot:up') {                         // your overlord: become its protectorate rather than its vassal (v93)
-    if (rivHuman(n.id)) { mpSend({ t: 'protUp' }); say2({ accept: true, why: 'Asked: they decide.' }); return true; }
+    if (rivHuman(n.id)) { mpSend({ to: n.id, t: 'protUp' }); say2({ accept: true, why: 'Asked: they decide.' }); return true; }
     envoy(`Asking to become ${n.short}'s protectorate, no longer its vassal`, () => aiProtUp(n), 'You are its protectorate now.');
     return true;
   }
@@ -551,9 +551,9 @@ function dipMore(n, act, say2, envoy) {
   if (a === 'prot' && rivHuman(n.id)) {           // the other player (Rivals): offers and endings go to their game
     if (b === 'offer') say2(rivProtOffer(n, 'ruler', clamp((+c || 10) / 100, 0.1, 0.9), protLimFrom(d)));
     else if (b === 'ask') say2(rivProtOffer(n, 'sub', clamp((+c || 10) / 100, 0.1, 0.9), protLimFrom(d)));
-    else if (b === 'release') { const p = protOf(n.id); if (p && p.r === 'P') { protEnd(p, `You released ${n.full}.`); rivProtEnd('Your ruler has released you: you are fully independent again.'); } say2({ accept: true, why: `${n.short} is free.` }); }
+    else if (b === 'release') { const p = protOf(n.id); if (p && p.r === 'P') { protEnd(p, `You released ${n.full}.`); rivProtEnd(n.id, 'Your ruler has released you: you are fully independent again.'); } say2({ accept: true, why: `${n.short} is free.` }); }
     else if (b === 'free') { const p = protOf('P'); if (p && p.r === n.id) protDefied(p, 'breaking free'); say2({ accept: true, why: 'You are your own master again.' }); }
-    else if (b === 'help') { mpSend({ t: 'aidAsk' }); say2({ accept: true, why: 'Your call for aid is on its way.' }); }
+    else if (b === 'help') { mpSend({ to: n.id, t: 'aidAsk' }); say2({ accept: true, why: 'Your call for aid is on its way.' }); }
     return true;
   }
   if (a === 'prot') {
@@ -632,7 +632,7 @@ const rivHuman = id => id !== 'P' && !!(game.nations[id] && game.nations[id].hum
 function rivProtOffer(n, role, tax, lim) {         // role 'ruler': you would rule them; 'sub': you ask to be ruled
   const why = role === 'ruler' ? protWhy('P', n.id) : protWhy(n.id, 'P');
   if (why) return { accept: false, why };
-  mpSend({ t: 'offer', kind: 'prot', offer: { role, tax, lim } });
+  mpSend({ to: n.id, t: 'offer', kind: 'prot', offer: { role, tax, lim } });
   return { accept: true, why: 'Offer sent: they decide.' };
 }
 function rivOnProtOffer(m) {                       // their offer reaches you
@@ -641,8 +641,8 @@ function rivOnProtOffer(m) {                       // their offer reaches you
     : `${n.short} asks to become your protectorate, paying you ${Math.round(o.tax * 100)}% of its income each minute, on these terms: ${limText(o.lim)}.`;
   offerTo(n, 'a protectorate?', text, () => {
     if (theyRule) protStart(n.id, 'P', o.tax, o.lim, 'friendly'); else protStart('P', n.id, o.tax, o.lim, 'friendly');
-    mpSend({ t: 'answer', kind: 'prot', yes: true, offer: o });
-  }, () => mpSend({ t: 'answer', kind: 'prot', yes: false }), 'Agree', 'Decline');
+    mpSend({ to: n.id, t: 'answer', kind: 'prot', yes: true, offer: o });
+  }, () => mpSend({ to: n.id, t: 'answer', kind: 'prot', yes: false }), 'Agree', 'Decline');
 }
 function rivOnProtAnswer(m) {
   const n = game.nations[MP.nid];
@@ -652,7 +652,7 @@ function rivOnProtAnswer(m) {
   notify(`📜 ${n.short} agreed`, o.role === 'ruler' ? `${n.short} is your protectorate: tax ${Math.round(o.tax * 100)}%, ${limText(o.lim)}.` : `You are under ${n.short}'s protection: tax ${Math.round(o.tax * 100)}%, ${limText(o.lim)}.`);
 }
 // the other player's game is told when it ends (released, broke free, refused aid)
-function rivProtEnd(why) { mpSend({ t: 'protEnd', why }); }
+function rivProtEnd(to, why) { mpSend({ to, t: 'protEnd', why }); }
 // messages about protectorates (from mpOnMsg, either side): true when handled
 function rivProtMsg(m) {
   const n = game.nations[MP.nid];
@@ -676,8 +676,8 @@ function rivProtMsg(m) {
 function rivAidAsk(p) {
   const n = game.nations[p.s], key = 'human', k = (p.asks[key] || 0) + 1; p.asks[key] = k;
   const btns = [{ label: 'Send aid…', cls: 'go', act: () => rivAidMenu(p) }];
-  if (k <= 2) btns.push({ label: 'Wait', act: () => mpSend({ t: 'aid', troops: 0, res: {} }) });
-  btns.push({ label: 'Refuse', act: () => { protEnd(p, `You refused to help ${n.short}: it is no longer your protectorate.`); mpSend({ t: 'aidNo' }); } });
+  if (k <= 2) btns.push({ label: 'Wait', act: () => mpSend({ to: n.id, t: 'aid', troops: 0, res: {} }) });
+  btns.push({ label: 'Refuse', act: () => { protEnd(p, `You refused to help ${n.short}: it is no longer your protectorate.`); mpSend({ to: n.id, t: 'aidNo' }); } });
   notify(`🛡 ${n.short} asks for your help`, `Your protectorate ${n.full} is at war and asks its ruler for aid${k > 2 ? ' (it will not take “wait” again)' : ''}.`, btns);
 }
 function rivAidMenu(p) {
@@ -689,7 +689,7 @@ function rivAidMenu(p) {
       const t = g ? Math.min(Math.floor(g.units) - 1, Math.max(0, Math.floor(+(($('ra-t') || {}).value) || 0))) : 0, gs = {};
       document.querySelectorAll('[data-rar]').forEach(el => { const q = Math.min(Math.floor(+el.value || 0), Math.max(0, C.res[el.dataset.rar] || 0)); if (q > 0) { gs[el.dataset.rar] = q; C.res[el.dataset.rar] -= q; } });
       if (g && t > 0) g.units -= t;
-      mpSend({ t: 'aid', troops: t, res: gs });
+      mpSend({ to: n.id, t: 'aid', troops: t, res: gs });
       toast(`Aid sent to ${n.short}.`);
     } }, { label: 'Close', act: () => {} }]);
 }

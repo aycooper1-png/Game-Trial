@@ -1163,3 +1163,22 @@ body.obj-nores #research-box, body.obj-nores #btn-build .rsmall { visibility: hi
 #vault label:not([hidden]) { display:block; margin:8px 0; }
 #vault select, #vault input { display:block; box-sizing:border-box; width:100%; font:inherit; padding:8px; background:#172634; color:#fff; border:1px solid #927643; border-radius:6px; }
 #vsign { margin-top:10px; width:100%; min-height:40px; }
+
+/* Public directory stays above the title menu and scrolls independently. */
+#open-worlds { position:absolute; top:max(10px,env(safe-area-inset-top)); left:50%; transform:translateX(-50%); width:min(440px,92vw); pointer-events:auto; color:#f6ce87; background:rgba(8,15,31,.88); border:1px solid #86704a; border-radius:12px; padding:8px 12px; box-sizing:border-box; font-size:11px; letter-spacing:.12em; }
+#open-list { color:#d5e2f2; font-size:13px; letter-spacing:normal; overflow:auto; max-height:min(13vh,116px); margin-top:4px; }
+#title #open-list button { width:100%; flex-direction:row; align-items:center; justify-content:space-between; border:0; border-radius:5px; padding:9px; font-size:14px; }
+#open-list strong { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#open-list b { color:#8ceac5; flex:none; }
+#title { top:0; align-items:flex-end; }
+#title .tt-box { max-height:48vh; overflow:auto; }
+.room-form label { display:block; text-align:left; margin:8px 0; }
+.room-form input,.room-form select { box-sizing:border-box; display:block; width:100%; padding:9px; font-size:16px; border-radius:7px; color:#fff; background:#142036; border:1px solid #8f7854; }
+#room-go { margin-top:12px; width:100%; text-align:center; }
+#room-players { padding:9px; font-size:13px; color:#cde1f7; white-space:pre-line; }
+body.network-game [data-act="debug"] { display:none !important; }
+@media(max-height:540px) and (orientation:landscape) {
+  #open-worlds { width:43%; left:24%; }
+  #open-list { max-height:30vh; }
+  #title .tt-box { margin-left:auto; margin-right:2vw; width:44vw; max-height:64vh; }
+}

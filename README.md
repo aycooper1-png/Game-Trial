@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-20 (game version **1.74**, build v142).
+stand. It was checked against the code on 2026-12-20 (game version **1.75**, build v143).
 
 **Every link**
 
@@ -48,19 +48,10 @@ stand. It was checked against the code on 2026-12-20 (game version **1.74**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Starting a new chat: what to do next (written 2026-12-19, at the end of the chat that made 1.68–1.72.1)**
-- **The game is called Ad Infinitum** (owner, 2026-12-17); the project, repository and notes keep the name Game Trial.
-- **Next, already agreed (no questions open):** **multiplayer for up to 4 players**, its own update. The owner's rules
-  (`docs/decisions.md`, "The Map Conquest decisions: the answers", item 1): game kinds **solo, multiplayer, co-op, and
-  private multiplayer / co-op**; choosing multiplayer asks **public or private**; public games are listed in the title
-  screen's menu (the title and its menu exist since 1.71, `js/27-cutscenes.js`); **a private game can't be seen or joined
-  from that menu**: only Join multiplayer and its code; **Co-op is the option at the very bottom**; with more than 2
-  players Co-op makes **teams of at most 2 sharing one realm**, **the host picks who goes where**, **the teams fight each
-  other**; with 3 players a team of 2 and one alone; Rivals is everyone for themselves; a brief notice when someone joins
-  or leaves and icons of who is on and off at the bottom of the menu (F1); single player never slowed. Today's multiplayer
-  joins exactly 2 devices (`js/32-multiplayer.js`, `js/44-relay.js`; Rivals, protectorates and surrender assume two
-  humans), so this is a rebuild: plan it in stages, keep lag in mind (the owner's friend found a long 2-player co-op game
-  laggy on a phone, 1.61). Map Conquest itself allows 8; the AI advised 4 first, measure, then maybe more.
+**Current handoff (2026-12-20)**
+
+- Ad Infinitum 1.75 supports four independent players in public or private Rivals. Co-op remains two people
+  on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
 - **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
   design and **balance tests before building** (with a test bot, F11), shown to them first.
 - **Older open items:** the nations using nukes and hydrogen bombs (questions in `docs/open-questions.md`); Grok's review
@@ -70,7 +61,9 @@ stand. It was checked against the code on 2026-12-20 (game version **1.74**, bui
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-20, 1.74 / build v142)**
+**Where things stand (2026-12-20, 1.75 / build v143)**
+
+- **1.75** adds the live world list, named public and private Rivals worlds, four seats and automatic host handoff.
 
 - **1.74** opens the Vel'Shari Contract Vault. [Try the alien lab](https://aycooper1-png.github.io/Game-Trial/?lab=aliens) and use ⚡ to summon the trader, then open the vault.
 
@@ -78,13 +71,12 @@ stand. It was checked against the code on 2026-12-20 (game version **1.74**, bui
 - **1.72.1:** reactors inland again, cooled by water porters fetch from the sea or bring from ice melters (owner).
 - **1.72:** the owner's answers: the name Ad Infinitum, the first goals (`js/47-objectives.js`), the step-by-step reveal,
   "Are you an idiot?" (the simplified view), direct sailings, crater land nobody's and dear, troop bars and town rings,
-  lively towns up close, the CONTROLS panel for the first minutes. **Next:** 4 players (public / private, Co-op teams
-  of 2 picked by the host), then the design and balance tests for city zones and smoother fronts.
+  lively towns up close, the CONTROLS panel for the first minutes. Still planned are Co-op teams of two, then the design and balance tests for city zones and smoother fronts.
 - **1.71:** the first part of the owner's decisions in the Map Conquest doc: the title screen and its menu, the opening on
   every new world (skippable by a double tap), the tutorial only in ☰, first-time tips, the 📰 event log, new sound effects,
   nuclear craters, reactors on the coast (replaced in 1.72.1), the first colony ship's scene with Shower, the Build menu's
   remembered section, ☰ and ⌂ on the left, a lighter top bar zoomed out. Its questions were all answered on 2026-12-17
-  (built in 1.72, except 4 players and F4 / F5, above).
+  (built in 1.72, except multiplayer teams and F4 / F5, above).
 - **1.70.1:** the game's own music mixed in as pieces of their own, about one in five (owner approved).
 - **1.70:** the owner's 19 songs by mood and moment (`MUS_SONGS`); the made-up music is backup in their style; mixing it in as songs waits on the owner.
 - **1.69.1:** the music is truly generated now (every piece a new key, chords, melody, beat, instruments); owner found 1.69 repeating.
@@ -385,16 +377,28 @@ Pick one when you start a new map, and change it any time from the Command menu 
 - **Murder mode:** as sharp as Hard, but every nation dislikes you, they seldom fight each other, and they readily ally against you.
 
 ## Multiplayer
-Play with one friend: **New map → 🎮 Multiplayer**, then:
-- **Host a game:** pick how you play (Rivals or Co-op) and how the other nations behave, and tap **Start game**. You get a **6-character game code** (tap it to copy). The game waits until your friend is in, then starts for both of you.
-- **Join a game:** type the code your friend's game is showing and tap **Join**. That's all: the code carries the map and the settings. (The host's screen also offers a link to send instead, which does the same thing.)
 
-If the two devices can't connect directly (some networks, such as mobile data, block that), the game goes through a free relay after about 10 seconds by itself: nothing to set up. If the connection drops, the game says so in a strip at the top and **reconnects by itself**: nobody has to reload. In Co-op the second player's game waits while the line is down; in Rivals each realm carries on. If the host reloads their page, the same code reopens the room and the friend is taken back in automatically. Where the phone allows it, the screen is kept awake during a multiplayer game (a sleeping phone drops the line).
-- **Rivals:** your friend plays a full realm of their own (taking over a nation's land), with everything you have: farms and industry, research, vehicles, armies, colonies and space. Each browser runs its own realm and the two stay in sync every couple of seconds; you see each other as a nation and can go to war, make peace or trade. Their game saves on their own device, so the same link brings their realm back.
-- **Co-op:** you both command one shared empire. Either of you can give any order, and you both see the news. (1.61: the second player gets the numbers every 2 seconds and the map whenever it changed, every 8–30 seconds: a slower phone gets map updates less often, so a long game stays smooth. Your own orders show at once.)
-- The two browsers connect directly, through the free PeerJS matchmaking service (bundled, no game server). The host's game runs the world, so the host keeps the game open on screen (in a hidden desktop tab the game keeps going, but slower; a phone that is locked or switched to another app freezes the game until you come back, and then reconnects). If the friend drops out, the same code (or link) brings them back. In Rivals their realm waits, unchanged, until they do; after 45 seconds away the computer looks after their nation.
-- **If it won't connect:** both players need the newest version (close the game's tab and open it again). A few networks (some mobile carriers, school or office Wi-Fi) block direct connections between devices; if "Still connecting…" goes on and on, one of you should try a different Wi-Fi or mobile data.
-- **Limits:** the two realms sync every couple of seconds, so the other player's land and buildings can jump a little. Computer nations raid only the host, and their offers go only to the host. Only the host can change the game mode or switch on creative mode.
+- **Join a public world** at the top of the opening screen. Tap its name, enter a display name and tap **Join world**.
+  Use a nickname. Other players can see it. Full games disappear and stale listings expire after about 12 seconds.
+- **Open multiplayer** creates a public Rivals world. Choose your display name, world name and computer difficulty.
+  You can play immediately. The first four players each have an independent empire.
+- **Private multiplayer / Co-op** opens the private Rivals and code options. A private room is never announced.
+  Find its six-character code and player list in ☰. The star marks the device running the computer nations.
+  **Co-op** at the bottom still shares one empire privately between two players and uses the original waiting room.
+- A new rival inherits the eligible computer nation farthest from its nearest human rival, its land, buildings
+  and starter supplies plus 75% of estimated stock. No earlier military or research. With no eligible nation left,
+  the player gets a new settlement on distant free grass if available.
+- **Returning** uses the same browser and device. Use the return button for your last Rivals world or enter its code.
+  Each seat stays reserved, including during disconnection. After 60 seconds, **AI** before a name means the computer
+  is managing that realm. The label goes away on return. Clearing browser storage loses the seat key.
+- The other players keep playing locally during host changes. An available player takes over the shared map
+  and computer nations. The founder resumes hosting after reconnecting and syncing. Without another suitable device
+  the world waits for the founder to reopen it. There is no dedicated game server. The latest seconds of changes
+  can be missed after a sudden crash. A weak connection may delay the map catching up.
+- **Creative mode is off for everyone in multiplayer.** New Rivals rooms keep a save separate from solo.
+  The original two-player Co-op still replaces the host's solo save and can use the message relay.
+  Public discovery needs access to the directory brokers. New Rivals games need a working PeerJS/WebRTC connection.
+  Public worlds are casual play, with no moderator tools or server-side anti-cheat.
 
 ## The test lab (v96)
 **https://aycooper1-png.github.io/Game-Trial/lab.html** lists 17 labs: war, walls and forts, porters and roads, boats,

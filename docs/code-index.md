@@ -20,7 +20,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 14 | `js/13-expand-military-walls.js` | 1339 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 15 | `js/14-fleet-porters.js` | 1423 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 696 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 703 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 916 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1673 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 560 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
@@ -31,12 +31,12 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 204 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
-| 28 | `js/27-cutscenes.js` | 1678 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
+| 28 | `js/27-cutscenes.js` | 1681 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 29 | `js/28-aliens.js` | 965 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
 | 30 | `js/29-climate.js` | 1935 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 718 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
-| 33 | `js/32-multiplayer.js` | 974 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
+| 33 | `js/32-multiplayer.js` | 981 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 34 | `js/33-tech-tree.js` | 207 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 35 | `js/34-raiders-events.js` | 204 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
 | 36 | `js/35-age-styles.js` | 149 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
@@ -47,14 +47,16 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 197 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 200 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 201 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 424 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 704 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
 | 48 | `js/47-objectives.js` | 76 | The first goals: the controls open one by one as the player reaches them (2026-12-17) |
 | 49 | `js/48-yossi.js` | 143 |  |
 | 50 | `js/49-contracts.js` | 215 |  |
-| 51 | `game.js` | 188 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 51 | `js/50-lobby.js` | 125 |  |
+| 52 | `js/51-rooms.js` | 512 |  |
+| 53 | `game.js` | 194 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -326,13 +328,13 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 **Sections**
 
 - line 6: simulation tick
-- line 357: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
-- line 398: saving
-- line 663: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 361: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
+- line 404: saving
+- line 670: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 358 · `toggleDebug` 359 · `debugOn` 365 · `debugOff` 380 · `noSave` 399 · `saveWarned` 400 · `slowFrames` 401 · `SAVE_T` 402 · `saveGame` 403 · `inHand` 426 · `worldSave` 427 · `greenRuns` 500 · `loadGame` 509 · `newGame` 655 · `WIN_LINES` 667 · `aggression` 677 · `winProgress` 681 · `checkVictory` 687
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `tickAll` 36 · `totalPop` 51 · `tick` 52 · `DEBUG_RES` 362 · `toggleDebug` 363 · `debugOn` 370 · `debugOff` 386 · `noSave` 405 · `saveWarned` 406 · `slowFrames` 407 · `SAVE_T` 408 · `saveGame` 409 · `inHand` 433 · `worldSave` 434 · `greenRuns` 507 · `loadGame` 516 · `newGame` 662 · `WIN_LINES` 674 · `aggression` 684 · `winProgress` 688 · `checkVictory` 694
 
 ## 18. `js/17-render.js`
 
@@ -530,21 +532,21 @@ Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien 
 
 - line 6: cutscenes: short scenes drawn in the game's own style, with text
 - line 37: when the cutscenes play (round 25)
-- line 106: starting and ending
-- line 151: drawing helpers
-- line 215: the kings
-- line 352: spaceships, aliens, the galaxy
-- line 560: the impact (the warship's scene)
-- line 678: the texts
-- line 698: the scenes
-- line 858: the opening (2026-12-01): once per device, out to the whole galaxy and back to the Earth
-- line 924: the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
-- line 1062: the alien encounters' scenes (2026-12-02): the Vel'Shari arrive, the Kraal land
-- line 1503: the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
+- line 107: starting and ending
+- line 152: drawing helpers
+- line 216: the kings
+- line 353: spaceships, aliens, the galaxy
+- line 561: the impact (the warship's scene)
+- line 679: the texts
+- line 699: the scenes
+- line 859: the opening (2026-12-01): once per device, out to the whole galaxy and back to the Earth
+- line 925: the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
+- line 1063: the alien encounters' scenes (2026-12-02): the Vel'Shari arrive, the Kraal land
+- line 1504: the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/27-cutscenes.js`: `CUT` 13 · `cutCv` 14 · `cutG` 16 · `cE` 17 · `c01` 18 · `cLerp` 19 · `cutCam` 21 · `cutPlanetZoom` 23 · `cutPlanet` 24 · `cutMain` 26 · `cutRivals` 32 · `cutState` 40 · `CUT_MODES` 41 · `homeRivals` 42 · `cutPlay` 44 · `cutFromHost` 50 · `cutWipe` 57 · `cutGangUp` 64 · `cutRaiseKings` 77 · `cutOnOpen` 91 · `askCreative` 101 · `cutStart` 107 · `cutEnd` 120 · `cutBefore` 131 · `cutAfter` 140 · `CUT_SERIF` 152 · `CUT_MONO` 153 · `cutText` 155 · `cutN` 185 · `cps` 185 · `cutStars` 187 · `cutSky` 188 · `cutFade` 194 · `cutRing` 196 · `cutBoom` 205 · `cutShade` 216 · `cutKing` 226 · `cutHall` 305 · `cutKings` 332 · `cutShipFlare` 356 · `cutAlienShipShape` 362 · `cutAlienShip` 368 · `cutDreadShape` 405 · `cutDreadnought` 410 · `cutAlien` 441 · `cutHand` 469 · `cutGalaxy` 498 · `cutCockpit` 500 · `cutBarePlanet` 535 · `cutBlackHole` 548 · `CUT_CRATER` 563 · `cutNear` 564 · `cutCraterPx` 565 · `cutRand` 567 · `cutCrater` 570 · `cutEjecta` 623 · `cutFireball` 634 · `cutSmoke` 649 · `cutPlume` 661 · `cutPlanetOnScreen` 676 · `CUT_TEXT` 679 · `cutOut` 701 · `CUT_SCENES` 702 · `INTRO_KEY` 861 · `INTRO` 862 · `INTRO_QUOTE` 863 · `introView` 875 · `introEnds` 880 · `introEase` 890 · `introQuote` 891 · `introWanted` 911 · `introPlay` 916 · `COLONY_CUT` 929 · `colonyFirst` 930 · `colonyTarget` 938 · `colonyWide` 944 · `cutRocket` 951 · `colonyMusic` 965 · `colonyAhead` 972 · `colonyFly` 977 · `colonyPad` 988 · `cutQueue` 1009 · `cutLater` 1010 · `cutKingScene` 1014 · `cutFitText` 1055 · `cutTau` 1066 · `cutWorldName` 1068 · `cutCaravanRing` 1071 · `cutFold` 1117 · `cutMagsail` 1131 · `cutBeamDown` 1139 · `cutVelshari` 1155 · `cutHiveRock` 1224 · `cutKraal` 1269 · `cutSwarm` 1322 · `cutHazard` 1355 · `cutEnvoySpot` 1367 · `cutLandSpot` 1368 · `cutPreview` 1490 · `TITLE` 1514 · `titleWanted` 1515 · `titleView` 1521 · `titleNoteHost` 1528 · `titleArtMake` 1532 · `cRand` 1543 · `titleLights` 1545 · `titleArt` 1551 · `titleMenu` 1621 · `titleStart` 1641 · `titleNewHere` 1654 · `openingStart` 1660 · `SKIP` 1666 · `skipTap` 1667
+`js/27-cutscenes.js`: `CUT` 13 · `cutCv` 14 · `cutG` 16 · `cE` 17 · `c01` 18 · `cLerp` 19 · `cutCam` 21 · `cutPlanetZoom` 23 · `cutPlanet` 24 · `cutMain` 26 · `cutRivals` 32 · `cutState` 40 · `CUT_MODES` 41 · `homeRivals` 42 · `cutPlay` 44 · `cutFromHost` 50 · `cutWipe` 57 · `cutGangUp` 64 · `cutRaiseKings` 77 · `cutOnOpen` 91 · `askCreative` 101 · `cutStart` 108 · `cutEnd` 121 · `cutBefore` 132 · `cutAfter` 141 · `CUT_SERIF` 153 · `CUT_MONO` 154 · `cutText` 156 · `cutN` 186 · `cps` 186 · `cutStars` 188 · `cutSky` 189 · `cutFade` 195 · `cutRing` 197 · `cutBoom` 206 · `cutShade` 217 · `cutKing` 227 · `cutHall` 306 · `cutKings` 333 · `cutShipFlare` 357 · `cutAlienShipShape` 363 · `cutAlienShip` 369 · `cutDreadShape` 406 · `cutDreadnought` 411 · `cutAlien` 442 · `cutHand` 470 · `cutGalaxy` 499 · `cutCockpit` 501 · `cutBarePlanet` 536 · `cutBlackHole` 549 · `CUT_CRATER` 564 · `cutNear` 565 · `cutCraterPx` 566 · `cutRand` 568 · `cutCrater` 571 · `cutEjecta` 624 · `cutFireball` 635 · `cutSmoke` 650 · `cutPlume` 662 · `cutPlanetOnScreen` 677 · `CUT_TEXT` 680 · `cutOut` 702 · `CUT_SCENES` 703 · `INTRO_KEY` 862 · `INTRO` 863 · `INTRO_QUOTE` 864 · `introView` 876 · `introEnds` 881 · `introEase` 891 · `introQuote` 892 · `introWanted` 912 · `introPlay` 917 · `COLONY_CUT` 930 · `colonyFirst` 931 · `colonyTarget` 939 · `colonyWide` 945 · `cutRocket` 952 · `colonyMusic` 966 · `colonyAhead` 973 · `colonyFly` 978 · `colonyPad` 989 · `cutQueue` 1010 · `cutLater` 1011 · `cutKingScene` 1015 · `cutFitText` 1056 · `cutTau` 1067 · `cutWorldName` 1069 · `cutCaravanRing` 1072 · `cutFold` 1118 · `cutMagsail` 1132 · `cutBeamDown` 1140 · `cutVelshari` 1156 · `cutHiveRock` 1225 · `cutKraal` 1270 · `cutSwarm` 1323 · `cutHazard` 1356 · `cutEnvoySpot` 1368 · `cutLandSpot` 1369 · `cutPreview` 1491 · `TITLE` 1515 · `titleWanted` 1516 · `titleView` 1522 · `titleNoteHost` 1529 · `titleArtMake` 1533 · `cRand` 1544 · `titleLights` 1546 · `titleArt` 1552 · `titleMenu` 1622 · `titleStart` 1644 · `titleNewHere` 1657 · `openingStart` 1663 · `SKIP` 1669 · `skipTap` 1670
 
 ## 29. `js/28-aliens.js`
 
@@ -630,16 +632,16 @@ Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, M
 - line 5: multiplayer: two players, one world. The host's game runs the world; the friend's game shows it
 - line 21: game codes: six letters and digits that say everything a friend's game needs
 - line 45: the wire: PeerJS (or, for testing, two tabs of one browser)
-- line 277: the waiting room
-- line 296: starting a multiplayer game (from New map): host one, or join one with a code
-- line 348: the host: snapshots out, orders in
-- line 428: Rivals: two whole players
-- line 794: the friend: lay the host's world over this one
-- line 905: the friend's orders
+- line 278: the waiting room
+- line 297: starting a multiplayer game (from New map): host one, or join one with a code
+- line 353: the host: snapshots out, orders in
+- line 433: Rivals: two whole players
+- line 801: the friend: lay the host's world over this one
+- line 912: the friend's orders
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 73 · `mpPeerOpts` 83 · `MP_NETERR` 89 · `mpUp` 91 · `mpWire` 96 · `mpDrop` 107 · `mpPeer` 117 · `mpDial` 159 · `mpWatch` 170 · `mpConnect` 197 · `mpAwake` 230 · `mpBanner` 237 · `mpLost` 245 · `mpStart` 254 · `mpCodeShown` 271 · `mpJoinScreen` 272 · `mpStatusText` 278 · `mpStatus` 279 · `mpWaitingRoom` 280 · `mpSetup` 297 · `mpHostSetup` 306 · `mpJoinSetup` 324 · `mpJoin` 335 · `mpHost` 342 · `mpSnapshot` 349 · `mpLiveSave` 363 · `MP_DROP` 364 · `mpClean` 365 · `mpLive` 366 · `MP_FULL_GAP` 384 · `MP_AHEAD` 384 · `mpMapKey` 386 · `mpB` 394 · `mpSlim` 395 · `mpSentFull` 409 · `MP_LOAD_SHARE` 416 · `MP_GAP_MAX` 416 · `mpFullGap` 417 · `mpHostTick` 418 · `RIV` 436 · `rivals` 437 · `runsOf` 438 · `eachRun` 439 · `aiRelease` 440 · `setTileTo` 448 · `mirrorBuildings` 460 · `rivDestroyed` 478 · `loseUnits` 486 · `myUnits` 490 · `realmSummary` 491 · `rivWorldMsg` 499 · `rivRealmMsg` 514 · `rivApplyRealm` 523 · `rivApplyWorld` 559 · `rivTick` 591 · `rivStart` 600 · `rivSyncWars` 628 · `rivOnWar` 637 · `RIV_HELD` 646 · `rivGiveBack` 647 · `rivOffer` 654 · `rivOnOffer` 668 · `rivOnAnswer` 688 · `mpOnMsg` 707 · `mpPickNation` 786 · `mpApply` 795 · `MP_KEEP_CLIM` 812 · `mpApplySlim` 814 · `mpApplyRest` 824 · `mpLight` 850 · `toGuestView` 877 · `MP_ORDERS` 907 · `MP_HOST_ONLY` 910 · `mpRef` 911 · `mpDeref` 923 · `MP_FN` 933 · `mpWrap` 934 · `mpRunCmd` 962
+`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 74 · `mpPeerOpts` 84 · `MP_NETERR` 90 · `mpUp` 92 · `mpWire` 97 · `mpDrop` 108 · `mpPeer` 118 · `mpDial` 160 · `mpWatch` 171 · `mpConnect` 198 · `mpAwake` 231 · `mpBanner` 238 · `mpLost` 246 · `mpStart` 255 · `mpCodeShown` 272 · `mpJoinScreen` 273 · `mpStatusText` 279 · `mpStatus` 280 · `mpWaitingRoom` 281 · `mpSetup` 298 · `mpHostSetup` 311 · `mpJoinSetup` 328 · `mpJoin` 339 · `mpHost` 347 · `mpSnapshot` 354 · `mpLiveSave` 368 · `MP_DROP` 369 · `mpClean` 370 · `mpLive` 371 · `MP_FULL_GAP` 389 · `MP_AHEAD` 389 · `mpMapKey` 391 · `mpB` 399 · `mpSlim` 400 · `mpSentFull` 414 · `MP_LOAD_SHARE` 421 · `MP_GAP_MAX` 421 · `mpFullGap` 422 · `mpHostTick` 423 · `RIV` 441 · `rivals` 442 · `runsOf` 443 · `eachRun` 444 · `aiRelease` 445 · `setTileTo` 453 · `mirrorBuildings` 465 · `rivDestroyed` 483 · `loseUnits` 491 · `myUnits` 495 · `realmSummary` 496 · `rivWorldMsg` 504 · `rivRealmMsg` 519 · `rivApplyRealm` 528 · `rivApplyWorld` 565 · `rivTick` 597 · `rivStart` 606 · `rivSyncWars` 634 · `rivOnWar` 643 · `RIV_HELD` 652 · `rivGiveBack` 653 · `rivOffer` 660 · `rivOnOffer` 675 · `rivOnAnswer` 695 · `mpOnMsg` 714 · `mpPickNation` 793 · `mpApply` 802 · `MP_KEEP_CLIM` 819 · `mpApplySlim` 821 · `mpApplyRest` 831 · `mpLight` 857 · `toGuestView` 884 · `MP_ORDERS` 914 · `MP_HOST_ONLY` 917 · `mpRef` 918 · `mpDeref` 930 · `MP_FN` 940 · `mpWrap` 941 · `mpRunCmd` 969
 
 ## 34. `js/33-tech-tree.js`
 
@@ -799,7 +801,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 158 · `SEEN_KEY` 159 · `updateIdx` 161 · `isTweak` 167 · `showUpdateLog` 180 · `updateNotice` 187
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 159 · `SEEN_KEY` 160 · `updateIdx` 162 · `isTweak` 168 · `showUpdateLog` 181 · `updateNotice` 188
 
 ## 45. `js/44-relay.js`
 
@@ -885,7 +887,31 @@ The first goals: the controls open one by one as the player reaches them (2026-1
 
 `js/49-contracts.js`: `VAULT` 2 · `vaultTime` 9 · `vaultWorld` 10 · `vaultCountry` 11 · `vaultPosts` 12 · `vaultTroops` 13 · `vaultPanel` 14 · `vaultOrder` 91 · `vaultStep` 144 · `vaultDefend` 182 · `vaultDraw` 198
 
-## 51. `game.js`
+## 51. `js/50-lobby.js`
+
+
+
+**Sections**
+
+- (none)
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/50-lobby.js`: `DIRECTORY` 4 · `lobbyText` 5 · `lobbyGet` 8 · `lobbyPut` 9 · `lobbyPublish` 10 · `lobbyStop` 14 · `lobbyStart` 21 · `lobbyDraw` 60 · `lobbyTitle` 78 · `lobbyForm` 90
+
+## 52. `js/51-rooms.js`
+
+
+
+**Sections**
+
+- (none)
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/51-rooms.js`: `ROOM` 4 · `roomSlots` 9 · `roomState` 19 · `roomPerson` 20 · `roomWorldId` 21 · `roomName` 22 · `roomLabels` 23 · `roomRoster` 36 · `roomAdvertise` 48 · `roomChanged` 51 · `roomChoose` 56 · `roomSeed` 80 · `roomAs` 107 · `roomRival` 112 · `roomWorld` 118 · `roomMap` 126 · `roomReceiveMap` 133 · `roomCheckRealm` 174 · `roomTick` 183 · `ROOM_MAIL` 206 · `roomRoute` 207 · `roomSend` 224 · `roomAlgo` 238 · `roomSig` 239 · `roomKeys` 240 · `roomFree` 253 · `roomWrite` 254 · `roomAccept` 259 · `roomMessage` 285 · `roomWire` 336 · `roomPlay` 373 · `roomAble` 382 · `roomYield` 386 · `roomPromote` 396 · `roomPeer` 415 · `roomDial` 445 · `roomWatch` 451 · `roomStart` 487
+
+## 53. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

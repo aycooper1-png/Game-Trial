@@ -46,6 +46,7 @@ function init() {
 function start() {
   const t0 = performance.now();
   generateWorld();
+  if (ROOM) roomSlots();
   paintTerrain();
   paintMoon();
   paintSun();
@@ -74,7 +75,11 @@ function start() {
   if (params.has('shared')) noSave = true;         // someone else's game, opened to look at: never saved
   if (LAB) noSave = true;                          // the test lab never saves (v96)
   initUI();
-  if (MP.role) mpStart(); else mpWrap();
+  if (MP.role) {
+    document.body.classList.add("network-game");
+    game.debug = false; game.debugSnap = null;
+    if (ROOM) roomStart(); else mpStart();
+  } else mpWrap();
   // every 20 s (v89: was 10; each save writes the whole realm, a noticeable pause on a phone in a big game); (1.57) a realm
   // so big that a save takes over a quarter of a second (dozens of planets) saves every minute instead (AI's numbers;
   // it still saves whenever the page is hidden or closed)
@@ -139,6 +144,7 @@ function start() {
     }
   };
   function frame(now) {
+    if (ROOM) ROOM.lastFrame = performance.now();
     requestAnimationFrame(frame);
     MP.ui = false;                                 // orders only ever start inside a click or key handler, never in the game's own step
     const dt = Math.min(0.25, (now - last) / 1000);

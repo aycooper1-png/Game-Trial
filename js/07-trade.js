@@ -690,7 +690,7 @@ function tradePropose(nid, get, give, opt = {}) {
   const deal = { give: { res: { ...give }, towns: (towns.give || []).slice() }, ask: { res: { ...get }, towns: (towns.ask || []).slice() } };
   if (opt.mkt) { const d = Math.round((mktValue(get) - mktValue(give)) * 10) / 10; if (d > 0) deal.give.res.gold = (deal.give.res.gold || 0) + d; else if (d < 0) deal.ask.res.gold = (deal.ask.res.gold || 0) - d; }
   for (const r in deal.give.res) if (!opt.stand && deal.give.res[r] > Math.max(0, C.res[r] || 0) + 0.01) return { accept: false, why: `${C.short} only has ${fmtNum(Math.max(0, C.res[r] || 0))} ${saleWord(r)}.` };
-  if (rivals() && n.human) { rivOffer('trade', { give: deal.give.res, ask: deal.ask.res }); return { accept: true, why: 'Offer sent: they decide.' }; }
+  if (rivals() && n.human) { rivOffer('trade', { give: deal.give.res, ask: deal.ask.res }, n.id); return { accept: true, why: 'Offer sent: they decide.' }; }
   if (n.hostile) return { accept: false, why: `You're at war with ${n.short}.` };
   { const why = tradeBlock(n); if (why) return { accept: false, why: `Embargoed: ${why}.` }; }   // (1.55: idea 35)
   if (opt.stand) {

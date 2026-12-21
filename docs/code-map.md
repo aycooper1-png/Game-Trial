@@ -1282,3 +1282,14 @@ js/49-contracts.js runs before game.js. js/28-aliens.js opens the vault and step
 on the host clock. js/05-nations.js calls vaultDefend for a raid. js/20-worlds.js passes a selected tile to
 vaultOrder, also registered with multiplayer for queued and guest commands. Charters use normal colonyShips.
 Flight and guard records live under aliens.vs and are optional in older saves.
+
+## 1.75 · Open Multiplayer (2026-12-20)
+
+The title in js/27-cutscenes.js calls lobbyTitle in js/50-lobby.js. The directory shares the MQTT packet
+reader in js/44-relay.js. Ordinary solo play closes directory sockets. Four-seat URLs use open=1 and the
+per-room join save key. js/51-rooms.js reserves common nation indices before loading and reuses the Rivals
+mirror functions of js/32-multiplayer.js with separate reconciliation state per seat. One world scan supplies
+all active recipients. Each client runs its own economy and sends realm summaries. The coordinator runs AI.
+The PeerJS room address arbitrates elections. A returning founder proves their seat, applies a current map,
+sends a realm update and acknowledges takeover before the temporary host releases the address. Addressed
+messages route trade, peace, tribute, surrender and protectorates. No guest co-op commands enter this path.
