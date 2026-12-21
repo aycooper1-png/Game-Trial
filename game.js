@@ -98,10 +98,15 @@ function start() {
   titleNoteHost();                                 // (2026-12-16) the title offers to go on hosting the last game you hosted
   let freshNow = false; try { freshNow = sessionStorage.getItem('gt-fresh-now') === '1'; } catch (e) { /* private mode */ }
   musBoot();
-  if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world
+  // Direct art previews use the draw-only scene, never the creative-mode consequences.
+  const preview = params.get('cutscene');
+  const showPreview = titleWanted() && !freshNow && !params.has('on') &&
+    ['velshari','kraal','aliens','galaxy'].includes(preview);
+  if (showPreview) cutStart(preview, { done: titleStart });
+  else if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world
   else if (introWanted()) openingStart(false);      // the opening: every new world (2026-12-16; it was once per device)
   if (!TITLE.on && !CUT.on && !SND.muted) musWake();
-  cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
+  if (!showPreview) cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
   if (params.has('shared')) sharedHint();
   if (LAB) labStart();                             // the test lab: its ready-made world, its bar, its short text (v96)
   else if (MP.role) { /* the waiting room or the join screen says hello */ }

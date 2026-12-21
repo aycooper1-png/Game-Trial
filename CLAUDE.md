@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-21 (v145 = **1.77**). Battle Lock and cut-off pockets.
+Last updated: 2026-12-21 (v146 = **1.77.1**). Alien cutscene art and direct previews.
 See js/50-lobby.js and js/51-rooms.js. Private Co-op remains two players. See docs/testing.md for loopback WebRTC.
 Previous release (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
 The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
@@ -536,6 +536,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   **666 haulers** (1.65.3, owner; was 2,000); never on Peaceful.
 
 **Cutscenes and creative mode** (decisions: round 25)
+- **1.77.1** follows aliens/README.md and the portraits. The officer and pointing hand belong to the grey, blue-robed Arbiters. Keep the detailed Vel’Shari greeting separate from the small map sprite. The Kraal soldier has an armoured segmented abdomen and sprays acid from its tip.
 - Switching creative mode on asks sternly; reopening a creative world raises the kings (harder mode, all rivals allied
   against you); after the third, the next opening wipes you out; an alien scene starts a new world. Scenes are
   unskippable, play once per game, pause the game and reach both players.

@@ -413,3 +413,8 @@ Serve the repository at http://127.0.0.1:8765/ or set GAME_URL to a server root 
 ## 1.77 · Battle Lock and cut-off territory (2026-12-21)
 
 Serve the game on port 8765 and run node tests/battle.mjs for desktop and touch. Run r162war, r1621 and r1641 with the saved games for both ownership directions, peace and mixed pockets. The older tests now use a fortress for protected land and check the 1.73 farm tier switch.
+
+
+## 1.77.1 · Alien cutscenes (2026-12-21)
+
+Serve on port 8765 or set GAME_URL. Run node tests/cinema.mjs with Playwright. Inspect /tmp/cine-* for each shot at 1200×720 and 390×844. The link test advances to the end to check the title callback.

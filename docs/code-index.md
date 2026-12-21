@@ -31,7 +31,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 205 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
-| 28 | `js/27-cutscenes.js` | 1683 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
+| 28 | `js/27-cutscenes.js` | 1947 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 29 | `js/28-aliens.js` | 965 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
 | 30 | `js/29-climate.js` | 1935 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 197 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 203 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 204 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 424 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -56,7 +56,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 50 | `js/49-contracts.js` | 215 |  |
 | 51 | `js/50-lobby.js` | 125 |  |
 | 52 | `js/51-rooms.js` | 512 |  |
-| 53 | `game.js` | 196 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 53 | `game.js` | 201 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -532,20 +532,20 @@ Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien 
 - line 6: cutscenes: short scenes drawn in the game's own style, with text
 - line 37: when the cutscenes play (round 25)
 - line 107: starting and ending
-- line 152: drawing helpers
-- line 216: the kings
-- line 353: spaceships, aliens, the galaxy
-- line 561: the impact (the warship's scene)
-- line 679: the texts
-- line 699: the scenes
-- line 859: the opening (2026-12-01): once per device, out to the whole galaxy and back to the Earth
-- line 926: the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
-- line 1064: the alien encounters' scenes (2026-12-02): the Vel'Shari arrive, the Kraal land
-- line 1505: the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
+- line 153: drawing helpers
+- line 220: the kings
+- line 382: spaceships, aliens, the galaxy
+- line 679: the impact (the warship's scene)
+- line 797: the texts
+- line 817: the scenes
+- line 977: the opening (2026-12-01): once per device, out to the whole galaxy and back to the Earth
+- line 1044: the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
+- line 1186: the alien encounters' scenes (2026-12-02): the Vel'Shari arrive, the Kraal land
+- line 1769: the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/27-cutscenes.js`: `CUT` 13 · `cutCv` 14 · `cutG` 16 · `cE` 17 · `c01` 18 · `cLerp` 19 · `cutCam` 21 · `cutPlanetZoom` 23 · `cutPlanet` 24 · `cutMain` 26 · `cutRivals` 32 · `cutState` 40 · `CUT_MODES` 41 · `homeRivals` 42 · `cutPlay` 44 · `cutFromHost` 50 · `cutWipe` 57 · `cutGangUp` 64 · `cutRaiseKings` 77 · `cutOnOpen` 91 · `askCreative` 101 · `cutStart` 108 · `cutEnd` 121 · `cutBefore` 132 · `cutAfter` 141 · `CUT_SERIF` 153 · `CUT_MONO` 154 · `cutText` 156 · `cutN` 186 · `cps` 186 · `cutStars` 188 · `cutSky` 189 · `cutFade` 195 · `cutRing` 197 · `cutBoom` 206 · `cutShade` 217 · `cutKing` 227 · `cutHall` 306 · `cutKings` 333 · `cutShipFlare` 357 · `cutAlienShipShape` 363 · `cutAlienShip` 369 · `cutDreadShape` 406 · `cutDreadnought` 411 · `cutAlien` 442 · `cutHand` 470 · `cutGalaxy` 499 · `cutCockpit` 501 · `cutBarePlanet` 536 · `cutBlackHole` 549 · `CUT_CRATER` 564 · `cutNear` 565 · `cutCraterPx` 566 · `cutRand` 568 · `cutCrater` 571 · `cutEjecta` 624 · `cutFireball` 635 · `cutSmoke` 650 · `cutPlume` 662 · `cutPlanetOnScreen` 677 · `CUT_TEXT` 680 · `cutOut` 702 · `CUT_SCENES` 703 · `INTRO_KEY` 862 · `INTRO` 863 · `INTRO_QUOTE` 864 · `introView` 876 · `introEnds` 881 · `introEase` 891 · `introQuote` 892 · `introWanted` 912 · `introPlay` 917 · `COLONY_CUT` 931 · `colonyFirst` 932 · `colonyTarget` 940 · `colonyWide` 946 · `cutRocket` 953 · `colonyMusic` 967 · `colonyAhead` 974 · `colonyFly` 979 · `colonyPad` 990 · `cutQueue` 1011 · `cutLater` 1012 · `cutKingScene` 1016 · `cutFitText` 1057 · `cutTau` 1068 · `cutWorldName` 1070 · `cutCaravanRing` 1073 · `cutFold` 1119 · `cutMagsail` 1133 · `cutBeamDown` 1141 · `cutVelshari` 1157 · `cutHiveRock` 1226 · `cutKraal` 1271 · `cutSwarm` 1324 · `cutHazard` 1357 · `cutEnvoySpot` 1369 · `cutLandSpot` 1370 · `cutPreview` 1492 · `TITLE` 1516 · `titleWanted` 1517 · `titleView` 1523 · `titleNoteHost` 1530 · `titleArtMake` 1534 · `cRand` 1545 · `titleLights` 1547 · `titleArt` 1553 · `titleMenu` 1623 · `titleStart` 1646 · `titleNewHere` 1659 · `openingStart` 1665 · `SKIP` 1671 · `skipTap` 1672
+`js/27-cutscenes.js`: `CUT` 13 · `cutCv` 14 · `cutG` 16 · `cE` 17 · `c01` 18 · `cLerp` 19 · `cutCam` 21 · `cutPlanetZoom` 23 · `cutPlanet` 24 · `cutMain` 26 · `cutRivals` 32 · `cutState` 40 · `CUT_MODES` 41 · `homeRivals` 42 · `cutPlay` 44 · `cutFromHost` 50 · `cutWipe` 57 · `cutGangUp` 64 · `cutRaiseKings` 77 · `cutOnOpen` 91 · `askCreative` 101 · `cutStart` 108 · `cutEnd` 121 · `cutBefore` 133 · `cutAfter` 142 · `CUT_SERIF` 154 · `CUT_MONO` 155 · `cutText` 157 · `cutN` 187 · `cps` 187 · `cutStars` 189 · `cutSky` 190 · `cutFade` 199 · `cutRing` 201 · `cutBoom` 210 · `cutShade` 221 · `cutKing` 231 · `cutHall` 310 · `cutKings` 360 · `cutShipFlare` 386 · `cutAlienShipShape` 392 · `cutAlienShip` 398 · `cutDreadShape` 444 · `cutDreadnought` 449 · `shotPaths` 480 · `shotInk` 481 · `cutAlien` 509 · `cutHand` 562 · `cutGalaxy` 593 · `cutCockpit` 607 · `cutBarePlanet` 654 · `cutBlackHole` 667 · `CUT_CRATER` 682 · `cutNear` 683 · `cutCraterPx` 684 · `cutRand` 686 · `cutCrater` 689 · `cutEjecta` 742 · `cutFireball` 753 · `cutSmoke` 768 · `cutPlume` 780 · `cutPlanetOnScreen` 795 · `CUT_TEXT` 798 · `cutOut` 820 · `CUT_SCENES` 821 · `INTRO_KEY` 980 · `INTRO` 981 · `INTRO_QUOTE` 982 · `introView` 994 · `introEnds` 999 · `introEase` 1009 · `introQuote` 1010 · `introWanted` 1030 · `introPlay` 1035 · `COLONY_CUT` 1049 · `colonyFirst` 1050 · `colonyTarget` 1058 · `colonyWide` 1064 · `cutRocket` 1071 · `colonyMusic` 1089 · `colonyAhead` 1096 · `colonyFly` 1101 · `colonyPad` 1112 · `cutQueue` 1133 · `cutLater` 1134 · `cutKingScene` 1138 · `cutFitText` 1179 · `cutTau` 1190 · `cutWorldName` 1192 · `cutCaravanRing` 1195 · `cutFold` 1241 · `cutMagsail` 1255 · `cutBeamDown` 1263 · `cutEnvoyPortrait` 1280 · `cutEnvoyLight` 1350 · `cutVelshari` 1366 · `cutHiveRock` 1435 · `cutKraal` 1478 · `cutKraalRim` 1551 · `cutSwarm` 1591 · `cutHazard` 1624 · `cutEnvoySpot` 1636 · `cutLandSpot` 1637 · `cutPreview` 1756 · `TITLE` 1780 · `titleWanted` 1781 · `titleView` 1787 · `titleNoteHost` 1794 · `titleArtMake` 1798 · `cRand` 1809 · `titleLights` 1811 · `titleArt` 1817 · `titleMenu` 1887 · `titleStart` 1910 · `titleNewHere` 1923 · `openingStart` 1929 · `SKIP` 1935 · `skipTap` 1936
 
 ## 29. `js/28-aliens.js`
 
@@ -800,7 +800,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 161 · `SEEN_KEY` 162 · `updateIdx` 164 · `isTweak` 170 · `showUpdateLog` 183 · `updateNotice` 190
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 162 · `SEEN_KEY` 163 · `updateIdx` 165 · `isTweak` 171 · `showUpdateLog` 184 · `updateNotice` 191
 
 ## 45. `js/44-relay.js`
 

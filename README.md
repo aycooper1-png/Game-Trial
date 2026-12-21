@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-21 (game version **1.77**, build v145).
+stand. It was checked against the code on 2026-12-21 (game version **1.77.1**, build v146).
 
 **Every link**
 
@@ -50,7 +50,7 @@ stand. It was checked against the code on 2026-12-21 (game version **1.77**, bui
 
 **Current handoff (2026-12-20)**
 
-- Ad Infinitum 1.77 supports four independent players in public or private Rivals. Co-op remains two people
+- Ad Infinitum 1.77.1 supports four independent players in public or private Rivals. Co-op remains two people
   on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
 - **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
   design and **balance tests before building** (with a test bot, F11), shown to them first.
@@ -61,7 +61,9 @@ stand. It was checked against the code on 2026-12-21 (game version **1.77**, bui
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-21, 1.77 / build v145)**
+**Where things stand (2026-12-21, 1.77.1 / build v146)**
+
+- **1.77.1** redraws the alien close-ups to match the species guide and improves lighting in the space and royal scenes.
 
 - **1.77** adds Battle Lock and lets surrounded farms, mines and roads change hands.
 
@@ -577,7 +579,11 @@ conditions hold, there is a small chance in every 10 minutes of play, rising, so
   and bases near it fight by themselves; **tap the swarm** to send troops into it or **at its queen-hive**: only killing
   the queen-hive (or a nuke on it) ends it. Left alone, a grown queen-hive throws another hive-asteroid at another world.
   The ☣ count in the top bar takes you to it.
-Scene previews: https://aycooper1-png.github.io/Game-Trial/?cutscene=velshari and ?cutscene=kraal
+Watch the [Vel’Shari greeting](https://aycooper1-png.github.io/Game-Trial/?cutscene=velshari),
+[Kraal landing](https://aycooper1-png.github.io/Game-Trial/?cutscene=kraal),
+[Arbiter ship](https://aycooper1-png.github.io/Game-Trial/?cutscene=aliens) or
+[Arbiter judgement](https://aycooper1-png.github.io/Game-Trial/?cutscene=galaxy).
+These previews return to the title screen. They do not apply the punishment shown in the scene.
 
 ## The galaxy
 Beyond the solar system you see only as far as your telescope lets you. Without one you can't zoom out past the

@@ -41,3 +41,8 @@ second device, then return. Check the star and AI label in ☰ and confirm both 
 ## 1.77 · Battle Lock and cut-off territory (2026-12-21)
 
 - [ ] In a war tap Attack. After 30 seconds tap the same nation. Confirm the new order, tap × beside the enemy name, then tap their land again for Attack / Talk.
+
+
+## 1.77.1 · Alien cutscenes (2026-12-21)
+
+- [ ] Open the Vel’Shari, Kraal and galaxy preview links in the README. Check the crest and train, the Kraal silhouette, the pointing hand and readable captions. Confirm the title returns.

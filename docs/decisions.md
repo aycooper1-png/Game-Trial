@@ -2564,3 +2564,8 @@ The owner chose a 90/10 title opening and mute reset for new games. Reuse heros-
 ## 1.77 · Battle Lock and cut-off territory (2026-12-21)
 
 Owner chose 1A, 2A, 3A. Keep 60 tiles. Only settlements, military buildings and active defenders hold surrounded pockets. Use the same rule in both directions and between AI nations. Recheck defenders locally. Battle Lock has one target and no timeout. Only successful player attacks set it. × clears the shortcut and leaves dispatched troops alone.
+
+
+## 1.77.1 · Alien cutscenes (2026-12-21)
+
+The owner granted discretion for a visual pass grounded in the alien designs. Compared game frames with the species portraits and owner references. Preserve existing timing, dialogue and events. Render close-up detail in Canvas only during scenes. Keep the small map envoy unchanged.

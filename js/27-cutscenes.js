@@ -122,6 +122,7 @@ function cutEnd() {
   const v = CUT.v0;
   if (v) { cam.x = v.x; cam.y = v.y; cam.zoom = v.zoom; setCamRot(v.rot); }
   CUT.on = false; CUT.cover = false; CUT.S = null;
+  shotPaths.clear();
   cutG.setTransform(1, 0, 0, 1, 0, 0); cutG.clearRect(0, 0, cutCv.width, cutCv.height);
   document.body.classList.remove('cutting');
   const d = CUT.done; CUT.done = null;
@@ -164,7 +165,7 @@ function cutText(g, text, n, { y = 0.5, size = 22, color = '#f4ead2', glow = 'rg
     for (const w of para.split(' ')) { const tryL = cur ? cur + ' ' + w : w; if (g.measureText(tryL).width > maxW && cur) { lines.push(cur); cur = w; } else cur = tryL; }
     lines.push(cur);
   }
-  const lh = size * 1.32, h = lines.length * lh, y0 = ch * y - h / 2;
+  const lh = size * 1.32, h = lines.length * lh, y0 = Math.max(5,Math.min(ch-h-5,ch*y-h/2));
   if (band > 0) {
     const gr = g.createLinearGradient(0, y0 - size * 1.4, 0, y0 + h + size * 1.4);
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.25, `rgba(0,0,0,${band})`); gr.addColorStop(0.75, `rgba(0,0,0,${band})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -188,6 +189,9 @@ const cutN = (t, cps = 28) => Math.max(0, t * cps);
 let cutStars = null;
 function cutSky(g, tint = '#03040a') {
   g.fillStyle = tint; g.fillRect(0, 0, cw, ch);
+  const {glow}=shotInk(g);
+  glow(cw*.14,ch*.20,Math.min(cw,ch)*.74,'#374a933e');
+  glow(cw*.83,ch*.65,Math.min(cw,ch)*.62,'#662e711f');
   if (!cutStars) { const r = mulberry32(77); cutStars = Array.from({ length: 420 }, () => [r(), r(), r() * 1.4 + 0.3, 0.3 + r() * 0.7]); }
   for (const [x, y, s, a] of cutStars) { g.fillStyle = `rgba(230,236,255,${a})`; g.fillRect(x * cw, y * ch, s, s); }
 }
@@ -308,6 +312,18 @@ function cutHall(g, S, level, a) {
   if (level >= 2) { sky.addColorStop(0, '#12030a'); sky.addColorStop(0.55, '#5a0e0e'); sky.addColorStop(1, '#1a0606'); }
   else { sky.addColorStop(0, '#070a1c'); sky.addColorStop(0.6, '#2c1f45'); sky.addColorStop(1, '#120c18'); }
   g.fillStyle = sky; g.fillRect(0, 0, cw, ch);
+  // Backlit arches, one hanging standard for each ruler.
+  const {glow,grad,oval}=shotInk(g);
+  glow(cw*.5,ch*.5,ch*.62,level>=2?'#ff4a1177':'#fb935391');
+  for(let i=0;i<7;i++){
+    const w=cw/7,x=w*(i+.5);
+    g.fillStyle=grad(0,ch*.11,0,ch*.65,'#141328','#ffc87566','#4c2135');
+    g.beginPath();g.moveTo(x-w*.42,ch*.71);g.lineTo(x-w*.42,ch*.26);
+    g.quadraticCurveTo(x-w*.4,ch*.21,x,ch*.12);g.quadraticCurveTo(x+w*.4,ch*.21,x+w*.42,ch*.26);
+    g.lineTo(x+w*.42,ch*.71);g.fill();
+    g.strokeStyle='#eeb77391';g.lineWidth=1.4;g.stroke();
+    g.fillStyle='#080b19';g.fillRect(x-w*.5,ch*.27,w*.06,ch*.44);
+  }
   // a castle in silhouette
   const base = ch * 0.78;
   g.fillStyle = level >= 2 ? '#1a0505' : '#0b0912';
@@ -318,15 +334,26 @@ function cutHall(g, S, level, a) {
   // banners, one per king, hanging behind them
   const n = S.rivals.length;
   S.rivals.forEach((r, k) => {
-    const x = cw * (k + 0.5) / n, w = Math.min(46, cw / n * 0.42), top = ch * 0.12, hh = ch * 0.34;
+    const x = cw * (k + 0.5) / n, w = Math.min(46, cw / n * 0.42), top = ch * 0.16, hh = ch * (0.22 + 0.065 * Math.abs(2*x/cw-1));
     g.fillStyle = '#2a2018'; g.fillRect(x - w * 0.62, top - 4, w * 1.24, 4);
     g.fillStyle = r.hex; g.beginPath(); g.moveTo(x - w / 2, top); g.lineTo(x + w / 2, top); g.lineTo(x + w / 2, top + hh); g.lineTo(x, top + hh - w * 0.4); g.lineTo(x - w / 2, top + hh); g.closePath(); g.fill();
     g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(x + w * 0.2, top, w * 0.3, hh - w * 0.2);
     g.fillStyle = '#e8b830'; g.beginPath(); g.arc(x, top + hh * 0.35, w * 0.18, 0, Math.PI * 2); g.fill();
   });
+  for(const x of [cw*.08,cw*.92]){
+    const y=ch*.46;
+    glow(x,y,ch*.24,'#ff923677');oval(x,y,4,9+Math.sin(8*CUT.t+x)*2,'#fff1b4');
+  }
   // embers rising (the second time)
   if (level >= 2) { const r = mulberry32(S.seed); for (let k = 0; k < 70; k++) { const x = r() * cw, sp = 20 + r() * 50, y = ch - ((CUT.t * sp + r() * ch) % ch); g.fillStyle = `rgba(255,${120 + (r() * 80 | 0)},40,${0.4 + r() * 0.5})`; g.fillRect(x, y, 2, 2); } }
   g.fillStyle = level >= 2 ? '#140404' : '#0a0810'; g.fillRect(0, ch * 0.9, cw, ch * 0.1);   // the floor
+  g.fillStyle=grad(0,ch*.54,0,ch,'#120f1b00','#271b29','#09070f');
+  g.fillRect(0,ch*.54,cw,ch*.46);
+  for(let k=0;k<4;k++){
+    const y=ch*(.91-.09*k);
+    g.fillStyle='#daa96257';g.fillRect(0,y,cw,1.2);
+    g.fillStyle='#05051277';g.fillRect(0,y+1,cw,ch*.018);
+  }
   cutFade(g, 1 - a);
 }
 // the kings in a row; t: time since they appeared
@@ -344,6 +371,8 @@ function cutKings(g, S, level, t) {
     const glint = sw >= 1 ? Math.max(0, 1 - Math.abs((t - t0 - 1.25) * 3)) + (one && pt >= 1 ? 0.6 : 0) : 0;
     const push = one ? 1 + 0.35 * cE(c01((t - t0 - 1.6) / 1.4)) : 1;    // the last king comes toward you as he points
     g.save(); g.translate(x, y); g.scale(push, push); g.translate(-x, -y);
+    if(!one)g.globalAlpha=Math.max(.60,1-P.back*.095);
+    g.fillStyle='#06051099';g.beginPath();g.ellipse(x,y,h*.36,h*.054,0,0,Math.PI*2);g.fill();
     cutKing(g, x, y, h, r.hex, { sw, pt, armor, glint });
     g.restore();
     if (!one && rows === 1) { g.font = `700 ${Math.max(9, Math.min(14, h * 0.11))}px ${CUT_SERIF}`; g.textAlign = 'center'; g.fillStyle = '#e8d9a8'; g.fillText(r.short.toUpperCase(), x, y + Math.max(11, h * 0.12)); }
@@ -389,6 +418,15 @@ function cutAlienShip(g, x, y, s, t, ang = Math.PI, { shadow = 0, fire = 0 } = {
   g.fillStyle = sp; g.beginPath(); g.moveTo(-40, 0); g.lineTo(-20, -3.5); g.lineTo(40, -4.5); g.lineTo(46, 0); g.lineTo(40, 4.5); g.lineTo(-20, 3.5); g.closePath(); g.fill();
   g.fillStyle = '#20262d'; g.beginPath(); g.ellipse(14, 0, 7, 3.2, 0, 0, Math.PI * 2); g.fill();
   g.fillStyle = 'rgba(120,255,170,0.85)'; g.beginPath(); g.ellipse(12.5, -0.6, 4, 1.5, 0, 0, Math.PI * 2); g.fill();   // its lit windows
+  // Repeated Arbiter enamel and gold inlay on the herald's wings.
+  const ink=shotInk(g);
+  for(const side of [-1,1]){
+    g.save();g.scale(1,side);
+    ink.path('M-12 9 L18 30 L8 10Z','#152542','#f0c586',.75);
+    ink.path('M-7 10 L14 25 L7 12Z',null,'#7bddff',.65);
+    ink.oval(6,16,1.1,1.1,'#adf1ff');
+    g.restore();
+  }
   // rows of small windows, running lights blinking on the wingtips
   g.fillStyle = '#7dffaa'; g.shadowColor = '#4dff8a'; g.shadowBlur = 4;
   for (let k = 0; k < 7; k++) { g.fillRect(-26 + k * 8, -6.5, 2, 1); g.fillRect(-26 + k * 8, 5.5, 2, 1); }
@@ -438,37 +476,91 @@ function cutDreadnought(g, x, y, s, t, ch0 = 0, ang = Math.PI) {
   g.fillStyle = gl; g.beginPath(); g.arc(-52, 0, r * 2.4, 0, Math.PI * 2); g.fill();
   g.restore();
 }
-// an alien officer, from the waist up, facing right; walk: bobbing as it walks; talk: its mouth moving
-function cutAlien(g, x, y, h, walk = 0, talk = 0) {
-  g.save(); g.translate(x, y + Math.abs(Math.sin(walk * Math.PI * 4)) * -h * 0.02); g.scale(h / 100, h / 100);
-  // uniform: shoulders with pads, lit from the galaxy on its right
-  const un = g.createLinearGradient(-30, 0, 30, 0); un.addColorStop(0, '#0d1014'); un.addColorStop(0.7, '#262d36'); un.addColorStop(1, '#3d4753');
-  g.fillStyle = un; g.beginPath(); g.moveTo(-30, 2); g.lineTo(-27, -40); g.quadraticCurveTo(-20, -54, 0, -56); g.quadraticCurveTo(20, -54, 27, -40); g.lineTo(30, 2); g.closePath(); g.fill();
-  g.fillStyle = '#2e3742'; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(sx * 22, -46, 10, 5, sx * 0.3, 0, Math.PI * 2); g.fill(); }
-  g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-14, -30); g.quadraticCurveTo(-10, -12, -14, 2); g.moveTo(12, -30); g.quadraticCurveTo(9, -14, 13, 2); g.stroke();   // folds
-  g.fillStyle = '#3b8f5a'; g.fillRect(-16, -53, 32, 3.5);                                         // collar
-  g.fillStyle = '#c9a43a'; for (let k = 0; k < 3; k++) g.fillRect(9, -38 + k * 5, 9, 2);         // rank stripes
-  g.fillStyle = '#9b1d2a'; g.beginPath(); g.arc(-12, -36, 3, 0, Math.PI * 2); g.fill();            // a medal
-  // neck and head: green skin, lit on the right, a shadow under the jaw
-  const sk = g.createLinearGradient(-20, 0, 24, 0); sk.addColorStop(0, '#2f5e3e'); sk.addColorStop(0.55, '#6db27d'); sk.addColorStop(1, '#9fe0ad');
-  g.fillStyle = sk; g.fillRect(-4.5, -66, 9, 14);
-  g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(-4.5, -66, 9, 4);
-  g.fillStyle = sk; g.beginPath(); g.moveTo(-14, -78); g.quadraticCurveTo(-22, -112, 4, -114); g.quadraticCurveTo(28, -112, 24, -82); g.quadraticCurveTo(18, -64, 5, -63); g.quadraticCurveTo(-8, -64, -14, -78); g.fill();
-  g.strokeStyle = 'rgba(30,60,40,0.5)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-6, -106); g.quadraticCurveTo(4, -110, 14, -106); g.stroke();   // brow ridge
-  // the big black eyes with a gleam of the galaxy in them
-  g.fillStyle = '#050706';
-  g.beginPath(); g.ellipse(-3, -88, 6, 10, -0.5, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(14, -88, 5, 9.5, 0.45, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(255,230,200,0.85)'; g.beginPath(); g.arc(-1, -93, 1.4, 0, Math.PI * 2); g.arc(16, -93, 1.2, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(150,120,255,0.5)'; g.beginPath(); g.arc(-4, -85, 0.9, 0, Math.PI * 2); g.arc(13, -85, 0.8, 0, Math.PI * 2); g.fill();
-  g.fillStyle = 'rgba(20,40,25,0.6)'; g.fillRect(4, -78, 1.2, 2); g.fillRect(7, -78, 1.2, 2);       // nostrils
-  g.strokeStyle = '#244a31'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(1, -71); g.quadraticCurveTo(6, -70 + talk * 2.5, 11, -71); g.stroke();   // mouth
+// Vector details shared by the close shots. Only literal paths are cached, never moving coordinates.
+const shotPaths = new Map();
+function shotInk(g) {
+  const paint = (shape, fill, line, width) => {
+    if (fill) { g.fillStyle = fill; g.fill(shape); }
+    if (line) { g.lineWidth = width; g.strokeStyle = line; g.stroke(shape); }
+  };
+  const path = (d, fill, line, width = 0.5) => {
+    let shape = shotPaths.get(d);
+    if (!shape) { shape = new Path2D(d); shotPaths.set(d,shape); }
+    paint(shape,fill,line,width);
+  };
+  const oval = (x,y,w,h,fill,a=0,line=null,width=0.5) => {
+    g.beginPath(); g.ellipse(x,y,w,h,a,0,Math.PI*2);
+    if (fill) { g.fillStyle=fill; g.fill(); }
+    if (line) { g.strokeStyle=line; g.lineWidth=width; g.stroke(); }
+  };
+  const grad = (x,y,u,v,...colors) => {
+    const gr=g.createLinearGradient(x,y,u,v);
+    colors.forEach((c,i)=>gr.addColorStop(i/(colors.length-1),c));
+    return gr;
+  };
+  const glow = (x,y,r,c) => {
+    const light=g.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,c); light.addColorStop(1,c.slice(0,7)+'00');
+    g.fillStyle=light; g.fillRect(x-r,y-r,2*r,2*r);
+  };
+  return {path,oval,grad,glow};
+}
+// The Arbiter. Cool reflected light on the skull and staff, a fused crown and a mechanical throat.
+function cutAlien(g,x,y,h,walk=0,talk=0) {
+  const {path:p,oval:o,grad,glow}=shotInk(g);
+  g.save();g.translate(x,y+Math.sin(walk*Math.PI*4)*h*.012);g.scale(h/105,h/105);
+  const blue='#80e4ff', gold='#d7ad66', steel=grad(-18,0,18,0,'#1b2b43','#a8b8bd','#192234','#bed6ea');
+  const robe=grad(-37,-40,31,-18,'#72a4ba','#182840','#090e1d','#223854','#0a1021');
+  glow(6,-74,53,'#288cdc66');
+  for(const r of [27,28.5])o(3,-81,r,r,null,0,'#86deff78',.25);
+  g.save();g.translate(3,-81);g.rotate(CUT.t*.07);
+  for(let i=0;i<48;i++){g.rotate(Math.PI/24);g.fillStyle=i%4?'#82d6ff99':gold;g.fillRect(-.22,-28,.44,i%4?1:2.4);}
   g.restore();
+  // Long neck with exposed conduits.
+  p('M-7 -76 L9 -76 L7 -45 L-8 -43Z',steel);
+  for(let i=-5;i<=5;i+=2){g.fillStyle=i===3?blue:'#081324';g.fillRect(i,-68,.85,23);}
+  p('M-52 120 L-32 -41 Q-32 -48 -11 -52 L-15 -60 L0 -47 L17 -61 L12 -52 Q29 -48 31 -41 L52 120Z',robe,'#9dbed1');
+  for(const s of [-1,1]){
+    g.save();g.scale(s,1);
+    p('M1 120 L1 -42 L16 -58 L12 -50 L24 -46 L12 -39 L7 120Z','#101e32',gold,.42);
+    p('M2 120 L3 -41 L13 -52 L8 -40 L6 120',null,blue,.55);
+    p('M10 -46 L33 -51 L31 -38 L19 -31 L12 -38Z',grad(20,-51,24,-32,'#859bad','#182a42','#060f21'),gold,.52);
+    p('M13 -44 L31 -48 L20 -36Z',null,blue,.38);
+    p('M17 -30 L26 -35 L42 120 M14 -29 L19 120',null,'#446b86',.45);
+    g.restore();
+  }
+  p('M0 -45 L4 -37 L0 -29 L-4 -37Z','#113763',gold,.6);
+  glow(0,-37,10,'#4cdcffbf');o(0,-37,1.2,3,'#dbffff');
+  g.save();g.translate(0,.5*Math.sin(CUT.t*2));
+  p('M-16 -85 C-22 -115 17 -119 21 -96 Q24 -83 15 -73 L10 -65 Q7 -62 3 -65 L-10 -75Z',
+    grad(-16,-79,20,-90,'#33445f','#77869b','#bfcbd4','#eef4f3'),'#b6dfef');
+  p('M-15 -82 Q-23 -104 -3 -110 L-9 -100 L-8 -86 L-3 -74 L-10 -76Z',steel,'#1a273d');
+  p('M-15 -88 L-14 -98 L-6 -106 M-10 -82 L-4 -73',null,blue,.55);
+  p('M-9 -100 Q2 -114 18 -100 L16 -98 Q4 -107 -6 -96Z',steel,gold,.4);
+  p('M-5 -98 Q3 -105 15 -100',null,blue,.48);
+  o(-12,-86,3,5,'#162035',-.23,gold);o(-12,-86,1.2,2.6,blue,-.23);
+  for(const [ex,ang,w] of [[1,.43,8.3],[16,-.58,5.3]]){
+    g.save();g.translate(ex,-83);g.rotate(ang);
+    g.scale(w/8,1-.93*Math.pow(Math.max(0,Math.cos(CUT.t*1.45)),180));
+    p('M-9 -1 Q-1 -12 8 1 Q-1 10 -9 -1Z',grad(0,-6,0,5,'#274062','#020512','#081323'),'#43556a',.8);
+    p('M-6 -1 Q-2 -6 3 -2 Q-2 -3 -6 -1','#b5d9e7');
+    o(2,-2,1.2,.65,'#fff');o(-3,2,.55,.4,blue);g.restore();
+  }
+  p('M-4 -76 L4 -70 L5 -67 M15 -77 L12 -72',null,'#4c617b',.5);
+  o(9,-69,2.6,.25+.65*talk,'#223044');
+  g.restore();
+  // Staff of office in the near hand.
+  g.save();g.translate(-31,0);g.rotate(-.04);
+  p('M-1 120 L-1 -66 L-6 -79 L0 -71 L6 -79 L1 -66 L1 120Z',steel,gold,.6);
+  p('M0 120 V-69 M0 -73 L-5 -82 L0 -91 L5 -82Z',null,blue,.6);
+  glow(0,-82,12,'#51cfffaa');o(0,-82,1.7,4,'#e0ffff');
+  for(let i=0;i<4;i++)o(0,-23+i*1.9,3.2,1.05,steel,.1);
+  g.restore();g.restore();
 }
 // your own arm and hand, reaching in from the bottom right corner of the screen and pointing at (tx, ty); u: 0 out of
 // sight … 1 in place
 function cutHand(g, u, tx = cw / 2, ty = ch * 0.42) {
-  const s = Math.min(cw, ch) / 230, wx = cw * 0.74, wy = ch * 0.76, a = Math.atan2(ty - wy, tx - wx);
+  const s = Math.min(Math.min(cw, ch) / 230, Math.hypot(tx-cw*.74,ty-ch*.76)/154), wx = cw * 0.74, wy = ch * 0.76, a = Math.atan2(ty - wy, tx - wx);
   const back = (1 - cE(u)) * Math.hypot(cw, ch) * 0.6;
   g.save(); g.translate(wx - Math.cos(a) * back, wy - Math.sin(a) * back); g.rotate(a); g.scale(s, s);
   // the sleeve, running back off the corner of the screen, with folds
@@ -477,26 +569,40 @@ function cutHand(g, u, tx = cw / 2, ty = ch * 0.42) {
   g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 2;
   g.beginPath(); for (const xx of [-90, -170, -260, -360]) { g.moveTo(xx, -34 - xx * 0.03); g.quadraticCurveTo(xx - 20, 0, xx + 6, 36 - xx * 0.04); } g.stroke();
   g.strokeStyle = 'rgba(160,180,200,0.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-30, -30); g.lineTo(-900, -69); g.stroke();   // light along its top
-  g.fillStyle = '#3b8f5a'; g.beginPath(); g.moveTo(-34, -32); g.lineTo(-20, -31); g.lineTo(-20, 33); g.lineTo(-34, 34); g.closePath(); g.fill();   // the cuff
+  g.fillStyle = '#75dfff'; g.beginPath(); g.moveTo(-34, -32); g.lineTo(-20, -31); g.lineTo(-20, 33); g.lineTo(-34, 34); g.closePath(); g.fill();   // the cuff
+  g.fillStyle='#ddb975'; g.fillRect(-40,-32,3,65);
+  g.fillStyle='#72e9ff'; g.fillRect(-900,-18,860,2); g.fillRect(-900,20,860,2);
   // the hand: palm and back of the hand, curled fingers, thumb, one long finger pointing
-  const sk = g.createLinearGradient(0, -30, 0, 30); sk.addColorStop(0, '#a6e4b3'); sk.addColorStop(0.45, '#6aae7b'); sk.addColorStop(1, '#2d5a3b');
+  const sk = g.createLinearGradient(0, -30, 0, 30); sk.addColorStop(0, '#dce9f6'); sk.addColorStop(0.45, '#8796ae'); sk.addColorStop(1, '#313d56');
   g.fillStyle = sk;
   g.beginPath(); g.moveTo(-22, -26); g.quadraticCurveTo(10, -32, 34, -18); g.quadraticCurveTo(44, -6, 40, 10); g.quadraticCurveTo(26, 30, -22, 28); g.closePath(); g.fill();
   for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(34 - k * 3, 2 + k * 9, 12, 6.5, 0.35, 0, Math.PI * 2); g.fill(); }   // curled fingers
-  g.strokeStyle = 'rgba(25,50,32,0.6)'; g.lineWidth = 1.2;
+  g.strokeStyle = 'rgba(24,39,66,0.6)'; g.lineWidth = 1.2;
   for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(34 - k * 3, 2 + k * 9, 6.5, 0.4, 2.4); g.stroke(); }
   g.fillStyle = sk; g.beginPath(); g.moveTo(-4, -24); g.quadraticCurveTo(18, -40, 34, -34); g.quadraticCurveTo(38, -28, 30, -24); g.quadraticCurveTo(14, -20, 2, -14); g.closePath(); g.fill();   // thumb
   // the pointing finger, three joints and a dark nail
-  const fg = g.createLinearGradient(0, -20, 0, -6); fg.addColorStop(0, '#b4ecc0'); fg.addColorStop(1, '#4f8f60');
+  const fg = g.createLinearGradient(0, -20, 0, -6); fg.addColorStop(0, '#e6f3ff'); fg.addColorStop(1, '#5a6d88');
   g.fillStyle = fg; g.beginPath(); g.moveTo(30, -21); g.quadraticCurveTo(80, -24, 128, -18); g.quadraticCurveTo(136, -14, 128, -9); g.quadraticCurveTo(80, -6, 32, -6); g.closePath(); g.fill();
-  g.strokeStyle = 'rgba(25,50,32,0.55)'; g.lineWidth = 1; g.beginPath(); for (const xx of [60, 95]) { g.moveTo(xx, -21); g.quadraticCurveTo(xx + 2, -14, xx, -7); } g.stroke();
-  g.fillStyle = '#2a3a30'; g.beginPath(); g.ellipse(127, -15.5, 5, 3, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(24,39,66,0.55)'; g.lineWidth = 1; g.beginPath(); for (const xx of [60, 95]) { g.moveTo(xx, -21); g.quadraticCurveTo(xx + 2, -14, xx, -7); } g.stroke();
+  g.fillStyle = '#28344b'; g.beginPath(); g.ellipse(127, -15.5, 5, 3, 0, 0, Math.PI * 2); g.fill();
   g.strokeStyle = 'rgba(200,190,255,0.35)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(34, -21); g.quadraticCurveTo(80, -24, 126, -19); g.stroke();   // the galaxy's light on it
   g.restore();
 }
 // the galaxy: a spiral of stars, drawn once into a picture of its own
 // the galaxy: the game's own galaxy (the one you can zoom out to), made from the map's seed (owner, 2026-11-30)
-function cutGalaxy() { return GAL.cutImage(); }
+function cutGalaxy() {
+  // Feather the corners once per shot so the square star map blends into the sky.
+  const S=CUT.S;
+  if (S.starDisk) return S.starDisk;
+  const src=GAL.cutImage(), c=document.createElement('canvas'), r=src.width/2;
+  c.width=c.height=src.width;
+  const g=c.getContext('2d');
+  g.drawImage(src,0,0);g.globalCompositeOperation='destination-in';
+  const edge=g.createRadialGradient(r,r,r*.78,r,r,r);
+  edge.addColorStop(0,'black');edge.addColorStop(1,'transparent');
+  g.fillStyle=edge;g.fillRect(0,0,c.width,c.height);
+  return S.starDisk=c;
+}
 // the inside of the spaceship's window: a metal frame round the glass, faint reflections on it, a console with screens
 function cutCockpit(g, a) {
   g.save(); g.globalAlpha = c01(a);
@@ -509,12 +615,24 @@ function cutCockpit(g, a) {
   g.fillStyle = rf; g.fillRect(0, 0, cw, ch);
   g.strokeStyle = 'rgba(255,255,255,0.05)'; g.lineWidth = cw * 0.05; g.beginPath(); g.moveTo(cw * 0.15, bot); g.lineTo(cw * 0.55, m); g.stroke();
   g.restore();
+  // The ship's navigation instrument registers on the galaxy as the camera pulls back.
+  const {oval,glow}=shotInk(g), R=Math.min(cw,ch)*.226;
+  g.save(); g.beginPath(); win(); g.clip();
+  g.translate(cw/2,ch*.42);g.rotate(CUT.t*.025);
+  for(const radius of [R,R*1.07])oval(0,0,radius,radius,null,0,'#80dfff80',.8);
+  for(let i=0;i<72;i++){
+    g.rotate(Math.PI/36);g.fillStyle=i%6?'#75cbff88':'#ffdfa8';
+    g.fillRect(-.8,R*1.07,1.6,i%6?2:6);
+  }
+  g.restore();
   // the frame: brushed metal, a highlight on its inner edge, rivets
   const fr = g.createLinearGradient(0, 0, 0, ch); fr.addColorStop(0, '#2a313b'); fr.addColorStop(0.5, '#171b21'); fr.addColorStop(1, '#0d1014');
   g.fillStyle = fr; g.beginPath(); g.rect(0, 0, cw, ch); win(); g.fill('evenodd');
   g.strokeStyle = 'rgba(150,170,195,0.35)'; g.lineWidth = 2; g.beginPath(); win(); g.stroke();
   g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 6; g.beginPath(); g.moveTo(cw / 2, 0); g.lineTo(cw / 2, m); g.stroke();
   g.fillStyle = '#3a434f'; for (let k = 0; k < 9; k++) { g.beginPath(); g.arc(m / 2, m + k * (bot - m) / 8, 2, 0, Math.PI * 2); g.arc(cw - m / 2, m + k * (bot - m) / 8, 2, 0, Math.PI * 2); g.fill(); }
+  g.beginPath(); win(); g.strokeStyle='#83d7ff75'; g.lineWidth=1.6; g.stroke();
+  glow(cw*.8,bot,m*3,'#4cafff32');
   // the console, lit faintly by the galaxy, with screens and buttons
   const cg = g.createLinearGradient(0, ch * 0.7, 0, ch); cg.addColorStop(0, '#2c3440'); cg.addColorStop(0.15, '#1a1f26'); cg.addColorStop(1, '#07090b');
   g.fillStyle = cg; g.beginPath(); g.moveTo(0, ch * 0.74); g.quadraticCurveTo(cw / 2, ch * 0.7, cw, ch * 0.74); g.lineTo(cw, ch); g.lineTo(0, ch); g.closePath(); g.fill();
@@ -803,15 +921,15 @@ const CUT_SCENES = {
     { d: 6, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 7 * Math.pow(1.1 / 7, cE(e)), [fx, fy] = GAL.solFrac(), k = 1 - cE(e); g.drawImage(G, cw / 2 - s / 2 - fx * s * k, cLerp(ch / 2, ch * 0.42, cE(e)) - s / 2 - fy * s * k, s, s); } },
     { d: 2, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, e); } },
     { d: 3, cover: true, draw: (g, e, t) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1);
-        cutAlien(g, cLerp(-cw * 0.3, cw * 0.24, cE(e)), ch * 0.95, Math.min(ch * 0.55, cw * 0.8), t / 3); } },
+        cutAlien(g, cLerp(-cw * 0.3, cw * 0.29, cE(e)), ch * 0.91, Math.min(ch * 0.59, cw * 0.69), t / 3); } },
     { d: 6.5, cover: true, draw: (g, e, t, S) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1);
-        cutAlien(g, cw * 0.24, ch * 0.95, Math.min(ch * 0.55, cw * 0.8), 0, Math.sin(t * 14) > 0 && t < 5 ? 1 : 0);
-        cutText(g, CUT_TEXT.report(S.main.name), cutN(t, 24), { y: 0.12, size: 18, color: '#9effb6', glow: 'rgba(40,255,120,0.7)', font: CUT_MONO }); } },
+        cutAlien(g, cw * 0.29, ch * 0.91, Math.min(ch * 0.59, cw * 0.69), 0, Math.sin(t * 14) > 0 && t < 5 ? 1 : 0);
+        cutText(g, CUT_TEXT.report(S.main.name), cutN(t, 24), { y: 0.12, size: 18, color: '#d2f3ff', glow: 'rgba(40,166,255,0.45)', font: CUT_MONO }); } },
     { d: 4.5, cover: true, draw: (g, e, t) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1);
-        cutAlien(g, cw * 0.24, ch * 0.95, Math.min(ch * 0.55, cw * 0.8));
+        cutAlien(g, cw * 0.29, ch * 0.91, Math.min(ch * 0.59, cw * 0.69));
         cutHand(g, c01(t / 1.6));
         if (t > 1.9) cutText(g, CUT_TEXT.destroy, cutN(t - 1.9, 9), { y: 0.14, size: 34, color: '#ffdddd', glow: 'rgba(255,0,0,0.9)', caps: true }); } },
-    { d: 2, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1); cutAlien(g, cw * 0.24, ch * 0.95, Math.min(ch * 0.55, cw * 0.8)); cutHand(g, 1); cutFade(g, e); } },
+    { d: 2, cover: true, draw: (g, e) => { cutSky(g); const G = cutGalaxy(), s = Math.min(cw, ch) * 1.1; g.drawImage(G, cw / 2 - s / 2, ch * 0.42 - s / 2, s, s); cutCockpit(g, 1); cutAlien(g, cw * 0.29, ch * 0.91, Math.min(ch * 0.59, cw * 0.69)); cutHand(g, 1); cutFade(g, e); } },
     { d: 5, cover: true, draw: g => cutFade(g, 1) },
     { d: 4.5, cam: e => cutCam(cutPlanet(1.05), cutPlanet(1.7), cE(e) * 0.6), draw: (g, e) => cutFade(g, 1 - c01(e * 2.5)) },
     { d: 3, cam: e => cutCam(cutPlanet(1.05), cutPlanet(1.7), 0.6 + 0.4 * cE(e)),
@@ -952,15 +1070,19 @@ function colonyWide(S) {
 // a rocket on the overlay: nose along ang (screen radians), its flame behind
 function cutRocket(g, x, y, ang, s, fire) {
   g.save(); g.translate(x, y); g.rotate(ang + Math.PI / 2); g.scale(s, s);
+  const {grad,glow,oval}=shotInk(g);
   if (fire > 0) {
-    const fl = 10 + 8 * fire + Math.random() * 4;
+    glow(0,9,17,'#ff9a30ba');
+    const fl = 10 + 8 * fire + Math.sin(CUT.t*44)*2;
     const gr = g.createLinearGradient(0, 6, 0, 6 + fl); gr.addColorStop(0, 'rgba(255,250,220,0.95)'); gr.addColorStop(0.4, 'rgba(255,170,60,0.85)'); gr.addColorStop(1, 'rgba(255,80,20,0)');
     g.fillStyle = gr; g.beginPath(); g.moveTo(-3, 6); g.quadraticCurveTo(0, 6 + fl * 1.2, 3, 6); g.closePath(); g.fill();
   }
-  g.fillStyle = '#e9edf2'; g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(4.2, -6, 3.6, 6); g.lineTo(-3.6, 6); g.quadraticCurveTo(-4.2, -6, 0, -12); g.fill();
+  g.fillStyle = grad(-4,0,4,0,'#8292ae','#ffffff','#b2bdd0','#405771'); g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(4.2, -6, 3.6, 6); g.lineTo(-3.6, 6); g.quadraticCurveTo(-4.2, -6, 0, -12); g.fill();
   g.fillStyle = '#c0392b'; g.beginPath(); g.moveTo(0, -12); g.quadraticCurveTo(2.6, -9, 2.9, -7); g.lineTo(-2.9, -7); g.quadraticCurveTo(-2.6, -9, 0, -12); g.fill();
   g.fillStyle = '#5c6b7a'; g.beginPath(); g.moveTo(3.6, 2); g.lineTo(6.5, 7.5); g.lineTo(3.4, 6); g.closePath(); g.fill(); g.beginPath(); g.moveTo(-3.6, 2); g.lineTo(-6.5, 7.5); g.lineTo(-3.4, 6); g.closePath(); g.fill();
-  g.fillStyle = '#7fc8ff'; g.beginPath(); g.arc(0, -3.5, 1.4, 0, Math.PI * 2); g.fill();
+  oval(0,-3.5,1.6,1.6,'#155690',0,'#393644',.4);
+  oval(-.45,-4,.72,.6,'#adfaff');
+  g.fillStyle='#365170';g.fillRect(-3.5,1,7,.88);g.fillRect(-3.5,4,7,.55);
   g.restore();
 }
 // the music: Shower, from the lift-off (with the music on)
@@ -1154,6 +1276,93 @@ function cutBeamDown(g, x, y, w, a, t) {
 }
 // a Vel'Shari standing side on, facing left: feet at (x, y), h tall to the top of its crest. talk: its skin ripples
 // with colour (how they speak); u: 0 … 1 as it forms in the beam
+// Camera close-up only. The small map envoy keeps its inexpensive sprite.
+function cutEnvoyPortrait(g,x,y,h,t,talk,u=1) {
+  if(u<=0)return;
+  const {path:p,oval:o,grad,glow}=shotInk(g);
+  g.save();g.translate(x,y);g.scale(h/111,h/111);g.globalAlpha=u;
+  const sway=Math.sin(t*1.6), gold=grad(0,-59,0,-30,'#ca7932','#ffe8a1','#a85629','#fff2aa');
+  const skin=grad(-8,-55,1,-31,'#c6cfff','#426de5','#6739ac','#241344');
+  o(13,1,54,4,'#110e32aa');
+  // Sweeping train. Each feather carries a shaft and a metallic ocellus.
+  for(let i=0;i<6;i++){
+    g.save();g.translate(31,-40);g.rotate(.13*i-.06+.035*Math.sin(t*1.6+i*.63));g.scale(1-i*.043,1);
+    const col=['#56ede9','#837afa','#dd519f','#ff9950','#4edacb','#c563ea'][i];
+    p('M0 0 Q32 -17 56 6 Q34 -3 0 3Z',grad(0,-7,0,4,col,'#372575','#141033'),col,.35);
+    p('M0 1 Q31 -10 54 5',null,'#ffdb89',.37);
+    for(let j=0;j<6;j++){
+      g.save();g.translate(13+5*j,-2.9-1.15*Math.sin(j*.63));g.rotate((j-3)*.065);
+      p('M-2 -3 L1 0 L-1 3',null,col,.32);g.restore();
+    }
+    o(52,3.5,5,2.8,col,.55);o(52.5,3.8,3.6,2.2,'#ffc95c',.55);
+    o(53,4,2.6,1.55,'#19154c',.55);o(54,4,1,.8,'#7dffff');
+    g.restore();
+  }
+  for(const i of [0,1,2,3]){
+    const far=i<2;
+    g.save();g.translate((i%2?27:1)+(far?4:-3),-36);g.transform(1,0,(far?.14:-.1),1,0,0);
+    p('M-4 -1 Q-4 7 -6 13 L1 26 L-2 35 L-8 37 L0 37 L4 25 L-2 13 L4 1Z',far?'#281547':skin,'#100f30',.6);
+    p('M-4 12 L2 25 L0 33 M-6 36 L-10 38 M-3 36 L-5 38',null,far?'#83709b':'#ffd689',.64);
+    o(-4,13,2,1.6,gold);o(2.4,25,1.8,1,gold);g.restore();
+  }
+  // S-shaped neck and the curved back are one continuous outline.
+  const body='M-24 -88 Q-10 -77 -13 -61 C-17 -36 -5 -29 23 -31 Q46 -32 37 -43 Q33 -50 11 -48 C-12 -45 8 -76 -13 -87 L-16 -92Z';
+  p(body,skin,'#100d34',1.2);
+  g.save();g.clip(shotPaths.get(body));
+  p('M-20 -89 Q-4 -63 -7 -56 Q-11 -38 9 -39 L10 -90Z',grad(-13,-67,0,-69,'#3b1987','#8092ef','#20bbd4'));
+  glow(14,-42,22,'#36e9ffad');
+  for(let j=0;j<3;j++)for(let i=0;i<17;i++){
+    const pulse=Math.pow(.5+.5*Math.sin(t*5-i*.39-j*.52),4)*talk;
+    o(-7+i*2.7,-43+j*3+Math.sin(i*.6+j*.3)*2,.55+pulse,1+pulse,pulse>.55?'#fff6af':pulse>.22?'#61fff9':'#f8d5ff66',.65);
+  }
+  g.restore();
+  p('M-12 -74 Q-10 -79 -19 -87 M-5 -55 C-2 -46 0 -46 13 -48 Q33 -50 37 -43',null,'#a3ffff',.82);
+  for(let k=0;k<10;k++){
+    g.save();g.translate(-12.6+3*Math.sin(k*.74),-79+k*3.6);g.rotate(.3*Math.sin(k*.7));
+    o(0,0,2.9,1.05,k%3===1&&talk?'#83fffb':'#ffe2a1',-.45);g.restore();
+  }
+  p('M-12 -56 Q-6 -44 7 -44 L14 -32 M23 -48 L19 -32',null,gold,1.9);
+  p('M-12 -54 Q0 -32 30 -33',null,gold,.64);
+  for(let i=0;i<2;i++){
+    g.save();g.translate(-7,-55);g.rotate(i?-.9:.14+talk*(.22+.09*sway));
+    p('M1 -2 Q-6 -3 -15 3 L-25 -4 L-27 -3 L-16 6 Q-9 6 1 1Z',skin,'#33205e',.68);
+    p('M-26 -3 L-28 -7 L-27 -9 M-26 -3 L-31 -6 L-31 -8 M-26 -3 L-32 -3',null,'#ffdda0',.86);
+    o(-15,4,2,1.3,gold);o(-23,-1,1,2.4,gold,-.87);g.restore();
+  }
+  p('M-7 -47 L-2 -41 L-6 -32 L-11 -41Z','#25cadf','#ffdc88',1);
+  glow(-6,-41,12,'#52ffffcd');p('M-7 -45 L-6 -36 L-9 -41Z','#fff');
+  g.save();g.translate(-20,-87+sway*.5);g.rotate(.03*sway);
+  for(let i=0;i<7;i++){
+    g.save();g.rotate(i*.117-.48+.024*Math.sin(t*2+i));g.scale(1-i*.064,1);
+    p('M1 -4 Q21 -18 40 -3 Q20 -11 3 1Z',grad(0,0,35,-8,'#542578',i%2?'#f24740':'#b62e4d','#ffb435'));
+    p('M4 -3 Q24 -15 40 -3',null,'#ffdc73',.45);g.restore();
+  }
+  p('M-9 0 Q-1 -16 16 -4 L6 -2 L12 4 L0 8 L-10 4Z',grad(0,-8,0,7,'#cdd8ff','#6447ac','#12123c'),'#18102d');
+  p('M-7 1 L-14 2 L-17 7 L-6 5Z','#ad6933');
+  p('M-7 -2 Q-24 -1 -20 11 Q-17 4 -6 4Z',grad(-14,-2,-12,8,'#fffad9','#ffcb73','#4a2936'),'#392339');
+  p('M-9 0 Q-3 -4 10 -4 L0 2 L-7 4Z','#151034');
+  o(-3,0,2.45,2.4,'#ff9e22');o(-3.6,0,1.4,1.8,'#190729');o(-4,-1,.72,.72,'white');
+  p('M-8 -1 L4 -6 L12 -5 M0 4 L8 1',null,'#fcd586',.65);
+  g.restore();
+  if(u<1){g.globalAlpha=1-u;glow(7,-53,80,'#caffff');g.fillStyle='#c4fcff';g.fillRect(-44,-110*u,130,.85);}
+  g.restore();
+}
+function cutEnvoyLight(g,x,y,h,a) {
+  const {glow,oval:o}=shotInk(g);
+  g.save();g.globalAlpha=a;
+  g.fillStyle='#090822f5';g.fillRect(0,0,cw,ch);
+  glow(x,y-h*.65,h*1.05,'#564593ff');
+  glow(x-h*.17,y-h*.66,h*.56,'#ffb87691');
+  for(const r of [.59,.64])o(x,y,h*r,h*r*.18,'#13183c55',0,'#ffcf7180',1);
+  for(let k=0;k<44;k++){
+    const angle=k*2.39996,r=h*(.49+.2*Math.cos(k*41));
+    const f=(k*.618+CUT.t*.1)%1;
+    g.fillStyle=k%2?'#ffe2a5':'#abffff';
+    g.globalAlpha=Math.sin(f*Math.PI)*.69*a;
+    g.fillRect(x+Math.cos(angle)*r,y-h*f+Math.sin(angle)*h*.1,1.6,2.3);
+  }
+  g.restore();
+}
 function cutVelshari(g, x, y, h, t, talk = 0, u = 1) {
   if (u <= 0) return;
   g.save(); g.translate(x, y); g.scale(h / 105, h / 105);
@@ -1265,59 +1474,117 @@ function cutHiveRock(g, S, x, y, r, t, burn = 1) {
   g.strokeStyle = 'rgba(220,200,170,0.35)'; g.lineWidth = Math.max(1, r * 0.02); g.beginPath(); sh.forEach((k, i) => { const a = i / sh.length * cutTau; if (a > Math.PI * 0.9 && a < Math.PI * 1.75) g.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k * 0.86); }); g.stroke();   // the sunlit rim
   g.restore();
 }
-// a Kraal soldier up close, coming over the crater's rim: broad armoured head-shield edged with spines, a cluster of glossy
-// eyes, huge hooked mandibles opening and closing, acid dripping and smoking where it falls, serrated forelegs raised.
-// (x, y): the bottom middle; h: its height on screen; open: 0 … 1 how wide the mandibles gape
-function cutKraal(g, x, y, h, t, open = 0.5) {
-  g.save(); g.translate(x, y); g.scale(h / 100, h / 100);
-  const chit = (x0, y0, x1, y1) => { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, '#4a3a2c'); gr.addColorStop(0.45, '#1c1511'); gr.addColorStop(0.7, '#2c3a26'); gr.addColorStop(1, '#0a0807'); return gr; };
-  const bob = Math.sin(t * 3) * 1.5;
-  // the body behind: plated segments, spines along the back
-  g.fillStyle = chit(-40, -60, 40, 0); g.beginPath(); g.ellipse(0, -18, 46, 22, 0, Math.PI, cutTau); g.fill();
-  g.fillStyle = '#0d0a08'; for (let k = -4; k <= 4; k++) { g.beginPath(); g.moveTo(k * 10 - 3, -32 + Math.abs(k) * 2); g.lineTo(k * 10 + k * 1.5, -52 + Math.abs(k) * 4); g.lineTo(k * 10 + 3, -32 + Math.abs(k) * 2); g.fill(); }
-  // forelegs: raised scythes with saw teeth, twitching
-  for (const sd of [-1, 1]) {
-    const tw = Math.sin(t * 6 + sd) * 3;
-    g.strokeStyle = '#1a1410'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(sd * 22, -30); g.lineTo(sd * 42, -62 + tw); g.lineTo(sd * 30, -92 + tw); g.stroke();
-    g.strokeStyle = 'rgba(150,160,120,0.35)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(sd * 21, -32); g.lineTo(sd * 40, -63 + tw); g.stroke();
-    g.fillStyle = '#0a0807'; for (let k = 0; k < 6; k++) { const q = k / 6, px = cLerp(sd * 42, sd * 30, q), py = cLerp(-62, -92, q) + tw; g.beginPath(); g.moveTo(px, py); g.lineTo(px - sd * 6, py + 2); g.lineTo(px, py + 4); g.fill(); }
+// A Kraal seen side-on. Three pairs of legs brace against the rim while the head and abdomen move independently.
+function cutKraal(g,x,y,h,t,open) {
+  const {path:p,oval:o,grad,glow}=shotInk(g);
+  g.save();g.translate(x,y);g.scale(h/100,h/100);
+  const rise=cE(c01(t/2.25)), bob=1.3*Math.sin(t*3.5)+30*(1-rise);
+  const dark='#160e18',edge='#ffd387',armor=grad(0,-73,0,-36,'#ffce79','#a75c29','#482422','#160e18','#2c1621');
+  const leg=(base,knee,foot,phase,far)=>{
+    const lift=Math.max(0,Math.sin(t*6+phase))*(1-rise)*17;
+    const fy=-3-lift, fx=foot+lift*.48, hy=-45+bob, ky=-53+7*Math.cos(phase)+bob*.48-lift*.7;
+    const segment=(a,b,c,d,w)=>{
+      const L=Math.hypot(c-a,d-b);
+      g.save();g.translate(a,b);g.rotate(Math.atan2(d-b,c-a));g.scale(L/50,w);
+      p('M-1 0 L6 -3 L24 -2 L21 -5 L31 -2 L49 -1 L52 0 L49 1 L16 2 L5 3Z',far?dark:grad(0,-3,0,2,edge,'#8a4526',dark,'#291722'),'#1b1014',.55);
+      if(!far)p('M4 -2 L19 -1.5 M33 -1 L48 -.8',null,'#ffdf98',.45);
+      g.restore();
+    };
+    segment(base,hy,knee,ky,1.52);segment(knee,ky,fx,fy,.94);
+    o(knee,ky,3.2,3.4,far?dark:'#422020',0,far?dark:edge,.52);
+    g.save();g.translate(fx,fy);p('M1 -2 L-2 3 L-12 4 L-6 1 L-7 -2 L-3 0Z',dark);g.restore();
+  };
+  leg(-23,-46,-58,0,true);leg(-6,1,13,2,true);leg(4,40,64,4,true);
+  g.save();g.translate(0,bob);
+  // Flexible waist, then overlapping shields and a venom sac.
+  p('M-9 -54 Q13 -43 34 -56 L29 -39 L-7 -43Z',dark);
+  g.save();g.translate(13,-47);g.rotate(.06*Math.sin(t*2.5)-.11);g.translate(-13,47);
+  o(46,-48,38,16,armor);
+  for(let k=4;k>=0;k--){
+    g.save();g.translate(21+k*12,-49+Math.pow(k-2,2)*1.1);g.scale(1,1.15-.093*(k-2)**2);
+    p('M-4 -13 L-7 -31 L6 -14Z',grad(-6,-20,3,-19,'#a85823',dark),'#ed9e51',.5);
+    p('M-10 -3 Q-9 -19 5 -18 Q16 -16 13 8 L6 16 Q-9 16 -10 -3Z',
+      grad(0,-18,0,15,'#ffe093','#93451f','#3f1e1c','#16101a','#462623'),dark,.95);
+    p('M-7 -11 Q5 -24 11 -7 L8 -10 Q0 -14 -7 -11','#ffdb8977');
+    p('M10 -9 Q14 -2 9 8 M8 -6 L6 -1 L8 3',null,'#ffa94c88',.6);
+    o(6,8,1.4,.81,'#ffa54d');g.restore();
   }
-  // the head-shield: wide, ridged, its edge lined with spines
-  g.save(); g.translate(0, bob);
-  g.fillStyle = chit(-30, -70, 30, -20); g.beginPath(); g.moveTo(-34, -40); g.quadraticCurveTo(-30, -74, 0, -78); g.quadraticCurveTo(30, -74, 34, -40); g.quadraticCurveTo(18, -30, 0, -28); g.quadraticCurveTo(-18, -30, -34, -40); g.fill();
-  g.strokeStyle = 'rgba(170,190,140,0.3)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-24, -66); g.quadraticCurveTo(0, -76, 24, -66); g.moveTo(0, -77); g.lineTo(0, -46); g.stroke();
-  g.fillStyle = '#0a0807'; for (let k = 0; k < 11; k++) { const a = Math.PI * (1.08 + k * 0.084), px = Math.cos(a) * 34, py = -40 + Math.sin(a) * 36; g.beginPath(); g.moveTo(px - 2, py); g.lineTo(px * 1.25, py * 1.12 - 4); g.lineTo(px + 2, py); g.fill(); }
-  // the eyes: a cluster of small glossy black domes, each with a sick glint
-  for (const [ex, ey, er] of [[-9, -50, 3.2], [9, -50, 3.2], [-15, -45, 2.4], [15, -45, 2.4], [-5, -57, 2], [5, -57, 2], [-12, -56, 1.6], [12, -56, 1.6]]) {
-    g.fillStyle = '#020202'; g.beginPath(); g.arc(ex, ey, er, 0, cutTau); g.fill();
-    g.fillStyle = 'rgba(255,60,40,0.55)'; g.beginPath(); g.arc(ex + er * 0.3, ey + er * 0.3, er * 0.35, 0, cutTau); g.fill();
-    g.fillStyle = 'rgba(230,255,220,0.8)'; g.fillRect(ex - er * 0.45, ey - er * 0.5, er * 0.35, er * 0.35);
+  p('M76 -54 L91 -46 L76 -40Z',dark,edge,.5);
+  const spray=c01((t-2.7)*2);
+  glow(86,-46,8+spray*7,'#c0ff3ba8');o(86,-46,2,3,'#edff9e');
+  if(spray)for(let j=0;j<16;j++){
+    const u=(t*1.8+j*.618)%1;
+    o(86+u*39,-46-u*(24+j*.9)+u*u*37,(1-u)*1.55,.66,'#ddff7b',u-.55);
   }
-  // antennae, whipping
-  g.strokeStyle = '#120d0a'; g.lineWidth = 1.4; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 6, -70); g.quadraticCurveTo(sd * 30, -110 + Math.sin(t * 4 + sd) * 8, sd * 60 + Math.sin(t * 3) * 6, -118); g.stroke(); }
-  // the mouth: palps working, and the mandibles: two great curved hooks with inner teeth
-  g.fillStyle = '#3a1512'; g.beginPath(); g.ellipse(0, -30, 10 * (0.4 + open), 6, 0, 0, cutTau); g.fill();
-  g.strokeStyle = '#2a1e16'; g.lineWidth = 2; for (const sd of [-1, 1]) { g.beginPath(); g.moveTo(sd * 4, -32); g.quadraticCurveTo(sd * 8, -24 + Math.sin(t * 9) * 2, sd * 5, -18); g.stroke(); }
-  for (const sd of [-1, 1]) {
-    const o = 0.25 + open * 0.55;
-    g.save(); g.translate(sd * 15, -31); g.rotate(sd * o * 1.2); g.scale(1.55, 1.55);
-    const mg = g.createLinearGradient(0, 0, sd * 10, 30); mg.addColorStop(0, '#3a2c20'); mg.addColorStop(1, '#0b0806');
-    g.fillStyle = mg; g.beginPath(); g.moveTo(0, -4); g.quadraticCurveTo(sd * 22, 4, sd * 6, 34); g.quadraticCurveTo(sd * 2, 26, sd * 6, 20); g.quadraticCurveTo(sd * 10, 6, -sd * 2, 4); g.closePath(); g.fill();
-    g.fillStyle = '#d8d2b0'; for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(sd * (3 + k), 8 + k * 6); g.lineTo(-sd * (1 - k * 0.3), 10 + k * 6); g.lineTo(sd * (4 + k), 12 + k * 6); g.fill(); }
-    // acid at the tip: a glowing drop, falling and smoking
-    const dp = (t * 0.9 + (sd > 0 ? 0.5 : 0)) % 1;
-    g.fillStyle = 'rgba(160,255,60,0.95)'; g.shadowColor = '#9bff3a'; g.shadowBlur = 8;
-    g.beginPath(); g.arc(sd * 6, 35, 1.8, 0, cutTau); g.fill();
-    g.beginPath(); g.ellipse(sd * 6, 35 + dp * 30, 1.4, 2.2, 0, 0, cutTau); g.fill();
-    g.shadowBlur = 0; g.restore();
-  }
-  // strings of saliva between the mandibles
-  g.strokeStyle = 'rgba(200,230,170,0.35)'; g.lineWidth = 0.7; g.beginPath();
-  for (let k = 0; k < 3; k++) { const sp = 10 + open * 22; g.moveTo(-sp, -14 + k * 9); g.quadraticCurveTo(0, -6 + k * 9 + open * 8, sp, -14 + k * 9); }
-  g.stroke();
   g.restore();
+  // Thorax.
+  p('M-26 -61 L-14 -79 L-5 -57Z',dark);
+  p('M-46 -52 Q-39 -75 -21 -69 L-8 -66 Q6 -63 11 -44 L-2 -34 L-34 -37Z',armor,dark,1.2);
+  p('M-40 -56 Q-22 -82 2 -55 L-17 -59 L-27 -48Z',armor,edge,.65);
+  p('M-31 -58 L-22 -63 L-11 -59 M-6 -60 L4 -47',null,'#ffcc7e',.9);
   g.restore();
+  leg(-8,-25,-16,5,false);leg(0,25,43,1,false);leg(-25,-41,-69,3,false);
+  // Head plate with three inset eyes, flexible feelers and two opposing serrated jaws.
+  g.save();g.translate(-47,bob-55);g.rotate(.12*Math.sin(t*2.8)-.18*open);
+  for(let i=0;i<2;i++){
+    g.save();g.rotate(.19*i+.06*Math.sin(t*4+i*2));
+    g.translate(-3+i*7,-12);g.scale(1-i*.45,1+i*.24);
+    p('M0 0 C-9 -40 -34 -44 -55 -17 C-32 -41 -11 -38 3 -1Z',dark,'#f8bb76',.5);
+    p('M-2 -5 Q-12 -31 -26 -32',null,'#ffcc79',.6);
+    g.restore();
+  }
+  for(const j of [-1,1]){
+    g.save();g.translate(-15,8);g.rotate(j*(.12+open*.33));
+    p('M6 -6 C-23 -8 -32 8 -31 28 Q-24 13 -18 12 L-20 7 L-12 9 L-13 4 L-6 7 L-6 3 L4 6Z',
+      grad(-10,-4,-19,16,'#7c3a20','#ffdf99','#fff0bf','#9e6443'),dark,.78);
+    p('M-4 -3 Q-24 -2 -29 17',null,'#fff3c4',.96);g.restore();
+  }
+  p('M-22 3 Q-24 -18 -5 -22 Q8 -25 19 -12 L15 0 L7 16 L-9 13 L-15 6 L-24 11Z',
+    grad(-7,-23,3,14,'#ffe395','#a35222','#492223','#241320','#0d0b13'),dark,1);
+  p('M-19 -8 Q-10 -28 10 -17 L-6 -16 L-23 3Z','#ffbd6188');
+  p('M-21 -1 L-3 -14 L13 -12 L7 -6 L14 -4 L6 9 L-1 11 M1 -18 L11 -14',null,'#fdba66',.74);
+  for(const [a,b,r] of [[-11,-4,4.5],[-3,-8,2.9],[-3,1,2.4]]){
+    o(a,b,r,r*.85,'#090818',-.45,'#d28537',.8);o(a-1,b-1,r*.45,r*.18,'#fffbd6',-.58);
+  }
+  g.restore();g.restore();
+}
+function cutKraalRim(g,t) {
+  const {grad,glow,oval:o,path:p}=shotInk(g);
+  const h=Math.min(ch*.60,cw*.453), y=ch*.54+h*.48;
+  g.fillStyle=grad(0,0,0,ch,'#21132a','#91412d','#ffab52','#ffd080','#5b2623','#170f17');g.fillRect(0,0,cw,ch);
+  const sunX=cw*.72, sunY=y-h*1.08;
+  glow(sunX,sunY,h*.94,'#ffdfa4ff');o(sunX,sunY,h*.18,h*.18,'#fff6ca');
+  for(let j=0;j<4;j++){
+    const base=y-h*(.48-.122*j);
+    g.fillStyle=['#bb613d88','#ac4c2a99','#7f3828','#4c2221'][j];
+    g.beginPath();g.moveTo(0,ch);
+    for(let i=-1;i<=65;i++)g.lineTo(cw*i/64,base+h*(Math.sin(i*.37+j*2)*.075+Math.sin(i*2.4+j)*.036));
+    g.lineTo(cw,ch);g.fill();
+    if(j>0)for(let i=0;i<14;i++){
+      g.save();g.translate((i*cw*.137+cw-t*9*j)%cw,base-h*.03*Math.cos(i*3));g.scale(h*(j+1)*.00145,h*(j+1)*.00145);
+      p('M-13 2 L-9 -5 L-13 -11 L-8 -8 L-1 -7 L5 -10 L12 -6 L6 -4 L10 2 L4 -3 L-1 -4 L-4 3 L-5 -4Z',g.fillStyle);
+      g.restore();
+    }
+  }
+  glow(cw*.32,y-h*.61,h*.83,'#ffaf4488');
+  const rise=cE(c01(t/2.25));
+  cutKraal(g,cw*.50+h*.22*(1-rise),y+h*(.055+.34*(1-rise)),h,t,.5+.5*Math.sin(t*3.2));
+  g.fillStyle=grad(0,y,0,ch,'#442224','#160f19','#090810');
+  g.beginPath();g.moveTo(0,ch);
+  for(let i=0;i<=72;i++)g.lineTo(i*cw/72,y+h*(.024*Math.sin(i*13)+.017*Math.cos(i*1.71)+.045*Math.pow(i/36-1,2)));
+  g.lineTo(cw,ch);g.fill();
+  // Near rocks break up the crater lip and hide the tips of the planted feet.
+  for(let i=0;i<37;i++){
+    g.save();g.translate(cw*i/36,y+h*(.06+.04*Math.sin(i*35)));
+    g.scale(h*.0016*(1+i%4),h*.0014*(1+i%3));
+    p('M-14 6 L-6 -8 L8 -10 L18 4Z','#241320');
+    p('M-14 6 L-6 -8 L8 -10 L-4 -5Z','#a7572b');
+    g.restore();
+  }
+  for(let i=0;i<115;i++){
+    const u=(i*.618+t*.035)%1,v=(i*.391+t*.044)%1;
+    o(cw*u,ch*(1-v),.65+i%3,.48+i%2,'#ffd38b9c',-.6);
+  }
 }
 // the swarm pouring out of (x, y): thousands of dark bodies in columns, and the stain of the land they hold, reaching
 // out in fingers. R: how far it has spread (screen pixels); t: seconds since it started
@@ -1413,21 +1680,21 @@ CUT_SCENES.velshari = [
       const [x, y] = toScreen(cutEnvoySpot(S).x, cutEnvoySpot(S).y); cutBeamDown(g, x, y, Math.min(cw, ch) * 0.05, c01((e - 0.55) / 0.3), t); } },
   // the envoy forms in the light, the beam fades
   { d: 4.5, cam: (e, t, S) => { cam.x = cutEnvoySpot(S).x; cam.y = cutEnvoySpot(S).y; cam.zoom = Math.min(14, cutPlanetZoom(1) * 40); },
-    draw: (g, e, t, S) => { const [x, y] = toScreen(cutEnvoySpot(S).x, cutEnvoySpot(S).y), h = Math.min(ch * 0.5, cw * 0.62);
-      g.fillStyle = `rgba(0,0,10,${0.5 * c01(t / 1)})`; g.fillRect(0, 0, cw, ch);
-      const by = y + h * 0.2;
+    draw: (g, e, t, S) => { const [x, y] = toScreen(cutEnvoySpot(S).x, cutEnvoySpot(S).y), h = Math.min(ch * 0.52, cw * 0.75);
+      const by = y + h * 0.32;
+      cutEnvoyLight(g,x,by,h,c01(t));
       cutBeamDown(g, x, by, Math.min(cw, ch) * cLerp(0.05, 0.16, c01(t / 1)) * (1 - c01((t - 3) / 1.5) * 0.8), 1 - c01((t - 3) / 1.5), t + 4);
-      cutVelshari(g, x - h * 0.1, by, h, t, 0, c01((t - 0.8) / 2.2)); } },
+      cutEnvoyPortrait(g, x - h * 0.19, by, h, t, 0, c01((t - 0.8) / 2.2)); } },
   // it speaks, in colour; the translators catch up; a "!" over its head
   { d: 12, cam: (e, t, S) => { cam.x = cutEnvoySpot(S).x; cam.y = cutEnvoySpot(S).y; cam.zoom = Math.min(14, cutPlanetZoom(1) * 40); },
-    draw: (g, e, t, S) => { const [x, y] = toScreen(cutEnvoySpot(S).x, cutEnvoySpot(S).y), h = Math.min(ch * 0.5, cw * 0.62), by = y + h * 0.2;
-      g.fillStyle = 'rgba(0,0,10,0.5)'; g.fillRect(0, 0, cw, ch);
-      cutVelshari(g, x - h * 0.1, by, h, t + 4.5, t < 10 ? 1 : 0, 1);
+    draw: (g, e, t, S) => { const [x, y] = toScreen(cutEnvoySpot(S).x, cutEnvoySpot(S).y), h = Math.min(ch * 0.52, cw * 0.75), by = y + h * 0.32;
+      cutEnvoyLight(g,x,by,h,1);
+      cutEnvoyPortrait(g, x - h * 0.19, by, h, t + 4.5, t < 10 ? 1 : 0, 1);
       cutText(g, CUT_TEXT.vsSkin, cutN(t, 40), { y: 0.1, size: 14, color: '#bfe6ff', weight: 400, band: 0.4 });
       if (t > 1.8) cutText(g, CUT_TEXT.vsGreet(S.main.name), cutN(t - 1.8, 24), { y: 0.86, size: 18, color: '#ffe9b8', glow: 'rgba(255,190,80,0.6)' });
       if (t > 9.5) { const a = c01((t - 9.5) / 0.6), s = h * 0.12, bob = Math.sin(t * 4) * s * 0.08;
         g.save(); g.globalAlpha = a; g.font = `900 ${s}px ${CUT_SERIF}`; g.textAlign = 'center'; g.fillStyle = '#ffd84a'; g.shadowColor = '#ffb000'; g.shadowBlur = 14;
-        g.fillText('!', x - h * 0.28, by - h * 1.02 + bob); g.restore(); } } },
+        g.fillText('!', x - h * 0.51, by - h * 0.92 + bob); g.restore(); } } },
   { d: 1, cam: (e, t, S) => { cam.x = cutEnvoySpot(S).x; cam.y = cutEnvoySpot(S).y; cam.zoom = Math.min(14, cutPlanetZoom(1) * 40); }, draw: (g, e) => cutFade(g, cE(e)) },
 ];
 
@@ -1473,11 +1740,8 @@ CUT_SCENES.kraal = [
       cutSmoke(g, S, x, y, r * 1.6, 4.5 + t, 0.4 * (1 - e), 16); } },
   // one of them climbs over the rim, close: mandibles opening, acid dripping
   { d: 5, cover: true,
-    draw: (g, e, t) => { const sk = g.createLinearGradient(0, 0, 0, ch); sk.addColorStop(0, '#1a1410'); sk.addColorStop(0.6, '#3a2a1c'); sk.addColorStop(1, '#0b0806'); g.fillStyle = sk; g.fillRect(0, 0, cw, ch);
-      for (let k = 0; k < 30; k++) { g.fillStyle = `rgba(160,130,100,${0.05 + (k % 4) * 0.02})`; g.beginPath(); g.arc((k * 97 + t * 20) % cw, ch * (0.2 + (k * 0.37 % 0.6)), 30 + k * 3, 0, cutTau); g.fill(); }   // drifting dust
-      const h = Math.min(ch * 0.62, cw * 1.05), rise = cE(c01(t / 2.2));
-      cutKraal(g, cw / 2, ch * 0.84 + h * 0.75 * (1 - rise), h, t, 0.5 + 0.5 * Math.sin(t * 2.2));
-      g.fillStyle = '#0b0806'; g.beginPath(); g.moveTo(0, ch); g.lineTo(0, ch * 0.9); for (let k = 0; k <= 12; k++) g.lineTo(k * cw / 12, ch * (0.88 + 0.03 * Math.sin(k * 2.7))); g.lineTo(cw, ch); g.fill();   // the crater's rim
+    draw: (g, e, t) => {
+      cutKraalRim(g,t);
       cutFade(g, 1 - c01(t / 0.5)); cutFade(g, c01((t - 4.6) / 0.4)); } },
   // and then all of them: the stain spreading over the land, faster than anything should move, and the count climbing
   { d: 8, cam: (e, t, S) => { const L = cutLandSpot(S); cutCam({ x: L.x, y: L.y, zoom: cutPlanetZoom(1) * 4 }, { x: L.x, y: L.y, zoom: cutPlanetZoom(1) * 2.2 }, cE(e)); },

@@ -843,10 +843,11 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   level 2. Exports `solXY`, `nearReach`. Placement: `canBuild` (home world only; one telescope). Tech `optics`.
 - **The alien encounters' scenes (2026-12-02, v74, previews)** (right after `cutFitText`): `cutWorldName`, `cutCaravanRing(g, x,
   y, R, t, rev, ang, tilt)`, `cutFold` (space folding open), `cutMagsail`, `cutBeamDown`, `cutVelshari(g, x, y, h, t, talk, u)`
-  (side view, facing left), `cutHiveRock(g, S, x, y, r, t, burn)`, `cutKraal(g, x, y, h, t, open)` (close-up), `cutSwarm(g, S, x,
+  (small map sprite), `cutEnvoyPortrait` and `cutEnvoyLight` (1.77.1 close-up), `cutHiveRock(g, S, x, y, r, t, burn)`, `cutKraal(g, x, y, h, t, open)` (close-up), `cutSwarm(g, S, x,
   y, R, t)` (the stain and the bodies), `cutHazard`, `cutEnvoySpot` / `cutLandSpot`; texts `CUT_TEXT.vsLog`, `vsHere`,
   `vsGreet`, `vsSkin`, `krLanded`; scenes `CUT_SCENES.velshari` and `CUT_SCENES.kraal`; `cutPreview()` (from `start`, after
   `introPlay`): `?cutscene=velshari` or `?cutscene=kraal` (`&on=moon|aries`). Played in the game by `vsArrive` and `krLand`.
+- 1.77.1 · At ordinary single-player title startup, game.js routes the four home preview links straight to cutStart with titleStart on completion. No cutWipe. shotInk uses reusable Path2D outlines cleared by cutEnd. cutKraalRim stages the side-on soldier and cutGalaxy softens the map edge once per shot.
 - **The alien encounters (2026-12-02, v75)** (just before the tutorial section, after the scenes):
   - *Common:* `AL` (numbers: `check` 5 s, `window` 600 s, `odds` per 10-minute window [0.1, 0.15, 0.25, 0.4, 0.6, 1],
     condition numbers, `warn` (telescope level → chances of none / 30–60 s / 1–2 / 2–3 / 3–5 min), `warnSpan`),
