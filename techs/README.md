@@ -774,7 +774,7 @@ Does: Craft batteries in the Build menu: they store spare power and cover shortf
 Modern era · Economy and industry · needs Electricity
 
 Does: Uranium deposits appear on the map
-- Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power. On the coast the sea cools it; inland it needs cooling water, which porters fetch from the sea (at your nearest building on the coast) or from your ice melters.
+- Building: Nuclear reactor (80 stone, 60 iron): Up to 45 MW on uranium. Without cooling water it still generates 4.5 MW, prioritising water systems. Coastal water is free. Inland porters fetch water. On colonies a recycler within 15 tiles automatically pipes back 99.9% of coolant.
 - Building: Uranium store (60 stone, 40 iron): Holds 80 uranium more in its territory. Any number. Tap it to enlarge it as you research.
 
 ### Ecology [BRAINSTORM]
@@ -891,8 +891,8 @@ Does: Ice melters: drinking water from the polar ice, on any world
 ### Closed-loop Water Recycling [IN GAME]
 Space Age era · Living on other worlds · needs Bubble Habitats
 
-Does: Water recyclers: each one reclaims 95% of the water 200 people use on a dry world
-- Building: Water recycler (20 stone, 40 iron, 2 chips): Reclaims almost all the water 200 people use (95%), as the space station's own system does. Build enough for your people and a dry world barely drinks. Does nothing where there is liquid water. Uses 2 MW.
+Does: Water recyclers and stations reclaim 95% of drinking water, rising to 99.99%. Colony recyclers also return 99.9% of nearby reactors’ cooling water
+- Building: Water recycler (20 stone, 40 iron, 2 chips): Reclaims 95% to 99.99% of drinking water for 200 people as technology improves. On colonies it also connects to every reactor within 15 tiles in the same territory. Uses 2 MW.
 - Building: Great water tower (60 stone, 100 iron, 4 chips): Tap a large water tower to enlarge it: holds 3600 water more in its territory.
 
 Proposed additions:
@@ -938,7 +938,7 @@ From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-
 ### Quantum Computation [IN GAME]
 Interplanetary era · Science and computing · needs Mass Central Computation
 
-Does: Upgrade an M.C.C.S. to the Q.C.A.: research +50% more
+Does: Upgrade an M.C.C.S. to the Q.C.A.: research +50% more. Raises closed-loop water recovery to at least 99.5%
 - Building: Observatory (150 stone, 150 iron, 40 chips, 30 silicon, 60 gold): Tap your great telescope to upgrade it: every instrument at once, read by a quantum computer. Every star and full detail on every planet in the galaxy.
 - Building: Great chip store (80 stone, 80 iron, 15 chips): Tap a large chip store to enlarge it: holds 720 chips more in its territory.
 - Building: Great battery store (80 stone, 90 iron, 10 chips): Tap a large battery store to enlarge it: holds 480 batteries more in its territory.
@@ -952,7 +952,7 @@ Does: Solar storms no longer stop your computers, the C.A.I.S. or your self-driv
 ### Terraforming [IN GAME]
 Interplanetary era · Living on other worlds · needs Bubble Habitats, Nuclear Fission, Reusable Rockets
 
-Does: Terraformers slowly turn another world's land green and breathable
+Does: Terraformers slowly turn another world's land green and breathable. Raises closed-loop water recovery to at least 99%
 - Building: Terraformer (80 stone, 120 iron, 10 uranium, 10 chips): Turns the dust within 16 tiles green, a few tiles a second on full power (20 MW): green land holds as many people as at home. Works on deserts anywhere.
 
 ### Interplanetary Missiles [IN GAME]
@@ -1283,12 +1283,12 @@ Does: Upgrade a Q.C.A. to C.A.I.S.: an AI that can run parts of the domain for y
 ### The Casimir Effect [IN GAME]
 Stellar era · Space and the stars · needs Quantum Computation, Reusable Rockets
 
-Does: The Alcubierre drive: build it from a launch pad, a rocketload at a time. In orbit, it carries any rocket that docks with it to another world almost at once
+Does: The Alcubierre drive: build it from a launch pad, a rocketload at a time. In orbit, it carries any rocket that docks with it to another world almost at once. Raises closed-loop water recovery to at least 99.9%
 
 ### Dyson Swarm [IN GAME]
 Stellar era · Space and the stars · needs Terraforming, Reusable Rockets
 
-Does: A launch pad at home builds the Dyson swarm round the sun, a rocketload at a time; once it is up, Dyson receivers on any world pour out power
+Does: A launch pad at home builds the Dyson swarm round the sun, a rocketload at a time; once it is up, Dyson receivers on any world pour out power. Raises closed-loop water recovery to at least 99.99%
 - Building: Dyson receiver (200 stone, 300 iron, 60 silicon, 30 chips): Catches the power the Dyson swarm beams down: 250 MW, on any world, once the swarm is complete (half while it is still being built). Nothing at all before.
 
 ### Alcubierre drive [IN GAME]
@@ -2104,7 +2104,7 @@ The owner decided (2026-12-07) and it is now in the game:
 
 - Where it comes from: Ice melters on polar ice (Ice Harvesting), carried by haulers like any other goods; rockets
       bring it from home, where haulers fill them at the nearest water. Water recyclers (Closed-loop Water Recycling) save
-      95% of what 200 people drink.
+      95% of what 200 people drink, rising to 99% with Terraforming, 99.5% with Quantum Computation, 99.9% with the Casimir Effect and 99.99% with Dyson Swarm. Space stations improve too. Each colony recycler automatically returns 99.9% of coolant to reactors within 15 tiles in its territory.
 
 - Running dry: like hunger, but faster: nobody is born, and people leave or die.
 

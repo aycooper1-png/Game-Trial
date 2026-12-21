@@ -1264,14 +1264,10 @@ server of your own, see `tests/r17mp.mjs`).
 - **The controls box:** the CONTROLS panel `#help`; `CTL_BOX`, `helpStart()` (from `start`), `showControls()` (toggle,
   from ⌨ Controls `#ctl-btn.pc-only` in `#gmenu`), `body.help-off`, `localStorage` `gt-help-seen`.
 
-## Inland reactors (1.72.1)
-- `RWATER` (cap 120, use 0.5/s, ask at half, load 60, again 45 s), `needsCool(b)` (a reactor not on the coast, on a world
-  with sea: `worldHasSea` in `js/12-bridges.js`), `coolArrive(b, amt)`, `stepReactorWater(dt)` (every second, with
-  `stepDirect`), all at the end of `js/10-logistics-imports.js`. `b.cool` (saved). `recomputeBuildings` counts an inland
-  reactor in `c.pw.reactors` only with water; `impArrive` pours water sent to a reactor into its tank. A load goes as a
-  hub job (`game.hubJobs`, `then: { type: 'site', site, imp: true }`) from the nearest settlement (stocked water: ice
-  melters, or a dry world) or from the territory's nearest coastal building (sea water, free). `canBuild` no longer
-  refuses inland reactors.
+## Reactor cooling (1.78)
+- In 09, recomputeBuildings caches plants and recyclers by territory. In 40, connectCoolant picks the nearest recycler off Earth within 15 tiles centre to centre. Part 18 draws the cached paths. Wet coasts supply cooling directly. Part 10 orders porter deliveries for wet inland tanks. Part 16 saves fractional tank levels.
+- Part 16 calls prepareCooling before dispatch and spendCoolant after fuel allocation. Dry colonies protect ten seconds of drinking water, then fill connected demand first. Ten seconds of coolant supports full output. Use scales with dispatch above the dry baseline. During shortages allocateWaterPower prioritises water equipment via c.waterSat.
+- waterRecovery supplies the highest known milestone to waterUse and stationWater. Both station orders and consumption use that rate.
 
 ## 1.73 additions
 - js/48-yossi.js loads before game.js. buildingList groups owned tiles on generated worlds on demand. visitFound rechecks ownership. markFound draws the ring. townWalker lazily caches poses per era, outfit and direction for townLife.

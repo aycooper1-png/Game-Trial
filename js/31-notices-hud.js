@@ -248,7 +248,7 @@ function updateHud() {
   $('res-tech').hidden = !techKnown();
   if (techKnown()) $('val-tech').innerHTML = ['silicon', 'cobalt', 'chips', ...(space ? ['rfuel'] : [])].map(r => `<span title="${r === 'rfuel' ? 'rocket fuel' : r}">${SVG[RES_ICON[r]].replace('width="64" height="64"', 'width="13" height="13"')}${game.debug ? '∞' : fmtNum(Math.max(0, tot[r] || 0))}</span>`).join(' ');
   $('val-power').classList.toggle('short', short);
-  $('rate-power').textContent = short ? `${Math.round(C.sat * 100)}%` : M.need ? 'OK' : '';
+  $('rate-power').textContent = short ? `${Math.round(M.gen / M.need * 100)}%` : M.need ? 'OK' : '';
   const bc = (C.res.batteries || 0) * BATTERY.store;   // batteries: how full, beside the label
   if (bc > 0) $('rate-power').textContent += ` 🔋${Math.round((C.charge || 0) / bc * 100)}%`;
   $('rate-power').classList.toggle('neg', short);

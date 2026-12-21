@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-21 (game version **1.77.1**, build v146).
+stand. It was checked against the code on 2026-12-21 (game version **1.78**, build v147).
 
 **Every link**
 
@@ -50,7 +50,7 @@ stand. It was checked against the code on 2026-12-21 (game version **1.77.1**, b
 
 **Current handoff (2026-12-20)**
 
-- Ad Infinitum 1.77.1 supports four independent players in public or private Rivals. Co-op remains two people
+- Ad Infinitum 1.78 supports four independent players in public or private Rivals. Co-op remains two people
   on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
 - **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
   design and **balance tests before building** (with a test bot, F11), shown to them first.
@@ -61,8 +61,9 @@ stand. It was checked against the code on 2026-12-21 (game version **1.77.1**, b
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-21, 1.77.1 / build v146)**
+**Where things stand (2026-12-21, 1.78 / build v147)**
 
+- **1.78** A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives.
 - **1.77.1** redraws the alien close-ups to match the species guide and improves lighting in the space and royal scenes.
 
 - **1.77** adds Battle Lock and lets surrounded farms, mines and roads change hands.
@@ -270,8 +271,7 @@ change was shown before and after first, in three drafts.
 - **Gold** is stored and spent: in trade, to rush a building, to hire troops at a base or fortress, and in trades, treaties and surrender terms. The gold in your treasury also speeds research and training and toughens your troops.
 - **Oil** (with Petroleum) runs trucks, planes, ships, motorized troops and oil power plants. The counter shows the net rate. Without oil, things fall back to older tech.
 - **Uranium** (with Nuclear Fission) runs reactors and, with Nuclear Weapons, nuclear warheads. **Reactors** (1.72.1) can stand anywhere: on the coast the sea cools
-  them; inland they need cooling water, which porters fetch from the sea at your nearest building on the coast (a port
-  is best) or bring from your ice melters, a load whenever the tank is half empty; with no water they stop.
+  them. Inland, porters refill tanks on wet worlds. Dry colonies draw from stores after reserving ten seconds of drinking water. A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives.
 - **Crater land (1.72) belongs to no one** (yours too) and costs 4 times as much to claim after a hydrogen bomb, 7 times
   after an atom bomb, until the crater fades.
 - **Nuclear craters (1.71):** a hydrogen bomb leaves a big blackened crater, an atom bomb a smaller greenish one that lasts
@@ -357,10 +357,8 @@ change was shown before and after first, in three drafts.
   haulers with a driver (porters, carts, trucks: not self-driving haulers) drink water. The **WATER** box in the top bar
   shows it there, and **-- --** where there is liquid water (water is simply there). A colony starts with 25 minutes of it
   (colonies from before v97 too). **Ice Harvesting** gives the **Ice melter** (on polar ice, also at the Moon's poles: 0.8
-  water a second); **Closed-loop Water Recycling** gives the **Water recycler** (each looks after 200 people and cuts what
-  they drink by 95%). Rockets bring water from home: there, haulers fill them at the nearest water. Out of water, nobody is
-  born and people leave or die, faster than from hunger. Your space stations drink too (supply rockets bring it; with
-  Closed-loop Water Recycling they recycle 95%). Older games that already had colony ships get both technologies.
+  water a second); Closed-loop Water Recycling starts at 95% for stations and for up to 200 people per powered recycler. Terraforming raises recovery to 99%, Quantum Computation to 99.5%, the Casimir Effect to 99.9% and Dyson Swarm to 99.99%. The highest researched rate applies. Rockets bring water from home: there, haulers fill them at the nearest water. Out of water, nobody is
+  born and people leave or die, faster than from hunger. Station supply rockets adjust their water loads to match. Older games that already had colony ships get both technologies.
 - Advanced nations found outposts on the worlds you reach, and wars can be fought on any world.
 
 ### 9. The late game

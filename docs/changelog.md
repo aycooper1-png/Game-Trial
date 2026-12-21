@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.78 · Water and emergency power (v147, 2026-12-21)
+
+A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives.
+
+Closed-loop Water Recycling starts at 95% for stations and for up to 200 people per powered recycler. Terraforming raises recovery to 99%, Quantum Computation to 99.5%, the Casimir Effect to 99.9% and Dyson Swarm to 99.99%. The highest researched rate applies.
+
 ## 1.77.1 · Alien encounters (v146, 2026-12-21)
 
 Watch colour ripple across the Vel’Shari envoy’s skin, see a Kraal soldier climb out of a dusty crater, and meet the grey Arbiter in blue-lit robes. Updated the royal hall, starship lighting and colony rocket. The four alien preview links now play before the title screen.

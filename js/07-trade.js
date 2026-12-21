@@ -783,7 +783,7 @@ function showStationCard(st) {
   if (n) lines.push(`Run by ${n.full}.`);
   else {
     lines.push(`Stock: ${['wood', 'stone', 'iron'].map(r => `${Math.floor(st.res[r])} ${saleWord(r)}`).join(', ')} · level ${st.level}`);
-    lines.push(`Water: ${fmtNum(st.res.water || 0)}${st.res.water > 0 ? '' : ' · <span class="a">its people are dying of thirst: a supply rocket brings water</span>'}${game.research.done.has('waterloop') ? ' (it recycles 95% of it)' : ''}`);
+    lines.push(`Water: ${fmtNum(st.res.water || 0)}${st.res.water > 0 ? '' : ' · <span class="a">its people are dying of thirst: a supply rocket brings water</span>'}${game.research.done.has('waterloop') ? ` (recycles ${recyclingPercent()}%)` : ''}`);
     lines.push(`Its people are all scientists: each counts ${S.research}x toward your research.`);
     const E = S.expand, can = Object.keys(E).every(r => st.res[r] >= E[r]);
     btns.push({ label: `Expand: +${S.cap} room · ${costText(E)} from its stock`, cls: can ? 'go' : '', act: () => { expandStation(st); refreshCard(true); }, off: !can });

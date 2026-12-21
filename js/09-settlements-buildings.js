@@ -268,10 +268,12 @@ function recomputeBuildings() {
     if (b.type === 'solar' && !zap) c.pw.solar++;
     if (b.type === 'receiver' && !zap) c.pw.receivers++;
     if (b.type === 'oilplant' && !zap) c.pw.oilplants++;
-    if (b.type === 'reactor' && !zap && !(needsCool(b) && !(b.cool > 0))) c.pw.reactors++;   // (2026-12-17) an inland one runs only with cooling water
+    if (b.type === 'reactor') (c.pw.plants || (c.pw.plants = [])).push(b);
+    if (b.type === 'recycler') (c.pw.loops || (c.pw.loops = [])).push(b);
     if (def.workers) c.pw.workers += def.workers;
     if (b.type === 'port') c.geo.port++;
   }
+  for (const c of game.countries) if (c.pw.plants) connectCoolant(c.pw);
   recomputeHarvest();
   for (const c of game.countries) c.cap = c.capBase + c.pw.capPow * c.sat;
   for (const c of game.countries) if (c.alive && c.tiles) retitle(c, !game.started);

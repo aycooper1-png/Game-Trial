@@ -1197,6 +1197,7 @@ function render0() {
   for (const br of game.bridges) drawBridge(br.s, br.b, z, null, !!br.up);
   drawBridgeSel(z);
   drawRoads(z);
+  if (WORLD && z >= 3) drawCoolantPipes(z);
   // roads, rail lines and air routes (sea routes aren't drawn: the ships sailing them are enough)
   let sig = 0;
   for (const L of game.links) sig += L.path.length * (L.kind === 'air' ? 3 : L.kind === 'rail' ? 2 : 1);

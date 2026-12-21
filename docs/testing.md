@@ -418,3 +418,7 @@ Serve the game on port 8765 and run node tests/battle.mjs for desktop and touch.
 ## 1.77.1 · Alien cutscenes (2026-12-21)
 
 Serve on port 8765 or set GAME_URL. Run node tests/cinema.mjs with Playwright. Inspect /tmp/cine-* for each shot at 1200×720 and 390×844. The link test advances to the end to check the title callback.
+
+## 1.78 · Water and emergency power
+
+Serve the repository root on port 8765 and run `node tests/water.mjs` (or set GAME_URL with a trailing slash). Checks Earth and a controlled Moon layout, research rates, station demand, range, fuel, emergency power, ice production and restart after simulated delivery.

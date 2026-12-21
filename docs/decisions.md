@@ -2569,3 +2569,7 @@ Owner chose 1A, 2A, 3A. Keep 60 tiles. Only settlements, military buildings and 
 ## 1.77.1 · Alien cutscenes (2026-12-21)
 
 The owner granted discretion for a visual pass grounded in the alien designs. Compared game frames with the species portraits and owner references. Preserve existing timing, dialogue and events. Render close-up detail in Canvas only during scenes. Keep the small map envoy unchanged.
+
+## 1.78 · Water and emergency power
+
+Closed-loop Water Recycling starts at 95% for stations and for up to 200 people per powered recycler. Terraforming raises recovery to 99%, Quantum Computation to 99.5%, the Casimir Effect to 99.9% and Dyson Swarm to 99.99%. The highest researched rate applies. A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives. Range is straight-line distance. During shortages, water equipment gets up to 80% of available power or its usual proportional share if higher, capped at demand.

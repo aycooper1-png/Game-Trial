@@ -127,7 +127,7 @@ function tick(dt, global = true) {
   for (const c of game.countries) {
     if (!c.alive) continue;
     // power: solar first (free), then reactors (uranium), oil plants (oil), steam plants (wood).
-    // Short of power, every machine in the domain slows down evenly.
+    // While a reactor is short of coolant the water systems get first call on emergency power.
     const P = c.pw;
     const beamed = P.receivers * B.receiver.gen * dysonPower();   // free power from the Dyson swarm
     // the computer cuts what everything else uses; the AI draws its share of the spare power; batteries soak up the rest
@@ -145,6 +145,7 @@ function tick(dt, global = true) {
       made += out;
       return { use, max };
     };
+    if (P.plants) prepareCooling(c);
     const rx = burnFrom(P.reactors, B.reactor.gen, F.reactor, c.res.uranium);
     const op = burnFrom(P.oilplants, B.oilplant.gen, F.oilplant, c.res.oil - c.fuel * dt);
     const bn = burnFrom(P.burners, B.burner.gen, CFG.power.burnerWood, c.res.wood);
@@ -153,7 +154,8 @@ function tick(dt, global = true) {
     if (made >= need) c.charge = Math.min(batCap, c.charge + (made - need) * dt);
     else { const take = Math.min(need - made, batRate, c.charge / Math.max(dt, 1e-3)); made += take; c.charge -= take * dt; }
     made = Math.min(made, need);
-    c.sat = need > 0 ? Math.min(1, made / need) : 1;
+    allocateWaterPower(c, made, need, 1 - fx.power);
+    const cooling = P.plants ? spendCoolant(c, rx, dt) : 0;
     c.mw = { gen: made, max: P.solar * B.solar.gen + beamed + rx.max + op.max + bn.max, need, burn: bn.use };
     c.housing = c.capBase + P.capPow * c.sat;
     c.store = {};                                  // how much of each resource this domain can hold
@@ -190,7 +192,8 @@ function tick(dt, global = true) {
       c.growth = -(c.people - c.cap) * CFG.settlement.shrink - 0.05;
       c.people = Math.max(c.cap, c.people + c.growth * dt);
     } else { c.growth = 0; c.hungry = false; }
-    waterStep(c, dt);                              // v97: water on worlds without liquid water
+    waterStep(c, dt);
+    c.rates.water -= cooling;                              // v97: water on worlds without liquid water
     pop += c.people;
   }
   empireOil = game.countries.reduce((a, c) => a + (c.alive ? c.res.oil : 0), 0);
@@ -242,7 +245,7 @@ function tick(dt, global = true) {
   game.scorch = game.scorch.filter(sc => sc.t < 1);
   aiTimer += dt; aiFireTimer += dt; supplyTimer += dt;
   if (roadsDirty && Math.abs(game.time - roadsAt) > 1) { const t0 = performance.now(); buildRoads(); game.roadMs = Math.max(game.roadMs || 0, performance.now() - t0); }   // at most once a second
-  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); stepDirect(1); stepReactorWater(1); }
+  if (supplyTimer > 1) { supplyTimer = 0; dispatchSupplies(); shareNeeds(); stepDirect(1); stepReactorWater(); }
   if (aiFireTimer > 0.5) {
     aiFireTimer = 0; if (global) { aiFire(); yourMortars(); }
     for (const b of game.buildings) if (b.dmg && b.type !== 'fort') {     // damage mends slowly (fortresses need mending by soldiers), and a mending settlement holds more again
@@ -474,7 +477,7 @@ function worldSave() {
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool ? Math.round(b.cool) : undefined,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,

@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-21 (v146 = **1.77.1**). Alien cutscene art and direct previews.
+Last updated: 2026-12-21 (v147 = **1.78**). Colony water, automatic pipes and emergency reactor output.
 See js/50-lobby.js and js/51-rooms.js. Private Co-op remains two players. See docs/testing.md for loopback WebRTC.
 Previous release (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
 The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
@@ -420,7 +420,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **Water and rocket fuel** (decisions: "Water, rocket fuel, notices by importance, disasters redrawn", v97)
 - Water only where there is no liquid water (the Moon, Aries until 85% terraformed, space stations); "-- --" where there is.
   People and haulers with a driver drink (not self-driving ones); out of water: like hunger but faster. Ice melters (Ice
-  Harvesting), water recyclers (Closed-loop Water Recycling, 200 people each, −95%); rockets at home get water from the
+  Harvesting), water recyclers (Closed-loop Water Recycling, 200 people each, 95% to 99.99% with research, also on stations). Off-world pipes serve reactors within 15 tiles. Dry reactors retain 10% capacity with fuel. See js/40-water.js for priority and rates. Rockets at home get water from the
   nearest water. Colonies got 25 minutes of water (owner). Rocket fuel is a resource (beside chips) that haulers carry; **each
   pad has its own store of either kind, and a rocket fuels only from it** (owner).
 

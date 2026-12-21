@@ -46,3 +46,7 @@ second device, then return. Check the star and AI label in ☰ and confirm both 
 ## 1.77.1 · Alien cutscenes (2026-12-21)
 
 - [ ] Open the Vel’Shari, Kraal and galaxy preview links in the README. Check the crest and train, the Kraal silhouette, the pointing hand and readable captions. Confirm the title returns.
+
+## 1.78 · Water and emergency power
+
+Zoom in on a lunar colony. Check the right-angle pipe at 15 tiles, no link at 16, and tap the buildings to inspect reactor output and recycler coverage.
