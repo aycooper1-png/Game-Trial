@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.74 · Vel'Shari Contract Vault (v142, 2026-12-20)
+
+Tap the envoy to hire individual Plume Guards or book freight, food relief, troop transfers and colony flights.
+No port, pad or rocket is needed. The alien guide shows the new Sail-sled and the Lumen's plans.
+
 ## 1.73 · The Yossi update 2.0 (v141, 2026-12-20)
 
 Build fisheries on the shore, choose building levels, and protect your chips with a separate Mega Farm switch. Find your buildings from the menu and pause to give orders. Zoom in to watch towns change with each age. Large battles search nearby borders more efficiently. On Hard and Murder, rivals can press an advantage after taking a town.

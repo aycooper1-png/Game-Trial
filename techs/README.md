@@ -117,7 +117,6 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Sub-ice habitats [DESIGNED] (Living on other worlds) · needs Bubble Habitats, Geothermal heating
 - Heat-pipe radiators [DESIGNED] (Living on other worlds) · needs Heat-proof ceramics
 - Magnetic shielding [DESIGNED] (Living on other worlds) · needs Electronics, Nuclear Fission
-- Aerostat cities [DESIGNED] (Living on other worlds) · needs Atmospheric scrubbers, Heat-proof ceramics, Flight
 - Pressure habitats [DESIGNED] (Living on other worlds) · needs Seasteading, Heat-proof ceramics
 
 ### Era 11 · Interstellar
@@ -131,6 +130,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Nuclear melt drills [DESIGNED] (Living on other worlds) · needs Nuclear Fission, Sub-ice habitats
 - Flare shelters [DESIGNED] (Living on other worlds) · needs Magnetic shielding
 - Adapted colonists [DESIGNED] (Living on other worlds) · needs Xenobiology, Artificial Intelligence
+- Aerostat cities [DESIGNED] (From the aliens) · from the Lumen, not connected to the human tree
 - Hot-hydrogen floatships [DESIGNED] (From the aliens) · from the Lumen, not connected to the human tree
 - Magsail freighters [DESIGNED] (From the aliens) · from the Vel'Shari, not connected to the human tree
 - Mass drivers [DESIGNED] (From the aliens) · from the Stoneborn, not connected to the human tree
@@ -158,10 +158,10 @@ Technology:
 - Spinning Habitats [BRAINSTORM] (Roots): Rings that spin to make gravity: their home since their water moon was ruined.
   - Picture: Inside a Vel'Shari ring: the floor curves up into the sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/vs_rings_at.jpg): A view inside a spinning ring habitat: the lilac-white floor of the ring arches up and over the top of the picture like a rainbow, with small gold spires standing along it. On the ground in front, tall pointed spires of gold and blue, their tips glowing, and two Vel'Shari (tall, bird-headed, purple-blue, with red-gold crests) standing between them.
   - Picture: In space: a Vel'Shari ring in orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/vs_rings_game.jpg): In space over a blue-and-green planet seen at the bottom: a thin tilted lilac ring with gold and blue lights round it and spokes to a small gold hub. Label: "Vel'Shari ring · spinning for gravity". Badge: In the game · in space.
-- Contract Crystals [BRAINSTORM] (Roots): Deals written into crystal that can't be forged or changed; a broken deal turns its crystal dead grey and cracks it.
+- Contract Crystals [BRAINSTORM] (Roots): The Contract Vault hires out individual Plume Guards by the minute and direct freight, relief, troop and colony flights by the trip. Deals written into crystal that can't be forged or changed; a broken deal turns its crystal dead grey and cracks it.
   - Picture: A contract crystal, and one whose deal was broken (https://aycooper1-png.github.io/Game-Trial/techs/pics/vs_crystal_at.jpg): A dark purple hall. In the middle a large blue diamond-shaped crystal floats, glowing, over a black stone plinth, with faint symbols round it. To the right, a smaller crystal over a small plinth is dead grey and cracked. A Vel'Shari stands on the left.
   - Picture: In the game: contract vaults on a rented coast (https://aycooper1-png.github.io/Game-Trial/techs/pics/vs_crystal_game.jpg): Top-down view of sandy tiles beside the sea. A dark square vault with a glowing blue crystal on it, labelled "Contract vault · deal kept"; a smaller vault with a grey cracked crystal, labelled "broken deal · no ring trades with you"; a gold dome labelled "bazaar dome". Badge: In the game · zoomed in.
-- Fusion Cargo Drives [BRAINSTORM] (Rise) · needs Spinning Habitats: Slow, heavy freighters that carry bulk goods between stars.
+- Fusion Cargo Drives [BRAINSTORM] (Rise) · needs Spinning Habitats: Large contract ships fly quickly between ground and orbit without pads or ports. Future interstellar trips command a premium. Sail-sleds provide local transport only.
   - Picture: A Vel'Shari fusion freighter on its slow way (https://aycooper1-png.github.io/Game-Trial/techs/pics/vs_fusion_at.jpg): In space, a long freighter flies up to the right: a grey spine carrying a row of gold, purple and blue cargo containers, a gold nose, and a long blue-white fusion flame behind it. A small yellow sun on the right.
   - Picture: On the galaxy map: a freighter route (https://aycooper1-png.github.io/Game-Trial/techs/pics/vs_fusion_game.jpg): The galaxy map: dark, with coloured star dots. A dotted gold line runs from a star labelled "Ring market" to one labelled "Your colony"; a small freighter icon on the line is labelled "Vel'Shari freighter · 25 min · 3,000 cargo". Badge: In the game · galaxy map.
 - Magsail freighters [DESIGNED] (Rise) · needs Spinning Habitats · humans can get it (pictures under "Every technology in full")
@@ -183,6 +183,7 @@ Technology:
 - Honeycomb Lattices [BRAINSTORM] (Rise) · needs Photonic Thought: Golden honeycomb lattices that hold their floating colonies together.
   - Picture: A Lumen reef held up by its golden lattice (https://aycooper1-png.github.io/Game-Trial/techs/pics/lu_lattice_at.jpg): Golden-orange sky above sunlit clouds. A wide flat oval of golden honeycomb lattice floats in the middle, glowing, with a row of small glowing Lumen hanging from it on threads.
   - Picture: In the game: a Lumen colony on its lattice (https://aycooper1-png.github.io/Game-Trial/techs/pics/lu_lattice_game.jpg): Top-down pale cloud tiles: a large oval of golden honeycomb lattice with seven golden round colonies on it and a larger one in the middle. Label: "Lumen colony on its honeycomb lattice". Badge: In the game · zoomed in.
+- Aerostat cities [DESIGNED] (Rise) · needs Honeycomb Lattices · humans can get it (pictures under "Every technology in full")
 - Hot-hydrogen floatships [DESIGNED] (Rise) · needs Storm Harvesting · humans can get it (pictures under "Every technology in full")
 - Laser Light-sails [BRAINSTORM] (Height) · needs Photonic Thought, Storm Harvesting: Their only way off their world: light-sails pushed by great lasers, which they need help to build.
   - Picture: Laser light-sails: the Lumen's only way off their world (https://aycooper1-png.github.io/Game-Trial/techs/pics/lu_sail_at.jpg): At dusk over the clouds of a gas giant, five glowing laser emitters in a row on the cloud tops send pink-red beams up to one point, where a white curved sail is lifted into the starry sky, a tiny Lumen hanging under it.
@@ -194,7 +195,7 @@ Abilities (stages: Bud, Colony, Reef; A bud grows into a colony and colonies joi
 - Light Speech [ABILITY, BRAINSTORM] (Bud): They speak in rings of coloured light pulsing out from the bell.
   - Picture: Lumen speak in rings of coloured light (https://aycooper1-png.github.io/Game-Trial/techs/pics/lua_speak_at.jpg): In an orange glow, a Lumen on the left sends out flat rings of red, yellow, green and blue light; another Lumen on the right faces it.
   - Picture: In the game: a Lumen message (https://aycooper1-png.github.io/Game-Trial/techs/pics/lua_speak_game.jpg): Top-down cloud-top tiles: a golden colony with rings of red, yellow, green and blue round it. Label: "Lumen message (needs Radio to read)". Badge: In the game · zoomed in.
-- Glare-swarm [ABILITY, BRAINSTORM] (Colony) · needs Light Speech: Their only defence: dozens of colonies flash at once and blind attackers.
+- Glare-swarm [ABILITY, BRAINSTORM] (Colony) · needs Light Speech: Only after an attack, focused flashes can blind or destroy the aggressor. A Static Veil disrupts missiles while decoys cover a retreat into deep clouds.
   - Picture: Glare-swarm: dozens flash at once (https://aycooper1-png.github.io/Game-Trial/techs/pics/lua_glare_at.jpg): A blinding white scene: a row of small Lumen each blazing with white light, washing out the whole picture.
   - Picture: In the game: troops blinded (https://aycooper1-png.github.io/Game-Trial/techs/pics/lua_glare_game.jpg): Top-down cloud-top tiles washed white; a row of small golden colonies and a small group of troops (60). Label: "Your troops are blinded · attack stopped for 30 s". Badge: In the game · zoomed in.
 - Drift-pods [ABILITY, BRAINSTORM] (Colony) · needs Float Bladders: Strings of float bladders carry goods on the wind.
@@ -527,6 +528,7 @@ From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-
 Classical era · Transport · needs The Wheel
 
 Does: Ports, and boats to buy for them
+- Building: Fishing Dock (30 wood, 20 stone): Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.
 - Building: Port (25 wood, 10 stone): On the coast. Opens a sea route to your nearest port. Ships carry goods, people and troops.
 - Vehicles: Sailboats (carry 30)
 
@@ -560,6 +562,7 @@ Does: Carriages for your cars
 Medieval era · Economy and industry · needs Carriages, Metallurgy
 
 Does: Gears, levers and clockwork: the way out of the middle ages (Steam Power and Gunpowder build on it)
+- Building: Commercial Fishery (60 wood, 30 stone, 25 iron): Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.
 - Building: Large lumber yard (60 wood, 40 stone): Tap a lumber yard to enlarge it: holds 1000 wood more in its territory.
 - Building: Large stone yard (40 wood, 60 stone): Tap a stone yard to enlarge it: holds 1000 stone more in its territory.
 
@@ -745,6 +748,7 @@ Does: Jets for your planes
 Modern era · Science and computing · needs Electricity
 
 Does: Silicon and cobalt deposits appear on the map · silicon refineries, chip factories, solar panels · Radios: troops hit 15% harder; dispatch makes every vehicle 6% faster
+- Building: Industrial Fishery (110 wood, 60 iron, 25 oil, 4 chips): Build on a shore, at least 3 tiles from other fisheries. The nearest fishery works each water tile within 3 tiles. Haulers bring food home.
 - Building: Mega farm (400 wood, 40 stone, 40 iron, 20 oil, 5 chips): Tap a mechanized farm to upgrade it: GPS-steered harvesters work a square of fields 5 tiles out (11 x 11, up to 120 fields) instead of the round patch, at 4.5x the wheat from every field. The more fields it has, the more wheat.
 - Building: Silicon refinery (30 stone, 25 iron): Digs the quartz sand within 4 tiles and refines it into pure silicon, for solar panels and computer chips. Silicon is rare at home and common on other worlds. Uses 4 MW.
 - Building: Solar panel (10 stone, 5 iron, 4 silicon): 1.5 MW, free, forever. Each panel takes a tile you can't use for anything else.
@@ -770,7 +774,7 @@ Does: Craft batteries in the Build menu: they store spare power and cover shortf
 Modern era · Economy and industry · needs Electricity
 
 Does: Uranium deposits appear on the map
-- Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power. Built on the coast: the sea cools it (anywhere on a world with no sea).
+- Building: Nuclear reactor (80 stone, 60 iron): 45 MW from a trickle of uranium (up to 0.03/s). No uranium, no power. On the coast the sea cools it; inland it needs cooling water, which porters fetch from the sea (at your nearest building on the coast) or from your ice melters.
 - Building: Uranium store (60 stone, 40 iron): Holds 80 uranium more in its territory. Any number. Tap it to enlarge it as you research.
 
 ### Ecology [BRAINSTORM]
@@ -1412,32 +1416,6 @@ Pictures:
 - A shielded habitat on a moon of a giant (https://aycooper1-png.github.io/Game-Trial/techs/pics/magshield_ground.jpg): A yellow sulphur-stained volcanic moon surface with a distant erupting plume. Above, a huge banded orange gas giant fills half the sky. A small habitat stands under a faint blue glowing dome of magnetic field; streaks of radiation bend away round the dome, glowing where they touch it.
 - In the game: a field coil covering a settlement (https://aycooper1-png.github.io/Game-Trial/techs/pics/magshield_game.jpg): The zoomed-in map from above on yellow sulphur tiles: a ring-shaped coil building, a settlement beside it, and a faint blue circle of light over both showing the field's reach. Labels "Field coil · 5 MW" and "shielded".
 
-### Aerostat cities [DESIGNED]
-Stellar era · Living on other worlds · needs Atmospheric scrubbers, Heat-proof ceramics, Flight
-
-For: Crushing-air worlds (like Venus)
-
-Does: Towns float about 50 km up, where the air is at Earth's pressure and warmth and ordinary breathing air is a lifting gas.
-
-Needs: Atmospheric scrubbers, Heat-proof ceramics, Flight
-
-Research: ×2
-
-Costs: A floating city: twice a settlement; a cable mine: twice a mining rig
-
-Trade-off: Everything costs double; a city that loses power slowly sinks (it must keep its heaters running: 3 MW).
-
-In the game (proposal):
-- On such a world the map is the cloud tops: settlements are floating cities, drawn with their shadows on the clouds.
-- Mines hang cables down to the surface: a Cable mine reaches the deposits below.
-- Haulers are small airships; everything else works as usual.
-
-Real basis: NASA's HAVOC study (2014) of crewed airships in Venus's clouds.
-
-Pictures:
-- A floating city above the clouds of a Venus-like world (https://aycooper1-png.github.io/Game-Trial/techs/pics/aerostat_ground.jpg): An endless sea of yellow-cream clouds under a pale yellow sky. A large round envelope like a giant white balloon floats above the clouds, with a city of glass domes and gardens on a platform beneath it. Smaller airships drift nearby, and a thin cable hangs down from the city into the clouds.
-- In the game: the cloud tops from above (https://aycooper1-png.github.io/Game-Trial/techs/pics/aerostat_game.jpg): The zoomed-in map from above, all yellow cloud tiles with soft shadows: a round white city with a glass ring and green gardens casts its shadow down-right on the clouds; a cable mine marker below it, and two small airship haulers. Labels "floating city", "cable mine", "airship hauler".
-
 ### Pressure habitats [DESIGNED]
 Stellar era · Living on other worlds · needs Seasteading, Heat-proof ceramics
 
@@ -1650,6 +1628,32 @@ Pictures:
 - A melt drill reaching the hidden ocean (cut-away) (https://aycooper1-png.github.io/Game-Trial/techs/pics/meltdrill_ground.jpg): A tall cut-away of layered blue ice. At the top, a small rig on the surface. A thin shaft runs straight down through the ice; at its bottom a glowing red-hot probe breaks through into a dark ocean below, steam bubbling round it. In the dark water, faint golden lights glow far away.
 - In the game: the drill and its shaft (https://aycooper1-png.github.io/Game-Trial/techs/pics/meltdrill_game.jpg): The zoomed-in map from above on ice tiles: a square rig with a glowing red core in its middle, a ring of melted water round it, and a label "Melt drill · 62%" with a progress bar. A road leads to it from a sub-ice settlement glow.
 
+### Aerostat cities [DESIGNED]
+Interstellar era · From the aliens · from the Lumen
+
+For: Crushing-air worlds (like Venus)
+
+Does: Towns float about 50 km up, where the air is at Earth's pressure and warmth and ordinary breathing air is a lifting gas.
+
+How you get it: Only the Lumen can teach a friend to send colonies above a lethal surface.
+
+Research: Learned from the Lumen
+
+Costs: A floating city: twice a settlement; a cable mine: twice a mining rig
+
+Trade-off: Everything costs double; a city that loses power slowly sinks (it must keep its heaters running: 3 MW).
+
+In the game (proposal):
+- On such a world the map is the cloud tops: settlements are floating cities, drawn with their shadows on the clouds.
+- Mines hang cables down to the surface: a Cable mine reaches the deposits below.
+- Haulers are small airships; everything else works as usual.
+
+Real basis: NASA's HAVOC study (2014) of crewed airships in Venus's clouds.
+
+Pictures:
+- A floating city above the clouds of a Venus-like world (https://aycooper1-png.github.io/Game-Trial/techs/pics/aerostat_ground.jpg): An endless sea of yellow-cream clouds under a pale yellow sky. A large round envelope like a giant white balloon floats above the clouds, with a city of glass domes and gardens on a platform beneath it. Smaller airships drift nearby, and a thin cable hangs down from the city into the clouds.
+- In the game: the cloud tops from above (https://aycooper1-png.github.io/Game-Trial/techs/pics/aerostat_game.jpg): The zoomed-in map from above, all yellow cloud tiles with soft shadows: a round white city with a glass ring and green gardens casts its shadow down-right on the clouds; a cable mine marker below it, and two small airship haulers. Labels "floating city", "cable mine", "airship hauler".
+
 ### Flare shelters [DESIGNED]
 Interstellar era · Living on other worlds · needs Magnetic shielding
 
@@ -1756,7 +1760,7 @@ For: Gas giants and ice giants
 
 Does: Habitats that float in a giant's clouds, held up by heated hydrogen: the only way for humans to live on a giant. Lets you mine the clouds for fuel.
 
-How you get it: Taught by the Lumen to a close ally, or traded for help building their laser.
+How you get it: Taught exclusively by the Lumen to a close ally, or traded for help building their laser.
 
 Research: Not researched: learned from the Lumen (a few minutes of study once given)
 

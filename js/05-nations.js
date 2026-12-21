@@ -596,6 +596,7 @@ function stepRaid(r, dt) {
   if (r.lx == null) { r.lx = cands[0].f % W + 0.5; r.ly = ((cands[0].f / W) | 0) + 0.5; }
   const C = cands[0].C, us = unitStats(), them = nationStats(n);
   if (C) r.dom = C.id;
+  const guardPower = C ? vaultDefend(C, r, them, dt) : 0;
   siegeWalls(r, dt);                               // a wall in the way gets battered
   // a fort right by the fighting shoots from its walls (the rest of your troops march out: see autoDefend)
   const def = garrisons().filter(b => (b.units || 0) > 0 && tileDist(b.i, r.lx, r.ly) <= CFG.walls.fortReach + 3), have = def.reduce((a, b) => a + b.units, 0);
@@ -609,7 +610,7 @@ function stepRaid(r, dt) {
     r.budget -= ourKill; takeDefenders(def, theirKill);
     r.killed = (r.killed || 0) + ourKill; r.lost = (r.lost || 0) + theirKill;
   }
-  const odds = r.budget / (r.budget + (have >= 0.5 ? eng * 1.15 : 0) + field * 1.5 + 1e-6);
+  const odds = r.budget / (r.budget + (have >= 0.5 ? eng * 1.15 : 0) + guardPower + field * 1.5 + 1e-6);
   r.work += (1.5 + 1.2 * Math.sqrt(Math.max(0, r.budget))) * odds * A.raidSpeed * 2 * dt;
   for (const c of cands) {
     if (r.work < 1 || r.budget < 0.5) break;

@@ -75,6 +75,7 @@ function stepAliens(dt) {
   if (K.warnAt != null && !K.warned && game.time >= K.warnAt) { K.warned = true; krWarn(K); }
   if (K.state === 'none' && K.at != null && game.time >= K.at) krLand(K, true);
   if (A.vs.state === 'here') vsStep(dt);
+  vaultStep(A.vs);
   krStep(dt);
   hovStep(dt);
 }
@@ -197,6 +198,7 @@ function vsPanel() {
   let h = `<div class="md-title">👽 Vel'Shari envoy</div><div class="md-body vs-panel">
     <div class="vs-trust">Trust ${stars} · deals kept: ${V.kept}${V.haggled ? ' · <span class="r">they remember your haggling</span>' : ''}</div>
     <div class="vs-h">Trade (paid from ${C ? C.short : '-'}; beamed straight down)</div>`;
+  h += row("Contract Vault", "Hire defenders or book a direct flight.", b("vault", "Open vault"));
   for (const r of vsRare()) h += row(`${r[0].toUpperCase() + r.slice(1)}`, `${vsPrice(r)} gold each (market ${Math.round(mktPrice(r) * 100) / 100})`, VS.lots.map(n => b(`buy:${r}:${n}`, `Buy ${n} · ${fmtNum(Math.ceil(vsPrice(r) * n))} g`)).join(''));
   h += `<div class="vs-h">Deals over the crystal ${L ? '' : '<small>(each one kept earns their trust)</small>'}</div>`;
   if (active.length) h += active.map(d => row(vsDealName(d), vsDealState(d), d.kind === 'pledge' || d.kind === 'charts' ? '' : b(`back:${V.deals.indexOf(d)}`, 'Back out', false, 'danger'))).join('');
@@ -232,6 +234,7 @@ const vsRemote = () => buildAuto === 'remote';            // carrying out the fr
 const vsAgain = () => { if (!vsRemote()) setTimeout(vsPanel, 0); };
 function vsAct(a) {
   const V = alState().vs, [k, x, y] = a.split(':');
+  if (k === "vault") return vaultPanel();
   if (k === 'buy') return vsBuy(x, +y);
   if (k === 'back') { const d = V.deals[+x]; if (!d) return; showModal(`<div class="md-title">Back out of the deal?</div><div class="md-body">The Vel'Shari never forget a broken deal. They will leave, and never come back.</div>`, [{ label: 'Back out', cls: 'danger', act: () => vsBackOut(+x) }, { label: 'Keep my word', cls: 'go', act: vsAgain }]); return; }
   if (k === 'deal' || k === 'haggle') return vsDeal(x, k === 'haggle');
@@ -303,6 +306,7 @@ function updateWhats() {
 const vsSize = z => clamp(z * 1.15, 12, 34);
 function drawVelshari(z) {
   const V = alState().vs;
+  vaultDraw(V, z);
   if (V.state !== 'here' || WORLD !== 0) return;
   const [sx, sy] = toScreen(V.x, V.y);
   if (sx < -80 || sy < -80 || sx > cw + 80 || sy > ch + 80) return;

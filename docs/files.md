@@ -36,6 +36,8 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see `docs/decisions.md`, Sound); switched off since 1.69 (music replaced them). |
 | `music/` | The owner's 20 songs (1.69, 1.70; `shower` 1.71, the first colony ship's; AAC m4a, 128 kbps, converted from the files the owner sent): `stone-resonant-chant` (the theme), `earth-to-stars`, `curious-horizons`, `measured-minor`, `luminous-resolution`, `ascension-protocol`, `the-descending-motif`, `first-contact`, `weight-of-silence-1/2`, `heros-ascent-1/2`, `fimbulwinters-call`, `fimbulwinters-call-late`, `blood-of-the-north`, `the-final-stand`, `half-time-strategy`, `half-time-pulse`, `frostfield-annihilation`. When each plays: `MUS_SONGS` in `js/46-music.js`. |
 | `js/46-music.js` | The music: made up as the game runs (see `docs/code-map.md`, Music). |
+| `js/49-contracts.js` | Contract Vault, shipments and Plume Guards (1.74). |
+| `tests/contracts.mjs` | Vault, combat, save and Moon delivery checks. |
 | `js/48-yossi.js` | Find buildings, planned orders, pause and cached settlement sprites (1.73). |
 | `tests/yossi.mjs` | Phone regression checks for 1.73 using a fresh map. |
 | `js/47-objectives.js` | The first goals of a new world, which open the controls one by one (1.72; `docs/code-map.md`, "The owner's answers"). |

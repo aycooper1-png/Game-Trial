@@ -417,7 +417,7 @@ Object.assign(PIC, {
       <!-- trade posts: small gold enclaves rented on other peoples' coasts, joined by sea lanes -->
       <path d="M197 60 Q260 90 300 70 M203 150 Q250 120 300 140 M197 60 Q236 110 203 150" stroke="#9ff0e6" stroke-width="1.4" stroke-dasharray="3 3" fill="none"/>
       ${[[190, 60], [196, 150]].map(([x, y]) => `<rect x="${x - 8}" y="${y - 8}" width="16" height="16" fill="#e9b44c"/><rect x="${x - 8}" y="${y - 8}" width="16" height="16" fill="none" stroke="#2fb5a8" stroke-width="2.2"/><circle cx="${x}" cy="${y}" r="3" fill="#fff4c8"/>`).join('')}
-      <g transform="translate(262 98)"><circle r="6" fill="#e3c27a" stroke="#6b3d10"/><path d="M-3 0 h6 M0 -3 v6" stroke="#6b3d10" stroke-width="0.8"/></g>
+      ${UG(262,98,-10,.30,vsSledArt())}
       ${pill(190, 44, "Vel'Shari post")}${pill(252, 116, 'sail-sled')}${pill(90, 100, 'a nation (red)')}${pill(250, 186, 'sea lane')}
       ${badge('MAP VIEW')}`;
     }, { bloom: 0, vig: 0.15, grain: 0 });
@@ -545,7 +545,7 @@ Object.assign(PIC, {
       <path d="M130 108 l-6 -10 l5 0 l-5 -12" stroke="#ffffff" stroke-width="1.4" fill="none" filter="${glowF(2, 2)}"/>
       <!-- a drift-pod: a string of bladders carrying goods on the wind -->
       ${rep(5, k => `${shd(42 + k * 9, 158 - k * 2, 4, 1.5, 0.25)}<circle cx="${40 + k * 9}" cy="${150 - k * 2}" r="4.4" fill="${rgu([[0, '#ffffff'], [1, '#ff9ad5']], 38 + k * 9, 148 - k * 2, 5)}" stroke="#fff" stroke-width="0.4"/>`)}<rect x="58" y="153" width="10" height="5" fill="#a86a3a" stroke="#5a3010" stroke-width="0.4"/>
-      <!-- glare-swarm: their only defence, a cloud of colonies flashing light at once -->
+      <!-- glare-swarm: retaliation only, a cloud of colonies flashing light at once -->
       <circle cx="244" cy="48" r="22" fill="${rgu([[0, '#fffbd0', 0.5], [1, '#fffbd0', 0]], 244, 48, 22)}"/>${rep(11, k => `<circle cx="${232 + (k % 4) * 8 + (Math.floor(k / 4) % 2) * 4}" cy="${38 + Math.floor(k / 4) * 9}" r="2.8" fill="#fffbd0" filter="${glowF(1.5, 1.6)}"/>`)}
       ${call(184, 56, 196, 26, 'Reef-node')}${call(130, 112, 156, 100, 'Lightning mast')}${call(58, 146, 60, 178, 'Drift-pod')}${call(244, 66, 264, 84, 'Glare-swarm')}
       ${badge('ZOOMED IN (cloud tops)')}`, { bloom: 0.4, vig: 0.2, grain: 0.03 });
@@ -1995,8 +1995,7 @@ Object.assign(PIC, {
       ${[[40, 148, 0.4], [58, 158, -0.3], [84, 150, 0.9], [100, 168, 0.2], [26, 128, -0.8]].map(([x, y, a], i) => `<g transform="translate(${x} ${y}) rotate(${f1(a * 57)})">${shd(3, 4, 7, 4, 0.45)}${rep(6, k => { const s = k < 3 ? -1 : 1, j = k % 3; return `<path d="M${-3 + j * 3} ${s * 2}l${-1 + j} ${s * 6}" stroke="#1e1450" stroke-width="0.9" stroke-linecap="round"/>`; })}<ellipse rx="6" ry="3.2" fill="${rgu([[0, '#a888ff'], [0.6, '#5a3ab8'], [1, '#22125a']], -2, -1, 7)}"/><circle cx="-1" cy="-0.5" r="0.8" fill="#ffd36b"/><circle cx="2" cy="0.6" r="0.7" fill="#7af0ff"/><circle cx="-3" cy="1" r="0.6" fill="#ff6fb0"/><path d="M5 0q3 -1 5 0" stroke="#5a3ab8" stroke-width="2" fill="none"/><circle cx="10" cy="0" r="1.9" fill="#7a5ad8"/><path d="M10 0l-4 -2.5M10 0l-4.5 0M10 0l-4 2.5" stroke="#e8343a" stroke-width="0.9"/><path d="M11.5 0l2 0.3" stroke="#e8d8b0" stroke-width="0.8"/></g>`).join('')}
       <!-- a sail-sled skimming the water, and its teal escort -->
       ${shd(262, 132, 16, 5, 0.35)}<path d="M228 128q-10 6 -26 4" stroke="#fff" stroke-width="1.4" fill="none" opacity="0.6"/>
-      <path d="M244 126h30l7 4l-7 4h-30l-3 -4z" fill="${lgu([[0, '#f4d898'], [1, '#8a5a24']], 0, 126, 0, 134)}" filter="${M.metal(5)}"/>${rep(4, k => `<rect x="${248 + k * 6}" y="128" width="4" height="4" fill="#6a3a12"/>`)}
-      ${cast('M256 130L270 104L276 130z', 16, 0.3, 1.5)}<path d="M256 130L270 104L276 130z" fill="${lgu([[0, '#ffffff'], [1, '#d8cfb8']], 256, 0, 276, 0)}" stroke="#a89a7a" stroke-width="0.4"/><path d="M266 130V108" stroke="#5a3410" stroke-width="0.9"/>
+      ${UG(261,127,-10,.82,vsSledArt())}
       ${shd(262, 58, 12, 3, 0.3)}<path d="M276 54q10 1 18 -2" stroke="#fff" stroke-width="1" fill="none" opacity="0.6"/><path d="M246 54l26 -6l-4 6l4 6z" fill="${lgu([[0, '#7af0e0'], [1, '#0e6a62']], 0, 48, 0, 60)}" stroke="#08443e" stroke-width="0.6" filter="${M.metal(6)}"/><circle cx="254" cy="54" r="1.4" fill="#eaffff"/>
       ${call(gx, gy, 66, 34, 'Bazaar dome')}${call(196, 96, 214, 72, 'Mooring mast')}${call(119, 128, 92, 116, 'Contract vault')}${call(152, 152, 190, 186, 'a broken deal')}${call(266, 118, 256, 92, 'Sail-sled')}${call(260, 52, 262, 30, 'Escort skiff')}${call(136, 46, 150, 20, 'Market')}${call(58, 158, 36, 186, 'Traders')}
       ${badge('ZOOMED IN')}`;
@@ -2453,15 +2452,10 @@ Object.assign(PIC, {
         <path d="M-10 0h24" stroke="#6a4a10" stroke-width="0.6"/>${dome(2, 0, 3.4, ['#dff6ff', '#3a9adf', '#0a2a5a'])}${glow(2, 0, 9, '#4cc9f0', 0.6)}
         <path d="M14 -3h10M14 3h10" stroke="#3a2a10" stroke-width="1.3"/><circle cx="24" cy="-3" r="0.9" fill="#7fe0ff"/><circle cx="24" cy="3" r="0.9" fill="#7fe0ff"/>
         <path d="M-14 0q-6 -2 -10 0q4 2 10 0" fill="#7fe0ff" opacity="0.5" filter="${bl(1)}"/>`;
-      const sled = () => `${cast('M-22 -8h40l6 8l-6 8h-40z', 4, 0.45)}<path d="M-22 -8h40l6 8l-6 8h-40z" fill="${lgu([[0, '#e8d8b0'], [1, '#8a6a3a']], 0, -8, 0, 8)}" filter="${M.cloth(5)}"/>
-        <path d="M-22 -8h40l6 8l-6 8h-40z" fill="none" stroke="#d4af37" stroke-width="1"/>
-        ${[[-18, -5], [-11, -5], [-18, 1], [-11, 1], [6, -5], [6, 1]].map(([x, y]) => box(x, y, 6, 5, 2, lgu([[0, '#c8a070'], [1, '#7a5430']], 0, y, 0, y + 5), '#4a3018')).join('')}
-        ${spireShd(-2, 0, 1, 18, 0.35)}<path d="M-2 0l14 -14l4 2l-16 14z" fill="${lgu([[0, '#fff8ea'], [1, '#d8c8a8']], 0, -14, 0, 2)}" stroke="#8a6a3a" stroke-width="0.5"/>
-        <circle cx="-2" cy="0" r="1.2" fill="#3a2a10"/><path d="M-22 -6q-8 6 0 12" stroke="#7fe0ff" stroke-width="1.2" fill="none" opacity="0.6" filter="${bl(1)}"/>`;
       return `${ground(['#d8c89a', '#cdbb88', '#e2d4a8', '#c4b07c'], 20, 140, { tp: ['#ffffff', '#efe2c0', '#a89870'], ta: 0.5 })}
       ${water(0, 0, 300, 26, 12)}<path d="M0 26 Q80 32 150 25 T300 28 V22 H0Z" fill="#e8dcb8" opacity="0.8"/>
       ${urow([[44, UG(44, 100, -20, 1.25, trader(false)), 'Vel\'Shari', 'standard'], [116, UG(116, 100, -20, 1.33, trader(true)), 'Plume-guard', 'soldier'],
-        [186, UG(186, 98, -10, 1.3, skiff()), 'Escort skiff', 'soldier (hired)'], [258, UG(258, 100, -10, 1.15, sled()), 'Sail-sled', 'porter']])}
+        [186, UG(186, 98, -10, 1.3, skiff()), 'Escort skiff', 'soldier (hired)'], [258, UG(258, 100, -10, 1.15, vsSledArt()), 'Sail-sled', 'porter']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.3, vig: 0.25, grain: 0.03 });
   },
@@ -2478,7 +2472,7 @@ Object.assign(PIC, {
       return `<rect width="300" height="200" fill="${lgu([[0, '#e8b070'], [0.4, '#f0d0a0'], [0.7, '#d89a60'], [1, '#b87040']], 0, 0, 0, 200)}"/>
       <rect width="300" height="200" fill="#fff" filter="${cloud('#fff0d8', { f: 0.02, seed: 31, k: 4, mid: 0.55 })}" opacity="0.7"/>
       ${urow([[60, UG(60, 96, 0, 1.86, colony()), 'Lumen colony', 'standard'],
-        [150, `${UG(140, 86, 0, 0.9, colony(1, true))}${UG(164, 96, 0, 0.75, colony(1, true))}${UG(146, 112, 0, 0.8, colony(1, true))}`, 'Glare-swarm', 'defence (blinds, never kills)'],
+        [150, `${UG(140, 86, 0, 0.9, colony(1, true))}${UG(164, 96, 0, 0.75, colony(1, true))}${UG(146, 112, 0, 0.8, colony(1, true))}`, 'Glare-swarm', 'defence (retaliation only)'],
         [240, UG(240, 96, -16, 1.34, pod()), 'Drift-pod', 'porter']])}
       ${badge('UNITS')}`;
     }, { bloom: 0.4, vig: 0.2, grain: 0.03 });
@@ -2687,3 +2681,15 @@ Object.assign(PIC, {
     }, { bloom: 0.45, vig: 0.25, grain: 0.03 });
   },
 });
+
+const vsSledArt = () => {
+ const shell=lgu([[0,'#cdacff'],[.28,'#8038bc'],[.57,'#392379'],[1,'#131432']],0,-11,0,10);
+ const gold=lgu([[0,'#fff6bc'],[.4,'#f5bf53'],[1,'#804518']],0,-14,0,13);
+ const fin=lgu([[0,'#7eedff',.8],[.5,'#4090ff',.72],[1,'#ad47fc',.75]],-7,-16,2,-4);
+ const hull='M-23 0L-16 -8Q-10 -11 6 -7L25 0L6 7Q-10 11 -16 8Z';
+ const wing='<path d="M-17 -6 Q-20 -16 -27 -20 Q-5 -20 15 -5 L-5 -3Z" fill="'+fin+'" stroke="#23234d" stroke-width="1"/><path d="M-26 -20Q-7 -18 7 -5M-17 -17L-7 -6 M-10 -15 L0 -5" stroke="#bcfaff" stroke-width=".65" fill="none"/><path d="M-25 -20Q-5 -19 16 -5L23 0 9 -4Q-7 -15 -25 -20" fill="'+gold+'" stroke="#412053" stroke-width=".55"/><path d="M-20 -8Q-6 -12 18 -3L6 -3L-17 -5Z" fill="'+shell+'" stroke="#eab956" stroke-width=".8"/><path d="M-20 -8L-15 -8" stroke="#82ffff" stroke-width="2"/>';
+ return cast(hull,5,.44)+wing+'<g transform="scale(1 -1)">'+wing+'</g><path d="'+hull+'" fill="'+shell+'" stroke="#201432" stroke-width="1.3"/><path d="M-19 0L-14 -5Q-3 -9 20 0Q-3 9 -14 5Z" fill="#241542" stroke="'+gold+'" stroke-width="1.2"/>'+
+ [-13,-7,-1].map(x=>'<g transform="translate('+x+' 0)"><rect x="-2.3" y="-4" width="4.6" height="8" rx="1.2" fill="'+gold+'" stroke="#321d39" stroke-width=".7"/><path d="M-1.8 0h3.6" stroke="#754731" stroke-width=".8"/></g>').join('')+
+ '<path d="M2 0L9 -4 19 0 9 4Z" fill="#3685cd" stroke="#ffde83"/><path d="M4 0L9 -3 15 0Z" fill="#9fffff"/><path d="M-21 -3L-23 0 -21 3" fill="none" stroke="#89ffff" stroke-width="2.2"/>';
+};
+

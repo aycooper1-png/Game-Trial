@@ -337,6 +337,7 @@ function pickColonySite(t) {
   if (aiOf[t]) return toast('Someone has already settled there');
   game.colonyPick = false;
   const tx = t % W + 0.5, ty = ((t / W) | 0) + 0.5;
+  if (F.charter) { game.colonyFrom = null; viewWorld(F.home); return vaultOrder({ ...F.charter, i: t }); }
   if (F.rk) { game.colonyFrom = null; return rkDown(F.rk, tx, ty); }   // (1.67) a hand-flown rocket comes down here
   viewWorld(F.home);
   game.colonyFrom = null;

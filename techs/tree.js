@@ -97,8 +97,8 @@ const ALIEN_STAGES = ['Roots', 'Rise', 'Height'];
 const ALIEN_TREES = [
   { race: 'velshari', name: "Vel'Shari", icon: '🪶', techs: [
     { id: 'vs_rings', name: 'Spinning Habitats', st: 0, req: [], does: 'Rings that spin to make gravity: their home since their water moon was ruined.' },
-    { id: 'vs_crystal', name: 'Contract Crystals', st: 0, req: [], does: 'Deals written into crystal that can\'t be forged or changed; a broken deal turns its crystal dead grey and cracks it.' },
-    { id: 'vs_fusion', name: 'Fusion Cargo Drives', st: 1, req: ['vs_rings'], does: 'Slow, heavy freighters that carry bulk goods between stars.' },
+    { id: 'vs_crystal', name: 'Contract Crystals', st: 0, req: [], does: 'The Contract Vault hires out individual Plume Guards by the minute and direct freight, relief, troop and colony flights by the trip. Deals written into crystal that can\'t be forged or changed; a broken deal turns its crystal dead grey and cracks it.' },
+    { id: 'vs_fusion', name: 'Fusion Cargo Drives', st: 1, req: ['vs_rings'], does: 'Large contract ships fly quickly between ground and orbit without pads or ports. Future interstellar trips command a premium. Sail-sleds provide local transport only.' },
     { human: 'magsail', st: 1, req: ['vs_rings'] },
     { id: 'vs_caravan', name: 'Caravan-rings', st: 2, req: ['vs_fusion', 'magsail'], does: 'Whole cities kilometres across that travel from star to star, markets on the inner rim, freighters at the hub.' },
     { id: 'vs_broker', name: 'Galactic Brokerage', st: 2, req: ['vs_crystal', 'vs_caravan'], does: 'They carry messages between alien races and broker peace, for a fee; cheat them once and no ring deals with you again.' },
@@ -107,6 +107,7 @@ const ALIEN_TREES = [
     { id: 'lu_photonic', name: 'Photonic Thought', st: 0, req: [], does: 'Minds and machines that work with light, not metal: there is no metal and no fire in the clouds.' },
     { id: 'lu_storm', name: 'Storm Harvesting', st: 0, req: [], does: 'They catch lightning from the storms of their giant world for power.' },
     { id: 'lu_lattice', name: 'Honeycomb Lattices', st: 1, req: ['lu_photonic'], does: 'Golden honeycomb lattices that hold their floating colonies together.' },
+    { human: 'aerostat', st: 1, req: ['lu_lattice'] },
     { human: 'floatships', st: 1, req: ['lu_storm'] },
     { id: 'lu_sail', name: 'Laser Light-sails', st: 2, req: ['lu_photonic', 'lu_storm'], does: 'Their only way off their world: light-sails pushed by great lasers, which they need help to build.' },
   ] },
@@ -221,7 +222,7 @@ const ABILITY_TREES = [
     abil: [
       { id: 'lua_float', name: 'Float Bladders', st: 0, req: [], does: 'Bladders of hydrogen hold them up in the clouds.' },
       { id: 'lua_speak', name: 'Light Speech', st: 0, req: [], does: 'They speak in rings of coloured light pulsing out from the bell.' },
-      { id: 'lua_glare', name: 'Glare-swarm', st: 1, req: ['lua_speak'], does: 'Their only defence: dozens of colonies flash at once and blind attackers.' },
+      { id: 'lua_glare', name: 'Glare-swarm', st: 1, req: ['lua_speak'], does: 'Only after an attack, focused flashes can blind or destroy the aggressor. A Static Veil disrupts missiles while decoys cover a retreat into deep clouds.' },
       { id: 'lua_drift', name: 'Drift-pods', st: 1, req: ['lua_float'], does: 'Strings of float bladders carry goods on the wind.' },
       { id: 'lua_teach', name: 'Reef Teaching', st: 2, req: ['lua_glare', 'lua_drift'], does: 'A grown reef teaches physics: new technologies for a friend.' },
     ] },

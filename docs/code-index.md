@@ -9,7 +9,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 3 | `js/02-helpers-sprites.js` | 1814 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 497 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
-| 6 | `js/05-nations.js` | 1061 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
+| 6 | `js/05-nations.js` | 1062 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 799 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
 | 8 | `js/07-trade.js` | 947 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1271 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
@@ -24,7 +24,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 18 | `js/17-render.js` | 916 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1673 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 560 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
-| 21 | `js/20-worlds.js` | 535 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
+| 21 | `js/20-worlds.js` | 536 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1872 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 23 | `js/22-input-camera.js` | 639 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 531 | The HUD: icons, Build and Command modes, the build menu, building cards. |
@@ -32,7 +32,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 26 | `js/25-sound.js` | 204 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 28 | `js/27-cutscenes.js` | 1678 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
-| 29 | `js/28-aliens.js` | 961 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
+| 29 | `js/28-aliens.js` | 965 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
 | 30 | `js/29-climate.js` | 1935 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 718 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
@@ -43,17 +43,18 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 37 | `js/36-protectorates-diplomacy.js` | 696 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 40 | `js/39-labs.js` | 362 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `js/39-labs.js` | 363 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 197 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 199 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 200 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 424 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 704 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
 | 48 | `js/47-objectives.js` | 76 | The first goals: the controls open one by one as the player reaches them (2026-12-17) |
 | 49 | `js/48-yossi.js` | 143 |  |
-| 50 | `game.js` | 188 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 50 | `js/49-contracts.js` | 215 |  |
+| 51 | `game.js` | 188 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -137,13 +138,13 @@ Computer nations: claiming land, settling, arming; game modes; peace, alliances,
 - line 158: AI nations, v2: they claim land, found settlements, arm themselves and guard their borders
 - line 239: game modes: how the other nations play
 - line 325: (1.66, owner 2026-12-15) what the nations learned from real players' games
-- line 660: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
-- line 662: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
-- line 920: offers: a nation comes to you
+- line 661: the nations among themselves: borders, opinions, wars, alliances, trade, and offers to you
+- line 663: Every few seconds each nation weighs up its neighbours like a person would: who it borders, who it trades with,
+- line 921: offers: a nation comes to you
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 247 · `MODE` 254 · `modeName` 255 · `engage` 257 · `murderStart` 258 · `setGameMode` 259 · `modePicker` 271 · `provoke` 277 · `warByYou` 285 · `provokeWar` 286 · `aiPeaceScore` 295 · `aiPeace` 299 · `aiAlly` 307 · `lessonK` 331 · `momentum` 334 · `followCapture` 337 · `LESSONS` 351 · `aiThreat` 361 · `aiDefSpot` 378 · `aiLandScore` 391 · `aiCompBoost` 398 · `aiResearch` 399 · `aiUnitCap` 414 · `aiTrain` 415 · `yourStrength` 424 · `PRESS_KEEP` 425 · `aiThink` 426 · `touchesYou` 566 · `defenders` 575 · `takeDefenders` 578 · `stepRaid` 583 · `aiFire` 635 · `aiBorders` 665 · `aiGap` 665 · `pairKey` 666 · `scanAiBorders` 668 · `aiReach` 698 · `gapOf` 699 · `canReach` 700 · `borders` 701 · `news` 703 · `cares` 708 · `aiSeize` 710 · `aiBattles` 720 · `opParts` 762 · `opTarget` 788 · `driftOpinions` 793 · `aiRelations` 802 · `dumbPair` 867 · `OVERSEAS_MIN` 894 · `aiOverseas` 896 · `offerTo` 921 · `resWord` 928 · `aiOffers` 929 · `stepNationsWorld` 1048
+`js/05-nations.js`: `NATION_COLORS` 6 · `NATION_FORMS` 7 · `nationName` 9 · `persDeck` 15 · `newMind` 16 · `spawnNations` 26 · `DUMB_FORMS` 78 · `isDumb` 79 · `talks` 80 · `dumbMind` 81 · `spawnDumb` 86 · `scanNationTiles` 137 · `recomputeNations` 145 · `nationAt` 156 · `KRW` 159 · `freeLand` 160 · `buildFronts` 162 · `aiClaim` 174 · `aiTake` 188 · `aiSpot` 229 · `MODES` 247 · `MODE` 254 · `modeName` 255 · `engage` 257 · `murderStart` 258 · `setGameMode` 259 · `modePicker` 271 · `provoke` 277 · `warByYou` 285 · `provokeWar` 286 · `aiPeaceScore` 295 · `aiPeace` 299 · `aiAlly` 307 · `lessonK` 331 · `momentum` 334 · `followCapture` 337 · `LESSONS` 351 · `aiThreat` 361 · `aiDefSpot` 378 · `aiLandScore` 391 · `aiCompBoost` 398 · `aiResearch` 399 · `aiUnitCap` 414 · `aiTrain` 415 · `yourStrength` 424 · `PRESS_KEEP` 425 · `aiThink` 426 · `touchesYou` 566 · `defenders` 575 · `takeDefenders` 578 · `stepRaid` 583 · `aiFire` 636 · `aiBorders` 666 · `aiGap` 666 · `pairKey` 667 · `scanAiBorders` 669 · `aiReach` 699 · `gapOf` 700 · `canReach` 701 · `borders` 702 · `news` 704 · `cares` 709 · `aiSeize` 711 · `aiBattles` 721 · `opParts` 763 · `opTarget` 789 · `driftOpinions` 794 · `aiRelations` 803 · `dumbPair` 868 · `OVERSEAS_MIN` 895 · `aiOverseas` 897 · `offerTo` 922 · `resWord` 929 · `aiOffers` 930 · `stepNationsWorld` 1049
 
 ## 7. `js/06-diplomacy.js`
 
@@ -406,13 +407,13 @@ Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraf
 - line 47: (1.57) the pictures of planets nobody is looking at are put away
 - line 288: seeing another world
 - line 309: colony ships: a ready rocket on a launch pad carries settlers and a kit to another world
-- line 430: the whole planet: with enough powered terraformers, the entire world slowly greens. When it's done the
-- line 470: bubble habitats (owner, 2026-11-30: the old glass domes became bubble habitats)
-- line 509: terraforming: a terraformer slowly turns the dust around it green (and so fit to live on)
+- line 431: the whole planet: with enough powered terraformers, the entire world slowly greens. When it's done the
+- line 471: bubble habitats (owner, 2026-11-30: the old glass domes became bubble habitats)
+- line 510: terraforming: a terraformer slowly turns the dust around it green (and so fit to live on)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/20-worlds.js`: `WORLDS` 10 · `WORLD` 19 · `worldData` 20 · `GAME_KEYS` 21 · `worldGenerated` 23 · `stashWorld` 24 · `useWorld` 32 · `shrinkOf` 46 · `PICS` 52 · `picsWanted` 53 · `paintPictures` 55 · `putPicturesAway` 71 · `picsUse` 78 · `picsAhead` 85 · `onWorld` 106 · `forWorlds` 112 · `worldCap` 113 · `worldFarm` 114 · `genWorld` 116 · `stampCraters` 147 · `shrinkTerrain` 164 · `migrateShrink` 188 · `scatterDeposits` 258 · `PAL` 282 · `worldPal` 286 · `camOf` 289 · `viewWorld` 290 · `worldsWithYou` 307 · `COLONY` 310 · `colonyReady` 311 · `startColony` 323 · `pickColonySite` 332 · `sendColony` 351 · `bigColonyWhy` 353 · `launchColony` 361 · `stepColonyShips` 378 · `colonyShipPos` 419 · `TERRA` 432 · `planetTerra` 433 · `terraOf` 434 · `terraNeed` 441 · `poweredTerraformers` 442 · `greened` 447 · `stepPlanetTerraform` 448 · `terraPct` 469 · `bubble` 474 · `bubbleCluster` 487 · `drawDomes` 500 · `terraTimer` 510 · `stepTerraform` 511
+`js/20-worlds.js`: `WORLDS` 10 · `WORLD` 19 · `worldData` 20 · `GAME_KEYS` 21 · `worldGenerated` 23 · `stashWorld` 24 · `useWorld` 32 · `shrinkOf` 46 · `PICS` 52 · `picsWanted` 53 · `paintPictures` 55 · `putPicturesAway` 71 · `picsUse` 78 · `picsAhead` 85 · `onWorld` 106 · `forWorlds` 112 · `worldCap` 113 · `worldFarm` 114 · `genWorld` 116 · `stampCraters` 147 · `shrinkTerrain` 164 · `migrateShrink` 188 · `scatterDeposits` 258 · `PAL` 282 · `worldPal` 286 · `camOf` 289 · `viewWorld` 290 · `worldsWithYou` 307 · `COLONY` 310 · `colonyReady` 311 · `startColony` 323 · `pickColonySite` 332 · `sendColony` 352 · `bigColonyWhy` 354 · `launchColony` 362 · `stepColonyShips` 379 · `colonyShipPos` 420 · `TERRA` 433 · `planetTerra` 434 · `terraOf` 435 · `terraNeed` 442 · `poweredTerraformers` 443 · `greened` 448 · `stepPlanetTerraform` 449 · `terraPct` 470 · `bubble` 475 · `bubbleCluster` 488 · `drawDomes` 501 · `terraTimer` 511 · `stepTerraform` 512
 
 ## 22. `js/21-space.js`
 
@@ -554,20 +555,20 @@ The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm.
 - line 6: the alien encounters (owner, 2026-12-02): the Vel'Shari come to trade, the Kraal Swarm comes to eat
 - line 29: counting what the conditions ask for
 - line 51: when they come: a chance in each 10 minutes once the conditions hold
-- line 83: the Vel'Shari
-- line 189: the panel: tap the envoy
-- line 338: the Vel'Shari's hover-porters (rented)
-- line 463: the Kraal Swarm
-- line 522: planning the fall: which world, where, and how much warning the astronomers give
-- line 641: each step
-- line 779: your troops against it
-- line 850: the Vel'Shari's legions
-- line 867: seeing it
-- line 952: saving
+- line 84: the Vel'Shari
+- line 190: the panel: tap the envoy
+- line 342: the Vel'Shari's hover-porters (rented)
+- line 467: the Kraal Swarm
+- line 526: planning the fall: which world, where, and how much warning the astronomers give
+- line 645: each step
+- line 783: your troops against it
+- line 854: the Vel'Shari's legions
+- line 871: seeing it
+- line 956: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/28-aliens.js`: `AL` 13 · `alState` 24 · `alTrade` 31 · `alWiped` 33 · `alHaulers` 35 · `alSettled` 37 · `alAllTech` 38 · `vsReady` 39 · `alThinWorlds` 46 · `krReady` 47 · `alRoll` 52 · `alTimer` 63 · `stepAliens` 64 · `VS` 85 · `vsTrust` 100 · `vsHere` 101 · `vsC` 103 · `vsArrive` 108 · `vsFocus` 129 · `vsLeave` 131 · `vsKept` 141 · `vsBreak` 142 · `vsStep` 144 · `vsOnProvoke` 171 · `vsOnNuke` 172 · `vsRare` 174 · `vsPrice` 179 · `vsPay` 181 · `vsCostTxt` 188 · `vsPanel` 190 · `vsDealName` 221 · `vsDealState` 222 · `vsRemote` 231 · `vsAgain` 232 · `vsAct` 233 · `vsBuy` 244 · `vsBackOut` 245 · `vsPledge` 246 · `vsSellH` 247 · `vsWhats` 248 · `vsCallHelp` 249 · `vsDeal` 251 · `vsSeal` 255 · `vsInfo` 269 · `vsSellHaulers` 278 · `updateWhats` 290 · `vsSize` 303 · `drawVelshari` 304 · `drawVsRing` 320 · `vsTap` 328 · `hovRent` 343 · `hovRecall` 347 · `hovSpare` 353 · `hovJob` 354 · `hovHome` 388 · `hovStep` 389 · `hovGo` 415 · `P_HOP` 420 · `hovArrive` 421 · `drawHover` 442 · `KRN` 473 · `KR` 485 · `krActive` 486 · `krWorldName` 487 · `krMap` 489 · `krNewMap` 499 · `krSaveMaps` 501 · `krPix` 508 · `drawKraalLayer` 515 · `krPick` 523 · `krRandomSpot` 540 · `krLead` 544 · `krPlan` 551 · `krWarn` 557 · `krLand` 562 · `krSeed` 577 · `krTake` 585 · `krClear` 611 · `krCost` 619 · `krSay` 640 · `krStep` 642 · `krSpread` 675 · `krFight` 700 · `krAmbush` 723 · `krMounds` 743 · `krLaunch` 749 · `krQueenDies` 760 · `krCollapse` 765 · `krBlast` 772 · `krAttack` 780 · `krStepAttack` 806 · `krEndAttack` 843 · `krHelp` 851 · `krHelpStep` 856 · `KRNhelp` 862 · `krHelpEnd` 863 · `krFocus` 868 · `krCount` 874 · `krBadge` 876 · `drawKraal` 887 · `krTap` 940 · `alSaveObj` 953 · `alLoadObj` 954
+`js/28-aliens.js`: `AL` 13 · `alState` 24 · `alTrade` 31 · `alWiped` 33 · `alHaulers` 35 · `alSettled` 37 · `alAllTech` 38 · `vsReady` 39 · `alThinWorlds` 46 · `krReady` 47 · `alRoll` 52 · `alTimer` 63 · `stepAliens` 64 · `VS` 86 · `vsTrust` 101 · `vsHere` 102 · `vsC` 104 · `vsArrive` 109 · `vsFocus` 130 · `vsLeave` 132 · `vsKept` 142 · `vsBreak` 143 · `vsStep` 145 · `vsOnProvoke` 172 · `vsOnNuke` 173 · `vsRare` 175 · `vsPrice` 180 · `vsPay` 182 · `vsCostTxt` 189 · `vsPanel` 191 · `vsDealName` 223 · `vsDealState` 224 · `vsRemote` 233 · `vsAgain` 234 · `vsAct` 235 · `vsBuy` 247 · `vsBackOut` 248 · `vsPledge` 249 · `vsSellH` 250 · `vsWhats` 251 · `vsCallHelp` 252 · `vsDeal` 254 · `vsSeal` 258 · `vsInfo` 272 · `vsSellHaulers` 281 · `updateWhats` 293 · `vsSize` 306 · `drawVelshari` 307 · `drawVsRing` 324 · `vsTap` 332 · `hovRent` 347 · `hovRecall` 351 · `hovSpare` 357 · `hovJob` 358 · `hovHome` 392 · `hovStep` 393 · `hovGo` 419 · `P_HOP` 424 · `hovArrive` 425 · `drawHover` 446 · `KRN` 477 · `KR` 489 · `krActive` 490 · `krWorldName` 491 · `krMap` 493 · `krNewMap` 503 · `krSaveMaps` 505 · `krPix` 512 · `drawKraalLayer` 519 · `krPick` 527 · `krRandomSpot` 544 · `krLead` 548 · `krPlan` 555 · `krWarn` 561 · `krLand` 566 · `krSeed` 581 · `krTake` 589 · `krClear` 615 · `krCost` 623 · `krSay` 644 · `krStep` 646 · `krSpread` 679 · `krFight` 704 · `krAmbush` 727 · `krMounds` 747 · `krLaunch` 753 · `krQueenDies` 764 · `krCollapse` 769 · `krBlast` 776 · `krAttack` 784 · `krStepAttack` 810 · `krEndAttack` 847 · `krHelp` 855 · `krHelpStep` 860 · `KRNhelp` 866 · `krHelpEnd` 867 · `krFocus` 872 · `krCount` 878 · `krBadge` 880 · `drawKraal` 891 · `krTap` 944 · `alSaveObj` 957 · `alLoadObj` 958
 
 ## 30. `js/29-climate.js`
 
@@ -739,14 +740,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 160: the ready-made world
-- line 268: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 287: the lab bar
-- line 325: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 161: the ready-made world
+- line 269: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 288: the lab bar
+- line 326: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 152 · `LAB` 153 · `labSpeed` 154 · `labBuildOK` 155 · `labCmdOK` 156 · `labUiOK` 157 · `labNo` 158 · `labTech` 161 · `labGrow` 167 · `labSettle` 175 · `labPlace` 177 · `labTroops` 193 · `labCars` 194 · `labNear` 195 · `labNearWar` 197 · `labMeet` 205 · `labMoods` 206 · `g_op` 207 · `labForts` 209 · `labSecond` 217 · `labTriumph` 245 · `labDisaster` 253 · `labEvent` 259 · `labNextAge` 260 · `labStart` 269 · `labBar` 288 · `labMarks` 313 · `LABLOG` 326 · `labLog` 327 · `labClock` 328 · `labReport` 336 · `labBugDialog` 344 · `labBugSend` 351
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 153 · `LAB` 154 · `labSpeed` 155 · `labBuildOK` 156 · `labCmdOK` 157 · `labUiOK` 158 · `labNo` 159 · `labTech` 162 · `labGrow` 168 · `labSettle` 176 · `labPlace` 178 · `labTroops` 194 · `labCars` 195 · `labNear` 196 · `labNearWar` 198 · `labMeet` 206 · `labMoods` 207 · `g_op` 208 · `labForts` 210 · `labSecond` 218 · `labTriumph` 246 · `labDisaster` 254 · `labEvent` 260 · `labNextAge` 261 · `labStart` 270 · `labBar` 289 · `labMarks` 314 · `LABLOG` 327 · `labLog` 328 · `labClock` 329 · `labReport` 337 · `labBugDialog` 345 · `labBugSend` 352
 
 ## 41. `js/40-water.js`
 
@@ -798,7 +799,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 157 · `SEEN_KEY` 158 · `updateIdx` 160 · `isTweak` 166 · `showUpdateLog` 179 · `updateNotice` 186
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 158 · `SEEN_KEY` 159 · `updateIdx` 161 · `isTweak` 167 · `showUpdateLog` 180 · `updateNotice` 187
 
 ## 45. `js/44-relay.js`
 
@@ -872,7 +873,19 @@ The first goals: the controls open one by one as the player reaches them (2026-1
 
 `js/48-yossi.js`: `foundTiles` 4 · `foundIndex` 4 · `buildingList` 5 · `closeFinder` 39 · `openFinder` 43 · `visitFound` 50 · `markFound` 66 · `planning` 84 · `plans` 85 · `pauseLabel` 86 · `planOrder` 92 · `setPlanning` 105 · `townFrames` 123 · `townWalker` 124
 
-## 50. `game.js`
+## 50. `js/49-contracts.js`
+
+
+
+**Sections**
+
+- (none)
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/49-contracts.js`: `VAULT` 2 · `vaultTime` 9 · `vaultWorld` 10 · `vaultCountry` 11 · `vaultPosts` 12 · `vaultTroops` 13 · `vaultPanel` 14 · `vaultOrder` 91 · `vaultStep` 144 · `vaultDefend` 182 · `vaultDraw` 198
+
+## 51. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

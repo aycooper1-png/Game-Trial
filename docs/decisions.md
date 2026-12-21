@@ -2527,3 +2527,16 @@ On Hard and Murder the best lesson now keeps reserves, puts wartime bases closer
 Age-appropriate residents at zoom 20+ use cached poses. The border index is lazy at 800 tiles, per world, and preserves iteration order.
 
 Owner approved the name The Yossi update 2.0, four fishing tiers (1×, 2×, 4×, 7×), artwork and changing boats from the dock, all five outfit stages, host-only pause with orders, no food variety bonus and no favorites yet. Put names and favorites in future.html only. Tuning choices (AI’s numbers): fishing radius and minimum separation 3, workers 3/4/5/6, costs in CFG.buildings, boats at zoom 16, border indexing at 800 tiles in 16-tile blocks. Warlords and Raiders keep at least 20% in reserve, others 25%. Follow-up range 30 or 22 tiles, only with at least 5 troops and 25% of the wave left. AI nations retain their existing abstract supply model.
+
+## 1.74 · Contract Vault (2026-12-20)
+
+Owner approved the new local Sail-sled and five contract types. Individual guards equal 50 advanced troops today.
+For the full galaxy, scale to 50–100 by species advancement and charge more for interstellar trips. The Vel'Shari
+prefer water and air. The Lumen favor hot or gaseous worlds with atmospheres. Only the Lumen grant floatships
+and aerostat cities. Glare may kill only in response to attack, superseding the nonlethal-only draft above.
+Static Veil, decoys and dispersal into deep clouds are defensive. These are designs, not a live Lumen encounter.
+
+Initial tuning chosen for testing: defensive guards against national raids, up to three, automatic one-minute
+renewals at 300 gold each. Flights charge once (60 relief, 180 freight, 240 troops, 500 colony).
+The README lists capacities and times. No trust farming from short flights or dismissals. Existing hover rentals,
+Kraal aid, trade pacts and arrival conditions remain separate. Prepaid flights continue after the envoy leaves.

@@ -389,3 +389,10 @@ cd <repo folder>/tests && node r13.mjs                # run any test
 
 ## 1.73 checks
 Serve the root locally on port 8800 and run `node tests/yossi.mjs` (or set GAME_URL to a local root with trailing slash). Uses pw.mjs. Covers no-chip farm fallback, manual tier, queue and Mega Farm preference in the save, difficulty gates, border ordering and finder. Also run tests/check.mjs as usual. On a shoreline check that close placement fails, adjacent catch areas never count a tile twice, and haulers collect food. For multiplayer use two same-origin tabs with tr=bc in both modes and verify the guest cannot resume. Compare attacks with an identical random stream and starting state to check iteration order.
+
+## 1.74 · Contract Vault (2026-12-20)
+
+Serve locally on port 8765 and run `node tests/contracts.mjs`. Checks both viewport sizes with a seeded
+envoy, including renewal and dismissal, hostile wave damage, charter site selection, Moon landing, invalid
+orders, shipment timing and charges, troop conservation, failed delivery, saves and the Alien encounters lab.
+For a manual check open ?lab=aliens, start, tap ⚡ to call the trader, then ⚡ and Contract Vault.

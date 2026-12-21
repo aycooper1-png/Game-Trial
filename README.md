@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-20 (game version **1.73**, build v141).
+stand. It was checked against the code on 2026-12-20 (game version **1.74**, build v142).
 
 **Every link**
 
@@ -70,7 +70,9 @@ stand. It was checked against the code on 2026-12-20 (game version **1.73**, bui
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-20, 1.73 / build v141)**
+**Where things stand (2026-12-20, 1.74 / build v142)**
+
+- **1.74** opens the Vel'Shari Contract Vault. [Try the alien lab](https://aycooper1-png.github.io/Game-Trial/?lab=aliens) and use ⚡ to summon the trader, then open the vault.
 
 - **The Yossi update 2.0** adds fishing and Food, building levels, Find buildings, pause and era-specific walkers. Hard and Murder use lessons from another player game. See the controls below.
 - **1.72.1:** reactors inland again, cooled by water porters fetch from the sea or bring from ice melters (owner).
@@ -546,6 +548,17 @@ conditions hold, there is a small chance in every 10 minutes of play, rising, so
   they remember. Keep your word long enough and they offer the **🌈 Shiny Whatchamacallit** (up to 10, very expensive;
   tap it in the corner of the top bar), and, if the Kraal are loose, **their legions** (very expensive, and very likely
   to win).
+- **Contract Vault** (1.74). Tap the envoy and open the vault. His home territory pays the gold.
+  - Hire up to three individual **Plume Guards** at 300 gold each per minute. Each defends its assigned territory
+    against invading nations with the strength of 50 advanced troops. Dismiss in the vault to stop renewals.
+    They also leave when unpaid or when the trader leaves. Dismissal does not break a pact.
+  - **Celestial Freight** carries up to 5,000 of one resource other than gold for 180 gold.
+    **Rapid Deployment** moves up to 1,000 garrison troops to a settlement, fort or base for 240 gold.
+    Trips take four seconds locally and ten between worlds. **Emergency Relief** rushes up to 1,000 of
+    your food in two seconds for 60 gold. A lost destination sends the shipment back if possible.
+  - **Colonial Charter** costs 500 gold. With Bubble Habitats, pick open ground on another world.
+    Send 40 settlers (leave at least 20), 80 iron, 80 stone, 40 wood and 120 food in ten seconds.
+    These flights need no port, pad or rocket. The Sail-sled only carries local traffic in the designs.
 - **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
   and Aries**, **fired two nuclear weapons** and kept **666 haulers**. Your astronomers may see the hive-asteroid coming
   ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
@@ -676,6 +689,9 @@ unless the owner asks for a change.
   https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt , or as one PDF with every picture:
   https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf . Every picture is also described in words, so AIs
   that can't open images can still follow it.
+- **1.74 design notes.** The Vel'Shari prefer air and liquid water. The Lumen prefer thick air,
+  especially on hot worlds and gas giants. Only they teach floating colonies for giants and crushing atmospheres.
+  They can destroy attackers in self-defense. Their worlds and interstellar contracts await the galaxy expansion.
 - **The races:** intelligent life: the Vel'Shari (star merchants), Lumen (living lanterns in a gas giant's clouds),
   Stoneborn (heavy-gravity miners), Mycelari (a thinking fungus), Thalassi (thinkers in an ocean under the ice),
   Skaari (feathered raiders), Arbiters (the keepers of galactic law, from the creative-mode cutscenes); other

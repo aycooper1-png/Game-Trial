@@ -1,0 +1,90 @@
+// A seeded envoy and a real lunar colony. Run against a local server on 8765.
+import { chromium, CHROME } from './pw.mjs';
+const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+try {
+  for (const width of [390,1280]) {
+    const page = await browser.newPage({viewport:{width,height:844},isMobile:width===390,hasTouch:width===390});
+    const errors = [];
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.goto((process.env.GAME_URL || 'http://127.0.0.1:8765/')+'?seed=42');
+    await page.waitForFunction(()=>!document.getElementById('loading'),null,{timeout:90000});
+    const run = code => page.evaluate(s=>(0,eval)('(()=>{'+s+'})()'),code);
+    await run(`
+      tutEnd(); closeModal(); objEnd();
+      const C=activeCountry();
+      Object.assign(alState().vs,{state:'here',x:C.lx,y:C.ly});
+      Object.assign(C.res,{gold:3000,wood:500,wheat:500,stone:500,iron:500});
+      C.people=200; game.research.done.add('domes');
+      vsPanel();
+    `);
+    await page.click('[data-vs="vault"]',{timeout:4000});
+    await page.screenshot({path:'/tmp/vault'+width+'.png'});
+    await page.click('#vsign',{timeout:4000});
+    await run(`
+      const check=(test,label)=>{if(!test)throw Error(label)};
+      const V=alState().vs, C=vsC(), id=C.id;
+      check(V.guards.length===1,'hire');
+      const raid={budget:100};
+      vaultDefend(C,raid,{atk:1,hp:1},.2);
+      check(raid.budget<100,'intercept');
+      let gold=C.res.gold;
+      V.guards[0].until=game.time; vaultStep(V);
+      check(C.res.gold===gold-300,'renewal');
+      vaultOrder({kind:'dismiss',serial:V.guards[0].serial});
+      check(!V.guards.length,'dismiss');
+      Object.assign(C.res,{wood:500,wheat:500,stone:500,iron:500});
+      C.people=200;
+      vaultPanel(); $('vkind').value='colony'; $('vkind').onchange(); $('vsign').click();
+      check(WORLD===1 && game.colonyPick,'choose Moon');
+      const t=biome.findIndex((b,i)=>isLand(i)&&b!==POLAR&&!aiOf[i]&&!owner[i]);
+      pickColonySite(t);
+      check(WORLD===0 && game.colonyShips.length===1 && C.people===160 && C.res.gold===gold-800,'charter');
+      stepColonyShips(11);
+      const D=onWorld(1,()=>activeCountry());
+      check(D,'lunar landing');
+      const q={w:0,id,to:1,dest:D.id,kind:'freight',n:10,r:'wood'};
+      gold=C.res.gold;
+      vaultOrder({...q,n:-5});vaultOrder({...q,r:'gold'});vaultOrder({...q,dest:99});
+      check(C.res.gold===gold,'invalid orders');
+      D.store=null;
+      const before=D.res.wood, food=D.res.wheat;
+      vaultOrder(q);
+      vaultOrder({...q,kind:'relief',r:'wheat'});
+      check(worldSave().aliens.vs.flights.length===2,'saved flights');
+      game.time+=3; vaultStep(V);
+      check(D.res.wheat===food+10 && D.res.wood===before,'express');
+      game.time+=8; vaultStep(V);
+      check(D.res.wood===before+10 && C.res.gold===gold-240,'freight');
+      const a=vaultPosts(0,C)[0],b=vaultPosts(1,D)[0];
+      a.units=15; b.units=0;
+      vaultOrder({...q,kind:'troops'});
+      game.time+=11; vaultStep(V);
+      check(a.units===5 && b.units===10,'troops');
+      const wood=C.res.wood;
+      vaultOrder(q); V.flights[0].dest=99; game.time+=11; vaultStep(V);
+      check(C.res.wood===wood,'return');
+      vaultOrder({kind:'guard',w:0,id});
+      vaultOrder(q);
+      const sv=worldSave();
+      sv.worlds=WORLDS.map(p=>p.id && worldGenerated(p.id) ? onWorld(p.id,worldSave) : null);
+      loadGame(JSON.parse(JSON.stringify(sv)));
+      const saved=alState().vs;
+      check(saved.guards.length===1 && saved.flights.length===1,'reload');
+      game.time+=12; vaultStep(saved);
+      check(!saved.flights.length && saved.guards.length===1,'resume');
+      vsC().res.gold=0; game.time+=60; vaultStep(saved);
+      check(!saved.guards.length,'unpaid guard');
+    `);
+    await page.goto((process.env.GAME_URL || 'http://127.0.0.1:8765/')+'?lab=aliens&seed=42');
+    await page.waitForFunction(()=>!document.getElementById('loading'),null,{timeout:90000});
+    await run(`
+      closeModal();
+      LAB.acts()[0].fn();
+      LAB.acts().find(a=>a.label.includes('Vault')).fn();
+      if (!$('vkind') || $('vkind').length!==5) throw Error('lab shortcut');
+    `);
+    if (errors.length) throw Error(errors.join(', '));
+    console.log('Contract checks passed at',width);
+    await page.close();
+  }
+} finally { await browser.close(); }

@@ -1159,3 +1159,7 @@ body.obj-nores #research-box, body.obj-nores #btn-build .rsmall { visibility: hi
 
 #finder:not([open]) { display:none; }
 #finder[open] { z-index:90; }
+
+#vault label:not([hidden]) { display:block; margin:8px 0; }
+#vault select, #vault input { display:block; box-sizing:border-box; width:100%; font:inherit; padding:8px; background:#172634; color:#fff; border:1px solid #927643; border-radius:6px; }
+#vsign { margin-top:10px; width:100%; min-height:40px; }

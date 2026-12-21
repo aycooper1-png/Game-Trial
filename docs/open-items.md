@@ -293,3 +293,9 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 
 ## 1.73
 Phone checks used Chromium emulation. Still to verify on physical phones and across a real network. Pending plans live in memory and disappear on reload. Orders that depend on the same supplies can fail on resume. Long campaign balance of fishing and the new wartime behavior needs player feedback. The controlled attack benchmark isolates the front search and combat, not whole-device frame rate.
+
+## 1.74 · Contract Vault (2026-12-20)
+
+Balance and natural late-game arrival need a long playthrough. Tests use Chromium emulation, not physical
+phones or two linked players. Guards defend against nation raids. Kraal assistance remains its own deal.
+Interstellar fares, scaled guards, Lumen defenses and floating colonies await playable galaxy worlds.

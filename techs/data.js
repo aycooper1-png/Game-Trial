@@ -237,10 +237,10 @@ const TECHS = [
     ['exo_game', 'In the game: haulers in frames on a heavy world',
       'The zoomed-in map from above on brown rock tiles: a road with three haulers drawn with small dark frames round them, carrying loads to a squat settlement. Labels "hauler (exoskeleton)" and "full speed".'],
   ] },
-{ id: 'aerostat', name: 'Aerostat cities', sec: 'survive', src: 'player', tier: 3,
+{ id: 'aerostat', name: 'Aerostat cities', sec: 'alien', src: 'alien', race: 'Lumen', tier: 3,
   for: 'Crushing-air worlds (like Venus)', does: 'Towns float about 50 km up, where the air is at Earth\'s pressure and warmth and ordinary breathing air is a lifting gas.',
-  needs: 'Atmospheric scrubbers, Heat-proof ceramics, Flight',
-  rcost: '×2', build: 'A floating city: twice a settlement; a cable mine: twice a mining rig', trade: 'Everything costs double; a city that loses power slowly sinks (it must keep its heaters running: 3 MW).',
+  how: 'Only the Lumen can teach a friend to send colonies above a lethal surface.',
+  rcost: 'Learned from the Lumen', build: 'A floating city: twice a settlement; a cable mine: twice a mining rig', trade: 'Everything costs double; a city that loses power slowly sinks (it must keep its heaters running: 3 MW).',
   game: [
     'On such a world the map is the cloud tops: settlements are floating cities, drawn with their shadows on the clouds.',
     'Mines hang cables down to the surface: a Cable mine reaches the deposits below.',
@@ -472,7 +472,7 @@ const TECHS = [
 // =========================== FROM THE ALIENS ===========================
 { id: 'floatships', name: 'Hot-hydrogen floatships', sec: 'alien', src: 'alien', race: 'Lumen', tier: 3,
   for: 'Gas giants and ice giants', does: 'Habitats that float in a giant\'s clouds, held up by heated hydrogen: the only way for humans to live on a giant. Lets you mine the clouds for fuel.',
-  how: 'Taught by the Lumen to a close ally, or traded for help building their laser.',
+  how: 'Taught exclusively by the Lumen to a close ally, or traded for help building their laser.',
   rcost: 'Not researched: learned from the Lumen (a few minutes of study once given)', build: 'Floatship: twice a settlement; cloud scoop: like a mining rig', trade: "A floatship's heaters need 4 MW; giants offer no land, so no farms except grow-light farms.",
   game: [
     'Giants get a playable map: the cloud tops. Settlements are floatships; Cloud scoops mine hydrogen and helium-3 (fuel for fusion and rockets).',

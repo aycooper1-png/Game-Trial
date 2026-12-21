@@ -54,7 +54,9 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-20 (v141 = 1.73, **The Yossi update 2.0**). Menu locator, planning pause controlled by host, food from fisheries and farms, manual building tiers, separate automatic Mega Farm permission, era-specific inhabitants, Hard and Murder tactics and a local border search. See docs/decisions.md under 1.73. Previous update (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
+Last updated: 2026-12-20 (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
+The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
+after attack, all for the future galaxy. Previous release (v141 = 1.73, **The Yossi update 2.0**). Menu locator, planning pause controlled by host, food from fisheries and farms, manual building tiers, separate automatic Mega Farm permission, era-specific inhabitants, Hard and Murder tactics and a local border search. See docs/decisions.md under 1.73. Previous update (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
 fetched from the sea by porters (owner). v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
 repository stay Game Trial); five first goals open the controls one by one (bigger counts, owner "b"), with gifts, no
 starving meanwhile, a box at the top left, new part `js/47-objectives.js`; the step-by-step reveal (Pressure after a war,

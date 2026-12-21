@@ -14,7 +14,7 @@ Every picture below has a written description ("What it shows"), so you can foll
 
 Merchants who live on the road between the stars.
 
-Temperament: friendly, shrewd · Size: 3.2 m tall · Home: a water moon (lost); now caravan-rings · Lifespan: 120 years · Numbers: about 40 million, in 9 rings
+Temperament: friendly, shrewd · Preferred worlds: liquid water and an atmosphere · Size: 3.2 m tall · Home: a water moon (lost); now caravan-rings · Lifespan: 120 years · Numbers: about 40 million, in 9 rings
 
 Who they are: Tall, six-limbed traders with a bird-like head: four thin legs, two long arms, a long curved neck, a hooked beak, a crest of long red and gold plumes, and a tail of eyed plumes behind. Their skin shimmers purple and blue, and they talk with sound and with colour: patterns ripple over it as they speak. Their home moon was ruined long ago, so their whole people lives in huge rotating rings, full of golden spires, that travel from star to star.
 
@@ -27,16 +27,16 @@ Their technology:
 
 In the game they could:
 - Trade rare goods you can't make: alien alloys, their crystals, goods from other races.
-- Rent you freighters, or carry goods between your far worlds for a fee.
+- Send high-capacity contract ships straight to the destination, even from orbit. No ports, pads or rockets needed. Future interstellar trips cost more.
 - Carry messages to other alien races, and broker peace between you.
 - Never forget a broken deal: cheat them once and no Vel'Shari ring will deal with you again.
 
 What you would see in the game:
-- Plume-guard: a Vel'Shari in gilded armour with a crystal halberd: guards for their own posts (round 6)
+- Plume-guard: a Vel'Shari in gilded armour with a crystal halberd: hire one at a time by the minute. Each matches 50 fully equipped human troops. In the future galaxy their strength will scale from 50 to 100 with their civilization
 - Bazaar dome: a golden dome with a blue crystal heart, on rented coast: their trade post; tap it to trade
 - Mooring mast: a tall golden spire where their freighters tie up; on the map a gold square on another nation's coast
-- Contract vault: a crystal floating over an obsidian plinth that keeps every deal; break the deal and its crystal turns dead grey and cracks
-- Sail-sled: a ground-effect barge with a sail, gliding over sea and flat land: their haulers
+- Contract vault: a crystal over obsidian that seals individual guard hires and direct flights. Pay gold per journey for Celestial Freight (goods), Rapid Deployment (troops), Emergency Relief (food) or a Colonial Charter (settlers and supplies); break the deal and its crystal turns dead grey and cracks
+- Sail-sled: a violet local transport with luminous fins that skims land and sea. It never leaves the atmosphere
 - Escort skiff: hired guards; they never start fights, and they cost gold by the minute
 - Caravan-ring: in space: a wheel a hundred times bigger than a station, parked in orbit while they trade
 - Magsail freighter / courier: in space: a faint circle of sail with a speck of ship; couriers are fast needles
@@ -51,7 +51,7 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
 - In the game: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-game.jpg
   - What it shows: Reference (owner's): Vel'Shari in-game pieces on green grass, seen at an angle: gold buildings with curved blue-glowing spires and ring platforms, a gold and blue starship, slim blue humanoid units.
 - In the game (Gemini): https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-gemini.jpg
-  - What it shows: Reference (owner's, made with Gemini; drawn at an angle, the owner wants the game seen from above): a Vel'Shari coastal trade post: a ribbed gold-and-blue striped dome with a glowing cyan crystal heart, a floating cyan crystal over a dark plinth, market stalls with crates, a tall gold spire, purple six-legged traders with red crests, a gold sail-sled with a white sail and a teal skiff on the sea.
+  - What it shows: Reference (owner's, made with Gemini; drawn at an angle, the owner wants the game seen from above): a Vel'Shari coastal trade post: a ribbed gold-and-blue striped dome with a glowing cyan crystal heart, a floating cyan crystal over a dark plinth, market stalls with crates, a tall gold spire, purple six-legged traders with red crests, a violet sail-sled with luminous fins and a teal skiff on the sea.
 - A game screen: https://aycooper1-png.github.io/Game-Trial/aliens/ref/velshari-mockup.jpg
   - What it shows: Reference (owner's): a mock-up of a strategy-game screen for the Vel'Shari: gold-and-blue spired buildings with ring platforms on green land by the sea, many purple insect-like walker units and gold starships, resource counters at the top, a minimap at lower left, a selected 'Communications Spire' card ('Extends your network and increases maximum population') and unit icons.
 
@@ -59,11 +59,11 @@ Pictures drawn for the game:
 - What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_them.jpg
   - What it shows: Portrait at sunset. A tall alien in side view facing right: a slim, iridescent purple-blue body on four long thin legs with backward-bending knees and clawed feet, a long curved neck with gold-cream plates down its front, a bird-like head with a large amber eye and a hooked cream beak, and a crest of long red and gold plumes sweeping back. A tail of long eyed plumes (gold, red, purple, teal) trails behind. Two slender arms with three clawed fingers; a gold harness with a glowing blue contract crystal on the chest; small glowing colour spots ripple along its flank. Behind it: curved golden spires with blue crystal hearts, sunset clouds, and the arc of their ring-habitat across the sky.
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_ground.jpg
-  - What it shows: Top-down game view, solid and lit from the top left: green grass, a sandy beach and blue sea on the right. A large round bazaar dome seen from above: gores of gold silk and royal-blue tiles meeting at a glowing cyan crystal, a ring of small gold turrets round it and a circle of paving; its shadow falls down-right. A contract vault: a cyan crystal floating over a dark obsidian plinth, glowing; beside it a smaller vault whose crystal has gone dead grey and cracked (a broken deal). Four market stalls with striped awnings and crates; a gold mooring spire on the beach with a long shadow and a white courier needle tied to it; five purple-blue six-legged traders with red crests; on the sea a sail-sled barge with a white triangular sail and a teal escort skiff with wakes. All labelled.
+  - What it shows: Top-down game view, solid and lit from the top left: green grass, a sandy beach and blue sea on the right. A large round bazaar dome seen from above: gores of gold silk and royal-blue tiles meeting at a glowing cyan crystal, a ring of small gold turrets round it and a circle of paving; its shadow falls down-right. A contract vault: a cyan crystal floating over a dark obsidian plinth, glowing; beside it a smaller vault whose crystal has gone dead grey and cracked (a broken deal). Four market stalls with striped awnings and crates; a gold mooring spire on the beach with a long shadow and a white courier needle tied to it; five purple-blue six-legged traders with red crests; on the sea a sail-sled with violet fins and bright energy trails and a teal escort skiff with wakes. All labelled.
 - In the game: their people, soldiers and porters: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_units.jpg
-  - What it shows: Round 6, the Vel'Shari's units seen from above on a sandy coast, as in the game zoomed in. Left to right: a Vel'Shari (standard): a purple-blue body on four thin legs, a long curved neck and beaked head with a red-and-gold crest, a fan of eyed plumes behind; a Plume-guard (soldier): the same in gilded armour with a crystal-tipped halberd; an Escort skiff (hired soldier): a gold lozenge hovercraft with a blue crystal dome and twin barrels; a Sail-sled (porter): a cream barge rimmed in gold, crates aboard and a white sail.
+  - What it shows: Round 6, the Vel'Shari's units seen from above on a sandy coast, as in the game zoomed in. Left to right: a Vel'Shari (standard): a purple-blue body on four thin legs, a long curved neck and beaked head with a red-and-gold crest, a fan of eyed plumes behind; a Plume-guard (soldier): the same in gilded armour with a crystal-tipped halberd; an Escort skiff (hired soldier): a gold lozenge hovercraft with a blue crystal dome and twin barrels; a Sail-sled (porter): a violet craft with swept luminous fins and glowing engines.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_map.jpg
-  - What it shows: Zoomed-out map in chunky pixels: green land with relief shading on the left, blue sea on the right. A red nation's territory with a darker border and white town squares; two small gold squares with teal borders on its coast (Vel'Shari trade posts) joined by dashed teal sea lanes; a small round sail-sled icon on the sea. Labels: Vel'Shari post, sail-sled, a nation (red), sea lane.
+  - What it shows: Zoomed-out map in chunky pixels: green land with relief shading on the left, blue sea on the right. A red nation's territory with a darker border and white town squares; two small gold squares with teal borders on its coast (Vel'Shari trade posts) joined by dashed teal sea lanes; a small violet sail-sled icon on the sea. Labels: Vel'Shari post, sail-sled, a nation (red), sea lane.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_space.jpg
   - What it shows: Space view: a realistic Earth-like planet in the lower left (oceans, continents, clouds, city lights on the night side). In orbit a large metallic ring (Caravan-ring) with lit windows, spokes and a gold hub; a faint glowing wire loop with a tiny ship (Magsail freighter); two small white needle ships with blue engine trails (Courier).
 - Their caravan-ring: https://aycooper1-png.github.io/Game-Trial/aliens/pics/velshari_home.jpg
@@ -75,7 +75,7 @@ Pictures drawn for the game:
 
 Living lanterns that float in the clouds of a gas giant.
 
-Temperament: gentle, curious, fragile · Size: 40 m colonies · Home: the cloud bands of a gas giant · Lifespan: a colony can live 1,000 years · Senses: light, pressure, radio crackle of storms
+Temperament: gentle, curious, fragile · Preferred worlds: thick atmospheres, especially very hot worlds and gas giants · Size: 40 m colonies · Home: the cloud bands of a gas giant · Lifespan: a colony can live 1,000 years · Senses: light, pressure, radio crackle of storms
 
 Who they are: Each Lumen is a colony: bladders full of hydrogen hold it up, and a long chain of linked bodies hangs below, each with its own job. They think together as one, and they speak in light, rings of colour pulsing out from the bell.
 
@@ -87,16 +87,16 @@ Their technology:
 - They can't build rockets. To leave their planet they would need light-sails pushed by powerful lasers, and they would need help to build them.
 
 In the game they could:
-- Teach physics: the best scientists in this part of space (new technologies for you).
+- Only the Lumen can teach humans to send floating colonies to gas giants and worlds whose dense air makes the ground lethal.
 - Ask for your help to reach space: a long, friendly partnership.
 - Fade and die if their gas giant is mined or disturbed: very fragile.
-- Never fight: they have no weapons, and no idea why anyone would.
+- Never strike first. A Static Veil scrambles guidance systems while photonic decoys cover their dispersal into deeper clouds. Only a direct attack triggers retaliation.
 
 What you would see in the game:
 - Reef-node: a glowing knot of lattice floating on the cloud tops: their towns, which drift slowly across the map
 - Lightning mast: a tall rod that catches storm lightning: their power
 - Drift-pod: a string of float bladders carrying goods on the wind: their haulers
-- Glare-swarm: their only defence: dozens of colonies flashing all at once, blinding attackers
+- Glare-swarm: colonies synchronize flashes to blind attackers or focus the light to destroy them in self-defense
 - Laser array + light-sail probe: in space: a laser on one of their moons pushing a sail of film (only once someone helps them build it)
 
 Why it could be real: In 1976 Carl Sagan and Edwin Salpeter worked out how "floaters" could live in Jupiter's atmosphere, kept up by hydrogen bladders. Colonies of linked bodies that act as one animal are real: the Portuguese man o' war is one. Many sea creatures make their own light.
@@ -117,7 +117,7 @@ Pictures drawn for the game:
 - In the game: zoomed in: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_ground.jpg
   - What it shows: Top-down game view of orange and cream cloud tops of a gas giant. Three reef-nodes: translucent golden domes with a honeycomb lattice and a bright core, pink-tipped tendrils fanning out, and rings of gold light spreading round them (light-speech). A violet lightning mast with a long shadow and a white bolt striking its tip; a drift-pod (a string of five glowing pink bladders towing a crate); a glare-swarm (a blinding white-gold cluster with a lens flare). All labelled.
 - In the game: their people, soldiers and porters: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_units.jpg
-  - What it shows: Round 6, the Lumen's units seen from above over orange cloud tops. A Lumen colony (standard): a glowing blue bell ringed by pale float bladders and rings of light, a chain of small pink bodies trailing behind; a Glare-swarm (their only defence): three colonies flashing white together, which blinds but never kills; a Drift-pod (porter): a string of four cream bladders carrying a violet crate on a net.
+  - What it shows: Round 6, the Lumen's units seen from above over orange cloud tops. A Lumen colony (standard): a glowing blue bell ringed by pale float bladders and rings of light, a chain of small pink bodies trailing behind; a Glare-swarm (retaliation only): three colonies flashing white together, which can blind or destroy an attacker; a Drift-pod (porter): a string of four cream bladders carrying a violet crate on a net.
 - In the game: map view: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_map.jpg
   - What it shows: Zoomed-out map of a gas giant in chunky pixels: wavy horizontal orange and brown bands. Small glowing white squares with pink halos (reefs) with dashed arrows showing they drift; a spiral storm drawn in dark brown. Labels: reef (drifting), reef, storm.
 - In the game: in space: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lumen_space.jpg

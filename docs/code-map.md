@@ -1275,3 +1275,10 @@ server of your own, see `tests/r17mp.mjs`).
 - planning stops the frame accumulator and the hidden host timer. mpWrap captures player orders in plans. setPlanning(false) dispatches them via mpRunCmd, using tile and world references. The host shares pause with plan, hello and back. No plans in snapshots or saves.
 - bmTypes, tierPick and addTierSwitch in 23 select unlocked tiers. Auto-upgrade in 42 checks game.autoUp.mega, saved in space.autoUp. fishhut, fishdock, fishery and fishplant use building codes 81–84. The nearest-water pass in recomputeHarvest writes b.work.wheat and a visual fishLane. Production in 16 uses the existing wheat yard and transport pipeline.
 - BattleFront in 03 is a Set per world. Its near method builds a lazy spatial index for stepAttack and retains insertion order. momentum and followCapture in 05 use the existing best difficulty gate.
+
+## 1.74 · Contract Vault (2026-12-20)
+
+js/49-contracts.js runs before game.js. js/28-aliens.js opens the vault and steps saved guards and flights
+on the host clock. js/05-nations.js calls vaultDefend for a raid. js/20-worlds.js passes a selected tile to
+vaultOrder, also registered with multiplayer for queued and guest commands. Charters use normal colonyShips.
+Flight and guard records live under aliens.vs and are optional in older saves.
