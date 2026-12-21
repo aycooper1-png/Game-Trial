@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.76 · Opening music (v144, 2026-12-21)
+
+The title alternates The Hero’s Ascent (90% chance to open) and Fimbulwinter’s Call. Every new world turns music on and starts Stone-Resonant Chant with the intro. Mute from either screen or the game menu. Continue remembers your choice on this device.
+
 ## 1.75 · Open Multiplayer (v143, 2026-12-20)
 
 Start a named world right away or join one from the top of the opening screen. Four players can compete in public

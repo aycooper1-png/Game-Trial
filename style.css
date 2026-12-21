@@ -584,7 +584,7 @@ body.lostview #notes { top: calc(var(--top-h, 58px) + 52px); }
 /* cutscenes (round 25): the scene's own canvas over everything; the bars and buttons hide while it plays */
 #cut { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 100000; display: none; touch-action: none; }
 body.cutting #cut { display: block; }
-body.cutting:not(.titling) > *:not(#game):not(#cut):not(#cut-skip) { visibility: hidden !important; }
+body.cutting:not(.titling) > *:not(#game):not(#cut):not(#cut-skip):not(#music-switch) { visibility: hidden !important; }
 body.cutting.titling > *:not(#game):not(#cut):not(#title):not(#modal) { visibility: hidden !important; }
 .ins-name { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px 10px; font-size: 16px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.35); color: #fff; }
 #bc-btns button.mini { font-size: 12px; padding: 4px 9px; min-height: 0; }
@@ -1182,3 +1182,13 @@ body.network-game [data-act="debug"] { display:none !important; }
   #open-list { max-height:30vh; }
   #title .tt-box { margin-left:auto; margin-right:2vw; width:44vw; max-height:64vh; }
 }
+
+/* Music is reachable before the normal game menu appears. */
+#title #music-switch, body > #music-switch {
+  padding: 4px 10px; min-height: 36px; min-width: 40px; border-radius: 10px;
+  font: 600 13px system-ui; color:#ffe3a6; background:#10182d; border:1px solid #86704a;
+  display:flex; justify-content:center; align-items:center;
+}
+#title #music-switch { position:absolute; top:3px; right:5px; }
+#open-worlds > div:first-child { min-height:26px; line-height:26px; }
+body.cutting:not(.titling) > #music-switch { visibility:visible !important; position:fixed; z-index:100001; left:12px; bottom:max(14px,env(safe-area-inset-bottom)); }

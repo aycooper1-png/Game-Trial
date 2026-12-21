@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.76', '2026-12-21', "Two songs welcome you to the title screen, and Stone-Resonant Chant opens every new world with music on!", 144],
   ['1.75', '2026-12-20', "Start a public world or join one from the title screen and compete with up to three other players!", 143],
   ['1.74', '2026-12-20', "Open the Vel'Shari Contract Vault to hire Plume Guards or send goods, troops and settlers straight to their destination without ports or launch pads.", 142],
   ['1.73', '2026-12-20', 'The Yossi update 2.0 — Cast your nets, pick a building level, find any building and pause to plan your next move while sharper rivals wait on Hard and Murder!', 141],

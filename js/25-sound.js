@@ -9,12 +9,12 @@
 // silent), land battles fought by troops (yours and the nations', when you're zoomed in on them), and the builders at
 // a construction site, who talk when you tap them. No sound in space; missiles make none.
 // To keep it from turning into a din, each kind of sound is one voice: the few nearest the middle of the screen set
-// how loud it is and where it sits left to right. The game starts muted every time it's opened.
+// how loud it is and where it sits left to right. Music starts enabled for new worlds.
 // =====================================================================================================
 // 2026-12-16 (owner: "music should replace previous sound effects", "Remove them, music only"): the effects below are
 // switched off; the speaker button turns the music on and off (js/46-music.js). The recordings stay in sounds/.
 const SND_FX = false;
-const SND = { muted: true, ctx: null, master: null, buf: {}, loops: {}, ready: false, loading: false, clashes: [], crews: new WeakMap(), talking: null };
+const SND = { muted: false, ctx: null, master: null, buf: {}, loops: {}, ready: false, loading: false, clashes: [], crews: new WeakMap(), talking: null };
 const SND_ZOOM = { silent: 13, full: CFG.zoomMax, tap: 25, curve: 1.6 };   // silent at or below `silent` (map icons start at detailZoom 10); taps from `tap`
 const SND_KIND = { porter: 'porter', handcart: 'handcart', horse: 'horse', carriage: 'wagon', caravan: 'wagon', truck: 'truck', etruck: null, autohauler: 'autohauler' };
 const SND_LOOPS = ['porter', 'handcart', 'horse', 'wagon', 'truck', 'autohauler', 'fight'];
@@ -35,7 +35,7 @@ function sndLoopify(buf) {
   }
   return out;
 }
-function sndInit() {                               // on the first unmute (a tap: browsers, iPhones above all, need one)
+function sndInit() {                               // one audio context shared by title, intro and gameplay
   if (SND.ctx || SND.loading) return;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return;
@@ -52,7 +52,8 @@ function sndInit() {                               // on the first unmute (a tap
 }
 function toggleMute(on) {
   SND.muted = on ?? !SND.muted;
-  if (!SND.muted) { sndInit(); if (SND.ctx && SND.ctx.state !== 'running') SND.ctx.resume(); }
+  musRemember();
+  if (!SND.muted) musWake();
   if (typeof musMute === 'function') musMute(SND.muted);
   else if (SND.ctx) { for (const k in SND.loops) sndStopLoop(k); if (SND.talking) { try { SND.talking.src.stop(); } catch (e) {} SND.talking = null; } }
   toast(SND_FX ? (SND.muted ? 'Sound off' : 'Sound on: zoom in close to hear haulers, battles and builders (tap a builder)') : (SND.muted ? 'Music off' : 'Music on: a piece now and then, with quiet between'));

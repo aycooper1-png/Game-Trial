@@ -9,7 +9,7 @@
 // bass); space. Peace and space change with the age too (owner: "yes"). A piece now and then, with quiet gaps between
 // (owner); war music whenever you are at war (owner); the owner's own songs "sometimes", for a golden age after a long
 // peace or an epic battle of huge proportions (owner). Music replaced the sound effects (owner, "Remove them, music
-// only"), behind the same speaker button, starting muted every time (owner).
+// only"), behind the same speaker button, enabled for a new world and remembered for a continued one.
 // How: each piece is written as a list of notes (musCompose), then played into a silent recording (an offline audio
 // context) during the quiet gap before it, then played back. Nothing here touches the game's state or Math.random.
 // Every number here is the AI's.
@@ -600,25 +600,39 @@ function musUnlock() {
     const src = SND.ctx.createMediaElementSource(el), gain = SND.ctx.createGain(); gain.gain.value = 0; src.connect(gain); gain.connect(musBus());
     MUS.el = el; MUS.elGain = gain;
     const p = el.play(); if (p && p.catch) p.catch(() => {});
-    document.addEventListener('visibilitychange', () => { if (document.hidden && MUS.cur && MUS.cur.el) el.pause(); else if (!document.hidden && MUS.cur && MUS.cur.el && !SND.muted) el.play().catch(() => {}); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && MUS.cur && MUS.cur.el) el.pause(); else if (!document.hidden && MUS.cur && MUS.cur.el && !SND.muted) musTryPlay(MUS.cur); });
   } catch (e) { MUS.el = null; }
 }
 // start a piece: one of the owner's songs (through the one player) or a written piece
 function musStart(item) {
   const c = SND.ctx, now = c.currentTime, lvl = MUS_CFG.level[musGenMood(item.mood)] || 0.6;
-  MUS.lastId = item.song || null;
+  if (!item.title) MUS.lastId = item.song || null;
   if (item.song) {
     const el = MUS.el, g = MUS.elGain, v = (document.querySelector('script[src*="game.js"]') || {}).src?.split('?v=')[1] || '1', id = item.song;
     el.src = `music/${id}.m4a?v=${v}`;
     g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(MUS_CFG.songLevel, now + 1.5);
-    const P = MUS.cur = { mood: item.mood, song: id, gain: g, el, end: now + 400 };
-    const fail = () => { if (MUS.cur !== P) return; MUS.bad[id] = 1; MUS.cur = null; MUS.backupNow = true; MUS.gapUntil = 0; };   // can't be played: a backup piece instead
+    const P = MUS.cur = { mood: item.mood, song: id, title: !!item.title, gain: g, el, end: now + 400 };
+    P.fail = () => {
+      if (MUS.cur !== P) return;
+      MUS.cur = null;
+      if (P.title) { MUS.titleBad[id] = true; musNextTitle(); return; }
+      MUS.bad[id] = 1; MUS.backupNow = true; MUS.gapUntil = 0;
+    };
     el.onloadedmetadata = () => { if (MUS.cur === P && isFinite(el.duration)) P.end = SND.ctx.currentTime + el.duration - el.currentTime; };
-    el.onended = () => { if (MUS.cur === P) P.end = 0; };
-    el.onerror = fail;
-    const p = el.play(); if (p && p.catch) p.catch(fail);
+    el.onended = () => {
+      if (MUS.cur !== P) return;
+      if (P.title) { MUS.cur = null; musNextTitle(); } else P.end = 0;
+    };
+    el.onerror = P.fail;
+    el.onplaying = () => {
+      if (MUS.cur !== P) return;
+      P.blocked = false;
+      if (id === 'stone-resonant-chant') musFlags().start = 1;
+      musButtonLabel();
+    };
+    musTryPlay(P);
+    if (P.title) return;
     MUS.played[id] = now;
-    if (id === 'stone-resonant-chant') musFlags().start = 1;
     if (musFighting(item.mood)) musFlags().war = 1;
     if (MUS.lab) toast('🎵 ' + MUS_SONGS[id].name);
     return;
@@ -647,7 +661,7 @@ function musWrite(mood) {
 }
 // called every frame; does its work once a second
 function stepMusic() {
-  if (SND.muted || !SND.ctx || document.hidden) return;
+  if (TITLE.on || MUS.cur?.blocked || SND.muted || !SND.ctx || document.hidden) return;
   const now = SND.ctx.currentTime;
   if (now < MUS.checkAt) return;
   MUS.checkAt = now + 1;
@@ -696,8 +710,105 @@ function musPlayNow(kind, arg) {
   const g = MUS.labG != null ? MUS.labG : MUS_ERA[Math.min(9, realmEra())];
   MUS.busy = true; musRender(musGenMood(arg), g, musProfileFor(arg)).then(it => { MUS.busy = false; it.mood = arg; go(it); }, () => { MUS.busy = false; toast('This browser cannot make the music.'); });
 }
-// the speaker button: music on or off (it starts off every time the game is opened)
+// The menu and the title/intro control use the same local preference.
 function musMute(off) {
   if (off) { musFadeOut(0.5); MUS.next = null; }
-  else { MUS.gapUntil = 0; musUnlock(); }
+  else {
+    MUS.gapUntil = 0; MUS.checkAt = 0; musUnlock();
+    if (TITLE.on) musPlayTitle();
+    else if (CUT.on && CUT.id === 'intro') musPlayIntro();
+  }
+  musButtonLabel();
+}
+
+// The preference belongs to this browser's save slot. Never copy a host's
+// speaker setting into a guest's world or carry it over to a fresh game.
+const musSetting = () => SAVE_KEY + ':muted';
+function musRemember() {
+  if (LAB || params.has('shared')) return;
+  try { localStorage.setItem(musSetting(), SND.muted ? '1' : '0'); } catch (e) {}
+}
+function musBoot() {
+  if (LAB || params.has('shared')) { SND.muted = true; return; }
+  try { SND.muted = !!RESUME && localStorage.getItem(musSetting()) === '1'; } catch (e) {}
+  if (!RESUME) musRemember();
+  const wake = e => {
+    if (SND.muted || e.target?.closest?.('#music-switch') || document.hidden) return;
+    if (!SND.ctx || SND.ctx.state !== 'running' || MUS.cur?.blocked) musWake();
+  };
+  for (const kind of ['pointerup','touchend','click','keydown']) document.addEventListener(kind,wake,true);
+}
+function musWake() {
+  if (SND.muted) return;
+  try {
+    sndInit();
+    if (!SND.ctx) return;
+    musUnlock();
+    if (SND.ctx.state !== 'running') SND.ctx.resume().then(musButtonLabel, musButtonLabel);
+    if (MUS.cur?.el && (MUS.cur.blocked || MUS.cur.el.paused)) musTryPlay(MUS.cur);
+  } catch (e) { /* Another gesture may release an interrupted phone context. */ }
+}
+function musTryPlay(piece) {
+  if (document.hidden || SND.muted) return;
+  const play = piece.el.play();
+  if (play) play.catch(err => {
+    if (MUS.cur !== piece || err.name === 'AbortError') return;
+    if (err.name === 'NotAllowedError') {
+      piece.blocked = true;
+      musButtonLabel();
+    } else piece.fail();
+  });
+}
+function musButtonLabel() {
+  const b = $('music-switch');
+  if (!b) return;
+  const blocked = !SND.muted && (MUS.cur?.blocked || SND.ctx?.state !== 'running');
+  b.textContent = SND.muted ? '🔇' : blocked ? '▶ Music' : '🎵';
+  b.setAttribute('aria-label', SND.muted ? 'Turn music on' : blocked ? 'Play music' : 'Mute music');
+  b.title = b.getAttribute('aria-label');
+}
+function musHideButton() { $('music-switch')?.remove(); }
+function musButton(parent) {
+  musHideButton();
+  const b = document.createElement('button');
+  b.id = 'music-switch';
+  b.onclick = e => {
+    e.stopPropagation();
+    if (!SND.muted && (MUS.cur?.blocked || SND.ctx?.state !== 'running')) musWake();
+    else toggleMute();
+  };
+  parent.appendChild(b);
+  musButtonLabel();
+}
+const musTitleFirst = roll => roll < 0.9 ? 'heros-ascent-1' : 'fimbulwinters-call-title';
+function musTitle() {
+  MUS.titleSong = musTitleFirst(crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296);
+  MUS.titleBad = {};
+  if (!SND.muted) { musWake(); musPlayTitle(); }
+  musButton($('open-worlds'));
+}
+function musPlayTitle() {
+  if (TITLE.on && !SND.muted && MUS.el && !MUS.titleBad[MUS.titleSong])
+    musStart({song:MUS.titleSong, mood:'peace', title:true});
+}
+function musNextTitle() {
+  const next = MUS.titleSong === 'heros-ascent-1' ? 'fimbulwinters-call-title' : 'heros-ascent-1';
+  if (!MUS.titleBad[next]) MUS.titleSong = next;
+  musPlayTitle();
+}
+function musLeaveTitle() {
+  musHideButton();
+  if (MUS.cur?.title) musFadeOut(0.4);
+  MUS.checkAt = MUS.gapUntil = 0;
+}
+function musPlayIntro() {
+  if (MUS.el && !MUS.bad['stone-resonant-chant']) musStart({song:'stone-resonant-chant',mood:'theme'});
+}
+function musIntro() {
+  musLeaveTitle();
+  SND.muted = false;
+  musRemember();
+  musWake();
+  musPlayIntro();
+  musButton(document.body);
 }

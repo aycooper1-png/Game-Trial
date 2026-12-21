@@ -403,3 +403,8 @@ With Python websockets installed, run `python tests/room-server.py` and `python 
 separate terminals, then `node tests/rooms.mjs`. Uses real PeerJS data channels with loopback signalling,
 a local STUN binding responder and MQTT directory. Browser contexts have distinct storage. The AI timer
 is advanced in the test. Also run `node tests/check.mjs`. On phones try steps 9–10 of the iPhone checklist.
+
+
+## Music (1.76)
+
+Serve the repository at http://127.0.0.1:8765/ or set GAME_URL to a server root with trailing slash. Run `node tests/music.mjs` with the usual Playwright settings. Tests cover the 90/10 boundary, simulated track end, real media playback, intro, mute, Continue and a new difficulty with desktop and touch input.

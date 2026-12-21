@@ -2554,3 +2554,8 @@ Chosen defaults: 75% of each resource plus 80 wood, 80 stone, 100 food, 30 iron 
 same-browser rejoin keyed independently of display name. List every 3.5 seconds and expire stale worlds at 12 seconds.
 Directory traffic contains the public name, code and occupied seats. No saves or private room ads go through it.
 New private Rivals codes use the top band of the sixth character. Old Co-op stays on the two-player path.
+
+
+## 1.76 · Opening music (2026-12-21)
+
+The owner chose a 90/10 title opening and mute reset for new games. Reuse heros-ascent-1 and stream a separate Fimbulwinter title cut. Use independent randomness to preserve seeded gameplay. Keep the first-war cue intact. Start Stone-Resonant Chant with the intro and retry blocked playback on interaction.

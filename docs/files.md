@@ -34,10 +34,11 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `sounds/` | The game's sounds (mp3, mono, 22 kHz), cut from the owner's own recording (see `docs/decisions.md`, Sound); switched off since 1.69 (music replaced them). |
-| `music/` | The owner's 20 songs (1.69, 1.70; `shower` 1.71, the first colony ship's; AAC m4a, 128 kbps, converted from the files the owner sent): `stone-resonant-chant` (the theme), `earth-to-stars`, `curious-horizons`, `measured-minor`, `luminous-resolution`, `ascension-protocol`, `the-descending-motif`, `first-contact`, `weight-of-silence-1/2`, `heros-ascent-1/2`, `fimbulwinters-call`, `fimbulwinters-call-late`, `blood-of-the-north`, `the-final-stand`, `half-time-strategy`, `half-time-pulse`, `frostfield-annihilation`. When each plays: `MUS_SONGS` in `js/46-music.js`. |
+| `music/` | The owner's title cut of `fimbulwinters-call-title` (1.76) and 20 gameplay songs (1.69, 1.70; `shower` 1.71, the first colony ship's; AAC m4a, 128 kbps, converted from the files the owner sent): `stone-resonant-chant` (the theme), `earth-to-stars`, `curious-horizons`, `measured-minor`, `luminous-resolution`, `ascension-protocol`, `the-descending-motif`, `first-contact`, `weight-of-silence-1/2`, `heros-ascent-1/2`, `fimbulwinters-call`, `fimbulwinters-call-late`, `blood-of-the-north`, `the-final-stand`, `half-time-strategy`, `half-time-pulse`, `frostfield-annihilation`. When each plays: `MUS_SONGS` in `js/46-music.js`. |
 | `js/46-music.js` | The music: made up as the game runs (see `docs/code-map.md`, Music). |
 | `js/50-lobby.js` | Title directory, display and world names, public/private setup. |
 | `js/51-rooms.js` | Four-seat Rivals, nation assignment, reconnection, migration and routed diplomacy. |
+| `tests/music.mjs` | Title, intro, mute and resume browser tests. |
 | `tests/rooms.mjs`, `tests/room-server.py` | Loopback multiplayer browser tests, signalling, STUN and listing service. |
 | `js/49-contracts.js` | Contract Vault, shipments and Plume Guards (1.74). |
 | `tests/contracts.mjs` | Vault, combat, save and Moon delivery checks. |

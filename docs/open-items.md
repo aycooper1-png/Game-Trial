@@ -307,3 +307,8 @@ speed. Contact loss, browser suspension or partitions can delay or interrupt syn
 latest mirrored map, not an exact copy of every in-flight task. AI uses the nation economy while the browser
 retains the player's detailed local save. Public discovery depends on third-party brokers. Four-player Rivals
 needs WebRTC. No adversarial or long late-game mobile load test. Optional Co-op teams remain deferred.
+
+
+## 1.76 · Device check
+
+Confirm the title-to-intro switch on physical iOS Safari, including a difficulty change that reloads the page.

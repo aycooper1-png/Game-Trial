@@ -33,3 +33,6 @@ Open Build → Food with no chips and cycle all researched levels. Check the two
 9. With two devices in a public world, switch away from the founder for over 60 seconds. Keep playing on the
 second device, then return. Check the star and AI label in ☰ and confirm both still control their own land.
 10. On the title, join a listed game, try a private code, verify the roster and check that creative is absent.
+
+
+- [ ] 1.76 · On a fresh visit, check title playback after the first tap, mute, start a new difficulty, hear the intro theme, mute again and check Continue stays silent.

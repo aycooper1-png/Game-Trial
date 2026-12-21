@@ -54,7 +54,7 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-20 (v143 = **1.75**). Public and private Rivals for four, host handoff and one-minute AI grace.
+Last updated: 2026-12-21 (v144 = **1.76**). Title playlist and new-world intro music.
 See js/50-lobby.js and js/51-rooms.js. Private Co-op remains two players. See docs/testing.md for loopback WebRTC.
 Previous release (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
 The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
@@ -547,7 +547,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   Hero's Ascent; war's end or a lost territory: The Weight of Silence; aliens: First Contact; a battle in space:
   Frostfield Annihilation, then in any battle); later-game songs from half the Industrial age; **never the same song
   twice in a row**; songs may return wherever they fit; quiet gaps, sometimes longer with backup music in them; the
-  made-up music is backup in the songs' styles and, **1.70.1 (owner approved), mixed in as pieces of their own** (about one in five); starts muted. **1.71 (owner): new sound effects made by the game** (expanding, placing, finished, discoveries, ages,
+  made-up music is backup in the songs' styles and, **1.70.1 (owner approved), mixed in as pieces of their own** (about one in five). **1.76** starts music on, remembers mute on Continue and resets it for new games. Title tracks alternate (Hero first 90%), then Stone-Resonant Chant starts with the intro. **1.71 (owner): new sound effects made by the game** (expanding, placing, finished, discoveries, ages,
   war, triumphs, towns taken, grander names), the music always a little lower and dipping under them; **Shower** plays with
   the first colony ship's scene (once per game, 30 s) and then joins that game's music, never before. Tutorial: **1.71
   (owner): only in the ☰ menu** (a tip says where; no offer on a new world or to a joining second player), very

@@ -29,9 +29,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 23 | `js/22-input-camera.js` | 639 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 531 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 658 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
-| 26 | `js/25-sound.js` | 204 | Sound (the owner's recordings). |
+| 26 | `js/25-sound.js` | 205 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
-| 28 | `js/27-cutscenes.js` | 1681 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
+| 28 | `js/27-cutscenes.js` | 1683 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 29 | `js/28-aliens.js` | 965 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
 | 30 | `js/29-climate.js` | 1935 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
@@ -47,16 +47,16 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 197 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 297 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 201 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 202 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 424 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
-| 47 | `js/46-music.js` | 704 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
+| 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
 | 48 | `js/47-objectives.js` | 76 | The first goals: the controls open one by one as the player reaches them (2026-12-17) |
 | 49 | `js/48-yossi.js` | 143 |  |
 | 50 | `js/49-contracts.js` | 215 |  |
 | 51 | `js/50-lobby.js` | 125 |  |
 | 52 | `js/51-rooms.js` | 512 |  |
-| 53 | `game.js` | 194 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 53 | `game.js` | 196 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -506,11 +506,11 @@ Sound (the owner's recordings).
 
 - line 6: sound: the owner's own recordings (sounds/*.mp3)
 - line 14: 2026-12-16 (owner: "music should replace previous sound effects", "Remove them, music only"): the effects below are
-- line 156: (2026-12-16, owner: "Yes, but I do not like the sound effects that I had, you may make your own. (Note: The
+- line 157: (2026-12-16, owner: "Yes, but I do not like the sound effects that I had, you may make your own. (Note: The
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/25-sound.js`: `SND_FX` 16 · `SND` 17 · `SND_ZOOM` 18 · `SND_KIND` 19 · `SND_LOOPS` 20 · `SND_LEVEL` 21 · `SND_NEAREST` 22 · `SND_WORKER1` 23 · `SND_FILES` 24 · `sndZoom` 25 · `sndLoopify` 27 · `sndInit` 38 · `toggleMute` 53 · `sndStartLoop` 61 · `sndStopLoop` 72 · `sndClash` 79 · `stepSound` 83 · `sndTalking` 123 · `sndTapBuilder` 124 · `sndBuilderSays` 139 · `SFX` 162 · `sfx` 163
+`js/25-sound.js`: `SND_FX` 16 · `SND` 17 · `SND_ZOOM` 18 · `SND_KIND` 19 · `SND_LOOPS` 20 · `SND_LEVEL` 21 · `SND_NEAREST` 22 · `SND_WORKER1` 23 · `SND_FILES` 24 · `sndZoom` 25 · `sndLoopify` 27 · `sndInit` 38 · `toggleMute` 53 · `sndStartLoop` 62 · `sndStopLoop` 73 · `sndClash` 80 · `stepSound` 84 · `sndTalking` 124 · `sndTapBuilder` 125 · `sndBuilderSays` 140 · `SFX` 163 · `sfx` 164
 
 ## 27. `js/26-galaxy.js`
 
@@ -540,13 +540,13 @@ Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien 
 - line 679: the texts
 - line 699: the scenes
 - line 859: the opening (2026-12-01): once per device, out to the whole galaxy and back to the Earth
-- line 925: the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
-- line 1063: the alien encounters' scenes (2026-12-02): the Vel'Shari arrive, the Kraal land
-- line 1504: the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
+- line 926: the first colony ship (2026-12-16, owner: "when the first colony ship to another planet is launched it should
+- line 1064: the alien encounters' scenes (2026-12-02): the Vel'Shari arrive, the Kraal land
+- line 1505: the title screen (2026-12-16, owner: "a beautiful super high def view of the planet earth (how it looks in the
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/27-cutscenes.js`: `CUT` 13 · `cutCv` 14 · `cutG` 16 · `cE` 17 · `c01` 18 · `cLerp` 19 · `cutCam` 21 · `cutPlanetZoom` 23 · `cutPlanet` 24 · `cutMain` 26 · `cutRivals` 32 · `cutState` 40 · `CUT_MODES` 41 · `homeRivals` 42 · `cutPlay` 44 · `cutFromHost` 50 · `cutWipe` 57 · `cutGangUp` 64 · `cutRaiseKings` 77 · `cutOnOpen` 91 · `askCreative` 101 · `cutStart` 108 · `cutEnd` 121 · `cutBefore` 132 · `cutAfter` 141 · `CUT_SERIF` 153 · `CUT_MONO` 154 · `cutText` 156 · `cutN` 186 · `cps` 186 · `cutStars` 188 · `cutSky` 189 · `cutFade` 195 · `cutRing` 197 · `cutBoom` 206 · `cutShade` 217 · `cutKing` 227 · `cutHall` 306 · `cutKings` 333 · `cutShipFlare` 357 · `cutAlienShipShape` 363 · `cutAlienShip` 369 · `cutDreadShape` 406 · `cutDreadnought` 411 · `cutAlien` 442 · `cutHand` 470 · `cutGalaxy` 499 · `cutCockpit` 501 · `cutBarePlanet` 536 · `cutBlackHole` 549 · `CUT_CRATER` 564 · `cutNear` 565 · `cutCraterPx` 566 · `cutRand` 568 · `cutCrater` 571 · `cutEjecta` 624 · `cutFireball` 635 · `cutSmoke` 650 · `cutPlume` 662 · `cutPlanetOnScreen` 677 · `CUT_TEXT` 680 · `cutOut` 702 · `CUT_SCENES` 703 · `INTRO_KEY` 862 · `INTRO` 863 · `INTRO_QUOTE` 864 · `introView` 876 · `introEnds` 881 · `introEase` 891 · `introQuote` 892 · `introWanted` 912 · `introPlay` 917 · `COLONY_CUT` 930 · `colonyFirst` 931 · `colonyTarget` 939 · `colonyWide` 945 · `cutRocket` 952 · `colonyMusic` 966 · `colonyAhead` 973 · `colonyFly` 978 · `colonyPad` 989 · `cutQueue` 1010 · `cutLater` 1011 · `cutKingScene` 1015 · `cutFitText` 1056 · `cutTau` 1067 · `cutWorldName` 1069 · `cutCaravanRing` 1072 · `cutFold` 1118 · `cutMagsail` 1132 · `cutBeamDown` 1140 · `cutVelshari` 1156 · `cutHiveRock` 1225 · `cutKraal` 1270 · `cutSwarm` 1323 · `cutHazard` 1356 · `cutEnvoySpot` 1368 · `cutLandSpot` 1369 · `cutPreview` 1491 · `TITLE` 1515 · `titleWanted` 1516 · `titleView` 1522 · `titleNoteHost` 1529 · `titleArtMake` 1533 · `cRand` 1544 · `titleLights` 1546 · `titleArt` 1552 · `titleMenu` 1622 · `titleStart` 1644 · `titleNewHere` 1657 · `openingStart` 1663 · `SKIP` 1669 · `skipTap` 1670
+`js/27-cutscenes.js`: `CUT` 13 · `cutCv` 14 · `cutG` 16 · `cE` 17 · `c01` 18 · `cLerp` 19 · `cutCam` 21 · `cutPlanetZoom` 23 · `cutPlanet` 24 · `cutMain` 26 · `cutRivals` 32 · `cutState` 40 · `CUT_MODES` 41 · `homeRivals` 42 · `cutPlay` 44 · `cutFromHost` 50 · `cutWipe` 57 · `cutGangUp` 64 · `cutRaiseKings` 77 · `cutOnOpen` 91 · `askCreative` 101 · `cutStart` 108 · `cutEnd` 121 · `cutBefore` 132 · `cutAfter` 141 · `CUT_SERIF` 153 · `CUT_MONO` 154 · `cutText` 156 · `cutN` 186 · `cps` 186 · `cutStars` 188 · `cutSky` 189 · `cutFade` 195 · `cutRing` 197 · `cutBoom` 206 · `cutShade` 217 · `cutKing` 227 · `cutHall` 306 · `cutKings` 333 · `cutShipFlare` 357 · `cutAlienShipShape` 363 · `cutAlienShip` 369 · `cutDreadShape` 406 · `cutDreadnought` 411 · `cutAlien` 442 · `cutHand` 470 · `cutGalaxy` 499 · `cutCockpit` 501 · `cutBarePlanet` 536 · `cutBlackHole` 549 · `CUT_CRATER` 564 · `cutNear` 565 · `cutCraterPx` 566 · `cutRand` 568 · `cutCrater` 571 · `cutEjecta` 624 · `cutFireball` 635 · `cutSmoke` 650 · `cutPlume` 662 · `cutPlanetOnScreen` 677 · `CUT_TEXT` 680 · `cutOut` 702 · `CUT_SCENES` 703 · `INTRO_KEY` 862 · `INTRO` 863 · `INTRO_QUOTE` 864 · `introView` 876 · `introEnds` 881 · `introEase` 891 · `introQuote` 892 · `introWanted` 912 · `introPlay` 917 · `COLONY_CUT` 931 · `colonyFirst` 932 · `colonyTarget` 940 · `colonyWide` 946 · `cutRocket` 953 · `colonyMusic` 967 · `colonyAhead` 974 · `colonyFly` 979 · `colonyPad` 990 · `cutQueue` 1011 · `cutLater` 1012 · `cutKingScene` 1016 · `cutFitText` 1057 · `cutTau` 1068 · `cutWorldName` 1070 · `cutCaravanRing` 1073 · `cutFold` 1119 · `cutMagsail` 1133 · `cutBeamDown` 1141 · `cutVelshari` 1157 · `cutHiveRock` 1226 · `cutKraal` 1271 · `cutSwarm` 1324 · `cutHazard` 1357 · `cutEnvoySpot` 1369 · `cutLandSpot` 1370 · `cutPreview` 1492 · `TITLE` 1516 · `titleWanted` 1517 · `titleView` 1523 · `titleNoteHost` 1530 · `titleArtMake` 1534 · `cRand` 1545 · `titleLights` 1547 · `titleArt` 1553 · `titleMenu` 1623 · `titleStart` 1646 · `titleNewHere` 1659 · `openingStart` 1665 · `SKIP` 1671 · `skipTap` 1672
 
 ## 29. `js/28-aliens.js`
 
@@ -801,7 +801,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 159 · `SEEN_KEY` 160 · `updateIdx` 162 · `isTweak` 168 · `showUpdateLog` 181 · `updateNotice` 188
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 160 · `SEEN_KEY` 161 · `updateIdx` 163 · `isTweak` 169 · `showUpdateLog` 182 · `updateNotice` 189
 
 ## 45. `js/44-relay.js`
 
@@ -849,7 +849,7 @@ Music: made up as the game runs, by mood and age, with quiet gaps; the owner's o
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_SONGS` 37 · `MUS_ERA` 60 · `musRnd` 63 · `musPick` 64 · `musHz` 65 · `MUS_VOW` 68 · `MUS_TIMBRE` 69 · `MUS_WAVES` 80 · `musCoef` 82 · `musBand` 98 · `MUS_THEME` 206 · `musTriad` 211 · `MUS_MAJ` 213 · `musCompose` 215 · `MUS_SCALES` 226 · `MUS_MINORISH` 227 · `MUS_NEXT` 229 · `musDeg` 234 · `musChord` 236 · `musProg` 242 · `musVoice` 253 · `musMotif` 262 · `musMelody` 272 · `musPattern` 298 · `musKeyOf` 307 · `musClamp` 308 · `musPeace` 311 · `musBeat` 365 · `musWar` 374 · `musSpace` 432 · `musThemePiece` 451 · `musRender` 491 · `musMood` 513 · `musCalm` 533 · `musFighting` 534 · `musFlags` 535 · `musLate` 537 · `MUS_CUE_RANK` 545 · `musCue` 546 · `musSongFor` 555 · `musProfileFor` 575 · `musGenMood` 579 · `musBus` 583 · `musDuck` 587 · `musUnlock` 592 · `musStart` 607 · `musFadeOut` 632 · `musGap` 641 · `musWrite` 643 · `stepMusic` 649 · `musPlayNow` 687 · `musMute` 700
+`js/46-music.js`: `MUS` 17 · `MUS_CFG` 18 · `MUS_SONGS` 37 · `MUS_ERA` 60 · `musRnd` 63 · `musPick` 64 · `musHz` 65 · `MUS_VOW` 68 · `MUS_TIMBRE` 69 · `MUS_WAVES` 80 · `musCoef` 82 · `musBand` 98 · `MUS_THEME` 206 · `musTriad` 211 · `MUS_MAJ` 213 · `musCompose` 215 · `MUS_SCALES` 226 · `MUS_MINORISH` 227 · `MUS_NEXT` 229 · `musDeg` 234 · `musChord` 236 · `musProg` 242 · `musVoice` 253 · `musMotif` 262 · `musMelody` 272 · `musPattern` 298 · `musKeyOf` 307 · `musClamp` 308 · `musPeace` 311 · `musBeat` 365 · `musWar` 374 · `musSpace` 432 · `musThemePiece` 451 · `musRender` 491 · `musMood` 513 · `musCalm` 533 · `musFighting` 534 · `musFlags` 535 · `musLate` 537 · `MUS_CUE_RANK` 545 · `musCue` 546 · `musSongFor` 555 · `musProfileFor` 575 · `musGenMood` 579 · `musBus` 583 · `musDuck` 587 · `musUnlock` 592 · `musStart` 607 · `musFadeOut` 646 · `musGap` 655 · `musWrite` 657 · `stepMusic` 663 · `musPlayNow` 701 · `musMute` 714 · `musSetting` 726 · `musRemember` 727 · `musBoot` 731 · `musWake` 741 · `musTryPlay` 751 · `musButtonLabel` 762 · `musHideButton` 770 · `musButton` 771 · `musTitleFirst` 783 · `musTitle` 784 · `musPlayTitle` 790 · `musNextTitle` 794 · `musLeaveTitle` 799 · `musPlayIntro` 804 · `musIntro` 807
 
 ## 48. `js/47-objectives.js`
 

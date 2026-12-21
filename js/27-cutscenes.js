@@ -915,9 +915,10 @@ function introWanted() {
   return !RESUME || noSave;
 }
 function introPlay(fromTitle) {
+  musIntro();
   if (WORLD !== 0) viewWorld(0);
   const from = { x: cam.x, y: cam.y, zoom: cam.zoom };
-  cutStart('intro', { done: () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode */ } if (typeof tip === 'function') setTimeout(() => tip('tutorial'), 1500); } });
+  cutStart('intro', { done: () => { musHideButton(); try { localStorage.setItem(INTRO_KEY, '1'); } catch (e) { /* private mode */ } if (typeof tip === 'function') setTimeout(() => tip('tutorial'), 1500); } });
   CUT.S.from = from; CUT.S.art = !!fromTitle;
   introEnds(CUT.S);
   CUT.v0 = { x: CUT.S.earth.x, y: CUT.S.earth.y, zoom: CUT.S.earth.zoom, rot: cam.rot };   // it ends on the whole Earth
@@ -1633,11 +1634,12 @@ function titleMenu() {
     ${B('tt-mp', '🎮', 'Private multiplayer / Co-op', 'Host privately or enter a code')}
   </div>`;
   const go = f => () => { m.classList.add('gone'); setTimeout(() => m.remove(), 700); f(); };
-  if ($('tt-cont')) $('tt-cont').onclick = go(() => { CUT.S.leave = CUT.t; });
+  if ($('tt-cont')) $('tt-cont').onclick = go(() => { musLeaveTitle(); CUT.S.leave = CUT.t; });
   if ($('tt-host')) $('tt-host').onclick = go(() => { location.search = host; });
   $('tt-new').onclick = () => askNewGame(true);
   $('tt-mp').onclick = () => mpSetup();
   lobbyTitle(m);
+  musTitle();
   requestAnimationFrame(() => { m.classList.add('show'); const bx = m.querySelector('.tt-box'); TITLE.menuTop = bx ? bx.getBoundingClientRect().top : 0; });
 }
 // the page opens on the title (game.js); a new world chosen there opens on the same view and goes into the opening

@@ -24,7 +24,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-20 (game version **1.75**, build v143).
+stand. It was checked against the code on 2026-12-21 (game version **1.76**, build v144).
 
 **Every link**
 
@@ -50,7 +50,7 @@ stand. It was checked against the code on 2026-12-20 (game version **1.75**, bui
 
 **Current handoff (2026-12-20)**
 
-- Ad Infinitum 1.75 supports four independent players in public or private Rivals. Co-op remains two people
+- Ad Infinitum 1.76 supports four independent players in public or private Rivals. Co-op remains two people
   on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
 - **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
   design and **balance tests before building** (with a test bot, F11), shown to them first.
@@ -61,7 +61,9 @@ stand. It was checked against the code on 2026-12-20 (game version **1.75**, bui
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-20, 1.75 / build v143)**
+**Where things stand (2026-12-21, 1.76 / build v144)**
+
+- **1.76** adds title music and starts the theme with the opening scene of each new world.
 
 - **1.75** adds the live world list, named public and private Rivals worlds, four seats and automatic host handoff.
 
@@ -639,7 +641,9 @@ disasters, a strike), saying why and what to do.
 age, war, a triumph, a town taken, a grander name. They share the speaker button with the music, which sits a little lower
 and dips under each sound.
 
-**Music** replaced the sound effects (1.69). The game starts with it off: tap **🔇 Music off** in the ☰ menu to turn it on.
+**Music** replaced the sound effects (1.69). Music starts on. If the browser waits for a gesture, tap **▶ Music** or interact with the game.
+- The title alternates *The Hero’s Ascent* and a special cut of *Fimbulwinter’s Call*. The Hero’s Ascent opens 90% of the time.
+- Use the music button on the title or intro, or the ☰ menu during play. Continuing a saved world on this device remembers mute. Each new world turns music back on.
 - **The owner's songs (1.70):** the theme, *Stone-Resonant Chant*, opens every new world. Then a song now and then, with quiet between, never the same one twice in a row: peaceful songs in peace (*Ascension Protocol* in the later game), tense songs while at war, driving ones while fighting, great ones in an epic battle.
 - **Moments with their own song:** your first war (*Fimbulwinter's Call*), a triumph (*The Hero's Ascent*), the end of a war or a lost territory (*The Weight of Silence*), meeting aliens (*First Contact*), a battle in space (*Frostfield Annihilation*, which then joins every battle).
 - **The game's own music:** the game makes up music in the style of the songs. Since 1.70.1 about one piece in five is one of these, never heard before; it also fills some longer gaps, and plays whenever no song fits.

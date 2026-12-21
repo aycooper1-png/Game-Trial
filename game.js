@@ -97,8 +97,10 @@ function start() {
   applySimple();                                   // (2026-12-17) the simplified view, if this device chose it
   titleNoteHost();                                 // (2026-12-16) the title offers to go on hosting the last game you hosted
   let freshNow = false; try { freshNow = sessionStorage.getItem('gt-fresh-now') === '1'; } catch (e) { /* private mode */ }
+  musBoot();
   if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world
   else if (introWanted()) openingStart(false);      // the opening: every new world (2026-12-16; it was once per device)
+  if (!TITLE.on && !CUT.on && !SND.muted) musWake();
   cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
   if (params.has('shared')) sharedHint();
   if (LAB) labStart();                             // the test lab: its ready-made world, its bar, its short text (v96)

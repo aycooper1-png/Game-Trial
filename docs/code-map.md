@@ -251,7 +251,8 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   `musStart`, `musFadeOut`, `stepMusic()` (from `frame()` after `stepSound`, works once a second: ends a piece, fades a
   piece the mood has left (calm ↔ war after 8 s; war → epic when a song is free), writes the next piece in the quiet
   gap, starts it when the gap is over), `musMute(off)` (from `toggleMute`), `musPlayNow(mood, track)` (the Music lab).
-  Nothing is saved; nothing touches the game's state.
+  In 1.76, musBoot reads the device mute setting for Continue. musTitle and musIntro share one media player.
+  musRemember writes mute to a separate local key. Title plays leave the gameplay music flags alone.
 - **Sound** (just before "notifications and questions"; **switched off since 1.69**, `SND_FX = false`: `sndInit` makes
   the audio context without fetching the recordings, `stepSound` and `sndTapBuilder` do nothing; `toggleMute` is the
   music's button and calls `musMute`): `SND` (state: `muted`, `ctx`, `buf`, `loops`, `clashes`,
