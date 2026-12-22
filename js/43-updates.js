@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.80', '2026-12-22', 'An open university has a secret invitation for curious explorers!', 152],
   ['1.79.3', '2026-12-22', 'Each farm, fishery or mining upgrade triples the room for goods waiting for porters!', 151],
   ['1.79.2', '2026-12-22', 'Busy fleets spend less time looking for work when a harvest comes in!', 150],
   ['1.79.1', '2026-12-22', 'With Radio, full yards call the nearest free hauler while your other deliveries keep moving!', 149],

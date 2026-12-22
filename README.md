@@ -1,5 +1,7 @@
 # Ad Infinitum (the Game Trial project)
 
+**1.80** adds a red invitation inside a working university. It opens Pirate World in a separate tab.
+
 **1.79.2** includes eight-player Rivals, separate AI strength and aggression, flight practice and faster pickup calls. See [release notes and checks](docs/1.79.md).
 
 **The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name

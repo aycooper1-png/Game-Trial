@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.80 · A secret invitation (v152, 2026-12-22)
+
+Tap the red question in an active university to visit Pirate World in another tab. Nothing downloads from Pirate World until you choose to go.
+
 ## 1.79.3 · Larger pickup yards (v151, 2026-12-22)
 
 Each farm, fishing and extraction upgrade triples the space for goods waiting for a porter. Existing upgraded buildings gain the extra room on load. A building's card shows how much space it has used.

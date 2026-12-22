@@ -912,6 +912,14 @@ function showBuildingCard(b) {
     const B = uniBill();
     lines.push(game.uniOff ? '<b class="a">Closed by you:</b> no upkeep, and no research from Mechanics on.' : b.unpaid ? `<b class="r">Closed:</b> your territories${WORLD ? ' here' : ''} can't pay its gold, or even half its wheat. Research from Mechanics on has stopped; it reopens by itself once they can.` : uniWheatK < 0.98 ? `<b>Open:</b> research is ${Math.round((uniBonus() - 1) * 100)}% faster <span class="a">(short of wheat: only ${Math.round(uniWheatK * 100)}% of it paid; all of it makes it 15%)</span>.` : '<b>Open:</b> research is 15% faster.');
     lines.push(`Upkeep: <b>${perSec(B.gold)} gold and ${perSec(B.wheat)} food a second</b> (${Math.round(B.share * 100)}% of your realm's gold income and of its wheat to spare). It grows with your realm's size, income and progress. Gold must be paid in full; with less than half the wheat it closes.`);
+    const canExplore = () => !game.uniOff && !b.unpaid && uniWorks() && myUni() === b;
+    if (canExplore()) {
+      const question = 'Do you want to explore the secrets of the world?';
+      btns.push({ label: question, html: `<small style="color:#ff7878;font-weight:700;font-size:13px">${question}</small>`, act: () => {
+        if (canExplore()) window.open('https://aycooper1-png.github.io/Pirate-World/', '_blank', 'noopener,noreferrer');
+        else refreshCard(true);
+      } });
+    }
     btns.push({ kind: 'switch', label: '🎓 University open', tip: 'Off: no upkeep, and no research from Mechanics on', on: !game.uniOff, act: on => setUniOn(on) });   // (1.55: a switch)
   }
   if (b.type === 'pad' && !underway(b)) padCard(b, C, lines, btns);   // missions, the queue, Build…, Colony ship…, Fly the rocket
