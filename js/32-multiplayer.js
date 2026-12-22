@@ -15,7 +15,7 @@ const mpGuest = () => MP.role === 'guest';
 const mpRival = () => MP.style === 'rivals';
 const SNAP_EVERY = 2;
 // the link the host can also send: the same map (seed and mode), the room to join, the style
-const mpLink = () => `${location.origin}${location.pathname}?join=${MP.room}&seed=${SEED}&style=${MP.style}&mode=${game.gmode}${mpTestQ()}`;
+const mpLink = () => `${location.origin}${location.pathname}?join=${MP.room}&seed=${SEED}&style=${MP.style}&mode=${game.gmode}${ROOM?"&open=1":""}${mpTestQ()}`;
 // tests only: &tr=bc (two tabs of one browser, no network) and &ps=host:port (a matchmaking server of your own)
 const mpTestQ = () => (MP.tr === 'bc' ? '&tr=bc' : '') + (params.get('ps') ? '&ps=' + params.get('ps') : '') + relayTestQ();
 // ---------- game codes: six letters and digits that say everything a friend's game needs ----------
@@ -286,7 +286,7 @@ function mpWaitingRoom() {
     Your friend opens the game, taps <b>New map → 🎮 Multiplayer → Join a game</b> and types this code. The game starts for both of you as soon as they're in.
     <div class="d" style="margin-top:8px">Or send them this link instead:</div>` : 'Send them this link (any way you like). The game starts as soon as they open it.'}
     <div class="mp-link"><input id="mp-link" readonly value="${mpLink()}"><button id="mp-copy">Copy</button></div>
-    <div class="d">${mpRival() ? 'Rivals: they get a nation of their own on this map.' : 'Co-op: you share one empire.'} · ${MODES[game.gmode].name}</div>
+    <div class="d">${mpRival() ? 'Rivals: they get a nation of their own on this map.' : 'Co-op: you share one empire.'} · ${modeName()}</div>
     <div id="mp-status" class="g">${mpStatusText || 'Opening the room…'}</div>
     <div class="d">Keep this screen open while you wait.</div></div>`,
     [{ label: 'Play alone instead', act: () => { MP.waiting = false; MP.role = null; if (MP.peer) MP.peer.destroy(); if (MP.conn && MP.conn.close) MP.conn.close(); MP.conn = null; mpBanner(''); } }]);
@@ -298,8 +298,8 @@ function mpWaitingRoom() {
 function mpSetup() {
   showModal(`<div class="md-title">🎮 Multiplayer</div><div class="md-body">Choose a world.
     <div class="mode-list">
-      <button class="mode-btn mp" id="mp-go-open"><b>Open multiplayer</b><span>Anyone can join · 4 players</span></button>
-      <button class="mode-btn mp" id="mp-go-private"><b>Private Rivals</b><span>Invite by code · 4 players</span></button>
+      <button class="mode-btn mp" id="mp-go-open"><b>Open multiplayer</b><span>Anyone can join · up to 8 players</span></button>
+      <button class="mode-btn mp" id="mp-go-private"><b>Private Rivals</b><span>Invite by code · up to 8 players</span></button>
       <button class="mode-btn mp" id="mp-go-join"><b>Join a game</b><span>Type the code your friend gave you.</span></button>
       <button class="mode-btn mp" id="mp-go-host"><b>Co-op</b><span>Two players share one empire · private code</span></button>
     </div></div>`, [{ label: 'Cancel', act: () => {} }]);
@@ -318,8 +318,8 @@ function mpHostSetup() {
       </div>
       <div class="lbl" style="margin-top:8px">THE OTHER NATIONS</div>
       <div class="mode-list">${Object.entries(MODES).map(([k, M]) => `<button class="mode-btn small${mode === k ? ' sel' : ''}" data-m="${k}"><b>${M.name}</b></button>`).join('')}</div>
-      <div class="d" style="margin-top:8px">Starting a new map replaces your saved single-player game.</div></div>`,
-      [{ label: 'Start game', cls: 'go', act: () => mpHost(style, mode) }, { label: 'Back', act: () => mpSetup() }]);
+      ${aiOptions()}<div class="d" style="margin-top:8px">Starting a new map replaces your saved single-player game.</div></div>`,
+      [{ label: 'Start game', cls: 'go', act: () => mpHost(style, mode,aiSelection()) }, { label: 'Back', act: () => mpSetup() }]);
     for (const el of document.querySelectorAll('#md-text [data-style]')) el.onclick = () => { style = el.dataset.style; draw(); };
     for (const el of document.querySelectorAll('#md-text [data-m]')) el.onclick = () => { mode = el.dataset.m; draw(); };
   };
@@ -344,11 +344,11 @@ function mpJoin(text) {
   noSave = true;
   location.search = `?join=${c.code}&seed=${c.seed}&style=${c.style}${c.mode !== 'normal' ? '&mode=' + c.mode : ''}${mpTestQ()}`;
 }
-function mpHost(style, mode) {
+function mpHost(style, mode,pair='') {
   noSave = true;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage blocked */ }
   const room = mpMakeCode(style, mode), seed = mpCodeSeed(room);
-  location.search = `?mp=host&style=${style}&room=${room}&seed=${seed}${mode !== 'normal' ? '&mode=' + mode : ''}${mpTestQ()}`;
+  location.search = `?mp=host&style=${style}&room=${room}&seed=${seed}${aiQuery(pair)}${mode !== 'normal' ? '&mode=' + mode : ''}${mpTestQ()}`;
 }
 // ---------- the host: snapshots out, orders in ----------
 function mpSnapshot() {
@@ -406,7 +406,7 @@ function mpSlim(sv) {
   };
   const w1 = (w, k) => w && { countries: w.countries, sb: B(w.buildings, k) };
   return { slim: 1, ...w1(sv, 0), worlds: (sv.worlds || []).map((w, k) => w1(w, k)), nations: sv.nations, research: sv.research, raiders: sv.raiders, protect: sv.protect, tribs: sv.tribs,
-    hidden: sv.hidden, known: sv.known, gmode: sv.gmode, debug: sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct, troopPct: sv.troopPct,
+    hidden: sv.hidden, known: sv.known, aiPair:sv.aiPair, gmode: sv.gmode, debug: sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct, troopPct: sv.troopPct,
     dip: sv.dip, treaties: sv.treaties, standing: sv.standing, alliances: sv.alliances, live: sv.live, aliens: sv.aliens,
     clim: sv.clim && { t0: sv.clim.t0, dis: sv.clim.dis, fx: sv.clim.fx, comet: sv.clim.comet } };
 }
@@ -772,6 +772,7 @@ function mpOnMsg(m) {
   }
   if (m.t === 'hello') {
     MP.joined = true; MP.style = m.style; MP.nid = m.nid;
+    if (!mpRival()) lobbyPut('coop-return',MP.room);
     if (mpRival()) rivStart(m.sv); else mpApply(m.sv, true);
     closeModal();
     if (!(mpRival() && RESUME && game.mpNid === MP.nid)) setTimeout(() => tip('tutorial'), 600);   // (2026-12-16, owner: the tutorial is in the menu now) a newcomer is told where the tour is (not when coming back to their realm)
@@ -874,7 +875,7 @@ function mpLight(sv, loose) {
   game.nations.forEach((n, k) => { const sn = sv.nations[k]; if (!sn) return; Object.assign(n, { people: sn.people, alive: sn.alive, hostile: !!sn.hostile, units: sn.units || 0, rpts: sn.rpts || 0 }); if (sn.iron != null) n.iron = sn.iron; if (sn.R) n.R = techMigrate(new Set(sn.R)); if (sn.stock) n.stock = sn.stock; });
   const RS = sv.research || {};
   game.research.done = techMigrate(new Set(RS.done || [])); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.raiders = sv.raiders || []; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; if (sv.known) game.known = sv.known;
-  Object.assign(game, { gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
+  Object.assign(game, { aiPair:validPair(sv.aiPair), gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50 });
   game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.alliances = sv.alliances || [];
   const ok = (sv.worlds || []).every((w, k) => !w || !worldGenerated(k) || onWorld(k, () => lightWorld(w)) || loose);
   return ok;

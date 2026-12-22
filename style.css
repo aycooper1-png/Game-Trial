@@ -1200,3 +1200,17 @@ body.cutting:not(.titling) > #music-switch { visibility:visible !important; posi
 #mapnav #battle-lock[hidden] { display:none; }
 #battle-lock span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #battle-lock::after { content:"×"; font-size:20px; }
+#title .tt-tools, .ai-pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+#title .tt-tools button { width:100%; min-height:42px; text-align:center; padding:8px; }
+.ai-config, #ai-custom { padding:12px; margin:10px 0; border:1px solid #587891; border-radius:12px; background:#112336; color:#edf6ff; }
+.ai-config label, #ai-custom label { display:block; margin:8px 0; }
+.ai-config select, #ai-custom select { display:block; border:1px solid #66849f; border-radius:8px; background:#1b3850; color:white; font:inherit; width:100%; min-height:40px; padding:5px; }
+.ai-config input[type=checkbox] { width:18px; height:18px; vertical-align:middle; }
+#ai-custom summary { cursor:pointer; }
+.scenario-bar { display:flex; gap:6px; flex-wrap:wrap; margin-top:10px; }
+.scenario-bar button { padding:9px; font:inherit; background:#18344a; border:1px solid #426884; border-radius:9px; color:#f6d590; }
+.ai-config summary { cursor:pointer; }
+.ai-config input[type=number] { width:100%; font:inherit; padding:7px; box-sizing:border-box; }
+@media (pointer:coarse) {
+  body.flight-practice #toast { bottom:calc(var(--bottom-h,140px) + 172px); pointer-events:none; }
+}

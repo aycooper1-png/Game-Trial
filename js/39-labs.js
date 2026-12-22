@@ -16,6 +16,12 @@
 // find you, offer and declare war · dis / ev / raid / al: random disasters, events, raider camps, alien visits ·
 // acts: the ⚡ menu's triggers · setup(C): the ready-made world
 const LAB_LIST = [
+  { id:'flight', icon:'🚀', name:'Test flight', blurb:'Start in orbit or on a launch pad. Fly with no risk to your campaign.',
+    intro:'Fly with the engine, steering and throttle. The dotted line predicts your path. Use ⚡ to try another scenario.',
+    techs:['spaceflight','reusable','orbital','domes'],res:{wood:5000,stone:5000,iron:5000,wheat:5000},
+    build:['pad','lpad'],cmd:[],ui:['drive'],setup:C=>{ labGrow(C,34); labPlace(C,'pad',6,30); },
+    acts:()=>[{label:'Scenarios and assists',fn:practiceMenu},{label:'Restart flight',fn:practiceStart},
+      {label:'Return to title',fn:()=>{ location.href=location.pathname; }}] },
   { id: 'war', icon: '⚔', name: 'War', blurb: 'Troops, forts, gun nests, mortars, air defence, missile silos and bombers, against a neighbour already at war with you.',
     intro: 'Your neighbour is at war with you. Build defences and gun nests, raise troops, attack their land (tap it, then ⚔ Attack), fire missiles from a silo (Command → 🎯 Strike), and send a bomber from an airport (nuclear or, with Thermonuclear Weapons, a hydrogen bomb: ten times the blast). Small cut-off pockets of their land without settlements, military buildings or defending troops give up to you by themselves (and yours to them). ⚡ switches the difficulty: on Hard and Murder the nations play like the best players did.',
     techs: ['masonry', 'firearms', 'armor', 'rocketry', 'flight', 'electronics', 'computing', 'nukes', 'hbomb', 'bombers'], res: { wood: 5000, stone: 5000, iron: 5000, gold: 5000, oil: 2000, wheat: 3000, uranium: 400, chips: 200 },
@@ -282,6 +288,7 @@ function labStart() {
   game.cmd = LAB.cmd[0] || 'none';
   labBar();
   labMarks();
+  if (LAB.id==='flight') { practiceStart(); return; }
   setTimeout(() => showModal(`<div class="md-title">${LAB.icon} ${LAB.name}</div><div class="md-body">${LAB.intro}<div class="lab-small">This is a test lab: only this part of the game works here (the rest is crossed out ✕). Nothing is saved. Something wrong? Tap 🐞 on the lab bar.</div></div>`, [{ label: 'Start', cls: 'go', act: () => {} }]), 300);
 }
 
@@ -303,8 +310,8 @@ function labBar() {
     const b = e.target.closest('[data-lb]'); if (!b) return;
     const k = b.dataset.lb;
     labLog('lab bar: ' + k);
-    if (k === 'restart') location.reload();
-    if (k === 'speed') { LAB.speed = labSpeed() === 1 ? 4 : 1; b.textContent = '×' + LAB.speed; }
+    if (k === 'restart') { if (LAB.id==='flight') practiceStart(); else location.reload(); }
+    if (k === 'speed') { LAB.speed = LAB.id==='flight' ? (labSpeed()===1?0.25:1) : labSpeed() === 1 ? 4 : 1; b.textContent = '×' + LAB.speed; }
     if (k === 'acts') showModal(`<div class="md-title">⚡ ${LAB.name}</div><div class="md-body">Set something off at once:</div>`, LAB.acts().map(a => ({ label: a.label, act: () => { labLog('⚡ ' + a.label); a.fn(); } })).concat([{ label: 'Close', act: () => {} }]));
     if (k === 'bug') labBugDialog();
     if (k === 'list') location.href = 'lab.html';

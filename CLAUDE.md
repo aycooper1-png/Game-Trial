@@ -696,3 +696,10 @@ and build on it. So update them **carefully and accurately, as you go**, not onl
 - **Keep it readable:** plain English, the existing structure and headings, short entries. Put new things in the
   file and section where the next AI will look for them.
 - **Mention in your report to the owner** that you updated the notes, and anything important you changed in them.
+
+### 1.79 update
+
+Read docs/1.79.md before changing game code. Run node tools/pack.mjs and node tools/code-index.mjs
+after edits and commit the generated files. The game now has 53 source parts. Rivals supports up
+to eight independent seats. Keep solo, Rivals and Co-op return paths, automatic AI population
+and independent skill and aggression. Practice is isolated from saved games.

@@ -252,13 +252,40 @@ const MODES = {
   hard:     { name: 'Hard', desc: 'Sharp nations that learned from real players: they grab the richest land, fortify where the danger is, spend what they mine, and strike hard where you are weakest.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.2, army: 1.5, talk: 1.5, hate: 0, gang: 1.3, aiWars: 1, war: true, smart: true, learn: 1, best: 1, tileCap: 2 },
   murder:   { name: 'Murder mode', desc: 'As sharp as Hard, but every nation dislikes you, they seldom fight each other, and they readily ally against you.', expand: 1.2, research: 1.25, think: 1.4, aggr: 1.6, army: 1.5, talk: 1, hate: 45, gang: 2.5, aiWars: 0.2, war: true, smart: true, learn: 1, best: 1, tileCap: 2.5 },
 };
-const MODE = () => MODES[game.gmode] || MODES.normal;
+// Presets keep their original balance. Custom games combine two independent axes.
+const SKILLS=['Novice','Beginner','Normal','Advanced','Expert'];
+const TEMPER=['Peaceful','Defensive','Balanced','Aggressive','Relentless'];
+const AI_PAIRS={};
+const AI_DEFAULTS={peaceful:'20',easy:'11',normal:'22',hard:'33',murder:'44'};
+for (let i=0;i<5;i++) for (let j=0;j<5;j++) {
+  const skill=[MODES.easy,MODES.easy,MODES.normal,MODES.hard,MODES.hard][i];
+  const mood=[MODES.peaceful,MODES.easy,MODES.normal,MODES.hard,MODES.murder][j];
+  const {aggr,war,hate,gang,aiWars}=mood;
+  AI_PAIRS[''+i+j]={...skill,aggr,war,hate,gang,aiWars:j===4?1.5:aiWars,
+    think:[0.32,0.5,1,1.4,1.75][i],name:SKILLS[i]+' · '+TEMPER[j],
+    desc:'Strength sets planning and development. Aggression controls war and hostility.'};
+}
+const validPair = v => typeof v==='string' && /^[0-4]{2}$/.test(v) ? v : '';
+const aiQuery = v => validPair(v) ? '&ai='+v : '';
+game.aiPair=validPair(params.get('ai'));
+const MODE = () => AI_PAIRS[game.aiPair] || MODES[game.gmode] || MODES.normal;
+function aiControls(pair) {
+  const select=(id,label,list,n)=>'<label>'+label+'<select id="'+id+'">'+list.map((t,i)=>
+    '<option value="'+i+'"'+(+n===i?' selected':'')+'>'+t+'</option>').join('')+'</select></label>';
+  return '<div class="ai-pair">'+select('ai-skill','AI strength',SKILLS,pair[0])+select('ai-aggr','Aggression',TEMPER,pair[1])+'</div>';
+}
+function aiRead() { return $('ai-skill').value+$('ai-aggr').value; }
+function aiOptions() {
+  return '<details id="ai-custom"><summary>Custom AI</summary>'+aiControls(game.aiPair||AI_DEFAULTS[game.gmode]||'22')+'</details>';
+}
+function aiSelection() { return $('ai-custom')?.open ? aiRead() : ''; }
 const modeName = () => MODE().name;
 // a nation you've dealt with: on Easy, the nations only talk to those who talk to them
 const engage = n => { if (n) n.engaged = true; };
 function murderStart() { if (game.gmode === 'murder' && !game.murderSet) { game.murderSet = true; for (const n of game.nations) addOp('P', n.id, -30); } }
-function setGameMode(m) {
-  if (!MODES[m] || m === game.gmode) return;
+function setGameMode(m,pair='') {
+  if (!MODES[m] || (m === game.gmode && pair===(game.aiPair||''))) return;
+  game.aiPair=validPair(pair);
   game.gmode = m;
   murderStart();
   if (!MODE().war) {                               // peace breaks out everywhere
@@ -266,13 +293,14 @@ function setGameMode(m) {
     for (const A of game.nations) for (const B of game.nations) if (A.id < B.id && atWar(A.id, B.id)) setWar(A.id, B.id, false);
     game.raids = []; game.attacks = [];
   }
-  toast(`Mode: ${MODES[m].name}. ${MODES[m].desc}`);
+  toast(`Mode: ${MODE().name}. ${MODE().desc}`);
   updateCmdMenu && updateCmdMenu();
 }
 function modePicker(title, body, then) {
-  showModal(`<div class="md-title">${title}</div><div class="md-body">${body}<div class="mode-list">${Object.entries(MODES).map(([k, M]) =>
+  showModal(`<div class="md-title">${title}</div><div class="md-body">${body}<div class="ai-config">${aiControls(game.aiPair||AI_DEFAULTS[game.gmode])}<button class="mode-btn mp" id="ai-go"><b>Use custom AI</b></button></div>Quick presets<div class="mode-list">${Object.entries(MODES).map(([k, M]) =>
     `<button class="mode-btn${k === (game.gmode || 'normal') ? ' sel' : ''}" data-mode="${k}"><b>${M.name}</b><span>${M.desc}</span></button>`).join('')}</div></div>`,
     [{ label: 'Cancel', act: () => {} }]);
+  $('ai-go').onclick=()=>{ const pair=aiRead(); closeModal(); then('normal',pair); };
   for (const el of document.querySelectorAll('#md-text [data-mode]')) el.addEventListener('click', () => { closeModal(); then(el.dataset.mode); });
 }
 function provoke(n) {

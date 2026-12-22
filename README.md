@@ -48,9 +48,9 @@ stand. It was checked against the code on 2026-12-21 (game version **1.78**, bui
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Current handoff (2026-12-20)**
+**Current handoff (2026-12-21)**
 
-- Ad Infinitum 1.78 supports four independent players in public or private Rivals. Co-op remains two people
+- Ad Infinitum 1.79 supports up to eight independent players in public or private Rivals. Co-op remains two people
   on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
 - **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
   design and **balance tests before building** (with a test bot, F11), shown to them first.
@@ -372,6 +372,21 @@ change was shown before and after first, in three drafts.
 A new map has **10 computer nations** (since v89; it had 7, and saved games keep theirs).
 Each nation is dealt a personality, varied a little on every map: **Warlord**, **Expansionist**, **Fortress-builder**, **Scholar**, **Opportunist** and **Raider**. It shapes how they build, research, fight, make friends and hold grudges.
 
+## New in 1.79
+
+- **New game** offers Peaceful civilization, World conquest, Space race, Expert strategy and Mobile performance.
+  Choose **World settings** to change map size, starting technology, resources, research pace, disasters,
+  opening objectives, victory and seed. Pick a difficulty or use the two custom AI controls to start.
+  The map decides how many computer nations appear. Space race adds a victory for a station in orbit.
+- **Custom AI** separates strength and aggression. Expert and Peaceful together let clever neighbors grow
+  without starting a war. In multiplayer the host chooses these settings. Rivals worlds share standard map geometry.
+- **Practice** starts a disposable flight. Choose orbit, launch, insertion, a Moon approach, transfer,
+  a fuel emergency or reentry. Try lighter gravity, unlimited fuel or landing assist. Use ↺ to restart,
+  ×1 to slow down and ⚡ to change scenarios. The original lab collection is still available.
+- **Settings** controls audio, simplified controls and lower idle rendering on this device.
+- Developers should read [build and regression instructions](docs/1.79.md) before editing scripts.
+  Use `?source=1` to run from the original scripts during development.
+
 ## Game modes
 Pick one when you start a new map, and change it any time from the Command menu (Mode):
 - **Peaceful:** no nation ever starts a war, with you or with each other. Only you can (Declare war, or attack), and then it is a real one: the enemy raids and shells you, its allies may join, and war weariness and refugees can come. After peace, nobody restarts it (1.65.2). The nations still race you for land, trade and tech.
@@ -385,7 +400,8 @@ Pick one when you start a new map, and change it any time from the Command menu 
 - **Join a public world** at the top of the opening screen. Tap its name, enter a display name and tap **Join world**.
   Use a nickname. Other players can see it. Full games disappear and stale listings expire after about 12 seconds.
 - **Open multiplayer** creates a public Rivals world. Choose your display name, world name and computer difficulty.
-  You can play immediately. The first four players each have an independent empire.
+  Choose 2, 4, 6 or 8 seats. Each player has an independent empire. Continue multiplayer on the title
+  returns to the last Rivals world saved on this browser. Continue hosting and Continue Co-op cover shared empires.
 - **Private multiplayer / Co-op** opens the private Rivals and code options. A private room is never announced.
   Find its six-character code and player list in ☰. The star marks the device running the computer nations.
   **Co-op** at the bottom still shares one empire privately between two players and uses the original waiting room.

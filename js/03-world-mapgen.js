@@ -63,7 +63,23 @@ function tabOwnsSave() {
 }
 const SEED = params.has('seed') ? (parseInt(params.get('seed'), 10) || 1) : LAB_ID ? 4242 : SAVED ? SAVED.seed : ((Math.random() * 1e6) | 0);
 const RESUME = SAVED && SAVED.seed === SEED && (!params.get('join') || params.get('style') === 'rivals') ? SAVED : null;   // a friend joining a game never loads their own save
-const W = CFG.mapW, H = CFG.mapH, N = W * H;
+// A world's geometry belongs to its save. Labs and network worlds always
+// generate the standard map, even if someone adds solo options to their URL.
+const worldOptions=(()=>{
+  const raw=RESUME ? RESUME.options||{} : Object.fromEntries(params);
+  const s=LAB_ID || params.has('join') || params.has('mp') ? {} : raw;
+  return {
+    size:['compact','large'].includes(s.size)?s.size:'standard',
+    resources:['scarce','rich'].includes(s.resources)?s.resources:'normal',
+    research:['slow','fast'].includes(s.research)?s.research:'normal',
+    start:['steam','spaceflight'].includes(s.start)?s.start:'wheel',
+    disasters:s.disasters==='off'?'off':'on', guide:s.guide==='off'?'off':'on',
+    goal:s.goal==='orbit'?'orbit':'conquest'
+  };
+})();
+const mapScale=worldOptions.size==='compact'?0.8:worldOptions.size==='large'?1.2:1;
+const W=Math.round(CFG.mapW*mapScale), H=Math.round(CFG.mapH*mapScale), N=W*H;
+CFG.research.perPerson*=worldOptions.research==='slow'?0.5:worldOptions.research==='fast'?2:1;
 let rng = mulberry32(SEED);
 const DIRS4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const DIRS8 = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [1, 1, 1], [1, -1, 1], [-1, 1, 1], [-1, -1, 1]];
@@ -451,6 +467,7 @@ function generateWorld() {
   const mainRng = rng;
   for (const sp of specs) {
     if (sp.rare && rng === mainRng) rng = mulberry32((SEED * 977 + 31) >>> 0);
+    sp.count*=worldOptions.resources==='rich'?1.4:worldOptions.resources==='scarce'?0.7:1;
     let made = 0, tries = 0;
     while (made < sp.count && tries++ < sp.count * 30) {
       const i = (rng() * N) | 0;

@@ -1894,14 +1894,17 @@ function titleMenu() {
     ${saved && !hosted ? B('tt-cont', '▶', 'Continue', `${fmtTime(game.time)} played`) : ''}
     ${B('tt-new', '🌍', 'New game', 'A new world, alone against the nations')}
     ${hosted ? B('tt-host', '▶', 'Continue hosting', `Your multiplayer game, ${fmtTime(game.time)} played`) : ''}
-    ${B('tt-open', '🌐', 'Open multiplayer', 'Start a public world · up to 4 players')}
+    ${B('tt-open', '🌐', 'Open multiplayer', 'Start a public world · up to 8 players')}
     ${B('tt-mp', '🎮', 'Private multiplayer / Co-op', 'Host privately or enter a code')}
+    <div class="tt-tools">${B('tt-practice','🚀','Practice')}${B('tt-settings','⚙','Settings')}</div>
   </div>`;
   const go = f => () => { m.classList.add('gone'); setTimeout(() => m.remove(), 700); f(); };
   if ($('tt-cont')) $('tt-cont').onclick = go(() => { musLeaveTitle(); CUT.S.leave = CUT.t; });
   if ($('tt-host')) $('tt-host').onclick = go(() => { location.search = host; });
   $('tt-new').onclick = () => askNewGame(true);
   $('tt-mp').onclick = () => mpSetup();
+  $('tt-practice').onclick=practiceMenu;
+  $('tt-settings').onclick=deviceSettings;
   lobbyTitle(m);
   musTitle();
   requestAnimationFrame(() => { m.classList.add('show'); const bx = m.querySelector('.tt-box'); TITLE.menuTop = bx ? bx.getBoundingClientRect().top : 0; });

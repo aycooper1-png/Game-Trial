@@ -74,6 +74,7 @@ function start() {
   }
   if (params.has('shared')) noSave = true;         // someone else's game, opened to look at: never saved
   if (LAB) noSave = true;                          // the test lab never saves (v96)
+  if (!RESUME && worldOptions.start!=='wheel') scenarioTech(worldOptions.start);
   initUI();
   if (MP.role) {
     document.body.classList.add("network-game");
@@ -91,9 +92,9 @@ function start() {
   if (ld) ld.remove();
   try { saneCamera(); } catch (e) { console.error(e); }   // a saved camera looking at empty space: back over your land
   setTimeout(checkFresh, 3000);                    // a phone still running an older copy of the game picks up the new one
-  if (!game.reveal && (!RESUME || noSave) && !LAB_ID && !MP.role) game.reveal = {};   // (2026-12-17) a new world: some things open step by step
-  if ((!RESUME || noSave) && !game.obj) objBegin(); else objApply();   // (2026-12-17) the first goals of a new world
-  helpStart();                                     // (2026-12-17) the controls box: the first minutes only
+  if (worldOptions.guide!=='off' && !game.reveal && (!RESUME || noSave) && !LAB_ID && !MP.role) game.reveal = {};   // (2026-12-17) a new world: some things open step by step
+  if (worldOptions.guide!=='off' && (!RESUME || noSave) && !game.obj) objBegin(); else objApply();   // (2026-12-17) the first goals of a new world
+  if (worldOptions.guide!=='off') helpStart();                                     // (2026-12-17) the controls box: the first minutes only
   applySimple();                                   // (2026-12-17) the simplified view, if this device chose it
   titleNoteHost();                                 // (2026-12-16) the title offers to go on hosting the last game you hosted
   let freshNow = false; try { freshNow = sessionStorage.getItem('gt-fresh-now') === '1'; } catch (e) { /* private mode */ }
@@ -113,7 +114,7 @@ function start() {
   else if (params.has('shared')) { /* the banner says it all */ }
   else if (TITLE.on || CUT.on) { /* the title or the opening is on the screen */ }
   else if (RESUME && !noSave) toast(`Welcome back: game loaded (seed ${SEED}, ${fmtTime(game.time)} played). It autosaves every 20 s.`);
-  else setTimeout(() => tip('tutorial'), 3000);    // a new world: (2026-12-16, owner: "the tutorial we already have should just be in the menu") a word on where it is
+  else if (worldOptions.guide!=='off') setTimeout(() => tip('tutorial'), 3000);    // a new world: (2026-12-16, owner: "the tutorial we already have should just be in the menu") a word on where it is
   if (!params.has('shared') && !LAB) setTimeout(askResearch, 2500);
   if (!params.has('shared') && !LAB) setTimeout(updateNotice, 4000);   // v105: once after an update, what is new   // nothing being researched: ask the player to choose (v88)
   // a world already in creative mode, opened again: the cutscenes (not the game's own reload after an update, not a copy
@@ -171,7 +172,7 @@ function start() {
     guard(cutBefore, dt);                          // a cutscene moves the camera, draws its own pictures over the game
     frameN++;
     const lively = CUT.on || cam.anim || cam.follow || game.driving || game.flying || TT.open || performance.now() - inputAt < 1500;
-    drawEvery = busyMs > 45 ? 3 : busyMs > 26 ? 2 : 1;
+    drawEvery = busyMs > 45 ? 3 : busyMs > 26 ? 2 : quietDisplay ? 2 : 1;
     stepMs += ((performance.now() - t0) - stepMs) * 0.05;
     if (!CUT.cover && (lively || frameN % drawEvery === 0)) { const r0 = performance.now(); guard(render); drawMs += ((performance.now() - r0) - drawMs) * 0.1; }
     busyMs = stepMs + drawMs;                      // what a frame costs when it draws

@@ -33,7 +33,21 @@ function stepPlanets(dt, was) {
     useWorld(w); tick(t, false);
   }
 }
+// A saved, per-world sequence for simulation decisions. Render/audio randomness
+// outside a synchronous step cannot move this sequence.
+game.simState=SEED>>>0;
+function simRandom() {
+  let n=game.simState=(game.simState+0x6D2B79F5)>>>0;
+  n=Math.imul(n^(n>>>15),n|1);
+  n^=n+Math.imul(n^(n>>>7),n|61);
+  return ((n^(n>>>14))>>>0)/4294967296;
+}
 function tickAll(dt) {
+  const prior=Math.random;
+  try { Math.random=simRandom; tickSimulation(dt); }
+  finally { Math.random=prior; }
+}
+function tickSimulation(dt) {
   if (MP.waiting || (mpGuest() && !MP.joined)) return;   // multiplayer: the game starts when both players are in
   if (mpGuest() && !mpRival() && !LINK.up) return;       // co-op: the host's game is the world; while the line is down, wait for it
   const was = WORLD;
@@ -459,7 +473,7 @@ function worldSave() {
     if (!mpLiveSave) for (const r of game.raids) game.nations[r.n]._back += r.budget;
     const data = {
       green: WORLD ? greenRuns() : undefined, terra: WORLD ? planetTerra[WORLD] || null : undefined, sk: WORLD ? shrinkOf(WORLD) : undefined,
-      v: SAVE_V, seed: SEED, savedAt: Date.now(), gmode: game.gmode, time: game.time, active: game.active, peakPop: game.peakPop,
+      v: SAVE_V, seed: SEED, savedAt: Date.now(), options:worldOptions, aiPair:game.aiPair, simState:game.simState, gmode: game.gmode, time: game.time, active: game.active, peakPop: game.peakPop,
       battleTarget: !MP.role ? game.battle?.n : undefined, sendPct: game.sendPct, troopPct: game.troopPct, recruit: game.recruit, warhead: game.warhead, debug: !!game.debug, debugSnap: game.debugSnap || null,
       connects: game.connects.map(c => (c.lanes > 1 ? [c.a, c.b, packLine(c), c.pick ? 1 : 0, c.lanes] : c.pick ? [c.a, c.b, packLine(c), 1] : [c.a, c.b, packLine(c)])),   // (lanes saved since 2026-11-29: they were lost on reload)
       walls: game.walls.map(w => [w.a, w.b, packLine(w), { dmg: w.dmg || 0, up: w.up || null, stock: w.stock || 0, gaps: w.gaps || null }]),
@@ -615,7 +629,7 @@ function loadGame(sv) {
   }
   game.active = sv.active;
   if (home) {
-    Object.assign(game, { debugSnap: sv.debugSnap || null, murderSet: true, gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50, recruit: sv.recruit !== false, warhead: sv.warhead || 'conventional' });
+    Object.assign(game, { aiPair:validPair(sv.aiPair), simState:sv.simState == null ? SEED : sv.simState >>> 0, debugSnap: sv.debugSnap || null, murderSet: true, gmode: MODES[sv.gmode] ? sv.gmode : 'normal', debug: !!sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct || 25, troopPct: sv.troopPct || 50, recruit: sv.recruit !== false, warhead: sv.warhead || 'conventional' });
     if (!MP.role) game.battle = !params.has('shared') && Number.isInteger(sv.battleTarget) ? { n: sv.battleTarget } : null;
     game.troopPct = game.sendPct; setPct(game.sendPct);   // (1.55: one Send per tap share for people and troops)
     game.dip = { op: (sv.dip && sv.dip.op) || {}, wars: new Set((sv.dip && sv.dip.wars) || []) }; game.treaties = sv.treaties || []; game.standing = sv.standing || []; game.standAuto = sv.standAuto !== false; game.standAsk = sv.standAsk === 'never' ? 'never' : 'ask'; for (const o of game.standing) o.asked = false;   // (1.55) game.standSeq = sv.standSeq || 0;
@@ -663,11 +677,11 @@ function loadGame(sv) {
   game.savedAt = game.time;
   if (home) (sv.worlds || []).forEach((sw, w) => { if (sw && WORLDS[w]) { if (!worldGenerated(w)) genWorld(w); onWorld(w, () => loadGame(sw)); } });
 }
-function newGame(mode) {
+function newGame(mode,pair='',options='') {
   noSave = true;
   try { sessionStorage.setItem(TITLE.newKey, '1'); localStorage.removeItem(TITLE.hostKey); } catch (e) { /* private mode */ }   // (2026-12-16) the new world opens with the opening; it is no hosted game                                   // don't let the unload autosave bring the old game back
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* storage blocked: nothing to clear */ }
-  const q = mode && mode !== 'normal' ? '?mode=' + mode : '';
+  const q = options || pair || (mode && mode !== 'normal') ? '?mode=' + mode + aiQuery(pair)+options : '';
   if (location.search === q) location.reload(); else location.search = q;   // the same address again: reload, or nothing would happen
 }
 
@@ -698,6 +712,11 @@ function winProgress() {
 function checkVictory() {
   const S = game.style || (game.style = { out: {}, hungry: 0, lost: 0 });
   if (S.won != null || WORLD !== 0 || game.time < 60 || !game.nations.length || game.over) return;
+  if (worldOptions.goal==='orbit' && game.orbitals.some(st=>!st.dead && st.nation==null)) {
+    S.won=game.time;
+    notify('🏆 Space race won','Your first station is in orbit. Keep exploring!');
+    return;
+  }
   if (game.nations.some(n => n.alive && n.tiles > 0)) return;
   S.won = game.time;
   const a = aggression(), k = a < 3 ? 0 : a < 8 ? 1 : a < 20 ? 2 : 3;

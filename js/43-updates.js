@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.79', '2026-12-21', 'Fly straight into orbit in Practice, choose how clever and how bold your rivals are, or invite seven friends to a world!', 148],
   ['1.78', '2026-12-21', "Colony recyclers pipe water to nearby reactors, research makes every drop last longer and dry reactors keep your water systems running!", 147],
   ['1.77.1', '2026-12-21', "Meet the Arbiters in robes of light, watch the Vel’Shari speak in colour and see the Kraal climb from the dust in redrawn cutscenes.", 146],
   ['1.77', '2026-12-21', "Keep tapping the same foe to attack until you tap × or the war ends, and watch small undefended pockets surrender even with farms and roads!", 145],

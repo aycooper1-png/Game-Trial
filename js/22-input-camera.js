@@ -343,7 +343,9 @@ function nextCountry(dir) {
 function askNewGame(fromTitle) {
   const here = fromTitle && (!RESUME || noSave);   // (2026-12-16) the title of a world never played: this one is new already
   modePicker(here ? 'A new world' : 'Start a new map?', here ? 'Pick how the other nations play (you can change it later from the ☰ menu):' : 'This deletes your saved game. Pick how the other nations play (you can change it later from the ☰ menu):',
-    m => { if (here && m === (game.gmode || 'normal')) titleNewHere(); else newGame(m); });
+    (m,pair='') => { const opts=readScenario();
+      if (!opts && here && m === (game.gmode || 'normal') && pair===game.aiPair) titleNewHere(); else newGame(m,pair,opts); });
+  scenarioForm();
   const b = document.createElement('button');      // or play with a friend
   b.className = 'mode-btn mp'; b.innerHTML = '<b>🎮 Multiplayer</b><span>Open a public world, host privately, join by code or share a realm in Co-op.</span>';
   b.onclick = () => { closeModal(); mpSetup(); };

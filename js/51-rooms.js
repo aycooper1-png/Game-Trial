@@ -1,22 +1,22 @@
 'use strict';
-// Four-player Rivals. A stable nation number per seat, including the founder, keeps
+// Up to eight-player Rivals. A stable nation number per seat, including the founder, keeps
 // every other realm in place when the signalling address passes to another browser.
 const ROOM = params.get('open') === '1' && mpRival() && mpReadCode(MP.room) ? {
-  id: -1, lead: -1, people: [], links: new Map(), next: 0, ready: false, term: 0, age: 0,
+  limit: roomLimit(+lobbyGet('limit-'+MP.room)), id: -1, lead: -1, people: [], links: new Map(), next: 0, ready: false, term: 0, age: 0,
   address: 'adinfinite143-' + MP.room, owner: lobbyGet('owner-'+MP.room)==='1',
   title: lobbyText(lobbyGet('world-'+MP.room)), listed: lobbyGet('public-'+MP.room)==='1'
 } : null;
 function roomSlots() {
   ROOM.base = game.nations.length;
   // Dormant slots also let a late player found a town when no AI nation remains.
-  for (let k=0;k<4;k++) {
+  for (let k=0;k<MAX_HUMANS;k++) {
     const id = game.nations.length, col = NATION_COLORS[id % NATION_COLORS.length];
     game.nations.push({id, ...nationName(id), col, hex:'rgb('+col.join(',')+')', alive:false,
       lx:0,ly:0,sx:0,sy:0,tiles:0,people:0,cap:0,growth:0,front:new Set(),warFront:new Set(),
       ...newMind(id,mulberry32(SEED+id))});
   }
 }
-const roomState = () => ({people:ROOM.people,lead:ROOM.lead,title:ROOM.title,listed:ROOM.listed});
+const roomState = () => ({limit:ROOM.limit,people:ROOM.people,lead:ROOM.lead,title:ROOM.title,listed:ROOM.listed});
 const roomPerson = id => ROOM.people.find(p=>p.id===id);
 const roomWorldId = w => Number.isInteger(w) && !!WORLDS[w];
 const roomName = p => (p.ai?'AI · ':'') + p.name;
@@ -35,18 +35,18 @@ function roomLabels() {
 }
 function roomRoster(s) {
   const r=ROOM;
-  if (!s || !Array.isArray(s.people) || s.people.length>4 ||
+  if (!s || !Array.isArray(s.people) || s.people.length>MAX_HUMANS ||
       s.people.some(p=>!Number.isInteger(p.id)||!game.nations[p.id]||!lobbyText(p.name))) throw Error('Invalid roster');
   for (const p of s.people) {
     p.name=lobbyText(p.name,18);
     const old=roomPerson(p.id);
     if (r.ready && p.id!==r.id && (!old || !!old.off!==!!p.off)) toast(p.name+(p.off?' disconnected.':' joined.'));
   }
-  r.people=s.people; r.lead=s.lead; r.title=lobbyText(s.title); r.listed=!!s.listed;
+  r.limit=roomLimit(s.limit || 4); r.people=s.people; r.lead=s.lead; r.title=lobbyText(s.title); r.listed=!!s.listed;
   roomLabels();
 }
 function roomAdvertise(closed=false) {
-  if (ROOM.listed && ROOM.lead===ROOM.id) lobbyPublish({code:MP.room,name:ROOM.title,seats:ROOM.people.length,closed:closed||game.over});
+  if (ROOM.listed && ROOM.lead===ROOM.id) lobbyPublish({code:MP.room,name:ROOM.title,limit:ROOM.limit,seats:ROOM.people.length,closed:closed||game.over});
 }
 function roomChanged() {
   roomLabels();
@@ -121,11 +121,11 @@ function roomWorld() {
     blds:game.buildings.map(b=>[b.i,b.type,b.site||b.mirrorSite?1:0,b.lvl||0]) }));
   const nations=game.nations.map(n=>n.id===ROOM.id?realmSummary():
     {alive:n.alive,people:n.people,units:n.units,iron:n.iron,stock:n.stock,R:[...n.R]});
-  return {t:'map',worlds,nations,time:game.time,mode:game.gmode};
+  return {t:'map',worlds,nations,time:game.time,aiPair:game.aiPair,mode:game.gmode};
 }
 function roomMap(c,base,restore=false) {
   const q=c.sync;
-  if (roomWrite(c,{...base, restore, wars:game.nations.map(n=>n.id===ROOM.id?!!game.nations[c.seat].hostile:
+  if (syncSend(c,{...base, restore, wars:game.nations.map(n=>n.id===ROOM.id?!!game.nations[c.seat].hostile:
     n.id!==c.seat && atWar(n.id,c.seat)),lost:q.lost,won:q.won,hostDmg:q.hostDmg,destroyed:q.destroyed})) {
     q.lost=[]; q.won=[]; q.hostDmg=0; q.destroyed=[];
   }
@@ -168,6 +168,7 @@ function roomReceiveMap(m) {
   m.nations[r.id]={alive:false,R:[],people:0,units:0,stock:resBox(),iron:0};
   m.nations.forEach((n,i)=>{ n.war=m.wars[i]; });
   rivApplyWorld(m);
+  game.aiPair=validPair(m.aiPair);
   if (MODES[m.mode]) game.gmode=m.mode;
   roomLabels(); r.synced=performance.now();
 }
@@ -182,12 +183,12 @@ function roomCheckRealm(m) {
 }
 function roomTick(dt) {
   const r=ROOM;
-  if (!r.ready || r.lead<0 || (r.age+=dt)<SNAP_EVERY) return;
+  if (!r.ready || r.lead<0 || (r.age+=dt)<1) return;
   r.age=0;
   if (mpGuest()) {
-    if (r.up && r.up.accepted && roomFree(r.up)) roomWrite(r.up,{...rivRealmMsg(),canHost:roomAble()});
+    if (r.up && r.up.accepted && syncReady(r.up)) syncSend(r.up,{...rivRealmMsg(),canHost:roomAble()});
   } else {
-    const links=[...r.links.values()].filter(roomFree);
+    const links=[...r.links.values()].filter(syncReady);
     if (links.length) {
       const map=roomWorld();
       for (const c of links) roomMap(c,map);
@@ -261,7 +262,7 @@ function roomAccept(c,m) {
   let p=r.people.find(a=>a.key===m.key);
   const fresh=!p;
   if (!p) {
-    if (r.people.length>=4) return roomWrite(c,{t:'reject',reason:'This world is full.'});
+    if (r.people.length>=r.limit) return roomWrite(c,{t:'reject',reason:'This world is full.'});
     const n=roomChoose();
     if (!n) return roomWrite(c,{t:'reject',reason:'There is no open land left.'});
     p={id:n.id,key:m.key,name:lobbyText(m.name,18)||'Explorer'};
@@ -276,7 +277,8 @@ function roomAccept(c,m) {
   delete p.checkAt; p.off=0; p.ai=false; p.name=lobbyText(m.name,18)||p.name;
   roomLabels();
   const sv=fresh || (!m.saved&&!m.playing) ? roomSeed(p.id,!fresh) : null;
-  roomWrite(c,{t:'welcome',state:roomState(),id:p.id,sv,paused:planning});
+  c.delta=m.syncVersion===SYNC_VERSION;
+  roomWrite(c,{t:'welcome',syncVersion:SYNC_VERSION,state:roomState(),id:p.id,sv,paused:planning});
   roomMap(c,roomWorld(),restore && !sv);
   roomChanged();
   if (!m.playing || fresh || wasAway) toast(p.name+' joined.');
@@ -294,10 +296,13 @@ async function roomMessage(c,m,inbound) {
       return;
     }
     if (r.links.get(c.seat)!==c) return;
+    m=syncReceive(c,m,true);
+    if (!m) return;
     if (m.t==='realm' && roomCheckRealm(m)) {
       m.me.full=m.me.short=roomPerson(c.seat).name;
       m.me.hex=game.nations[c.seat].hex;
       onWorld(0,()=>roomRival(c,()=>rivApplyRealm(m)));
+      syncApplied(c);
       if (c.returning && m.canHost) {
         c.returning=false;
         roomMap(c,roomWorld());
@@ -312,12 +317,13 @@ async function roomMessage(c,m,inbound) {
   if (r.up!==c) return;
   if (m.t==='challenge') {
     const sig=await crypto.subtle.sign(roomSig,r.sign,relayUnB64(m.data));
-    return roomWrite(c,{t:'hello',key:r.key,sig:relayB64(new Uint8Array(sig)),name:r.name,
+    return roomWrite(c,{t:'hello',syncVersion:SYNC_VERSION,key:r.key,sig:relayB64(new Uint8Array(sig)),name:r.name,
       saved:!!(RESUME && RESUME.roomState),playing:r.ready});
   }
   if (m.t==='reject') { r.blocked=true; mpStatus(lobbyText(m.reason,60)); c.close(); return; }
   if (m.t==='welcome') {
     if (!m.state.people.some(p=>p.id===m.id&&p.key===r.key)) return;
+    c.delta=m.syncVersion===SYNC_VERSION;
     r.id=m.id; r.preferred=null; roomRoster(m.state);
     if (m.sv) onWorld(0,()=>roomAs(r.id,()=>rivStart(m.sv)));
     if (planning!==!!m.paused) setPlanning(!!m.paused);
@@ -325,13 +331,19 @@ async function roomMessage(c,m,inbound) {
     return;
   }
   if (!c.accepted) return;
+  m=syncReceive(c,m,false);
+  if (!m) return;
   if (m.t==='roster') roomRoster(m.state);
-  if (m.t==='map') onWorld(0,()=>roomReceiveMap(m));
+  if (m.t==='map') { onWorld(0,()=>roomReceiveMap(m)); syncApplied(c); }
   if (m.t==='hostWar' && roomPerson(m.from)) { setWar('P',m.from,!!m.on); RIV.agreed[m.from]=!!m.on; }
   if (m.t==='mail' && roomPerson(m.from) && m.m.to===r.id && ROOM_MAIL.includes(m.m.t)) onWorld(0,()=>roomRoute(m.from,m.m));
   if (m.t==='plan') setPlanning(!!m.on);
   if (m.t==='take' && r.id===r.base && roomAble()) roomWrite(c,{t:'ack'});
   if (m.t==='handoff') { r.preferred=m.next; c.drop(); c.close(); }
+}
+function roomField(k,v) {
+  if (k==='__proto__'||k==='prototype'||k==='constructor'||/[<>]/.test(k)) throw Error('Invalid field');
+  return typeof v==='string'?v.replace(/[<>]/g,''):v;
 }
 function roomWire(c,inbound) {
   const r=ROOM;
@@ -348,10 +360,13 @@ function roomWire(c,inbound) {
     if (typeof raw!=='string'||raw.length>8000000) return;
     let m;
     try {
-      m=JSON.parse(raw,(k,v)=>{
-        if (k==='__proto__'||k==='prototype'||k==='constructor'||/[<>]/.test(k)) throw Error('Invalid field');
-        return typeof v==='string'?v.replace(/[<>]/g,''):v;
-      });
+      if (raw[0]==='Z') {
+        if (!c.delta) return;
+        const colon=raw.indexOf(':'), size=Number(raw.slice(1,colon));
+        if (colon<2 || !Number.isInteger(size) || size<1 || size>8000000) return;
+        raw=fflate.strFromU8(fflate.inflateSync(relayUnB64(raw.slice(colon+1)),{out:new Uint8Array(size)}));
+      }
+      m=JSON.parse(raw,roomField);
     } catch(e) { return; }
     if (!m || typeof m!=='object') return;
     c.rx=performance.now();
@@ -423,7 +438,7 @@ function roomPeer(claim) {
     else roomDial();
   });
   peer.on('connection',c=>{
-    if (term!==r.term||!claim||r.lead!==r.id||r.links.size>=4) return c.close();
+    if (term!==r.term||!claim||r.lead!==r.id||r.links.size>=MAX_HUMANS) return c.close();
     roomWire(c,true);
   });
   peer.on('error',e=>{

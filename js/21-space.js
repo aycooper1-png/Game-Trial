@@ -586,16 +586,19 @@ function takeRocket(f) {
   setTool(null); setAiming(false); toggleBuildMenu(false);
   if (cam.zoom > 6) cam.zoom = 6;
 }
+// Practice gravity also applies to the trajectory predictor and orbit readout.
+const practiceGravity = LAB_ID==='flight' && [0.5,1.5].includes(+params.get('gravity')) ? +params.get('gravity') : 1;
+const flightMu = () => CFG.rocket.flight.mu * practiceGravity;
 function gravityAt(x, y) {
   const F = CFG.rocket.flight, R = DISK.R, dx = x - DISK.cx, dy = y - DISK.cy, r = Math.max(1e-6, Math.hypot(dx, dy));
-  const g = r >= R ? F.mu / (r * r) : F.mu / (R * R) * (r / R) ** 3;   // over the land: weak, so a rocket can coast out to the rim
+  const g = r >= R ? flightMu() / (r * r) : flightMu() / (R * R) * (r / R) ** 3;   // over the land: weak, so a rocket can coast out to the rim
   return [-dx / r * g, -dy / r * g, r];
 }
 // the air: thin high over the land, thickest at the rim where a rocket climbs out, thinning to nothing past it
 const airAt = r => { const F = CFG.rocket.flight; return r <= DISK.R ? 0.05 + 0.95 * (r / DISK.R) ** 12 : r >= DISK.R + F.atm ? 0 : Math.exp(-(r - DISK.R) / F.scaleH); };
 const rocketMass = f => CFG.rocket.flight.dry + CFG.rocket.flight.wet * f.fuel / CFG.rocket.tank;
 function orbitOf(x, y, vx, vy) {
-  const mu = CFG.rocket.flight.mu, dx = x - DISK.cx, dy = y - DISK.cy, r = Math.hypot(dx, dy), v2 = vx * vx + vy * vy;
+  const mu = flightMu(), dx = x - DISK.cx, dy = y - DISK.cy, r = Math.hypot(dx, dy), v2 = vx * vx + vy * vy;
   const eps = v2 / 2 - mu / r, h = dx * vy - dy * vx, rv = dx * vx + dy * vy;
   const ex = ((v2 - mu / r) * dx - rv * vx) / mu, ey = ((v2 - mu / r) * dy - rv * vy) / mu, e = Math.hypot(ex, ey);
   const pe = h * h / mu / (1 + e);
@@ -616,7 +619,8 @@ function stepFlight(f, dt) {
     if (f.engine && navCounting(f)) f.engine = false;   // (no engine before the countdown reaches zero)
     let thrust = f.fuel > 0 && f.engine ? F.thrust * f.throttle : 0;
     const burn = thrust / F.ve / F.wet * tank * h;
-    if (burn > f.fuel) { thrust *= f.fuel / burn; f.fuel = 0; } else f.fuel -= burn;
+    if (f.training && f.training.free) f.fuel=tank;
+    else if (burn > f.fuel) { thrust *= f.fuel / burn; f.fuel = 0; } else f.fuel -= burn;
     f.burning = thrust > 0;
     const [gx, gy, r] = gravityAt(f.x, f.y);
     if (f.landed) { if (thrust / m <= Math.hypot(gx, gy)) continue; f.landed = false; }
@@ -642,6 +646,12 @@ function stepFlight(f, dt) {
   } else if (!inOrbit) f.orbit = false;
 }
 function crashRocket(f) {
+  if (f.training && f.training.safe) {
+    f.vx=f.vy=0; f.landed=true; f.engine=false; f.t=0; f.orbit=false;
+    f.a=Math.atan2(f.y-DISK.cy,f.x-DISK.cx);
+    toast('Landing assist caught you. Start the engine to launch again.');
+    return;
+  }
   const i = idx(clamp(Math.floor(f.x), 0, W - 1), clamp(Math.floor(f.y), 0, H - 1));
   floatText(f.x, f.y, 'Rocket lost', '#ff7a6b');
   toast(`Rocket ${f.n} came back down ${biome[i] === OCEAN ? 'into the ocean' : 'on the land'} and was lost.`);

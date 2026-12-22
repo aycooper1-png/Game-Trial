@@ -41,6 +41,7 @@ function serve(dir, port) {
 // 1. every part of the code parses, as ES2020 (older iPhones)
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script src="([^"?]+)(\?v=(\d+))?"/g)].map(m => ({ file: m[1], v: m[3] }));
+scripts.push({file:'game.js',v:html.match(/Launcher version.*game[.]js[?]v=(\d+)/)[1]});
 const parts = scripts.filter(s => s.file !== 'peerjs.min.js');
 let bad = [];
 for (const s of parts) { const r = spawnSync(process.execPath, ['--check', path.join(ROOT, s.file)], { encoding: 'utf8' }); if (r.status) bad.push(s.file + ': ' + r.stderr.split('\n').slice(0, 4).join(' ')); }

@@ -13,6 +13,7 @@ const OUT = path.join(ROOT, 'docs', 'code-index.md');
 export function buildIndex() {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const files = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]).filter(f => f !== 'peerjs.min.js');
+  files.push('game.js');
   let md = '# Code index (generated)\n\nMade by `node tools/code-index.mjs` from the code itself: do not edit by hand. Search this page for a name to '
     + 'find its file and line, or for a subject to find its section. Files are listed in the order `index.html` loads them; '
     + 'they all share one global scope. What each system does, and the rules around it, are in `docs/code-map.md`.\n\n';
