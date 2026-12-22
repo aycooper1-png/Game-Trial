@@ -139,7 +139,12 @@ function placeBuilding(i, type) {
     const d = deposits[depositOf[i]]; depositOf[i] = -1; d.tiles = d.tiles.filter(t => t !== i); repaintTile(i);
   }
   const old = buildingAt(i);
-  if (old) { old.type = type; building[i] = BLD_CODE[type]; typeVer++; return old; }   // upgrade in place
+  if (old) {
+    // Keep stock and outstanding reservations. A larger yard can resume work
+    // even if the territory still has no room for the old load.
+    if (HARVESTS[type] && yardSizes[type] > yardCapacity(old)) old.full = old.stopFull = false;
+    old.type = type; building[i] = BLD_CODE[type]; typeVer++; return old;
+  }
   building[i] = BLD_CODE[type];
   const b = { i, type };
   game.buildings.push(b); bldVer++;

@@ -843,7 +843,8 @@ function showBuildingCard(b) {
   if (HARVESTS[b.type] && b.work) {
     const w = DEP_KINDS.filter(k => b.work[k]).map(k => `${b.work[k]} ${k === 'wheat' ? (CFG.buildings[b.type].fish ? 'water' : 'field') : k} tiles`).join(', ');
     const load = boxSum(b.buf || {});
-    lines.push(`Works ${w || 'nothing in reach'}${load >= 0.5 ? ` · ${fmtNum(load)} waiting for a hauler` : ''}`);
+    lines.push(`Works ${w || 'nothing in reach'}`);
+    lines.push(`Pickup yard · ${fmtNum(load)} / ${fmtNum(yardCapacity(b))}${load >= 0.5 ? ' waiting for a hauler' : ''}`);
     if (b.stopFull || (b.full && C && yardStopped(b, C))) lines.push(`<span class="a">Stopped: ${C.short}'s store of ${Object.keys(b.buf).filter(r => b.buf[r] >= 0.01).map(saleWord).join(' and ')} is full.</span> A storage building holds more; Sell excess (tap it in the top bar) keeps it working.`);
   }
   if (b.type !== 'settlement' && !underway(b)) {

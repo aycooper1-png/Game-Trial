@@ -134,7 +134,8 @@ function tick(dt, global = true) {
       b.buf[r] = (b.buf[r] || 0) + rk * dt; C.prod[r] += rk;
     }
     const load = boxSum(b.buf);                  // it waits here for a car; a full yard stops the work
-    if (load >= FLEET.car.store) { const k = FLEET.car.store / load; for (const r in b.buf) b.buf[r] *= k; b.full = true; pingYard(C, b); }
+    const capacity = yardCapacity(b);
+    if (load >= capacity) { const k = capacity / load; for (const r in b.buf) b.buf[r] *= k; b.full = true; pingYard(C, b); }
   }
   game.goldRate = gold;
   iceStep(dt);                                     // v97: ice drills (rocket fuel) and ice melters (water) pile up their output

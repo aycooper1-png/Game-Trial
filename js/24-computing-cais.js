@@ -114,7 +114,7 @@ function stepChipFabs(dt) {
     if (halt) { b.idle = false; continue; }
     const S = chipSet(C), L = compLvl(C);
     if (!b.buf) b.buf = {};
-    const room = FLEET.car.store - boxSum(b.buf), held = C.res.chips + chipsWaiting(C);   // a full yard stops the work, as at a mine
+    const room = yardCapacity(b) - boxSum(b.buf), held = C.res.chips + chipsWaiting(C);   // a full yard stops the work, as at a mine
     let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips + saleLeft(C, 'chips') : 1e9) - held, room));
     if (L >= 0 && S.stop.on) k = Math.min(k, Math.max(0, S.stop.n - held));
     if (L >= 1 && S.keep.on) k = Math.min(k, Math.max(0, (C.res.silicon - S.keep.n) / 2));

@@ -26,7 +26,7 @@ const DISPATCH = { every: 0.25, ready: 0.2, rare: 2, idleMem: 60, spreadIdle: 1,
 // worlds). A Set keeps each producer in line just once, even across long waits.
 const yardCalls = new WeakMap();
 function pingYard(C, b) {
-  if (porterOld() || (b.claim || 0) >= FLEET.car.store - 0.01) return;
+  if (porterOld() || (b.claim || 0) >= yardCapacity(b) - 0.01) return;
   let calls = yardCalls.get(C);
   if (calls?.has(b) || yardStopped(b, C)) return;
   if (!calls) yardCalls.set(C, calls = new Set());
@@ -53,7 +53,7 @@ function answerYards(C, F, calls, deadline, limit = F.length) {
     // A destroyed, captured or already serviced building loses its call.
     if (!b.buf || buildingAt(b.i) !== b || countryAt(b.i) !== C || underway(b)) continue;
     const load = boxSum(b.buf), open = load - (b.claim || 0);
-    if (load < FLEET.car.store - 0.01 || open < 0.5 || yardStopped(b, C)) continue;
+    if (load < yardCapacity(b) - 0.01 || open < 0.5 || yardStopped(b, C)) continue;
     const [x, y] = tileCenter(b.i);
     let v = nearestFree(G, x, y, b.i);
     if (!v) continue;

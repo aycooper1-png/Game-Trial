@@ -151,6 +151,20 @@ function settlementGain(i) {
 // ---------- collectors: each works the deposit tiles within its reach ----------
 const HARVESTS = { cabin: ['forest'], camp: ['stone', 'iron', 'gold', 'uranium', 'cobalt'], derrick: ['oil'], rig: ['forest', 'stone', 'iron', 'gold', 'oil', 'uranium', 'cobalt'], refinery: ['silicon'],
   fishhut: [], fishdock: [], fishery: [], fishplant: [], farm: ['wheat'], farm2: ['wheat'], farm3: ['wheat'], farm4: ['wheat'] };
+// Compute once from the upgrade chain. Rigs have three equivalent starting
+// buildings. A newly placed top-tier collector gets the same yard as an upgrade.
+const yardSizes = Object.create(null);
+for (const type of Object.keys(HARVESTS)) {
+  let capacity = CFG.fleet.car.store, parent = CFG.buildings[type].from;
+  while (parent) {
+    const prev = Array.isArray(parent) ? parent[0] : parent;
+    if (!HARVESTS[prev]) break;
+    capacity *= 3;
+    parent = CFG.buildings[prev].from;
+  }
+  yardSizes[type] = capacity;
+}
+const yardCapacity = b => yardSizes[b.type] ?? CFG.fleet.car.store;
 const harvStamp = new Int32Array(N), harvD = new Uint16Array(N), harvBy = new Int32Array(N);
 let harvN = 0;
 // the served/worked marks above are one set, shared by every world: which world they were last worked out for

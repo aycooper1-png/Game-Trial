@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.79.3 · Larger pickup yards (v151, 2026-12-22)
+
+Each farm, fishing and extraction upgrade triples the space for goods waiting for a porter. Existing upgraded buildings gain the extra room on load. A building's card shows how much space it has used.
+
 ## 1.79 through 1.79.2 · Rivals, practice and faster pickups (v148–150, 2026-12-22)
 
 Invite up to seven friends, resume multiplayer, tune AI strength and aggression separately, or try a spacecraft in Practice. Full yards call a nearby free porter after Radio. Earlier porters look for full yards between freight jobs. Idle fleets skip dispatch work between rounds unless a producer calls.

@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-For 1.79 through 1.79.2 see [the release notes and checks](docs/1.79.md). Run the porter load test after changes to job assignment.
+For 1.79 through 1.79.3 see [the release notes and checks](docs/1.79.md). Run the porter load test after changes to job assignment.
 
 You may have been given only one link. Any of these leads here, and they are all the same project:
 

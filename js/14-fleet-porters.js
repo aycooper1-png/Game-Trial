@@ -146,12 +146,12 @@ const localPriority = new WeakMap();
 function localPickup(v, C, round, cap) {
   if (localPriority.get(C)) { localPriority.delete(C); return false; }
   if (!round.full.has(C)) {
-    round.full.set(C, openYards(C, round).filter(b => boxSum(b.buf) >= FLEET.car.store - 0.01));
+    round.full.set(C, openYards(C, round).filter(b => boxSum(b.buf) >= yardCapacity(b) - 0.01));
   }
   const piles = round.full.get(C);
   let best = null, distance = Infinity;
   for (const b of piles) {
-    if (b.claim > 0 || boxSum(b.buf) < FLEET.car.store - 0.01) continue;
+    if (b.claim > 0 || boxSum(b.buf) < yardCapacity(b) - 0.01) continue;
     const d = (b.i % W + 0.5 - v.x) ** 2 + (((b.i / W) | 0) + 0.5 - v.y) ** 2;
     if (d >= distance || !carReach(v, b.i) || yardStopped(b, C)) continue;
     const S = nearestSettlement(C, ...tileCenter(b.i));

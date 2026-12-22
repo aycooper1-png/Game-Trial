@@ -25,7 +25,7 @@ try {
       const C=game.countries.filter(c=>c.alive).sort((a,b)=>game.cars.filter(v=>v.country===b.id).length-game.cars.filter(v=>v.country===a.id).length)[0];
       tickAll(0.05);
       const yards=game.buildings.filter(b=>countryAt(b.i)===C && HARVESTS[b.type] && b.work && !underway(b)).slice(0,200);
-      for(const b of yards) { b.buf={wood:FLEET.car.store}; b.full=true; }
+      for(const b of yards) { b.buf={wood:yardCapacity(b)}; b.full=true; }
       if(C.store) C.store.wood=1e8;
       const cars=game.cars.filter(v=>v.country===C.id);
       for(const v of cars) if(!v.pts) v.idle=1;
@@ -55,7 +55,7 @@ try {
         const idle = dx => ({kind:'car', country:C.id, tier:FLEET.car.tiers.length-1,
           x:x+dx, y, idle:1, cargo:{}});
         const near = idle(.1), far = idle(.4);
-        b.buf = {wood:FLEET.car.store};
+        b.buf = {wood:yardCapacity(b)};
         b.claim = 0;
         C.res.wood = 0;
         C.store.wood = 10000;
@@ -75,6 +75,29 @@ try {
       });
       assert.deepEqual(checks,{unique:true,nearest:true,released:true,blocked:true});
     }
+    const storage = await page.evaluate(() => {
+      const tiers = ['farm','farm2','farm3','farm4','fishhut','fishdock','fishery','fishplant',
+        'camp','cabin','derrick','rig','refinery','drill','melter'];
+      const b = game.buildings.find(b => owner[b.i] && HARVESTS[b.type] && b.work && !underway(b));
+      const C = countryAt(b.i);
+      placeBuilding(b.i, 'farm');
+      b.buf = {wheat:80};
+      b.claim = 10;
+      b.full = b.stopFull = true;
+      placeBuilding(b.i, 'farm2');
+      const retained = b.buf.wheat === 80 && b.claim === 10 && !b.full && !b.stopFull;
+      b.work = {wheat:120};
+      C.store.wheat = 1e8;
+      game.cars = [];
+      tickAll(0.05);
+      const growing = b.buf.wheat > 80 && !b.full;
+      b.buf.wheat = 239.99999;
+      tickAll(0.05);
+      const capped = b.full && Math.abs(b.buf.wheat - 240) < 1e-6;
+      return {sizes:tiers.map(type => yardCapacity({type})),retained,growing,capped};
+    });
+    assert.deepEqual(storage,{sizes:[80,240,720,2160,80,240,720,2160,80,80,80,240,80,80,80],
+      retained:true,growing:true,capped:true});
     await page.close();
   }
 } finally {await browser.close();}
