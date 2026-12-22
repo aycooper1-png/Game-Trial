@@ -315,8 +315,19 @@ Confirm the title-to-intro switch on physical iOS Safari, including a difficulty
 ## 1.82 · Kings, council, victories, chronicle (2026-12-22)
 
 Not tested on a real iPhone, nor with two real devices (two browsers on one computer). Old two-player Co-op: the guest does not see the council,
-the chronicle or the goals (the host's game keeps them). Rivals has no council during play. **Next: the long test games** (point 14); balance
-changes go to the owner first.
+the chronicle or the goals (the host's game keeps them). Rivals has no council during play. 
+
+**Long test games (point 14), done 2026-12-22** with `tests/longgame.mjs` (a simple bot that builds and expands, or a saved game left alone) and
+`tests/wars.mjs`: about 14 games of 50 to 290 minutes on Peaceful, Easy, Normal and Hard. No page errors. The bot plays far worse than a person (300 to 400
+people at 90 minutes; the owner's own saves have 30,000 to 45,000), so nothing here says how hard the game is for the owner. **Found, waiting for the owner's yes:**
+1. *Revolving-door wars:* about 10 new wars a minute worldwide (1,000 in 90 minutes on two maps), nearly all with grey nations and
+   lasting some 4 minutes; two real nations stop after about 1 minute. The same in 1.80, so not new. Proposal: 10 minutes' truce
+   after a peace, real wars last at least 3 minutes, no news of grey nations' wars.
+2. *A rival can win by diplomacy too early:* once, after 54 minutes (warning) and 59 (win), in one of about 8 Normal and Hard games. Proposal: not before 2 hours of play.
+3. *The council always votes for peace:* all 23 peace votes seen passed. Proposal: kings weigh their own quarrels more, so about half pass.
+4. *Real nations die out:* 10 at the start, 3 to 7 after 90 minutes, 2 in the owner's save after four hours. Proposal: leave it, or let a lost
+   nation's biggest colony rise again.
+5. *No rival came near a science victory:* the best had 49 of 51 technologies after 280 minutes and was at war (which halts it). Proposal: leave it.
 
 ## 1.81 · Smoother and clearer (2026-12-22)
 

@@ -66,8 +66,8 @@ stand. It was checked against the code on 2026-12-22.
 **Where things stand (2026-12-22, 1.82 / build v154)**
 
 - **1.82** Kings with sons and memories, the World Council, victories by science and diplomacy (the rivals can win too), a grand
-  conquest window, joint studies, a winner for each multiplayer round, three goals per age, the realm's chronicle. All 14 points
-  of the review of 2026-12-22 are built but one: **long test games, with balance proposals for the owner to approve first**.
+  conquest window, joint studies, a winner for each multiplayer round, three goals per age, the realm's chronicle. The review of
+  2026-12-22 is done; **five balance findings from long test games wait for the owner's answer** (`docs/open-items.md`, 1.82).
 - **1.81** Smoother big games (the nations' reviews, border scans, pocket checks and long hauler searches are spread over many
   steps), the top bar once a second, labels and notices that fit a phone, research from the third camp, a university goal,
   a check that what players download is up to date.

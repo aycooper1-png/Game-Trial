@@ -428,6 +428,7 @@ Serve the repository root on port 8765 and run `node tests/water.mjs` (or set GA
 `node tests/r182.mjs` (serve on port 8765; add `packed` to test the files players get): kings, succession, memories, council, victories, rivals, the round's
 judging, goals, chronicle, save and load, the lab. `node tests/r182mp.mjs` (needs `tests/room-server.py` too): two players hold the same
 standing and are told once who won. By hand: `./?lab=council`, ⚡.
+`node tests/longgame.mjs <minutes> <seed or fixture:name> <mode>`: a bot plays and writes down how everyone grows; `node tests/wars.mjs 8765 <seeds>` counts wars.
 `tests/battle.mjs` fails about one run in four on 1.81 and 1.82 alike (the lock is gone before the test reads it): run it again.
 
 ## 1.81 · Smoother and clearer (2026-12-22)
