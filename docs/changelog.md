@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.79 through 1.79.2 · Rivals, practice and faster pickups (v148–150, 2026-12-22)
+
+Invite up to seven friends, resume multiplayer, tune AI strength and aggression separately, or try a spacecraft in Practice. Full yards call a nearby free porter after Radio. Earlier porters look for full yards between freight jobs. Idle fleets skip dispatch work between rounds unless a producer calls.
+
 ## 1.78 · Water and emergency power (v147, 2026-12-21)
 
 A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives.

@@ -508,10 +508,12 @@ function trainTier(C, cur = -1, cap = 99) {
 }
 // A hauler that stops in a settlement of its territory with nothing on its back takes the upgrade you've ordered there
 // and then (a couple of seconds for each model) carries on with what it came for: loading for a site, parking, anything.
-function carRefit(v, C) {
-  if (v.kind !== 'car' || !C || carLoad(v) >= 0.01) return false;
+function carRefit(v, C, unlocked = tierOpen('car')) {
+  if (v.kind !== 'car' || !C) return false;
   const T = FLEET.car.tiers, nx = T[v.tier + 1];
-  if (!(v.tier < fleetTarget('car') || v.down || (nx && nx.auto && tierOpen('car') >= v.tier + 1))) return false;
+  const target = Math.min(game.fleetTarget.car ?? 0, unlocked);
+  if (!(v.tier < target || v.down || (nx && nx.auto && unlocked >= v.tier + 1))) return false;
+  if (carLoad(v) >= 0.01) return false;
   const S = nearestSettlement(C, v.x, v.y);
   if (!S || Math.hypot(S.i % W + 0.5 - v.x, ((S.i / W) | 0) + 0.5 - v.y) > 1.6) return false;
   const was = v.tier;
@@ -646,8 +648,12 @@ function stepCars(dt) {
   if (game.hubJobs.some(H => H.done)) game.hubJobs = game.hubJobs.filter(H => !H.done);
   // a yard nobody can empty (no cars left in that domain): straight into stock
   for (const H of game.hubJobs) if (!H.done && !(H.cars > 0) && !game.cars.some(v => v.country === H.c)) { const C = liveCountry(H.c); if (C) yardDone(C, H.res, H.then); H.done = true; }
+  const shortBudget = CAR_THINK_MS * 0.625;  // 5 ms for arrivals, local searches or calls between Radio rounds
   let thinkMs = 0;                                 // time spent this step on haulers choosing their next job
-  const free = new Map();                          // v104: free haulers by territory, for the dispatcher
+  // Cache eligibility once per territory per step. Skip idle fleets between
+  // rounds unless a producer has called. A null entry means no work is due.
+  let regularRound = false;
+  const free = new Map();
   const searching = [];
   const old = porterOld();                         // 1.54.3: before Radio, each hauler picks its own job (the old way)
   for (const v of game.cars) {
@@ -658,7 +664,7 @@ function stepCars(dt) {
     // fuel: a truck in a domain with no oil works as a carriage until it calls in where there's oil
     const T = FLEET.car.tiers[v.tier];
     if (T.fuel && C.noOil) v.down = true;
-    if (v.pts && v.reroute && v.act && thinkMs < CAR_THINK_MS) { v.reroute = false; const t0 = performance.now(); carGo(v, ...v.pts[v.pts.length - 1], v.act); thinkMs += performance.now() - t0; }
+    if (v.pts && v.reroute && v.act && thinkMs < shortBudget) { v.reroute = false; const t0 = performance.now(); carGo(v, ...v.pts[v.pts.length - 1], v.act); thinkMs += performance.now() - t0; }
     if (v.pts) {
       if (!v.done) {
         const onRoad = v.via && v.via[v.k];
@@ -668,21 +674,32 @@ function stepCars(dt) {
       if (v.done) {
         // v104: arrivals share the thinking time too (each one plans its next leg): past it, a hauler waits at its stop
         // for the next step, so many arriving at once can't stall one step
-        if (thinkMs < CAR_THINK_MS) { const t0 = performance.now(); carArrive(v, C); thinkMs += performance.now() - t0; }
+        if (thinkMs < shortBudget) { const t0 = performance.now(); carArrive(v, C); thinkMs += performance.now() - t0; }
         else v.moving = false;
       }
       continue;
     }
     v.moving = false;
     v.idle += dt;
-    if (!old) { if (v.idle > DISPATCH.ready || yardCalls.has(C)) { let a = free.get(v.country); if (!a) free.set(v.country, a = []); a.push(v); } continue; }   // v104: the dispatcher gives it a job (js/41-dispatch.js)
+    if (!old) {
+      let list = free.get(v.country);
+      if (list === undefined) {
+        const urgent = yardCalls.has(C);
+        const due = game.time >= (dispAt.get(WORLD + ':' + v.country) ?? -1);
+        if (due) regularRound = true;
+        list = urgent || due ? [] : null;
+        free.set(v.country, list);
+      }
+      if (list && v.idle > 0) list.push(v);
+      continue;
+    }
     // with hundreds of haulers free at once, only so many choose a job each step (the rest choose in the next one),
     // or one step could take seconds and freeze the game
     if (v.idle > 0.4) searching.push(v);
   }
   if (searching.length) {
     const round = { helpers: new Map(), full: new Map() };
-    const deadline = performance.now() + CAR_THINK_MS;
+    const deadline = performance.now() + shortBudget;
     const start = Math.max(0, searching.indexOf(porterCursor.get(WORLD)));
     porterCursor.delete(WORLD);
     for (let k = 0; k < searching.length; k++) {
@@ -694,7 +711,8 @@ function stepCars(dt) {
       carNextJob(v, C, round);
     }
   }
-  if (free.size) dispatchAll(free, CAR_THINK_MS);            // (its own thinking time: arrivals have theirs)
+  for (const [cid, list] of free) if (!list || !list.length) free.delete(cid);
+  if (free.size) dispatchAll(free, regularRound ? CAR_THINK_MS : shortBudget);
   game.cars = game.cars.filter(v => !v.gone);
 }
 // what a job leaves behind if its car is lost (its land taken)

@@ -18,7 +18,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 12 | `js/11-research.js` | 327 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 405 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1342 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
-| 15 | `js/14-fleet-porters.js` | 1488 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
+| 15 | `js/14-fleet-porters.js` | 1506 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 295 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 17 | `js/16-tick-save.js` | 726 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 916 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
@@ -45,9 +45,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
 | 40 | `js/39-labs.js` | 370 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
-| 42 | `js/41-dispatch.js` | 383 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
+| 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 207 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 208 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 424 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -301,12 +301,12 @@ The fleet: haulers, boats, trains and planes; Request porter; Request boat (trai
 **Sections**
 
 - line 6: the fleet: cars on the roads of each domain, boats on sea routes, planes between airports. You buy every one.
-- line 757: calling a hauler to a settlement ("Request porter" on a settlement's card)
-- line 900: round 30: Request boat (train, plane) at a port (station, airport)
+- line 775: calling a hauler to a settlement ("Request porter" on a settlement's card)
+- line 918: round 30: Request boat (train, plane) at a port (station, airport)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `openYards` 128 · `localPriority` 145 · `localPickup` 146 · `carNextJob` 168 · `siteHaul` 293 · `helpersFor` 300 · `takeUpTo` 301 · `siteCheck` 307 · `siteArrived` 312 · `carArrive` 314 · `trainTier` 498 · `carRefit` 511 · `atHub` 521 · `tileOf` 557 · `stationNearSettlement` 558 · `viaLink` 563 · `loadSpeed` 619 · `LANE` 622 · `roadCap` 623 · `jam` 624 · `stepTraffic` 625 · `CAR_THINK_MS` 640 · `porterCursor` 643 · `stepCars` 644 · `dropCarJob` 701 · `startDelivery` 716 · `carNeed` 723 · `buyVehicle` 728 · `carWord` 763 · `PORTER_WAY` 764 · `porterHop` 766 · `porterChoose` 782 · `porterPick` 802 · `PORTER_BY` 827 · `askPorter` 829 · `requestPorter` 844 · `porterGo` 854 · `porterArrive` 877 · `HUB_LINK` 904 · `VESSEL_WORD` 905 · `railNet` 907 · `vesselPlan` 913 · `requestVessel` 929 · `porterLands` 940 · `fleetSummary` 948 · `costText` 959 · `multCost` 960 · `orderUpgrade` 961 · `moveAlong` 968 · `sendArmy` 984 · `stepArmy` 990 · `armyArrives` 996 · `transferTimer` 1007 · `militaryTick` 1008 · `garRouteMemo` 1051 · `garRouteSig` 1052 · `graphSig` 1055 · `garrisonRoute` 1068 · `nationStats` 1079 · `frontWith` 1084 · `attackId` 1098 · `strikeReach` 1100 · `strikePlan` 1108 · `waterBetween` 1137 · `seaCrossing` 1145 · `launchAttack` 1168 · `ATTACK_MOVE` 1218 · `stepAttack` 1221 · `defendTimer` 1307 · `autoDefend` 1308 · `WALL_OUT` 1388 · `beyondWall` 1389 · `wallGroups` 1439 · `wallTimer` 1447 · `wallGarrisons` 1448 · `nearestFrontierOwned` 1482
+`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 124 · `openYards` 128 · `localPriority` 145 · `localPickup` 146 · `carNextJob` 168 · `siteHaul` 293 · `helpersFor` 300 · `takeUpTo` 301 · `siteCheck` 307 · `siteArrived` 312 · `carArrive` 314 · `trainTier` 498 · `carRefit` 511 · `atHub` 523 · `tileOf` 559 · `stationNearSettlement` 560 · `viaLink` 565 · `loadSpeed` 621 · `LANE` 624 · `roadCap` 625 · `jam` 626 · `stepTraffic` 627 · `CAR_THINK_MS` 642 · `porterCursor` 645 · `stepCars` 646 · `dropCarJob` 719 · `startDelivery` 734 · `carNeed` 741 · `buyVehicle` 746 · `carWord` 781 · `PORTER_WAY` 782 · `porterHop` 784 · `porterChoose` 800 · `porterPick` 820 · `PORTER_BY` 845 · `askPorter` 847 · `requestPorter` 862 · `porterGo` 872 · `porterArrive` 895 · `HUB_LINK` 922 · `VESSEL_WORD` 923 · `railNet` 925 · `vesselPlan` 931 · `requestVessel` 947 · `porterLands` 958 · `fleetSummary` 966 · `costText` 977 · `multCost` 978 · `orderUpgrade` 979 · `moveAlong` 986 · `sendArmy` 1002 · `stepArmy` 1008 · `armyArrives` 1014 · `transferTimer` 1025 · `militaryTick` 1026 · `garRouteMemo` 1069 · `garRouteSig` 1070 · `graphSig` 1073 · `garrisonRoute` 1086 · `nationStats` 1097 · `frontWith` 1102 · `attackId` 1116 · `strikeReach` 1118 · `strikePlan` 1126 · `waterBetween` 1155 · `seaCrossing` 1163 · `launchAttack` 1186 · `ATTACK_MOVE` 1236 · `stepAttack` 1239 · `defendTimer` 1325 · `autoDefend` 1326 · `WALL_OUT` 1406 · `beyondWall` 1407 · `wallGroups` 1457 · `wallTimer` 1465 · `wallGarrisons` 1466 · `nearestFrontierOwned` 1500
 
 ## 16. `js/15-raze.js`
 
@@ -775,7 +775,7 @@ Porters (v104): a dispatcher hands out each territory's jobs to its nearest free
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/41-dispatch.js`: `PORTER_MODE` 21 · `porterOld` 23 · `DISPATCH` 24 · `yardCalls` 27 · `pingYard` 28 · `answerYards` 37 · `offerCursor` 80 · `dispAt` 81 · `heatAdd` 84 · `heatOf` 90 · `cellKey` 92 · `freeGrid` 95 · `freeTaken` 104 · `nearestFree` 106 · `carPrelude` 137 · `dispatch` 144 · `carRareJob` 325 · `nextDispatcher` 358 · `dispatchAll` 359
+`js/41-dispatch.js`: `PORTER_MODE` 21 · `porterOld` 23 · `DISPATCH` 24 · `yardCalls` 27 · `pingYard` 28 · `answerYards` 38 · `offerCursor` 82 · `dispAt` 83 · `heatAdd` 86 · `heatOf` 92 · `cellKey` 94 · `freeGrid` 97 · `freeTaken` 106 · `nearestFree` 108 · `carPrelude` 139 · `dispatch` 146 · `carRareJob` 328 · `nextDispatcher` 361 · `dispatchAll` 362
 
 ## 43. `js/42-storage-sales.js`
 
@@ -802,7 +802,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 165 · `SEEN_KEY` 166 · `updateIdx` 168 · `isTweak` 174 · `showUpdateLog` 187 · `updateNotice` 194
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 166 · `SEEN_KEY` 167 · `updateIdx` 169 · `isTweak` 175 · `showUpdateLog` 188 · `updateNotice` 195
 
 ## 45. `js/44-relay.js`
 

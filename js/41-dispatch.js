@@ -26,8 +26,9 @@ const DISPATCH = { every: 0.25, ready: 0.2, rare: 2, idleMem: 60, spreadIdle: 1,
 // worlds). A Set keeps each producer in line just once, even across long waits.
 const yardCalls = new WeakMap();
 function pingYard(C, b) {
-  if (porterOld() || (b.claim || 0) >= FLEET.car.store - 0.01 || yardStopped(b, C)) return;
+  if (porterOld() || (b.claim || 0) >= FLEET.car.store - 0.01) return;
   let calls = yardCalls.get(C);
+  if (calls?.has(b) || yardStopped(b, C)) return;
   if (!calls) yardCalls.set(C, calls = new Set());
   calls.add(b);
 }
@@ -35,6 +36,7 @@ function pingYard(C, b) {
 // Between regular rounds a full producer can call directly. Give each yard
 // one trip first. If it needs more, the next tick puts it at the back.
 function answerYards(C, F, calls, deadline, limit = F.length) {
+  // Only empty, available porters can answer.
   const live = [];
   for (const v of F) {
     if (v.idle <= 0 || v.gone || v.pts || v.job || v.call || v.wait > 0 || carLoad(v) > 0) continue;
@@ -107,7 +109,7 @@ function nearestFree(G, x, y, t) {
   if (!(G.land.get(landOf(t)) > 0)) return null;   // nobody free on that land
   let best = null, bd = Infinity;
   if (!G.big) {
-    for (const v of G.all) { if (v.dsp) continue; const d = Math.hypot(v.x - x, v.y - y); if (d < bd && carReach(v, t)) { bd = d; best = v; } }
+    for (const v of G.all) { if (v.dsp) continue; const d = (v.x - x) ** 2 + (v.y - y) ** 2; if (d < bd && carReach(v, t)) { bd = d; best = v; } }
     return best;
   }
   const cs = DISPATCH.cell, cx = (x / cs) | 0, cy = (y / cs) | 0, maxR = Math.ceil(Math.max(W, H) / cs) + 1;
@@ -120,12 +122,12 @@ function nearestFree(G, x, y, t) {
     if (!a) return;
     for (const v of a) {
       if (v.dsp) continue;
-      const d = Math.hypot(v.x - x, v.y - y);
+      const d = (v.x - x) ** 2 + (v.y - y) ** 2;
       if (d < bd && carReach(v, t)) { bd = d; best = v; }
     }
   };
   for (let r = 0; r <= maxR; r++) {
-    if (best && (r - 1) * cs > bd) break;           // nothing in a farther ring can be nearer
+    if (best && r > 1 && ((r - 1) * cs) ** 2 > bd) break;           // nothing in a farther ring can be nearer
     if (!r) { scan(cx, cy); continue; }
     for (let dx = -r; dx <= r; dx++) scan(cx + dx, cy - r);                                    // top row
     for (let dy = -r + 1; dy <= r - 1; dy++) { scan(cx - r, cy + dy); scan(cx + r, cy + dy); }  // the sides, row by row
@@ -134,9 +136,9 @@ function nearestFree(G, x, y, t) {
   return best;
 }
 // what only that hauler can do, before any job: back onto land (an old save), the upgrade you ordered, answer a call
-function carPrelude(v, C) {
+function carPrelude(v, C, unlocked) {
   if (carLand(v) < 0) { const S0 = nearestSettlement(C, v.x, v.y); if (S0) [v.x, v.y] = tileCenter(S0.i); }
-  if (carRefit(v, C)) return true;
+  if (carRefit(v, C, unlocked)) return true;
   if (v.call) { porterGo(v, C); return true; }
   return false;
 }
@@ -145,12 +147,13 @@ function dispatch(C, F, budget = 8) {
   // a time limit, as before v104: once it is used up, the haulers not yet given a job wait for the next round (a
   // huge fleet all free at once, as when a game is opened, is sent off over several steps instead of freezing one)
   const t0 = performance.now(), over = () => performance.now() - t0 > budget;
-  const live = [];
+  // Research cannot change during this round, even with thousands of porters.
+  const live = [], unlocked = tierOpen('car');
   for (const v of F) {
     if (over()) break;
     if (v.idle <= DISPATCH.ready) continue;
     v.dsp = false;
-    if (carPrelude(v, C)) v.idle = 0;
+    if (carPrelude(v, C, unlocked)) v.idle = 0;
     else live.push(v);
   }
   if (!live.length) return;
