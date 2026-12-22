@@ -159,10 +159,11 @@ function iceStep(dt) {
     const r = t === 'drill' ? 'rfuel' : 'water';
     if (r === 'water' && worldWet(WORLD)) continue;   // there's water here already: a melter rests
     if (!b.buf) b.buf = {};
-    if (boxSum(b.buf) >= FLEET.car.store) { b.full = true; b.stopFull = yardStopped(b, C); if (b.stopFull) C.stopMW += CFG.buildings[t].use || 0; continue; }   // (v104: a full store too: no power)
+    if (boxSum(b.buf) >= FLEET.car.store) { b.full = true; b.stopFull = yardStopped(b, C); if (!b.stopFull) pingYard(C, b); if (b.stopFull) C.stopMW += CFG.buildings[t].use || 0; continue; }   // (v104: a full store too: no power)
     if (t === 'melter') C.waterMW += CFG.buildings.melter.use;
     const rate = t === 'drill' ? CFG.rocket.drillFuel * (C.sat ?? 1) : WT.melter * (C.waterSat ?? C.sat ?? 1);
     b.buf[r] = (b.buf[r] || 0) + rate * dt; C.prod[r] += rate; b.pumping = rate > 0;
+    if (boxSum(b.buf) >= FLEET.car.store) { b.full = true; pingYard(C, b); }
   }
 }
 // ---------- the launch pads' own stores ----------

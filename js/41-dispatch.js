@@ -3,7 +3,7 @@
 // Part 41 of 46 of the game's code. Every part shares one global scope; index.html loads them in order (see CLAUDE.md, "Code map").
 // =====
 // Until v103 every free hauler looked through all of its territory's jobs by itself and took the one nearest to it
-// (`carNextJob`). Now each territory has a dispatcher, as a real haulage firm does: twice a second it goes through the
+// (`carNextJob`). Now each territory has a dispatcher, as a real haulage firm does: four times a second it goes through the
 // open jobs, most important first, and gives each one to the nearest free hauler that can reach it (owner, 2026-12-09:
 // "tasks are assigned ... based off of their proximity to the task"). The jobs themselves, their order of importance,
 // how they are claimed and carried out are the same as before (`carArrive` is unchanged).
@@ -22,6 +22,62 @@ let PORTER_MODE = 'auto';
 // whether a territory's haulers still work the old way (no Radio yet)
 const porterOld = () => PORTER_MODE === 'old' || (PORTER_MODE === 'auto' && !game.research.done.has('radio'));
 const DISPATCH = { every: 0.25, ready: 0.2, rare: 2, idleMem: 60, spreadIdle: 1, spreadEvery: 10, spreadHeat: 1, perCollector: 0.5, heatHalf: 120, cell: 16 };   // (AI's numbers) seconds between rounds; seconds a hauler stands after a job before it is free; seconds between looks at the rarer jobs (rockets, pads, repairs, oil for a base); seconds over which resting haulers are averaged; average resting at a settlement that sends one on; seconds between two moves in a territory; the least work lately (jobs, fading) that draws one; what each collector working round a settlement adds to it; how fast old work is forgotten (half-life, s); grid cell (tiles)
+// Calls belong to the actual territory, not its numeric ID (reused on other
+// worlds). A Set keeps each producer in line just once, even across long waits.
+const yardCalls = new WeakMap();
+function pingYard(C, b) {
+  if (porterOld() || (b.claim || 0) >= FLEET.car.store - 0.01 || yardStopped(b, C)) return;
+  let calls = yardCalls.get(C);
+  if (!calls) yardCalls.set(C, calls = new Set());
+  calls.add(b);
+}
+
+// Between regular rounds a full producer can call directly. Give each yard
+// one trip first. If it needs more, the next tick puts it at the back.
+function answerYards(C, F, calls, deadline, limit = F.length) {
+  const live = [];
+  for (const v of F) {
+    if (v.idle <= 0 || v.gone || v.pts || v.job || v.call || v.wait > 0 || carLoad(v) > 0) continue;
+    v.dsp = false;
+    live.push(v);
+  }
+  if (!live.length) return;
+  const G = freeGrid(live);
+  let left = Math.min(live.length, limit);
+  let tried = 0;
+  for (const b of calls) {
+    if (tried++ && performance.now() >= deadline) break;
+    calls.delete(b);
+    // A destroyed, captured or already serviced building loses its call.
+    if (!b.buf || buildingAt(b.i) !== b || countryAt(b.i) !== C || underway(b)) continue;
+    const load = boxSum(b.buf), open = load - (b.claim || 0);
+    if (load < FLEET.car.store - 0.01 || open < 0.5 || yardStopped(b, C)) continue;
+    const [x, y] = tileCenter(b.i);
+    let v = nearestFree(G, x, y, b.i);
+    if (!v) continue;
+    const S = nearestSettlement(C, x, y);
+    if (!S || !sameLand(S.i, b.i)) continue;
+    // Keep manual calls and upgrades ahead of automatic pickups.
+    while (v) {
+      freeTaken(G, v);
+      left--;
+      v.idle = 0;
+      if (!carPrelude(v, C)) {
+        const take = Math.min(carProf(v).cargo, open);
+        b.claim = (b.claim || 0) + take;
+        v.job = { type: 'pickup', at: b.i, claim: take };
+        v.parkAt = null;
+        if (carGo(v, x, y, 'pickup')) heatAdd(C, S.i);
+        break;
+      }
+      if (!left || performance.now() >= deadline) break;
+      v = nearestFree(G, x, y, b.i);
+    }
+    if (!left || performance.now() >= deadline) break;
+  }
+  if (!calls.size) yardCalls.delete(C);
+}
+const offerCursor = new WeakMap();
 const dispAt = new Map();                          // world:territory → when its next round is due (not saved: a round comes within half a second anyway)
 
 // the work a territory has had lately, by settlement: a little more each time a job starts near it, fading with time
@@ -90,12 +146,17 @@ function dispatch(C, F, budget = 8) {
   // huge fleet all free at once, as when a game is opened, is sent off over several steps instead of freezing one)
   const t0 = performance.now(), over = () => performance.now() - t0 > budget;
   const live = [];
-  for (const v of F) { v.idle = 0; v.dsp = false; }
-  for (const v of F) { if (over()) break; if (!carPrelude(v, C)) live.push(v); }
+  for (const v of F) {
+    if (over()) break;
+    if (v.idle <= DISPATCH.ready) continue;
+    v.dsp = false;
+    if (carPrelude(v, C)) v.idle = 0;
+    else live.push(v);
+  }
   if (!live.length) return;
   const G = freeGrid(live), helpers = helpersFor(C);
   let left = live.length;
-  const give = (v, si) => { freeTaken(G, v); v.parkAt = null; left--; heatAdd(C, si); if (over()) left = 0; };
+  const give = (v, si) => { v.idle = 0; freeTaken(G, v); v.parkAt = null; left--; heatAdd(C, si); if (over()) left = 0; };
   const capOf = v => carProf(v).cargo;
   const landSettlement = t => { const S = nearestSettlement(C, ...tileCenter(t)); return S && sameLand(S.i, t) ? S : null; };
   // 1) building sites: loaded at the settlement that holds the most of the main material (as before)
@@ -149,6 +210,7 @@ function dispatch(C, F, budget = 8) {
     none.add(g);
   }
   }
+  if (!left || over()) return;
   // 3) pickups at collectors and exports out to a station, port or airport: the fullest and most pressing first,
   // each to the nearest free hauler (a full yard has stopped its collector: it comes first)
   const cap0 = capOf(live[0]), J = [];
@@ -178,7 +240,17 @@ function dispatch(C, F, budget = 8) {
     if (!v) return;
     qpush([Math.min(l, capOf(v)) / (Math.hypot(v.x - x, v.y - y) + 12) * (j.b ? (j.b.full ? 2 : 1) : 1.3), j, v]);
   };
-  for (const j of J) offer(j);
+  // On large maps, leave time to start trips instead of pricing every
+  // possible trip first. Resume with the unexamined stops next round.
+  const start = (offerCursor.get(C) || 0) % (J.length || 1);
+  const until = (performance.now() + t0 + budget) / 2;
+  for (let k = 0; k < J.length; k++) {
+    if (k && performance.now() >= until) {
+      offerCursor.set(C, (start + k) % J.length);
+      break;
+    }
+    offer(J[(start + k) % J.length]);
+  }
   while (left && QH.length) {
     const [, j, v] = qpop();
     if (v.dsp) { offer(j); continue; }             // its hauler has gone elsewhere: the next nearest
@@ -210,7 +282,7 @@ function dispatch(C, F, budget = 8) {
     if (v.parkAt < 0) { v.job = null; continue; }
     if (Math.hypot(v.parkAt % W + 0.5 - v.x, ((v.parkAt / W) | 0) + 0.5 - v.y) > 1.5) {
       if (over()) continue;                       // (it goes next round)
-      if (carReach(v, v.parkAt)) { v.job = { type: 'park' }; carGo(v, ...tileCenter(v.parkAt), 'park'); } else v.job = null;
+      if (carReach(v, v.parkAt)) { v.idle = 0; v.job = { type: 'park' }; carGo(v, ...tileCenter(v.parkAt), 'park'); } else v.job = null;
       continue;
     }
     v.job = null;
@@ -246,7 +318,7 @@ function dispatch(C, F, budget = 8) {
   if (!best) return;                               // nowhere busier: they stay
   mover.parkAt = best.i; avg[from] -= 1; avg[best.i] = (avg[best.i] || 0) + 1;
   DISPATCH.moved = (DISPATCH.moved || 0) + 1;      // (counted for the tests)
-  mover.job = { type: 'park' };
+  mover.idle = 0; mover.job = { type: 'park' };
   carGo(mover, ...tileCenter(best.i), 'park');
 }
 // the rarer jobs, in the same order as before (v103's carNextJob, steps 1c to 2); true when the hauler took one
@@ -281,16 +353,30 @@ function carRareJob(v, C, landSettlement) {
   }
   return false;
 }
-// every territory's round when it is due (from stepCars), within the haulers' thinking time for one step
+// Resume at the next territory if a large one used up this step's routing
+// time. Ordinary rounds keep their own schedule, even under continuous calls.
+const nextDispatcher = new Map();
 function dispatchAll(free, budget) {
-  const t0 = performance.now();
-  for (const [cid, F] of free) {
-    const key = WORLD + ':' + cid, due = dispAt.get(key) ?? -1;
-    if (game.time < due) continue;
-    if (performance.now() - t0 > budget) break;     // the rest go in the next step
-    const C = liveCountry(cid);
+  const deadline = performance.now() + budget;
+  const ids = [...free.keys()];
+  const start = Math.max(0, ids.indexOf(nextDispatcher.get(WORLD)));
+  for (let k = 0; k < ids.length; k++) {
+    const cid = ids[(start + k) % ids.length], C = liveCountry(cid);
     if (!C) continue;
-    dispAt.set(key, game.time + DISPATCH.every);
-    dispatch(C, F, Math.max(1, budget - (performance.now() - t0)));
+    const key = WORLD + ':' + cid, due = dispAt.get(key) ?? -1;
+    const calls = yardCalls.get(C), F = free.get(cid);
+    if (game.time < due && !calls) continue;
+    const remaining = deadline - performance.now();
+    if (remaining <= 0 && k) { nextDispatcher.set(WORLD, cid); return; }
+    if (game.time >= due && F.some(v => v.idle > DISPATCH.ready)) {
+      dispAt.set(key, game.time + DISPATCH.every);
+      // Busy offscreen worlds sometimes advance by a whole round in one step.
+      // Reserve at least half of a mixed fleet and its time for normal work.
+      if (calls && F.length > 1) {
+        answerYards(C, F, calls, deadline - remaining / 2, Math.floor(F.length / 2));
+      }
+      dispatch(C, F, Math.max(0.1, deadline - performance.now()));
+    } else if (calls) answerYards(C, F, calls, deadline);
   }
+  nextDispatcher.delete(WORLD);
 }

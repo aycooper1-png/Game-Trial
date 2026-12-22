@@ -118,7 +118,8 @@ function stepChipFabs(dt) {
     let k = Math.max(0, Math.min(0.085 * (C.sat ?? 1) * dt, C.res.silicon / 2, C.res.gold / 0.5, (C.store ? C.store.chips + saleLeft(C, 'chips') : 1e9) - held, room));
     if (L >= 0 && S.stop.on) k = Math.min(k, Math.max(0, S.stop.n - held));
     if (L >= 1 && S.keep.on) k = Math.min(k, Math.max(0, (C.res.silicon - S.keep.n) / 2));
-    b.full = room <= 0.01;
+    b.full = room - k <= 0.01;
+    if (b.full) pingYard(C, b);
     if (k <= 0) { b.idle = !b.full; continue; }
     b.idle = false; C.res.silicon -= k * 2; C.res.gold -= k * 0.5; b.buf.chips = (b.buf.chips || 0) + k; C.prod.chips = (C.prod.chips || 0) + k / dt;
   }

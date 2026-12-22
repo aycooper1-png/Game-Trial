@@ -123,7 +123,49 @@ function carGo(v, x, y, act) {
 }
 const carLoad = v => boxSum(v.cargo);
 // the next job for an idle car: a construction site whose goods are ready, an oil run to a base, the best pickup
-function carNextJob(v, C) {
+// Before Radio the decision stays with the individual porter. Share the list
+// of possible stops for this step, never the reservation or the chosen route.
+function openYards(C, round) {
+  if (!round) return game.buildings;
+  if (!round.yards) {
+    round.yards = new Map();
+    for (const b of game.buildings) {
+      if (!b.buf || boxSum(b.buf) < 0.5) continue;
+      const ownerC = countryAt(b.i);
+      if (!ownerC) continue;
+      let list = round.yards.get(ownerC);
+      if (!list) round.yards.set(ownerC, list = []);
+      list.push(b);
+    }
+  }
+  return round.yards.get(C) || [];
+}
+// A porter without Radio still chooses locally. Alternate full-yard trips
+// with ordinary freight so a long line of hub orders cannot block harvesting.
+const localPriority = new WeakMap();
+function localPickup(v, C, round, cap) {
+  if (localPriority.get(C)) { localPriority.delete(C); return false; }
+  if (!round.full.has(C)) {
+    round.full.set(C, openYards(C, round).filter(b => boxSum(b.buf) >= FLEET.car.store - 0.01));
+  }
+  const piles = round.full.get(C);
+  let best = null, distance = Infinity;
+  for (const b of piles) {
+    if (b.claim > 0 || boxSum(b.buf) < FLEET.car.store - 0.01) continue;
+    const d = (b.i % W + 0.5 - v.x) ** 2 + (((b.i / W) | 0) + 0.5 - v.y) ** 2;
+    if (d >= distance || !carReach(v, b.i) || yardStopped(b, C)) continue;
+    const S = nearestSettlement(C, ...tileCenter(b.i));
+    if (S && sameLand(S.i, b.i)) { best = b; distance = d; }
+  }
+  if (!best) return false;
+  localPriority.set(C, true);
+  const take = Math.min(cap, boxSum(best.buf));
+  best.claim = take;
+  v.job = { type: 'pickup', at: best.i, claim: take };
+  carGo(v, ...tileCenter(best.i), 'pickup');
+  return true;
+}
+function carNextJob(v, C, round) {
   if (carLand(v) < 0) { const S0 = nearestSettlement(C, v.x, v.y); if (S0) [v.x, v.y] = tileCenter(S0.i); }   // stranded on water (an old save): back home
   if (carRefit(v, C)) return;                      // standing empty in a settlement: the upgrade first, then the next job
   if (v.call) return porterGo(v, C);               // called to a settlement: it has finished what it was doing, and sets off
@@ -134,7 +176,12 @@ function carNextJob(v, C) {
   // The nearest site first; a car just bought sees to the sites around its own settlement before anything else.
   const near = v.local != null && game.time < (v.localUntil || 0) ? tileCenter(v.local) : [v.x, v.y];
   if (v.local != null && game.time >= (v.localUntil || 0)) v.local = null;
-  const cap0 = carProf(v).cargo, helpers = helpersFor(C);
+  const cap0 = carProf(v).cargo;
+  let helpers = round && round.helpers.get(C);
+  if (!helpers) {
+    helpers = helpersFor(C);
+    if (round) round.helpers.set(C, helpers);
+  }
   const sites = siteBlds().filter(b => b.site && b.site.ready && b.site.crew == null && (b.site.cars || 0) < helpers && boxSum(siteHaul(b.site)) - (b.site.claim || 0) >= 0.5)
     .map(b => [Math.hypot(b.i % W + 0.5 - near[0], ((b.i / W) | 0) + 0.5 - near[1]), b]).sort((p, q) => p[0] - q[0]).map(p => p[1]);   // nearest first (each distance worked out once)
   for (const b of sites) {
@@ -152,6 +199,7 @@ function carNextJob(v, C) {
     v.job = { type: 'site', site: b.i, from: S.i, take };
     return carGo(v, ...tileCenter(S.i), 'loadSite');
   }
+  if (round && localPickup(v, C, round, cap0)) return;
   // 1b) goods waiting in a hub's yard: on to where they're going
   for (const H of game.hubJobs) {
     if (H.done || H.c !== C.id || (H.cars || 0) >= helpers || boxSum(H.res) - (H.claim || 0) < 0.5) continue;
@@ -201,13 +249,13 @@ function carNextJob(v, C) {
   // 3) a pickup: the collector with the most waiting (not already promised to another car), nearest first
   const cap = carProf(v).cargo;
   let best = null, bs = 0;
-  for (const b of game.buildings) {
-    if (!b.buf || countryAt(b.i) !== C) continue;
+  for (const b of openYards(C, round)) {
+    if (!b.buf || (!round && countryAt(b.i) !== C)) continue;
     const left = boxSum(b.buf) - (b.claim || 0);
     if (left < Math.min(4, cap * 0.25)) continue;
     const d = Math.hypot(b.i % W + 0.5 - v.x, ((b.i / W) | 0) + 0.5 - v.y);
     const sc = Math.min(left, cap) / (d + 12) * (b.full ? 2 : 1);
-    if (sc > bs && here(b.i) && landSettlement(b.i)) { bs = sc; best = b; }   // (the costlier checks only for one that would be the best yet)
+    if (sc > bs && !yardStopped(b, C) && here(b.i) && landSettlement(b.i)) { bs = sc; best = b; }   // (the costlier checks only for one that would be the best yet)
   }
   // or exports set aside for a station, port or airport: a load out to its yard
   let ex = null;
@@ -590,6 +638,9 @@ function stepTraffic(dt) {
   }
 }
 let CAR_THINK_MS = 8;                            // ms per step for haulers choosing a job, at most (one always gets to)
+// Continue with the first porter skipped last step, even if the front of the
+// fleet is already looking for work again.
+const porterCursor = new Map();
 function stepCars(dt) {
   stepTraffic(dt);
   if (game.hubJobs.some(H => H.done)) game.hubJobs = game.hubJobs.filter(H => !H.done);
@@ -597,6 +648,7 @@ function stepCars(dt) {
   for (const H of game.hubJobs) if (!H.done && !(H.cars > 0) && !game.cars.some(v => v.country === H.c)) { const C = liveCountry(H.c); if (C) yardDone(C, H.res, H.then); H.done = true; }
   let thinkMs = 0;                                 // time spent this step on haulers choosing their next job
   const free = new Map();                          // v104: free haulers by territory, for the dispatcher
+  const searching = [];
   const old = porterOld();                         // 1.54.3: before Radio, each hauler picks its own job (the old way)
   for (const v of game.cars) {
     const C = liveCountry(v.country);
@@ -614,20 +666,33 @@ function stepCars(dt) {
         v.moving = true; v.riding = !!(v.ride && v.ride[v.k]);
       }
       if (v.done) {
-        if (old) carArrive(v, C);
         // v104: arrivals share the thinking time too (each one plans its next leg): past it, a hauler waits at its stop
         // for the next step, so many arriving at once can't stall one step
-        else if (thinkMs < CAR_THINK_MS) { const t0 = performance.now(); carArrive(v, C); thinkMs += performance.now() - t0; }
+        if (thinkMs < CAR_THINK_MS) { const t0 = performance.now(); carArrive(v, C); thinkMs += performance.now() - t0; }
         else v.moving = false;
       }
       continue;
     }
     v.moving = false;
     v.idle += dt;
-    if (!old) { if (v.idle > DISPATCH.ready) { let a = free.get(v.country); if (!a) free.set(v.country, a = []); a.push(v); } continue; }   // v104: the dispatcher gives it a job (js/41-dispatch.js)
+    if (!old) { if (v.idle > DISPATCH.ready || yardCalls.has(C)) { let a = free.get(v.country); if (!a) free.set(v.country, a = []); a.push(v); } continue; }   // v104: the dispatcher gives it a job (js/41-dispatch.js)
     // with hundreds of haulers free at once, only so many choose a job each step (the rest choose in the next one),
     // or one step could take seconds and freeze the game
-    if (v.idle > 0.4 && thinkMs < CAR_THINK_MS) { v.idle = 0; const t0 = performance.now(); carNextJob(v, C); thinkMs += performance.now() - t0; }
+    if (v.idle > 0.4) searching.push(v);
+  }
+  if (searching.length) {
+    const round = { helpers: new Map(), full: new Map() };
+    const deadline = performance.now() + CAR_THINK_MS;
+    const start = Math.max(0, searching.indexOf(porterCursor.get(WORLD)));
+    porterCursor.delete(WORLD);
+    for (let k = 0; k < searching.length; k++) {
+      const v = searching[(start + k) % searching.length];
+      if (k && performance.now() >= deadline) { porterCursor.set(WORLD, v); break; }
+      const C = liveCountry(v.country);
+      if (!C || v.gone || v.pts || v.wait > 0) continue;
+      v.idle = 0;
+      carNextJob(v, C, round);
+    }
   }
   if (free.size) dispatchAll(free, CAR_THINK_MS);            // (its own thinking time: arrivals have theirs)
   game.cars = game.cars.filter(v => !v.gone);

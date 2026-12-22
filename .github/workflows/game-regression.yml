@@ -32,5 +32,6 @@ jobs:
           trap 'kill "$web" "$rooms"' EXIT
           sleep 2
           node tests/practice.mjs
+          node tests/porter-load.mjs
           node tests/world-replay.mjs
           node tests/rooms.mjs
