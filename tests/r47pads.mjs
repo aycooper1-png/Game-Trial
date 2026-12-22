@@ -110,7 +110,7 @@ ok('a supply mission to the Moon is loaded and flown by a reusable rocket', flew
 r = JSON.parse(await E(`(() => { const C = activeCountry(), out = {};
   out.noIdle = game.shuttles.some(s => s.w === 0 && s.c === C.id && shIdle(s));
   out.ok = reuseBuildOk(C);
-  const keep = game.shuttles.slice(); while (game.shuttles.filter(s => !s.dead).length < allPadsN() + 3) game.shuttles.push({ id: 9000 + game.shuttles.length, w: 2, c: 0, pad: -1, state: 'fly', at: 0, fuel: 0, cargo: {}, people: 0, plan: [{ w: 1 }], runs: 0 });
+  const keep = game.shuttles.slice(); while (game.shuttles.filter(s => !s.dead).length < 40) game.shuttles.push({ id: 9000 + game.shuttles.length, w: 2, c: 0, pad: -1, state: 'fly', at: 0, fuel: 0, cargo: {}, people: 0, plan: [{ w: 1 }], runs: 0 });
   out.manyStill = reuseBuildOk(C); game.shuttles = keep;
   const b = padsOf(C)[0]; game.shuttles.push({ id: 7777, w: 0, c: C.id, pad: b.i, at: b.i, state: 'docked', fuel: 0, cargo: {}, people: 0, plan: [], runs: 0, since: game.time });
   for (const m of mqAll()) if (m.at && m.at.w === 0 && m.at.i === b.i) m.at = null;

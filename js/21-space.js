@@ -46,11 +46,6 @@ const mqReuseOk = () => game.research.done.has('reusable') && bestComputer() >= 
 const shDocked = b => game.shuttles.find(sh => !sh.dead && sh.w === WORLD && sh.pad === b.i && sh.state === 'docked');
 function mqFront(m) { const Q = mqAll(), n = Q.indexOf(m); if (n >= 0) Q.splice(n, 1); Q.unshift(m); }
 let mqPadsAt = -99, mqPadsN = 0;
-function allPadsN() {                              // your launch pads on every world (counted every 5 s)
-  if (game.time - mqPadsAt < 5 && game.time >= mqPadsAt) return mqPadsN;
-  mqPadsAt = game.time;
-  return (mqPadsN = WORLDS.reduce((t, P) => t + (worldGenerated(P.id) ? worldBuildings(P.id, 'pad').length : 0), 0));
-}
 // a reusable rocket docked with nothing to do (its pad's NOW mission doesn't use it)
 function shIdle(sh) {
   if (sh.dead || sh.state !== 'docked' || sh.plan.length || sh.mission != null) return false;

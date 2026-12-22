@@ -52,6 +52,6 @@ const out = await page.evaluate(() => {
 for (const l of out) console.log(JSON.stringify(l));
 await page.evaluate(() => { const G = window.__game, t = window.__pad; G.cam.follow = null; G.cam.anim = null; G.cam.x = t % G.W + 0.5; G.cam.y = (t / G.W | 0) + 0.5; G.cam.zoom = 14; G.toggleCmdMenu(false); });
 await page.waitForTimeout(700);
-await page.screenshot({ path: 'r5pad.png' });
+await page.screenshot({ path: '/tmp/r5pad.png' });
 console.log(errs.join('\n') || 'no errors');
 await browser.close();

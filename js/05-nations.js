@@ -694,15 +694,18 @@ function aiFire() {
 // alliances follow from opinions, strength and personality. Now and then a nation makes you an offer.
 let aiBorders = new Map(), aiGap = new Map(), borderTimer = 99, dipTimer = 0, offerTimer = 0, newsAt = -99;
 const pairKey = (a, b) => (a < b ? a * 1000 + b : b * 1000 + a);
-// which nations touch which (and some of the tiles where), rescanned every 15 s
-function scanAiBorders() {
-  aiBorders = new Map(); aiGap = new Map();
-  const edges = game.nations.map(() => []), seen = game.nations.map(() => 0);
-  for (let y = 0; y < H - 1; y++) {
-    const row = y * W;
+// which nations touch which (and some of the tiles where), rescanned every 15 s. (1.81) The scan is spread over about two
+// seconds (a few rows of the map and a few pairs of nations a step) and the answer swapped in when it is whole; it used to
+// stop everything for a moment every 15 s. all: at once (a game just opened, and the tests)
+let borderJob = null;
+function scanAiBorders(all = true) {
+  const J = borderJob || (borderJob = { B: new Map(), G: new Map(), edges: game.nations.map(() => []), seen: game.nations.map(() => 0), y: 0, a: 0, b: 1 });
+  const { edges, seen } = J, end = all ? H - 1 : Math.min(H - 1, J.y + Math.ceil(H / 24));
+  for (; J.y < end; J.y++) {
+    const y = J.y, row = y * W;
     for (let x = 0; x < W - 1; x++) {
       const i = row + x, a = aiOf[i];
-      if (!a) continue;
+      if (!a || !edges[a - 1]) continue;
       if (aiOf[i + 1] !== a || aiOf[i + W] !== a || (x && aiOf[i - 1] !== a) || (y && aiOf[i - W] !== a)) {   // an edge tile: keep a fair sample of them
         const k = ++seen[a - 1], E = edges[a - 1];
         if (E.length < 250) E.push(i); else if (Math.random() < 250 / k) E[(Math.random() * 250) | 0] = i;
@@ -711,18 +714,24 @@ function scanAiBorders() {
         const b = aiOf[j];
         if (!b || b === a) continue;
         const k = pairKey(a - 1, b - 1);
-        let L = aiBorders.get(k);
-        if (!L) aiBorders.set(k, L = []);
+        let L = J.B.get(k);
+        if (!L) J.B.set(k, L = []);
         if (L.length < 800) L.push(i, j);
       }
     }
   }
+  if (J.y < H - 1) return false;
   // how far apart every two nations are, and the two edge tiles closest together
-  for (let a = 0; a < edges.length; a++) for (let b = a + 1; b < edges.length; b++) {
+  for (let left = all ? Infinity : 12; J.a < edges.length; J.a++, J.b = J.a + 1) for (; J.b < edges.length; J.b++) {
+    const { a, b } = J;
+    if (!edges[a].length || !edges[b].length) continue;
+    if (left-- <= 0) return false;
     let best = null;
     for (const p of edges[a]) { const px = p % W, py = (p / W) | 0; for (const q of edges[b]) { const d = (q % W - px) ** 2 + (((q / W) | 0) - py) ** 2; if (!best || d < best.d) best = { d, a: p, b: q }; } }
-    if (best) { best.d = Math.sqrt(best.d); aiGap.set(pairKey(a, b), best); }
+    best.d = Math.sqrt(best.d); J.G.set(pairKey(a, b), best);
   }
+  aiBorders = J.B; aiGap = J.G; borderJob = null;
+  return true;
 }
 // how far a nation's armies reach to fight another: over land nearby, across the sea with ships, anywhere with planes
 const aiReach = n => 40 + (n.R.has('sailing') ? 90 : 0) + (n.R.has('flight') ? 150 : 0);
@@ -829,13 +838,37 @@ function driftOpinions() {
   }
 }
 // nations decide on war, peace, alliances and trade with each other
+// (1.81) every pair of nations is still looked at once a round (every 6 s), but a few pairs a step instead of all at once:
+// 22 nations are 231 pairs, and doing them together made the game hitch. relJob: the pairs left in this round.
+let relJob = null;
 function aiRelations() {
   const live = game.nations.filter(n => n.alive && n.tiles && !n.human);   // a friend's realm makes its own choices
-  for (const A of live) for (const B of live) {
-    if (A.id >= B.id) continue;
+  const pairs = [];
+  for (const A of live) for (const B of live) if (A.id < B.id) pairs.push(A, B);
+  relJob = { pairs, k: 0, step: 2 * Math.max(1, Math.ceil(pairs.length / 2 / 80)) };
+  // allies share their science: research goes faster in an alliance (and faster still with a scholar in it)
+  for (const al of game.alliances) {
+    const ms = al.members.filter(m => m !== 'P').map(m => game.nations[m]).filter(n => n && n.alive);
+    const boost = 0.12 + (ms.some(n => n.pers.id === 'scholar') ? 0.08 : 0);
+    for (const n of ms) n.rpts += n.people * CFG.research.perPerson * CFG.research.aiMult * boost * 6;
+  }
+}
+function stepRelations(all) {
+  const J = relJob;
+  if (!J) return;
+  const ships = game.shipments.length;
+  for (let end = all ? J.pairs.length : Math.min(J.pairs.length, J.k + J.step); J.k < end; J.k += 2) {
+    const A = J.pairs[J.k], B = J.pairs[J.k + 1];
+    if (A.alive && A.tiles && B.alive && B.tiles) relatePair(A, B);
+    if (!all && game.shipments.length > ships) { J.k += 2; break; }   // a cargo sent off is enough for one step
+  }
+  if (J.k >= J.pairs.length) relJob = null;
+}
+function relatePair(A, B) {
+  {
     const op = getOp(A.id, B.id), war = atWar(A.id, B.id), touch = canReach(A, B) || canReach(B, A);
     const sa = A.units * unitStats(A.R).power, sb = B.units * unitStats(B.R).power;
-    if (A.dumb || B.dumb) { dumbPair(A, B, war, touch); continue; }   // (1.58) no opinions, alliances or trade with a dumb nation
+    if (A.dumb || B.dumb) { dumbPair(A, B, war, touch); return; }   // (1.58) no opinions, alliances or trade with a dumb nation
     if (!war && touch && !allied(A.id, B.id)) {
       // who might start it: the more aggressive, the more it dislikes the other, the stronger it is, the more boxed in
       for (const [X, Y, sx, sy] of [[A, B, sa, sb], [B, A, sb, sa]]) {
@@ -882,14 +915,8 @@ function aiRelations() {
     if (!war && op > 15 && Math.random() < 0.2 && A.stock && B.stock && !tradeBanned(A.id, B.id)) {   // (embargoes and protectorate terms: v90)
       const r = RESOURCES[(Math.random() * RESOURCES.length) | 0], give = A.stock[r] > B.stock[r] ? A : B, get = give === A ? B : A, n = Math.min(30, (give.stock[r] - get.stock[r]) / 3);
       if (n > 5 && r !== 'gold') { const pay = Math.min(Math.max(0, get.stock.gold || 0), n * mktPrice(r)); get.stock.gold -= pay; give.stock.gold = (give.stock.gold || 0) + pay; }   // (round 30: the buyer pays the market price in gold, as far as it can)
-      if (n > 5) { give.stock[r] -= n; if (n > 12 && game.shipments.length < 8) shipGoods({ side: give.id }, { side: get.id }, { [r]: n }, { maxExp: 60000 });   /* (a short search for the way: two nations' cargo is only a picture on the map; a long one could hold the game up for half a second) */ else get.stock[r] += n; addOp(A.id, B.id, 1.5); for (const [X, Y] of [[A, B], [B, A]]) (X.trades || (X.trades = {}))[Y.id] = ((X.trades || {})[Y.id] || 0) + 0.5; }
+      if (n > 5) { give.stock[r] -= n; if (n > 12 && game.shipments.length < 8) shipGoods({ side: give.id }, { side: get.id }, { [r]: n }, { maxExp: 20000 });   /* (1.81: 20,000, was 60,000) (a short search for the way: two nations' cargo is only a picture on the map; a long one could hold the game up for half a second) */ else get.stock[r] += n; addOp(A.id, B.id, 1.5); for (const [X, Y] of [[A, B], [B, A]]) (X.trades || (X.trades = {}))[Y.id] = ((X.trades || {})[Y.id] || 0) + 0.5; }
     }
-  }
-  // allies share their science: research goes faster in an alliance (and faster still with a scholar in it)
-  for (const al of game.alliances) {
-    const ms = al.members.filter(m => m !== 'P').map(m => game.nations[m]).filter(n => n && n.alive);
-    const boost = 0.12 + (ms.some(n => n.pers.id === 'scholar') ? 0.08 : 0);
-    for (const n of ms) n.rpts += n.people * CFG.research.perPerson * CFG.research.aiMult * boost * 6;
   }
 }
 // (1.58) a dumb nation and another nation: it starts a fight now and then (the other may, by its own nature, if real);
@@ -1078,13 +1105,16 @@ function aiOffers() {
 function stepNationsWorld(dt) {
   if (mpGuest()) return;                           // the host's game makes the nations' decisions
   borderTimer += dt; dipTimer += dt; offerTimer += dt;
-  if (borderTimer > 15) { borderTimer = 0; scanAiBorders(); }
+  if (borderTimer > 15) { borderTimer = 0; borderJob = null; if (!aiBorders.size && !aiGap.size) scanAiBorders(); else borderJob = null, scanAiBorders(false); }
+  else if (borderJob) scanAiBorders(false);
   if (dipTimer > 6) {
     dipTimer = 0;
     driftOpinions();
+    stepRelations(true);                           // (a round cut short, as after a very long step, is finished first)
     aiRelations();
     aiBattles();
     for (const n of game.nations) if (n.alive && n.tiles && !n.human) aiOverseas(n);
   }
+  stepRelations();
   if (offerTimer > 100 + Math.random() * 60) { offerTimer = 0; if (game.started && !game.over) aiOffers(); }   // now and then, not all the time
 }

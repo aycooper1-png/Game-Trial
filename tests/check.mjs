@@ -14,6 +14,7 @@ import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import os from 'os';
+import { createHash } from 'crypto';
 import { execSync, spawnSync, spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 
@@ -62,6 +63,20 @@ say('game.js is loaded last (it starts the game)', parts.length && parts[parts.l
 const onDisk = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f);
 const missing = onDisk.filter(f => !parts.some(s => s.file === f));
 say('every file in js/ is loaded by index.html', !missing.length, missing.join(', ') || undefined);
+
+// (1.81) players get the packed copies in play/, not js/: a change that was never packed passes every other check and
+// reaches nobody. play/sources.json (written by tools/pack.mjs) says what the packs were made from.
+{ let made = {}; try { made = JSON.parse(fs.readFileSync(path.join(ROOT, 'play', 'sources.json'), 'utf8')); } catch (e) { /* none: everything is stale */ }
+  const stale = onDisk.filter(f => made[f] !== createHash('sha1').update(fs.readFileSync(path.join(ROOT, f))).digest('hex').slice(0, 12));
+  say('what players download (play/) is packed from this code', !stale.length, stale.length ? 'run: node tools/pack.mjs   (changed since: ' + stale.join(', ') + ')' : undefined); }
+// every part shares one scope: a name declared twice stops a whole part from loading, or quietly replaces a function
+{ const seen = {}, twice = [];
+  for (const s of parts) for (const m of fs.readFileSync(path.join(ROOT, s.file), 'utf8').matchAll(/^(?:async )?(?:function\*?|const|let|class) ([A-Za-z_$][\w$]*)/gm)) { if (seen[m[1]]) twice.push(`${m[1]} (${seen[m[1]]}, ${s.file})`); seen[m[1]] = s.file; }
+  say('no name is declared twice', !twice.length, twice.join(', ') || undefined); }
+// the version players see is the same in the update log, the notes and the README
+{ const ver = (fs.readFileSync(path.join(ROOT, 'js/43-updates.js'), 'utf8').match(/\n  \['([\d.]+)', '[^']*', [\s\S]*?, (\d+)\]/) || []);
+  const off = ['CLAUDE.md', 'README.md'].filter(f => !fs.readFileSync(path.join(ROOT, f), 'utf8').includes(`Current version: **${ver[1]}** (build v${ver[2]})`));
+  say('the notes name the current version', !off.length && ver[2] === [...vs][0], off.length ? `write "Current version: **${ver[1]}** (build v${ver[2]})" in ${off.join(' and ')}` : undefined); }
 
 // the generated code index matches the code (tools/code-index.mjs)
 { const r = spawnSync(process.execPath, [path.join(ROOT, 'tools', 'code-index.mjs'), '--check'], { encoding: 'utf8' });

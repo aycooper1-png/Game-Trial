@@ -105,10 +105,20 @@ function carRideRoute(v, x, y, walk) {
   return { pts, spd, ride, len: bt };
 }
 function carGo(v, x, y, act) {
+  const x0 = x, y0 = y;
   const ti = tileAt(x, y);
   if (building[ti] && buildingAt(ti) && buildingAt(ti).type !== 'settlement') { const p = roadStop(ti); if (p) [x, y] = p; }   // pull up on the road beside it
-  let r = findRoute(v.x, v.y, x, y, carProf(v));
-  const byTrain = carRideRoute(v, x, y, r);
+  let r, byTrain;
+  LWAY.on = game.cars.length < 1500;               // (1.81) in a fleet of thousands someone always needs a long way: there they search on the spot, as before (measured: waiting in turn lost 5% of the deliveries)
+  try { r = findRoute(v.x, v.y, x, y, carProf(v)); byTrain = carRideRoute(v, x, y, r); }
+  catch (e) {                                      // (1.81) its way is still being searched: it stands, and asks again (stepCars)
+    if (e !== WAY_PENDING) throw e;
+    if (LWAY.job && LWAY.job.v == null) LWAY.job.v = v.id;
+    if (!v.way) v.waySince = game.time;
+    v.way = [x0, y0]; Object.assign(v, { pts: null, done: false, act, idle: 0 });
+    return true;
+  } finally { LWAY.on = false; }
+  v.way = null;
   if (byTrain) r = byTrain;
   v.ride = byTrain ? byTrain.ride : null;
   if (r.wet) {                                     // over water with no bridge: it can't go. Its load goes back to the stock
@@ -654,12 +664,17 @@ function stepCars(dt) {
   // rounds unless a producer has called. A null entry means no work is due.
   let regularRound = false;
   const free = new Map();
-  const searching = [];
+  const searching = [], asked = [];
   const old = porterOld();                         // 1.54.3: before Radio, each hauler picks its own job (the old way)
   for (const v of game.cars) {
     const C = liveCountry(v.country);
     if (!C) { v.gone = true; continue; }
     if (v.wait > 0) { v.wait -= dt; v.moving = false; continue; }   // loading, unloading or being refitted: standing still
+    if (v.way) {                                    // (1.81) waiting for its way to be worked out
+      v.moving = false;
+      if (!v.job) v.way = null;                    // its job is gone: free again
+      else { asked.push(v); continue; }
+    }
     if (carHalt(v)) { v.moving = false; continue; }   // a solar storm has stopped it (self-driving, electric), or its territory's haulers are on strike
     // fuel: a truck in a domain with no oil works as a carriage until it calls in where there's oil
     const T = FLEET.car.tiers[v.tier];
@@ -710,6 +725,21 @@ function stepCars(dt) {
       v.idle = 0;
       carNextJob(v, C, round);
     }
+  }
+  // (1.81) haulers whose long way is being searched: the search goes on for what is left of the thinking time. One search at
+  // a time; when it is done its hauler sets off, and the one that has waited longest asks next
+  if (asked.length) {
+    const end = performance.now() + Math.max(3, CAR_THINK_MS - thinkMs);
+    asked.sort((p, q) => p.waySince - q.waySince);
+    do {
+      const J = LWAY.job;
+      if (J && J.w !== WORLD) { if (performance.now() - J.at < 15000) break; LWAY.job = null; continue; }
+      const v = J ? asked.find(q => q.way && q.id === J.v) : asked.find(q => q.way);
+      if (!v) { if (!J) break; LWAY.job = null; continue; }      // nobody wants it any more
+      if (J && !waySlice(end - performance.now())) break;
+      carGo(v, v.way[0], v.way[1], v.act);
+      if (J && LWAY.job === J) LWAY.job = null;                   // the walls or roads changed meanwhile: it asks again
+    } while (performance.now() < end);
   }
   for (const [cid, list] of free) if (!list || !list.length) free.delete(cid);
   if (free.size) dispatchAll(free, regularRound ? CAR_THINK_MS : shortBudget);

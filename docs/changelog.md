@@ -4,6 +4,17 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.81 · Smoother and clearer (v153, 2026-12-22)
+
+- **Big games hitch less.** The nations' reviews of each other, the border scan, the look for cut-off pockets, road planning and
+  haulers' long searches are spread out instead of done all at once. A hauler with a very long way round may stand for a moment first.
+- **The top bar** updates once a second. On a phone, big stocks are short (83.6k), goods on their way show beside the rate (⇢) and
+  nothing is cut off.
+- **The map reads better:** names stay whole on the screen and never lie on each other, overlapping troop badges become one with the
+  total, "killed" labels add up, and notices leave ⌂, ☰ and ⏸ free. After many updates the notice says how many, not every number.
+- **First goals:** the third camp brings 100 gold and opens research. The other four still open every building.
+- **The university** is a goal of its own, with a celebration when it opens.
+
 ## 1.80 · A secret invitation (v152, 2026-12-22)
 
 Tap the red question in an active university to visit Pirate World in another tab. Nothing downloads from Pirate World until you choose to go.

@@ -1,8 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-**1.80** adds a red invitation inside a working university. It opens Pirate World in a separate tab.
-
-**1.79.2** includes eight-player Rivals, separate AI strength and aggression, flight practice and faster pickup calls. See [release notes and checks](docs/1.79.md).
+Current version: **1.81** (build v153)
 
 **The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name
 Game Trial.
@@ -28,7 +26,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-21 (game version **1.78**, build v147).
+stand. It was checked against the code on 2026-12-22.
 
 **Every link**
 
@@ -65,7 +63,14 @@ stand. It was checked against the code on 2026-12-21 (game version **1.78**, bui
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-21, 1.78 / build v147)**
+**Where things stand (2026-12-22, 1.81 / build v153)**
+
+- **1.81** Smoother big games (the nations' reviews, border scans, pocket checks and long hauler searches are spread over many
+  steps), the top bar once a second, labels and notices that fit a phone, research from the third camp, a university goal,
+  a check that what players download is up to date. **Next: 1.82**, already decided (`docs/decisions.md`, "The review of
+  2026-12-22"): goals for each age, science and diplomacy victories, a world council, kings, the realm's chronicle.
+- **1.80** adds a red invitation inside a working university. It opens Pirate World in a separate tab.
+- **1.79 to 1.79.3** eight-player Rivals, separate AI strength and aggression, flight practice, faster pickup calls (`docs/1.79.md`).
 
 - **1.78** A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives.
 - **1.77.1** redraws the alien close-ups to match the species guide and improves lighting in the space and royal scenes.

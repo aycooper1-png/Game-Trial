@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.81', '2026-12-22', 'Big realms run smoother, the map is easier to read on a phone, three camps bring gold and research, and the university gets the party it deserves!', 153],
   ['1.80', '2026-12-22', 'An open university has a secret invitation for curious explorers!', 152],
   ['1.79.3', '2026-12-22', 'Each farm, fishery or mining upgrade triples the room for goods waiting for porters!', 151],
   ['1.79.2', '2026-12-22', 'Busy fleets spend less time looking for work when a harvest comes in!', 150],
@@ -204,6 +205,6 @@ function updateNotice() {
   if (si <= latest) return;                        // nothing new but tweaks (or nothing at all)
   try { localStorage.setItem(SEEN_KEY, GAME_VERSION); } catch (e) { /* private browsing: it may come again */ }
   const missed = UPDATES.slice(0, si).map(u => u[0]).reverse();
-  const nums = missed.length === 1 ? '' : `Updates ${missed.slice(0, -1).join(', ')} and ${missed[missed.length - 1]} came while you were away. The latest: `;
+  const nums = missed.length === 1 ? '' : missed.length > 4 ? `${missed.length - 1} other updates came while you were away. The latest: ` : `Updates ${missed.slice(0, -1).join(', ')} and ${missed[missed.length - 1]} came while you were away. The latest: `;
   notify(`📜 Updated to version ${GAME_VERSION}`, `${nums}${UPDATES[latest][2]}`, [{ label: 'Update log', act: showUpdateLog }, { label: 'OK', act: () => {} }]);
 }

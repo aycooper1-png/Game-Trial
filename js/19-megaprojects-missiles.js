@@ -143,7 +143,6 @@ function stepDyson(dt) { stepMega('dyson', dt); stepMega('warp', dt); stepWarpUs
 const dysonPower = () => (dysonStage() === 'done' ? 1 : dysonStage() === 'building' ? megaFrac('dyson') * 0.5 : dysonStage() === 'down' ? megaFrac('dyson') : 0);   // half power while it's built; less and less while it comes down
 function buildDysonRocket(b) { return startMega('dyson', b); }
 function launchDyson() { /* the swarm needs no launch any more: it is built in place */ }
-function buildWarp(b) { return startMega('warp', b); }
 // where a supply run is, in home's coordinates
 function megaRunPos(k, lead = 0) {
   const M = megaOf(k), R = M.run, u = clamp((R.t + lead) / R.T, 0, 1), e = u * u * (3 - 2 * u);

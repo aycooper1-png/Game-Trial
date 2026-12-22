@@ -250,8 +250,7 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 
 ## Grok's review R01, still open (1.66.1)
 - R01-P5 (recounting settlements' land after every change of hands during wars), R01-P6 (the old per-hauler job search
-  before Radio scans every settlement; a grid must keep the same tie order), R01-P7 (5 old screenshots at the top of the
-  repository, about 2 MB, used only by two old tests: the owner was asked before anything is deleted).
+  before Radio scans every settlement; a grid must keep the same tie order).
 - R01-P1: long searches round water are still about a third of the step time in the friend's 4,000-hauler game; the
   backwards-search idea was measured and dropped (see decisions, "Grok's reviews").
 
@@ -312,3 +311,9 @@ needs WebRTC. No adversarial or long late-game mobile load test. Optional Co-op 
 ## 1.76 · Device check
 
 Confirm the title-to-intro switch on physical iOS Safari, including a difficulty change that reloads the page.
+
+## 1.81 · Smoother and clearer (2026-12-22)
+
+Measured in desktop Chrome on saved games (steps over 50 ms in a minute: 34 to 8 and 36 to 15 on two of them); a real iPhone was not
+available. Left: `markNet` after a new road, `recomputeBuildings` in big wars, and searches in fleets of 1,500 or more haulers. A cargo between
+two far nations may be drawn going straight over land or sea.

@@ -174,8 +174,33 @@ function warnMark(el, on) {
   if (on && !m) { m = document.createElement('span'); m.className = 'warn-mark'; m.textContent = '!'; el.appendChild(m); typeof tip === 'function' && tip('warn'); }
   else if (!on && m) m.remove();
 }
-function updateHud() {
+// (1.81, owner: "it should update no more than once a second") the top bar, the people panel and the Build button are
+// redrawn once a second at most. What answers your finger or a rocket in flight (steering, an open card or menu, the
+// placing bar, the hover text) still follows at once. timed: the game's own call, ten times a second; without it (a
+// test, a window that just closed) everything is redrawn now.
+let hudBarAt = -1e9;
+function hudLive() {
+  $('cmd-label').textContent = game.aiming || bombing ? 'Strike' : game.mode === 'build' ? 'Back' : game.cmd === 'expedition' ? 'Expedition' : '';   // (1.55: no modes to name)
+  if (cmdOpen) updateCmdMenu();
+  if (game.ghost) updateConfirm();
+  if (!game.driving && !game.flying) for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) if (TOUCH) keys.delete(k);
+  updateHover();
+}
+// numbers short enough for a phone's bar: 83,574 → 83.6k (the whole number is on the resource's own card)
+const fmtBar = n => (innerWidth <= 760 && n >= 10000 ? (n >= 1e6 ? fmtNum(n) : (n / 1000).toFixed(n >= 100000 ? 0 : 1) + 'k') : fmtNum(n));
+// nothing in the bar is ever cut off: a text too long for its box is set a little smaller (measured only when its length changes)
+function fitBar() {
+  const L = [];
+  for (const el of document.querySelectorAll('#topbar .val, #season, #people-lbl, #val-units')) {
+    const k = el.textContent.length + ':' + innerWidth + ':' + (el.parentElement ? el.parentElement.clientWidth : 0);
+    if (el._fit !== k) { el._fit = k; el.style.fontSize = ''; L.push(el); }
+  }
+  const W0 = L.map(el => { const p = el.id === 'season' ? el.parentElement : el; return [el, p.clientWidth, el.scrollWidth + (el.id === 'season' ? 6 : 0), parseFloat(getComputedStyle(el).fontSize)]; });
+  for (const [el, room, need, fs] of W0) if (room > 0 && need > room + 1) el.style.fontSize = Math.max(fs * 0.62, fs * room / need - 0.2).toFixed(1) + 'px';
+}
+function updateHud(timed) {
   battleHud();
+  uniGoal();                                       // (1.81) the university goal's box
   ttTick();                                        // the open tech tree's progress (v88)
   colonyHint();
   $('dpad').classList.toggle('show', !!(game.driving || game.flying) && TOUCH);
@@ -187,6 +212,8 @@ function updateHud() {
   document.body.classList.toggle('sheet-open', TOUCH && (buildOpen || cmdOpen || $('bcard').classList.contains('show')));
   const C = activeCountry();
   if (!C) { $('val-view').textContent = WORLD ? WORLDS[WORLD].short + (game.colonyPick ? ' · pick a landing site' : '') : $('val-view').textContent; return; }   // game over, or a world you haven't landed on
+  if (timed === true && performance.now() - hudBarAt < 1000) return hudLive();
+  hudBarAt = performance.now();
   const live = game.countries.filter(c => c.alive);
   $('topbar').classList.toggle('multi', live.length > 1);
   $('val-country').textContent = C.full;
@@ -222,11 +249,14 @@ function updateHud() {
     if (!$('val-' + r) || !$('rate-' + r)) continue;
     if (r === 'water' && wet) { $('val-water').innerHTML = '-- --<div class="store"></div>'; $('rate-water').textContent = ''; continue; }   // liquid water here (owner)
     const f = game.debug ? 1 : clamp(tot[r] / cap[r], 0, 1);
-    $('val-' + r).innerHTML = (game.debug ? '∞' : fmtNum(tot[r]) + `<span class="capn"> / ${fmtCap(cap[r])}</span>`) +
-      (inc[r] >= 1 ? `<span class="incoming" title="on its way between your domains">+${fmtNum(inc[r])}</span>` : '') +
+    $('val-' + r).innerHTML = (game.debug ? '∞' : fmtBar(tot[r]) + `<span class="capn"> / ${fmtCap(cap[r])}</span>`) +
       (here ? `<div class="terrn" title="${here.full}'s own stock">${here.short}: ${game.debug ? '∞' : fmtNum(Math.max(0, here.res[r]))}</div>` : '') +
       `<div class="store"><div style="width:${(f * 100).toFixed(0)}%;background:${f >= 0.999 ? '#f2c14e' : { wood: '#56963f', stone: '#9aa1a8', iron: '#bd7b56', oil: '#59616b', wheat: '#e0bc4e', uranium: '#7ee05a', gold: '#f2c14e', water: '#3a9be0' }[r]}"></div></div>`;
     const el = $('rate-' + r), v = rate[r];
+    // what is on its way between your territories sits beside the rate, so it never pushes the stock out of its box (1.81)
+    let on = el.nextElementSibling;
+    if (!on) { on = document.createElement('span'); on.className = 'incoming'; on.title = 'on its way between your territories'; el.after(on); }
+    on.textContent = inc[r] >= 1 ? '⇢' + fmtBar(inc[r]) : '';
     el.textContent = `${v < 0 ? '' : '+'}${v.toFixed(Math.abs(v) < 1 && v !== 0 ? 2 : 1)}/s`;
     el.classList.toggle('zero', Math.abs(v) < 0.05);
     el.classList.toggle('neg', v < -0.05);
@@ -264,7 +294,7 @@ function updateHud() {
   $('people-lbl').textContent = live.length > 1 ? `PEOPLE · ${C.short.toUpperCase()} · EMPIRE ${fmtNum(game.population)}` : 'PEOPLE';
   $('val-people').textContent = `${fmtNum(C.people)} / ${fmtNum(C.cap)}`;
   const du = unitsIn(C), tu = totalUnits();
-  $('val-units').textContent = tu >= 1 || isUnlocked('base') ? `⚔ ${fmtNum(du)} ${unitStats().type.name}${live.length > 1 && tu - du >= 1 ? ` · ${fmtNum(tu)} in all` : ''}` : '';
+  $('val-units').textContent = tu >= 1 || isUnlocked('base') ? `⚔ ${fmtNum(du)} ${innerWidth <= 760 && live.length > 1 ? 'here' : unitStats().type.name}${live.length > 1 && tu - du >= 1 ? ` · ${fmtNum(tu)} in all` : ''}` : '';
   const full = C.cap > 0 && C.people >= C.cap - 0.5 && C.growth <= 0.01;
   if (!full) C.fullAt = null; else if (C.fullAt == null) C.fullAt = game.time;
   warnMark($('people'), !game.debug && ((full && game.time - C.fullAt > 60) || C.growth < -0.05));   // no room to grow for a minute (or shrinking)
@@ -288,18 +318,15 @@ function updateHud() {
     uniWarn = !game.debug && [...UNI_GATE].some(id => !RSb.done.has(id) && TECH[id].req.every(q => RSb.done.has(q))) && !anyUni();
   }
   warnMark($('btn-build'), uniWarn && labUiOK('research'));
-  $('cmd-label').textContent = game.aiming || bombing ? 'Strike' : game.mode === 'build' ? 'Back' : game.cmd === 'expedition' ? 'Expedition' : '';   // (1.55: no modes to name)
   const avail = garrisons().reduce((a, b) => a + Math.floor(b.units || 0), 0);
   $('send-n').textContent = `= ${fmtNum(sendFrom(C))} people · ${fmtNum(Math.floor(avail * game.sendPct / 100))} troops`;
   $('troop-n').textContent = `= ${Math.floor(avail * game.troopPct / 100)} troops`;
   if (buildOpen) { $('research-box').innerHTML = researchHtml(); }
-  if (cmdOpen) updateCmdMenu();
+  fitBar();
   placeMapNav();                                   // (1.55: the corner buttons sit just under the top bar)
-  if (game.ghost) updateConfirm();
-  if (!game.driving && !game.flying) for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright']) if (TOUCH) keys.delete(k);
   document.body.style.setProperty('--bottom-h', $('bottom').offsetHeight + 'px');
   document.body.style.setProperty('--top-h', $('topbar').offsetHeight + 'px');
-  updateHover();
+  hudLive();
 }
 
 function updateHover() {

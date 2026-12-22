@@ -153,7 +153,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   (where a collector harvests: the square, else `CFG.collectorReach`), `eachInOffs(i, o, fn)` (js/09). Used in `sowFields`
   (a mega farm that already has fields adds the rest of its square to `b.toSow`, from `afterBuilt` when `def.sq`),
   `recomputeHarvest` (per building offsets; a mega farm's own fields count as distance 0, so it always works them),
-  `harvestGain`, `claimedTile`, `harvestWhy`, `drawHarvestPreview`, and the placing border `reachSquare` (js/18; js/31).
+  `claimedTile`, `harvestWhy`, `drawHarvestPreview`, and the placing border `reachSquare` (js/18; js/31).
   In `UPFAM.farm`, `WORKER`, the economy lab. Computer nations build no farms.
 - **Space gear:** (v103: `sp_handcart`, `sp_carriage`, `sp_caravan`, `sp_truck`, `sp_etruck` are drawings of their own; `sp_porter` and
   `sp_horse` are still the ground drawing plus `helmet()`, the horse's placed for the v103 horse) `airless()`, `v.space`, sprites `sp_porter`, `sp_handcart`, `sp_horse`, `sp_carriage`, `sp_caravan`,
@@ -1268,6 +1268,24 @@ server of your own, see `tests/r17mp.mjs`).
 - In 09, recomputeBuildings caches plants and recyclers by territory. In 40, connectCoolant picks the nearest recycler off Earth within 15 tiles centre to centre. Part 18 draws the cached paths. Wet coasts supply cooling directly. Part 10 orders porter deliveries for wet inland tanks. Part 16 saves fractional tank levels.
 - Part 16 calls prepareCooling before dispatch and spendCoolant after fuel allocation. Dry colonies protect ten seconds of drinking water, then fill connected demand first. Ten seconds of coolant supports full output. Use scales with dispatch above the dry baseline. During shortages allocateWaterPower prioritises water equipment via c.waterSat.
 - waterRecovery supplies the highest known milestone to waterUse and stationWater. Both station orders and consumption use that rate.
+
+## 1.81: work spread over steps, labels that fit, later goals
+- **Nations' round:** `aiRelations` only lists the pairs (`relJob`); `stepRelations` handles about 1/80 of them a step (`relatePair`), at most
+  one new cargo a step. `scanAiBorders(false)` carries a scan on (`borderJob`) and swaps `aiBorders` / `aiGap` in when whole; with no
+  argument it finishes at once (tests, first scan).
+- **Pockets:** `pocketJob` = a whole-map look under way (N / 24 tiles a step); a direct `pocketStep(0)` or `pocketStep(5)` does it whole.
+- **Roads:** `buildRoads` stops after about 12 ms (`late`) and goes on a second later.
+- **Long hauler searches:** `carGo` sets `LWAY.on`; `landWay` then does at most `LWAY.short` tiles at once, else starts `wayStart` and
+  throws `WAY_PENDING`; `carGo` catches it (`v.way` = where to, `v.waySince`), and `stepCars` carries the one search on (`waySlice`)
+  and lets the hauler ask again. Same search, same way. Off with `CAR_THINK_MS >= 1e6` (the comparison tests) and in fleets of 1,500+.
+- **The top bar:** `updateHud(true)` (the frame loop) redraws at most once a second (`hudBarAt`); `hudLive` is what must follow at once.
+  `fmtBar` short numbers on phones, `fitBar` sets a text smaller when its box is too narrow.
+- **Labels:** `drawCountryLabels` places names through `place` (kept in `nameBoxes`); `badgeGroups` merges garrison and army badges;
+  `floatText` adds up "N killed". `pill` sets `textAlign` itself.
+- **js/54-goals.js:** `cheer({icon,title,text,secs})` (a banner with `confetti`), `uniGoal` (the university's box). Kept in `game.more`
+  (saved whole; `game.more.uni`). `objHalf` (js/47) is the third camp.
+- **Publishing:** `tools/pack.mjs` writes `play/sources.json`; `tests/check.mjs` compares it with `js/`, looks for names declared twice and
+  for the "Current version" lines.
 
 ## 1.73 additions
 - js/48-yossi.js loads before game.js. buildingList groups owned tiles on generated worlds on demand. visitFound rechecks ownership. markFound draws the ring. townWalker lazily caches poses per era, outfit and direction for townLife.

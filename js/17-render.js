@@ -194,7 +194,9 @@ function pill(x, y, text, { bg = 'rgba(20,26,37,0.9)', fg = '#eef2f8', border = 
   if (border) { ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke(); }
   if (dot) { ctx.beginPath(); ctx.arc(left + 12, y, 4, 0, Math.PI * 2); ctx.fillStyle = dot; ctx.fill(); }
   ctx.fillStyle = fg; ctx.textBaseline = 'middle';
+  const ta = ctx.textAlign; ctx.textAlign = 'left';   // (1.81) whoever drew last may have left it centred: the icon then covered the first digit
   ctx.fillText(text, left + (dot ? 21 : 10), y + 0.5);
+  ctx.textAlign = ta;
   return w;
 }
 
@@ -203,41 +205,6 @@ const STAR_TILE = 1024;
 const starCanvas = document.createElement('canvas');
 let starPattern = null;
 function makeStars() {
-  const S = STAR_TILE;
-  starCanvas.width = starCanvas.height = S;
-  const g = starCanvas.getContext('2d');
-  g.fillStyle = '#04050b'; g.fillRect(0, 0, S, S);
-  const r = mulberry32(SEED + 999);
-  // faint nebulae (each drawn 9 times so the tile repeats seamlessly)
-  const tints = ['96,64,170', '40,96,180', '150,56,128', '30,120,150'];
-  for (let k = 0; k < 6; k++) {
-    const x = r() * S, y = r() * S, rad = 140 + r() * 260, tint = tints[k % tints.length], a = 0.07 + r() * 0.08;
-    for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) {
-      const gr = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, rad);
-      gr.addColorStop(0, `rgba(${tint},${a})`); gr.addColorStop(1, `rgba(${tint},0)`);
-      g.fillStyle = gr; g.fillRect(x + ox - rad, y + oy - rad, rad * 2, rad * 2);
-    }
-  }
-  // stars: mostly tiny and dim, a few bright ones with a halo
-  for (let k = 0; k < 1300; k++) {
-    const x = (r() * S) | 0, y = (r() * S) | 0, b = r();
-    const warm = r() < 0.15;
-    g.fillStyle = warm ? `rgba(255,226,190,${0.3 + b * 0.7})` : `rgba(215,228,255,${0.2 + b * 0.8})`;
-    const sz = b > 0.96 ? 2 : 1;
-    g.fillRect(x, y, sz, sz);
-    if (b > 0.985) {
-      const gr = g.createRadialGradient(x + 1, y + 1, 0, x + 1, y + 1, 6);
-      gr.addColorStop(0, 'rgba(220,232,255,0.45)'); gr.addColorStop(1, 'rgba(220,232,255,0)');
-      g.fillStyle = gr; g.fillRect(x - 6, y - 6, 14, 14);
-    }
-  }
-  starPattern = ctx.createPattern(starCanvas, 'repeat');
-}
-
-function drawSpace(z) {
-  // stars drift slowly as you pan (parallax), so they feel far away.
-  // Locked onto the moon, they hold still: you're standing in the moon's frame,
-  // so only your own panning around it moves them.
   const S = STAR_TILE;
   starCanvas.width = starCanvas.height = S;
   const g = starCanvas.getContext('2d');
@@ -452,10 +419,6 @@ function sunPos() {
   const a = SUN.phase + (game.time / SUN.year) * Math.PI * 2;
   return [DISK.cx - Math.cos(a) * SUN.dist, DISK.cy - Math.sin(a) * SUN.dist, a];
 }
-function overSun(wx, wy) {
-  const [sx, sy] = sunPos();
-  return Math.hypot(wx - sx, wy - sy) < Math.max(SUN.r, 24 / cam.zoom);
-}
 
 // ---------- Vulcan: a lava hellscape between the sun and your world ----------
 const VULCAN = {
@@ -590,10 +553,6 @@ function vulcanPos() {
   const [sx, sy] = sunPos();
   const b = VULCAN.phase + (game.time / VULCAN.year) * Math.PI * 2;
   return [sx + Math.cos(b) * VULCAN.orbit, sy + Math.sin(b) * VULCAN.orbit, (game.time / VULCAN.spinPeriod) * Math.PI * 2];
-}
-function overVulcan(wx, wy) {
-  const [vx, vy] = vulcanPos();
-  return Math.hypot(wx - vx, wy - vy) < Math.max(VULCAN.r, 24 / cam.zoom);
 }
 function vulcanBiomeAt(wx, wy) {
   const [vx, vy, spin] = vulcanPos();
@@ -754,11 +713,6 @@ function drawDiskLabel(z) {
   pill(dx, dy + Math.max(DISK.R * z, 4) + 18, 'Your world', { fg: '#cfe0ff', size: 12 });
 }
 
-function overMoon(wx, wy) {
-  const [mx, my] = moonPos();
-  // at least ~24 px to aim at, so the tiny dot is still easy to click from far out
-  return Math.hypot(wx - mx, wy - my) < Math.max(MOON.r, 24 / cam.zoom);
-}
 
 // ---------- machines at work: rigs (and ice drills) hammer away, as in the original ----------
 const DRILL_ANIM = {

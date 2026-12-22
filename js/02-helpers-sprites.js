@@ -703,17 +703,6 @@ SHAPES.farm4 = SHAPES.farm3 + `<path d="M-12.5 7.3 H12.5" stroke="#5aa043" strok
 // The map draws from RAS: stamping a bitmap is many times faster than drawing an SVG image, which the
 // browser re-renders from its shapes on every draw, and a forest is thousands of draws a frame.
 // pixel art: rows of characters, one per pixel, coloured by the palette ('.' is see-through), centred in the 30x30 box
-function pix(rows, pal, scale) {
-  const h = rows.length, w = Math.max(...rows.map(r => r.length)), k = scale || Math.min(28 / w, 28 / h);
-  let out = `<g shape-rendering="crispEdges">`;
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      const c = pal[row[x]];
-      if (c) out += `<rect x="${(-w * k / 2 + x * k).toFixed(2)}" y="${(-h * k / 2 + y * k).toFixed(2)}" width="${(k + 0.05).toFixed(2)}" height="${(k + 0.05).toFixed(2)}" fill="${c}"/>`;
-    }
-  });
-  return out + '</g>';
-}
 const K = '#141018';
 Object.assign(SHAPES, {
   // troops: the helmet changes with your army's tech

@@ -566,12 +566,19 @@ function pocketNote(i) {
 // map once more and treats the two sides as still at war (sides: 0 = you, k = nation k - 1)
 let pocketPairs = [];
 function pocketPeace(a, b) { pocketPairs.push(a < b ? a + ':' + b : b + ':' + a); pocketAll = true; }
-function pocketStep(dt) {
-  if ((pocketT += dt) < POCKET.every) return;
-  pocketT = 0;
+let pocketJob = null;                              // (1.81) a look over the whole map under way: { pairs, i (the next tile), stamp }
+function pocketStep(dt, whole = dt === 0 || dt >= POCKET.every) {
+  if (pocketJob && WORLD !== 0) return;
+  if (!pocketJob) {
+    if ((pocketT += dt) < POCKET.every) return;
+    pocketT = 0;
+  }
   if (WORLD !== 0) return;
-  const recent = pocketRecent; pocketRecent = [];
-  const pairs = new Set(pocketPairs); pocketPairs = [];
+  // (1.81) the look over the whole map (after a war begins or ends) goes on over about a second, a strip of the map a step,
+  // instead of stopping everything for a moment; the same pockets are found by the same rules
+  const J = pocketJob, recent = J ? [] : pocketRecent, pairs = J ? J.pairs : new Set(pocketPairs);
+  if (!J) { pocketRecent = []; pocketPairs = []; }
+  pocketJob = null;
   if (mpGuest()) return;                           // the host's game decides the land (co-op); the friend's follows
   if (!MODE().war && !pairs.size && !game.nations.some(n => n.alive && n.hostile)) return;   // (1.65.2: on Peaceful, a war you started)
   const nn = game.nations.length, warring = new Uint8Array(nn + 1);   // 0 = you, k = nation k - 1
@@ -583,10 +590,10 @@ function pocketStep(dt) {
   const foes = (a, b) => a !== b && !human(a) && !human(b) && (pairs.has(a < b ? a + ':' + b : b + ':' + a) || (a === 0 ? !!game.nations[b - 1].hostile : b === 0 ? !!game.nations[a - 1].hostile : atWar(a - 1, b - 1)));
   if (!pocketSeen || pocketSeen.length !== N) { pocketSeen = new Uint32Array(N); pocketQ = new Int32Array(N); pocketSeen2 = new Uint32Array(N); pocketQ2 = new Int32Array(N); }
   const seen2 = pocketSeen2, C2 = pocketQ2;
-  const seen = pocketSeen, Q = pocketQ, stamp = (pocketScan += 2), most = POCKET.most;
-  const all = pocketAll; pocketAll = false;
+  const seen = pocketSeen, Q = pocketQ, stamp = J ? J.stamp : (pocketScan += 2), most = POCKET.most;
+  const all = !!J || pocketAll; if (!J) pocketAll = false;
   const found = [];
-  // one piece of a side's land from tile i0: its tiles (all of them on the whole-map look; at most most + 1 otherwise),
+  // one piece of a side's land from tile i0: its tiles (at most most + 1),
   // whether a protected building is on it, and the one side all round it (-1: more than one, or free land)
   const look = i0 => {
     const s0 = owner[i0] ? 0 : aiOf[i0] ? aiOf[i0] : -1;
@@ -597,7 +604,7 @@ function pocketStep(dt) {
     // A later seed touching an aborted search belongs to the same oversized component.
     const tooBig = () => { for (let k = 0; k < tail; k++) seen[Q[k]] = stamp + 1; };
     while (head < tail) {
-      if (!all && tail > most) return tooBig();             // too big to be a pocket
+      if (tail > most) return tooBig();             // too big to be a pocket
       const i = Q[head++], x = i % W;
       if (!built && pocketProtected.has(building[i])) built = true;
       for (let d = 0; d < 4; d++) {                // (written out: on the whole-map look this runs over most of the map)
@@ -644,7 +651,11 @@ function pocketStep(dt) {
     for (const k in by) { found.push({ from: +k, to: R, tiles: by[k] }); any = true; }
     return any;
   };
-  if (all) { for (let i = 0; i < N; i++) look(i); }
+  if (all) {
+    const i0 = J ? J.i : 0, i1 = whole || CAR_THINK_MS >= 1e6 ? N : Math.min(N, i0 + Math.ceil(N / 24));
+    for (let i = i0; i < i1; i++) look(i);
+    if (i1 < N) pocketJob = { pairs, i: i1, stamp };
+  }
   else for (const c of recent) { const x = c % W, y = (c / W) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (inb(x + dx, y + dy)) look(idx(x + dx, y + dy)); }
   if (!found.length) return;
   // Revisit only defended pockets on the next pass, even if no border changes as troops leave.
@@ -870,7 +881,14 @@ function blastFlush() {
   const killed = Math.round(L[0].before - everyone()) + L.reduce((a, q) => a + q.lost, 0), q = L[L.length - 1];
   if (killed > 0) floatText(q.x, q.y - q.R - 3, `${killed} killed`, '#ff7a6b');
 }
-function floatText(x, y, text, color) { game.floats.push({ x, y, text, color, t: 0 }); }
+function floatText(x, y, text, color) {
+  const m = /^(\d+) killed$/.exec(text);              // (1.81) "N killed" rising where another still shows: one label with the total
+  if (m) for (const f of game.floats) {
+    const q = /^(\d+) killed$/.exec(f.text);
+    if (q && f.t < 1 && Math.abs(f.x - x) * cam.zoom < 80 && Math.abs(f.y - y) * cam.zoom < 30) { f.text = `${+q[1] + +m[1]} killed`; return; }
+  }
+  game.floats.push({ x, y, text, color, t: 0 });
+}
 // a nuclear blast: besides wrecking every building in reach, it kills the people and troops of whoever lives there,
 // in proportion to how much of their land it covers, and burns out the land at its centre
 function nukeFallout(x, y, R, m) {

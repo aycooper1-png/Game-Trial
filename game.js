@@ -38,7 +38,7 @@ function checkFresh() {
 }
 function init() {
   resize();
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => { resize(); hudBarAt = -1e9; });
   // let the "Generating world" screen paint before the heavy work starts
   setTimeout(start, 40);
 }
@@ -182,7 +182,7 @@ function start() {
     guard(tutFrame);
     guard(stepLostView, dt);
     hudT += dt;
-    if (hudT > 0.1) { guard(updateHud); hudT = 0; }
+    if (hudT > 0.1) { guard(updateHud, true); hudT = 0; }
     // a realm so big that most frames have to cut the game's steps short: say once that it's slowed down, not frozen
     slowT += dt; slowN++;
     if (slowT >= 10) { if (!slowSaid && slowFrames > slowN * 0.6) { slowSaid = true; toast('Your realm is very big, so the game runs slower than real time to keep the screen responsive.'); } slowT = 0; slowFrames = 0; slowN = 0; }

@@ -127,12 +127,6 @@ function shortfall(cost, C) {
   for (const [r, n] of Object.entries(cost)) if (C.res[r] < n) out[r] = n - Math.max(0, C.res[r]);
   return out;
 }
-// what the domains linked to C (not C itself) hold, together
-function linkedStock(C) {
-  const tot = resBox();
-  for (const [id, hop] of routesTo(C)) if (hop) for (const r of RESOURCES) tot[r] += Math.max(0, game.countries[id].res[r]);
-  return tot;
-}
 const empireCap = () => game.countries.reduce((a, c) => a + (c.alive ? c.cap : 0), 0);
 function placeBuilding(i, type) {
   if (isField(i)) {                                // building over a field: that tile stops growing wheat

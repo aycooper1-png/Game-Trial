@@ -16,7 +16,7 @@
 const OBJ_STEPS = [
   { k: 'expand', n: 3, text: 'Expand your land', how: 'Tap the land just past your border', opens: 'The Build menu is open: settlements, farms and fishing huts.' },
   { k: 'farm', n: 3, text: 'Build farms or fishing huts', how: 'Build a farm on plains or a fishing hut beside water', opens: 'Woodcutters and mining camps are open.' },
-  { k: 'collect', n: 7, text: 'Build woodcutters or mining camps', how: 'Build → a woodcutter by a forest, a mining camp by rock', opens: 'Every building and research are open.' },
+  { k: 'collect', n: 7, text: 'Build woodcutters or mining camps', how: 'A woodcutter by a forest, a mining camp by rock. At 3: 100 gold and research', opens: 'Every building is open.' },
   { k: 'tree', n: 1, text: 'Look at the technologies', how: 'Build → tap the research box at the top', opens: 'The Command menu and diplomacy are open.' },
   { k: 'expand2', n: 5, text: 'Expand five more times', how: 'Tap the land past your border', opens: 'Everything is open. The world is yours to win!' },
 ];
@@ -37,6 +37,7 @@ function objCount(k, by = 1) {
   const S = OBJ_STEPS[game.obj.k];
   if (S.k !== k && !(S.k === 'expand2' && k === 'expand')) return;
   game.obj.c += by;
+  objHalf();
   if (game.obj.c >= S.n) objDone();
   else objApply();
 }
@@ -57,7 +58,7 @@ function objEnd() { if (game.obj) game.obj.k = OBJ_STEPS.length; objApply(); con
 function objApply() {
   const k = objStep();
   document.body.classList.toggle('obj-nobuild', k < 1);
-  document.body.classList.toggle('obj-nores', k < 3);
+  document.body.classList.toggle('obj-nores', k < 3 && !(game.obj && game.obj.half));   // (1.81: from the third camp)
   document.body.classList.toggle('obj-nocmd', k < 4);
   if (!objActive()) return;
   let el = $('objbox');
@@ -72,4 +73,13 @@ function objTypes() {
   const k = objStep();
   if (k >= 3) return null;
   return k >= 2 ? ['settlement', 'farm', 'fishhut', 'cabin', 'camp'] : ['settlement', 'farm', 'fishhut'];
+}
+// (1.81, owner: 8) halfway through the camps: 100 gold, and research opens
+const OBJ_HALF = 3, OBJ_HALF_GOLD = 100;
+function objHalf() {
+  if (!objActive() || OBJ_STEPS[game.obj.k].k !== 'collect' || game.obj.half || game.obj.c < OBJ_HALF) return;
+  game.obj.half = 1;
+  const C = activeCountry(); if (C) C.res.gold = (C.res.gold || 0) + OBJ_HALF_GOLD;
+  notify('✓ Three camps up: research is open', `Your people can study while they work: see the bar on the Build button. ${OBJ_HALF_GOLD} gold to go with it. Four more camps open every building.`, null, null, null, false, 'news');
+  typeof sfx === 'function' && sfx('title');
 }

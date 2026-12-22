@@ -41,6 +41,73 @@ const D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1,
 // same search, step for step, with far less work)
 let HEAP_I = new Int32Array(4096), HEAP_F = new Float64Array(4096);
 const AS_CS = new Int32Array(N), AS_CV = new Float64Array(N);
+// (1.81) a long way round the water, searched a few milliseconds at a time instead of all at once (it used to hold up a
+// whole step for 50-130 ms). Only haulers' own trips use it (carGo): the hauler stands until its way is known. The search
+// is tilePath's, step for step, with its own memory, so the way it finds is the very same one. One at a time; the others
+// ask again when their turn comes. LWAY.on: a hauler is asking; LWAY.short: searches this long are still done on the spot.
+const LWAY = { on: false, short: 6000, job: null, G: null, FROM: null, COST: null, table: [], I: new Int32Array(8192), F: new Float64Array(8192) };
+const WAY_PENDING = { pending: true };           // thrown by landWay, caught by carGo
+function wayStart(key, a, b, cost) {
+  if (LWAY.job && LWAY.job.key === key) return;
+  if (LWAY.job && performance.now() - LWAY.job.at < 15000) return;   // (a search nobody carries on, its world gone, gives way)
+  if (!LWAY.G) { LWAY.G = new Float64Array(N); LWAY.FROM = new Int32Array(N); LWAY.COST = new Uint8Array(N); }
+  LWAY.FROM.fill(-2); LWAY.COST.fill(0); LWAY.table = [0];
+  LWAY.job = { key, a, b, cost, w: WORLD, hn: 0, exp: 0, at: performance.now(), done: false, P: null };
+  LWAY.G[a] = 0; LWAY.FROM[a] = -1;
+  wayPush(LWAY.job, a, Math.hypot(a % W - b % W, ((a / W) | 0) - ((b / W) | 0)));
+}
+function wayPush(J, i, f) {
+  if (J.hn === LWAY.I.length) { const I2 = new Int32Array(J.hn * 2), F2 = new Float64Array(J.hn * 2); I2.set(LWAY.I); F2.set(LWAY.F); LWAY.I = I2; LWAY.F = F2; }
+  const hI = LWAY.I, hF = LWAY.F;
+  let k = J.hn++;
+  while (k > 0) { const p = (k - 1) >> 1; if (hF[p] <= f) break; hI[k] = hI[p]; hF[k] = hF[p]; k = p; }
+  hI[k] = i; hF[k] = f;
+}
+// carry the search on for up to `ms`; true once it has an answer
+function waySlice(ms) {
+  const J = LWAY.job;
+  if (!J || J.done || J.w !== WORLD) return !!(J && J.done);
+  const t0 = performance.now(), { G, FROM, COST, table } = LWAY, b = J.b, bx = b % W, by = (b / W) | 0;
+  J.at = t0;
+  const costOf = n => {                            // each tile's cost is asked for once (kept as a number into a short table of the few costs there are)
+    const k = COST[n]; if (k) return table[k];
+    const c = J.cost(n); let q = table.indexOf(c, 1);
+    if (q < 0) { if (table.length > 250) return c; q = table.length; table.push(c); }
+    COST[n] = q; return c;
+  };
+  const pop = () => {
+    const hI = LWAY.I, hF = LWAY.F, top = hI[0], li = hI[J.hn - 1], lf = hF[J.hn - 1], hn = --J.hn;
+    if (hn) {
+      let k = 0;
+      for (;;) { let c = 2 * k + 1; if (c >= hn) break; if (c + 1 < hn && hF[c + 1] < hF[c]) c++; if (hF[c] >= lf) break; hI[k] = hI[c]; hF[k] = hF[c]; k = c; }
+      hI[k] = li; hF[k] = lf;
+    }
+    return top;
+  };
+  let n0 = 0;
+  while (J.hn && J.exp < 400000) {
+    if ((++n0 & 255) === 0 && performance.now() - t0 > ms) return false;
+    const f0 = LWAY.F[0], i = pop();
+    if (i === b) break;
+    const x = i % W, y = (i / W) | 0, g = G[i];
+    if (f0 > g + Math.hypot(x - bx, y - by) + 1e-9 * (1 + f0)) continue;
+    J.exp++;
+    for (let q = 0; q < 8; q++) {
+      const dx = D8X[q], dy = D8Y[q], nx = x + dx, ny = y + dy;
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const n = ny * W + nx, c = n === b ? 1 : costOf(n);
+      if (c === Infinity) continue;
+      if (dx && dy && (costOf(y * W + nx) === Infinity || costOf(ny * W + x) === Infinity)) continue;
+      const ng = g + D8D[q] * c;
+      if (FROM[n] !== -2 && G[n] <= ng) continue;
+      G[n] = ng; FROM[n] = i;
+      wayPush(J, n, ng + Math.hypot(nx - bx, ny - by));
+    }
+  }
+  J.done = true;
+  if (FROM[b] !== -2) { const out = []; for (let i = b; i >= 0; i = FROM[i]) out.push(i); J.P = out.reverse(); }
+  return true;
+}
 const D8X = [1, -1, 0, 0, 1, 1, -1, -1], D8Y = [0, 0, 1, -1, 1, -1, 1, -1], D8D = [1, 1, 1, 1, 1.414, 1.414, 1.414, 1.414];
 function tilePath(a, b, cost, maxExp = 30000) {
   const run = ++asRun;
@@ -318,6 +385,7 @@ function buildRoads() {
   const RC = CFG.roads;
   let haveSig = '';
   let budget = 40;                                 // new roads worked out per pass, so a big change can't stall a frame
+  const t00 = performance.now(), late = () => performance.now() - t00 > CAR_THINK_MS * 1.5;   // (1.81) and at most about 12 ms of them; the rest a second later
   for (const [side, list] of bySide) {
     // a minimum spanning tree (every settlement joined) plus a second link where it's short
     // (1.56) the plan of which settlements to join is worked out again only when something it depends on changed (the
@@ -364,7 +432,7 @@ function buildRoads() {
     for (const [k, j] of chosen) {
       const a = list[k].i, b = list[j].i, key = Math.min(a, b) + ':' + Math.max(a, b);
       if (have.has(key)) continue;
-      if (budget-- <= 0) { roadsDirty = true; continue; }
+      if (budget-- <= 0 || late()) { budget = Math.min(budget, 0); roadsDirty = true; continue; }
       const L = makeLine(a, b, side, side > 0, 12000);
       if (L && (side <= 0 || roadThroughWalls(L))) { roads.push({ ...L, key, side, kind: 'road', a, b }); have.set(key, [roads[roads.length - 1]]); changed = true; }
     }
@@ -372,7 +440,7 @@ function buildRoads() {
     for (const [key, rs] of have) {
       const r0 = rs[0];
       if (r0.side !== side || !rs.every(r => r.cut != null) || game.time - Math.max(...rs.map(r => r.cut)) < RC.repair) continue;
-      if (sideOf(r0.a) !== side || sideOf(r0.b) !== side || budget-- <= 0) continue;
+      if (sideOf(r0.a) !== side || sideOf(r0.b) !== side || budget-- <= 0 || late()) continue;
       const L = makeLine(r0.a, r0.b, side, side > 0, 12000);
       if (!L || L.tiles.some(t => roadEnemy(side, t)) || (side > 0 && !roadThroughWalls(L))) continue;
       const ln = Math.max(...rs.map(r => r.lanes || 1));   // relaid as wide as it was (it used to come back one lane)
@@ -542,8 +610,17 @@ function landWay(ax, ay, bx, by, hb = false) {
     else {
       // one search with the long allowance: it goes step for step as the short one did, so where the short one would
       // have found the way it finds the very same way (the short try that failed first used to be wasted work)
-      P = tilePath(a, b, cost, 400000);
-      if (!P || asExp >= 40000) {                    // round a big lake (or no way): shared with the patch
+      let exp = 0;
+      if (LWAY.on && CAR_THINK_MS < 1e6) {           // (1.81) a hauler's own trip: a short search now, a long one a little each step
+        const J = LWAY.job;
+        if (J && J.done && J.key === key) { P = J.P; exp = J.exp; LWAY.job = null; }
+        else {
+          P = J && J.key === key ? null : tilePath(a, b, cost, LWAY.short);
+          exp = P ? asExp : LWAY.short;
+          if (!P && (asExp >= LWAY.short || (J && J.key === key))) { wayStart(key, a, b, cost); throw WAY_PENDING; }
+        }
+      } else { P = tilePath(a, b, cost, 400000); exp = asExp; }
+      if (!P || exp >= 40000) {                    // round a big lake (or no way): shared with the patch
         if (longWayCache.size > 1500) { let k = 0; for (const old of longWayCache.keys()) { longWayCache.delete(old); if (++k >= 500) break; } }
         longWayCache.set(blk, { rep: a, P });
       }

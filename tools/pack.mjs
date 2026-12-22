@@ -8,7 +8,7 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 if(version!=='0.25.12') throw Error('Use esbuild 0.25.12');
 const html=fs.readFileSync('index.html','utf8');
 const paths=[...html.matchAll(/<script src="(js\/[^"?]+)\?/g)].map(m=>m[1]);
-const groups=[2,6,10,14,18,21,25,28,32,38,45,50,53];
+const groups=[2,6,10,14,18,21,25,28,32,38,45,50,54];
 const optional=[39,51,52];
 let js=0, zip=0;
 fs.mkdirSync('play',{recursive:true});
@@ -30,3 +30,11 @@ for(const end of groups) {
   count(code);
 }
 console.log('Solo JS bytes',js,'gzip',zip);
+
+// What the packs were made from, so tests/check.mjs can tell at once (without esbuild) that they are out of date.
+if (!process.argv.includes('--check')) {
+  const { createHash } = await import('node:crypto');
+  const made = {};
+  for (const file of paths) made[file] = createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 12);
+  fs.writeFileSync('play/sources.json', JSON.stringify(made, null, 1) + '\n');
+}

@@ -230,17 +230,6 @@ function recomputeHarvest() {
     }
   });
 }
-// what a new collector of this type on tile i would work: tiles nobody works yet, by kind, and tiles already taken
-function harvestGain(i, type) {
-  marksHere();
-  const side = sideOf(i), kinds = HARVESTS[type], fresh = depBox();
-  let shared = 0;
-  if (side) eachInOffs(i, harvOffs(type), t => {
-    if (!harvestable(t, side, kinds)) return;
-    if (isHarvested(t)) shared++; else fresh[deposits[depositOf[t]].type]++;
-  });
-  return { fresh, shared };
-}
 
 // every deposit tile of the world in hand, in one flat list (made again whenever a deposit gains or loses tiles):
 // counting your deposit tiles went through every deposit's own list each time, which on a big map is a lot of lists

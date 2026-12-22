@@ -1,8 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Keep the university invitation (1.80) a user-initiated new tab. Pirate World assets belong in its separate repository.
-
-For 1.79 through 1.79.3 see [the release notes and checks](docs/1.79.md). Run the porter load test after changes to job assignment.
+Current version: **1.81** (build v153)
 
 You may have been given only one link. Any of these leads here, and they are all the same project:
 
@@ -54,41 +52,22 @@ to read when). Nothing was dropped when the notes were split: every line of the 
 | `docs/open-items.md` | Known gaps: what is untested, unfinished or left alone | When touching a system (its items); before reporting |
 | `docs/files.md` | Every file of the repository, including the design pages' own code | Before changing a file you don't know |
 | `docs/changelog.md` | What changed for players, round by round | When the owner asks what changed, or writing a new entry |
+| `docs/version-history.md` | The old version-by-version summary (up to 1.78) | Only to trace when something came in |
+| `docs/1.79.md` | Rooms, syncing, practice flights, packing and pickup yards since 1.79 | When a request touches multiplayer, saves, packing or porters |
 | `docs/iphone-checklist.md` | The owner's 5-minute check on a real iPhone | When asking the owner to check an update |
 | `README.md` | The player guide (every feature as players see it) and a short handoff (links, where things stand) | When a request touches a feature: its README section; update it with every change players see |
 | `index.html` `#ai-notes` | A summary for an AI that was given only the game's link | Keep it in step with this file |
 
-Last updated: 2026-12-21 (v147 = **1.78**). Colony water, automatic pipes and emergency reactor output.
-See js/50-lobby.js and js/51-rooms.js. Private Co-op remains two players. See docs/testing.md for loopback WebRTC.
-Previous release (v142 = **1.74**). The Vel'Shari Contract Vault is playable. See js/49-contracts.js and tests/contracts.mjs.
-The approved Sail-sled is local transport. The Lumen alone teach floating colonies, with lethal retaliation only
-after attack, all for the future galaxy. Previous release (v141 = 1.73, **The Yossi update 2.0**). Menu locator, planning pause controlled by host, food from fisheries and farms, manual building tiers, separate automatic Mega Farm permission, era-specific inhabitants, Hard and Murder tactics and a local border search. See docs/decisions.md under 1.73. Previous update (v140 = 1.72.1: reactors may stand inland when they get cooling water, from ice melters or
-fetched from the sea by porters (owner). v139 = **1.72**: the owner's answers (owner): **the game is called Ad Infinitum** (the project and
-repository stay Game Trial); five first goals open the controls one by one (bigger counts, owner "b"), with gifts, no
-starving meanwhile, a box at the top left, new part `js/47-objectives.js`; the step-by-step reveal (Pressure after a war,
-standing deals after a trade, storage after a full store, "New: …"); "Are you an idiot?" (the simplified view) at the
-bottom of ☰; boats that leave their routes for direct sailings (troops too); nuclear craters belong to no one and cost
-×4 (H) / ×7 (atom) to claim; troop bars and town rings; smoke, flags and people in every town up close; the CONTROLS panel
-only the first minutes on a computer (⌨ Controls in ☰). Waiting: Co-op teams, city zones, smoother fronts. v138 = **1.71**: the owner's decisions in the Map Conquest doc, first part (owner): a title screen
-(the whole planet with artwork, a menu: Continue, New game, New multiplayer game, Continue hosting), the opening on every
-new world from it, skippable by a double tap; the tutorial only in ☰; first-time tips (the red !, hunger, raids…); an
-event log in ☰; the game's own sound effects with the music a little lower; nuclear craters that fade and bare trees that
-regrow; reactors on the coast; the first colony ship's scene with the owner's song Shower; the Build menu keeps its
-section; ☰ and ⌂ moved left; a lighter top bar when zoomed out; the co-op guest sees grander names; many questions
-waiting. v137 = 1.70.1: the game's own music mixed in as pieces of their own, about one in five (owner approved). v136 = **1.70**: the owner's 19 songs play (owner): the theme first in a new world; peace, golden, space, tense war, fighting, epic battles; the first war, triumphs, a war's end, lost territories, aliens and battles in space each their song; later-game songs; never the same song twice in a row; the made-up music became backup in the songs' styles (as songs of its own only if the owner approves). v135 = 1.69.1: the music truly generated, every piece new (owner: it repeated). v134 = **1.69**: music (owner): made up by the game as placeholder music, inspired by the owner's songs and the theme heard in them; by mood and age, with quiet gaps; the owner's own songs for epic battles and golden ages after a long peace; it replaced the sound effects; new part `js/46-music.js`; songs in `music/`; a Music lab. v133 = **1.68**: the hydrogen bomb (owner): Thermonuclear Weapons after Nuclear Weapons and Computing; 10× a nuke in area and killing; silos, bombers, interplanetary missiles; 3 nukes for play style, 1 for the aliens; a new blast picture; the nations using nukes waits on questions. v132 = **1.67**: rocket fixes (owner): any rocket lands on an open launch or landing pad, else waits in orbit; idle reusable rockets stored and refitted at a rocket factory; factories build the best affordable model; bigger settler ship; a hand-flown rocket with settlers founds a colony with the rocket as its tower; stations round any planet, none round moons; stalled loads leave after 75 s. v131 = 1.66.1: Grok's first review (R01) handled: quicker nearest-hauler search, cheaper hauler drawing, smarter route keys, a mountain-road route bug; reviews in `grok-bot/`. v130 = **1.66**: the nations learned from the seven saved games (owner): rich land, forts facing the threat, iron spent, towns spread; on Hard and Murder also armies in step with size, more growth and smarter waves; Normal a little; Easy, Peaceful and the dumb nations unchanged. v129 = 1.65.3: the Kraal Swarm needs 666 haulers, not 2,000 (owner). v128 = 1.65.2: on Peaceful only the player can start a war, and then it is a real one (owner).
-v127 = 1.65.1: on Peaceful the bad events of your own mismanagement (strikes, deserters) still
-come (owner). v126 = **1.65**: the realm's events (owner, from a list of ideas): a hidden mood per territory, golden
-ages, triumphs, harvest festivals, jubilees, statues (seven looks), strikes by gold and work, petitions, volunteers, a great
-inventor, war weariness, deserters, refugees, space firsts; the nations get golden ages and war weariness; new part
-`js/45-realm.js`; the king waits on the brainstorm page. v125 = 1.64.2: a train out of fuel shows a small red ! that explains when tapped (owner). v123–124 = 1.64.1, **THE YOSSI UPDATE** (owner's name): a friend's notes (the pocket rule kept, owner): the mechanized farm stays in the Build menu while a territory
-lacks the mega farm's wood; no nation leaves a war you are pressing; attacks move on to the nation's next land; pockets
-shut in together give up; no far colonies from remnants. v122 = **1.64**: the mega farm, an upgrade of the mechanized farm with Electronics: fields in an
-11 x 11 square, 4.5x per field, a lot of wood (owner). v121 = **1.63**: when a war ends, the peace hands its cut-off pockets to the side round them (owner: "B"). v120 = 1.62.1: old pockets count again when a war starts; a tap on a town's picture picks the town, not the road. v119 = **1.62**: vassal states follow their overlord's wars and peace; small cut-off pockets of land (≤ 60 tiles, nothing built, no troops of their side) pass to the enemy round them during a war, for everyone (owner). v118 = 1.61.1: in co-op the second player's renaming reaches both players (owner). v117 = **1.61**: territories on the same land carry each other building goods, and food and water to one running out (owner, from their co-op save); co-op sends slim updates between full ones (the friend's lag). v116 = 1.60: no haze and no discovering nations (every nation known; they still find you as before); before a telescope the zoom stays on your world (owner). v115 = 1.59: a simpler Build menu (only what you can build, the best version of each), Upgrade all for farms and collectors, diplomacy and trade tidied (owner, after a before-and-after page). v114 = 1.58: the dumb nations (grey, 12, only build and fight), outlines (allies green, protected blue, enemies red), a random start on new maps. v113 = 1.57.1: multiplayer through a relay (free public message services, `js/44-relay.js`) when the two devices can't connect directly (owner: "multiplayer should just work for anybody"). v112 = 1.57: ready for dozens of planets (owner: "do exactly what you suggest"): unwatched planets run in jumps, pictures of planets not seen lately put away, very big saves packed (`fflate.min.js`). v111 = 1.56: less lag, the same game (owner: "minimize lag … while not changing gameplay at all"): settlements and roads kept as ready pictures, only the visible land drawn, road planning and harvest counting quicker; checked IDENTICAL. v110 = 1.55.1: the Next domain button removed (owner). v109 = **1.55**: simpler controls after a three-draft review (owner): taps that do the obvious
-thing, ☰ menu, building cards with 🗑 / ⋯ / switches, diplomacy in tabs, Buy / Sell trading with standing deals,
-short Build lines with ⓘ, an icons-only top bar. v108 = 1.54.3: porters work the old way until Radio, then the dispatcher's (owner); research picks
-itself again, with 🤖 Auto / ✋ I choose in the tech tree (owner).
-v107 = 1.54.2: version names big.normal.small, every old version renumbered (owner); the
-`?v=` build number stays a plain counter. v106: the update log rewritten short and friendly, like an advert (owner). v105: the update log in the game (📜 beside 📖 in the Command menu) and a one-time notice after each update; **every update now adds its line to `UPDATES`**. v104: a dispatcher hands out the haulers' jobs (nearest hauler for each job; idle ones spread out), full stores stop their collectors, ten storage buildings with two upgrades each, Sell excess. v103: 57 drawings redrawn, picked by the owner after a graphics review by an AI committee (blind judging); none of the map changes. v102: volcanoes in the land on new maps, four kinds where real ones stand; a quake may raise one on any map. v101: the v97 volcano cones, which covered the map, replaced by a small crater mark. v100: a shorter top bar on phones (the territory and season join the gold and power row). v99: the Build menu's kinds (All, then an icon per kind). v98: Aries needs water until 85% terraformed (owner). v97: water on dry worlds, ice melters and water recyclers, rocket fuel hauled to the pads' own stores, notices that fade by importance, disasters redrawn and great quakes that reshape the land. Before it: the tech tree page made compact. v96: the test lab (lab.html). v95: walls are saved again (lost on every reload since v82). v94: exploring, the haze, discovering nations, telescopes and other worlds. v93: surrendering yourself, tributaries, vassal states, total surrender with concealed territory. v92: protectorates between the two Rivals players. v91: naming settlements removed (owner). v90: settlements styled and roomier by age; new diplomacy, demands both ways, protectorates. v89: freezes, fading notices, red ! marks, learning by doing, raider camps, ten nations).
+Last updated: 2026-12-22. The version-by-version history that used to stand here is in `docs/version-history.md`; you
+don't need it to work on the game.
+
+**Things a new AI gets wrong most often:**
+- **Players download the packed copies in `play/`, not `js/`.** Edit `js/` and `game.js`, then run `node tools/pack.mjs`
+  (needs `npm install --no-save esbuild@0.25.12`) and commit `play/`. `tests/check.mjs` fails when you forget (1.81).
+- Every part shares one global scope: a name declared twice stops a part from loading. The check looks for that too.
+- For local work open `?source=1` to run the editable files; the normal page runs the packs.
+- Pirate World is a separate repository: the university's invitation (1.80) opens it in a new tab, and none of its assets
+  belong here.
 
 ---
 
@@ -274,7 +253,8 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/47-objectives.js`, `game.js` | **The game's code**, about 30,000 lines of plain JavaScript in 47 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/54-goals.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 54 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `play/` | **What players download**: the parts packed small by `tools/pack.mjs`. Never edit by hand. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
 | `fflate.min.js` | Bundled packing library (1.57): packs a very big save. **Do not edit.** |
@@ -297,14 +277,15 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **47 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72). `index.html` loads `js/01-config.js` … `js/47-objectives.js`, then
+- **54 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81). `index.html` lists `js/01-config.js` … `js/54-goals.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
 - **Load order matters only for code that runs while the page loads** (top-level statements): it may use only what its
   own or an earlier part defines. Functions called later (from `init`, the frame loop, clicks, timers) can be anywhere.
-- **A new part** gets the same 4-line header (`'use strict';` first), a `<script>` tag in `index.html` in the right
-  place, and `node tools/code-index.mjs` re-run. **The last part keeps the name `game.js`**: old phones find a new
+- **A new part** gets the same 4-line header (`'use strict';` first), a `<script>` tag in `index.html`'s list in the right
+  place, a pack that covers its number (`groups` in `tools/pack.mjs`, and the `play/N.js` list in `index.html`), and
+  `node tools/pack.mjs` and `node tools/code-index.mjs` re-run. **The last part keeps the name `game.js`**: old phones find a new
   version by looking for `game.js?v=N` in `index.html` (`checkFresh`).
 - **Everything in `CFG`** (`js/01-config.js`) or in a named const beside its system: all tuning numbers.
 - **Keep the code ES2020** so older iPhones (iOS 13.4+) run it: no `||=` / `??=` / `&&=`, numeric separators, regex
@@ -513,6 +494,13 @@ is a reminder, not a replacement: before changing a system, read its sections in
   **1.75** implements four-player Rivals, public and private. The host chooses teams only in a future
   optional Co-op mode. Still waiting: city zones and walls, smoother fronts (design and balance tests first).
 
+**Clearer and smoother** (decisions: "The review of 2026-12-22", 1.81)
+- **The top bar is redrawn once a second at most** (owner). On a phone, stocks of 10,000 or more are short (83.6k), what is on its
+  way stands beside the rate (⇢), and nothing in the bar is cut off. Names stay whole on the screen and never lie on each other;
+  overlapping troop badges become one with the total; notices never cover ⌂, ☰ or ⏸.
+- First goals: the third camp gives **100 gold and research**; all seven still open the rest (owner). **The university is a goal of
+  its own** with a celebration (owner).
+
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,
   bombers and interplanetary missiles; **3 nukes for play style, 1 for the aliens**; price *AI's*. The nations will get
@@ -574,7 +562,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   against diplomacy** (embargo / promise / dislike pause, war ends) and every trade warms relations a little (owner);
   Build list: short funny lines with ⓘ, no upgrades; top bar icons only (owner). The launch pad, one-tap placing, the
   one-number top bar and a news inbox were turned down.
-- Version names (v107, owner): **big.normal.small** (now 1.54.2; every old version renumbered by that rule; the first
+- Version names (v107, owner): **big.normal.small** ( every old version renumbered by that rule; the first
   number rises only when the owner agrees, then the rest reset; small tweaks get a log line but no pop-up).
 - The update log (v105, owner): 📜 beside 📖 (in the ☰ menu since 1.55; hovering shows more on a computer), every version since 1 with its date and one short, fun, non-technical sentence (v106, owner: "like a advert or a friendly PSA"), newest first; once after an update a notice shows the
   latest (a player who missed several is told their numbers, only the latest is shown); a new player gets none.
@@ -621,10 +609,12 @@ Then the tests for what you changed (`docs/testing.md` lists which test covers w
 ## 6. Publishing
 
 ```bash
-node tests/check.mjs                           # all must pass, or tell the owner what failed
-sed -i 's/?v=87"/?v=88"/g' index.html lab.html # raise N on every line of index.html (style.css and every script) and lab.html
+sed -i 's/?v=153/?v=154/g' index.html lab.html # raise N everywhere it stands in index.html (also the launcher comment at the end) and lab.html
 # and add ['1.X.Y', 'date', 'one short, fun sentence', N] at the top of UPDATES in js/43-updates.js (the update log)
+# and the line "Current version: **1.X.Y** (build vN)" at the top of this file and in README.md
+node tools/pack.mjs                            # always, after any change in js/: players get play/, not js/
 node tools/code-index.mjs                      # if names or sections changed
+node tests/check.mjs                           # all must pass, or tell the owner what failed (it checks the packs too)
 git add -A && git commit -m "Short summary of the request" && git push origin main   # live in a minute or two
 ```
 Update the notes in the same commit (section 9). End commit messages with whatever attribution lines your own
@@ -700,10 +690,3 @@ and build on it. So update them **carefully and accurately, as you go**, not onl
 - **Keep it readable:** plain English, the existing structure and headings, short entries. Put new things in the
   file and section where the next AI will look for them.
 - **Mention in your report to the owner** that you updated the notes, and anything important you changed in them.
-
-### 1.79 update
-
-Read docs/1.79.md before changing game code. Run node tools/pack.mjs and node tools/code-index.mjs
-after edits and commit the generated files. The game now has 53 source parts. Rivals supports up
-to eight independent seats. Keep solo, Rivals and Co-op return paths, automatic AI population
-and independent skill and aggression. Practice is isolated from saved games.

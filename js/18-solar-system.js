@@ -961,14 +961,27 @@ function badge(sx, sy, n, { color = '#7bd389', bg = 'rgba(14,30,18,0.92)', icon 
   const w = pill(sx, sy, '  ' + fmtNum(n), { fg: color, bg, border: color, size, bold: 800, dot: bg });
   if (RAS[icon]) ctx.drawImage(RAS[icon][1], sx - w / 2 + 1, sy - size * 0.85, size * 1.7, size * 1.7);
 }
+// (1.81, owner) badges that would lie on top of one another become one, with their total (your garrisons and marching
+// troops; attacks and raids keep their own). They part again as you zoom in.
+let nameBoxes = [];                                // where the names stood in the last picture: a badge under one moves below it
+function badgeGroups(L) {
+  const out = [];
+  for (const b of L) { const h = nameBoxes.find(q => Math.abs(q.x - b.x) < q.w * 0.35 + 24 && b.y > q.y0 - 4 && b.y < q.y1 + 10); if (h) b.y = h.y1 + 12; }
+  L.sort((p, q) => q.n - p.n);
+  for (const b of L) {
+    const w = 34 + String(fmtNum(b.n)).length * 7, g = out.find(o => Math.abs(o.x - b.x) < (o.w + w) / 2 - 4 && Math.abs(o.y - b.y) < 20);
+    if (g) { g.n += b.n; g.k++; g.w = 34 + String(fmtNum(g.n)).length * 7; } else out.push({ x: b.x, y: b.y, n: b.n, w, k: 1, size: b.size });
+  }
+  return out;
+}
 // troops: garrisons show how many they hold, marching columns move along their route
 function drawTroops(z) {
-  const helm = unitStats().helm;
+  const helm = unitStats().helm, all = [];
   if (z >= 0.4) for (const b of game.buildings) {
     if ((b.type !== 'base' && b.type !== 'fort' && !(b.type === 'settlement' && (b.units || 0) >= 1)) || !owner[b.i] || underway(b)) continue;
     const [sx, sy] = toScreen(...tileCenter(b.i));
     if (sx < -40 || sy < -40 || sx > cw + 40 || sy > ch + 40) continue;
-    badge(sx, sy + Math.max(14, z * 1.1), Math.floor(b.units || 0), { size: 10, icon: helm });
+    all.push({ x: sx, y: sy + Math.max(14, z * 1.1), n: Math.floor(b.units || 0), size: 10 });
   }
   for (const a of game.armies) {
     const [sx, sy] = toScreen(a.x, a.y);
@@ -978,8 +991,9 @@ function drawTroops(z) {
       for (let k = a.k + 1; k < a.pts.length; k++) { const [px, py] = toScreen(...a.pts[k]); ctx.lineTo(px, py); }
       ctx.setLineDash([3, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = a.purpose === 'attack' ? 'rgba(255,170,120,0.55)' : 'rgba(123,211,137,0.45)'; ctx.stroke(); ctx.setLineDash([]);
     }
-    badge(sx, sy, a.n, { size: 11, icon: helm });
+    all.push({ x: sx, y: sy, n: Math.floor(a.n), size: 11 });
   }
+  for (const g of badgeGroups(all)) badge(g.x, g.y, g.n, { size: g.k > 1 ? 11 : g.size, icon: helm });
   for (const at of game.attacks) {
     if (at.units < 0.5 && at.coming >= 0.5) continue;
     if (at.mx == null) { at.mx = at.lx; at.my = at.ly; }
@@ -1624,37 +1638,56 @@ function drawCountryLabels(z) {
       ctx.strokeText(t3, sx, y3); ctx.fillStyle = '#7bd389'; ctx.fillText(t3, sx, y3);
     }
   };
+  // (1.81, owner) every name stays whole: one wider than the screen is set smaller, one running off the edge slides in, and
+  // one that would lie on another moves below it (or waits until you zoom in, when there is no room at all)
+  const boxes = nameBoxes = [];
+  const place = (text, sx, sy, size, lines) => {
+    ctx.font = `800 ${size}px 'Segoe UI', Inter, Arial, sans-serif`; ctx.letterSpacing = `${Math.round(size * 0.12)}px`;
+    let w = ctx.measureText(text).width;
+    if (w > cw - 16) { size = Math.max(9, size * (cw - 16) / w); w = cw - 16; }
+    if (sx + w / 2 < 0 || sx - w / 2 > cw) return null;               // wholly off the screen: nothing to slide in
+    sx = clamp(sx, w / 2 + 8, cw - w / 2 - 8);
+    const h = size * (lines > 1 ? 2.3 : 1.8);
+    for (let k = 0; k < 4; k++) {
+      const hit = boxes.find(b => Math.abs(b.x - sx) < (b.w + w) / 2 && sy - size * 0.6 < b.y1 && sy - size * 0.6 + h > b.y0);
+      if (!hit) { boxes.push({ x: sx, w, y0: sy - size * 0.6, y1: sy - size * 0.6 + h }); ctx.font = `800 ${size}px 'Segoe UI', Inter, Arial, sans-serif`; ctx.letterSpacing = `${Math.round(size * 0.12)}px`; return [sx, sy, size]; }
+      sy = hit.y1 + size * 0.7;
+    }
+    return null;
+  };
   ctx.save();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  for (const c of game.countries) {
+  for (const c of [...game.countries].sort((p, q) => (q.id === game.active) - (p.id === game.active) || q.tiles - p.tiles)) {
     if (!c.alive || !c.tiles) continue;
     const span = Math.sqrt(c.tiles) * z;           // rough on-screen size of the country
     if (span < 18) continue;
-    const [sx, sy0] = toScreen(c.lx, c.ly);
-    if (sx < -cw || sx > 2 * cw || sy0 < -200 || sy0 > ch + 200) continue;   // far off screen
-    const size = clamp(span * 0.16, 11, 26);
-    const sy = sy0 + (z < CFG.detailZoom ? 14 + size * 0.6 : z * 3.2);   // sit below the settlement at the centre
+    const [sx0, sy0] = toScreen(c.lx, c.ly);
+    if (sx0 < -cw || sx0 > 2 * cw || sy0 < -200 || sy0 > ch + 200) continue;   // far off screen
+    let size = clamp(span * 0.16, 11, 26), sx = sx0;
+    let sy = sy0 + (z < CFG.detailZoom ? 14 + size * 0.6 : z * 3.2);   // sit below the settlement at the centre
     const text = (span > 140 ? c.full : c.short).toUpperCase();
-    ctx.font = `800 ${size}px 'Segoe UI', Inter, Arial, sans-serif`;
-    ctx.letterSpacing = `${Math.round(size * 0.12)}px`;
+    const units = unitsIn(c), at = place(text, sx, sy, size, units >= 1 ? 2 : 1);
+    if (!at) continue;
+    [sx, sy, size] = at;
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,14,24,0.75)'; ctx.strokeText(text, sx, sy);
     ctx.fillStyle = c.id === game.active ? '#ffffff' : 'rgba(214,228,255,0.88)'; ctx.fillText(text, sx, sy);
-    under(c.people, sx, sy, size, '#f2c14e', unitsIn(c));
+    under(c.people, sx, sy, size, '#f2c14e', units);
   }
-  for (const n of game.nations) {
+  for (const n of [...game.nations].sort((p, q) => q.tiles - p.tiles)) {
     if (!n.alive) continue;
     const O = WORLD && n.outposts && n.outposts[WORLD];   // off home: only their outposts here
     if (WORLD && !O) continue;
     if (!isKnown(n)) continue;                     // not yet discovered: no name over their land (v94)
     const span = Math.sqrt(O ? O.tiles : n.tiles) * z;
     if (span < 18) continue;
-    const [sx, sy0] = O ? toScreen(O.i % W + 0.5, ((O.i / W) | 0) + 0.5) : toScreen(n.lx, n.ly);
-    if (sx < -cw || sx > 2 * cw || sy0 < -200 || sy0 > ch + 200) continue;   // far off screen
-    const size = clamp(span * 0.14, 10, 22);
-    const sy = sy0 + (z < CFG.cityZoom ? 14 + size * 0.6 : 0);
+    const [sx0, sy0] = O ? toScreen(O.i % W + 0.5, ((O.i / W) | 0) + 0.5) : toScreen(n.lx, n.ly);
+    if (sx0 < -cw || sx0 > 2 * cw || sy0 < -200 || sy0 > ch + 200) continue;   // far off screen
+    let size = clamp(span * 0.14, 10, 22), sx = sx0;
+    let sy = sy0 + (z < CFG.cityZoom ? 14 + size * 0.6 : 0);
     const text = (span > 160 ? n.full : n.short).toUpperCase();
-    ctx.font = `800 ${size}px 'Segoe UI', Inter, Arial, sans-serif`;
-    ctx.letterSpacing = `${Math.round(size * 0.12)}px`;
+    const at = place(text, sx, sy, size, n.units >= 1 ? 2 : 1);
+    if (!at) continue;
+    [sx, sy, size] = at;
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,14,24,0.75)'; ctx.strokeText(text, sx, sy);
     const [r, g, b] = n.col;
     ctx.fillStyle = `rgb(${Math.min(255, r + 60)},${Math.min(255, g + 60)},${Math.min(255, b + 60)})`; ctx.fillText(text, sx, sy);

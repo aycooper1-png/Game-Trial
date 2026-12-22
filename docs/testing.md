@@ -422,3 +422,10 @@ Serve on port 8765 or set GAME_URL. Run node tests/cinema.mjs with Playwright. I
 ## 1.78 · Water and emergency power
 
 Serve the repository root on port 8765 and run `node tests/water.mjs` (or set GAME_URL with a trailing slash). Checks Earth and a controlled Moon layout, research rates, station demand, range, fuel, emergency power, ice production and restart after simulated delivery.
+
+## 1.81 · Smoother and clearer (2026-12-22)
+
+`node tests/r181.mjs` (serve on port 8765): the bar once a second, names, badges and notices on a phone, the third camp, the university
+goal, and that searches and scans done in slices give the same answers. `tests/check.mjs` now also fails when `play/` was not packed after a
+change, when a name is declared twice, and when the notes don't name the current version. `perf_eq.mjs` / `--compare` against a version before
+1.81 shows differences by design: the nations' round draws its random numbers in another order.

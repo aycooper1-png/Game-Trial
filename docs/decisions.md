@@ -9,6 +9,27 @@ system a request touches in full, and search the whole file for the request's su
 These came from the owner's own answers. **Do not change them without asking.** Where a number was **chosen by an
 AI** (the owner gave only the rule), it is marked *(AI's number)*: you may suggest a different value, but ask first.
 
+## Where to look (by subject; the newest section that names a subject wins)
+
+| Subject | Sections, oldest to newest |
+|---|---|
+| Haulers, roads, trains, boats | Hauling and logistics · Rounds 18, 26, 28 · v104 (dispatcher, storage, selling) · 1.54.3 · 1.61 · 1.72 (direct sailings) · 1.79 notes |
+| War, troops, pockets, peace | Troops · Rounds 18, 26 · v82 · v93 (surrender) · 1.62 to 1.64.1 · 1.66 · 1.77 (**the pocket rule in force**) |
+| Diplomacy and trade | Trade and diplomacy · Round 30 part 7 · v89 to v93 · 1.55 · 1.59 · 2026-12-22 (kings, council, victories) |
+| Research, university | Round 30 parts 6 and 7 · v84 · v88 · 1.54.3 (**research picks itself**) · 2026-12-22 |
+| First minutes, tutorial, goals | Tutorial · v89 · Map Conquest decisions and answers (1.71, 1.72) · 2026-12-22 |
+| Controls, menus, top bar, notices | v83 · v97 · v99 to v100 · 1.55 · 1.59 · 1.71 to 1.73 · 2026-12-22 |
+| Space, rockets, planets | Rounds 26, 29, 30 · v54, v55 · v80, v81 · 1.57 · 1.67 · 1.78 |
+| Aliens | Round 30 "Aliens" · v75 encounters · 1.74 · 1.77.1 |
+| Climate, disasters, volcanoes | v79 · v97 · v101 · v102 |
+| Realm's events | 1.65 · 1.65.1 · 1.65.2 |
+| Music and sound | Music (1.69 to 1.70.1) · 1.71 · 1.76 (**in force**); "Sound" describes effects now switched off |
+| Multiplayer | Multiplayer · 1.57.1 · 1.61 · 1.75 (**in force**) · 1.79 notes · 2026-12-22 (the runoff) |
+
+**Replaced rules still written out below** (kept for the history; don't build on them): v94's haze and discovering (by 1.60) · reactors
+only on the coast (by 1.72.1) · best-only Build menu (by 1.73) · "Sound" (by 1.69 and 1.71) · the opening once per device (by 1.71) ·
+creative mode for the multiplayer host (by 1.75) · 2,000 haulers for the Kraal (by 1.65.3).
+
 ## Hauling and logistics
 - **Haulers never change shape.** A porter never turns into a boat. Goods between your territories go: the sending
   territory's hauler carries them to its port (station, airport) → they wait on the quay → boat (train, plane) →
@@ -2573,3 +2594,45 @@ The owner granted discretion for a visual pass grounded in the alien designs. Co
 ## 1.78 · Water and emergency power
 
 Closed-loop Water Recycling starts at 95% for stations and for up to 200 people per powered recycler. Terraforming raises recovery to 99%, Quantum Computation to 99.5%, the Casimir Effect to 99.9% and Dyson Swarm to 99.99%. The highest researched rate applies. A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives. Range is straight-line distance. During shortages, water equipment gets up to 80% of available power or its usual proportional share if higher, capped at demand.
+
+## The review of 2026-12-22 (1.81, and what 1.82 will bring)
+
+The owner asked for a review of the whole game (speed, code, fun) and answered its 14 points. Close to their words:
+1. The nation stutter: "implement something to fix" it. *Built 1.81.*
+2. Long hauler searches split up: "ok" (told that when haulers set off may change slightly). *Built 1.81.*
+3. The top bar: **"it should update no more than once a second."** *Built 1.81.*
+4. The publishing trap (players get `play/`, and no check said when it was old): "fix". *Built 1.81.*
+5. "update the notes, update the update logs in game and out of game, update it all." *Done 1.81.*
+6. Leftover code and the 5 old screenshots removed: "yes". *Done 1.81 (this closes Grok's R01-P7).*
+7. Badges, names, cut numbers, notices over ⌂ and ☰: wanted "for a while, please refine that". *Built 1.81 (this takes V01-1 to V01-5 of
+   Grok's visual ideas off the brainstorm page).*
+8. The third camp: **"player gets 100 gold and research"**; seven camps still open the rest. *Built 1.81.*
+9. The university as a goal with a celebration: "yes". *Built 1.81.*
+10. Three optional goals for each age: "yes **100 gold and a cheer**." *For 1.82.*
+11. More ways to win: "yes, while we are at it, let's make those mechanics more functional too". Answers: **science = every technology,
+    then one huge final project**; **diplomacy = "2)a generally"**: every surviving real nation is your ally, protectorate or
+    vassal; **"A victory where you conquer everyone creates a big pop-up, much bigger and more glamorous than it is now.
+    Contrastingly science and diplomacy victories are not absolute victories, and they have smaller banner pop-ups that are
+    less glamorous, similar to the current one for conquering now."** **Rivals can win too** (warning, a chance to stop them, play goes on;
+    never on Peaceful). **Both** a working victory ("very important, make sure they work properly") **and** more to do
+    with diplomacy and science during the game (council votes on wars, embargoes and nuclear bans; joint research with friends).
+    **Multiplayer:** "if there are multiple players and the game stops for whatever reason before one has defeated the other, then
+    there is a runoff where the overall winner is judged based on science, and diplomacy, as well as military might. If there is a
+    roughly equitable comparison, then it would have a runoff to option b" (the world council's vote). "When coming back on to
+    the game, a notification will pop up about who the winner from that round was on the home screen for any person playing on that
+    multiplayer. If there was only 1 person on the multiplayer, then there won't be any judging for this and there won't be any
+    notification." "They can continue playing the game as long as the original host continues it." *For 1.82.*
+12. Kings with faces: "yes - not just grudges, friendships too." **They do not age.** "Unlike a player, a king is limited to a territory,
+    his sons take over that AI player's other territories. A king can be killed if the territory that he is King in is
+    conquered. The most powerful son takes over as King. The player does not have a king for now." *For 1.82.*
+13. The chronicle: "sure - make it epic". *For 1.82.*
+14. Long test games: "yes"; the AI brings balance changes to the owner before making them.
+Version: **"This will not be 2.0, this is still within the realm of version 1"**: 1.81, then 1.82.
+
+*The AI's choices in 1.81:* the nations' round is spread over about 4 s, the border scan over about 2 s, the whole-map pocket look over
+about 1 s; a cargo sent between two nations looks at most 20,000 tiles for its way (was 60,000), else it is drawn going straight; a road
+pass stops after about 12 ms; a hauler's search longer than 6,000 tiles goes on a few ms a step and the hauler stands meanwhile
+(about a second at worst in the saves measured; not in fleets of 1,500 or more, where waiting in turn lost 5% of the deliveries);
+stocks short from 10,000 on a phone; a name with no room at all waits until you zoom in; the university box comes with Irrigation,
+✕ puts it away until research has really stopped; the celebration is a banner with confetti for 7 s (no confetti when
+the device asks for less motion).

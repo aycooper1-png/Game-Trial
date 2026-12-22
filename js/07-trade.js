@@ -135,7 +135,7 @@ function shipGoods(from, to, res, opt = {}) {
   };
   const legs = [];
   const gw = !opt.troops && WBLK_ANY();             // goods (not troops) go round your walls
-  const ck = WORLD + ':' + a + '>' + b + ':' + game.bridges.length + (gw ? ':w' + wallVer : '');   // the same two towns trade often: remember the way
+  const ck = WORLD + ':' + a + '>' + b + ':' + game.bridges.length + (opt.troops ? '' : ':w' + wallVer);   // the same two towns trade often: remember the way
   if (!tradeCache.has(ck)) { if (tradeCache.size > 60) tradeCache.clear(); tradeCache.set(ck, tradePath(a, b, undefined, undefined, opt.maxExp, gw)); }
   let P = tradeCache.get(ck);
   if (opt.landOnly) P = overland(a, b, 60000) || P;
@@ -156,15 +156,6 @@ function shipGoods(from, to, res, opt = {}) {
   if (!legs.length) legs.push(legOf('sea', boat, straightLeg(ax, ay, bx, by), tierSpeed(boat)));   // no way at all: straight over, by boat
   if (opt.troops) for (const L of legs) if (L.kind === 'land') L.speed = Math.max(L.speed, unitStats().speed * 0.6);   // soldiers march (or ride their own trucks)
   game.shipments.push({ legs, li: 0, d: 0, res: { ...res }, w: WORLD, ...(opt.pay ? { pay: opt.pay } : {}), ...(opt.troops ? { troops: opt.troops } : {}), ...(opt.on ? { on: opt.on } : {}), fs: from.side === 'P' ? 'P' : from.side, to: to.side === 'P' ? { side: 'P', c: to.C.id } : { side: to.side } });   // (fs: who sent it, 1.65)
-}
-function nearestCoast(t) {
-  const x0 = t % W, y0 = (t / W) | 0;
-  for (let r = 0; r < 40; r++) for (let dx = -r; dx <= r; dx++) for (const dy of r ? [-r, r] : [0]) for (const [x, y] of [[x0 + dx, y0 + dy], [x0 + dy, y0 + dx]]) {
-    if (!inb(x, y)) continue;
-    const i = idx(x, y);
-    if (biome[i] === OCEAN) return i;
-  }
-  return -1;
 }
 function stepShipments(dt) {
   for (const S of game.shipments) {

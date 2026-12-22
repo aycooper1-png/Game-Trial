@@ -100,7 +100,7 @@ function roomSeed(id, returning) {
   sv.countries[0].res=res;
   sv.research={done:research,cur:null,pts:0};
   sv.dip={op:{},wars:[]}; sv.alliances=[]; sv.treaties=[]; sv.standing=[]; sv.protect=[]; sv.tribs=[];
-  delete sv.mpCam; sv.raiders=[]; sv.events=[]; sv.aliens=null; sv.realm=null; sv.obj=null; sv.reveal=null; sv.events=[]; sv.roads=[];
+  delete sv.mpCam; sv.raiders=[]; sv.events=[]; sv.aliens=null; sv.realm=null; sv.obj=null; sv.more=null; sv.reveal=null; sv.events=[]; sv.roads=[];
   for (const a of game.nations) sv.nations[a.id].hostile=a.id===lead?!!n.hostile:a.id!==id && atWar(id,a.id);
   return sv;
 }
