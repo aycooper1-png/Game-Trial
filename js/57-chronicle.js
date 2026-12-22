@@ -48,6 +48,8 @@ function chronEvent(ic, s, x, y, w) {
   if (ic === '🏛' && (m = s.match(/^The council passed: (.+)$/))) return T([`The council of kings resolved: ${m[1][0].toLowerCase() + m[1].slice(1)}.`]);
   if (ic === '☢') return T([`${me} broke the ban of the council, and the sky burned. No one who saw it speaks of it.`]);
   if (ic === '🥈') return T([`The honour went elsewhere: ${s.replace(' won by', ' was first in the world by')}. ${me} endured.`]);
+  if (/^You reached the science victory/.test(s)) return chronAdd(`There was nothing left in the books that ${me} had not written there. The wise were pleased for an evening. In the morning they looked at the borders again.`, { key: 'ms' });
+  if (/^You reached the diplomacy victory/.test(s)) return chronAdd(`For once every king alive called ${me} a friend on the same day. It was written down at once, in case it did not last.`, { key: 'md' });
   if (ic === '🏆' || (ic === '🔬' || ic === '🕊') && /^You won by/.test(s)) return chronEnd(ic === '🏆' ? 'conquest' : ic === '🔬' ? 'science' : 'diplomacy');
 }
 // the realm's own banners (golden ages, triumphs, statues, festivals, strikes...)

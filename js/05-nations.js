@@ -522,7 +522,7 @@ function aiThink(n) {
       const f = front[(Math.random() * front.length) | 0];
       if (!freeLand(f)) { n.front.delete(f); continue; }
       if (border && nearYourLand(f)) continue;    // a border agreement: not toward your land
-      cands.push({ f, d: Math.hypot(f % W - n.lx, ((f / W) | 0) - n.ly) + Math.random() * 5 - aiLandScore(f, Ln) });
+      cands.push({ f, d: Math.hypot(f % W - n.lx, ((f / W) | 0) - n.ly) + Math.random() * 3 - aiLandScore(f, Ln) - (nearSide(f, n.id + 1) - 2) * 2.2 });   // (1.83) fills its notches first
     }
     n.stuck = cands.length ? 0 : (n.stuck || 0) + 1;
     cands.sort((a, b) => a.d - b.d);
@@ -618,7 +618,8 @@ function stepRaid(r, dt) {
     let touching = false;
     if (owner[f]) for (const [dx, dy] of DIRS4) if (inb(x + dx, y + dy) && aiOf[idx(x + dx, y + dy)] === n.id + 1) touching = true;
     if (!touching) { n.warFront.delete(f); continue; }
-    cands.push({ f, C: countryAt(f), d: Math.hypot(x - r.tx, y - r.ty) + Math.random() * 3 });
+    const nn = nearSide(f, n.id + 1);
+    cands.push({ f, C: countryAt(f), d: Math.hypot(x - r.tx, y - r.ty) + Math.random() * 1.5 - (nn >= 5 ? 9 : (nn - 2) * 1.6) });   // (1.83) a smooth front
   }
   cands.sort((a, b) => a.d - b.d);
   if (!cands.length) { r.done = true; return; }   // nothing of yours left to touch: the survivors go home (tick() gives them back, once)
@@ -777,13 +778,13 @@ function aiBattles() {
       const t = L[(Math.random() * L.length) | 0];
       if (aiOf[t] !== lose.id + 1) continue;
       const x = t % W, y = (t / W) | 0;
-      if (L.length > 2 && !DIRS4.some(([dx, dy]) => inb(x + dx, y + dy) && aiOf[idx(x + dx, y + dy)] === win.id + 1)) continue;
+      if (L.length > 2 && (!DIRS4.some(([dx, dy]) => inb(x + dx, y + dy) && aiOf[idx(x + dx, y + dy)] === win.id + 1) || Math.random() > [0, 0.08, 0.25, 0.7, 1][Math.min(4, nearSide(t, win.id + 1))])) continue;   // (1.83) along a smooth line
       aiSeize(win, lose, t); got++;
       if (got === 1) sndClash(x + 0.5, y + 0.5);   // fighting here (heard if you're zoomed in on it)
       for (const [dx, dy] of DIRS4) {               // and push on a little past it
         if (got >= take || !inb(x + dx, y + dy)) continue;
         const nb = idx(x + dx, y + dy);
-        if (aiOf[nb] === lose.id + 1 && Math.random() < 0.5) { aiSeize(win, lose, nb); got++; L.push(nb, t); }
+        if (aiOf[nb] === lose.id + 1 && Math.random() < (nearSide(nb, win.id + 1) >= 3 ? 0.8 : 0.15)) { aiSeize(win, lose, nb); got++; L.push(nb, t); }
       }
     }
     if (lose.tiles <= 0) {                          // wiped out
@@ -854,6 +855,11 @@ function aiRelations() {
     for (const n of ms) n.rpts += n.people * CFG.research.perPerson * CFG.research.aiMult * boost * 6;
   }
 }
+// (1.83, owner) after a peace two nations leave each other alone for ten minutes, and a war between real nations lasts at
+// least three (it can still end sooner by the council, an alliance or a surrender)
+const TRUCE = 600, WAR_MIN = 180;
+const truced = (X, Y) => game.time - ((X.peaceAt || {})[Y.id] ?? -9999) < TRUCE;
+const warAge = (a, b) => game.time - (((game.more || {}).warAt || {})[pairKey(a, b)] ?? -9999);
 function stepRelations(all) {
   const J = relJob;
   if (!J) return;
@@ -873,7 +879,7 @@ function relatePair(A, B) {
     if (!war && touch && !allied(A.id, B.id)) {
       // who might start it: the more aggressive, the more it dislikes the other, the stronger it is, the more boxed in
       for (const [X, Y, sx, sy] of [[A, B, sa, sb], [B, A, sb, sa]]) {
-        const cool = game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150;
+        const cool = truced(X, Y);
         if (cool || !canReach(X, Y)) continue;
         if ((protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) || (protOf(Y.id) && protOf(Y.id).r === X.id) || vassalHeld(X.id, Y.id)) continue;   // a protectorate doesn't start wars it may not, nor fight its ruler (v90); a vassal state only its overlord's enemies (1.62)
         const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1) * kingWarK(X.id, Y.id);
@@ -889,7 +895,7 @@ function relatePair(A, B) {
       // peace: when the war is costly, opinions soften, or one side is clearly losing and the winner is content
       const weary = ((A.lost || 0) + (B.lost || 0)) / Math.max(20, A.units + B.units);
       const p = 0.012 + weary * 0.05 + (op > -20 ? 0.03 : 0) + (A.pers.id === 'warlord' || B.pers.id === 'warlord' ? -0.01 : 0);
-      if (Math.random() < p) {
+      if (warAge(A.id, B.id) >= WAR_MIN && Math.random() < p) {
         setWar(A.id, B.id, false); addOp(A.id, B.id, 12); A.lost = B.lost = 0;
         (A.peaceAt || (A.peaceAt = {}))[B.id] = game.time; (B.peaceAt || (B.peaceAt = {}))[A.id] = game.time;
         news(`🕊 Peace between ${A.short} and ${B.short}`, `${A.full} and ${B.full} have signed a peace.`, cares(A) || cares(B));
@@ -922,12 +928,13 @@ function relatePair(A, B) {
 }
 // (1.58) a dumb nation and another nation: it starts a fight now and then (the other may, by its own nature, if real);
 // every war with a dumb nation fizzles out after a few minutes
+// (1.83, owner: no news of the grey nations' wars, unless an ally of yours is in one)
 function dumbPair(A, B, war, touch) {
   const D = CFG.dumb, key = pairKey(A.id, B.id), W2 = game.dumbWars || (game.dumbWars = {});
   if (!war) {
     if (!touch || !MODE().war) return;
     for (const [X, Y] of [[A, B], [B, A]]) {
-      if (game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150 || !canReach(X, Y)) continue;
+      if (truced(X, Y) || !canReach(X, Y)) continue;
       if (protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) continue;
       if (vassalHeld(X.id, Y.id)) continue;                // (1.62)
       const p = X.dumb ? D.npcWar * MODE().aiWars : MODE().aiWars * X.pers.aggression * 0.45 * 0.5;
@@ -936,7 +943,7 @@ function dumbPair(A, B, war, touch) {
         vassalJoins(X.id, Y.id);
         W2[key] = game.time + D.warLen[0] + Math.random() * (D.warLen[1] - D.warLen[0]);
         callAllies(Y.id, X.id);
-        news(`⚔ War: ${X.short} attacks ${Y.short}`, `${X.full} has fallen upon ${Y.full}.${allied('P', Y.id) ? ' <b>They are your ally.</b>' : ''}`, cares(X) || cares(Y));
+        if (allied('P', X.id) || allied('P', Y.id)) news(`⚔ War: ${X.short} attacks ${Y.short}`, `${X.full} has fallen upon ${Y.full}.${allied('P', Y.id) ? ' <b>They are your ally.</b>' : ''}`, true);
         return;
       }
     }
@@ -946,7 +953,7 @@ function dumbPair(A, B, war, touch) {
   if (game.time > W2[key]) {
     setWar(A.id, B.id, false); delete W2[key]; A.lost = B.lost = 0;
     (A.peaceAt || (A.peaceAt = {}))[B.id] = game.time; (B.peaceAt || (B.peaceAt = {}))[A.id] = game.time;
-    news(`🕊 ${A.short} and ${B.short} stop fighting`, `The war between ${A.full} and ${B.full} has fizzled out.`, cares(A) || cares(B));
+    if (allied('P', A.id) || allied('P', B.id)) news(`🕊 ${A.short} and ${B.short} stop fighting`, `The war between ${A.full} and ${B.full} has fizzled out.`, true);
   }
 }
 const OVERSEAS_MIN = 150;   // (1.64.1, AI's number) the land a nation needs before it founds colonies overseas

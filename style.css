@@ -1300,3 +1300,4 @@ body.sheet-open #goals, body.dip-open #goals, body.tt-on #goals, body.cutting #g
 #goals.show { z-index: 9; }
 #md-btns button.go { background: #f2c14e; border-color: #c99a34; color: #2a1f05; }
 @media (min-width: 761px) and (max-height: 900px) { .wg-in { padding-top: 46vh; } .wg-in h1 { font-size: 58px; } .wg-in p { margin: 7px auto 10px; max-width: 640px; } .wg-st { grid-template-columns: repeat(6, minmax(0, 1fr)); max-width: 760px; } .wg-b { margin-top: 12px; } }
+.rc-a { display: block; width: 100%; margin-top: 8px; padding: 8px; box-sizing: border-box; border-radius: 9px; border: 1px solid #3a4560; background: #24304a; color: var(--text); font: inherit; font-weight: 700; text-align: center; cursor: pointer; } .rc-a.on { border-color: #d9a93a; color: #ffe3a0; background: rgba(217, 169, 58, 0.14); cursor: default; }

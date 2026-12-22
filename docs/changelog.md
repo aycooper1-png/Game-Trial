@@ -4,6 +4,17 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.83 · Smooth borders and real wars (v155, 2026-12-22)
+
+- **Smooth borders.** Little scraps of land wedged between nations, single stray tiles, thin spikes and holes go to the neighbour they
+  border most, everywhere on the home world. Attacks (yours and theirs) fill notches and pockets first, so fronts move as a line. Your own land is
+  never taken by the tidying.
+- **Wars and peace:** ten minutes of truce after every peace (with you too), wars between real nations last at least three minutes, and
+  the grey nations' quarrels are no longer news unless an ally of yours is in one.
+- **Goals:** in ☰ Ways to win you can make science or diplomacy your goal and end your story there. Otherwise they are milestones:
+  conquest is the complete victory. No rival bloc can form before two hours of play.
+- **World Council:** kings no longer vote for every peace; about half pass.
+
 ## 1.82 · Kings, council, victories and the chronicle (v154, 2026-12-22)
 
 - **Kings.** Every nation but the grey ones has a king with a face, a mood and a memory: tap its land to meet him. He holds one territory

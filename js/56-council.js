@@ -11,11 +11,15 @@ const soloLike = () => !MP.role || !mpRival();     // single player and co-op (o
 // Ways to win (owner, 2026-12-22). Conquest is the absolute one: no rival left on the home world, a big glamorous window.
 // Science (every technology, then one great work: the Dyson swarm or the Alcubierre drive) and diplomacy (every real
 // nation left is your ally, protectorate or vassal, for 3 minutes) are smaller: a plain window, as conquest had before.
+// (1.83, owner) "a diplomacy or science victory is not a complete victory. It's a victory condition that you can set and choose
+// to make that the end goal, but defeating all the enemies is the real goal": game.more.aim = 'science' | 'diplomacy' | unset
+// (conquest). Reaching one that is not your goal is a milestone (a notice); reaching your goal opens a window, where you may
+// end the story there or go on to conquest.
 // Each comes once, the game goes on, and one does not shut out the others. The rivals can win by science or diplomacy too,
 // never on Peaceful: with warnings, and ways to stop them. (AI's choices: the 3 and 5 minutes, the rivals' 25-minute great
 // work, how it is held up.)
 // =====================================================================================================
-const WIN = { every: 1, accord: 180, rival: 300, work: 1500, back: 0.04 };
+const WIN = { every: 1, accord: 180, rival: 300, rivalFrom: 7200, work: 1500, back: 0.04 };
 const workDone = () => { try { return dysonStage() === 'done' || (game.warp && ['ready', 'done'].includes(game.warp.stage)); } catch (e) { return false; } };
 const bondOf = n => (allied('P', n.id) ? 'ally' : (game.protect || []).some(p => p.r === 'P' && p.s === n.id) ? 'protected' : null);
 function winState() {
@@ -36,24 +40,39 @@ function stepWins(dt) {
     if (W3.science == null && S.have === S.all && workDone()) winBy('science');
     const good = W3.diplomacy == null && S.real > 0 && S.bonds === S.real && soloLike();
     if (!good) M.accord = null;
-    else if (M.accord == null) { M.accord = game.time; notify('🕊 The whole world stands with you', `Every nation left is your ally or under your protection. Hold it together for ${WIN.accord / 60} minutes and you win by diplomacy.`, null, null, () => councilOpen('race'), true); }
+    else if (M.accord == null) { M.accord = game.time; notify('🕊 The whole world stands with you', `Every nation left is your ally or under your protection. Hold it together for ${WIN.accord / 60} minutes and you reach a victory of diplomacy.`, null, null, () => councilOpen('race'), true); }
     else if (game.time - M.accord >= WIN.accord) winBy('diplomacy');
   }
   if (!mpGuest() && soloLike()) stepRace(d);
   stepCouncil();
   stepStudy();
 }
+const winAim = () => (game.more && game.more.aim) || 'conquest';
+function setAim(kind) {
+  const M = moreG(); if (kind === winAim()) return; M.aim = kind === 'conquest' ? undefined : kind;
+  toast(kind === 'conquest' ? 'Your goal: conquest, the complete victory.' : `Your goal: a victory of ${kind}. Conquest stays open to you.`);
+  if (kind !== 'conquest' && M.wins && M.wins[kind] != null) { councilShut(); winWindow(kind); }   // (already reached: it counts now)
+  councilDraw(true);
+}
 function winBy(kind) {
   const M = moreG(); M.wins = M.wins || {}; if (M.wins[kind] != null) return; M.wins[kind] = game.time;
-  const S = winState(), name = cutMain().name;
   if (kind === 'conquest') return winGrand();
-  const T = kind === 'science'
-    ? ['🔬 A victory of science', `Every technology there is, all ${S.all}, and a great work to crown them: ${dysonStage() === 'done' ? 'a swarm of mirrors round your own sun' : 'an engine that folds space'}. No people has ever understood so much.`]
-    : ['🕊 A victory of diplomacy', `${S.real === 1 ? 'The last nation left stands' : `All ${S.real} nations left stand`} with ${name}, as allies or under its protection. You did not have to break the world to lead it.`];
-  showModal(`<div class="md-title">${T[0]}</div><div class="md-body win-small"><div class="ws-i">${kind === 'science' ? '🔬' : '🕊'}</div><b>${T[1]}</b><br><br><span class="d">${game.nations.some(n => n.alive && n.tiles > 0) ? 'The world is not yours alone, and the game goes on: other victories are still there to be won.' : 'The game goes on.'}</span></div>`,
-    [{ label: 'Carry on', cls: 'go', act: () => {} }, { label: 'Your chronicle', act: () => chronOpen() }]);
+  if (winAim() === kind) return winWindow(kind);
+  notify(`${kind === 'science' ? '🔬 A milestone of science' : '🕊 A milestone of diplomacy'}`, `${winText(kind)} It is not the complete victory: that is conquest. You can make this your goal in Ways to win.`, null, null, () => councilOpen('race'), true);
+  typeof sfx === 'function' && sfx('win');
+  evLog(kind === 'science' ? '🔬' : '🕊', `You reached the ${kind} victory`);
+}
+function winText(kind) {
+  const S = winState();
+  return kind === 'science' ? `Every technology there is, all ${S.all}, and a great work to crown them: ${dysonStage() === 'done' ? 'a swarm of mirrors round your own sun' : 'an engine that folds space'}.`
+    : `${S.real === 1 ? 'The last real nation left stands' : `All ${S.real} real nations left stand`} with ${cutMain().name}, as allies or under its protection.`;
+}
+// you reached the goal you set yourself
+function winWindow(kind) {
+  const left = game.nations.some(n => n.alive && n.tiles > 0);
+  showModal(`<div class="md-title">${kind === 'science' ? '🔬' : '🕊'} You reached your goal: ${kind}</div><div class="md-body win-small"><div class="ws-i">${kind === 'science' ? '🔬' : '🕊'}</div><b>${winText(kind)}</b><br><br><span class="d">${left ? 'This is the goal you chose, so your story can end here. The complete victory, with no rival left, is still open.' : ''}</span></div>`,
+    [{ label: left ? 'Go on to conquest' : 'Carry on', cls: 'go', act: () => { if (left) setAim('conquest'); } }, { label: 'End my story here', act: () => { evLog(kind === 'science' ? '🔬' : '🕊', `You won by ${kind}`); chronOpen(); } }]);
   typeof sfx === 'function' && sfx('win'); typeof musCue === 'function' && musCue('triumph');
-  evLog(kind === 'science' ? '🔬' : '🕊', `You won by ${kind}`);
 }
 // the great one: a window over the whole screen, your world turning in your colours, rays, confetti, and what it took
 function winGrand() {
@@ -118,20 +137,20 @@ function stepRace(dt) {
     const lvl = n.proj >= 1 ? 4 : n.proj >= 0.9 ? 3 : n.proj >= 0.5 ? 2 : n.proj > 0 ? 1 : 0, key = 's' + n.id;
     if (lvl > (Rc[key] || 0)) {
       Rc[key] = lvl;
-      if (lvl < 4) notify(['', '🔬 A rival reaches for the stars', '🔬 Half way there', '⚠ Almost finished'][lvl], `${n.full} knows every technology and is ${lvl === 1 ? 'starting on its great work' : `${Math.round(n.proj * 100)}% through its great work`}. If it is finished, they win by science. War halts it, and every town they lose sets it back.`, null, null, () => openDiplomacy(n), true, lvl === 3 ? 'warn' : null);
+      if (lvl < 4) notify(['', '🔬 A rival reaches for the stars', '🔬 Half way there', '⚠ Almost finished'][lvl], `${n.full} knows every technology and is ${lvl === 1 ? 'starting on its great work' : `${Math.round(n.proj * 100)}% through its great work`}. If it is finished, they reach a victory of science. War halts it, and every town they lose sets it back.`, null, null, () => openDiplomacy(n), true, lvl === 3 ? 'warn' : null);
       else rivalWins(n, 'science');
     }
   }
   // diplomacy: every other real nation is its ally or under it, and you are left outside
-  const lead = R.length >= 3 ? R.find(n => R.every(m => m === n || allied(n.id, m.id) || (game.protect || []).some(p => p.r === n.id && p.s === m.id)) && !allied('P', n.id) && !(game.protect || []).some(p => p.r === 'P' && p.s === n.id)) : null;
+  const lead = R.length >= 3 && game.time >= WIN.rivalFrom ? R.find(n => R.every(m => m === n || allied(n.id, m.id) || (game.protect || []).some(p => p.r === n.id && p.s === m.id)) && !allied('P', n.id) && !(game.protect || []).some(p => p.r === 'P' && p.s === n.id)) : null;
   const top = lead && (allianceOf(lead.id) ? R.find(n => n.id === allianceOf(lead.id).leader) || lead : lead);
   if (!top) { if (Rc.dip) { Rc.dip = null; notify('🕊 The bloc has broken up', 'The nations no longer stand together without you.'); } return; }
   if (Rc.dipWon) return;
-  if (!Rc.dip) { Rc.dip = { n: top.id, at: game.time }; notify('⚠ The world unites without you', `Every other nation stands with ${top.full}. In ${WIN.rival / 60} minutes they win by diplomacy, unless you win one of them over, join them, or break them apart.`, [{ label: 'Go on', act: () => openDiplomacy(top) }], null, null, true, 'warn'); }
+  if (!Rc.dip) { Rc.dip = { n: top.id, at: game.time }; notify('⚠ The world unites without you', `Every other nation stands with ${top.full}. In ${WIN.rival / 60} minutes they reach a victory of diplomacy, unless you win one of them over, join them, or break them apart.`, [{ label: 'Go on', act: () => openDiplomacy(top) }], null, null, true, 'warn'); }
   else if (game.time - Rc.dip.at >= WIN.rival) { Rc.dipWon = 1; rivalWins(top, 'diplomacy'); }
 }
 function rivalWins(n, kind) {
-  showModal(`<div class="md-title">${kind === 'science' ? '🔬' : '🕊'} ${n.short} has won by ${kind}</div><div class="md-body win-small">${n.king ? `<img src="${kingPic(n.king, n.hex, kingMood(n), 96)}" width="96" height="96" alt="${kingName(n)}">` : ''}<b>${kind === 'science' ? `${n.full} has finished its great work. The world looks up at its sky, not yours.` : `Every other nation stands with ${n.full}. The world has found its leader, and it is not you.`}</b><br><br><span class="d">It is not the end: your realm stands, and you can still win in every way there is.</span></div>`, [{ label: 'Play on', cls: 'go', act: () => {} }]);
+  showModal(`<div class="md-title">${kind === 'science' ? '🔬' : '🕊'} ${n.short} reached a ${kind} victory</div><div class="md-body win-small">${n.king ? `<img src="${kingPic(n.king, n.hex, kingMood(n), 96)}" width="96" height="96" alt="${kingName(n)}">` : ''}<b>${kind === 'science' ? `${n.full} has finished its great work. The world looks up at its sky, not yours.` : `Every other nation stands with ${n.full}. The world has found its leader, and it is not you.`}</b><br><br><span class="d">It is not a complete victory: that takes conquest. Your realm stands, and everything is still open to you.</span></div>`, [{ label: 'Play on', cls: 'go', act: () => {} }]);
   evLog('🥈', `${n.full} won by ${kind}`, n.lx, n.ly);
 }
 
@@ -195,12 +214,13 @@ function councilCall(v) {
   councilDraw();
 }
 function councilVote(me) { const C = councilOf(); if (C && C.vote && C.vote.by !== 'P') { C.vote.me = me; toast(me > 0 ? 'You voted yes.' : me < 0 ? 'You voted no.' : 'You abstained.'); } councilDraw(); }
+// (1.83, owner: about half the votes for peace should pass; the 0.13 was 0.45, when every one did)
 // how a king leans: above 0.15 yes, below −0.15 no, between them he abstains
 function councilLean(n, v) {
   const op = id => (id === n.id ? 100 : getOp(n.id, id)), P = n.pers, by = v.by == null ? 0 : v.by === n.id ? 3 : op(v.by) / 110;
   if (v.k === 'endwar') {
-    if (n.id === v.a || n.id === v.b) { const o = n.id === v.a ? v.b : v.a; return (o === 'P' ? warLosing(n) * 1.4 - 0.5 : (n.lost || 0) / Math.max(20, n.units) - 0.3) - P.aggression * 3 + by; }
-    const da = op(v.a), db = op(v.b); return 0.45 - P.aggression * 3 + (Math.min(da, db) + Math.max(da, db) * 0.3) / 160 - (allied(n.id, v.a) || allied(n.id, v.b) ? -0.3 : 0) + by * 0.5;
+    if (n.id === v.a || n.id === v.b) { const o = n.id === v.a ? v.b : v.a; return (o === 'P' ? warLosing(n) * 1.4 - 0.5 : (n.lost || 0) / Math.max(20, n.units) - 0.3) - P.aggression * 3 + by - 0.32; }
+    const da = op(v.a), db = op(v.b); return 0.13 - P.aggression * 3 + (Math.min(da, db) + Math.max(da, db) * 0.3) / 160 - (allied(n.id, v.a) || allied(n.id, v.b) ? -0.3 : 0) + by * 0.5;
   }
   if (v.k === 'embargo') return n.id === v.x ? -5 : -op(v.x) / 38 - (allied(n.id, v.x) ? 2.5 : 0) + by * 0.6 - 0.25;
   if (v.k === 'nukeban') return 0.55 - P.aggression * 4 + Math.min(1, ((game.style || {}).nukes || 0) * 0.3) + by * 0.4;
@@ -285,12 +305,12 @@ function councilDraw(force) {
   if (tab === 'race') {
     const R = realNations(), sci = R.map(n => [n, (n.R.size / S.all) * 0.75 + (n.proj || 0) * 0.25]).sort((a, b) => b[1] - a[1])[0], dipN = R.map(n => [n, R.length > 1 ? R.filter(m => m !== n && allied(n.id, m.id)).length / (R.length - 1) : 0]).sort((a, b) => b[1] - a[1])[0];
     const land = R.concat(game.nations.filter(n => n.alive && n.dumb)).sort((a, b) => b.tiles - a.tiles)[0], accord = game.more && game.more.accord != null ? Math.max(0, Math.ceil(WIN.accord - (game.time - game.more.accord))) : null;
-    const row = (ic, t, what, f, rival, done, big) => `<div class="race${big ? ' big' : ''}"><div class="rc-h"><b>${ic} ${t}</b>${done != null ? '<span class="g">✓ won</span>' : `<span class="d">${Math.floor(f * 100)}%</span>`}</div>${bar(done != null ? 1 : f, big ? '#ff8a6b' : '#7bd389')}<div class="d">${what}</div>${rival || ''}</div>`;
+    const aim = winAim(), row = (ic, t, what, f, rival, done, big) => `<div class="race${big ? ' big' : ''}"><div class="rc-h"><b>${ic} ${t}</b>${done != null ? `<span class="g">✓ ${big ? 'won' : 'reached'}</span>` : `<span class="d">${Math.floor(f * 100)}%</span>`}</div>${bar(done != null ? 1 : f, big ? '#ff8a6b' : '#7bd389')}<div class="d">${what}</div>${rival || ''}${aim === t.toLowerCase() ? '<div class="rc-a on">🎯 Your goal</div>' : `<button class="rc-a" data-aim="${t.toLowerCase()}">Make this my goal</button>`}</div>`;
     const riv = (e, w) => (e && e[1] > 0 ? `<div class="rc-r">${seatPic(e[0].id, 0, 28)}<div>${e[0].short} leads the rivals: ${w}${bar(e[1], e[0].hex)}</div></div>` : '');
-    h += row('👑', 'Conquest', `No rival left on the home world. ${S.left ? `${S.left} still stand.` : 'None are left.'}`, S.con, land ? `<div class="rc-r">${seatPic(land.id, 0, 28)}<div>The biggest left: ${land.short}, ${fmtNum(land.tiles)} tiles</div></div>` : '', wins.conquest, true)
+    h += row('👑', 'Conquest', `The complete victory: no rival left on the home world. ${S.left ? `${S.left} still stand.` : 'None are left.'}`, S.con, land ? `<div class="rc-r">${seatPic(land.id, 0, 28)}<div>The biggest left: ${land.short}, ${fmtNum(land.tiles)} tiles</div></div>` : '', wins.conquest, true)
       + row('🔬', 'Science', `Every technology (${S.have} of ${S.all}), then a great work: the Dyson swarm or the Alcubierre drive${S.work ? ` (${Math.round(S.work * 100)}%)` : ''}.`, S.sci, riv(sci, sci && sci[0].proj ? `great work ${Math.round(sci[0].proj * 100)}%` : `${sci ? sci[0].R.size : 0} technologies`), wins.science)
       + (soloLike() ? row('🕊', 'Diplomacy', `Every real nation left is your ally, protectorate or vassal, for 3 minutes (${S.bonds} of ${S.real} now).${accord != null ? ` <b class="g">${accord} seconds to go.</b>` : ''}`, S.dip, riv(dipN, `${dipN ? Math.round(dipN[1] * 100) : 0}% of the others are its allies`), wins.diplomacy) : '')
-      + `<div class="d rc-n">${soloLike() ? (MODE().war ? 'The rivals can win by science or diplomacy too. You will be warned, and you can always play on.' : 'On Peaceful the rivals never win.') : 'When this world stops with more than one player standing, the round is judged on science, diplomacy and might. A close call goes to a vote of the nations.'}</div>`;
+      + `<div class="d rc-n">${soloLike() ? (MODE().war ? 'Science and diplomacy are goals you can choose to end on. Conquest is the complete victory. Rivals can reach the first two as well: you are warned, and always play on.' : 'On Peaceful the rivals never win.') : 'When this world stops with more than one player standing, the round is judged on science, diplomacy and might. A close call goes to a vote of the nations.'}</div>`;
   } else if (!C) h += `<div class="d cn-p">${soloLike() ? 'The council is founded once somebody knows the Printing Press, at least three nations with kings live and one of them has found you. Its members will vote on wars, embargoes and nuclear weapons.' : 'In Rivals the council meets only once: when the world stops and two players are too close to call.'}</div>`;
   else {
     const v = C.vote, T = v && councilTally(v), L = v ? null : C.last && game.time - C.last.at < 120 ? C.last : null, shown = v || L;
@@ -312,6 +332,7 @@ function councilTap(e) {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.shut !== undefined) return councilShut();
   if (b.dataset.t) { councilTab = b.dataset.t; return councilDraw(true); }
+  if (b.dataset.aim) return setAim(b.dataset.aim);
   if (b.dataset.v !== undefined) return councilVote(+b.dataset.v);
   if (b.dataset.m !== undefined) councilPut(councilDraw.P[+b.dataset.m]);
 }

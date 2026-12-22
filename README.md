@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **1.82** (build v154)
+Current version: **1.83** (build v155)
 
 **The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name
 Game Trial.
@@ -63,11 +63,14 @@ stand. It was checked against the code on 2026-12-22.
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-22, 1.82 / build v154)**
+**Where things stand (2026-12-22, 1.83 / build v155)**
 
+- **1.83** Smooth borders (scraps, spikes and holes tidied, fronts that fill their notches first), a 10-minute truce after every
+  peace, real wars of at least 3 minutes, no news of grey nations' wars, no rival bloc before 2 hours, about half the
+  council's peace votes pass; science and diplomacy are goals you choose, conquest is the complete victory.
 - **1.82** Kings with sons and memories, the World Council, victories by science and diplomacy (the rivals can win too), a grand
   conquest window, joint studies, a winner for each multiplayer round, three goals per age, the realm's chronicle. The review of
-  2026-12-22 is done; **five balance findings from long test games wait for the owner's answer** (`docs/open-items.md`, 1.82).
+  2026-12-22 is done.
 - **1.81** Smoother big games (the nations' reviews, border scans, pocket checks and long hauler searches are spread over many
   steps), the top bar once a second, labels and notices that fit a phone, research from the third camp, a university goal,
   a check that what players download is up to date.

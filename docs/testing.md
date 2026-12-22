@@ -423,6 +423,11 @@ Serve on port 8765 or set GAME_URL. Run node tests/cinema.mjs with Playwright. I
 
 Serve the repository root on port 8765 and run `node tests/water.mjs` (or set GAME_URL with a trailing slash). Checks Earth and a controlled Moon layout, research rates, station demand, range, fuel, emergency power, ice production and restart after simulated delivery.
 
+## 1.83 · Smooth borders (2026-12-22)
+
+`node tests/r183.mjs` (port 8765; `packed` for the players' files): scraps, spikes, holes, what stays, your attack's front, truce, shortest war, goals you
+choose, no early rival bloc.
+
 ## 1.82 · Kings, council, victories, chronicle (2026-12-22)
 
 `node tests/r182.mjs` (serve on port 8765; add `packed` to test the files players get): kings, succession, memories, council, victories, rivals, the round's

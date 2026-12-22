@@ -312,6 +312,11 @@ needs WebRTC. No adversarial or long late-game mobile load test. Optional Co-op 
 
 Confirm the title-to-intro switch on physical iOS Safari, including a difficulty change that reloads the page.
 
+## 1.83 · Smooth borders (2026-12-22)
+
+Not seen on a real iPhone, nor in a long game with two real devices (the host tidies the land, the guests receive it as any other change).
+The edge between a nation and free land is still a little rough. Wars with grey nations are still many (about 7 new ones a minute worldwide).
+
 ## 1.82 · Kings, council, victories, chronicle (2026-12-22)
 
 Not tested on a real iPhone, nor with two real devices (two browsers on one computer). Old two-player Co-op: the guest does not see the council,
@@ -319,7 +324,7 @@ the chronicle or the goals (the host's game keeps them). Rivals has no council d
 
 **Long test games (point 14), done 2026-12-22** with `tests/longgame.mjs` (a simple bot that builds and expands, or a saved game left alone) and
 `tests/wars.mjs`: about 17 games of 28 to 290 minutes on Peaceful, Easy, Normal and Hard. No page errors. The bot plays far worse than a person (300 to 400
-people at 90 minutes; the owner's own saves have 30,000 to 45,000), so nothing here says how hard the game is for the owner. **Found, waiting for the owner's yes:**
+people at 90 minutes; the owner's own saves have 30,000 to 45,000), so nothing here says how hard the game is for the owner. **Found (1, 2 and 3 were changed in 1.83, owner: "Yes"; 4 and 5 left alone, though 4 eased by itself):**
 1. *Revolving-door wars:* about 9 to 11 new wars a minute worldwide (800 to 1,000 in 90 minutes on two maps), nearly all with grey nations and
    lasting some 4 minutes; two real nations stop after about 1 minute. The same in 1.80, so not new. Proposal: 10 minutes' truce
    after a peace, real wars last at least 3 minutes, no news of grey nations' wars.

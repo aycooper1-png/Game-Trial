@@ -9,7 +9,7 @@ owner something that stays unanswered at the end of a round, add it here.
 All the questions of 2026-12-16 were answered on 2026-12-17 (`docs/decisions.md`, "The Map Conquest decisions: the
 answers"). Left, to build next, with no question open:
 - **Co-op teams** (F1): optional, host-picked 2v2 or 2v1 under Co-op later. Public and private Rivals shipped in 1.75.
-- **City zones and walls (F4) and smoother fronts with diverted troops (F5):** the design and the balance tests the owner
+- **City zones and walls (F4)** (smoother fronts, F5, were built in 1.83): the design and the balance tests the owner
   asked for come first (with a test bot, F11); show the owner before building.
 
 ## The nations and nuclear weapons (asked 2026-12-15, after 1.68)

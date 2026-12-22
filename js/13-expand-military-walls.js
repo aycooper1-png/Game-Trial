@@ -54,7 +54,7 @@ function stepPush(p, dt) {
   }
   const band = 4 + Math.sqrt(p.start) * 1.3;
   const cands = [];
-  for (const m of mine) if (m.d <= minD + band) cands.push({ i: m.i, s: (m.d - minD) / band * 1.2 - m.on * 0.45 + rng() });
+  for (const m of mine) if (m.d <= minD + band) cands.push({ i: m.i, s: (m.d - minD) / band * 1.2 - m.on * 0.6 + rng() * 0.8 });
   cands.sort((a, b) => a.s - b.s);
   for (const c of cands) {
     if (owner[c.i] || aiOf[c.i]) continue;
@@ -549,6 +549,69 @@ function tryIntercept(m) {
     m.done = true;
     return;
   }
+}
+// ---------- smooth borders (1.83, owner: "there's like a tiny bit of that territory belongs to several other people") ----------
+// how many of the 8 tiles round i belong to a side (0 = you, k = nation k - 1); the more, the more a tile fills a notch
+const sideAt = j => (owner[j] ? 0 : aiOf[j] ? aiOf[j] : -1);
+function nearSide(i, s) {
+  const x = i % W; let k = 0;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if ((!dx && !dy) || x + dx < 0 || x + dx >= W) continue; const j = i + dx + dy * W; if (j >= 0 && j < N && sideAt(j) === s) k++; }
+  return k;
+}
+// The tidy-up: the whole map every 15 s, a strip a step. Three things: a nation's tile sticking out into another's land
+// (at most 2 of the 8 round it its own, 5 or more of one other side) joins that side; a hole of free land shut in by one nation joins it;
+// a scrap of a nation's land cut off from the rest (at most POCKET.most tiles, no town, military building or troops) that
+// touches several sides, or is tiny (12), joins the side it borders most. Your own land is never taken by this; larger
+// scraps wholly inside one side still follow the war rule below (pocketStep). (AI's numbers)
+const TIDY = { every: 15, tiny: 12, own: 2, other: 5 };
+let tidyI = 0, tidySeen = null, tidyStamp = 0, tidyQ = null, tidyOut = [];   // tidyOut: [tile, from, to] found on this sweep, handed over together at its end
+function tidyStep(dt, whole) {
+  if (WORLD !== 0 || mpGuest() || !game.nations.length || LAB && !LAB.nations) return;
+  if (!tidySeen || tidySeen.length !== N) { tidySeen = new Uint32Array(N); tidyQ = new Int32Array(POCKET.most + 8); tidyI = 0; tidyStamp = 0; tidyOut = []; }
+  if (tidyI >= N) tidyI = 0;
+  if (!tidyI || whole) { tidyStamp += 2; tidyOut = []; }
+  const i1 = whole ? N : Math.min(N, tidyI + Math.ceil(N * dt / TIDY.every)), nat = k => (k > 0 ? game.nations[k - 1] : null), human = k => !!(nat(k) && nat(k).human);
+  const give = (i, to) => tidyOut.push([i, aiOf[i], to]);
+  const hand = ([i, was, to]) => { if (aiOf[i] !== was || owner[i] || (building[i] && pocketProtected.has(building[i])) || (to > 0 && !nat(to).alive)) return; const from = nat(was);
+    if (to === 0) { const D = nearestDomain(i % W + 0.5, ((i / W) | 0) + 0.5); if (!D) return; quietClaim++; try { claim(i, D.id, true); } finally { quietClaim--; } }
+    else if (from) aiSeize(nat(to), from, i); else aiClaim(nat(to), i); };
+  const troops = (k, T) => { const at = (x, y) => x != null && T.has(idx(Math.floor(x), Math.floor(y))); return game.raids.some(r => !r.done && r.n === k - 1 && at(r.lx, r.ly)); };
+  const cnt = new Map();
+  for (let i = whole ? 0 : tidyI; i < i1; i++) {
+    const s = sideAt(i), x = i % W;
+    if (s === 0 || (s < 0 && !freeLand(i)) || human(s)) continue;
+    // only at a border: all four neighbours the same is nothing to do
+    if (x && x < W - 1 && i >= W && i < N - W && sideAt(i - 1) === s && sideAt(i + 1) === s && sideAt(i - W) === s && sideAt(i + W) === s) continue;
+    if (s < 0) {                                   // free land
+      if (SCAR && SCAR[i] >= 4) continue;          // a nuclear crater stays nobody's
+      let to = 0, sea = 0; for (const [dx, dy] of DIRS4) { if (!inb(x + dx, ((i / W) | 0) + dy)) continue; const j = i + dx + dy * W; if (sideAt(j) > 0) to = sideAt(j); else if (!isLand(j)) sea++; }
+      if (to && !human(to) && nearSide(i, to) >= 6 - Math.min(2, sea)) give(i, to);
+      continue;
+    }
+    if (building[i]) { if (pocketProtected.has(building[i])) continue; }
+    else if (nearSide(i, s) <= TIDY.own) {
+      cnt.clear(); for (const [dx, dy] of DIRS4) { if (!inb(x + dx, ((i / W) | 0) + dy)) continue; const q = sideAt(i + dx + dy * W); if (q >= 0 && q !== s && !human(q)) cnt.set(q, nearSide(i, q)); }
+      let to = -1, b = TIDY.other - 1; for (const [q, k] of cnt) if (k > b) { b = k; to = q; }
+      if (to >= 0 && nat(s).tiles > 1 && !troops(s, new Set([i]))) { give(i, to); continue; }
+    }
+    if (tidySeen[i] >= tidyStamp) continue;
+    // the whole scrap this tile is part of
+    let h = 0, t = 0, big = false, held = false, free = 0; cnt.clear(); tidyQ[t++] = i; tidySeen[i] = tidyStamp;
+    while (h < t && !big) {
+      const a = tidyQ[h++], ax = a % W, ay = (a / W) | 0; if (pocketProtected.has(building[a])) held = true;
+      for (const [dx, dy] of DIRS4) { if (!inb(ax + dx, ay + dy)) continue; const j = a + dx + dy * W, q = sideAt(j);
+        if (q === s) { if (tidySeen[j] === tidyStamp + 1) { big = true; break; } if (tidySeen[j] !== tidyStamp) { if (t > POCKET.most) { big = true; break; } tidySeen[j] = tidyStamp; tidyQ[t++] = j; } }
+        else if (q >= 0) cnt.set(q, (cnt.get(q) || 0) + 1); else if (isLand(j)) free++; }
+    }
+    if (big || t > POCKET.most) { for (let k = 0; k < t; k++) tidySeen[tidyQ[k]] = tidyStamp + 1; continue; }
+    if (held || !cnt.size || t >= nat(s).tiles) continue;
+    let to = -1, b = 0, all = 0; for (const [q, k] of cnt) { all += k; if (k > b && !human(q)) { b = k; to = q; } }
+    if (to < 0 || free > all || (cnt.size < 2 && t > TIDY.tiny)) continue;
+    const T = Array.from(tidyQ.subarray(0, t)); if (troops(s, new Set(T))) continue;
+    for (const j of T) if (aiOf[j] === s) give(j, to);
+  }
+  tidyI = i1;
+  if (tidyI >= N) { const L = tidyOut; tidyOut = []; for (const q of L) hand(q); }
 }
 // Cut-off pockets on the home world. Civilian buildings and transport links pass with the land.
 // Only settlements, military buildings and active defenders protect a pocket (1.77).

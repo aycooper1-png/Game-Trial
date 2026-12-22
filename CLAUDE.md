@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.82** (build v154)
+Current version: **1.83** (build v155)
 
 You may have been given only one link. Any of these leads here, and they are all the same project:
 
@@ -504,9 +504,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **Kings, council, victories, goals, chronicle** (decisions: "The review of 2026-12-22", 1.82; still version 1, not 2.0: owner)
 - **Kings** (owner): one for every real nation (not grey ones), they **don't age**; the king holds **one** territory, a son each of the
   others. His territory conquered = he is killed, **the most powerful son is king**. They remember grudges **and friendships**. You have no king.
-- **Victories** (owner): conquest = the only absolute one, a **big glamorous** window; science (every technology **then** a great work) and
-  diplomacy (every surviving real nation ally, protectorate or vassal) = small windows, play goes on. **Rivals can win too**, with
-  warnings and a way to stop them, **never on Peaceful**. The World Council votes on wars, embargoes, nuclear bans; joint studies with friends.
+- **Victories** (owner, 1.83): **defeating all the enemies is the real goal**: conquest is the only complete victory, a **big glamorous** window. Science
+  (every technology **then** a great work) and diplomacy (every surviving real nation ally, protectorate or vassal) are **not complete victories
+  but conditions the player may choose as the end goal** (☰ Ways to win); not chosen, only a notice. **Rivals can reach them too**, with
+  warnings and a way to stop them, **never on Peaceful**, a bloc not before 2 hours. The World Council votes on wars, embargoes, nuclear bans; joint studies with friends.
+- **Borders are smooth** (owner, 1.83): no tiny bits of several nations; scraps, spikes and holes are tidied at peace too, never your own land.
+- **Wars** (owner, 1.83): 10 minutes' truce after a peace (you too), real nations' wars last 3 minutes at least, no news of grey nations' wars.
 - **Rivals:** the world stops with two or more standing = judged on science, diplomacy, might; about equal = the nations vote. Told on the
   title screen, once. One player = no judging (owner).
 - **Three optional goals per age, 100 gold and a cheer each** (owner). **The chronicle: "make it epic"** (owner).

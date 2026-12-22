@@ -270,6 +270,7 @@ function tick(dt, global = true) {
   }
   if (aiTimer > CFG.ai.think / Math.max(1, MODE().think)) { aiTimer = 0; if (global && !mpGuest()) for (const n of game.nations) if (!n.human && Math.random() < MODE().think) aiThink(n); }   // easy nations think half as often; hard ones more often
   if (global) stepNationsWorld(dt);
+  if (global) tidyStep(dt);                        // (1.83) smooth borders: spikes, holes and scraps
   if (global) pocketStep(dt);                      // (1.62) small cut-off pockets of land pass to the enemy around them
   if (global) for (const n of game.nations) {
     if (!n.alive) continue;
@@ -491,7 +492,7 @@ function worldSave() {
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
-        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
+        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0, pa: n.peaceAt || undefined })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
@@ -571,6 +572,7 @@ function loadGame(sv) {
     if (sn.trades) n.trades = sn.trades;
     n.king = sn.king || null; n.proj = sn.proj || 0;   // (1.82) its king; how far its great work is
     if (sn.war0) n.war0 = sn.war0;
+    n.peaceAt = sn.pa || {};                       // (1.83) with whom it made peace, and when: the truce
     n.engaged = !!sn.engaged;
     n.knowsP = sn.kp == null ? !sv.fogV : !!sn.kp;   // (older saves: every nation knows you, v94)
   });

@@ -1269,6 +1269,13 @@ server of your own, see `tests/r17mp.mjs`).
 - Part 16 calls prepareCooling before dispatch and spendCoolant after fuel allocation. Dry colonies protect ten seconds of drinking water, then fill connected demand first. Ten seconds of coolant supports full output. Use scales with dispatch above the dry baseline. During shortages allocateWaterPower prioritises water equipment via c.waterSat.
 - waterRecovery supplies the highest known milestone to waterUse and stationWater. Both station orders and consumption use that rate.
 
+## 1.83: smooth borders, truce, goals
+- **js/13:** `tidyStep` (from the tick, home world, not for a guest): sweeps the map in 15 s, collects `tidyOut`, hands it all over at the end of
+  the sweep (one by one it cost 5 ms a step). `nearSide(i, side)` = how many of the 8 tiles round i a side holds (0 = you, k = nation k - 1); used by `stepAttack`,
+  `stepRaid`, `aiThink` (expanding) and `aiBattles` to fill notches first.
+- **js/05:** `TRUCE`, `WAR_MIN`, `truced`, `warAge` (`game.more.warAt`, set in `setWar`); `n.peaceAt` is saved (`pa`).
+- **js/56:** `game.more.aim`, `winAim`, `setAim`, `winWindow` (the goal reached), `winBy` (a notice when it isn't your goal), `WIN.rivalFrom`.
+
 ## 1.82: kings, council, victories, goals, chronicle
 Everything new is kept in `game.more` (saved whole, null for a guest): `council`, `wins`, `race`, `accord`, `study`, `goals`, `chron`, `kn` (names used);
 each king is `n.king = {name,no,look,seat,w,mem,sons,born}` (saved with the nation), a rival's great work `n.proj`.

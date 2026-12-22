@@ -20,7 +20,7 @@ function atWar(a, b) {
 // a missile or shell already in the air when peace was made lands, but doesn't start the war again
 // after peace is made, a nation keeps it for a while before it may declare war on you again (2026-12-03: wars kept
 // restarting within seconds of peace; AI's number: 5 minutes)
-const PEACE_HOLD = 300;
+const PEACE_HOLD = 600;                            // (1.83: 10 minutes, was 5: the same truce as between nations)
 const peaceHolds = n => !!n && n.peaceP != null && game.time >= n.peaceP && game.time - n.peaceP < PEACE_HOLD;
 const firedBeforePeace = (m, who) => !!(m && who && who.peaceP != null && m.at != null && m.at <= who.peaceP);
 // peace (or surrender): every attack on that nation is called off, on every world; troops at the front and troops
@@ -48,6 +48,7 @@ function setWar(a, b, on) {
     if (!on) { if (game.battle?.n === n.id) clearBattleLock(); game.raids = game.raids.filter(r => r.n !== n.id); if (was) { typeof evLog === 'function' && evLog('🕊', `Peace with ${n.full}`, ...evAt(n)); typeof musCue === 'function' && musCue('warEnd'); realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
   // (1.82) what the kings remember: who marched against whom, and who made peace; and a sworn friend may join you
   if (on !== atWarBefore) {
+    if (a !== 'P' && b !== 'P') { const M = moreG(), k = pairKey(+a, +b); M.warAt = M.warAt || {}; if (on) M.warAt[k] = Math.round(game.time); else { delete M.warAt[k]; const A = game.nations[a], B = game.nations[b]; if (A && B) { (A.peaceAt || (A.peaceAt = {}))[B.id] = game.time; (B.peaceAt || (B.peaceAt = {}))[A.id] = game.time; } } }   // (1.83) for the truce and the shortest war
     if (a === 'P' || b === 'P') { const o = a === 'P' ? b : a; if (!on) kingMem(o, 'P', 'peace'); else if (warByYou) kingMem(o, 'P', 'war'); else setTimeout(() => { if (game.nations[o].hostile) kingRally(o); }, 0); }
     else if (on) kingMem(b, a, 'war'); else { kingMem(a, b, 'peace'); kingMem(b, a, 'peace'); }
   }
@@ -94,6 +95,7 @@ function callAllies(victim, attacker) {
     if (attacker === 'P' && m !== 'P' && treaty('nonagg', m)) continue;   // bound by a treaty with you
     if (m === 'P') { notify(`🛡 ${nameOf(victim)} is under attack`, `${nameOf(attacker)[0].toUpperCase() + nameOf(attacker).slice(1)} attacked your ally. Declare war on them from the diplomacy menu if you want to help.`); continue; }
     const n = game.nations[m];
+    if (attacker !== 'P' && truced(n, game.nations[attacker])) continue;   // (1.83) it has just made peace with them
     if (Math.random() < (0.4 + getOp(m, victim) / 200 + (n.pers.aggression > 0.06 ? 0.2 : 0)) * (attacker === 'P' || victim === 'P' ? (attacker === 'P' ? MODE().gang : 1) : 1)) {
       setWar(m, attacker, true); addOp(m, attacker, -30);
       if (attacker === 'P') toast(`${n.full} joins its ally ${shortOf(victim)} and declares war on you!`);

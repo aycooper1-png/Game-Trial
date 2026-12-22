@@ -2654,3 +2654,21 @@ the device asks for less motion).
 - **Goals:** which three (`AGE_GOALS`). In a game begun before 1.82, those already met are ticked without gold.
 - **Chronicle:** the wording, the ten pictures, at most 60 lines a chapter; wars with grey nations are left out.
 
+
+## 1.83 · Smooth borders, wars that last, goals you choose (2026-12-22)
+Asked after the long test games whether to make changes 1, 2 and 3 (truce and longer wars, no early rival bloc, peace votes). The owner:
+**"Yes, keep in mind a diplomacy or science victory is not a complete victory. It's a victory condition that you can set and choose to make that
+the end goal, but defeating all the enemies is the real goal."** And: **"can you also do something about the borders? There's this weird thing where
+I'll be attacking an enemy and then there's like a tiny bit of that territory belongs to several other people. Please make borders
+much smoother in this regard."**
+- *Found (AI):* nations took land a random tile at a time, and scraps touching two or more sides belonged to no rule: 511 scraps
+  of up to 60 tiles in a friend's save (312 of one tile), 21 after two minutes of 1.83; fresh games after 50 minutes: 206 and 403 before, 60 and 34 after.
+- **This adds to the pocket rule** (1.62 to 1.77, still in force): a nation's scrap of at most 60 tiles without a town, a military building or
+  troops that touches **several** sides, or of at most **12** tiles inside one side, now goes at any time, **at peace too**, to the side it borders most. Larger
+  pieces wholly inside one side still go only by a war (owner's "B"). The player's land is never taken by the tidying, a friend's (multiplayer) neither.
+- It also builds most of F5 ("smoother fronts ... some of the troops attacking past it are diverted"): an attack takes notches and pockets first.
+- *AI's numbers:* the whole map every 15 s; a spike = 2 or fewer of the 8 tiles round it its own and 5 or more another's; the weights of the fronts.
+- **Truce** 10 minutes, for the player too (`PEACE_HOLD` was 5 minutes, v82); real wars 3 minutes at least, unless the council, an alliance or a surrender ends them.
+- **Goals:** unchosen, a notice; chosen, a window with "Go on to conquest" or "End my story here" (the chronicle's epilogue; the game itself stays
+  playable) *(AI's)*. A goal reached before you chose it counts when you choose it.
+- *Seen in tests:* 90 minutes on two maps: 9 and 7 real nations left (6 and 4 before), 684 and 583 wars (996 and 811 before).

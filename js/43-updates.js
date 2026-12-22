@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.83', '2026-12-22', 'Clean, smooth borders at last: no more crumbs of five countries on your battlefield! Wars mean something, peace holds, and you can pick science or friendship as your goal on the way to conquering it all.', 155],
   ['1.82', '2026-12-22', 'Meet the kings who remember everything you do, take your seat in the World Council, win by science or friendship, chase three goals in every age and read the chronicle your realm writes itself!', 154],
   ['1.81', '2026-12-22', 'Big realms run smoother, the map is easier to read on a phone, three camps bring gold and research, and the university gets the party it deserves!', 153],
   ['1.80', '2026-12-22', 'An open university has a secret invitation for curious explorers!', 152],

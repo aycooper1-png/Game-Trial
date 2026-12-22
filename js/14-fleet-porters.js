@@ -1312,7 +1312,8 @@ function stepAttack(at, dt) {
     const d = Math.hypot(x - at.tx, y - at.ty);
     let fortPull = 0;
     if (at.defend) for (const [f] of game.lostForts) { const fd = tileDist(f, x + 0.5, y + 0.5); if (fd < 10) fortPull = Math.max(fortPull, 10 - fd); }   // drive for the fortress
-    cands.push({ i, s: d + Math.random() * 4 - (aiOf[i] ? 3 : 0) - fortPull * 1.5 });
+    const nn = nearSide(i, 0);
+    cands.push({ i, s: d + Math.random() * 1.5 - (aiOf[i] ? 3 : 0) - fortPull * 1.5 - (nn >= 5 ? 9 : (nn - 2) * 1.6) });   // (1.83) notches and pockets first: a smooth front
   }
   cands.sort((a, b) => a.s - b.s);
   const militia = 0.12 * n.people / Math.max(1, n.tiles);      // no troops left: their people still fight a little
