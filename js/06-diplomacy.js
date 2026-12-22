@@ -42,9 +42,15 @@ function callOff(n) {
 }
 function setWar(a, b, on) {
   if (on && !MODE().war && !warByYou) return;     // peaceful: nobody goes to war but you (1.65.2, owner), and those who join yours
+  const atWarBefore = atWar(a, b);
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)
     if (on && !was) { warBegins(n); typeof reveal === 'function' && reveal('war'); if (!warByYou) typeof tip === 'function' && tip('war'); typeof sfx === 'function' && sfx('war'); typeof evLog === 'function' && evLog('⚔', `War with ${n.full}`, ...evAt(n)); }   // (1.62.1: a new war with you: old pockets of its land count again)
     if (!on) { if (game.battle?.n === n.id) clearBattleLock(); game.raids = game.raids.filter(r => r.n !== n.id); if (was) { typeof evLog === 'function' && evLog('🕊', `Peace with ${n.full}`, ...evAt(n)); typeof musCue === 'function' && musCue('warEnd'); realmWarEnd(n); pocketPeace(0, n.id + 1); n.peaceP = game.time; callOff(n); forWorlds(() => wallsAfterWar(n)); } } return; }
+  // (1.82) what the kings remember: who marched against whom, and who made peace; and a sworn friend may join you
+  if (on !== atWarBefore) {
+    if (a === 'P' || b === 'P') { const o = a === 'P' ? b : a; if (!on) kingMem(o, 'P', 'peace'); else if (warByYou) kingMem(o, 'P', 'war'); else setTimeout(() => { if (game.nations[o].hostile) kingRally(o); }, 0); }
+    else if (on) kingMem(b, a, 'war'); else { kingMem(a, b, 'peace'); kingMem(b, a, 'peace'); }
+  }
   if (on && !game.dip.wars.has(opKey(a, b))) pocketAll = true;   // (1.62.1) a new war: look for old pockets between them
   if (!on && game.dip.wars.has(opKey(a, b))) pocketPeace(a + 1, b + 1);   // (1.63) the peace hands over the pockets the war cut off
   if (on) game.dip.wars.add(opKey(a, b)); else game.dip.wars.delete(opKey(a, b));
@@ -56,12 +62,14 @@ function makeAlliance(leader, other) {
   const al = { id: game.alliances.length ? Math.max(...game.alliances.map(a => a.id)) + 1 : 0, leader, members: [leader, other] };
   al.name = `the ${ALLIANCE_NAMES[al.id % ALLIANCE_NAMES.length]}`;
   game.alliances.push(al);
+  if (leader !== 'P') kingMem(leader, other, 'ally'); if (other !== 'P') kingMem(other, leader, 'ally');
   for (const m of al.members) for (const o of al.members) if (m !== o && atWar(m, o)) setWar(m, o, false);
   return al;
 }
 function joinAlliance(al, id) {
   if (al.members.includes(id)) return;
   for (const m of al.members) { if (atWar(m, id)) setWar(m, id, false); addOp(m, id, 15); }
+  for (const m of al.members) { if (m !== 'P') kingMem(m, id, 'ally'); if (id !== 'P') kingMem(id, m, 'ally'); }   // (1.82) the kings remember who stood beside them
   al.members.push(id);
 }
 // leave (or, for its founder, disband) an alliance; members think less of whoever walks out
@@ -71,7 +79,7 @@ function leaveAlliance(id, betray = false) {
   if (id === 'P' && betray) styleAdd('betray', 1);
   const al = allianceOf(id);
   if (!al) return;
-  for (const m of al.members) if (m !== id) addOp(m, id, betray ? -60 : -20);
+  for (const m of al.members) if (m !== id) { addOp(m, id, betray ? -60 : -20); if (betray && m !== 'P') kingMem(m, id, 'betray'); }
   if (betray) for (const n of game.nations) if (!al.members.includes(n.id)) addOp(n.id, id, -15);   // word gets around
   if (al.leader === id || al.members.length <= 2) game.alliances = game.alliances.filter(a => a !== al);
   else al.members = al.members.filter(m => m !== id);
@@ -110,6 +118,7 @@ const treatiesWith = nid => game.treaties.filter(t => t.n === nid && t.until > g
 function addTreaty(kind, n, extra = {}) {
   game.treaties = game.treaties.filter(t => !(t.kind === kind && t.n === n.id));
   game.treaties.push({ kind, n: n.id, until: game.time + TREATY[kind].T, ...extra });
+  if (['nonagg', 'border', 'research', 'open', 'defense', 'guarantee'].includes(kind)) kingMem(n.id, 'P', 'word');
 }
 const fmtLeft = t => { const s = Math.max(0, Math.round(t.until - game.time)); return s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`; };
 // a nation goes to war with you: remember how things stood, to judge later how badly it's going for them
@@ -125,7 +134,7 @@ function breakTreaty(n) {
   if (!t) return;
   game.treaties = game.treaties.filter(q => q !== t);
   styleAdd('betray', 1);
-  addOp('P', n.id, -40);
+  addOp('P', n.id, -40); kingMem(n.id, 'P', 'betray');
   for (const m of game.nations) if (m !== n && m.alive) addOp('P', m.id, -12);
   toast(`You broke your non-aggression treaty with ${n.short}. Every nation thinks less of you.`);
 }
@@ -219,7 +228,7 @@ function stepTreaties() {
   return before;
 }
 // research pacts: how much faster you research
-const pactBoost = () => 1 + Math.min(0.3, 0.1 * game.treaties.filter(t => t.kind === 'research' && t.until > game.time).length);
+const pactBoost = () => 1 + Math.min(0.3, 0.1 * game.treaties.filter(t => t.kind === 'research' && t.until > game.time).length) + studyBoost();   // (1.82: and a joint study, or the council's year of science)
 // a border agreement: is this tile toward your land (within 12 tiles of it)?
 function nearYourLand(i, R = 12) {
   const x0 = i % W, y0 = (i / W) | 0;
@@ -505,7 +514,8 @@ function renderDiplomacy() {
     talk: `<div class="dp-row wrap">${allyBtn}<button class="send" data-dp="trade">💰 Trade…</button></div>`,
     deals: `<div class="dp-row wrap">${['nonagg', 'border', 'research', 'open'].filter(k => !treaty(k, n.id)).map(k => `<button data-dp="t:${k}" title="${TREATY[k].desc}">${{ nonagg: '🤝', border: '🚧', research: '🔬', open: '🚪' }[k]} ${k === 'border' ? "Don't expand toward me" : TREATY[k].name}${chip('t:' + k)}</button>`).join('')}
       <button data-dp="t:defense" title="${TREATY.defense.desc}">🛡 Defence pact${chip('t:defense')}</button><button data-dp="t:guarantee" title="${TREATY.guarantee.desc}">🎖 Guarantee their independence${chip('t:guarantee')}</button>
-      <button data-dp="techask" title="Swap a technology with them, or give one">🔬 Exchange technology…</button><button data-dp="giftask" title="Send them gold: they like you more">🎁 Send a gift…</button></div>
+      <button data-dp="techask" title="Swap a technology with them, or give one">🔬 Exchange technology…</button><button data-dp="giftask" title="Send them gold: they like you more">🎁 Send a gift…</button>
+      <button data-dp="study" title="Your scholars and theirs work on one thing: research goes 25% faster for both for 5 minutes. ${STUDY.gold} gold" ${studyWhy(n) ? 'disabled' : ''}>📚 Joint study<small>${studyWhy(n) || `${STUDY.gold} gold · both research 25% faster, 5 min`}</small></button></div>
       <div class="dp-row"><span class="d" style="font-size:12px">Gold to sweeten a treaty</span><input type="number" min="0" step="5" id="dp-sweet1" class="dp-small" value="${game.dipSweet || ''}" placeholder="0"></div>`,
     pressure: `<div class="dp-row wrap"><button data-dp="demandask" title="Demand something of them, or a tribute: they give way if they fear you">⚖ Demand…</button>
       ${foes.length ? '<button data-dp="pick:embargo" title="They stop trading with a nation you name">🚫 Embargo…</button>' : ''}<button data-dp="denounce" title="Speak against them before every nation: how much it hurts them depends on how well liked you are">📢 Denounce them</button>
@@ -517,6 +527,7 @@ function renderDiplomacy() {
       <div class="dp-sub">${n.pers.name} · ${fmtNum(n.people)} people · ${fmtNum(n.units)} ${us.type.name} · ${n.R.size} techs${al ? ` · in ${al.name}` : ''}</div></div>
       <button class="x" id="dp-close">✕</button></div>
     <div class="dp-status">${st}${wars.length ? ` <span class="d">· at war with ${wars.join(', ')}</span>` : ''}</div>
+    ${kingHtml(n)}
     ${dipMsg ? `<div class="dp-result top">${dipMsg}</div>` : ''}
     ${(game.envoys || []).filter(e => e.n === n.id).map(e => `<div class="dp-result top envoy-prog"><b>${e.label}</b><br><span class="a" data-et="${e.n}:${e.t0}">${e.leg != null ? courierText(e) : '✉ Waiting for their answer'}</span></div>`).join('')}
     <div class="lbl">THEY THINK YOU'RE ${opWord(op).toUpperCase()} (${Math.round(op)})</div>
@@ -549,6 +560,7 @@ function dipAction(n, act, tx, ty) {
   if (['ally', 'invite', 'join'].includes(act) && protObey('ally', null, () => dipAction(n, act, tx, ty))) return;
   if (act === 'trade' && protObey('trade', n.id, () => dipAction(n, act, tx, ty))) return;
   if (act === 'trade' && tradeOffWith(n.id)) { const T = tradeOffWith(n.id); addOp('P', T.by, -15); game.noTradeP[n.id] = null; toast(`You promised ${shortOf(T.by)} not to trade with ${n.short}: they won't forget it.`); }
+  if (act === 'study') return say2(studyStart(n));  // (1.82) a joint study
   if (act === 'attack') { closeDiplomacy(); return guardedAttack(n, tx, ty); }
   if (act === 'expand') { closeDiplomacy(); startPush(tx, ty); return toast(`Your border will stop at ${n.short}'s.`); }
   if (act === 'war') {

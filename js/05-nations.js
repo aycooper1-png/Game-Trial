@@ -548,8 +548,8 @@ function aiThink(n) {
     // a sharp nation picks its moment: you're already fighting someone else
     const busy = M.smart && game.nations.some(m => m !== n && m.alive && m.hostile) ? 1.8 : 1;
     if ((n.stuck || 0) >= A.boxedThinks / Math.min(1, M.aggr + 0.3)) why = 'has run out of room and declared war on you!';
-    else if (Math.random() < P.aggression * 0.5 * M.aggr * busy * (getOp('P', n.id) > 40 ? 0.1 : getOp('P', n.id) > 10 ? 0.4 : getOp('P', n.id) < -40 ? 1.6 : 1)) why = P.id === 'raider' ? 'is raiding your border!' : busy > 1 ? 'sees you busy elsewhere and has declared war on you!' : 'has turned on you: its troops are massing at your border.';
-    else if ((P.strikesWeak || M.smart) && M.aggr >= 1 && n.units * unitStats(n.R).power > yourStrength() * (M.smart ? 1.3 : 1.6) + 10 && Math.random() < 0.15) why = 'smells weakness and has declared war on you!';
+    else if (Math.random() < P.aggression * 0.5 * M.aggr * busy * kingWarK(n.id, 'P') * (getOp('P', n.id) > 40 ? 0.1 : getOp('P', n.id) > 10 ? 0.4 : getOp('P', n.id) < -40 ? 1.6 : 1)) why = P.id === 'raider' ? 'is raiding your border!' : busy > 1 ? 'sees you busy elsewhere and has declared war on you!' : 'has turned on you: its troops are massing at your border.';
+    else if ((P.strikesWeak || M.smart) && M.aggr >= 1 && n.units * unitStats(n.R).power > yourStrength() * (M.smart ? 1.3 : 1.6) + 10 && Math.random() < 0.15 * Math.min(1, kingWarK(n.id, 'P'))) why = 'smells weakness and has declared war on you!';
     else if (P.id === 'scholar' && n.R.size >= game.research.done.size + 3 && Math.random() < 0.1) why = 'is sure its science gives it the edge, and has declared war!';
     if (why && winterWar(n)) why = null;           // winter has set in at their border: they wait for spring
     if (why) { setWar('P', n.id, true); n.warSince = game.time; addOp('P', n.id, -25); toast(`${n.full} (${P.name}) ${why}`); callAllies('P', n.id); }
@@ -816,6 +816,7 @@ function opParts(a, b) {
       m.units * unitStats(m.R).power > Math.max(n.units * unitStats(n.R).power, B.units * unitStats(B.R).power))) L.push(['a common threat', 14]);
     if (gapOf(a, b) > 120 && !atWar(a, b)) L.push(['far apart', 6]);                         // far enough apart to have nothing to fight over
   }
+  const kb = kingPair(a, b); if (Math.abs(kb) >= 1) L.push([isP ? (kb > 0 ? "their king's friendship" : "their king's grudge") : 'their kings', kb]);   // (1.82)
   if (n.pers.id === 'warlord') L.push(['warlords trust no one', -10]);
   if (n.pers.id === 'scholar' || n.pers.id === 'turtle') L.push([n.pers.id === 'scholar' ? 'scholars are friendly' : 'peaceful folk', 5]);
   if (isP) {
@@ -875,7 +876,7 @@ function relatePair(A, B) {
         const cool = game.time - ((X.peaceAt || {})[Y.id] ?? -999) < 150;
         if (cool || !canReach(X, Y)) continue;
         if ((protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) || (protOf(Y.id) && protOf(Y.id).r === X.id) || vassalHeld(X.id, Y.id)) continue;   // a protectorate doesn't start wars it may not, nor fight its ruler (v90); a vassal state only its overlord's enemies (1.62)
-        const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1);
+        const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1) * kingWarK(X.id, Y.id);
         if (Math.random() < p) {
           setWar(X.id, Y.id, true); addOp(X.id, Y.id, -25);
           vassalJoins(X.id, Y.id);
@@ -1116,5 +1117,6 @@ function stepNationsWorld(dt) {
     for (const n of game.nations) if (n.alive && n.tiles && !n.human) aiOverseas(n);
   }
   stepRelations();
+  stepKings();
   if (offerTimer > 100 + Math.random() * 60) { offerTimer = 0; if (game.started && !game.over) aiOffers(); }   // now and then, not all the time
 }

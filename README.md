@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **1.81** (build v153)
+Current version: **1.82** (build v154)
 
 **The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name
 Game Trial.
@@ -63,12 +63,14 @@ stand. It was checked against the code on 2026-12-22.
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-22, 1.81 / build v153)**
+**Where things stand (2026-12-22, 1.82 / build v154)**
 
+- **1.82** Kings with sons and memories, the World Council, victories by science and diplomacy (the rivals can win too), a grand
+  conquest window, joint studies, a winner for each multiplayer round, three goals per age, the realm's chronicle. All 14 points
+  of the review of 2026-12-22 are built but one: **long test games, with balance proposals for the owner to approve first**.
 - **1.81** Smoother big games (the nations' reviews, border scans, pocket checks and long hauler searches are spread over many
   steps), the top bar once a second, labels and notices that fit a phone, research from the third camp, a university goal,
-  a check that what players download is up to date. **Next: 1.82**, already decided (`docs/decisions.md`, "The review of
-  2026-12-22"): goals for each age, science and diplomacy victories, a world council, kings, the realm's chronicle.
+  a check that what players download is up to date.
 - **1.80** adds a red invitation inside a working university. It opens Pirate World in a separate tab.
 - **1.79 to 1.79.3** eight-player Rivals, separate AI strength and aggression, flight practice, faster pickup calls (`docs/1.79.md`).
 

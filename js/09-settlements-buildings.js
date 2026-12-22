@@ -457,6 +457,7 @@ function lootSettlement(b, fromC, toNation) {
 // you take one of a nation's settlements: you get its share of their stores (by the land it served)
 function lootNation(b, n, C) {
   if (!b || b.type !== 'settlement' || !n || !C) return;
+  kingMem(n.id, 'P', 'town');                      // (1.82) its king won't forget
   typeof evLog === 'function' && evLog('🏰', `You took a town from ${n.full}`, b.i % W, (b.i / W) | 0);   // (2026-12-16) the event log
   typeof sfx === 'function' && sfx('capture');
   const f = clamp(settlementLand(b).length / Math.max(1, n.tiles), 0.05, 0.5), got = {};

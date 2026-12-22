@@ -80,3 +80,57 @@ function uniTap(e) {
   bmKind = 'Housing';
   toggleBuildMenu(true);
 }
+
+// =====================================================================================================
+// Three goals for each age (1.82, owner: "yes 100 gold and a cheer"). Optional: nothing waits on them and nothing is lost by
+// leaving them. 🎯 beside ⏸ opens the list; those of earlier ages can still be done. game.more.goals = { done: { id: when }, seen }.
+// In co-op the host's game keeps them; in Rivals each player has their own. (AI's choices: the goals themselves.)
+// =====================================================================================================
+const mineB = (...t) => forCount(() => byTypes(...t).filter(b => owner[b.i] && !underway(b)).length);
+function forCount(fn) { let n = 0; forWorlds(() => { n += fn(); }); return n; }
+const goalLinks = k => forCount(() => game.links.filter(L => L.kind === k).length);
+const AGE_GOALS = [
+  [['g0a', 'Feed 200 people', () => [game.population || 0, 200]], ['g0b', 'Have 3 settlements', () => [mineB('settlement'), 3]], ['g0c', 'Own 600 tiles of land', () => [game.ownedCount || 0, 600]]],
+  [['g1a', 'Reach 400 people', () => [game.population || 0, 400]], ['g1b', 'Raise a military base', () => [mineB('base'), 1]], ['g1c', 'Own 8 haulers', () => [forCount(() => game.cars.length), 8]]],
+  [['g2a', 'Build a fortress', () => [mineB('fort'), 1]], ['g2b', 'Build a port', () => [mineB('port'), 1]], ['g2c', 'Be friends with a nation (opinion 25)', () => [realNations().filter(n => getOp('P', n.id) >= 25).length, 1]]],
+  [['g3a', 'Open the university', () => [mineB('university'), 1]], ['g3b', 'Reach 1,000 people', () => [game.population || 0, 1000]], ['g3c', 'Make an ally', () => [realNations().filter(n => allied('P', n.id)).length, 1]]],
+  [['g4a', 'Run a railway line', () => [goalLinks('rail'), 1]], ['g4b', 'Make 20 MW of power', () => [game.countries.reduce((a, c) => a + (c.alive && c.mw ? c.mw.gen || 0 : 0), 0), 20]], ['g4c', 'Have 2,000 people', () => [game.population || 0, 2000]]],
+  [['g5a', 'Open an air route', () => [goalLinks('air'), 1]], ['g5b', 'Own 5,000 tiles of land', () => [game.ownedCount || 0, 5000]], ['g5c', 'Win a vote in the World Council', () => [((councilOf() || {}).hist || []).some(h => h.pass) ? 1 : 0, 1]]],
+  [['g6a', 'Start a nuclear reactor', () => [mineB('reactor'), 1]], ['g6b', 'Build a central computer', () => [mineB('computer'), 1]], ['g6c', 'Reach 10,000 people', () => [game.population || 0, 10000]]],
+  [['g7a', 'Build a launch pad', () => [mineB('pad'), 1]], ['g7b', 'Put a space station in orbit', () => [game.orbitals.filter(s => !s.dead && s.nation == null).length, 1]], ['g7c', 'Build a telescope', () => [mineB(...SCOPES), 1]]],
+  [['g8a', 'Settle another world', () => [WORLDS.filter(P => P.id && worldGenerated(P.id) && onWorld(P.id, () => game.countries.some(c => c.alive && c.tiles))).length, 1]], ['g8b', 'Have 3 reusable rockets', () => [game.shuttles.filter(s => !s.dead).length, 3]], ['g8c', 'Finish a joint study with a friend', () => [game.more && game.more.study && game.more.study.done ? 1 : 0, 1]]],
+  [['g9a', 'Finish a great work: the Dyson swarm or the Alcubierre drive', () => [workDone() ? 1 : 0, 1]], ['g9b', 'Reach 50,000 people', () => [game.population || 0, 50000]], ['g9c', 'Know every technology', () => [game.research.done.size, Object.keys(TECH).length]]],
+];
+const GOAL_GOLD = 100;
+let goalAt = 0;
+const goalsOn = () => !LAB_ID && !game.debug && !game.over && !objActive() && worldOptions.guide !== 'off' && !(navigator.webdriver && !params.has('objtest')) && !SIMPLE;
+const goalsAll = () => { const D = (moreG().goals || {}).done || {}, e = Math.min(9, realmEra()), L = []; for (let a = e; a >= 0; a--) for (const g of AGE_GOALS[a]) L.push({ a, id: g[0], text: g[1], get: g[2], done: D[g[0]] != null }); return L; };
+function stepGoals() {
+  if (performance.now() < goalAt) return;
+  goalAt = performance.now() + 1000;
+  let b = $('goal-btn'); const on = goalsOn();
+  if (!on) { if (b) b.hidden = true; return; }
+  const G = moreG().goals || (moreG().goals = { done: {}, seen: -1, start: realmEra() }), e = Math.min(9, realmEra());
+  if (!mpGuest() || mpRival()) onWorld(0, () => {
+    const L = goalsAll().filter(g => !g.done).filter(g => { try { const [v, n] = g.get(); return v >= n; } catch (err) { return false; } });
+    if (!G.init) { G.init = 1; for (const g of L) G.done[g.id] = 0; return; }   // an older game: what you already have counts as done, without the gold
+    for (const g of L) {
+      G.done[g.id] = Math.round(game.time) || 1;
+      const C = activeCountry() || game.countries.find(c => c.alive); if (C) C.res.gold = (C.res.gold || 0) + GOAL_GOLD;
+      const n = AGE_GOALS[g.a].filter(q => G.done[q[0]] != null).length;
+      cheer({ icon: '🎯', title: g.text, text: `${GOAL_GOLD} gold for ${C ? C.short : 'you'}!${n === 3 ? ` All three goals of the ${TT_ERAS[g.a]} age are done.` : ''}`, secs: 5, confetti: true });
+    }
+  });
+  if (!b) { b = document.createElement('button'); b.id = 'goal-btn'; b.title = 'Goals of your age'; b.setAttribute('aria-label', 'Goals'); $('mapnav').appendChild(b); b.onclick = ev => { ev.stopPropagation(); goalsToggle(); }; }
+  b.hidden = false; const d = AGE_GOALS[e].filter(q => G.done[q[0]] != null).length, h = `🎯<small>${d}/3</small>`; if (b._h !== h) { b._h = h; b.innerHTML = h; }
+  if (G.seen < e) { const first = G.seen < 0; G.seen = e; if (game.time > 20) notify(`🎯 Three goals for the ${TT_ERAS[e]} age`, `${AGE_GOALS[e].map(q => q[1]).join(' · ')}. Optional: ${GOAL_GOLD} gold each.${first ? ' The 🎯 at the top keeps the list.' : ''}`, null, null, () => goalsToggle(true), false, 'news'); }
+  if ($('goals') && $('goals').classList.contains('show')) goalsDraw();
+}
+function goalsToggle(force) { let el = $('goals'); const on = force === undefined ? !(el && el.classList.contains('show')) : force; if (!el) { el = document.createElement('div'); el.id = 'goals'; el.className = 'panel'; document.body.appendChild(el); el.onclick = e => { if (e.target.closest('.x')) goalsToggle(false); }; } el.classList.toggle('show', on); if (on) goalsDraw(); }
+function goalsDraw() {
+  const el = $('goals'), nav = $('mapnav'); if (nav) { const r = nav.getBoundingClientRect(); if (r.bottom > 0) el.style.top = Math.round(r.bottom + 8) + 'px'; }
+  const e = Math.min(9, realmEra()), L = goalsAll(), now = L.filter(g => g.a === e), old = L.filter(g => g.a < e && !g.done).slice(0, 6);
+  const row = g => { let v = 0, n = 1; try { [v, n] = onWorld(0, g.get); } catch (err) { /* not known yet */ } return `<div class="gl${g.done ? ' done' : ''}"><span>${g.done ? '✓' : '○'}</span><div>${g.text}${!g.done && n > 1 ? `<div class="ob-bar"><i style="width:${Math.round(clamp(v / n, 0, 1) * 100)}%"></i></div>` : ''}</div>${!g.done && n > 1 ? `<small>${fmtBar(Math.min(v, n))}/${fmtBar(n)}</small>` : ''}</div>`; };
+  const h = `<button class="x" aria-label="Close">✕</button><div class="ob-h">The ${TT_ERAS[e]} age</div>${now.map(row).join('')}${old.length ? `<div class="ob-h o">Still open from before</div>${old.map(row).join('')}` : ''}<div class="ob-how">Optional. ${GOAL_GOLD} gold each.</div>`;
+  if (el._h !== h) { el._h = h; el.innerHTML = h; }
+}

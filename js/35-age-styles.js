@@ -143,6 +143,7 @@ function agePixel(b, type) {
 }
 // a new age: a short notice (once per age)
 function newAgeNote(era) {
+  chronAge(era);                                   // (1.82) a new chapter
   const [st] = AGE_STYLE[Math.min(9, era)];
   notify(`🏛 A new age: the ${TT_ERAS[era]} age`, `Your towns take on a new look (${AGE_STYLE_NAME[st]}${era && AGE_STYLE[era - 1][0] === st ? ', in richer colours' : ''}), and every settlement holds ${Math.round(AGE_GROW * 100)}% more people on the same land.`);
 }

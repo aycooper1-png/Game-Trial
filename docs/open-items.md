@@ -312,6 +312,12 @@ needs WebRTC. No adversarial or long late-game mobile load test. Optional Co-op 
 
 Confirm the title-to-intro switch on physical iOS Safari, including a difficulty change that reloads the page.
 
+## 1.82 · Kings, council, victories, chronicle (2026-12-22)
+
+Not tested on a real iPhone, nor with two real devices (two browsers on one computer). Old two-player Co-op: the guest does not see the council,
+the chronicle or the goals (the host's game keeps them). Rivals has no council during play. **Next: the long test games** (point 14); balance
+changes go to the owner first.
+
 ## 1.81 · Smoother and clearer (2026-12-22)
 
 Measured in desktop Chrome on saved games (steps over 50 ms in a minute: 34 to 8 and 36 to 15 on two of them); a real iPhone was not

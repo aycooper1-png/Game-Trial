@@ -4,6 +4,21 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.82 · Kings, council, victories and the chronicle (v154, 2026-12-22)
+
+- **Kings.** Every nation but the grey ones has a king with a face, a mood and a memory: tap its land to meet him. He holds one territory
+  and his sons hold the others. Take his land and he dies; the most powerful son takes the crown, and remembers. Help him and he
+  holds back from war, or even joins yours.
+- **World Council** (☰). Once three nations live and somebody knows the Printing Press, kings vote on ending wars, embargoes, a ban on
+  nuclear weapons and a year of science. You have a vote, and can put a motion every 5 minutes.
+- **Ways to win** (☰). Conquest has a grand new window. You can also win by science (every technology, then the Dyson swarm or the
+  Alcubierre drive) or by diplomacy (every real nation left is with you for 3 minutes). Rivals can too, except on Peaceful; you
+  are warned, and can stop them or play on.
+- **Joint study** in a friendly nation's panel: 60 gold, research 25% faster for both for 5 minutes.
+- **Multiplayer:** when a world stops with two or more players standing, the title screen says who won the round.
+- **Goals of the age:** 🎯 beside ⏸, three for each age, 100 gold and a cheer each. All optional.
+- **The chronicle** (☰): your realm's story as a book, a chapter and a picture for each age, with an epilogue. Tap a line to go there, or share it.
+
 ## 1.81 · Smoother and clearer (v153, 2026-12-22)
 
 - **Big games hitch less.** The nations' reviews of each other, the border scan, the look for cut-off pockets, road planning and

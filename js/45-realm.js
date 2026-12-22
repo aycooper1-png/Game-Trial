@@ -61,6 +61,7 @@ function realmGoldIn(C, g) {
 function rNote(title, body, at, w = WORLD) {
   const go = at != null ? () => { if (WORLD !== w) return toast('That is on another world.'); cam.anim = null; cam.x = at % W + 0.5; cam.y = ((at / W) | 0) + 0.5; cam.zoom = Math.max(cam.zoom, 6); } : null;
   notify(title, body, go ? [{ label: 'Show me', act: go }] : null, null, go, true);
+  chronBanner(title, body);                        // (1.82) the chronicle
   if (MP.role === 'host' && !mpRival()) mpSend({ t: 'rnote', title, body });
 }
 // how the player has played this game, for what the people say

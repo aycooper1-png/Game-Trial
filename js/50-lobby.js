@@ -94,6 +94,7 @@ function lobbyTitle(m) {
     b.onclick=()=>mpJoin(coop.code);
     $('tt-open').before(b);
   }
+  roundTitle(m);                                   // (1.82) who won the last round
   $('tt-open').onclick = () => lobbyForm(null,'',true);
   lobbyStart(false);
 }

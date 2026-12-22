@@ -233,7 +233,7 @@ function tick(dt, global = true) {
   stepInventories(dt);
   stepChipFabs(dt);
   stepSowing(dt);
-  stepRaze(dt); stepIdleFleet(dt); stepBridges(dt); if (global) { stepStyle(dt); checkVictory(); }
+  stepRaze(dt); stepIdleFleet(dt); stepBridges(dt); if (global) { stepStyle(dt); checkVictory(); stepWins(dt); stepChronicle(); }
   stepRoadWorks();
   stepAIs(dt);
   stepCars(dt);
@@ -491,7 +491,7 @@ function worldSave() {
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
-        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
+        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0 })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
@@ -569,6 +569,7 @@ function loadGame(sv) {
     if (sn.stock) n.stock = sn.stock;
     if (sn.outposts) n.outposts = sn.outposts;
     if (sn.trades) n.trades = sn.trades;
+    n.king = sn.king || null; n.proj = sn.proj || 0;   // (1.82) its king; how far its great work is
     if (sn.war0) n.war0 = sn.war0;
     n.engaged = !!sn.engaged;
     n.knowsP = sn.kp == null ? !sv.fogV : !!sn.kp;   // (older saves: every nation knows you, v94)
@@ -717,11 +718,10 @@ function checkVictory() {
   if (worldOptions.goal==='orbit' && game.orbitals.some(st=>!st.dead && st.nation==null)) {
     S.won=game.time;
     notify('🏆 Space race won','Your first station is in orbit. Keep exploring!');
+    cheer({ icon: '🛰', title: 'Space race won!', text: 'Your first station is in orbit.', secs: 6 });
     return;
   }
   if (game.nations.some(n => n.alive && n.tiles > 0)) return;
   S.won = game.time;
-  const a = aggression(), k = a < 3 ? 0 : a < 8 ? 1 : a < 20 ? 2 : 3;
-  showModal(`<div class="md-title">🏆 Congratulations!</div><div class="md-body"><b>You have eliminated every rival on the planet.</b><br><br>${WIN_LINES[k](winProgress())}</div>`, [{ label: 'Carry on', cls: 'go', act: () => {} }]);
-  notify('🏆 Every rival on the planet is gone', 'The world is yours. The game goes on: there is more to discover.');
+  winBy('conquest');                               // (1.82, owner) the great window (js/56-council.js)
 }

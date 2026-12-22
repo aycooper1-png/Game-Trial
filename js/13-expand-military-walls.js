@@ -810,6 +810,7 @@ function explode(x, y, m) {
   const Wp0 = CFG.weapons[m.w], Wp = m.nuke ? { ...Wp0, radius: N.radius, damage: N.damage } : Wp0;
   const R = Wp.radius, cx = Math.floor(x), cy = Math.floor(y), before = everyone();
   if (m.ai < 0 && (m.w === 'missile' || m.nuke)) styleAdd(m.nuke ? 'nukes' : 'missiles', 1);   // yours
+  if (m.ai < 0 && m.nuke) councilNuked();           // (1.82) the World Council's ban, if there is one
   if (m.ai < 0 && hb) styleAdd('hnukes', 1);        // (1.68, owner) a hydrogen bomb weighs as 3 nukes on how you play (one for the aliens)
   if (m.ai < 0 && m.nuke) vsOnNuke();               // a promise to the Vel'Shari broken
   krBlast(x, y, R, !!m.nuke);                       // the swarm under it burns
@@ -906,7 +907,7 @@ function nukeFallout(x, y, R, m) {
     const f = Math.min(hb ? 0.98 : 0.8, 3 * K * t / Math.max(1, who.tiles));
     who.people *= 1 - f;
     if (who.units != null) who.units *= 1 - f;
-    if (who.col && !firedBeforePeace(m, who)) provoke(who);
+    if (who.col && !firedBeforePeace(m, who)) { if (m && m.ai < 0) kingMem(who.id, 'P', 'nuke'); provoke(who); }
   }
   for (const at of game.attacks) if (Math.hypot(at.lx - x, at.ly - y) < R) at.units *= hb ? 0.02 : 0.2;
   for (const r of game.raids) if (r.lx != null && Math.hypot(r.lx - x, r.ly - y) < R) r.budget *= hb ? 0.02 : 0.2;

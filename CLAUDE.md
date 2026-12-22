@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.81** (build v153)
+Current version: **1.82** (build v154)
 
 You may have been given only one link. Any of these leads here, and they are all the same project:
 
@@ -253,7 +253,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/54-goals.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 54 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/57-chronicle.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 57 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `play/` | **What players download**: the parts packed small by `tools/pack.mjs`. Never edit by hand. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
@@ -277,7 +277,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **54 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81). `index.html` lists `js/01-config.js` … `js/54-goals.js`, then
+- **57 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82). `index.html` lists `js/01-config.js` … `js/57-chronicle.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -500,6 +500,16 @@ is a reminder, not a replacement: before changing a system, read its sections in
   overlapping troop badges become one with the total; notices never cover ⌂, ☰ or ⏸.
 - First goals: the third camp gives **100 gold and research**; all seven still open the rest (owner). **The university is a goal of
   its own** with a celebration (owner).
+
+**Kings, council, victories, goals, chronicle** (decisions: "The review of 2026-12-22", 1.82; still version 1, not 2.0: owner)
+- **Kings** (owner): one for every real nation (not grey ones), they **don't age**; the king holds **one** territory, a son each of the
+  others. His territory conquered = he is killed, **the most powerful son is king**. They remember grudges **and friendships**. You have no king.
+- **Victories** (owner): conquest = the only absolute one, a **big glamorous** window; science (every technology **then** a great work) and
+  diplomacy (every surviving real nation ally, protectorate or vassal) = small windows, play goes on. **Rivals can win too**, with
+  warnings and a way to stop them, **never on Peaceful**. The World Council votes on wars, embargoes, nuclear bans; joint studies with friends.
+- **Rivals:** the world stops with two or more standing = judged on science, diplomacy, might; about equal = the nations vote. Told on the
+  title screen, once. One player = no judging (owner).
+- **Three optional goals per age, 100 gold and a cheer each** (owner). **The chronicle: "make it epic"** (owner).
 
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,

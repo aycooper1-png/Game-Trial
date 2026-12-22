@@ -85,6 +85,9 @@ function initUI() {
     else if (act === 'tutorial') { tutStart(); return; }
     else if (act === 'updates') { showUpdateLog(); return; }   // v105: the update log
     else if (act === 'events') { showEventLog(); return; }
+    else if (act === 'council') { councilOpen('council'); return; }   // (1.82)
+    else if (act === 'race') { councilOpen('race'); return; }
+    else if (act === 'chron') { chronOpen(); return; }
     else if (act === 'controls') { showControls(); return; }   // (2026-12-17) the controls box
     else if (act === 'simple-yes' || act === 'simple-no') { setSimple(act === 'simple-yes'); return; }   // (2026-12-17) the simplified view     // (2026-12-16) the event log
     else if (act === 'climate') { showForecast(); return; }

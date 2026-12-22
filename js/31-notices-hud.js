@@ -100,6 +100,7 @@ function notify(title, body, buttons = null, onExpire = null, onClick = null, st
 let modalOpen = false;
 function showModal(html, buttons) {
   $('md-text').innerHTML = html;
+  $('md-text').parentNode.classList.toggle('win-box', /win-small/.test(html));
   const wrap = $('md-btns');
   wrap.innerHTML = '';
   for (const b of buttons) {
@@ -121,6 +122,7 @@ function closeModal() {
 const EVLOG_MAX = 60;
 function evLog(icon, text, x, y, w) {
   if (!game.evlog) game.evlog = [];
+  try { chronEvent(icon, text, x, y, w); } catch (e) { console.warn('chronicle', e); }   // (1.82) and the chronicle
   game.evlog.unshift({ t: Math.round(game.time), ic: icon, s: text, x: x == null || !isFinite(x) ? null : Math.round(x), y: y == null || !isFinite(y) ? null : Math.round(y), w: w == null ? WORLD : w });
   if (game.evlog.length > EVLOG_MAX) game.evlog.length = EVLOG_MAX;
   game.evNew = (game.evNew || 0) + 1;
@@ -200,7 +202,7 @@ function fitBar() {
 }
 function updateHud(timed) {
   battleHud();
-  uniGoal();                                       // (1.81) the university goal's box
+  stepGoals(); uniGoal();                                       // (1.81) the university goal's box
   ttTick();                                        // the open tech tree's progress (v88)
   colonyHint();
   $('dpad').classList.toggle('show', !!(game.driving || game.flying) && TOUCH);

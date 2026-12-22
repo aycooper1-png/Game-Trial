@@ -53,7 +53,7 @@ function signTreatyMore(n, kind, opt) {
 // two nations that may not trade: an embargo you arranged, or a protectorate's terms
 function tradeBanned(a, b) {
   const em = (x, y) => game.treaties.some(t => t.kind === 'embargo' && t.n === x && t.foe === y && t.until > game.time);
-  if (em(a, b) || em(b, a)) return true;
+  if (em(a, b) || em(b, a) || councilShuns(a, b)) return true;   // (1.82: or the World Council's embargo)
   const pa = protOf(a), pb = protOf(b);
   return !!((pa && (pa.lim.trade || []).includes(b)) || (pb && (pb.lim.trade || []).includes(a)));
 }
@@ -96,7 +96,7 @@ function pactsCall(victim, attacker) {
 // when done by a nation liked by others and less so when that nation is unliked"); a disliked denouncer even helps it
 function denounce(X) {
   const pop = popularity('P'), k = clamp(pop / 4, -6, 20);
-  addOp('P', X.id, -30);
+  addOp('P', X.id, -30); kingMem(X.id, 'P', 'shame');
   for (const m of game.nations) if (m.alive && m.id !== X.id) addOp(m.id, X.id, -k);
   for (const m of game.nations) if (m.alive && m.id !== X.id && allied(m.id, X.id)) addOp('P', m.id, -8);   // its friends resent it
   return { accept: true, why: k >= 10 ? `Your words carry weight: the nations think much less of ${X.short}.` : k > 0 ? `Some nations listen: ${X.short} loses a little standing.` : `Few take your word for it: if anything, ${X.short} gains sympathy.` };
@@ -107,7 +107,7 @@ function sendGift(n, g) {
   if (g < 1) return { accept: false, why: `${C.short} has no gold to give.` };
   C.res.gold -= g; shipGoods({ side: 'P', C }, { side: n.id }, { gold: g });
   const d = Math.min(35, sweet(n, g));
-  addOp('P', n.id, d);
+  addOp('P', n.id, d); kingMem(n.id, 'P', 'gift', clamp(d / 12, 0.3, 2.5));
   return { accept: true, why: `They thank you for ${g} gold (opinion +${Math.round(d)}).` };
 }
 // what each side could give: technologies the other doesn't have and could use now (it knows what they need)
@@ -423,13 +423,13 @@ function aidMenu(p, foes) {
 }
 function doAid(n, kind, a, b) {
   const p = protOf(n.id);
-  if (kind === 'war') { const F = game.nations[+a]; if (F && F.alive && !F.hostile) { setWar('P', F.id, true); F.warSince = game.time; addOp('P', F.id, -30); addOp('P', n.id, 15); callAllies(F.id, 'P'); } return { accept: true, why: `You declared war on ${F ? F.short : 'them'} for ${n.short}.` }; }
+  if (kind === 'war') { const F = game.nations[+a]; if (F && F.alive && !F.hostile) { kingMem(n.id, 'P', 'aid'); setWar('P', F.id, true); F.warSince = game.time; addOp('P', F.id, -30); addOp('P', n.id, 15); callAllies(F.id, 'P'); } return { accept: true, why: `You declared war on ${F ? F.short : 'them'} for ${n.short}.` }; }
   const t = Math.max(0, +a || 0), C = nearestDomain(n.lx, n.ly), g = garrisons().filter(q => (q.units || 0) >= 2).sort((x, y) => tileDist(x.i, n.lx, n.ly) - tileDist(y.i, n.lx, n.ly))[0];
   let sent = 0; if (g && t) { sent = Math.min(t, Math.floor(g.units) - 1); g.units -= sent; n.units += sent; }
   const goods = {};
   for (const kv of String(b || '').split(',')) { const [r, k] = kv.split('='); if (r && +k > 0) { const q = Math.min(+k, Math.max(0, C.res[r] || 0)); if (q >= 1) { C.res[r] -= q; goods[r] = Math.floor(q); } } }
   if (boxSum(goods)) shipGoods({ side: 'P', C }, { side: n.id }, goods);
-  addOp('P', n.id, 5 + Math.min(15, sent / 3 + boxSum(goods) / 40));
+  addOp('P', n.id, 5 + Math.min(15, sent / 3 + boxSum(goods) / 40)); if (sent || boxSum(goods)) kingMem(n.id, 'P', 'aid');
   if (p) p.calm = game.time + 240;
   return { accept: true, why: `${sent ? `${sent} troops` : ''}${sent && boxSum(goods) ? ' and ' : ''}${boxSum(goods) ? costText(goods) : ''}${sent || boxSum(goods) ? ' sent' : 'Nothing sent'} to ${n.short}.` };
 }

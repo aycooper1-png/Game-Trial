@@ -8,7 +8,7 @@ process.chdir(fileURLToPath(new URL('../',import.meta.url)));
 if(version!=='0.25.12') throw Error('Use esbuild 0.25.12');
 const html=fs.readFileSync('index.html','utf8');
 const paths=[...html.matchAll(/<script src="(js\/[^"?]+)\?/g)].map(m=>m[1]);
-const groups=[2,6,10,14,18,21,25,28,32,38,45,50,54];
+const groups=[2,6,10,14,18,21,25,28,32,38,45,50,57];
 const optional=[39,51,52];
 let js=0, zip=0;
 fs.mkdirSync('play',{recursive:true});

@@ -183,6 +183,7 @@ function roomCheckRealm(m) {
 }
 function roomTick(dt) {
   const r=ROOM;
+  roundTick();                                     // (1.82) who is winning the round
   if (!r.ready || r.lead<0 || (r.age+=dt)<1) return;
   r.age=0;
   if (mpGuest()) {
@@ -312,6 +313,7 @@ async function roomMessage(c,m,inbound) {
     if (m.t==='mail' && m.m) onWorld(0,()=>roomRoute(c.seat,m.m));
     if (m.t==='ack' && c.seat===r.base) roomYield(c.seat);
     if (m.t==='beat') c.available=!!m.canHost;
+    if (m.t==='score' && roundOk(m.m)) ROUND.got.set(c.seat,m.m);   // (1.82) that player's own measure, for the round
     return;
   }
   if (r.up!==c) return;
@@ -334,6 +336,7 @@ async function roomMessage(c,m,inbound) {
   m=syncReceive(c,m,false);
   if (!m) return;
   if (m.t==='roster') roomRoster(m.state);
+  if (m.t==='standing') roundKeep(m.s);
   if (m.t==='map') { onWorld(0,()=>roomReceiveMap(m)); syncApplied(c); }
   if (m.t==='hostWar' && roomPerson(m.from)) { setWar('P',m.from,!!m.on); RIV.agreed[m.from]=!!m.on; }
   if (m.t==='mail' && roomPerson(m.from) && m.m.to===r.id && ROOM_MAIL.includes(m.m.t)) onWorld(0,()=>roomRoute(m.from,m.m));

@@ -2595,7 +2595,7 @@ The owner granted discretion for a visual pass grounded in the alien designs. Co
 
 Closed-loop Water Recycling starts at 95% for stations and for up to 200 people per powered recycler. Terraforming raises recovery to 99%, Quantum Computation to 99.5%, the Casimir Effect to 99.9% and Dyson Swarm to 99.99%. The highest researched rate applies. A colony recycler automatically connects to every nearby nuclear plant in the same territory within 15 tiles. The free pipes turn at right angles and recover 99.9% of cooling water. Even on Earth, a fueled reactor without water can still generate 4.5 MW and help power water equipment. It returns to 45 MW as water arrives. Range is straight-line distance. During shortages, water equipment gets up to 80% of available power or its usual proportional share if higher, capped at demand.
 
-## The review of 2026-12-22 (1.81, and what 1.82 will bring)
+## The review of 2026-12-22 (1.81 and 1.82)
 
 The owner asked for a review of the whole game (speed, code, fun) and answered its 14 points. Close to their words:
 1. The nation stutter: "implement something to fix" it. *Built 1.81.*
@@ -2608,7 +2608,7 @@ The owner asked for a review of the whole game (speed, code, fun) and answered i
    Grok's visual ideas off the brainstorm page).*
 8. The third camp: **"player gets 100 gold and research"**; seven camps still open the rest. *Built 1.81.*
 9. The university as a goal with a celebration: "yes". *Built 1.81.*
-10. Three optional goals for each age: "yes **100 gold and a cheer**." *For 1.82.*
+10. Three optional goals for each age: "yes **100 gold and a cheer**." *Built 1.82.*
 11. More ways to win: "yes, while we are at it, let's make those mechanics more functional too". Answers: **science = every technology,
     then one huge final project**; **diplomacy = "2)a generally"**: every surviving real nation is your ally, protectorate or
     vassal; **"A victory where you conquer everyone creates a big pop-up, much bigger and more glamorous than it is now.
@@ -2621,11 +2621,11 @@ The owner asked for a review of the whole game (speed, code, fun) and answered i
     roughly equitable comparison, then it would have a runoff to option b" (the world council's vote). "When coming back on to
     the game, a notification will pop up about who the winner from that round was on the home screen for any person playing on that
     multiplayer. If there was only 1 person on the multiplayer, then there won't be any judging for this and there won't be any
-    notification." "They can continue playing the game as long as the original host continues it." *For 1.82.*
+    notification." "They can continue playing the game as long as the original host continues it." *Built 1.82.*
 12. Kings with faces: "yes - not just grudges, friendships too." **They do not age.** "Unlike a player, a king is limited to a territory,
     his sons take over that AI player's other territories. A king can be killed if the territory that he is King in is
-    conquered. The most powerful son takes over as King. The player does not have a king for now." *For 1.82.*
-13. The chronicle: "sure - make it epic". *For 1.82.*
+    conquered. The most powerful son takes over as King. The player does not have a king for now." *Built 1.82.*
+13. The chronicle: "sure - make it epic". *Built 1.82.*
 14. Long test games: "yes"; the AI brings balance changes to the owner before making them.
 Version: **"This will not be 2.0, this is still within the realm of version 1"**: 1.81, then 1.82.
 
@@ -2636,3 +2636,21 @@ pass stops after about 12 ms; a hauler's search longer than 6,000 tiles goes on 
 stocks short from 10,000 on a phone; a name with no room at all waits until you zoom in; the university box comes with Irrigation,
 ✕ puts it away until research has really stopped; the celebration is a banner with confetti for 7 s (no confetti when
 the device asks for less motion).
+
+*The AI's choices in 1.82* (all of them open to change):
+- **Kings:** a "territory" is one stretch of land (or a colony); names, faces and moods are drawn from the nation's number. A memory
+  fades by half in 40 minutes (deep ones, like a killed father, betrayal, a nuke or real help, in 90), adds at most 40 to an opinion
+  either way; an heir keeps half. A friend is 40% as likely to attack you, a sworn friend 5%, an enemy 125 to 160%. A sworn friend may
+  (45%) join when you are attacked. Killing a king weighs 30.
+- **Council:** founded with the Printing Press, three real nations, one of which has found you; one vote each, two thirds carry; a king's motion every 10
+  minutes, yours every 5; the kings bring the same motion again only after 40 minutes; laws last 15 minutes (nuclear ban 30, year of science 10 at +15%). Breaking the ban: every king 18 points
+  colder and a 15-minute embargo on you. A warlike king may defy a peace vote; so may you.
+- **Victories:** the "one huge final project" is the Dyson swarm or the Alcubierre drive, which the game already had. Diplomacy must
+  hold 3 minutes. A rival's great work takes 25 minutes, stands still while it is at war, and loses 4% for each town lost; a rival bloc without
+  you wins after 5 minutes. Not in creative mode.
+- **Joint study:** 60 gold, opinion 25 or more, +25% for 5 minutes, then 2 minutes of rest.
+- **The round:** science, diplomacy and might count a third each, against the best player; within 10% = "roughly equal" = the
+  nations vote. Judged every 10 seconds, so whenever the world stops the last standing counts.
+- **Goals:** which three (`AGE_GOALS`). In a game begun before 1.82, those already met are ticked without gold.
+- **Chronicle:** the wording, the ten pictures, at most 60 lines a chapter; wars with grey nations are left out.
+

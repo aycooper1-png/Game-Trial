@@ -340,6 +340,7 @@ function doTrade(n, offer, C0) {
     for (const t of offer.ask.towns || []) handOver(t, 'P', C);
     addOp('P', n.id, 4 + Math.min(10, Math.max(0, mktValue(give) - mktValue(get)) / 10));
     (n.trades || (n.trades = {})).P = Math.min(25, ((n.trades || {}).P || 0) + 3);   // a trading partner earns lasting trust
+    kingMem(n.id, 'P', 'trade', 3);                 // (1.82) and its king's
     alTrade(n);                                    // (the Vel'Shari's conditions count trades)
     researchDid('trade');                          // learning by doing (v89)
     mktAt = -99;                                   // the prices move with what changed hands

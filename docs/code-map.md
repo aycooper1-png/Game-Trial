@@ -1269,6 +1269,21 @@ server of your own, see `tests/r17mp.mjs`).
 - Part 16 calls prepareCooling before dispatch and spendCoolant after fuel allocation. Dry colonies protect ten seconds of drinking water, then fill connected demand first. Ten seconds of coolant supports full output. Use scales with dispatch above the dry baseline. During shortages allocateWaterPower prioritises water equipment via c.waterSat.
 - waterRecovery supplies the highest known milestone to waterUse and stationWater. Both station orders and consumption use that rate.
 
+## 1.82: kings, council, victories, goals, chronicle
+Everything new is kept in `game.more` (saved whole, null for a guest): `council`, `wins`, `race`, `accord`, `study`, `goals`, `chron`, `kn` (names used);
+each king is `n.king = {name,no,look,seat,w,mem,sons,born}` (saved with the nation), a rival's great work `n.proj`.
+- **js/55-kings.js:** `stepKings` (from the nations' step, 3 nations a second) → `kingCheck` (`kingLands` groups towns by `landGroup`; births, sons) →
+  `kingFalls`. `kingMem(a, who, kind, times)` is how anything is remembered (kinds: `KMEM`); `kingBond` feeds `opParts`, `kingWarK` the odds of war,
+  `kingRally` friends who join. `kingPic` draws a portrait once and keeps it. `kingHtml` is the part of the diplomacy panel.
+- **js/56-council.js:** `stepWins` (from the tick, home world, once a second): victories (`winState`, `winBy`, `winGrand`), `stepRace` (rivals),
+  `stepCouncil` (`MOTION`, `councilLean` = how a king votes, `councilPass`), `stepStudy`. Asked elsewhere: `councilShuns` (trade), `councilNuked`,
+  `studyBoost` (research). `councilPut` and `councilVote` are orders (`MP_ORDERS`). `checkVictory` (js/16) calls `winBy('conquest')`.
+- **The round (Rivals):** `roundTick` (from `roomTick`) sends `{t:'score'}` up and `{t:'standing'}` down; `roundJudge` is pure; `roundKeep` stores it on
+  the device (`lobbyPut('round')`), `roundTitle` shows it once.
+- **js/54-goals.js:** `AGE_GOALS`, `stepGoals` (from `updateHud`, once a second), the 🎯 button is added to `#mapnav`.
+- **js/57-chronicle.js:** `evLog` → `chronEvent` (matches the log's own sentences: **change an evLog text and look here too**), `rNote` → `chronBanner`,
+  first buildings → `chronBuilt`, `newAgeNote` → `chronAge`, `stepChronicle` (people, worlds, the curve). `chronOpen` is the book.
+
 ## 1.81: work spread over steps, labels that fit, later goals
 - **Nations' round:** `aiRelations` only lists the pairs (`relJob`); `stepRelations` handles about 1/80 of them a step (`relatePair`), at most
   one new cargo a step. `scanAiBorders(false)` carries a scan on (`borderJob`) and swaps `aiBorders` / `aiGap` in when whole; with no
