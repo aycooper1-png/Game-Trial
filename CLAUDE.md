@@ -540,7 +540,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
   people and monster (`aliens-encounters.js`); **design pages only** (only the Vel'Shari and the Kraal are in the game). **Three encounters a game at most, in the owner's order of likelihood** (decisions: "Who comes first"); most disappear once the galaxy opens (owner). Start there for any alien update.
 - The 14 alien designs are **approved and parked: don't change them unasked**. Round 6 (owner, 2026-12-14): each race's
   units picture (a standard alien, soldiers, a porter where it needs one), on the design page only. No aliens in the solar system, except the
-  two rare encounters (the Vel'Shari, the Kraal Swarm) under the owner's conditions; alien technology stays off limits;
+  two rare encounters (the Vel'Shari, the Kraal Swarm) under the owner's conditions; alien technology only as the gifts listed in each visit
+  (owner, 2026-12-23: visitors "can give it"); monsters and hostile aliens never on Peaceful (owner); **building an alien's cutscene: `docs/cutscene-rules.md`**;
   escort skiffs "not now". Conditions (1.84, owner 2026-12-23): Kraal = **5 nuclear weapons fired**, nothing else
   (a hint after the 4th); Vel'Shari = trade and diplomacy (Radio, 12 trades, 2 active partners, an ally or 2 friends: AI's numbers); the Kraal never on Peaceful.
 

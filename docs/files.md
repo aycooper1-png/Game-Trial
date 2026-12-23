@@ -83,3 +83,5 @@ makes it yellow); `techs/art11.js` (their new pictures; `tHabitat` and `tLattice
 ### Void Leviathan art
 
 The gallery in `aliens.html` switches between three original JPEG paintings in `aliens/pics/` (lev_them, lev_strike and lev_remora). Keep those source paintings when rebuilding. The overhead art in `aliens-art.js` also feeds the technology illustrations. Run `node tools/lev-folio.mjs` after both sets of pictures are ready to refresh the standalone illustrated supplement. The two older combined PDFs predate this redesign.
+
+`docs/cutscene-rules.md`: how to build an alien's arrival cutscene (for the AIs the owner gives a script to).

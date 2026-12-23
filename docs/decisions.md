@@ -2725,3 +2725,8 @@ The owner's reference pictures (`aliens/ref/lev-*.jpg`) are unchanged. The levia
 ## Void Leviathan and Remoras · 2026-12-23 · design only
 
 The owner chose a three-kilometre whale-shark with a serpentine tail, ribbed skeletal sails, obsidian armor, glowing fractures, amber eyes, hooked inner jaws and a throat like a black hole. The revised Ambush portrait is the primary reference. Match the streaks of the background nebula across the skin and let the edges disappear. Revealed shows the same anatomy in brighter light. The Remoras have forked tails and concentric rasping teeth for stripping hulls. Use the overhead silhouette for maps. Camouflage and the dark throat are visual direction only. The original reference files and encounter rules stay intact.
+
+## The aliens' cutscenes and two answers (2026-12-23)
+- **Peaceful:** monsters and hostile aliens stay away. Owner: "yes".
+- **Alien technology:** visitors **can give theirs now** ("yes they can give it"). The question was about only the few gifts listed in each visit (`aliens-encounters.js`), so that is the limit *(AI's reading)*. This replaces "alien technology stays off limits" for those gifts.
+- **Before the encounters are built,** the owner wants a cutscene for each alien, made by other AIs from simple scripts pasted into a chat. How to build one: `docs/cutscene-rules.md`. The scripts were given to the owner in the chat; the scenes are previews until the owner approves them.
