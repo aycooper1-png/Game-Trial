@@ -708,3 +708,5 @@ and build on it. So update them **carefully and accurately, as you go**, not onl
 - **Keep it readable:** plain English, the existing structure and headings, short entries. Put new things in the
   file and section where the next AI will look for them.
 - **Mention in your report to the owner** that you updated the notes, and anything important you changed in them.
+
+[Arrival previews](previews/README.md) are separate from playable encounters. No game version change.

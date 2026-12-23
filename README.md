@@ -778,3 +778,5 @@ people walking between the houses.
 
 On a computer the **CONTROLS** panel (bottom right) shows for your first five minutes; **⌨ Controls** in ☰ shows or hides
 it again.
+
+[Alien arrival films](previews/README.md) are previews only.

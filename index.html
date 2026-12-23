@@ -318,6 +318,9 @@
       ...(q.get('open')==='1'?['js/51-rooms.js','js/52-sync.js']:['play/solo.js']),
       'play/57.js'
     ];
+    // Only a requested film loads its art. Keep the normal game download unchanged.
+    const film=q.get('cutscene');
+    if (['stone'].includes(film)) list.push('previews/stage.js','previews/'+film+'.js');
     for (const path of [...list,'game.js']) {
       const script=document.createElement('script');
       script.async=false;

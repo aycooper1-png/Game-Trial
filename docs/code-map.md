@@ -1336,3 +1336,6 @@ all active recipients. Each client runs its own economy and sends realm summarie
 The PeerJS room address arbitrates elections. A returning founder proves their seat, applies a current map,
 sends a realm update and acknowledges takeover before the temporary host releases the address. Addressed
 messages route trade, peace, tribute, surrender and protectorates. No guest co-op commands enter this path.
+
+## Arrival previews
+The index loads previews/stage.js and one requested film before game.js only for listed IDs. arrivalFilm registers timed Canvas shots in CUT_SCENES. cutPreview(titleStart) keeps the home realm name, uses an existing requested world or marks a stand-in, and bypasses the title queue. No trigger or reward. See previews/README.md.

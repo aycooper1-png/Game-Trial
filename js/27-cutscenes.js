@@ -1753,10 +1753,18 @@ CUT_SCENES.kraal = [
 ];
 // previews: ?cutscene=velshari | kraal (&on=moon | aries) over your world once it has loaded; then you're back where you
 // were. Nothing in the game changes.
-function cutPreview() {
+function cutPreview(done) {
   const id = params.get('cutscene');
   if (!id || !CUT_SCENES[id]) return;
   const on = { moon: 1, aries: 2 }[params.get('on')];
+  if (done) {
+    const main = cutMain();
+    if (on && worldGenerated(on)) viewWorld(on);
+    cutStart(id, { done });
+    CUT.S.main.name = main.name;
+    CUT.S.standIn = on && WORLD !== on ? on : 0;
+    return;
+  }
   const go = () => {
     if (on && worldGenerated(on)) viewWorld(on);
     if (cutLater(go)) return;

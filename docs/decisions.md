@@ -2730,3 +2730,6 @@ The owner chose a three-kilometre whale-shark with a serpentine tail, ribbed ske
 - **Peaceful:** monsters and hostile aliens stay away. Owner: "yes".
 - **Alien technology:** visitors **can give theirs now** ("yes they can give it"). The question was about only the few gifts listed in each visit (`aliens-encounters.js`), so that is the limit *(AI's reading)*. This replaces "alien technology stays off limits" for those gifts.
 - **Before the encounters are built,** the owner wants a cutscene for each alien, made by other AIs from simple scripts pasted into a chat. How to build one: `docs/cutscene-rules.md`. The scripts were given to the owner in the chat; the scenes are previews until the owner approves them.
+
+## Arrival previews (2026-12-23)
+The owner supplied the twelve scripts, timings and dialogue, authorized cinematic staging and requested publication one film at a time. Preview links only, no encounters. Each returns to its map. The title follows the map in a direct preview.

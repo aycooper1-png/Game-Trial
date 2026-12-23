@@ -103,11 +103,13 @@ function start() {
   const preview = params.get('cutscene');
   const showPreview = titleWanted() && !freshNow && !params.has('on') &&
     ['velshari','kraal','aliens','galaxy'].includes(preview);
-  if (showPreview) cutStart(preview, { done: titleStart });
+  const filmPreview = typeof arrivalFilm === 'function' && !!CUT_SCENES[preview] && !MP.role && !LAB && !params.has('shared');
+  if (filmPreview) cutPreview(titleStart);
+  else if (showPreview) cutStart(preview, { done: titleStart });
   else if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world
   else if (introWanted()) openingStart(false);      // the opening: every new world (2026-12-16; it was once per device)
   if (!TITLE.on && !CUT.on && !SND.muted) musWake();
-  if (!showPreview) cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
+  if (!showPreview && !filmPreview) cutPreview();                                    // ?cutscene=velshari | kraal: a preview of a scene
   if (params.has('shared')) sharedHint();
   if (LAB) labStart();                             // the test lab: its ready-made world, its bar, its short text (v96)
   else if (MP.role) { /* the waiting room or the join screen says hello */ }

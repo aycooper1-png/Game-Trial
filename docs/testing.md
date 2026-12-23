@@ -446,3 +446,5 @@ standing and are told once who won. By hand: `./?lab=council`, ⚡.
 goal, and that searches and scans done in slices give the same answers. `tests/check.mjs` now also fails when `play/` was not packed after a
 change, when a name is declared twice, and when the notes don't name the current version. `perf_eq.mjs` / `--compare` against a version before
 1.81 shows differences by design: the nations' round draws its random numbers in another order.
+
+For new alien previews, serve port 8765 and run node tests/arrival.mjs ID [moon|aries]. Inspect /tmp/ID-{1200,390}-*.jpg including the map return. The test samples multiple times in each shot and checks duration and the title callback.
