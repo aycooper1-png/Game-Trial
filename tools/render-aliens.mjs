@@ -21,6 +21,8 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto(BASE + '/aliens.html?x=' + Date.now());
 const races = await page.evaluate(() => RACES);
+const RULES = await page.evaluate(() => ENC_RULES);      // (2026-12-23) how they could turn up: aliens-encounters.js
+const encL = e => [['It can happen when', e.when], ['First sign', e.sign], ['What happens', e.then], ['What you can do', e.choose], ['How it ends', e.end], ['On Peaceful', e.peace], ['Later, in the open galaxy', e.later]];
 
 // 1. every picture as a PNG, 900 × 600
 for (const r of races) for (const [p] of r.pics) {
@@ -44,8 +46,9 @@ const textHtml = (r, pic) => `
   <h2>${mon(r) ? 'Its weapons' : 'Their technology'}</h2><ul>${r.tech.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
   <h2>${mon(r) ? 'In the game it could' : 'In the game they could'}</h2><ul>${r.can.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
   <h2>What you would see in the game</h2><ul>${r.units.map(([n, d]) => `<li><b>${esc(n)}:</b> ${esc(d)}</li>`).join('')}</ul>
+  ${r.enc && pic !== 'sheet' ? `<h2>How you might meet ${mon(r) ? 'it' : 'them'} (${r.enc.built ? 'in the game' : 'draft'}): ${esc(r.enc.name)}</h2>${encL(r.enc).map(([k, v]) => Array.isArray(v) ? `<p><b>${k}:</b></p><ul>${v.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p><b>${k}:</b> ${esc(v)}</p>`).join('')}` : ''}
   <h2>Why it could be real</h2><p>${esc(r.science)}</p>
-  ${pic ? `<h2>Pictures</h2><ul>${r.pics.map(([p, c]) => `<li>${esc(c)}: <a href="pics/${p}.jpg">pics/${p}.jpg</a></li>`).join('')}</ul>` : ''}`;
+  ${pic === true ? `<h2>Pictures</h2><ul>${r.pics.map(([p, c]) => `<li>${esc(c)}: <a href="pics/${p}.jpg">pics/${p}.jpg</a></li>`).join('')}</ul>` : ''}`;
 
 // 2. one sheet per race: its pictures on the left, all its text on the right
 const sheetCss = `body{margin:0;background:#0b0f18;color:#e8edf5;font:17px/1.45 Arial,sans-serif}
@@ -57,7 +60,7 @@ const sheetCss = `body{margin:0;background:#0b0f18;color:#e8edf5;font:17px/1.45 
 for (const r of races) {
   await page.setContent(`<html><head><meta charset="utf-8"><style>${sheetCss}</style></head><body><div class="w">
     <div class="p">${(r.refs || []).slice(0, 2).map(([f, c]) => `<figure><img src="${BASE}/aliens/${f}"><figcaption>Reference (owner's): ${esc(c)}</figcaption></figure>`).join('')}${r.pics.map(([p, c]) => `<figure><img src="${BASE}/aliens/pics/${p}.jpg"><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
-    <div class="t">${textHtml(r, false)}</div></div></body></html>`);
+    <div class="t">${textHtml(r, 'sheet')}</div></div></body></html>`);
   await page.evaluate(() => Promise.all([...document.images].map(i => i.decode())));
   await page.screenshot({ path: path.join(OUT, 'sheets', r.id + '.jpg'), fullPage: true, type: 'jpeg', quality: 85 });
 }
@@ -97,6 +100,7 @@ knows what each one shows. Everything in one text file: <a href="aliens-all.txt"
 <p>Pictures per race: what they look like; three views of how they would look in the game (zoomed in on the map tiles,
 the zoomed-out map view, and in space, or the nearest equivalent); their home; their technology (for monsters: how
 they hunt or travel).</p>
+<h2>Meeting them: draft rules for now (2026-12-23)</h2><ul>${RULES.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
 ${order.map(c => races.filter(r => r.cat === c).map(r => `<section id="${r.id}">${textHtml(r, false).replace('</h1>', '</h1>')}
 <p><b>Sheet (everything in one image):</b> <a href="sheets/${r.id}.jpg">sheets/${r.id}.jpg</a></p>
 <p><b>Reference pictures (the owner's, made with ChatGPT: the look to aim for):</b></p><div class="pics">${(r.refs || []).map(([f, c]) => `<figure><a href="${f}"><img src="${f}" alt="${esc(r.name)}: reference, ${esc(c)}. ${esc(dsc(f))}"></a><figcaption>Reference: ${esc(c)} · ${f}<br><span class="d">What it shows: ${esc(dsc(f))}</span></figcaption></figure>`).join('')}</div>
@@ -111,13 +115,15 @@ const md = [`# Ad Infinitum · Aliens: design preview (text version)`, '',
   `- Plain page with every picture: ${SITE}/aliens/`, `- All portraits in one image: ${SITE}/aliens/sheets/all-portraits.jpg`,
   `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`,
   `- Everything as one text file: ${SITE}/aliens/aliens-all.txt · as one PDF with the pictures: ${SITE}/aliens/aliens-all.pdf`, '',
-  `Every picture below has a written description ("What it shows"), so you can follow the designs without opening the images.`, ''];
+  `Every picture below has a written description ("What it shows"), so you can follow the designs without opening the images.`, '',
+  '## Meeting them: draft rules for now (2026-12-23)', '', ...RULES.map(x => `- ${x}`), ''];
 for (const c of order) for (const r of races.filter(x => x.cat === c)) {
   md.push(`## ${r.name} (${CAT[r.cat]})`, '', `*${r.line}*`, '', r.chips.map(([k, v]) => `**${k}:** ${v}`).join(' · '), '',
     `**${mon(r) ? 'What it is' : 'Who they are'}:** ${r.what}`, '', `**${mon(r) ? 'Where it lives' : 'Their settlements'}:** ${r.settle}`, '',
     `**${mon(r) ? 'Its weapons' : 'Their technology'}:**`, ...r.tech.map(t => `- ${t}`), '',
     `**${mon(r) ? 'In the game it could' : 'In the game they could'}:**`, ...r.can.map(t => `- ${t}`), '',
     `**What you would see in the game:**`, ...r.units.map(([n, d]) => `- **${n}:** ${d}`), '',
+    ...(r.enc ? [`**How you might meet ${mon(r) ? 'it' : 'them'} (${r.enc.built ? 'in the game' : 'draft'}): ${r.enc.name}**`, ...encL(r.enc).flatMap(([k, v]) => Array.isArray(v) ? [`- ${k}:`, ...v.map(x => `  - ${x}`)] : [`- ${k}: ${v}`]), ''] : []),
     `**Why it could be real:** ${r.science}`, '',
     `**Sheet:** ${SITE}/aliens/sheets/${r.id}.jpg`, '', `**Reference pictures** (the owner's, made with ChatGPT: the look to aim for):`, ...(r.refs || []).map(([f, cap]) => `- ${cap}: ${SITE}/aliens/${f}\n  - What it shows: ${dsc(f)}`), '', `**Pictures drawn for the game:**`, ...r.pics.map(([p, cap]) => `- ${cap}: ${SITE}/aliens/pics/${p}.jpg\n  - What it shows: ${dsc(p)}`), '');
 }

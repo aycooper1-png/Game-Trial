@@ -2,12 +2,6 @@
 // The description is for AIs that can't see images: keep it true to the drawing (art6.js … art9.js).
 'use strict';
 const ALIEN_PICS = {
-  vs_rings: [
-    ['vs_rings_at', "Inside a Vel'Shari ring: the floor curves up into the sky",
-      "A view inside a spinning ring habitat: the lilac-white floor of the ring arches up and over the top of the picture like a rainbow, with small gold spires standing along it. On the ground in front, tall pointed spires of gold and blue, their tips glowing, and two Vel'Shari (tall, bird-headed, purple-blue, with red-gold crests) standing between them."],
-    ['vs_rings_game', 'In space: a Vel\'Shari ring in orbit',
-      "In space over a blue-and-green planet seen at the bottom: a thin tilted lilac ring with gold and blue lights round it and spokes to a small gold hub. Label: \"Vel'Shari ring · spinning for gravity\". Badge: In the game · in space."],
-  ],
   vs_crystal: [
     ['vs_crystal_at', 'A contract crystal, and one whose deal was broken',
       "A dark purple hall. In the middle a large blue diamond-shaped crystal floats, glowing, over a black stone plinth, with faint symbols round it. To the right, a smaller crystal over a small plinth is dead grey and cracked. A Vel'Shari stands on the left."],
@@ -21,10 +15,8 @@ const ALIEN_PICS = {
       "The galaxy map: dark, with coloured star dots. A dotted gold line runs from a star labelled \"Ring market\" to one labelled \"Your colony\"; a small freighter icon on the line is labelled \"Vel'Shari freighter · 25 min · 3,000 cargo\". Badge: In the game · galaxy map."],
   ],
   vs_caravan: [
-    ['vs_caravan_at', 'A caravan-ring: a city travelling between stars',
-      "In space, a huge tilted wheel-shaped city: a lilac rim dotted with gold and blue lights, spokes to a glowing gold hub, and small freighters near the hub. An orange-white star in the lower left."],
-    ['vs_caravan_game', 'On the galaxy map: the caravan-ring on its route',
-      "The galaxy map: a dotted lilac route links three stars; a small gold ring icon sits on it, labelled \"Vel'Shari caravan-ring · next stop in 40 min\"; the middle star is labelled \"market for 1 hour\". Badge: In the game · galaxy map."],
+    ['vs_caravan_at', 'A caravan-ring: a spinning habitat under a magnetic sail', 'In space, a violet ring with a small green-and-blue world in its middle hangs inside an enormous faint blue oval of wire with fine rigging lines: its sail. A yellow star shines at the lower left.'],
+    ['vs_caravan_game', 'On the galaxy map: the ring on its way', 'The galaxy map: a dotted violet route from the star Orvane past the Sun to the star Kestrel; a small ring inside a pale oval sits on it. Labels: "Caravan-ring · next stop in 40 min", "same speed as a magsail freighter".'],
   ],
   vs_broker: [
     ['vs_broker_at', 'A Vel\'Shari broker holds the treaty crystal between two peoples',
@@ -51,10 +43,8 @@ const ALIEN_PICS = {
       "Top-down pale cloud tiles: a large oval of golden honeycomb lattice with seven golden round colonies on it and a larger one in the middle. Label: \"Lumen colony on its honeycomb lattice\". Badge: In the game · zoomed in."],
   ],
   lu_sail: [
-    ['lu_sail_at', 'Laser light-sails: the Lumen\'s only way off their world',
-      "At dusk over the clouds of a gas giant, five glowing laser emitters in a row on the cloud tops send pink-red beams up to one point, where a white curved sail is lifted into the starry sky, a tiny Lumen hanging under it."],
-    ['lu_sail_game', 'In space: a light-sail leaving the gas giant',
-      "In space: a large banded orange and cream gas giant in the lower left. A thin red laser beam runs from it to a small white triangular sail at the upper right. Label: \"Lumen light-sail · leaving the giant\". Badge: In the game · in space."],
+    ['lu_sail_at', 'One lattice rides the light of another', 'Dusk over the clouds of a gas giant. Below, a wide golden honeycomb lattice with small Lumen hanging under it blazes white; its light rises in a broad beam to a second, smaller lattice high above, which hangs under a large curved, shining sail.'],
+    ['lu_sail_game', 'In space: the sail speeding up', 'Space view: a banded orange gas giant at the left with a bright point of light on it; a wide pale beam runs to a small white sail at the upper right. Labels: "30 colonies flashing in step", "light-reflector sail · speeding up", "brakes against the air when it arrives".'],
   ],
   st_diamond: [
     ['st_diamond_at', 'A diamond grown under crushing pressure',
@@ -115,12 +105,6 @@ const ALIEN_PICS = {
       "Above an icy white surface under a starry sky: a large clear bubble of blue water rises on a beam of light, a Thalassi floating inside it with small golden lights, a small grey engine block underneath."],
     ['th_ships_game', 'In space: an ocean-ship leaving the ice moon',
       "In space: a large white icy moon in the lower left; a small blue bubble ship with a short blue trail flies away to the upper right. Label: \"Thalassi ocean-ship · leaving the ice moon\". Badge: In the game · in space."],
-  ],
-  sk_steel: [
-    ['sk_steel_at', 'Blued steel from the mountain forges',
-      "Snowy mountains under a grey sky. A stone forge with a glowing orange mouth and a chimney with smoke; a long blue steel blade lies across from it. A Skaari warrior (a feathered, bird-like raider with a red crest and blue armour) stands on the left."],
-    ['sk_steel_game', 'In the game: a Skaari forge',
-      "Top-down snowy tiles: a dark square building glowing orange inside, with a chimney; a group of troops marked 120 nearby. Labels: \"Skaari forge\", \"blued-steel armour · tougher troops\". Badge: In the game · zoomed in."],
   ],
   sk_corvette: [
     ['sk_corvette_at', 'A Skaari raider corvette: all engine and gun',
@@ -217,6 +201,14 @@ const ALIEN_PICS = {
       "In the dark, a tall glowing figure of white light inside turning blue rings (the Archive's avatar) holds out a small glowing golden cube towards a human in a helmet on the right."],
     ['ax_gift_game', 'In the game: a gift from the Archive',
       "Top-down grass map: a pale blue beam comes down from the top onto a red town, which glows. Label: \"The Archive gave you Fusion Power\". Badge: In the game · zoomed in."],
+  ],
+  st_throw: [
+    ['st_throw_at', 'Twelve asleep in a stone, thrown into the sky', 'A dark, red dusk over rocky hills. From a glowing pit with blue magnetic rings a bright orange line shoots up into the stars, a dark stone capsule at its tip. Two Stoneborn with blue crystals on their backs watch from either side.'],
+    ['st_throw_game', 'In the game: a path bent by the planets', 'A system map: the Sun in the middle, a brown world at lower left, a banded giant at lower right, a blue-green world at the top right. A dashed orange path leaves the brown world, passes the Sun, swings round the giant and ends at the blue-green one, with a small stone on it. Labels: "home: 2.5 g", "swing round the giant", "lands here in 11 min", "Next window: 6 min".'],
+  ],
+  ar_vault: [
+    ['ar_vault_at', 'A Gravity Vault: goods falling into a point of light', 'A dark hall. Over a low metal plinth, crossed rings of blue light turn round a small, very bright point; dozens of tiny boxes, gold, grey and green, drift towards it from all sides and shrink as they fall.'],
+    ['ar_vault_game', 'In the game: a captured vault', 'Brown metal tiles from above inside a blue border. A dark round machine with bright blue rings and a white point in the middle, a smaller blue box beside it, a golden hauler and a square of troops. Labels: "Gravity Vault", "gravity chest · 50,000", "41,300,000 units inside · yours while you hold this land".'],
   ],
 };
 if (typeof module !== 'undefined') module.exports = { ALIEN_PICS };

@@ -76,3 +76,6 @@ keeps the name `game.js`), and if so saves and reloads once (`checkFresh`), so p
 
 ## grok-bot/ (2026-12-15)
 - Grok Bot's own folder (an outside reviewer the owner invited): `README.md`, `STATUS.md` (every finding and whether it's open), `reviews/` (one dated file per review), `visual-ideas/` (visual ideas: each needs the owner's yes). Claude reads it but doesn't edit it.
+
+**Added 2026-12-23 (aliens refined):** `aliens-encounters.js` (`ENC_RULES`, `ENC`: how each could turn up; read by `aliens.html` and `tools/render-aliens.mjs`); `techs/refined.js` (`REFINED`: how each alien technology and ability works; an entry
+makes it yellow); `techs/art11.js` (their new pictures; `tHabitat` and `tLattice` stand in `aliens-art.js`, shared by both pages). After changing any of them run both render tools (serve the repo on port 8765 first).

@@ -170,6 +170,6 @@ Object.assign(TPIC, {
       ${rep(8, k => `<line x1="150" y1="100" x2="${f1(150 + Math.cos(k * 0.785) * 150)}" y2="${f1(100 + Math.sin(k * 0.785) * 150)}" stroke="#2a2c32" stroke-width="1.6"/>`)}
       ${cast('M118 100a32 32 0 1 0 64 0a32 32 0 1 0 -64 0', 8, 0.5)}<circle cx="150" cy="100" r="32" fill="#3a3a44" filter="${M.metal(5)}"/>
       <circle cx="150" cy="100" r="22" fill="none" stroke="#5aff9a" stroke-width="1.2" filter="${glowF(1.5, 1.6)}"/><circle cx="150" cy="100" r="14" fill="none" stroke="#fff0d0" stroke-width="4" filter="${glowF(3, 2)}"/><circle cx="150" cy="100" r="8" fill="#000"/>
-      ${pill(150, 150, 'Caged black hole · 500 MW')}${badge(IN)}`, { bloom: 0.5, vig: 0.25, grain: 0.03 });
+      ${pill(150, 150, 'Caged black hole · 5,000 MW')}${badge(IN)}`, { bloom: 0.5, vig: 0.25, grain: 0.03 });
   },
 });

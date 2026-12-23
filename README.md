@@ -65,6 +65,7 @@ stand. It was checked against the code on 2026-12-22.
 
 **Where things stand (2026-12-22, 1.83 / build v155)**
 
+- **Aliens refined (2026-12-23, design pages only):** every technology and ability, new ones to win, and draft encounters: `aliens.html`, `techs.html`; decisions: "The aliens refined…". Next: the owner picks which to build.
 - **1.83** Smooth borders (scraps, spikes and holes tidied, fronts that fill their notches first), a 10-minute truce after every
   peace, real wars of at least 3 minutes, no news of grey nations' wars, no rival bloc before 2 hours, about half the
   council's peace votes pass; science and diplomacy are goals you choose, conquest is the complete victory.

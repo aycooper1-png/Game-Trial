@@ -320,24 +320,21 @@ Object.assign(PIC, {
       ${seg(Math.PI, 2 * Math.PI, 3, '#1a2030', 'transform="translate(0 6)" opacity="0.8"')}
       <!-- spokes and the hub -->
       ${[0.5, 1.6, 2.7, 3.8, 4.9, 6.0].map(a => `<path d="M${cx} ${cy} L${f1(cx + Math.cos(a) * rx * 0.97)} ${f1(cy + Math.sin(a) * ry * 0.97)}" stroke="#6f7a92" stroke-width="2.2"/><path d="M${cx} ${cy} L${f1(cx + Math.cos(a) * rx * 0.97)} ${f1(cy + Math.sin(a) * ry * 0.97)}" stroke="#c9d2e6" stroke-width="0.5" opacity="0.6"/>`).join('')}
-      <ellipse cx="${cx}" cy="${cy}" rx="16" ry="11" fill="${lgu([[0, '#c9d2e6'], [1, '#3a4258']], 0, cy - 11, 0, cy + 11)}" filter="${M.metal(4)}"/>
-      <ellipse cx="${cx}" cy="${cy}" rx="8" ry="4" fill="#ffe7a3" filter="${glowF(3, 1.5)}" opacity="0.9"/>
-      <path d="M${cx - 30} ${cy} h60" stroke="#9aa6bf" stroke-width="2.4"/>${[-30, 30].map(d => `<rect x="${cx + d - 3}" y="${cy - 4}" width="6" height="8" fill="#5a6278"/><circle cx="${cx + d}" cy="${cy}" r="1.2" fill="#ff5a5a"/>`).join('')}
+      <!-- the little round world in the middle, where they live (owner, 2026-12-23) -->
+      ${planet(cx, cy, 25, { pal: ['#2a5a8a', '#3a7a9a', '#6a9a5a', '#b8a86a', '#e8dcc0'], atmo: '#c8b0ff', seed: 21, f: 4, lx: 0.6, ly: -0.6, night: '#ffd27a' })}${rep(9, k => { const a = 2.5 + k * 0.42; return `<path d="M${f1(cx + Math.cos(a) * 24)} ${f1(cy + Math.sin(a) * 24)}l${f1(Math.cos(a) * 7)} ${f1(Math.sin(a) * 7)}" stroke="${k % 2 ? '#ffd98a' : '#9fd8ff'}" stroke-width="1.7" stroke-linecap="round"/>`; })}
       <!-- the near half, with its windows: a strip of land inside, lit by the sun-line -->
       ${seg(0, Math.PI, 18, lgu([[0, '#2a3040'], [0.4, '#a7b0c4'], [0.7, '#717a90'], [1, '#22283a']], 0, cy + ry - 9, 0, cy + ry + 9), `filter="${M.metal(5)}"`)}
       ${seg(0.05, Math.PI - 0.05, 4.5, '#ffd98a', `opacity="0.85" filter="${glowF(2, 1.2)}" transform="translate(0 -2)"`)}
       ${seg(0.05, Math.PI - 0.05, 4.5, '#2a3a2a', 'stroke-dasharray="1.2 3.5" transform="translate(0 -2)" opacity="0.8"')}
       ${(() => { seedAt(9); return rep(70, k => { const a = 0.08 + k / 70 * (Math.PI - 0.16), x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry + 4; return `<rect x="${f1(x - 0.6)}" y="${f1(y)}" width="1.2" height="1.4" fill="${rnd() > 0.3 ? '#ffe7a3' : '#7fd0ff'}" opacity="${f1(rr(0.4, 1))}"/>`; }); })()}
       ${rep(16, k => { const a = k / 16 * Math.PI, x = cx + Math.cos(a) * rx, y = cy + Math.sin(a) * ry; return `<path d="M${f1(x)} ${f1(y - 9)} v18" stroke="#11151f" stroke-width="0.8" opacity="0.7"/>`; })}
-      <!-- mirror vanes that feed the sun-line -->
-      ${[[-1, 1], [1, 1]].map(([s]) => `<path d="M${cx + s * 18} ${cy - 6} L${cx + s * 56} ${cy - 40} L${cx + s * 50} ${cy - 46} L${cx + s * 14} ${cy - 10}z" fill="${lgu([[0, '#e8f0ff'], [1, '#5a6a90']], 0, cy - 46, 0, cy)}" opacity="0.75"/>`).join('')}
       <!-- docked and arriving freighters, each riding the star's wind on a wire loop many kilometres wide -->
       ${[[64, 44, 1], [250, 150, 0.75], [128, 166, 0.55]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})">
         <ellipse rx="34" ry="30" fill="${rgu([[0, '#7fd0ff', 0], [0.85, '#7fd0ff', 0.08], [1, '#9fe0ff', 0.25]], 0, 0, 34)}"/>
         <ellipse rx="34" ry="30" fill="none" stroke="#bfe8ff" stroke-width="0.8" opacity="0.8"/>
         ${rep(6, k => `<line x1="0" y1="0" x2="${f1(Math.cos(k * 1.05) * 34)}" y2="${f1(Math.sin(k * 1.05) * 30)}" stroke="#bfe8ff" stroke-width="0.3" opacity="0.5"/>`)}
         <path d="M-9 -3 h16 l4 3 l-4 3 h-16z" fill="${lgu([[0, '#f0d090'], [1, '#7a5a2a']], 0, -3, 0, 3)}"/>${rep(4, k => `<rect x="${-8 + k * 4}" y="3.4" width="3.2" height="3" fill="#a77a3a"/>`)}<circle cx="-10" cy="0" r="1.6" fill="#9fd8ff" filter="${glowF(1.5, 1.5)}"/></g>`).join('')}
-      ${cap("a caravan-ring: a city 30 km across that travels from star to star", '#c9d6f2')}`;
+      ${cap("ships dock at the ring; the Vel'Shari live on the little world in its middle", '#c9d6f2')}`;
     }, { bloom: 0.7 });
   },
   velshari_tech() {
@@ -426,21 +423,33 @@ Object.assign(PIC, {
     return P(() => `${space(201, { nebA: 0.25 })}
       ${planet(-30, 236, 176, { pal: PL.earth, f: 3, seed: 9, atmo: '#8fd0ff', lx: 0.7, ly: -0.8, clouds: 0.6, night: '#ffcf7a' })}
       <!-- the caravan-ring parked in orbit: one icon in the sky, like a space station, but far bigger -->
-      <g transform="translate(212 70)">
-        <ellipse rx="62" ry="22" fill="none" stroke="${lgu([[0, '#c7d2e6'], [1, '#4a5268']], 0, -22, 0, 22)}" stroke-width="8" filter="${M.metal(2)}"/>
-        <path d="M-62 0 A62 22 0 0 0 62 0" stroke="#ffd98a" stroke-width="1.6" fill="none" opacity="0.8" stroke-dasharray="1 2"/>
-        <ellipse rx="62" ry="22" fill="none" stroke="#2fb5a8" stroke-width="1" stroke-dasharray="2 6" opacity="0.8"/>
-        ${[0.4, 2.5, 4.6].map(a => `<line x2="${f1(Math.cos(a) * 60)}" y2="${f1(Math.sin(a) * 20)}" stroke="#8f99a8" stroke-width="1.4"/>`).join('')}
-        <ellipse rx="9" ry="6" fill="${lgu([[0, '#f2c14e'], [1, '#8a5a1a']], 0, -6, 0, 6)}" filter="${vol(3)}"/><circle r="3" fill="#fff4c8" filter="${glowF(2, 1.5)}"/>
-      </g>
+      ${tHabitat(212, 66, 62, { rot: -6 })}
       <!-- a magsail freighter: a big faint loop with a dot of a ship -->
       <g transform="translate(88 56)"><ellipse rx="28" ry="24" fill="${rgu([[0.7, '#7fd0ff', 0], [1, '#7fd0ff', 0.18]], 0, 0, 28)}" stroke="#bfe8ff" stroke-width="0.8"/><rect x="-5" y="-2" width="10" height="4" fill="#e3c27a" filter="${vol(5)}"/><circle cx="-6" cy="0" r="1.5" fill="#bfefff" filter="${glowF(1.5, 2)}"/></g>
       <!-- couriers: fast little needles -->
       ${[[140, 122], [252, 146]].map(([x, y]) => `<path d="M${x - 22} ${y} h20" stroke="#7fd0ff" stroke-width="1.6" opacity="0.5" filter="${blU(1)}"/><path d="M${x} ${y} l14 -2 l-14 -2z" fill="#e9f8ff"/><circle cx="${x}" cy="${y - 2}" r="1.3" fill="#9fe8ff" filter="${glowF(1.5, 2)}"/>`).join('')}
-      ${pill(212, 106, 'Caravan-ring')}${pill(88, 94, 'Magsail freighter')}${pill(150, 136, 'Courier')}
+      ${pill(212, 108, 'Spinning habitat: they live in the middle')}${pill(88, 94, 'Magsail freighter')}${pill(150, 136, 'Courier')}
       ${badge('IN SPACE')}`, { bloom: 0.4, vig: 0.2, grain: 0.02 });
   },
 });
+// ---------- shared with techs/art11.js (2026-12-23) ----------
+// a spinning habitat seen at an angle: a wide ring with docks and spokes, and a little round world in the middle (r = ring radius)
+function tHabitat(x, y, r, o = {}) {
+  const ry = r * 0.34, b = r * 0.3, back = `M${f1(-r)} 0A${f1(r)} ${f1(ry)} 0 0 1 ${f1(r)} 0`, front = `M${f1(-r)} 0A${f1(r)} ${f1(ry)} 0 0 0 ${f1(r)} 0`;
+  const w = r * 0.13, rim = lgu([[0, '#f4ecff'], [0.5, '#a894d8'], [1, '#4a3a86']], -r, 0, r, 0);
+  const ringPart = (d, k) => `<path d="${d}" stroke="#241a48" stroke-width="${f1(w * 1.25)}" fill="none"/><path d="${d}" stroke="${rim}" stroke-width="${f1(w)}" fill="none" filter="${M.metal(k)}"/><path d="${d}" stroke="#ffd98a" stroke-width="${f1(w * 0.16)}" stroke-dasharray="${f1(r * 0.02)} ${f1(r * 0.05)}" fill="none"/>`;
+  const spokes = [0.35, 1.35, 2.4, 3.6, 4.55, 5.6].map(a => [Math.cos(a), Math.sin(a)]);
+  const ln = ([c, s]) => `<line x1="${f1(c * b)}" y1="${f1(s * b * 0.8)}" x2="${f1(c * r)}" y2="${f1(s * ry)}" stroke="#cfc2f0" stroke-width="${f1(r * 0.018)}"/>`;
+  return `<g transform="translate(${x} ${y}) rotate(${o.rot == null ? -10 : o.rot})">
+    ${ringPart(back, 3)}${spokes.filter(p => p[1] < 0).map(ln).join('')}
+    ${planet(0, 0, b, { pal: ['#2a5a8a', '#3a7a9a', '#6a9a5a', '#b8a86a', '#e8dcc0'], atmo: '#c8b0ff', seed: 21, f: 4, lx: -0.6, ly: -0.6, night: '#ffd27a' })}
+    ${rep(7, k => { const a = 2.6 + k * 0.33; return `<path d="M${f1(Math.cos(a) * b * 0.97)} ${f1(Math.sin(a) * b * 0.97)}l${f1(Math.cos(a) * b * 0.28)} ${f1(Math.sin(a) * b * 0.28)}" stroke="${k % 2 ? '#ffd98a' : '#9fd8ff'}" stroke-width="${f1(b * 0.07)}" stroke-linecap="round"/>`; })}
+    ${spokes.filter(p => p[1] >= 0).map(ln).join('')}${ringPart(front, 4)}
+    ${[0.5, 1.2, 1.95, 2.65].map((a, k) => `<rect x="${f1(Math.cos(a) * r - r * 0.05)}" y="${f1(Math.sin(a) * ry)}" width="${f1(r * 0.1)}" height="${f1(r * 0.09)}" fill="#e8c070" filter="${vol(k + 2)}"/>`).join('')}
+  </g>`;
+}
+// one Lumen lattice from the side: an oval of honeycomb with colonies hanging under it
+const tLattice = (x, y, w, sd, lit = 0.7) => `${glow(x, y, w * 0.9, '#ffc85a', lit)}<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${f1(w * 0.09)}" fill="${lgu([[0, '#fff2c0'], [1, '#d8902a']], 0, y - w * 0.09, 0, y + w * 0.09)}" stroke="#fff4d0" stroke-width="0.6"/>${rep(Math.round(w / 8), k => `<path d="M${f1(x - w / 2 + 5 + k * 8)} ${f1(y - 2)}l3 -1.6l3 1.6v3l-3 1.6l-3 -1.6z" fill="none" stroke="#a8641a" stroke-width="0.5"/>`)}${rep(Math.round(w / 16), k => zooid(x - w / 2 + 9 + k * 16, y + w * 0.09 + 5, 4.2, '#ffb040', 1, sd + k))}`;
 // ===================================== THE LUMEN =====================================
 // a hanging zooid: a see-through bell with a glowing heart and a fringe of fine threads
 function zooid(x, y, r, col, a = 1, s = 1) {
@@ -513,9 +522,9 @@ Object.assign(PIC, {
     return P(() => `${space(61, { neb: '#5a2a7a', neb2: '#2a3a8a', n: 120 })}
       <!-- the gas giant below -->
       ${planet(150, 300, 190, { pal: PL.gas, f: 4, seed: 5, bands: true, atmo: '#ffc890', lx: -0.3, ly: -1 })}
-      <!-- a laser array on a moon pushes a sail of light up from the clouds (they cannot build rockets: no metal, no fire) -->
+      <!-- a lattice of Lumen flashes together and pushes another's sail up from the clouds (owner, 2026-12-23) -->
       <polygon points="146,150 154,150 168,48 132,48" fill="${lgu([[0, '#fff3a0', 0.6], [1, '#fff3a0', 0.05]], 0, 150, 0, 48)}" filter="${bl(1.5)}"/>
-      <path d="M150 150 L150 50" stroke="#fffbe0" stroke-width="0.8" opacity="0.8"/>
+      ${glow(150, 148, 40, '#ffffff', 0.8)}${tLattice(150, 148, 84, 3, 0.8)}
       <g transform="translate(150 44)">
         <path d="M-46 0 Q0 -26 46 0 Q0 -8 -46 0z" fill="${lgu([[0, '#ffffff'], [0.5, '#d8d0ff'], [1, '#8a7ad0']], -46, 0, 46, 0)}" opacity="0.95"/>
         <path d="M-46 0 Q0 -26 46 0" stroke="#ffffff" stroke-width="0.6" fill="none"/>
@@ -526,7 +535,7 @@ Object.assign(PIC, {
       <!-- minds made of light: a photonic brain, thinking in flashes -->
       <g transform="translate(46 70)" filter="${glowF(1.2, 1.5)}">${(() => { seedAt(8); let o = ''; const pts = rep(0, () => ''); const P2 = []; for (let i = 0; i < 18; i++) P2.push([rr(-30, 30), rr(-22, 22)]); P2.forEach(([x, y], i) => { const [x2, y2] = P2[(i * 7 + 3) % 18]; o += `<path d="M${f1(x)} ${f1(y)} L${f1(x2)} ${f1(y2)}" stroke="${['#ffe7a3', '#ff9ad5', '#9ab8ff'][i % 3]}" stroke-width="0.4" opacity="0.6"/>`; }); P2.forEach(([x, y], i) => { o += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(rr(0.8, 2))}" fill="${['#fff6c0', '#ffb3e1', '#c0d0ff'][i % 3]}"/>`; }); return o; })()}</g>
       ${T(18, 106, 'a mind made of light', '#ffe0f6', 8, 'start', 600)}
-      ${cap('light-sails pushed by lasers · minds made of light, not metal', '#ddd2ff')}`, { bloom: 0.8 });
+      ${cap('sails pushed by the light of their own kind · minds made of light', '#ddd2ff')}`, { bloom: 0.8 });
   },
   // -------- in the game --------
   lumen_ground() {
@@ -563,13 +572,10 @@ Object.assign(PIC, {
   lumen_space() {
     return P(() => `${space(211, { nebA: 0.2 })}
       ${planet(150, 310, 190, { pal: PL.gas, f: 5, seed: 8, bands: true, atmo: '#ffc890', lx: -0.4, ly: -1 })}
-      <!-- light-sail probes, pushed up from a laser array on a moon (they would need help to build it) -->
-      ${planet(42, 42, 18, { pal: PL.rock, f: 2, seed: 3, atmo: '#999', lx: -0.6, ly: -0.6 })}
-      <rect x="36" y="27" width="10" height="4" fill="#fff3a0" filter="${glowF(1.5, 1.5)}"/>
-      <path d="M44 30 L196 40" stroke="#fff3a0" stroke-width="1.6" opacity="0.75" filter="${glowF(1.5, 1.4)}"/>
-      <g transform="translate(200 40) rotate(80)"><path d="M-14 0 Q0 -9 14 0 Q0 -3 -14 0z" fill="${lgu([[0, '#ffffff'], [1, '#a89ae0']], -14, 0, 14, 0)}"/><circle cy="5" r="2" fill="#ff9ad5" filter="${glowF(1, 1.5)}"/></g>
-      <g transform="translate(150 98) rotate(70)" opacity="0.85"><path d="M-9 0 Q0 -6 9 0 Q0 -2 -9 0z" fill="#e8e0ff"/><circle cy="3" r="1.3" fill="#ff9ad5"/></g>
-      ${pill(42, 72, 'laser array (moon)')}${pill(214, 64, 'light-sail probe')}
+      <!-- light-reflector sails: a lattice pushed up by the glare of another (owner, 2026-12-23) -->
+      <path d="M96 146 L188 46 L204 56Z" fill="#fff0c0" opacity="0.4" filter="${blU(2.5)}"/>${glow(96, 146, 26, '#ffffff', 0.9)}${tLattice(96, 144, 56, 3, 0.8)}
+      <path d="M176 40 Q196 26 216 48 Q200 58 186 56Z" fill="${lgu([[0, '#ffffff'], [1, '#ffd98a']], 176, 30, 216, 58)}"/>${tLattice(204, 66, 34, 6, 0.5)}
+      ${pill(84, 112, 'one lattice flashes together')}${pill(214, 92, 'the other rides its light')}
       ${badge('IN SPACE')}`, { bloom: 0.4, vig: 0.2, grain: 0.02 });
   },
 });

@@ -144,14 +144,18 @@ const leads = id => [...N.values()].filter(n => n.req.includes(id));
 
 // the alien trees: each people's technology (ALIEN_TREES) and abilities (ABILITY_TREES, monsters only abilities)
 const picsOf = id => AP[id] || [];
+const { REFINED } = createRequire(import.meta.url)(path.join(OUT, 'refined.js'));     // (2026-12-23) how each alien technology and ability works in the game
+const refine = t => { const f = REFINED[t.id]; return f ? { ...t, ...f, game: undefined, ig: f.game, st: 'yellow' } : { ...t, st: 'red' }; };
+const refHtml = n => n.ig ? `<p class="ig"><b>In the game (proposal)</b></p><ul>${n.ig.map(g => `<li>${esc(g)}</li>`).join('')}</ul>${n.trade ? `<div class="trade"><b>${n.abil ? 'Its limit, and how to counter it' : 'Limit'}:</b> ${esc(n.trade)}</div>` : ''}${n.get ? `<div class="real"><b>For you:</b> ${esc(n.get)}</div>` : ''}` : '';
+const refTxt = n => n.ig ? n.ig.map(g => `  - ${g}\n`).join('') + (n.trade ? `  - Limit: ${n.trade}\n` : '') + (n.get ? `  - For you: ${n.get}\n` : '') : '';
 const AT = TR.ALIEN_TREES.map(T => ({ ...T, nodes: T.techs.map(t => {
   if (t.human) { const d = TECHS.find(x => x.id === t.human); return { id: t.human, name: d.name, st: 'yellow', stg: t.st, req: t.req, design: d, human: true }; }
-  return { ...t, stg: t.st, st: 'red', alienOnly: true, pics: picsOf(t.id) };
+  return { ...refine(t), stg: t.st, alienOnly: true, pics: picsOf(t.id) };
 }) }));
 const GR = [];                      // one tab per alien: { race, name, icon, monster, tech, abil }
 for (const T of AT) GR.push({ race: T.race, name: T.name, icon: T.icon, tech: T, abil: null });
 for (const A of TR.ABILITY_TREES) {
-  const nodes = A.abil.map(a => ({ ...a, stg: a.st, st: 'red', abil: true, pics: picsOf(a.id) }));
+  const nodes = A.abil.map(a => ({ ...refine(a), stg: a.st, abil: true, pics: picsOf(a.id) }));
   const g = GR.find(x => x.race === A.race), ab = { ...A, nodes };
   if (g) g.abil = ab; else GR.push({ race: A.race, name: A.name, icon: A.icon, monster: true, tech: null, abil: ab });
 }
@@ -187,7 +191,7 @@ const info = (n, where) => {
   if (n.game) body = gameBody(n.game) + (n.design ? `<p class="ig"><b>Proposed additions</b></p>${designBody(n.design)}` : '');
   else if (n.design) body = designBody(n.design);
   else if (n.idea) body = `<dl><dt>Does</dt><dd>${esc(n.idea.does)}</dd><dt>From</dt><dd>the brainstorm, <a href="future.html">${esc(n.idea.from)}</a></dd></dl>`;
-  else body = picsHtml(n.pics) + `<dl><dt>Does</dt><dd>${esc(n.does)}</dd>${n.abil ? `<dt>Growth</dt><dd>Gained at the ${esc(stage)} stage; how strong it is depends on that one's own age. ${esc(where.abil.growth)}</dd>` : ''}<dt>From</dt><dd>the <a href="aliens.html">alien designs</a></dd></dl>`;
+  else body = picsHtml(n.pics) + `<dl><dt>Does</dt><dd>${esc(n.does)}</dd>${n.abil ? `<dt>Growth</dt><dd>Gained at the ${esc(stage)} stage; how strong it is depends on that one's own age. ${esc(where.abil.growth)}</dd>` : ''}<dt>From</dt><dd>the <a href="aliens.html">alien designs</a></dd></dl>${refHtml(n)}`;
   return `<div class="info" id="i-${n.id}"><h3>${esc(n.name)}</h3>${tags}${reqs}${ld}${body}</div>`;
 };
 
@@ -196,7 +200,7 @@ const info = (n, where) => {
 const BR_ICON = { soc: '⚖', econ: '⚙', trans: '🛞', mil: '⚔', sci: '🔬', space: '🚀', live: '🫧', alien: '👽' };
 const picOf = n => n.game ? `g_${n.id}` : n.design && n.design.pics && n.design.pics[0] ? n.design.pics[0][0] : n.pics && n.pics[0] ? n.pics[0][0] : null;
 const nodeHtml = (n, loose) => { const pic = picOf(n);
-  return `<a class="node ${n.st}${loose ? ' loose' : ''}${n.abil ? ' abil' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}"><span class="c">${pic ? `<img src="techs/pics/${pic}.jpg" alt="" loading="lazy">` : `<b>${n.abil ? '✦' : BR_ICON[n.br] || '·'}</b>`}</span><span class="nm">${esc(n.name)}</span></a>`; };
+  return `<a class="node ${n.st}${loose || n.human ? ' loose' : ''}${n.abil ? ' abil' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}"><span class="c">${pic ? `<img src="techs/pics/${pic}.jpg" alt="" loading="lazy">` : `<b>${n.abil ? '✦' : BR_ICON[n.br] || '·'}</b>`}</span><span class="nm">${esc(n.name)}</span></a>`; };
 const orderCell = list => { const out = [], ids = new Set(list.map(n => n.id)); const visit = n => { if (out.includes(n)) return; for (const r of n.req) { const m = list.find(x => x.id === r); if (m) visit(m); } out.push(n); }; list.forEach(visit); return out; };
 const humanTree = () => {
   const eras = TR.ERAS.map((name, e) => ({ name, e })).filter(x => [...N.values()].some(n => n.era === x.e));
@@ -220,7 +224,7 @@ const alienTree = g => {
     o += stages.map((s, k) => `<div class="cell">${orderCell(nodes.filter(n => n.stg === k)).map(n => nodeHtml(n)).join('')}</div>`).join('');
     return o + '</div>';
   };
-  if (g.tech) h += part(`${g.icon} Technology`, `The ${esc(g.name)}'s own technology, by their stages. Yellow ones humans can get from them (they also stand on the human tree); red ones are theirs alone.`, TR.ALIEN_STAGES, g.tech.nodes);
+  if (g.tech) h += part(`${g.icon} Technology`, `The ${esc(g.name)}'s own technology, by their stages. A dashed edge: humans can get it from them (it also stands on the human tree); the others are theirs alone.`, TR.ALIEN_STAGES, g.tech.nodes);
   if (g.abil) h += part(`✦ Abilities`, `${g.monster ? `The ${esc(g.name)} has no technology: it has abilities. ` : ''}Abilities come with growth: each one gains them as it grows through these stages, and how strong each is depends on its own age. ${esc(g.abil.growth)}`, g.abil.stages, g.abil.nodes);
   return h + '<svg class="lines"></svg></div>';
 };
@@ -521,12 +525,12 @@ TR.ERAS.forEach((era, e) => {
   for (const [b, bt] of TR.BRANCHES) for (const n of orderCell(here.filter(n => n.br === b)))
     md += `- ${n.name} [${SM[n.st]}] (${bt})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}${n.loose ? ` · from the ${n.race}, not connected to the human tree` : ''}\n`;
 });
-md += `\n## The aliens' own trees\n\nTechnology stages: ${TR.ALIEN_STAGES.join(', ')}. [DESIGNED] ones humans can get from them; [BRAINSTORM] ones are theirs alone. ABILITY = an ability, gained as each one grows; its strength depends on that one's own age. The monsters have abilities only.\n`;
+md += `\n## The aliens' own trees\n\nTechnology stages: ${TR.ALIEN_STAGES.join(', ')}. "humans can get it" marks those you can have; the others are theirs alone. ABILITY = an ability, gained as each one grows; its strength depends on that one's own age. The monsters have abilities only.\n`;
 const picTxt = pics => (pics || []).map(([p, c, d]) => `  - Picture: ${c} (${SITE}/techs/pics/${p}.jpg): ${d}\n`).join('');
 for (const g of GR) {
   md += `\n### ${g.name}${g.monster ? ' (monster)' : ''}\n`;
-  if (g.tech) { md += 'Technology:\n'; for (const n of g.tech.nodes) md += `- ${n.name} [${SM[n.st]}] (${TR.ALIEN_STAGES[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}${n.human ? ' · humans can get it (pictures under "Every technology in full")' : ''}${n.does ? ': ' + n.does : ''}\n${picTxt(n.pics)}`; }
-  if (g.abil) { md += `Abilities (stages: ${g.abil.stages.join(', ')}; ${g.abil.growth}):\n`; for (const n of g.abil.nodes) md += `- ${n.name} [ABILITY, BRAINSTORM] (${g.abil.stages[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}: ${n.does}\n${picTxt(n.pics)}`; }
+  if (g.tech) { md += 'Technology:\n'; for (const n of g.tech.nodes) md += `- ${n.name} [${SM[n.st]}] (${TR.ALIEN_STAGES[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}${n.human ? ' · humans can get it (pictures under "Every technology in full")' : ''}${n.does ? ': ' + n.does : ''}\n${n.human ? '' : refTxt(n)}${picTxt(n.pics)}`; }
+  if (g.abil) { md += `Abilities (stages: ${g.abil.stages.join(', ')}; ${g.abil.growth}):\n`; for (const n of g.abil.nodes) md += `- ${n.name} [ABILITY, ${SM[n.st]}] (${g.abil.stages[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}: ${n.does}\n${refTxt(n)}${picTxt(n.pics)}`; }
 }
 md += `\n## Balance\n\n${strip(balance)}\n\n`;
 md += `\n## Every technology in full\n`;

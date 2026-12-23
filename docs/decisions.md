@@ -2672,3 +2672,29 @@ much smoother in this regard."**
 - **Goals:** unchosen, a notice; chosen, a window with "Go on to conquest" or "End my story here" (the chronicle's epilogue; the game itself stays
   playable) *(AI's)*. A goal reached before you chose it counts when you choose it.
 - *Seen in tests:* 90 minutes on two maps: 9 and 7 real nations left (6 and 4 before), 684 and 583 wars (996 and 811 before).
+
+## The aliens refined, and how they could turn up (2026-12-23, design pages only)
+The owner sent notes on every alien people, answered 9 questions, and asked: "upload all the changes to the alien draft page and the tech draft page
+and keep it in mind for the next updates for aliens", then "draft a series of different encounter criteria for how they could appear in the current game".
+**Nothing of this is in the game yet.** Everything written is on `techs.html` (data in `techs/refined.js`, `techs/data.js`) and `aliens.html` (`aliens-encounters.js`).
+**The owner's decisions:**
+- **Encounters:** all peoples may appear, faraway ones as signals, avatars or visitors, **"for now, once the larger updates that open up the world are in, a lot of these events
+  will disappear"**. **One or two a game**, so each feels special. The list of alien technology humans can get stays as it was; the AI decides the rest.
+- **Vel'Shari:** contact crystals help make deals with other aliens, needed only for a few intelligent ones that can't communicate with humans. **Spinning habitats** orbit a planet; "not actually
+  a moon": the little ball in the middle is their territory and works like a moon as far as maps go, to zoom in on **if you have a settlement there**; ships dock at the outer ring, porters carry goods to the
+  centre; one can be captured, never built. Fusion cargo drives "cannot be bought, captured or stolen". Magsails can be bought, with "huge storage". Caravan-rings as fast as magsails. Crystals: AI's discretion.
+- **Lumen:** move very slowly, faster only when necessary; stay on their planet unless travelling between planets; glow, so always easy to find. Air cities (small worlds with thick deadly air) and floatships (gas giants) are
+  steered slowly, even to another one; can be built on; troops cross when two touch. **Light-reflector sail** instead of lasers: with the glare ability one lattice pushes another out, faster with more Lumen, stops at speed, brakes at the
+  other planet's air. On thin-air worlds they live on cities and floatships **held up by their own engines, at a high price in power** (6a). Never where there is no air.
+- **Stoneborn:** refine all; they may launch themselves, aimed to swing round planets and stars.
+- **Mycelari:** overgrow **takes control** of what it fully covers; you **can win it back** by burning, peace or conquest (7a). Total decay draws nutrients from anything overgrown. Fungal medicine: "refine it and I'll take a look".
+- **Thalassi:** **water-suits stay**: with them the Thalassi can spread and conquer on land, where water becomes their most essential resource. **Tide-locks** (AI's idea) added.
+- **Skaari:** humans can get blued steel, which slightly improves anything built with iron. Boarding pods: loved, refine a lot.
+- **Remnant:** grey stripping fades once they are beaten. The C.A.I.S. rebellion: **"it should look like the answer A but over time actually be B"** = it looks as if it only holds the area round it, but left alone it can take everything and you lose.
+- **Choir:** self-copying strands more alive and dynamic; the Gift of Light also counts for solar panels.
+- **Arbiters:** force cages lead to a second kind of **gravity chest** with almost infinite room: the Arbiters' only for now, "tentative": maybe one can be captured and used while you hold the territory it is on (5). A caged
+  black hole gives far more: **5,000 MW**, a final reward (4a).
+- **Archive:** flesh everything out, above all Mind upload and Knowledge Gifts, with several new technologies to give. **Monsters:** "on the right track", only polish.
+**The AI's choices** (all open): every other number and rule in those files; the names Light-reflector Sail, The Long Throw, Gravity Vault, Tide-lock, Spore house, Blueing forge; the seven gifts (Universal Grammar, Foresight Engine, Cold Computing, Perfect
+Routes, the Living Library, the Weather Loom, the Long Sleep); which peoples need a contact crystal (Lumen, Thalassi, Choir); no hostile or monster encounter on Peaceful (asked, not answered: kept as the Kraal are now); all the encounters' conditions.
+**When building an alien:** read its card on both pages, ask about the numbers, and mark it built there.

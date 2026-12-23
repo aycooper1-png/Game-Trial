@@ -31,9 +31,9 @@ that section as it is), each with the AI's suggestion:
 1. **The survival technologies:** are they right for each kind of world, and are the tiers (where each sits in the
    tree) sensible? *Suggestion: keep them as they are.*
 2. ~~**Water as a resource**, only off your home world?~~ **Answered 2026-12-07** and built in v97 (where there is no liquid water: see decisions, "Water, rocket fuel…").
-3. **Alien technologies:** is the way you get each one right (trade, gift, alliance, wreckage)? Should a few become
+3. ~~Alien technologies~~ **Answered 2026-12-23** (the list stays, the AI proposes the rest). It asked: is the way you get each one right (trade, gift, alliance, wreckage)? Should a few become
    researchable after long contact with that people? *Suggestion: yes for the peoples, never for the monsters.*
-4. **Caged black holes:** never for the player, or a final reward? *Suggestion: a final reward from the Arbiters only.*
+4. ~~Caged black holes~~ **Answered 2026-12-23** (a final reward, 5,000 MW). It asked: never for the player, or a final reward? *Suggestion: a final reward from the Arbiters only.*
 5. **Light-sail probes and pulsar navigation:** keep them? (Probes reveal a system before you go; pulsar navigation
    makes starship jumps five times longer and lets wormhole gates be paired across the galaxy.) *Suggestion: keep both.*
 6. **The monsters spreading:** are the ways in "Aliens in the galaxy" right, in particular the Gravemaw riding in your
@@ -57,3 +57,10 @@ The galaxy preview's About panel also lists questions; the owner answered them o
 - **(1.59, owner) Simplifying diplomacy and trade further:** a before-and-after page was shown (ideas D1–D7, T1–T4); on
   2026-12-13 the owner said **"Please add this to the brainstorming tab for now"**: parked on `future.html` (Layer 4,
   "Simpler diplomacy and trade"). Nothing to build until the owner brings it back.
+
+## Aliens (asked 2026-12-23, after the refinement)
+
+- **Peaceful:** should monsters and hostile aliens stay away, as the Kraal do? *Suggestion, and how the drafts are written: yes.*
+- **The Gravity Vault:** can one be captured? The owner called it tentative.
+- **Fungal medicine** (the Spore house with three brews): the owner wants to look at it.
+- **Which encounter to build first?**

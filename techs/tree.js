@@ -92,16 +92,17 @@ const IDEAS = [
 // The aliens' own trees (owner, 2026-12-01: "alien tech in their own separate trees that we can toggle to"), one per
 // people or intelligence (monsters have no technology). Sections are the race's own stages (ALIEN_STAGES), not human
 // eras. `human` = the id in techs/data.js of a technology humans can get from them (yellow; it also stands on the
-// human tree, unconnected). Everything else is red: drawn from the approved alien designs (aliens.html), not refined.
+// human tree, unconnected). Everything else is theirs alone; since 2026-12-23 all of it is refined in techs/refined.js (yellow); without an entry there it is red.
 const ALIEN_STAGES = ['Roots', 'Rise', 'Height'];
 const ALIEN_TREES = [
   { race: 'velshari', name: "Vel'Shari", icon: '🪶', techs: [
-    { id: 'vs_rings', name: 'Spinning Habitats', st: 0, req: [], does: 'Rings that spin to make gravity: their home since their water moon was ruined.' },
+    { human: 'spinhab', st: 0, req: [] },
     { id: 'vs_crystal', name: 'Contract Crystals', st: 0, req: [], does: 'The Contract Vault hires out individual Plume Guards by the minute and direct freight, relief, troop and colony flights by the trip. Deals written into crystal that can\'t be forged or changed; a broken deal turns its crystal dead grey and cracks it.' },
-    { id: 'vs_fusion', name: 'Fusion Cargo Drives', st: 1, req: ['vs_rings'], does: 'Large contract ships fly quickly between ground and orbit without pads or ports. Future interstellar trips command a premium. Sail-sleds provide local transport only.' },
-    { human: 'magsail', st: 1, req: ['vs_rings'] },
+    { human: 'contact', st: 1, req: ['vs_crystal'] },
+    { id: 'vs_fusion', name: 'Fusion Cargo Drives', st: 1, req: ['spinhab'], does: 'Large contract ships fly quickly between ground and orbit without pads or ports. Future interstellar trips command a premium. Sail-sleds provide local transport only.' },
+    { human: 'magsail', st: 1, req: ['spinhab'] },
     { id: 'vs_caravan', name: 'Caravan-rings', st: 2, req: ['vs_fusion', 'magsail'], does: 'Whole cities kilometres across that travel from star to star, markets on the inner rim, freighters at the hub.' },
-    { id: 'vs_broker', name: 'Galactic Brokerage', st: 2, req: ['vs_crystal', 'vs_caravan'], does: 'They carry messages between alien races and broker peace, for a fee; cheat them once and no ring deals with you again.' },
+    { id: 'vs_broker', name: 'Galactic Brokerage', st: 2, req: ['contact', 'vs_caravan'], does: 'They carry messages between alien races and broker peace, for a fee; cheat them once and no ring deals with you again.' },
   ] },
   { race: 'lumen', name: 'Lumen', icon: '🏮', techs: [
     { id: 'lu_photonic', name: 'Photonic Thought', st: 0, req: [], does: 'Minds and machines that work with light, not metal: there is no metal and no fire in the clouds.' },
@@ -109,12 +110,13 @@ const ALIEN_TREES = [
     { id: 'lu_lattice', name: 'Honeycomb Lattices', st: 1, req: ['lu_photonic'], does: 'Golden honeycomb lattices that hold their floating colonies together.' },
     { human: 'aerostat', st: 1, req: ['lu_lattice'] },
     { human: 'floatships', st: 1, req: ['lu_storm'] },
-    { id: 'lu_sail', name: 'Laser Light-sails', st: 2, req: ['lu_photonic', 'lu_storm'], does: 'Their only way off their world: light-sails pushed by great lasers, which they need help to build.' },
+    { id: 'lu_sail', name: 'Light-reflector Sail', st: 2, req: ['lu_photonic', 'lu_lattice'], does: 'A lattice of Lumen pushed into space by the light of another. They need no lasers and no help: only each other.' },
   ] },
   { race: 'stoneborn', name: 'Stoneborn', icon: '🪨', techs: [
     { id: 'st_diamond', name: 'Pressure-grown Diamond', st: 0, req: [], does: 'Diamond tools grown under the crushing pressure of their world.' },
     { id: 'st_tectonic', name: 'Tectonic Engineering', st: 1, req: ['st_diamond'], does: 'They read and steer the slow movements of the crust.' },
     { human: 'massdriver', st: 1, req: ['st_diamond'] },
+    { id: 'st_throw', name: 'The Long Throw', st: 2, req: ['massdriver', 'st_tectonic'], does: 'They throw themselves into space from a rail in the deep, aimed so that the pull of planets and stars bends the path to where they want to go.' },
     { id: 'st_quake', name: 'Quake-making', st: 2, req: ['st_tectonic'], does: 'They can calm an earthquake, or start one: under an enemy city if they must.' },
   ] },
   { race: 'mycelari', name: 'Mycelari', icon: '🍄', techs: [
@@ -128,17 +130,19 @@ const ALIEN_TREES = [
     { id: 'th_bio', name: 'Grown Tools', st: 0, req: [], does: 'No fire burns under the ice, so they grew their tools instead of forging them.' },
     { id: 'th_math', name: 'Echo Mathematics', st: 1, req: ['th_sound'], does: 'Brilliant mathematics grown out of the sound-maps.' },
     { human: 'watersuit', st: 1, req: ['th_bio'] },
+    { human: 'tidelock', st: 1, req: ['th_bio', 'th_sound'] },
     { id: 'th_ships', name: 'Ocean-ships', st: 2, req: ['watersuit', 'th_math'], does: 'Ships that carry a piece of their ocean with them: their way to the stars.' },
   ] },
   { race: 'skaari', name: 'Skaari', icon: '🦅', techs: [
-    { id: 'sk_steel', name: 'Blued Steel', st: 0, req: [], does: 'Hard steel forged in their snowy mountains, for blades and hulls.' },
-    { human: 'raillance', st: 1, req: ['sk_steel'] },
-    { id: 'sk_corvette', name: 'Raider Corvettes', st: 1, req: ['sk_steel'], does: 'Fast ships that are all engine and gun.' },
+    { human: 'bluedsteel', st: 0, req: [] },
+    { human: 'raillance', st: 1, req: ['bluedsteel'] },
+    { id: 'sk_corvette', name: 'Raider Corvettes', st: 1, req: ['bluedsteel'], does: 'Fast ships that are all engine and gun.' },
     { id: 'sk_pods', name: 'Boarding Pods', st: 2, req: ['sk_corvette', 'raillance'], does: 'Pods that punch into a station or ship and put warriors aboard.' },
   ] },
   { race: 'arbiters', name: 'Arbiters', icon: '⚖️', techs: [
     { id: 'ar_cage', name: 'Force Cages', st: 0, req: [], does: 'Fields strong enough to hold what nothing else can.' },
     { human: 'blackhole', st: 1, req: ['ar_cage'] },
+    { id: 'ar_vault', name: 'Gravity Chest and Vault', st: 1, req: ['ar_cage'], does: 'A gravity chest with a force cage inside: it can hold almost anything.' },
     { id: 'ar_beam', name: 'The Green Beam', st: 1, req: ['ar_cage'], does: 'The beam that leaves a scar glowing like lava; you have seen it before.' },
     { id: 'ar_dread', name: 'Dreadnoughts', st: 2, req: ['ar_beam', 'blackhole'], does: 'The great warships of galactic law.' },
     { id: 'ar_stellar', name: 'Star Engineering', st: 2, req: ['blackhole'], does: 'Engineering on the scale of whole stars.' },
@@ -160,13 +164,20 @@ const ALIEN_TREES = [
     { id: 'ax_sims', name: 'Simulated Worlds', st: 1, req: ['ax_shells'], does: 'Whole worlds simulated inside the shells, where their extinct people still live.' },
     { id: 'ax_predict', name: 'Prediction', st: 1, req: ['ax_shells'], does: 'They foresee a great deal of what others will do.' },
     { human: 'mindupload', st: 2, req: ['ax_sims'] },
-    { id: 'ax_gift', name: 'Knowledge Gifts', st: 2, req: ['ax_predict'], does: 'Whole technologies handed over at once, to those they judge worthy.' },
+    { id: 'ax_gift', name: 'Knowledge Gifts', st: 1, req: ['ax_shells'], does: 'Whole technologies handed over at once, to those they judge worthy.' },
+    { human: 'gift_grammar', st: 2, req: ['ax_gift'] },
+    { human: 'gift_foresight', st: 2, req: ['ax_gift'] },
+    { human: 'gift_cold', st: 2, req: ['ax_gift'] },
+    { human: 'gift_routes', st: 2, req: ['ax_gift'] },
+    { human: 'gift_library', st: 2, req: ['ax_gift'] },
+    { human: 'gift_weather', st: 2, req: ['ax_gift'] },
+    { human: 'gift_sleep', st: 2, req: ['ax_gift'] },
   ] },
 ];
 
 // Ability trees (owner, 2026-12-01): the four monsters have one instead of a tech tree; the Choir, Lumen, Mycelari and
 // Remnant have one as well as their tech tree. Abilities come with growth: each creature (or colony, hive, web, swarm)
-// unlocks them as it grows through its stages, and how strong each one is depends on that individual's own age. All red.
+// unlocks them as it grows through its stages, and how strong each one is depends on that individual's own age. Refined in techs/refined.js (2026-12-23).
 const ABILITY_TREES = [
   { race: 'kraal', name: 'Kraal Swarm', icon: '🐜', monster: true, stages: ['Brood', 'Hive', 'Queen-hive'],
     growth: 'A hive grows from a brood dropped by a hive-asteroid to a queen-hive in about an hour of game time; an older hive sprays stronger acid and spawns faster.',

@@ -38,23 +38,6 @@ function tGiant(x, y, r, cols = ['#f0d0a0', '#c8804a', '#f4e0b8', '#a86038', '#e
 const tCap = (x, y, w, h) => shroom(x, y - h, w, h, {});   // (x, ground y)
 Object.assign(TPIC, {
   // ------------------------------------------------ Vel'Shari ------------------------------------------------
-  vs_rings_at() {
-    return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#0a1430'], [0.5, '#2a3a7a'], [1, '#c8a8e8']], 0, 0, 0, 200)}"/>
-      <path d="M-40 200 Q150 -60 340 200" fill="none" stroke="#c8b0e8" stroke-width="30" opacity="0.35"/>
-      <path d="M-40 200 Q150 -60 340 200 L340 230 L-40 230Z" fill="none"/>
-      <path d="M-30 200 Q150 -40 330 200" stroke="${lgu([[0, '#e8d8f8'], [1, '#5a4a8a']], 0, 30, 0, 200)}" stroke-width="22" fill="none" filter="${M.metal(3)}"/>
-      ${rep(9, k => { const t = 0.08 + k * 0.105, x = f1(-30 + 360 * t), y = f1(200 - 240 * 2 * t * (1 - t) * 1.0); return `<path d="M${x} ${y} l-2 -14 l2 -6 l2 6z" fill="#e8c070" filter="${M.metal(k)}" transform="rotate(${f1((t - 0.5) * 120)} ${x} ${y})"/>`; })}
-      ${terrain('M0 200 L0 168 Q150 156 300 168 L300 200Z', ['#3a2e5a', '#5a4a8a', '#8a7ab8', '#c8b8e8'], { seed: 5, ra: 0.4 })}
-      ${[[60, 168, 46, 0], [100, 166, 70, 1], [140, 165, 54, 0], [210, 166, 80, 1], [250, 168, 50, 0]].map(([x, y, h, c]) => `${shd(x, y, 8, 2)}<path d="M${x - 6} ${y} L${x - 2} ${y - h} L${x} ${y - h - 10} L${x + 2} ${y - h} L${x + 6} ${y}Z" fill="${lgu([[0, c ? '#ffe9a8' : '#bfe0ff'], [1, c ? '#a8782a' : '#3a5ab8']], x - 6, 0, x + 6, 0)}" filter="${M.metal(x)}"/>${glow(x, y - h - 8, 6, c ? '#ffd060' : '#7fc8ff', 0.6)}`).join('')}
-      ${tVel(176, 184, 46, -1, 3)}${tVel(196, 186, 40, 1, 4)}`, { bloom: 0.5, vig: 0.35 });
-  },
-  vs_rings_game() {
-    return P(() => `${space(41, { nebA: 0.2 })}${tLimb(170, PL.earth, '#7fbfff', 9, { clouds: 0.5, night: '#ffcf7a' })}
-      <g transform="translate(160 76) rotate(-14)"><ellipse rx="54" ry="14" fill="none" stroke="#3a2e5a" stroke-width="9"/><ellipse rx="54" ry="14" fill="none" stroke="${lgu([[0, '#e8d8f8'], [1, '#6a5aa8']], -54, 0, 54, 0)}" stroke-width="7"/>
-      ${rep(16, k => { const a = k / 16 * 6.283; return `<rect x="${f1(Math.cos(a) * 54 - 1)}" y="${f1(Math.sin(a) * 14 - 3)}" width="2" height="4" fill="${k % 2 ? '#ffd060' : '#7fc8ff'}"/>`; })}
-      <line x1="-54" y1="0" x2="54" y2="0" stroke="#9a8ac8" stroke-width="0.6"/><line x1="0" y1="-14" x2="0" y2="14" stroke="#9a8ac8" stroke-width="0.6"/><circle r="4" fill="#e8c070" filter="${M.metal(2)}"/></g>
-      ${pill(160, 112, "Vel'Shari ring · spinning for gravity")}${badge(SPACEV)}`, { bloom: 0.45 });
-  },
   vs_crystal_at() {
     return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#1a1030'], [1, '#3a2a5a']], 0, 0, 0, 200)}"/>${rays(150, -10, 6, 210, '#c8b0ff', 0.12, 0.6)}
       ${terrain('M0 170 Q150 164 300 170 L300 200 L0 200Z', ['#140c20', '#2a1a3a', '#3a2a4a'], { seed: 2, ra: 0.4 })}
@@ -90,24 +73,6 @@ Object.assign(TPIC, {
       <path d="M64 146 Q150 120 240 58" stroke="#e8c070" stroke-width="1.2" stroke-dasharray="1.5 3" fill="none"/>
       <rect x="140" y="110" width="12" height="5" rx="1" fill="#c8a24a"/><path d="M140 112.5 L132 112.5" stroke="#bfe0ff" stroke-width="1.6"/>
       ${tMapLabel(146, 102, "Vel'Shari freighter · 25 min · 3,000 cargo", '#e8d8ff')}${badge(MAPV)}`), { bloom: 0.3, vig: 0.3, grain: 0.02 });
-  },
-  vs_caravan_at() {
-    return P(() => `${space(47, { neb: '#4a2a7a' })}${tSun(40, 160, 10, '#fff6d8', '#ffb27a', 0.6)}
-      <g transform="translate(170 90) rotate(-20)">
-        <ellipse rx="96" ry="34" fill="none" stroke="#2a2040" stroke-width="16"/><ellipse rx="96" ry="34" fill="none" stroke="${lgu([[0, '#f0e0ff'], [0.5, '#9a8ac8'], [1, '#3a2e5a']], -96, 0, 96, 0)}" stroke-width="12" filter="${M.metal(3)}"/>
-        ${rep(36, k => { const a = k / 36 * 6.283; return `<rect x="${f1(Math.cos(a) * 96 - 1)}" y="${f1(Math.sin(a) * 34 - 6)}" width="2" height="${Math.sin(a) < 0 ? 4 : 7}" fill="${k % 3 ? '#ffd060' : '#7fc8ff'}" opacity="0.9"/>`; })}
-        ${rep(6, k => { const a = k * 1.047; return `<line x1="0" y1="0" x2="${f1(Math.cos(a) * 96)}" y2="${f1(Math.sin(a) * 34)}" stroke="#7a6aa8" stroke-width="1"/>`; })}
-        <ellipse rx="12" ry="8" fill="#e8c070" filter="${M.metal(5)}"/>${glow(0, 0, 14, '#ffd060', 0.6)}
-        ${rep(4, k => `<rect x="${-30 + k * 16}" y="${-2 + (k % 2) * 3}" width="8" height="3" fill="#c8a24a"/>`)}
-      </g>
-      <path d="M40 60 Q60 50 80 56" stroke="#e8d8ff" stroke-width="0.4" fill="none" opacity="0.6"/>`, { bloom: 0.55 });
-  },
-  vs_caravan_game() {
-    return P(() => tStarMap(49, `
-      <path d="M40 160 Q100 110 150 100 Q210 90 260 40" stroke="#c8a8ff" stroke-width="0.8" stroke-dasharray="1 3" fill="none" opacity="0.8"/>
-      ${[[40, 160], [150, 100], [260, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#ffd27a"/>`).join('')}
-      <ellipse cx="116" cy="114" rx="8" ry="3.4" fill="none" stroke="#e8c070" stroke-width="1.6"/><circle cx="116" cy="114" r="1.4" fill="#7fc8ff"/>
-      ${tMapLabel(116, 130, "Vel'Shari caravan-ring · next stop in 40 min", '#e8d8ff')}${tMapLabel(150, 92, 'market for 1 hour', '#f2c14e')}${badge(MAPV)}`), { bloom: 0.3, vig: 0.3, grain: 0.02 });
   },
   vs_broker_at() {
     return P(() => `<rect width="300" height="200" fill="${lgu([[0, '#2a1a40'], [1, '#6a4a7a']], 0, 0, 0, 200)}"/>
@@ -171,19 +136,6 @@ Object.assign(TPIC, {
       ${ao(150, 104, 70, 50, 0.2)}<ellipse cx="150" cy="100" rx="70" ry="50" fill="#ffe08a" opacity="0.15"/>${tHoney(150, 100, 70, 50, '#c8902a', 0.8)}
       ${rep(7, k => { const a = k * 0.9, x = 150 + Math.cos(a) * 40, y = 100 + Math.sin(a) * 28; return dome(x, y, 7, ['#fff4c0', '#f0b040', '#8a4a10'], { f: M.soft(k) }); })}${dome(150, 100, 10, ['#fff4c0', '#f0b040', '#8a4a10'], { f: M.soft(9) })}
       ${call(150, 52, 150, 24, 'Lumen colony on its honeycomb lattice')}${badge(IN)}`, { bloom: 0.45, vig: 0.25, grain: 0.03 });
-  },
-  lu_sail_at() {
-    return P(() => `${tSky(['#02040c', '#1a1430', '#8a4a2a'], 200)}${stars(60, 5, { h: 110 })}
-      ${clouds('#f0c890', '#6a3a14', { f: [0.008, 0.05], seed: 4, k: 2, mid: 0.5 }, [0, 150, 300, 50])}
-      ${rep(5, k => `${glow(80 + k * 30, 166, 8, '#ffb040', 0.7)}<circle cx="${80 + k * 30}" cy="166" r="2.2" fill="#fff4c0"/>`)}
-      ${rep(5, k => tBeam(80 + k * 30, 164, 196, 50, '#ff8a6a', 0.6))}
-      <path d="M170 30 Q196 18 222 30 Q214 56 196 64 Q178 56 170 30Z" fill="${lgu([[0, '#ffffff', 0.9], [1, '#c8d8ff', 0.5]], 170, 20, 222, 60)}" stroke="#fff" stroke-width="0.6"/>
-      ${zooid(196, 76, 6, '#ffb040', 1, 7)}<path d="M196 64 L196 70" stroke="#fff" stroke-width="0.5"/>`, { bloom: 0.6, vig: 0.4 });
-  },
-  lu_sail_game() {
-    return P(() => `${space(93, { nebA: 0.15 })}${tGiant(80, 150, 90)}
-      ${tBeam(110, 70, 220, 40, '#ff8a6a', 0.8)}<path d="M216 34 L232 32 L228 48Z" fill="#e8f0ff"/>
-      ${tMapLabel(226, 60, 'Lumen light-sail · leaving the giant', '#ffe0a0')}${badge(SPACEV)}`, { bloom: 0.5 });
   },
   // ------------------------------------------------ Stoneborn ------------------------------------------------
   st_diamond_at() {
