@@ -1339,3 +1339,5 @@ messages route trade, peace, tribute, surrender and protectorates. No guest co-o
 
 ## Arrival previews
 The index loads previews/stage.js and one requested film before game.js only for listed IDs. arrivalFilm registers timed Canvas shots in CUT_SCENES. cutPreview(titleStart) keeps the home realm name, uses an existing requested world or marks a stand-in, and bypasses the title queue. No trigger or reward. See previews/README.md.
+
+The HD films add previews/cinema.js to the preview-only script list. Each film identifies its own JPEGs under previews/<id>/, timed lens positions and live Canvas effects. cinema holds the clock until decoding completes. The normal game does not request the films.

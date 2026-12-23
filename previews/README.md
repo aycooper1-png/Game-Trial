@@ -2,5 +2,5 @@
 
 Standalone films for review. No encounters are enabled.
 
-1. [Stoneborn](https://aycooper1-png.github.io/Game-Trial/?cutscene=stone) · The Long Throw
+1. [Stoneborn](https://aycooper1-png.github.io/Game-Trial/?cutscene=stone) · The Long Throw (HD, 23 s). A lunar flyby, impact, quartz lighting up, the bore-shaft and a slow blink.
 2. [Bloom](https://aycooper1-png.github.io/Game-Trial/?cutscene=bloom&on=aries)

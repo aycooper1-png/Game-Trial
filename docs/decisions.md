@@ -2733,3 +2733,6 @@ The owner chose a three-kilometre whale-shark with a serpentine tail, ribbed ske
 
 ## Arrival previews (2026-12-23)
 The owner supplied the twelve scripts, timings and dialogue, authorized cinematic staging and requested publication one film at a time. Preview links only, no encounters. Each returns to its map. The title follows the map in a direct preview.
+
+## Cinematic arrival films · 2026-12-23
+The owner restarted with Stoneborn, approved the detailed semi-realistic key art, authorized rewritten scripts, and requested more movement. The HD previews use compressed original film stills on demand with animated Canvas effects. This supersedes the earlier no-picture rule for these review links only.

@@ -8,6 +8,7 @@ try {
   p.on('pageerror',e=>{errors.push(e.message); console.error(e.message)});
   await p.goto((process.env.GAME_URL||'http://127.0.0.1:8765/')+'?titletest=1&seed=42&cutscene='+id+(on?'&on='+on:''));
   await p.waitForFunction(id=>typeof CUT!=='undefined' && CUT.on && CUT.id===id,id,{timeout:45000});
+  await p.waitForFunction(()=>CUT.t>0.1);
   await p.evaluate(()=>{window.advanceFilm=cutBefore;cutBefore=()=>{}});
   for (const [width,height] of [[1200,720],[390,844]]) {
     await p.setViewportSize({width,height});
