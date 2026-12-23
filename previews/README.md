@@ -10,3 +10,4 @@ Standalone films for review. No encounters are enabled.
 6. [Remnant](https://aycooper1-png.github.io/Game-Trial/?cutscene=rem&on=moon) · HD
 7. [Choir](https://aycooper1-png.github.io/Game-Trial/?cutscene=choir) · HD
 8. [Arbiters](https://aycooper1-png.github.io/Game-Trial/?cutscene=arb) · HD
+9. [Thalassi](https://aycooper1-png.github.io/Game-Trial/?cutscene=thal&on=aries) · HD
