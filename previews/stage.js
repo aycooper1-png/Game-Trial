@@ -22,7 +22,8 @@ function arrivalFilm(id, lengths, paint, maps = [], camera = null) {
     if (S.standIn) {
       g.save();
       const a=arrivalStage(g,S);
-      a.land(S.standIn===1?'#b3b5bd':'#ad6744','#141723','#050912');
+      if(id==='bloom') paint(a,5,e,t,S);
+      else a.land(S.standIn===1?'#b3b5bd':'#ad6744','#141723','#050912');
       g.restore();
     }
     cutFade(g,1-cE(e*1.45));
