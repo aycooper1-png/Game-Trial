@@ -313,7 +313,7 @@ function armyRoute(g, tx, ty, T) {
       const ride = { pts: [tileCenter(path[0])], spd: [] };
       for (let k = 1; k < path.length; k += 2) { ride.pts.push(tileCenter(path[k])); ride.spd.push(vs); }
       ride.pts.push(tileCenter(path[path.length - 1])); ride.spd.push(vs);
-      add(ride, true);
+      add(ride, L.kind === 'rail' ? [L.a, L.b] : true);
       [cx, cy] = tileCenter(path[path.length - 1]);
       C = hop.next;
     }
@@ -322,12 +322,12 @@ function armyRoute(g, tx, ty, T) {
   const walk = findRoute(cx, cy, tx, ty, prof);
   let bestRide = null, bt = walk.len * 0.85;
   for (const L of game.links) {
-    if (countryAt(L.a) !== C || countryAt(L.b) !== C || Math.hypot(tx - cx, ty - cy) < 20) continue;
+    if (railClosed(L) || countryAt(L.a) !== C || countryAt(L.b) !== C || Math.hypot(tx - cx, ty - cy) < 20) continue;
     const vs = L.kind === 'rail' ? FLEET.rail.tiers[Math.max(0, trainTier(C))].speed : Math.max(rideSpeed(L.kind), prof.off);
     for (const path of [L.path, [...L.path].reverse()]) {
       const [hx, hy] = tileCenter(path[0]), [ex, ey] = tileCenter(path[path.length - 1]);
       const est = Math.hypot(hx - cx, hy - cy) / prof.road + path.length / vs + Math.hypot(tx - ex, ty - ey) / prof.road;
-      if (est < bt) { bt = est; bestRide = { path, vs }; }
+      if (est < bt) { bt = est; bestRide = { path, vs, track: L.kind === 'rail' ? [L.a, L.b] : true }; }
     }
   }
   if (bestRide) {
@@ -336,7 +336,7 @@ function armyRoute(g, tx, ty, T) {
     const rd = { pts: [tileCenter(path[0])], spd: [] };
     for (let k = 1; k < path.length; k += 2) { rd.pts.push(tileCenter(path[k])); rd.spd.push(vs); }
     rd.pts.push(tileCenter(path[path.length - 1])); rd.spd.push(vs);
-    add(rd, true);
+    add(rd, bestRide.track);
     add(findRoute(...tileCenter(path[path.length - 1]), tx, ty, prof));
   } else add(walk);
   let len = 0;

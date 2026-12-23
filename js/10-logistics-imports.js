@@ -326,7 +326,7 @@ function linkGraph() {
   const g = new Map(), add = (C, e) => { if (!g.has(C.id)) g.set(C.id, []); g.get(C.id).push(e); };
   for (const L of game.links) {
     const A = countryAt(L.a), B = countryAt(L.b);
-    if (!A || !B || A === B) continue;
+    if (!A || !B || A === B || railClosed(L)) continue;
     add(A, { L, end: 'a', to: B }); add(B, { L, end: 'b', to: A });
   }
   graphCache = g; graphStamp = stamp;
@@ -537,6 +537,7 @@ function fuelSec(C, r) {
 // either end it gets stuck there (the owner's Moon had two such trains)
 function linkRuns(L, V) {
   if (V.kind !== 'rail') return true;
+  if (railClosed(L)) return false;
   return trainTier(countryAt(L.a), V.tier, V.paid ?? 0) >= 0 && trainTier(countryAt(L.b), V.tier, V.paid ?? 0) >= 0;
 }
 const wayMemo = new Map();

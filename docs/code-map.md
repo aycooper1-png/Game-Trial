@@ -75,6 +75,7 @@ section", "end of file"): since v88 those places mean nothing; search the code i
 - **Link `L`**: a route between two hubs: `L.a`, `L.b` (tiles), `L.kind` (`'sea'`, `'rail'` or `'air'`), `L.ships`
   (its vehicles), `L.req.a` / `L.req.b` (consignments waiting on each quay), `L.out.a` / `L.out.b` (bulk goods
   waiting), `L.path` (tiles).
+- **Trackside upgrades (1.85)**. `railCalls` sends an idle departure-territory hauler via `fetchRail` and `fitRail`. `railDelivery` stages whole units on `V.parts`. `V.fieldGoal`, staged parts, stalled state and remaining `V.refit` survive world saves. Ordinary saves refund cargo still in transit and omit the temporary porter reservation. `railClosed` excludes the link from routing and `stepRailWork` freezes all trains during the countdown. Rail rides in `moveAlong` carry endpoint pairs so a previously planned trip also waits.
 - **Car `v`** = one road hauler. `v.job`, `v.act` (what it does on arrival), `v.pts` / `v.spd` / `v.via` (its
   route, speed per stretch, and which road each stretch is on), `v.cargo`, `v.tier` (model), `v.country`.
 - **Worlds:** each world (home, Moon, Aries, ...) is a full map; only one is "swapped in" at a time. `WORLD` is the

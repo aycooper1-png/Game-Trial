@@ -308,6 +308,7 @@ function tick(dt, global = true) {
   }
   for (const L of game.links) {
     const A = countryAt(L.a), B = countryAt(L.b);
+    if (L.kind === 'rail' && stepRailWork(L, dt)) continue;
     if (!L.out) L.out = { a: emptyBox(), b: emptyBox() };   // out.a: waiting at end a for b; out.b the other way
     if (!L.owe) L.owe = { a: emptyBox(), b: emptyBox() };   // owe: set aside at home, not yet trucked out to the hub
     if (A && !A.nCars) for (const r of CARGO_RES) if (L.owe.a[r]) { L.out.a[r] += L.owe.a[r]; L.owe.a[r] = 0; }
@@ -337,7 +338,15 @@ function tick(dt, global = true) {
       const from = V.dir > 0 ? A : B, T = FLEET[V.kind].tiers[V.tier];
       if (V.kind === 'rail') {                     // a train burns wood, oil or power from the domain it's leaving
         if (!from) { V.stalled = true; continue; }
-        if (V.tier < 0 || V.stalled) { const t = trainTier(from, V.tier, V.paid ?? 0); if (t < 0) { V.stalled = true; continue; } V.tier = t; V.stalled = false; }   // fuel back: it runs again
+        if (V.tier < 0 || V.stalled) {
+          const t = trainTier(from, V.tier, V.paid ?? 0);
+          if (t < 0) { V.stalled = true; continue; }
+          // Fuel returned before work began. Release the pickup and refund staged parts.
+          delete V.porter;
+          if (V.parts) { storeIn(from, V.parts); delete V.parts; delete V.fieldGoal; }
+          V.tier = t;
+          V.stalled = false;
+        }
         const TT = FLEET.rail.tiers[V.tier], heavy = 1 + linkLoad(V);   // a full train burns twice what an empty one does
         if (TT.wood) { if (from.res.wood < TT.wood * heavy * dt) V.stalled = true; else from.res.wood -= TT.wood * heavy * dt; }
         if (TT.oil) { if (from.res.oil < TT.oil * heavy * dt) V.stalled = true; else { from.res.oil -= TT.oil * heavy * dt; from.fuel += TT.oil * heavy; } }
@@ -503,7 +512,7 @@ function worldSave() {
       // (a load in a hauler's hands is saved as goods waiting with no yard: on loading it goes straight on to where it was headed)
       hubJobs: [...game.hubJobs.filter(H => !H.done).map(H => ({ c: H.c, at: H.at, res: H.res, then: H.then })), ...(mpLiveSave ? [] : game.cars.filter(inHand).map(v => ({ c: v.country, at: -1, res: v.cargo, then: v.job.type === 'impSite' ? { type: 'site', site: v.job.site, imp: true } : v.job.then })))], idleFleet: game.idleFleet || [],
       links: game.links.map(L => ({ kind: L.kind, a: L.a, b: L.b, path: L.path, out: L.out || null, req: L.req || null, owe: L.owe || null, ...(L.direct ? { direct: 1, home: L.home, idle: L.idle || 0 } : {}),
-        ships: (L.ships || []).map(V => ({ kind: V.kind, tier: V.tier, paid: V.paid, t: V.t, dir: V.dir, cargo: V.cargo || null, to: V.to ?? -1 })) })),
+        ships: (L.ships || []).map(V => ({ kind: V.kind, tier: V.tier, paid: V.paid, ...(V.stalled ? { stalled: true } : {}), ...(V.parts ? { parts: V.parts, fieldGoal: V.fieldGoal, refit: V.refit } : {}), t: V.t, dir: V.dir, cargo: V.cargo || null, to: V.to ?? -1 })) })),
       cars: game.cars.map(v => ({ c: v.country, tier: v.tier, x: v.x, y: v.y, ...(v.space ? { sp: 1 } : {}), ...(v.call ? { call: { to: v.call.to, c: v.call.c, w: v.call.w || 0 } } : {}) })), fleetTarget: game.fleetTarget, tv: 2,
       space: {                                     // what's in orbit stays there; anything mid-flight comes home
         counts: [rocketCount, stationCount, shuttleId],

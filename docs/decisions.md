@@ -2736,3 +2736,6 @@ The owner supplied the twelve scripts, timings and dialogue, authorized cinemati
 
 ## Cinematic arrival films · 2026-12-23
 The owner restarted with Stoneborn, approved the detailed semi-realistic key art, authorized rewritten scripts, and requested more movement. The HD previews use compressed original film stills on demand with animated Canvas effects. This supersedes the earlier no-picture rule for these review links only.
+
+## Trackside train upgrades · 2026-12-23
+The owner wants porters to bring materials when a train needs an upgrade between stations. The work takes five times as long and the rail cannot be used while it is underway. This extends station-only upgrades. AI choices were automatic dispatch for stranded trains under the existing upgrade order, sourcing from the departure territory, and using the existing three-second station stop as the baseline. The affected line closes for 15 game seconds after delivery.

@@ -782,7 +782,8 @@ function drawVehicles(z) {
     }
     drawTrain(L, V, z);
     if (V.cargo && z >= 2) cargoBadge(sx, sy - Math.max(14, z * 1.2), V.cargo);
-    if (V.stalled) trainWarn(sx, sy - Math.max(14, z * 1.2) - (V.cargo && z >= 2 ? 14 : 0));   // (1.64.2) out of fuel: a red ! to tap
+    if (V.refit > 0 || V.porter != null) pill(sx, sy - Math.max(14, z * 1.2) - 16, V.refit > 0 ? 'Line closed · ' + Math.ceil(V.refit) + 's' : 'Parts on the way', { size: 10, fg: '#ffd17b' });
+    else if (V.stalled) trainWarn(sx, sy - Math.max(14, z * 1.2) - (V.cargo && z >= 2 ? 14 : 0));   // (1.64.2) out of fuel: a red ! to tap
 
    }
   }
@@ -807,13 +808,19 @@ function trainWarnTap(x, y) {
   for (const L of game.links) for (const V of L.ships || []) {
     if (V.kind !== 'rail' || !V.stalled || V.transit > 0) continue;
     const [wx, wy] = vehiclePos(L, V), [sx, sy] = toScreen(wx, wy), z = cam.zoom;
-    const my = sy - Math.max(14, z * 1.2) - (V.cargo && z >= 2 ? 14 : 0);
+    const my = sy - Math.max(14, z * 1.2) - (V.refit || V.porter != null ? 16 : V.cargo && z >= 2 ? 14 : 0);
     if (Math.hypot(sx - x, my - y) > 16 && Math.hypot(sx - x, sy - y) > Math.max(12, z * 0.8)) continue;
-    const C = countryAt(L.a), R = game.research.done, T = FLEET.rail.tiers, ways = [];
+    if (V.refit > 0 || V.porter != null) {
+      notify('🚂 Trackside upgrade', V.refit > 0 ? 'The line reopens in ' + Math.ceil(V.refit) + ' seconds.' : 'A porter is bringing upgrade materials.');
+      return true;
+    }
+    const C = countryAt(V.dir > 0 ? L.a : L.b), R = game.research.done, T = FLEET.rail.tiers, ways = [];
     if (!T[0].tech || R.has(T[0].tech)) ways.push('wood (steam trains)');
     if (R.has(T[1].tech) && (V.paid || 0) >= 1) ways.push('oil (diesel trains)');
     if (R.has(T[2].tech) && (V.paid || 0) >= 2) ways.push(`${T[2].mw} MW of spare power (electric trains)`);
-    notify('🚂 This train has no fuel', `It is standing still until ${C ? C.short : 'its territory'} has ${ways.join(', or ')}. Bring some in or free up some power, and it sets off again by itself.`, [{ label: 'OK', act: () => {} }]);
+    const goal = V.fieldGoal || fleetTarget('rail');
+    const help = goal > (V.paid ?? 0) ? ' Upgrade pending. Materials still needed from the departure territory include ' + costText(railParts(V, goal)) + '. Between stations a free porter needs a land route to the train.' : '';
+    notify('🚂 This train has no fuel', `It is standing still until ${C ? C.short : 'its territory'} has ${ways.join(', or ')}. Bring some in or free up some power, and it sets off again by itself.` + help, [{ label: 'OK', act: () => {} }]);
     return true;
   }
   return false;
@@ -860,7 +867,7 @@ function drawTrain(L, V, z) {
     }
     ctx.restore();
   }
-  if (V.stalled) { const [x, y] = at(V.t), [sx, sy] = toScreen(x, y); if (z >= 1.5) pill(sx, sy + Math.max(12, z), 'no fuel or power', { size: 9.5, fg: '#ff7a6b' }); return; }
+  if (V.stalled) { const [x, y] = at(V.t), [sx, sy] = toScreen(x, y); if (z >= 1.5 && !V.refit && V.porter == null) pill(sx, sy + Math.max(12, z), 'no fuel or power', { size: 9.5, fg: '#ff7a6b' }); return; }
   if (id === 'steamtrain' && z >= 2) {             // smoke from the stack, drifting back
     const [x, y] = at(V.t), [sx, sy] = toScreen(x, y);
     for (let k = 0; k < 5; k++) {

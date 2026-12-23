@@ -448,3 +448,6 @@ change, when a name is declared twice, and when the notes don't name the current
 1.81 shows differences by design: the nations' round draws its random numbers in another order.
 
 For new alien previews, serve port 8765 and run node tests/arrival.mjs ID [moon|aries]. Inspect /tmp/ID-{1200,390}-*.jpg including the map return. The test samples multiple times in each shot and checks duration and the title callback.
+
+## Trackside trains · 1.85
+Serve the repository on port 8766 and run `node tests/trackside.mjs`. Creates a Moon colony and checks insufficient stock, porter capacity, exact charges, a second train and rider waiting, the saved countdown, electric refit and movement after reopening.

@@ -84,13 +84,13 @@ function carRideRoute(v, x, y, walk) {
   if (!walk.wet && offLen < 40 && !called) return null;       // a road (most of the way) takes it there: it drives
   const prof = carProf(v), T = scaledTier('rail', Math.max(0, trainTier(C, -1, fleetTarget('rail'))));
   if (!T) return null;
-  let best = null, bt = walk.wet ? Infinity : walk.len * 0.8;
+  let track, best = null, bt = walk.wet ? Infinity : walk.len * 0.8;
   for (const L of game.links) {
-    if (L.kind !== 'rail' || countryAt(L.a) !== C || countryAt(L.b) !== C || !L.path || L.path.length < 4) continue;
+    if (L.kind !== 'rail' || railClosed(L) || countryAt(L.a) !== C || countryAt(L.b) !== C || !L.path || L.path.length < 4) continue;
     for (const path of [L.path, [...L.path].reverse()]) {
       const [hx, hy] = tileCenter(path[0]), [ex, ey] = tileCenter(path[path.length - 1]);
       const est = Math.hypot(hx - v.x, hy - v.y) / prof.road + 4 + path.length / T.speed + Math.hypot(x - ex, y - ey) / prof.road;
-      if (est < bt && carReach(v, path[0]) && sameLand(path[path.length - 1], tileAt(x, y))) { bt = est; best = path; }
+      if (est < bt && carReach(v, path[0]) && sameLand(path[path.length - 1], tileAt(x, y))) { bt = est; best = path; track = [L.a, L.b]; }
     }
   }
   if (!best) return null;
@@ -99,8 +99,8 @@ function carRideRoute(v, x, y, walk) {
   const offOf = r => { let t = 0; for (let k = 0; k < r.spd.length; k++) if (r.spd[k] <= prof.off * 1.01) t += Math.hypot(r.pts[k + 1][0] - r.pts[k][0], r.pts[k + 1][1] - r.pts[k][1]); return t; };
   if (!walk.wet && !called && offOf(a) + offOf(c) > offLen * 0.5) return null;   // the rail stop isn't much closer: it drives
   const pts = [...a.pts], spd = [...a.spd], ride = a.spd.map(() => false);
-  for (let k = 2; k < best.length; k += 2) { pts.push(tileCenter(best[k])); spd.push(T.speed); ride.push(true); }
-  pts.push(tileCenter(best[best.length - 1])); spd.push(T.speed); ride.push(true);
+  for (let k = 2; k < best.length; k += 2) { pts.push(tileCenter(best[k])); spd.push(T.speed); ride.push(track); }
+  pts.push(tileCenter(best[best.length - 1])); spd.push(T.speed); ride.push(track);
   for (let k = 1; k < c.pts.length; k++) { pts.push(c.pts[k]); spd.push(c.spd[k - 1]); ride.push(false); }
   return { pts, spd, ride, len: bt };
 }
@@ -110,7 +110,7 @@ function carGo(v, x, y, act) {
   if (building[ti] && buildingAt(ti) && buildingAt(ti).type !== 'settlement') { const p = roadStop(ti); if (p) [x, y] = p; }   // pull up on the road beside it
   let r, byTrain;
   LWAY.on = game.cars.length < 1500;               // (1.81) in a fleet of thousands someone always needs a long way: there they search on the spot, as before (measured: waiting in turn lost 5% of the deliveries)
-  try { r = findRoute(v.x, v.y, x, y, carProf(v)); byTrain = carRideRoute(v, x, y, r); }
+  try { r = findRoute(v.x, v.y, x, y, carProf(v)); byTrain = !(v.job && v.job.type === 'railParts') && carRideRoute(v, x, y, r); }
   catch (e) {                                      // (1.81) its way is still being searched: it stands, and asks again (stepCars)
     if (e !== WAY_PENDING) throw e;
     if (LWAY.job && LWAY.job.v == null) LWAY.job.v = v.id;
@@ -325,6 +325,7 @@ function carArrive(v, C) {
   const act = v.act;
   v.act = null; v.pts = null;
   const J = v.job || {};
+  if (act === 'fetchRail' || act === 'fitRail') return railDelivery(v, C, J, act);
   if (act === 'calledIn' || act === 'boardCall' || act === 'liftoff') return porterArrive(v, C, act, J);
   carRefit(v, C);                                  // empty, in a settlement: the upgrade you ordered, before anything else
   if (act === 'loadSite') {
@@ -504,6 +505,94 @@ function carArrive(v, C) {
   }
 }
 // a vehicle calling in at a settlement, port or airport: refuel, and take the upgrade you've ordered if it's paid for
+// A running train can reach a workshop. Only a stranded train needs a field crew.
+// Parts on the locomotive survive saves. Cargo still on the road uses the normal
+// save refund, so a replacement porter can finish the delivery after reload.
+function railClosed(L) {
+  return L.kind === 'rail' && L.ships.some(V => V.refit > 0);
+}
+function railParts(V, target) {
+  const cost = {};
+  for (let k = (V.paid ?? 0) + 1; k <= target; k++)
+    for (const [r, n] of Object.entries(FLEET.rail.tiers[k].cost)) cost[r] = (cost[r] || 0) + n;
+  for (const [r, n] of Object.entries(V.parts || {})) cost[r] = Math.max(0, (cost[r] || 0) - n);
+  return cost;
+}
+function railCalls() {
+  const calls = new Map(), target = fleetTarget('rail');
+  if (target < 1) return calls;
+  for (const L of game.links) {
+    if (L.kind !== 'rail' || L.ships.some(v => v.refit > 0 || v.porter != null)) continue;
+    for (const V of L.ships) {
+      if (!V.stalled || V.transit > 0 || (V.paid ?? 0) >= target || V.porter != null) continue;
+      const C = countryAt(V.dir > 0 ? L.a : L.b);
+      if (!C || calls.has(C)) continue;
+      if (V.t <= 0 || V.t >= L.path.length - 1) {
+        atHub(V, C);
+        if (!V.stalled) V.dwell = SCHED.stop;
+        continue;
+      }
+      if (trainTier(C, V.tier, V.paid ?? 0) >= 0) continue;
+      const goal = V.fieldGoal || target;
+      if (missingFor(railParts(V, goal), C)) continue;
+      const tile = L.path[Math.round(V.t)];
+      const S = nearestSettlement(C, ...tileCenter(tile));
+      if (!S || !sameLand(S.i, tile)) continue;
+      calls.set(C, { type: 'railParts', L, V, goal, tile, source: S.i });
+      break;
+    }
+  }
+  return calls;
+}
+function railDelivery(v, C, J, act) {
+  const { L, V, goal } = J;
+  const valid = game.links.includes(L) && L.ships.includes(V) && V.stalled &&
+    countryAt(V.dir > 0 ? L.a : L.b) === C && V.porter === v.id && !V.refit;
+  if (valid && act === 'fetchRail') {
+    const need = railParts(V, goal);
+    if (!missingFor(need, C)) {
+      // Whole units keep exact-stock jobs from stalling on fractional remainders.
+      let room = Math.floor(carProf(v).cargo);
+      v.cargo = {};
+      for (const [r, n] of Object.entries(need)) {
+        if (!room || !n) continue;
+        const take = Math.min(n, room);
+        v.cargo[r] = take;
+        C.res[r] -= take;
+        room -= take;
+      }
+      carGo(v, ...tileCenter(J.tile), 'fitRail');
+      return;
+    }
+  } else if (valid) {
+    V.parts = addCost(V.parts || {}, v.cargo);
+    V.fieldGoal = goal;
+    if (boxSum(railParts(V, goal)) === 0) {
+      V.refit = 5 * SCHED.stop;
+      graphVer++;
+    }
+  } else if (carLoad(v)) storeIn(C, v.cargo);
+  if (V.porter === v.id) delete V.porter;
+  v.job = null;
+  v.cargo = {};
+}
+function stepRailWork(L, dt) {
+  const V = L.ships.find(v => v.refit > 0);
+  if (!V) return false;
+  V.refit -= dt;
+  if (V.refit <= 0) {
+    V.paid = V.fieldGoal;
+    delete V.parts;
+    delete V.fieldGoal;
+    delete V.refit;
+    const C = countryAt(V.dir > 0 ? L.a : L.b);
+    V.tier = C ? trainTier(C, -1, V.paid) : -1;
+    V.stalled = V.tier < 0;
+    graphVer++;
+    floatText(...vehiclePos(L, V).slice(0, 2), 'Rail reopened', '#9fd0ff');
+  }
+  return true;
+}
 // the best train a domain can run right now: electric with spare power, diesel with oil, steam with wood (-1: none)
 function trainTier(C, cur = -1, cap = 99) {
   const R = game.research.done, T = FLEET.rail.tiers;
@@ -577,7 +666,7 @@ function viaLink(C, ax, ay, bx, by, prof, stock = false) {
   const apart = ga !== gb, far = Math.hypot(bx - ax, by - ay);
   if (!apart && far < 15) return null;
   const direct = apart ? Infinity : offTime(ax, ay, bx, by, prof.off) * 0.6 + far / prof.road * 0.4;   // roads most of the way, some off-road
-  const links = game.links.filter(L => countryAt(L.a) === C && countryAt(L.b) === C && L.ships.some(V => !V.stalled && !V.grounded));
+  const links = game.links.filter(L => !railClosed(L) && countryAt(L.a) === C && countryAt(L.b) === C && L.ships.some(V => !V.stalled && !V.grounded));
   if (!links.length) return null;
   const walk = (x, y, hub, g) => (g !== landGroup(hub) ? Infinity : Math.hypot(hub % W + 0.5 - x, ((hub / W) | 0) + 0.5 - y) / prof.road);
   const setts = stock ? byType('settlement').filter(b => b.type === 'settlement' && !underway(b) && countryAt(b.i) === C) : [];
@@ -665,6 +754,7 @@ function stepCars(dt) {
   let regularRound = false;
   const free = new Map();
   const searching = [], asked = [];
+  const calls = railCalls();
   const old = porterOld();                         // 1.54.3: before Radio, each hauler picks its own job (the old way)
   for (const v of game.cars) {
     const C = liveCountry(v.country);
@@ -696,6 +786,14 @@ function stepCars(dt) {
     }
     v.moving = false;
     v.idle += dt;
+    const call = calls.get(C);
+    if (call && !v.job && !v.call && !carLoad(v) && carReach(v, call.source)) {
+      calls.delete(C);
+      call.V.porter = v.id;
+      v.job = call;
+      carGo(v, ...tileCenter(call.source), 'fetchRail');
+      continue;
+    }
     if (!old) {
       let list = free.get(v.country);
       if (list === undefined) {
@@ -749,6 +847,7 @@ function stepCars(dt) {
 function dropCarJob(v) {
   const J = v.job;
   if (!J) return;
+  if (J.type === 'railParts' && J.V.porter === v.id) delete J.V.porter;
   if (J.type === 'site') { const b = buildingAt(J.site); if (b && b.site) { b.site.cars = Math.max(0, (b.site.cars || 0) - 1); b.site.claim = Math.max(0, (b.site.claim || 0) - (J.take || 0)); } }
   if (J.type === 'pickup') { const b = buildingAt(J.at); if (b) b.claim = Math.max(0, (b.claim || 0) - J.claim); }
   if (J.type === 'supply') { const b = buildingAt(J.to); if (b) b.supplying = false; }
@@ -954,22 +1053,22 @@ const VESSEL_WORD = { sea: 'boat', rail: 'train', air: 'plane' };
 // the rail lines joined to line L through shared stations
 function railNet(L) {
   const out = new Set([L]), q = [L];
-  while (q.length) { const X = q.pop(); for (const Y of game.links) if (Y.kind === 'rail' && !out.has(Y) && (Y.a === X.a || Y.a === X.b || Y.b === X.a || Y.b === X.b)) { out.add(Y); q.push(Y); } }
+  while (q.length) { const X = q.pop(); for (const Y of game.links) if (Y.kind === 'rail' && !railClosed(Y) && !out.has(Y) && (Y.a === X.a || Y.a === X.b || Y.b === X.a || Y.b === X.b)) { out.add(Y); q.push(Y); } }
   return out;
 }
 // what a request would do: { to, from, V, secs } or { why }
 function vesselPlan(hub) {
   const b = buildingAt(hub), kind = b && HUB_LINK[b.type];
   if (!kind) return { why: 'Not a port, station or airport' };
-  const mine = game.links.filter(L => L.kind === kind && (L.a === hub || L.b === hub) && countryAt(L.a) && countryAt(L.b));
+  const mine = game.links.filter(L => L.kind === kind && !railClosed(L) && (L.a === hub || L.b === hub) && countryAt(L.a) && countryAt(L.b));
   if (!mine.length) return { why: `No ${kind === 'sea' ? 'sea route' : kind === 'rail' ? 'rail line' : 'air route'} from here yet` };
   const to = mine.slice().sort((p, q) => p.ships.length - q.ships.length)[0];
   const net = kind === 'rail' ? railNet(to) : null;
   const waiting = L => (boxSum(L.out.a) + boxSum(L.out.b) + [...L.req.a, ...L.req.b].reduce((t, q) => t + boxSum(q.res), 0)) / Math.max(1, L.ships.length);
-  const donors = game.links.filter(L => L.kind === kind && !mine.includes(L) && countryAt(L.a) && countryAt(L.b) && (!net || net.has(L))
-    && L.ships.filter(V => !(V.transit > 0)).length >= 2 && L.ships.some(V => !V.cargo && !(V.transit > 0)));
+  const donors = game.links.filter(L => L.kind === kind && !railClosed(L) && !mine.includes(L) && countryAt(L.a) && countryAt(L.b) && (!net || net.has(L))
+    && L.ships.filter(V => !(V.transit > 0)).length >= 2 && L.ships.some(V => !V.parts && V.porter == null && !V.cargo && !(V.transit > 0)));
   if (!donors.length) return { why: kind === 'rail' ? 'No connected rail line can spare a train (each keeps at least one)' : `No other route can spare a ${VESSEL_WORD[kind]} (each keeps at least one)` };
-  const from = donors.sort((p, q) => waiting(p) - waiting(q))[0], V = from.ships.find(x => !x.cargo && !(x.transit > 0));
+  const from = donors.sort((p, q) => waiting(p) - waiting(q))[0], V = from.ships.find(x => !x.parts && x.porter == null && !x.cargo && !(x.transit > 0));
   const [vx, vy] = vehiclePos(from, V), [hx, hy] = tileCenter(hub), T = FLEET[V.kind].tiers[Math.max(0, V.tier)];
   return { to, from, V, secs: Math.max(3, Math.hypot(vx - hx, vy - hy) / Math.max(1, T.speed)) };
 }
@@ -999,7 +1098,7 @@ function fleetSummary(kind) {
   const lvl = v => (kind === 'rail' ? v.paid ?? 0 : v.tier);   // a train's tier is the one paid for (it may run lower, short of fuel)
   // upgrades go one model at a time: the next one up from what you've ordered (each vehicle pays every step it climbs)
   const nxt = tgt < open ? tgt + 1 : -1, up = nxt >= 0 ? T[nxt] : null;
-  const stepsTo = (v, to) => { let c = {}; for (let k = Math.max(0, lvl(v)) + 1; k <= to; k++) c = addCost(c, T[k].cost); return c; };
+  const stepsTo = (v, to) => { if (kind === 'rail') return railParts(v, to); let c = {}; for (let k = Math.max(0, lvl(v)) + 1; k <= to; k++) c = addCost(c, T[k].cost); return c; };
   const sumTo = to => list.reduce((c, v) => addCost(c, stepsTo(v, to)), {});
   const behind = list.filter(v => lvl(v) < tgt).length;
   return { list, count: list.length, open, tgt, nxt, up, upCost: up ? sumTo(nxt) : null, behind, leftCost: behind ? sumTo(tgt) : null };
@@ -1010,12 +1109,17 @@ function orderUpgrade(kind) {
   // one step at a time: the next model up (never skipping one). Once ordered, the one after can be ordered at once.
   const open = game.debug ? tierOpen(kind) : Math.min(tierOpen(kind), (game.fleetTarget[kind] ?? 0) + 1);
   game.fleetTarget[kind] = open;
-  toast(`Upgrading your ${FLEET[kind].name} to ${FLEET[kind].tiers[open].name.toLowerCase()}: each one is refitted when it next ${kind === 'rail' ? 'pulls in at a station' : 'calls in at a ' + FLEET[kind].hub}, paid as it goes`);
+  toast(`Upgrading your ${FLEET[kind].name} to ${FLEET[kind].tiers[open].name.toLowerCase()}: each one is refitted when it next ${kind === 'rail' ? 'pulls in, or a porter takes parts to a stranded train' : 'calls in at a ' + FLEET[kind].hub}, paid as it goes`);
 }
 // anything that follows a route (troops, convoys): move along its legs at each leg's speed
 function moveAlong(a, dt, gate) {
   let move = dt;
   while (move > 0 && a.k < a.pts.length - 1) {
+    const track = a.ride && a.ride[a.k];
+    if (Array.isArray(track)) {
+      const line = linkByEnds(track[0], track[1]);
+      if (line && railClosed(line)) break;
+    }
     const [x0, y0] = a.pts[a.k], [x1, y1] = a.pts[a.k + 1], seg = Math.hypot(x1 - x0, y1 - y0);
     if (gate && game.bridges.length && !bridgeGate(gate, lerp(x0, x1, seg ? a.f / seg : 0), lerp(y0, y1, seg ? a.f / seg : 0), x1, y1)) break;   // a bridge it must take its turn on
     const px = Math.floor(lerp(x0, x1, seg ? a.f / seg : 0)), py = Math.floor(lerp(y0, y1, seg ? a.f / seg : 0));

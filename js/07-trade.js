@@ -878,6 +878,7 @@ function showBuildingCard(b) {
     for (const v of F.list) { const n = T[Math.max(0, v.tier)].name; tiers[n] = (tiers[n] || 0) + 1; }
     lines.push(`<b>${F.count} train${F.count === 1 ? '' : 's'}</b>${F.count ? ` (${Object.entries(tiers).map(([n, k]) => `${k} ${n.toLowerCase()}`).join(', ')})` : ': each rail line comes with one'}`);
     if (F.behind && F.tgt > 0) lines.push(`<span class="a">Upgrading to ${T[F.tgt].name.toLowerCase()}: ${F.behind} still to refit (${costText(F.leftCost)} left).</span>`);
+    if (F.behind) lines.push('A porter brings parts to stranded trains. Trackside work closes the line for ' + (5 * SCHED.stop) + ' seconds.');
     if (F.up) btns.push({ label: `Upgrade all trains to ${F.up.name.toLowerCase()} · ${costText(F.upCost)}`, cls: 'go', act: () => { orderUpgrade('rail'); showBuildingCard(b); } });
     else if (!F.behind) {
       const nx = T.find(t => t.tech && !game.research.done.has(t.tech));

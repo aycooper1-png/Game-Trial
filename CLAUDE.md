@@ -1,8 +1,8 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.84** (build v156)
+Current version: **1.85** (build v157)
 
-**Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. Gameplay stays at v156.
+**Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
 You may have been given only one link. Any of these leads here, and they are all the same project:
 
@@ -317,6 +317,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - Haulers never change shape (porter → port → boat → port → the other territory's hauler). Overland only when it scores
   better than the link; trains run over land too. Across water with no link: no import; the game says what to build.
 - A territory with no haulers gets one riding along, never a territory's last; no other automatic transfer of haulers.
+- Train upgrade orders also cover stranded trains. Porters deliver the parts and work closes the affected line for five times the station stop.
 - Haulers ride boats and trains only when they must; the exception is a hauler called with Request porter (takes the
   train when 20%+ quicker, *AI's*; confirm with the owner if it comes up).
 - Each better model keeps to roads more (porters cut across country freely). A bought hauler appears at its settlement

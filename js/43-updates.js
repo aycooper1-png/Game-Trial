@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.85', '2026-12-23', 'Porters bring upgrades to stranded trains and the line closes while they work.', 157],
   ['1.84', '2026-12-23', "Company is coming! Good neighbours and busy traders may now meet the Vel'Shari much earlier. And think twice before you press that red button too often: something out there can see the flash.", 156],
   ['1.83', '2026-12-22', 'Clean, smooth borders at last: no more crumbs of five countries on your battlefield! Wars mean something, peace holds, and you can pick science or friendship as your goal on the way to conquering it all.', 155],
   ['1.82', '2026-12-22', 'Meet the kings who remember everything you do, take your seat in the World Council, win by science or friendship, chase three goals in every age and read the chronicle your realm writes itself!', 154],
