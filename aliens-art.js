@@ -1603,31 +1603,45 @@ Object.assign(PIC, {
 // ===================================== VOID LEVIATHANS =====================================
 // a leviathan, side view facing right: a whale-shark kilometres long whose dark skin is full of glowing specks like a
 // galaxy (bioluminescence); ridged fins that double as sails; jaws of glassy teeth
+// (2026-12-23, owner: "subtle edits ... to make it look more sinister": a narrow slit eye under a heavy brow, jaws that open
+// further back with long uneven teeth and a dark throat, gill slits, torn fins and tail, a darker skin; same shape and size)
 function leviathan(x, y, s, sd) {
-  const out = cr([[0, 0], [30, -12], [80, -22], [140, -25], [190, -19], [222, -9], [242, -1], [204, 5], [234, 15], [210, 22], [150, 25], [90, 21], [40, 11]], true);
+  const out = cr([[0, 0], [30, -12], [80, -22], [140, -25], [188, -20], [220, -11], [243, 0], [194, 5], [234, 19], [206, 24], [150, 25], [90, 20], [40, 10]], true);
   const id = uid('c'); def(`<clipPath id="${id}"><path d="${out}"/></clipPath>`);
-  const fin = (fx, fy, h, back, sdk) => `<path d="M${fx} ${fy} Q${fx - back * 0.3} ${fy - h * 0.6} ${fx - back} ${fy - h} Q${fx - back * 0.2} ${fy - h * 0.4} ${fx + 18} ${fy + 2}Z" fill="${lgu([[0, '#3a2a8a'], [1, '#0a0a24']], 0, fy - h, 0, fy)}" filter="${M.chitin(sdk)}"/><path d="M${fx + 4} ${fy} Q${fx - back * 0.3} ${fy - h * 0.5} ${fx - back + 2} ${fy - h + 2}" stroke="#b88aff" stroke-width="0.8" fill="none" opacity="0.8"/>`;
+  // a fin: swept back, its trailing edge torn in two places
+  const fin = (fx, fy, h, back, sdk) => { const q = (t, d) => { const u = 1 - t, X = u * u * (fx - back) + 2 * u * t * (fx - back * 0.2) + t * t * (fx + 18), Y = u * u * (fy - h) + 2 * u * t * (fy - h * 0.4) + t * t * (fy + 2); return `L${f1(X + d)} ${f1(Y)}`; }; return `<path d="M${fx - 4} ${fy + 2} Q${fx - back * 0.3 - 2} ${fy - h * 0.6} ${fx - back} ${fy - h} ${q(0.2, 0)} ${q(0.36, 0)} ${q(0.4, -2.6)} ${q(0.5, 0)} ${q(0.62, 0)} ${q(0.67, -3.4)} ${q(0.76, 0)} L${fx + 18} ${fy + 2}Z" fill="${lgu([[0, '#33247c'], [1, '#07071a']], 0, fy - h, 0, fy)}" filter="${M.chitin(sdk)}"/><path d="M${fx + 1} ${fy} Q${fx - back * 0.3} ${fy - h * 0.55} ${fx - back + 1.5} ${fy - h + 2}" stroke="#9a70e0" stroke-width="0.7" fill="none" opacity="0.6"/>`; };
   seedAt(sd * 13);
+  const stars = rep(70, () => `<circle cx="${f1(rr(0, 240))}" cy="${f1(rr(-25, 25))}" r="${f1(rr(0.3, 1.2))}" fill="${['#ffffff', '#c8d8ff', '#ffb080', '#d8a0ff'][Math.floor(rnd() * 4)]}" opacity="${f1(rr(0.3, 0.9))}"/>`);
+  const up = [5, 8.5, 4.5, 7, 4, 6, 3.4, 4.6, 2.6, 3], lo = [7.5, 4, 6.5, 3.6, 5, 3, 3.6, 2.4];    // the teeth: long and short, none alike
   return `<g transform="translate(${x} ${y}) scale(${s} ${f1(s * 1.55)})">
-    <!-- tail fluke -->
-    <path d="M6 0 Q-14 -10 -34 -30 Q-24 -6 -26 0 Q-24 6 -32 26 Q-14 10 6 2Z" fill="${lgu([[0, '#4a3a9a'], [1, '#0a0a24']], -34, 0, 6, 0)}" filter="${M.chitin(sd)}"/>
-    ${fin(80, -20, 26, 22, sd + 1)}${fin(120, -24, 34, 26, sd + 2)}${fin(158, -22, 26, 20, sd + 3)}${fin(40, -10, 14, 14, sd + 4)}
-    <path d="${out}" fill="#0c0a26" filter="${M.chitin(sd + 5)}"/>
+    <!-- tail fluke, torn -->
+    <path d="M6 0 Q-14 -10 -34 -32 Q-30 -18 -29 -14 L-23 -13 L-27 -7 L-21 -3 L-26 3 L-22 7 L-28 12 Q-29 18 -33 28 Q-14 10 6 2Z" fill="${lgu([[0, '#3e2f88'], [1, '#07071a']], -34, 0, 6, 0)}" filter="${M.chitin(sd)}"/>
+    ${fin(80, -20, 26, 26, sd + 1)}${fin(120, -24, 35, 31, sd + 2)}${fin(158, -22, 27, 24, sd + 3)}${fin(40, -10, 14, 16, sd + 4)}
+    <path d="${out}" fill="#080618" filter="${M.chitin(sd + 5)}"/>
     <g clip-path="url(#${id})">
-      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#6a3ad8', { f: 0.05, seed: sd, k: 2.4, mid: 0.5 })}" opacity="0.8"/>
-      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#2a6ad8', { f: 0.08, seed: sd + 3, k: 2.6, mid: 0.6 })}" opacity="0.6"/>
-      ${rep(70, () => `<circle cx="${f1(rr(0, 240))}" cy="${f1(rr(-25, 25))}" r="${f1(rr(0.3, 1.3))}" fill="${['#ffffff', '#c8d8ff', '#ffd8a0', '#e0b8ff'][Math.floor(rnd() * 4)]}" opacity="${f1(rr(0.5, 1))}"/>`)}
-      <path d="M0 4 Q120 22 230 12" stroke="#8ab8ff" stroke-width="1.2" fill="none" opacity="0.6" filter="${glowF(1.5, 1.8)}"/>
-      <path d="M20 -6 Q120 -20 220 -8" stroke="#c08aff" stroke-width="0.8" fill="none" opacity="0.5"/>
-      <rect x="-10" y="12" width="260" height="20" fill="${lgu([[0, '#000', 0], [1, '#000', 0.6]], 0, 12, 0, 30)}"/>
+      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#5a2ec0', { f: 0.05, seed: sd, k: 2.4, mid: 0.52 })}" opacity="0.66"/>
+      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#1f55b8', { f: 0.08, seed: sd + 3, k: 2.6, mid: 0.62 })}" opacity="0.5"/>
+      ${stars}
+      <path d="M0 4 Q110 22 196 15" stroke="#7a9ee8" stroke-width="1.1" fill="none" opacity="0.5" filter="${glowF(1.5, 1.6)}"/>
+      <path d="M20 -6 Q120 -20 200 -13" stroke="#a070e0" stroke-width="0.8" fill="none" opacity="0.4"/>
+      <!-- the head sinks into shadow; old scars -->
+      <rect x="176" y="-30" width="74" height="60" fill="${lgu([[0, '#030209', 0], [0.6, '#030209', 0.75], [1, '#030209', 0.5]], 176, 0, 246, 0)}"/>
+      <rect x="-10" y="6" width="260" height="26" fill="${lgu([[0, '#000', 0], [1, '#000', 0.8]], 0, 6, 0, 26)}"/>
+      <path d="M128 -17l14 9M133 -18l13 8.4M138 -18.6l11 7" stroke="#8a7ab8" stroke-width="0.5" fill="none" opacity="0.28"/>
     </g>
-    <!-- pectoral fin -->
-    <path d="M150 20 Q140 40 118 54 Q140 46 168 22Z" fill="${lgu([[0, '#3a2a8a'], [1, '#0a0a24']], 0, 20, 0, 54)}" filter="${M.chitin(sd + 6)}"/>
-    <!-- the mouth: open, glowing inside, glassy teeth -->
-    <path d="M242 -1 L204 5 L234 15Z" fill="${rgu([[0, '#ff8ad8'], [1, '#3a0a3a']], 210, 6, 30)}"/>
-    ${rep(8, k => `<path d="M${f1(240 - k * 4.4)} ${f1(-0.6 + k * 0.7)} l-1.2 ${f1(3.4 - k * 0.15)} l-1.4 ${f1(-3.2 + k * 0.15)}" fill="#e8f0ff"/>`)}
-    ${rep(7, k => `<path d="M${f1(232 - k * 4)} ${f1(14.4 - k * 1.3)} l-1.2 -3 l-1.4 3" fill="#e8f0ff"/>`)}
-    <circle cx="214" cy="-6" r="1.8" fill="#bfe8ff" filter="${glowF(1.5, 2)}"/>
+    <!-- gill slits, dim light behind them -->
+    ${rep(5, k => `<path d="M${164 + k * 5.5} ${f1(-8 + k * 0.7)} q-5 ${f1(7.5 - k * 0.5)} -1 ${f1(15 - k)}" stroke="#020106" stroke-width="2" fill="none"/><path d="M${f1(165.2 + k * 5.5)} ${f1(-6 + k * 0.7)} q-4.4 ${f1(6 - k * 0.5)} -1 ${f1(11 - k)}" stroke="#a03a8a" stroke-width="0.6" fill="none" opacity="0.65"/>`)}
+    <!-- pectoral fin, torn -->
+    <path d="M150 20 Q138 40 112 57 L124 50 L125 53 L136 44 L138 47 L150 37 Q162 30 168 22Z" fill="${lgu([[0, '#33247c'], [1, '#07071a']], 0, 20, 0, 54)}" filter="${M.chitin(sd + 6)}"/>
+    <!-- the mouth: a dark throat with a far glow, long uneven glassy teeth -->
+    <path d="M243 0 Q216 0 194 5 Q214 11 234 19Z" fill="${rgu([[0, '#c23a86'], [0.45, '#4a0c3a'], [1, '#0c0312']], 200, 6, 34)}"/>
+    ${up.map((h, k) => { const tx = 240 - k * 4.3, ty = 0.1 + k * 0.42; return `<path d="M${f1(tx + 1.3)} ${f1(ty)} Q${f1(tx + 0.4)} ${f1(ty + h * 0.6)} ${f1(tx - 1.4)} ${f1(ty + h)} Q${f1(tx - 1.6)} ${f1(ty + h * 0.4)} ${f1(tx - 1.5)} ${f1(ty)}Z" fill="${lgu([[0, '#8a7aa8'], [1, '#eef4ff']], 0, ty, 0, ty + h * 0.6)}"/>`; }).join('')}
+    ${lo.map((h, k) => { const tx = 231.5 - k * 4.4, ty = 18.2 - k * 1.65; return `<path d="M${f1(tx + 1.3)} ${f1(ty + 0.4)} Q${f1(tx + 0.4)} ${f1(ty - h * 0.6)} ${f1(tx - 1.2)} ${f1(ty - h)} Q${f1(tx - 1.6)} ${f1(ty - h * 0.4)} ${f1(tx - 1.5)} ${f1(ty)}Z" fill="${lgu([[0, '#eef4ff'], [1, '#8a7aa8']], 0, ty - h * 0.6, 0, ty)}"/>`; }).join('')}
+    <!-- the eye: a narrow slit under a heavy brow -->
+    <path d="M202 -8.4 Q209 -8.6 215.5 -4.6 Q208 -3.8 202 -8.4Z" fill="#c8703a" filter="${glowF(1, 1.2)}"/>
+    <path d="M202 -8.4 Q209 -8.6 215.5 -4.6 Q208 -3.8 202 -8.4Z" fill="${rgu([[0, '#ffd8a0'], [0.5, '#d8702a'], [1, '#5a1a12']], 209, -6.6, 7)}"/>
+    <path d="M209.4 -7.9 Q208.4 -6.2 209.2 -4.6 Q210.4 -6 209.4 -7.9Z" fill="#050208"/>
+    <path d="M194 -13 Q208 -13.4 221 -4.6 Q209 -9 199 -9.2Z" fill="#05040f" stroke="#3a3068" stroke-width="0.4"/>
   </g>`;
 }
 Object.assign(PIC, {
@@ -2650,10 +2664,13 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Void Leviathans
   lev_units() {
     return P(() => {
-      const lev = (s, sd) => `<path d="M-32 0Q-10 -6 10 -11C37 -15 37 15 10 11Q-10 6 -32 0Z" fill="${lgu([[0, '#3a4a6a'], [0.5, '#1a2236'], [1, '#05080e']], 0, -10, 0, 10)}" filter="${M.wet(sd)}"/>
-        <path d="M-9 -5Q-11 -15 -24 -26Q-3 -24 10 -9M-9 5Q-11 15 -24 26Q-3 24 10 9" fill="#141c2e" stroke="#4a6a9a" stroke-width="0.5"/><path d="M-25 0L-41 -14L-36 0L-41 14Z" fill="#141c2e"/>
-        ${(() => { seedAt(sd); return rep(30, () => `<circle cx="${f1(rr(-13, 26))}" cy="${f1(rr(-6, 6))}" r="${f1(rr(0.3, 0.9))}" fill="#bfe4ff" opacity="${f1(rr(0.4, 1))}"/>`); })()}
-        <path d="M26 -3q4 3 0 6" stroke="#05080e" stroke-width="1.4" fill="none"/>`;
+      const lev = (s, sd) => `<path d="M-9 -5Q-11 -15 -27 -28Q-6 -25 10 -9M-9 5Q-11 15 -27 28L-16 23L-15 25L-6 19L-4 21Q5 15 10 9" fill="#0e1424" stroke="#43608c" stroke-width="0.5"/><path d="M-25 0L-43 -16L-38 -5L-34 -4L-37 0L-34 4L-38 6L-43 16Z" fill="#0e1424"/>
+        <path d="M-32 0Q-10 -6 10 -11Q24 -12.5 31 -5L20 1.5L29 8Q22 13 10 11Q-10 6 -32 0Z" fill="${lgu([[0, '#2c3a58'], [0.5, '#131a2c'], [1, '#030509']], 0, -10, 0, 10)}" filter="${M.wet(sd)}"/>
+        ${(() => { seedAt(sd); return rep(30, () => `<circle cx="${f1(rr(-13, 17))}" cy="${f1(rr(-6, 6))}" r="${f1(rr(0.3, 0.8))}" fill="#bfe4ff" opacity="${f1(rr(0.3, 0.85))}"/>`); })()}
+        ${rep(4, k => `<path d="M${5 + k * 2.6} -3.5q-2.2 3.5 0 7" stroke="#020308" stroke-width="0.9" fill="none"/>`)}
+        <path d="M31 -5L18 1.5L29 8Q25 2 31 -5Z" fill="${rgu([[0, '#a0306e'], [1, '#12030e']], 19, 1.5, 11)}"/>
+        ${[2.6, 3.8, 2.2, 2.8, 1.6].map((h, k) => `<path d="M${f1(30.4 - k * 2.3)} ${f1(-4.8 + k * 1.15)}l-1.2 ${h}l-0.8 ${f1(-h + 0.9)}z" fill="#e4ecfa"/>`).join('')}${[3.2, 2, 2.6, 1.6].map((h, k) => `<path d="M${f1(28.4 - k * 2.3)} ${f1(7.7 - k * 1.35)}l-1.4 ${-h}l-0.7 ${f1(h - 1.2)}z" fill="#e4ecfa"/>`).join('')}
+        <path d="M16.5 -7.4Q20 -7.6 23.4 -5.2Q19.6 -4.8 16.5 -7.4Z" fill="#d8803a" filter="${glowF(0.5, 1.1)}"/><path d="M20 -7l-0.2 1.7" stroke="#050208" stroke-width="0.6"/><path d="M14 -9.4Q20 -9.8 25.6 -5.2Q20 -7.6 15.6 -7.6Z" fill="#04060c"/>`;
       const remora = () => `<path d="M-10 0Q-6 -4 4 -3.4Q10 -2 12 0Q10 2 4 3.4Q-6 4 -10 0z" fill="${lgu([[0, '#6a5a7a'], [1, '#1a1222']], 0, -4, 0, 4)}" filter="${M.wet(3)}"/>
         <circle cx="11" cy="0" r="2.2" fill="#2a0a1a" stroke="#ff6a9a" stroke-width="0.6"/>${rep(4, k => `<path d="M${11 + Math.cos(k * 1.57) * 2} ${Math.sin(k * 1.57) * 2}l${Math.cos(k * 1.57)} ${Math.sin(k * 1.57)}" stroke="#ffd0e0" stroke-width="0.6"/>`)}`;
       return `${space(1, { seed: 61 })}

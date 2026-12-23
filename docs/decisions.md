@@ -2716,3 +2716,8 @@ player defeated); 10 Thalassi (low chance on a planet with liquid water, even un
 two of 3 wars won, 2 nations conquered, 5 wars declared, 5,000 soldiers beaten; Mycelari 40 returns, worlds of 200+ people; Lumen no nuke ever, 30 minutes without a war of your making, 5 thunderstorms, Aries from 85%, at most 6 coal or oil plants;
 Remnant when the C.A.I.S. and machines do the work for 20 minutes; Choir when more than half the power is sunlight; Arbiters as a last hearing on how you won; Thalassi found under Aries' ice by a drill (the home-sea arrival is dropped);
 Archive, Void Leviathans and Gravemaw last (5, 4 and 3%). The shares are estimates, not measured. The Arbiters come last by nature, so they take the third place only if it is free.
+
+## The Void Leviathan, more sinister (2026-12-23, design pages only)
+The owner: **"Please make subtle edits to the void leviathan to make it look more sinister."** Same shape, size and galaxy skin. *AI's choices* (`leviathan()` in `aliens-art.js`, used by both design pages, and the small one in
+`lev_units`): a narrow amber slit eye under a heavy brow (was a round pale-blue dot), jaws opening further back with long uneven teeth and a darker throat, gill slits, old scars, nicked fins and a torn tail, darker skin with fewer lights at the head.
+The owner's reference pictures (`aliens/ref/lev-*.jpg`) are unchanged. The leviathan is not in the game yet: draw it like this when it is.
