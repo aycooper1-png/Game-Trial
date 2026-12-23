@@ -15,9 +15,10 @@ try {
     await p.waitForFunction(w=>cw===w,width);
     for(let i=0;i<6;i++) {
       await p.evaluate(i=>{
+        const idTest=k=>CUT.id==="maw" && k===4?.31:.74;
         const parts=CUT_SCENES[CUT.id];
         const offset=parts.slice(0,i).reduce((a,b)=>a+b.d,0);
-        for (const f of [.01,.3,.5,.98,.74]) {
+        for (const f of [.01,.3,.5,.98,idTest(i)]) {
           CUT.t=offset+parts[i].d*f;
           advanceFilm(0);
           cutAfter();
