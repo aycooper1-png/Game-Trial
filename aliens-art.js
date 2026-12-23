@@ -1601,62 +1601,55 @@ Object.assign(PIC, {
   },
 });
 // ===================================== VOID LEVIATHANS =====================================
-// a leviathan, side view facing right: a whale-shark kilometres long whose dark skin is full of glowing specks like a
-// galaxy (bioluminescence); ridged fins that double as sails; jaws of glassy teeth
-// (2026-12-23, owner: "subtle edits ... to make it look more sinister": a narrow slit eye under a heavy brow, jaws that open
-// further back with long uneven teeth and a dark throat, gill slits, torn fins and tail, a darker skin; same shape and size)
-function leviathan(x, y, s, sd) {
-  const out = cr([[0, 0], [30, -12], [80, -22], [140, -25], [188, -20], [220, -11], [243, 0], [194, 5], [234, 19], [206, 24], [150, 25], [90, 20], [40, 10]], true);
-  const id = uid('c'); def(`<clipPath id="${id}"><path d="${out}"/></clipPath>`);
-  // a fin: swept back, its trailing edge torn in two places
-  const fin = (fx, fy, h, back, sdk) => { const q = (t, d) => { const u = 1 - t, X = u * u * (fx - back) + 2 * u * t * (fx - back * 0.2) + t * t * (fx + 18), Y = u * u * (fy - h) + 2 * u * t * (fy - h * 0.4) + t * t * (fy + 2); return `L${f1(X + d)} ${f1(Y)}`; }; return `<path d="M${fx - 4} ${fy + 2} Q${fx - back * 0.3 - 2} ${fy - h * 0.6} ${fx - back} ${fy - h} ${q(0.2, 0)} ${q(0.36, 0)} ${q(0.4, -2.6)} ${q(0.5, 0)} ${q(0.62, 0)} ${q(0.67, -3.4)} ${q(0.76, 0)} L${fx + 18} ${fy + 2}Z" fill="${lgu([[0, '#33247c'], [1, '#07071a']], 0, fy - h, 0, fy)}" filter="${M.chitin(sdk)}"/><path d="M${fx + 1} ${fy} Q${fx - back * 0.3} ${fy - h * 0.55} ${fx - back + 1.5} ${fy - h + 2}" stroke="#9a70e0" stroke-width="0.7" fill="none" opacity="0.6"/>`; };
+// Overhead silhouette. Leave the water of stars visible through the tail
+// and the torn, ribbed sails. Keep the mouth readable at system-map scale.
+function leviathan(x, y, s, sd, icon = false) {
   seedAt(sd * 13);
-  const stars = rep(70, () => `<circle cx="${f1(rr(0, 240))}" cy="${f1(rr(-25, 25))}" r="${f1(rr(0.3, 1.2))}" fill="${['#ffffff', '#c8d8ff', '#ffb080', '#d8a0ff'][Math.floor(rnd() * 4)]}" opacity="${f1(rr(0.3, 0.9))}"/>`);
-  const up = [5, 8.5, 4.5, 7, 4, 6, 3.4, 4.6, 2.6, 3], lo = [7.5, 4, 6.5, 3.6, 5, 3, 3.6, 2.4];    // the teeth: long and short, none alike
-  return `<g transform="translate(${x} ${y}) scale(${s} ${f1(s * 1.55)})">
-    <!-- tail fluke, torn -->
-    <path d="M6 0 Q-14 -10 -34 -32 Q-30 -18 -29 -14 L-23 -13 L-27 -7 L-21 -3 L-26 3 L-22 7 L-28 12 Q-29 18 -33 28 Q-14 10 6 2Z" fill="${lgu([[0, '#3e2f88'], [1, '#07071a']], -34, 0, 6, 0)}" filter="${M.chitin(sd)}"/>
-    ${fin(80, -20, 26, 26, sd + 1)}${fin(120, -24, 35, 31, sd + 2)}${fin(158, -22, 27, 24, sd + 3)}${fin(40, -10, 14, 16, sd + 4)}
-    <path d="${out}" fill="#080618" filter="${M.chitin(sd + 5)}"/>
+  const skin = 'M30 -6 C64 36 112 -55 207 -30 Q239 -26 247 -13 L235 0 L247 14 Q203 48 115 24 C73 13 63 46 30 4Z';
+  const id = uid('lev');
+  def(`<clipPath id="${id}"><path d="${skin}"/></clipPath>`);
+  const midnight = lgu([[0,'#4371bd',.25],[.38,'#090e32',.58],[.8,'#080923'],[1,'#1d0b32']],30,0,216,0);
+  const film = lgu([[0,'#7897ff',.22],[.6,'#391866',.66],[1,'#091632']],-14,-40,12,0);
+  const shell = lgu([[0,'#bbcaff'],[.08,'#4159ae'],[.35,'#171135'],[.82,'#050820'],[1,'#9a4ad1']],0,-22,0,22);
+  const wing = `<path d="M17 0 Q-16 -16 -57 -69 Q-22 -65 16 -42 Q-7 -45 4 -29 Q14 -33 19 -25 Q17 -14 32 -8Z" fill="${film}" stroke="#92bbff" stroke-width=".65"/>
+    ${rep(5,j=>`<path d="M26 -8 Q${-12+j*6} -17 ${-57+j*14} ${-69+j*5} Q${-9+j*6} -19 30 -8" fill="#928aff" opacity=".59"/>`)}`;
+  const eyes = rep(4,j=>`<g transform="translate(${177+10*j} ${-15-j*2.8}) rotate(-18)">
+    <path d="M-11 -4 L9 -1 L-6 5Z" fill="#03000b"/>${glow(0,0,7,'#ff6000',.78)}
+    <ellipse rx="3.4" ry="1.7" fill="#ffab36"/><circle r="1.15" fill="#fffce0"/></g>`);
+  const fins = [-1,1].map(d=>`<g transform="scale(1 ${d})">
+    <path d="M41 5 Q18 -45 -12 -54 Q11 -26 7 -13 L-2 -14 Q17 2 28 6" fill="${film}" stroke="#89abff" stroke-width=".7"/>
+    <g transform="translate(126 -12)">${wing}</g>
+    <g transform="translate(85 2) scale(.56)">${wing}</g></g>`).join('');
+  const stars = icon?'':rep(173,()=>`<circle cx="${f1(rr(31,209))}" cy="${f1(rr(-30,32))}" r="${f1(rr(.2,1.1))}" fill="#d1eeff"/>`);
+  const maw = icon ? '<circle cx="225" r="17" fill="black" stroke="#ffc887" stroke-width="4"/>' :
+    `<g transform="translate(224 0)">
+      <path d="M-35 0Q-30 -28 23 -15 Q19 -6 14 0 Q18 5 23 15 Q-30 28 -35 0" fill="#170525" stroke="#bd85ff"/>
+      ${glow(-4,0,25,'#b335ff',.85)}
+      ${rep(2,k=>rep(19,j=>`<path transform="rotate(${j*19+k*8}) scale(${1-k*.21})" d="M-2 -18 Q-3 -15 2 ${-10-j%4} L1.6 -18Z" fill="${j%3?'#c69bff':'#fff0ff'}"/>`))}
+      <circle r="9.5" fill="#000009" stroke="#ffb560" stroke-width="1.2"/>
+      <path d="M-9 3 Q-2 15 10 0 Q6 14 -9 3" fill="#fffde4"/>
+    </g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    ${fins}<path d="${skin}" fill="${midnight}" stroke="#9db5ff" stroke-width=".75"/>
     <g clip-path="url(#${id})">
-      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#5a2ec0', { f: 0.05, seed: sd, k: 2.4, mid: 0.52 })}" opacity="0.66"/>
-      <rect x="-10" y="-30" width="260" height="60" fill="#fff" filter="${cloud('#1f55b8', { f: 0.08, seed: sd + 3, k: 2.6, mid: 0.62 })}" opacity="0.5"/>
+      ${rep(12,j=>`<path transform="translate(${57+j*12} ${13-j*1.4})" opacity="${.22+j*.059}" d="M-19 -30 Q25 -6 -14 30 Q42 2 -19 -30" fill="${shell}" stroke="#775ada" stroke-width=".52"/>`)}
+      ${glow(117,8,29,'#643cff',.63)}${glow(159,-13,19,'#1baaff',.5)}
+      <path d="M58 18 L89 7 L98 9 L143 -12 L151 -11 L170 -22 L145 -8 L138 -8 L101 12 L87 10" fill="#aa8cff"/>
       ${stars}
-      <path d="M0 4 Q110 22 196 15" stroke="#7a9ee8" stroke-width="1.1" fill="none" opacity="0.5" filter="${glowF(1.5, 1.6)}"/>
-      <path d="M20 -6 Q120 -20 200 -13" stroke="#a070e0" stroke-width="0.8" fill="none" opacity="0.4"/>
-      <!-- the head sinks into shadow; old scars -->
-      <rect x="176" y="-30" width="74" height="60" fill="${lgu([[0, '#030209', 0], [0.6, '#030209', 0.75], [1, '#030209', 0.5]], 176, 0, 246, 0)}"/>
-      <rect x="-10" y="6" width="260" height="26" fill="${lgu([[0, '#000', 0], [1, '#000', 0.8]], 0, 6, 0, 26)}"/>
-      <path d="M128 -17l14 9M133 -18l13 8.4M138 -18.6l11 7" stroke="#8a7ab8" stroke-width="0.5" fill="none" opacity="0.28"/>
-    </g>
-    <!-- gill slits, dim light behind them -->
-    ${rep(5, k => `<path d="M${164 + k * 5.5} ${f1(-8 + k * 0.7)} q-5 ${f1(7.5 - k * 0.5)} -1 ${f1(15 - k)}" stroke="#020106" stroke-width="2" fill="none"/><path d="M${f1(165.2 + k * 5.5)} ${f1(-6 + k * 0.7)} q-4.4 ${f1(6 - k * 0.5)} -1 ${f1(11 - k)}" stroke="#a03a8a" stroke-width="0.6" fill="none" opacity="0.65"/>`)}
-    <!-- pectoral fin, torn -->
-    <path d="M150 20 Q138 40 112 57 L124 50 L125 53 L136 44 L138 47 L150 37 Q162 30 168 22Z" fill="${lgu([[0, '#33247c'], [1, '#07071a']], 0, 20, 0, 54)}" filter="${M.chitin(sd + 6)}"/>
-    <!-- the mouth: a dark throat with a far glow, long uneven glassy teeth -->
-    <path d="M243 0 Q216 0 194 5 Q214 11 234 19Z" fill="${rgu([[0, '#c23a86'], [0.45, '#4a0c3a'], [1, '#0c0312']], 200, 6, 34)}"/>
-    ${up.map((h, k) => { const tx = 240 - k * 4.3, ty = 0.1 + k * 0.42; return `<path d="M${f1(tx + 1.3)} ${f1(ty)} Q${f1(tx + 0.4)} ${f1(ty + h * 0.6)} ${f1(tx - 1.4)} ${f1(ty + h)} Q${f1(tx - 1.6)} ${f1(ty + h * 0.4)} ${f1(tx - 1.5)} ${f1(ty)}Z" fill="${lgu([[0, '#8a7aa8'], [1, '#eef4ff']], 0, ty, 0, ty + h * 0.6)}"/>`; }).join('')}
-    ${lo.map((h, k) => { const tx = 231.5 - k * 4.4, ty = 18.2 - k * 1.65; return `<path d="M${f1(tx + 1.3)} ${f1(ty + 0.4)} Q${f1(tx + 0.4)} ${f1(ty - h * 0.6)} ${f1(tx - 1.2)} ${f1(ty - h)} Q${f1(tx - 1.6)} ${f1(ty - h * 0.4)} ${f1(tx - 1.5)} ${f1(ty)}Z" fill="${lgu([[0, '#eef4ff'], [1, '#8a7aa8']], 0, ty - h * 0.6, 0, ty)}"/>`; }).join('')}
-    <!-- the eye: a narrow slit under a heavy brow -->
-    <path d="M202 -8.4 Q209 -8.6 215.5 -4.6 Q208 -3.8 202 -8.4Z" fill="#c8703a" filter="${glowF(1, 1.2)}"/>
-    <path d="M202 -8.4 Q209 -8.6 215.5 -4.6 Q208 -3.8 202 -8.4Z" fill="${rgu([[0, '#ffd8a0'], [0.5, '#d8702a'], [1, '#5a1a12']], 209, -6.6, 7)}"/>
-    <path d="M209.4 -7.9 Q208.4 -6.2 209.2 -4.6 Q210.4 -6 209.4 -7.9Z" fill="#050208"/>
-    <path d="M194 -13 Q208 -13.4 221 -4.6 Q209 -9 199 -9.2Z" fill="#05040f" stroke="#3a3068" stroke-width="0.4"/>
+    </g>${maw}${eyes}<g transform="scale(1 -1)">${eyes}</g>
   </g>`;
 }
+
+function remora() {
+  return `<path d="M-34 -10 Q-12 2 -9 -5 L-16 -14 L1 -7 Q10 -8 15 0 Q10 8 1 7 L-16 14 L-9 5 Q-12 -2 -34 10 Q-15 0 -9 0Z"
+    fill="${lgu([[0,'#69afff'],[.28,'#532992'],[.5,'#090720'],[.8,'#523791'],[1,'#86deff']],0,-11,0,12)}" stroke="#a490ff" stroke-width=".55"/>
+    ${[-1,1].map(d=>`<g transform="scale(1 ${d})"><path d="M-16 -13 Q-6 -5 7 -4 L-3 -3Z" fill="#c889ff"/>
+    <ellipse cx="3" cy="-4" rx="2" ry="1" fill="#ffbb55"/></g>`).join('')}
+    <g transform="translate(11 0)"><circle r="4.5" fill="#0a0313" stroke="#e7aeff" stroke-width=".7"/>
+    ${rep(11,j=>`<path d="M-1 -4 L1 -4 L1 -1.7Z" transform="rotate(${j*33})" fill="#fff3de"/>`)}</g>`;
+}
+
 Object.assign(PIC, {
-  lev_them() {
-    return P(() => `${space(191, { neb: '#2a3a7a', neb2: '#5a2a5a', n: 220 })}
-      <!-- a void leviathan: kilometres long, it eats metal asteroids, and drifts between stars for thousands of years on a membrane sail -->
-      ${(() => { seedAt(5); return rep(14, () => { const x = rr(170, 300), y = rr(100, 190), r = rr(2, 8); return `<path d="${cr([[x - r, y], [x - r * 0.4, y - r], [x + r, y - r * 0.6], [x + r * 0.8, y + r * 0.7], [x - r * 0.3, y + r]], true)}" fill="#fff" filter="${tex(PL.rock, { f: 0.3, seed: Math.floor(x) })}"/>`; }); })()}
-      ${leviathan(34, 96, 0.95, 4)}
-      <!-- an asteroid in its jaws -->
-      <path d="${cr([[258, 90], [268, 82], [282, 86], [280, 102], [266, 106]], true)}" fill="#fff" filter="${tex(['#3a3430', '#6a5e52', '#a89a88'], { f: 0.2, seed: 3 })}"/>
-      <!-- a station, for scale, about to be eaten -->
-      <g transform="translate(16 150)"><rect x="-6" y="-1" width="12" height="2" fill="#9ab0d0"/><rect x="-1" y="-4" width="2" height="8" fill="#c8d4e4"/><circle r="0.8" fill="#ffd36b"/></g>
-      ${T(28, 160, '← a space station, for scale', '#c8d8ff', 7)}
-      ${cap('3 km long · its skin glows like a galaxy · it grazes on asteroids', '#c8d8ff')}`, { bloom: 0.7 });
-  },
   lev_home() {
     return P(() => `${space(201, { neb: '#3a2a5a' })}
       <!-- a feeding ground: an asteroid belt, half eaten -->
@@ -1675,15 +1668,6 @@ Object.assign(PIC, {
       <g opacity="0.6">${leviathan(20, 160, 0.45, 9)}</g>
       ${cap('it can sense a rocket\'s engine from far away: heat is a meal', '#ffd0c0')}`, { bloom: 0.7 });
   },
-  lev_ground() {
-    return P(() => `${space(321, { nebA: 0.2 })}
-      ${planet(150, 320, 170, { pal: PL.earth, f: 3, seed: 27, atmo: '#8fd0ff', lx: -0.3, ly: -1, clouds: 0.5 })}
-      <!-- the closest you get: your orbital station, and something coming for it -->
-      <g transform="translate(222 110)">${shd(4, 4, 24, 10, 0.25)}<rect x="-26" y="-3" width="52" height="6" fill="${lgu([[0, '#9ab8e0'], [1, '#3a5a8a']], 0, -3, 0, 3)}" filter="${vol(3)}"/><rect x="-5" y="-14" width="10" height="28" fill="#c8d4e4" filter="${vol(4)}"/>${rep(6, k => `<rect x="${-24 + k * 8}" y="-2" width="5" height="4" fill="#2a4a8a"/>`)}<circle r="2" fill="#ffd36b"/></g>
-      ${leviathan(30, 100, 0.62, 11)}
-      ${pill(222, 136, 'your station')}${pill(90, 136, 'Void Leviathan, 3 km')}
-      ${badge('ZOOMED IN (orbit)')}`, { bloom: 0.4, vig: 0.2, grain: 0.02 });
-  },
   lev_map() {
     return P(() => `${space(331, { nebA: 0.15 })}
       <!-- the system view: a slow silhouette moving through the belt; a ring shows how far it can smell metal -->
@@ -1692,7 +1676,7 @@ Object.assign(PIC, {
       <circle cx="${f1(150 + Math.cos(-2.3) * 40)}" cy="${f1(100 + Math.sin(-2.3) * 40)}" r="4" fill="#4a8ad0"/>
       <circle cx="150" cy="100" r="130" fill="none" stroke="#7a6a5a" stroke-width="6" stroke-dasharray="1 3" opacity="0.6"/>
       <circle cx="244" cy="150" r="40" fill="none" stroke="#ff6a3a" stroke-width="1" stroke-dasharray="3 3"/>
-      <g transform="translate(232 150) scale(0.12)">${leviathan(0, 0, 1, 12)}</g>
+      <g transform="translate(232 150) scale(0.12)">${leviathan(0, 0, 1, 12, true)}</g>
       ${pill(240, 180, '🐋 Leviathan: it smells metal', '#c8d8ff')}${pill(100, 62, 'your world')}
       ${badge('MAP VIEW (your system)')}`, { bloom: 0.3, vig: 0.15, grain: 0.02 });
   },
@@ -2386,8 +2370,9 @@ Object.assign(PIC, {
         ${[-1, 1].map(s => `<rect x="${s > 0 ? 6 : -30}" y="-5" width="24" height="10" fill="${lgu([[0, '#6a9ae0'], [1, '#1a3a7a']], 0, -5, 0, 5)}" filter="${M.metal(3)}"/>${rep(4, k => `<path d="M${(s > 0 ? 6 : -30) + k * 6} -5v10" stroke="#0a1a3a" stroke-width="0.5"/>`)}`).join('')}
         <rect x="-6" y="-14" width="12" height="28" rx="2" fill="${lgu([[0, '#f0f4fa'], [1, '#7a8aa0']], -6, 0, 6, 0)}" filter="${M.metal(4)}"/>${dome(0, 0, 4, ['#fff', '#c8d4e4', '#4a5a70'])}<circle cx="0" cy="-10" r="1" fill="#ff4a3a"/><circle cx="0" cy="10" r="1" fill="#4aff8a"/></g>
       <!-- the leviathan: a galaxy for a skin, spines along its back, its mouth opening -->
-      ${glow(170, 96, 30, '#ff8ad8', 0.5)}
-      ${leviathan(-6, 96, 0.72, 11)}
+      ${glow(156, 85, 30, '#ff8ad8', 0.5)}
+      ${leviathan(10, 85, 0.65, 11)}
+      ${UG(191, 61, 51, .53, remora())}${UG(177, 116, -27, .59, remora())}${UG(154, 45, 24, .48, remora())}
       ${pill(206, 124, 'your station')}${pill(96, 140, 'Void Leviathan, 3 km')}${pill(258, 140, 'asteroid belt')}
       ${badge('ZOOMED IN (orbit)')}`, { bloom: 0.5, vig: 0.25, grain: 0.02 });
   },
@@ -2664,18 +2649,9 @@ Object.assign(PIC, {
   // ---------------------------------------------------------------- the Void Leviathans
   lev_units() {
     return P(() => {
-      const lev = (s, sd) => `<path d="M-9 -5Q-11 -15 -27 -28Q-6 -25 10 -9M-9 5Q-11 15 -27 28L-16 23L-15 25L-6 19L-4 21Q5 15 10 9" fill="#0e1424" stroke="#43608c" stroke-width="0.5"/><path d="M-25 0L-43 -16L-38 -5L-34 -4L-37 0L-34 4L-38 6L-43 16Z" fill="#0e1424"/>
-        <path d="M-32 0Q-10 -6 10 -11Q24 -12.5 31 -5L20 1.5L29 8Q22 13 10 11Q-10 6 -32 0Z" fill="${lgu([[0, '#2c3a58'], [0.5, '#131a2c'], [1, '#030509']], 0, -10, 0, 10)}" filter="${M.wet(sd)}"/>
-        ${(() => { seedAt(sd); return rep(30, () => `<circle cx="${f1(rr(-13, 17))}" cy="${f1(rr(-6, 6))}" r="${f1(rr(0.3, 0.8))}" fill="#bfe4ff" opacity="${f1(rr(0.3, 0.85))}"/>`); })()}
-        ${rep(4, k => `<path d="M${5 + k * 2.6} -3.5q-2.2 3.5 0 7" stroke="#020308" stroke-width="0.9" fill="none"/>`)}
-        <path d="M31 -5L18 1.5L29 8Q25 2 31 -5Z" fill="${rgu([[0, '#a0306e'], [1, '#12030e']], 19, 1.5, 11)}"/>
-        ${[2.6, 3.8, 2.2, 2.8, 1.6].map((h, k) => `<path d="M${f1(30.4 - k * 2.3)} ${f1(-4.8 + k * 1.15)}l-1.2 ${h}l-0.8 ${f1(-h + 0.9)}z" fill="#e4ecfa"/>`).join('')}${[3.2, 2, 2.6, 1.6].map((h, k) => `<path d="M${f1(28.4 - k * 2.3)} ${f1(7.7 - k * 1.35)}l-1.4 ${-h}l-0.7 ${f1(h - 1.2)}z" fill="#e4ecfa"/>`).join('')}
-        <path d="M16.5 -7.4Q20 -7.6 23.4 -5.2Q19.6 -4.8 16.5 -7.4Z" fill="#d8803a" filter="${glowF(0.5, 1.1)}"/><path d="M20 -7l-0.2 1.7" stroke="#050208" stroke-width="0.6"/><path d="M14 -9.4Q20 -9.8 25.6 -5.2Q20 -7.6 15.6 -7.6Z" fill="#04060c"/>`;
-      const remora = () => `<path d="M-10 0Q-6 -4 4 -3.4Q10 -2 12 0Q10 2 4 3.4Q-6 4 -10 0z" fill="${lgu([[0, '#6a5a7a'], [1, '#1a1222']], 0, -4, 0, 4)}" filter="${M.wet(3)}"/>
-        <circle cx="11" cy="0" r="2.2" fill="#2a0a1a" stroke="#ff6a9a" stroke-width="0.6"/>${rep(4, k => `<path d="M${11 + Math.cos(k * 1.57) * 2} ${Math.sin(k * 1.57) * 2}l${Math.cos(k * 1.57)} ${Math.sin(k * 1.57)}" stroke="#ffd0e0" stroke-width="0.6"/>`)}`;
       return `${space(1, { seed: 61 })}
-      ${urow([[90, UG(90, 92, -8, 1.8, lev(1, 5)), 'Void Leviathan', 'standard'],
-        [222, `${rep(5, k => UG(196 + (k % 3) * 18, 84 + Math.floor(k / 3) * 18 + (k % 2) * 5, 160 + k * 8, 0.71, remora()))}${box(236, 108, 22, 12, 2, lgu([[0, '#c8ccd4'], [1, '#4a4e56']], 0, 108, 0, 120), '#2a2e36')}`, 'Remora swarm', 'soldier (eats your station\'s metal)']])}
+      ${urow([[90, leviathan(14, 92, .61, 5), 'Void Leviathan', 'standard'],
+        [222, `${UG(231, 63, 4, 1.67, remora())}${UG(208, 96, 26, .88, remora())}${UG(224, 121, -26, .86, remora())}${UG(272, 96, 136, .76, remora())}${box(236, 108, 22, 12, 2, lgu([[0, '#c8ccd4'], [1, '#4a4e56']], 0, 108, 0, 120), '#2a2e36')}`, 'Remora swarm', 'soldier (eats your station\'s metal)']])}
       ${T(150, 194, 'No porters: they carry nothing but hunger.', '#fff', 5.6, 'middle', 700)}
       ${badge('UNITS · IN SPACE')}`;
     }, { bloom: 0.4, vig: 0.3, grain: 0.03 });

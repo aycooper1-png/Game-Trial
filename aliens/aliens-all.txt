@@ -7,6 +7,7 @@ Proposals for the game Ad Infinitum (https://aycooper1-png.github.io/Game-Trial/
 - All portraits in one image: https://aycooper1-png.github.io/Game-Trial/aliens/sheets/all-portraits.jpg
 - One image per race (pictures and all text): https://aycooper1-png.github.io/Game-Trial/aliens/sheets/<id>.jpg
 - Everything as one text file: https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.txt · as one PDF with the pictures: https://aycooper1-png.github.io/Game-Trial/aliens/aliens-all.pdf
+- Updated Void Leviathan artwork · https://aycooper1-png.github.io/Game-Trial/aliens/void-leviathan.pdf
 
 Every picture below has a written description ("What it shows"), so you can follow the designs without opening the images.
 
@@ -863,9 +864,9 @@ Pictures drawn for the game:
 
 Kilometres long. They eat metal. Your stations are metal.
 
-Danger: high, in space · Size: 3 km long · Home: asteroid belts; they drift between stars · Lifespan: tens of thousands of years · Size: 3 km
+Danger: high, in space · Size: 3 km long · Home: asteroid belts; they drift between stars · Lifespan: tens of thousands of years
 
-What it is: Huge creatures shaped like whale-sharks that live in space itself. Their dark skin is speckled with glowing points, so they look like a piece of the galaxy swimming past. They graze on metal-rich asteroids, and cross from star to star over thousands of years with their ridged fins spread as sails. Usually slow and harmless, until they smell metal and heat.
+What it is: Huge creatures shaped like whale-sharks that live in space itself. The starfield seems to run straight across their armor. Look for the amber eyes. Behind two rows of glassy teeth, the throat looks like a hole cut in space. They graze on metal-rich asteroids, and cross from star to star over thousands of years with their ridged fins spread as sails. Usually slow and harmless, until they smell metal and heat.
 
 Where it lives: Feeding grounds: asteroid belts, half eaten.
 
@@ -880,7 +881,7 @@ In the game it could:
 - Be worth a fortune in rare metals if killed.
 
 What you would see in the game:
-- Remora swarm: small metal-eaters that swim beside a leviathan and strip stations (round 6)
+- Remora swarm: fork-tailed metal-eaters that grip the hull with rings of rasping teeth
 - In orbit: a dark shape the size of a mountain range, coming for your station
 - On the system map: a slow silhouette in the asteroid belt, with a ring showing how far it can smell metal
 - What it does: eats stations, docking stations and rockets in flight; can be lured with metal-rich asteroids
@@ -914,12 +915,16 @@ Reference pictures (the owner's, made with ChatGPT: the look to aim for):
   - What it shows: Reference (owner's, made with Gemini): a dark navy whale-shark full of stars and purple nebula, tall spines on its back, glowing pink toothed mouth, heading for a space station circled by rings, an asteroid belt and a blue planet below.
 
 Pictures drawn for the game:
-- What they look like: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_them.jpg
-  - What it shows: Portrait in deep space among asteroids: a colossal creature shaped like a whale-shark, 3 km long, side view facing right. Its dark navy skin is speckled with glowing white, blue, gold and violet points and purple-blue nebula clouds, so it looks like a piece of the galaxy; tall ridged dorsal fins edged in violet, a forked tail, a pectoral fin, a glowing line along its flank, a small glowing eye, and open jaws with glassy white teeth and a pink glow inside, biting into an asteroid. A tiny space station at lower left is labelled for scale.
+- Ambush: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_them.jpg
+  - What it shows: A starfield continues across a three-kilometre whale-shark. Its crescent tail nearly vanishes against the blue nebula. Amber eyes and a golden arc inside nested jaws betray the ambush. A tiny station hangs below.
+- Revealed: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_strike.jpg
+  - What it shows: The same creature in brighter light. Violet fissures run between black plates. Torn sails stretch across bone spars and glassy hooks curve toward a lightless throat.
+- Remora swarm: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_remora.jpg
+  - What it shows: Three fork-tailed parasites with amber eyes. The nearest shows concentric rings of rasping teeth. One strips metal from a station while the Leviathan hangs in the distance.
 - In the game: in orbit: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_ground.jpg
-  - What it shows: Orbit view: a blue-green planet at the bottom; on the left a huge whale-shark leviathan, its dark body full of stars and purple-blue nebula, tall spines along its back, open jaws with glassy teeth and a pink glow, heading for your space station (blue solar panels, white hull) which is ringed by faint blue rings; an asteroid belt on the right with bites taken out of some rocks. Labelled.
-- In the game: their people, soldiers and porters: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_units.jpg
-  - What it shows: Round 6, the Void Leviathans' units in space. A Void Leviathan (standard): a dark whale-shark shape speckled with glowing points, its ridged fins spread; a Remora swarm (soldier): five small purple metal-eaters with ringed mouths, swimming at a grey station block. A line says they carry nothing but hunger.
+  - What it shows: The camouflaged Leviathan approaches a station from the left, surrounded by Remoras. A planet curves beneath them.
+- Leviathan and Remoras from above: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_units.jpg
+  - What it shows: Overhead comparison of the dark Leviathan with a luminous maw and swept sails, a fork-tailed Remora and a swarm stripping a panel.
 - In the game: system map: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_map.jpg
   - What it shows: System map: a sun at the centre, orbit circles, your world as a blue dot, a ring of asteroids, and a small leviathan silhouette inside a dashed orange circle showing how far it can smell metal. Labels: your world, 'Leviathan: it smells metal'.
 - Where they feed: https://aycooper1-png.github.io/Game-Trial/aliens/pics/lev_home.jpg

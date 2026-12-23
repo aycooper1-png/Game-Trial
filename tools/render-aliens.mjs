@@ -24,8 +24,12 @@ const races = await page.evaluate(() => RACES);
 const RULES = await page.evaluate(() => ENC_RULES), ORDER = await page.evaluate(() => ENC_ORDER);      // (2026-12-23) how they could turn up: aliens-encounters.js
 const encL = e => [['It can happen when', e.when], ['First sign', e.sign], ['What happens', e.then], ['What you can do', e.choose], ['How it ends', e.end], ['On Peaceful', e.peace], ['Later, in the open galaxy', e.later]];
 
-// 1. every picture as a PNG, 900 × 600
+// Preserve original paintings at full resolution. Render the other views as JPEG.
 for (const r of races) for (const [p] of r.pics) {
+  if (await page.evaluate(key => Object.hasOwn(plates, key), p)) {
+    if (!fs.existsSync(path.join(OUT, 'pics', p + '.jpg'))) throw Error('Missing painting ' + p);
+    continue;
+  }
   const b64 = await page.evaluate(async (p) => {
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(PIC[p]());
     await im.decode();
@@ -96,7 +100,7 @@ the <a href="sheets/">sheets folder</a>, and all portraits together: <a href="sh
 The interactive page: <a href="../aliens.html">aliens.html</a>.
 <b>Every picture is also described in words</b> under it (and in its alt text), so an AI that cannot open images still
 knows what each one shows. Everything in one text file: <a href="aliens-all.txt">aliens-all.txt</a>; everything in one PDF
-(text and pictures, for AIs that take file uploads): <a href="aliens-all.pdf">aliens-all.pdf</a>.</p>
+(text and pictures, for AIs that take file uploads): <a href="aliens-all.pdf">aliens-all.pdf</a>. For the latest artwork see the <a href="void-leviathan.pdf">Void Leviathan supplement</a>.</p>
 <p>Pictures per race: what they look like; three views of how they would look in the game (zoomed in on the map tiles,
 the zoomed-out map view, and in space, or the nearest equivalent); their home; their technology (for monsters: how
 they hunt or travel).</p>
@@ -115,7 +119,8 @@ const md = [`# Ad Infinitum · Aliens: design preview (text version)`, '',
   `\`aliens-art.js\` by \`tools/render-aliens.mjs\` (run it again after changing them).`, '',
   `- Plain page with every picture: ${SITE}/aliens/`, `- All portraits in one image: ${SITE}/aliens/sheets/all-portraits.jpg`,
   `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`,
-  `- Everything as one text file: ${SITE}/aliens/aliens-all.txt · as one PDF with the pictures: ${SITE}/aliens/aliens-all.pdf`, '',
+  `- Everything as one text file: ${SITE}/aliens/aliens-all.txt · as one PDF with the pictures: ${SITE}/aliens/aliens-all.pdf`,
+  `- Updated Void Leviathan artwork · ${SITE}/aliens/void-leviathan.pdf`, '',
   `Every picture below has a written description ("What it shows"), so you can follow the designs without opening the images.`, '',
   '## Meeting them: draft rules for now (2026-12-23)', '', ...RULES.map(x => `- ${x}`), '', '**Who is most likely to come, top to bottom:**', '', ...ORDER.map(([, n, share, odds, why], k) => `${k + 1}. **${n}**: ${why}. In long games: ${share}. Chance: ${odds}.`), ''];
 for (const c of order) for (const r of races.filter(x => x.cat === c)) {

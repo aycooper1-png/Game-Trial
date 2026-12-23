@@ -2721,3 +2721,7 @@ Archive, Void Leviathans and Gravemaw last (5, 4 and 3%). The shares are estimat
 The owner: **"Please make subtle edits to the void leviathan to make it look more sinister."** Same shape, size and galaxy skin. *AI's choices* (`leviathan()` in `aliens-art.js`, used by both design pages, and the small one in
 `lev_units`): a narrow amber slit eye under a heavy brow (was a round pale-blue dot), jaws opening further back with long uneven teeth and a darker throat, gill slits, old scars, nicked fins and a torn tail, darker skin with fewer lights at the head.
 The owner's reference pictures (`aliens/ref/lev-*.jpg`) are unchanged. The leviathan is not in the game yet: draw it like this when it is.
+
+## Void Leviathan and Remoras · 2026-12-23 · design only
+
+The owner chose a three-kilometre whale-shark with a serpentine tail, ribbed skeletal sails, obsidian armor, glowing fractures, amber eyes, hooked inner jaws and a throat like a black hole. The revised Ambush portrait is the primary reference. Match the streaks of the background nebula across the skin and let the edges disappear. Revealed shows the same anatomy in brighter light. The Remoras have forked tails and concentric rasping teeth for stripping hulls. Use the overhead silhouette for maps. Camouflage and the dark throat are visual direction only. The original reference files and encounter rules stay intact.

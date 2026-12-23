@@ -49,6 +49,13 @@
   .rules { max-width: 980px; margin: 14px auto 0; padding: 12px 18px; box-sizing: border-box; background: #1c1730; border: 1px solid #4a3a6a; border-radius: 12px; font-size: 14px; } .rules h3 { margin: 0 0 4px; color: #c9a8ff; font-size: 13px; letter-spacing: 1px; } .rules ul { margin: 0; padding-left: 18px; } .rules li { margin: 4px 0; }
   .otw { overflow-x: auto; } #enc-order { border-collapse: collapse; width: 100%; font-size: 13px; } #enc-order td, #enc-order th { border-top: 1px solid #3a2e58; padding: 6px 8px 6px 0; text-align: left; vertical-align: top; } #enc-order th { color: #c9a8ff; font-weight: 600; } #enc-order a { color: #fff; font-weight: 700; }
   .hide { display: none; }
+  #lev { scroll-margin-top: 76px }
+  .abyss { max-width: 960px; margin: 4px auto 18px; padding: 0 12px }
+  .abyss a { display:block }
+  .abyss div { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px }
+  .abyss button { padding:8px 11px; background:#10192e; color:#cad9ff; border:1px solid #344467; border-radius:16px; cursor:pointer; font:600 13px system-ui }
+  .abyss button[aria-pressed=true] { color:#131728; background:#f2c14e }
+  .abyss figcaption { text-align:left; font-size:14px }
 </style>
 </head>
 <body>
@@ -65,7 +72,7 @@
 <section class="rules"><h3>MEETING THEM · DRAFT RULES FOR NOW</h3><ul id="enc-rules"></ul><h3 style="margin-top:12px">WHO IS MOST LIKELY TO COME, TOP TO BOTTOM</h3><div class="otw"><table id="enc-order"></table></div></section>
 <main id="main"></main>
 <footer>Every one is built on real science: something that exists on Earth, or that scientists have seriously proposed. The green "Why it could be real" box says what. Names, looks and abilities are all open to change.</footer>
-<script src="aliens-art.js?v=8"></script>
+<script src="aliens-art.js?v=9"></script>
 <script src="aliens-encounters.js?v=2"></script>
 <script>
 'use strict';
@@ -162,10 +169,10 @@ const RACES = [
     tech: ['Hollowed asteroids pushed by fuel they make in their own bodies.', 'Acid that eats through walls and armour.', 'Numbers: they lose ten for every one of yours and keep coming.'],
     can: ['Invade a late-game colony from deep space: the main invasion event.', 'Dig under walls.', 'Be slowed by orbital defences, walls and fire; be stopped only by destroying the queen.'],
     science: 'Ant and termite colonies behave as one superorganism, and termites cool their mounds with chimneys. Insects grew huge when Earth\'s air held more oxygen (dragonflies with 70 cm wings). Bombardier beetles really spray hot chemicals made from hydrogen peroxide, which is also a rocket fuel.' },
-  { refs: [['ref/lev-look.jpg', 'What they look like'], ['ref/lev-game.jpg', 'In the game'], ['ref/lev-gemini.jpg', 'In the game (Gemini)']], id: 'lev', cat: 'mon', units: [['Remora swarm', 'small metal-eaters that swim beside a leviathan and strip stations (round 6)'], ['In orbit', 'a dark shape the size of a mountain range, coming for your station'], ['On the system map', 'a slow silhouette in the asteroid belt, with a ring showing how far it can smell metal'], ['What it does', 'eats stations, docking stations and rockets in flight; can be lured with metal-rich asteroids']], name: 'Void Leviathans', line: 'Kilometres long. They eat metal. Your stations are metal.',
-    chips: [['Danger', 'high, in space'], ['Size', '3 km long'], ['Home', 'asteroid belts; they drift between stars'], ['Lifespan', 'tens of thousands of years'], ['Size', '3 km']],
-    pics: [['lev_them', 'What they look like'], ['lev_ground', 'In the game: in orbit'], ['lev_units', 'In the game: their people, soldiers and porters'], ['lev_map', 'In the game: system map'], ['lev_home', 'Where they feed'], ['lev_tech', 'How they hunt']],
-    what: 'Huge creatures shaped like whale-sharks that live in space itself. Their dark skin is speckled with glowing points, so they look like a piece of the galaxy swimming past. They graze on metal-rich asteroids, and cross from star to star over thousands of years with their ridged fins spread as sails. Usually slow and harmless, until they smell metal and heat.',
+  { refs: [['ref/lev-look.jpg', 'What they look like'], ['ref/lev-game.jpg', 'In the game'], ['ref/lev-gemini.jpg', 'In the game (Gemini)']], id: 'lev', cat: 'mon', units: [['Remora swarm', 'fork-tailed metal-eaters that grip the hull with rings of rasping teeth'], ['In orbit', 'a dark shape the size of a mountain range, coming for your station'], ['On the system map', 'a slow silhouette in the asteroid belt, with a ring showing how far it can smell metal'], ['What it does', 'eats stations, docking stations and rockets in flight; can be lured with metal-rich asteroids']], name: 'Void Leviathans', line: 'Kilometres long. They eat metal. Your stations are metal.',
+    chips: [['Danger', 'high, in space'], ['Size', '3 km long'], ['Home', 'asteroid belts; they drift between stars'], ['Lifespan', 'tens of thousands of years']],
+    pics: [['lev_them', 'Ambush'], ['lev_strike', 'Revealed'], ['lev_remora', 'Remora swarm'], ['lev_ground', 'In the game: in orbit'], ['lev_units', 'Leviathan and Remoras from above'], ['lev_map', 'In the game: system map'], ['lev_home', 'Where they feed'], ['lev_tech', 'How they hunt']],
+    what: 'Huge creatures shaped like whale-sharks that live in space itself. The starfield seems to run straight across their armor. Look for the amber eyes. Behind two rows of glassy teeth, the throat looks like a hole cut in space. They graze on metal-rich asteroids, and cross from star to star over thousands of years with their ridged fins spread as sails. Usually slow and harmless, until they smell metal and heat.',
     settle: 'Feeding grounds: asteroid belts, half eaten.',
     tech: ['They sense metal and engine heat from far away.', 'A maw that cuts through rock and steel.', 'Ridged fins that spread as sails to catch starlight.'],
     can: ['Eat space stations, docking stations and rockets in flight.', 'Be driven off, or lured away with metal-rich asteroids.', 'Be worth a fortune in rare metals if killed.'],
@@ -196,6 +203,20 @@ const li = L => `<ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const encHtml = e => `<div class="enc"><h3>HOW YOU MIGHT MEET THEM</h3><h4>${e.name}${e.built ? '<span class="bt">in the game</span>' : ''}</h4><b>It can happen when</b>${li(e.when)}<p><b>First sign:</b> ${e.sign}</p><p><b>What happens:</b> ${e.then}</p><b>What you can do</b>${li(e.choose)}<p><b>How it ends:</b> ${e.end}</p><p><b>On Peaceful:</b> ${e.peace} <b>Later, in the open galaxy:</b> ${e.later}</p></div>`;
 document.getElementById('enc-order').innerHTML = '<tr><th></th><th>Who</th><th>What calls them</th><th>Long games</th><th>Chance</th></tr>' + ENC_ORDER.map(([id, n, share, odds, why], k) => `<tr><td>${k + 1}</td><td><a href="#${id}">${n}</a></td><td>${why}</td><td>${share}</td><td>${odds}</td></tr>`).join('');
 document.getElementById('enc-rules').innerHTML = ENC_RULES.map(x => `<li>${x}</li>`).join('');
+const plates = {
+  lev_them: 'Follow the blue nebula past the amber eyes. The tail curls around the stars at the upper left.',
+  lev_strike: 'The overlapping plates catch the light. A station hangs just beneath the lower jaw.',
+  lev_remora: 'A Remora turns its rasp toward you while another peels open the hull.'
+};
+function gallery(a) {
+  const art = a.pics.filter(([p]) => plates[p]);
+  if (!art.length) return '';
+  return `<figure class="abyss">
+    <a href="aliens/pics/lev_them.jpg"><img width="1536" height="1024" src="aliens/pics/lev_them.jpg" alt="${plates.lev_them}" loading="lazy"></a>
+    <div>${art.map(([p,c],i)=>`<button type="button" data-plate="${p}" aria-pressed="${i===0}">${c}</button>`).join('')}</div>
+    <figcaption aria-live="polite">${plates.lev_them}</figcaption>
+    <a style="color:#accfff;font-size:14px;margin-top:10px" href="aliens/void-leviathan.pdf">Illustrated field guide · PDF · 8 pages</a></figure>`;
+}
 function draw(filter) {
   let h = '', last = null;
   for (const a of RACES) {
@@ -205,8 +226,9 @@ function draw(filter) {
     h += `<div class="card" id="${a.id}"><div class="card-h"><h2>${a.name}</h2><span class="tag ${TAG[a.cat][0]}">${TAG[a.cat][1]}</span></div>
       <div class="line">${a.line}</div>
       <div class="chips">${a.chips.map(([k, v]) => `<span class="chip">${k}: <b>${v}</b></span>`).join('')}</div>
+      ${gallery(a)}
       ${a.refs ? `<div class="refs-h">REFERENCE PICTURES (the owner's, made with ChatGPT)</div><div class="pics">${a.refs.map(([f, c]) => `<figure><img alt="${c}" loading="lazy" src="aliens/${f}"><figcaption>${c}</figcaption></figure>`).join('')}</div><div class="refs-h">DRAWN FOR THE GAME</div>` : ''}
-      <div class="pics">${a.pics.map(([p, c]) => `<figure><img alt="${c}" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(PIC[p]())}"><figcaption>${c}</figcaption></figure>`).join('')}</div>
+      <div class="pics">${a.pics.filter(([p]) => !plates[p]).map(([p, c]) => `<figure><img alt="${c}" decoding="async" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(PIC[p]())}"><figcaption>${c}</figcaption></figure>`).join('')}</div>
             <div class="body">
         <div class="sec"><h3>${mon ? 'WHAT IT IS' : 'WHO THEY ARE'}</h3><p>${a.what}</p><h3>${mon ? 'WHERE IT LIVES' : 'THEIR SETTLEMENTS'}</h3><p>${a.settle}</p></div>
         <div class="sec"><h3>${mon ? 'ITS WEAPONS' : 'THEIR TECHNOLOGY'}</h3><ul>${a.tech.map(t => `<li>${t}</li>`).join('')}</ul>
@@ -219,6 +241,15 @@ function draw(filter) {
   document.getElementById('main').innerHTML = h;
 }
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => { document.querySelectorAll('nav button').forEach(x => x.classList.toggle('sel', x === b)); draw(b.dataset.f); window.scrollTo(0, 0); };
+document.getElementById('main').addEventListener('click', event => {
+  const btn = event.target.closest('button[data-plate]');
+  if (!btn) return;
+  const p = btn.dataset.plate, frame = btn.closest('figure');
+  const photo = frame.querySelector('img');
+  photo.src = frame.querySelector('a').href = 'aliens/pics/' + p + '.jpg';
+  photo.alt = frame.querySelector('figcaption').textContent = plates[p];
+  for (const choice of frame.querySelectorAll('button')) choice.setAttribute('aria-pressed', String(choice === btn));
+});
 draw('all');
 </script>
 </body>

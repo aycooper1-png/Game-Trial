@@ -2,6 +2,8 @@
 
 Current version: **1.84** (build v156)
 
+**Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. Gameplay stays at v156.
+
 **The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name
 Game Trial.
 

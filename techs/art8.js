@@ -87,7 +87,7 @@ Object.assign(TPIC, {
   lv_smell_game() {
     return P(() => tStarMap(217, `
       <circle cx="150" cy="100" r="60" fill="#c8a8ff" opacity="0.08" stroke="#c8a8ff" stroke-width="0.8" stroke-dasharray="3 3"/>
-      <path d="M140 100 q10 -4 20 0 q-10 4 -20 0z" fill="#3a2a8a" stroke="#c8a8ff" stroke-width="0.4"/>
+      ${leviathan(140, 100, .104, 21, true)}
       <rect x="196" y="74" width="5" height="5" fill="#e8ecf0"/>${tMapLabel(150, 176, 'Leviathan · it can smell your station', '#e8d8ff')}${badge('IN THE GAME · SYSTEM MAP')}`), { bloom: 0.3, vig: 0.3, grain: 0.02 });
   },
   lv_graze_at() {
@@ -97,7 +97,7 @@ Object.assign(TPIC, {
   lv_graze_game() {
     return P(() => tStarMap(221, `
       <ellipse cx="150" cy="100" rx="90" ry="34" fill="none" stroke="#8a7a6a" stroke-width="5" stroke-dasharray="2 2" opacity="0.6"/>
-      <path d="M200 74 q10 -4 20 0 q-10 4 -20 0z" fill="#3a2a8a" stroke="#c8a8ff" stroke-width="0.4"/>
+      ${leviathan(200, 74, .104, 21, true)}
       ${tMapLabel(150, 150, 'Belt half eaten · its metal running out', '#e8d8ff')}${badge('IN THE GAME · SYSTEM MAP')}`), { bloom: 0.3, vig: 0.3, grain: 0.02 });
   },
   lv_maw_at() {
@@ -116,7 +116,7 @@ Object.assign(TPIC, {
   lv_sail_game() {
     return P(() => tStarMap(229, `
       <path d="M60 150 Q150 90 250 50" stroke="#c8a8ff" stroke-width="0.8" stroke-dasharray="1 4" fill="none"/>
-      <path d="M140 108 q10 -4 20 0 q-10 4 -20 0z" fill="#3a2a8a" stroke="#c8a8ff" stroke-width="0.4"/>
+      ${leviathan(140, 108, .104, 21, true)}
       ${tMapLabel(150, 128, 'Leviathan drifting between stars · arrives in 2 hours', '#e8d8ff')}${badge(MAPV)}`), { bloom: 0.3, vig: 0.3, grain: 0.02 });
   },
   lv_hunt_at() {
@@ -134,7 +134,7 @@ Object.assign(TPIC, {
   },
   lv_pod_game() {
     return P(() => tStarMap(237, `
-      <circle cx="150" cy="100" r="4" fill="#ffd27a"/>${[[120, 80], [176, 90], [140, 130], [190, 120]].map(([x, y]) => `<path d="M${x} ${y} q8 -3 16 0 q-8 3 -16 0z" fill="#3a2a8a" stroke="#c8a8ff" stroke-width="0.4"/>`).join('')}
+      <circle cx="150" cy="100" r="4" fill="#ffd27a"/>${[[120, 80], [176, 90], [140, 130], [190, 120]].map(([x, y]) => leviathan(x, y, .085, 24, true)).join('')}
       ${tMapLabel(150, 160, 'A pod of 4 leviathans · stay away', '#ff8a7a')}${badge(MAPV)}`), { bloom: 0.3, vig: 0.3, grain: 0.02 });
   },
   // ------------------------------------------------ Gravemaw ------------------------------------------------

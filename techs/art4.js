@@ -176,7 +176,7 @@ Object.assign(TPIC, {
       <g opacity="0.55">${tStation(60, 60, 14, 3)}</g>${pill(60, 86, 'heat masked')}
       ${dome(240, 70, 12, ['#ffe8a0', '#a88a4a', '#3a2a14'], { f: M.rock(3) })}${glow(240, 70, 30, '#ffb050', 0.5)}${pill(240, 98, 'decoy')}
       <path d="M60 160 Q150 170 230 84" stroke="#b88aff" stroke-width="1" stroke-dasharray="3 3" fill="none"/>
-      <path d="M52 158 q10 -6 22 0 q-10 6 -22 0z" fill="#3a2a8a" stroke="#b88aff" stroke-width="0.6"/>${pill(64, 178, 'Void leviathan')}${badge(SPACEV)}`, { bloom: 0.4, vig: 0.3, grain: 0.02 });
+      ${leviathan(52, 158, .104, 21, true)}${pill(64, 178, 'Void leviathan')}${badge(SPACEV)}`, { bloom: 0.4, vig: 0.3, grain: 0.02 });
   },
   chitin_ground() {
     return P(() => `${tSky(['#3a4a2a', '#6a7a4a', '#a8b07a'], 130)}${tHaze(80, 140, '#c8d0a0', 0.5)}

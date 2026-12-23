@@ -2,6 +2,8 @@
 
 Current version: **1.84** (build v156)
 
+**Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. Gameplay stays at v156.
+
 You may have been given only one link. Any of these leads here, and they are all the same project:
 
 | Link | What it is |
