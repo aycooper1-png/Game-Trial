@@ -1269,6 +1269,10 @@ server of your own, see `tests/r17mp.mjs`).
 - Part 16 calls prepareCooling before dispatch and spendCoolant after fuel allocation. Dry colonies protect ten seconds of drinking water, then fill connected demand first. Ten seconds of coolant supports full output. Use scales with dispatch above the dry baseline. During shortages allocateWaterPower prioritises water equipment via c.waterSat.
 - waterRecovery supplies the highest known milestone to waterUse and stationWater. Both station orders and consumption use that rate.
 
+## 1.84: the aliens' conditions
+
+`js/28-aliens.js`: `AL.vs*`, `vsReady`, `AL.krNukes`, `krReady`, `krHint` (called from `explode` in js/13).
+
 ## 1.83: smooth borders, truce, goals
 - **js/13:** `tidyStep` (from the tick, home world, not for a guest): sweeps the map in 15 s, collects `tidyOut`, hands it all over at the end of
   the sweep (one by one it cost 5 ms a step). `nearSide(i, side)` = how many of the 8 tiles round i a side holds (0 = you, k = nation k - 1); used by `stepAttack`,

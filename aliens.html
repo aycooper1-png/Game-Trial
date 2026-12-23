@@ -47,13 +47,14 @@
   .enc { grid-column: 1 / -1; background: #1c1730; border: 1px solid #4a3a6a; border-radius: 10px; padding: 10px 13px; margin-top: 8px; font-size: 14px; }
   .enc h3 { margin: 0 0 2px; color: #c9a8ff; font-size: 12px; letter-spacing: 1px; } .enc h4 { margin: 0 0 6px; font-size: 18px; color: #fff; } .enc p { margin: 5px 0; } .enc ul { margin: 2px 0 6px; padding-left: 18px; } .enc b { color: #e8dcff; } .enc .bt { font-size: 11px; color: #7ee0a0; border: 1px solid #2f5a42; border-radius: 99px; padding: 1px 8px; margin-left: 6px; }
   .rules { max-width: 980px; margin: 14px auto 0; padding: 12px 18px; box-sizing: border-box; background: #1c1730; border: 1px solid #4a3a6a; border-radius: 12px; font-size: 14px; } .rules h3 { margin: 0 0 4px; color: #c9a8ff; font-size: 13px; letter-spacing: 1px; } .rules ul { margin: 0; padding-left: 18px; } .rules li { margin: 4px 0; }
+  .otw { overflow-x: auto; } #enc-order { border-collapse: collapse; width: 100%; font-size: 13px; } #enc-order td, #enc-order th { border-top: 1px solid #3a2e58; padding: 6px 8px 6px 0; text-align: left; vertical-align: top; } #enc-order th { color: #c9a8ff; font-weight: 600; } #enc-order a { color: #fff; font-weight: 700; }
   .hide { display: none; }
 </style>
 </head>
 <body>
 <header>
   <h1>👽 Aliens · design preview</h1>
-  <div class="sub"><b>In the game since 2026-12-02, as rare encounters:</b> the <b>Vel'Shari</b> (they come to trade once your realm has every technology, colonies on the Moon and Aries, and a lot of trade with the nations) and the <b>Kraal Swarm</b> (it comes after you have wiped out nations, settled airless worlds, fired nuclear weapons and kept 666 haulers). The rest are not in the game yet: who is out there, what they look like, how they live, what they can do. Nothing here lives in our own solar system: they come from other stars. <b>New (2026-12-23):</b> under each one, <b>how you might meet it</b> in the game as it is now (drafts), and every technology and ability refined on the <a href="techs.html" style="color:#7fb8ff">tech tree</a>. Swipe the pictures sideways: what they look like, then how they would look in the game (zoomed in, on the map, in space), then their home and technology. <a href="aliens/" style="color:#7fb8ff">Plain version for other AIs</a> (real image files and all the text, no scripts).</div>
+  <div class="sub"><b>In the game since 2026-12-02, as rare encounters:</b> the <b>Vel'Shari</b> (they come to trade once you have Radio, 12 trades, two nations trading with you, and an ally or two friends) and the <b>Kraal Swarm</b> (it comes once you have fired 5 nuclear weapons). The rest are not in the game yet: who is out there, what they look like, how they live, what they can do. Nothing here lives in our own solar system: they come from other stars. <b>New (2026-12-23):</b> under each one, <b>how you might meet it</b> in the game as it is now (drafts), and every technology and ability refined on the <a href="techs.html" style="color:#7fb8ff">tech tree</a>. Swipe the pictures sideways: what they look like, then how they would look in the game (zoomed in, on the map, in space), then their home and technology. <a href="aliens/" style="color:#7fb8ff">Plain version for other AIs</a> (real image files and all the text, no scripts).</div>
 </header>
 <nav><div class="in">
   <button class="sel" data-f="all">All 14</button>
@@ -61,11 +62,11 @@
   <button data-f="mind">Other intelligences · 3</button>
   <button data-f="mon">Monsters · 4</button>
 </div></nav>
-<section class="rules"><h3>MEETING THEM · DRAFT RULES FOR NOW</h3><ul id="enc-rules"></ul></section>
+<section class="rules"><h3>MEETING THEM · DRAFT RULES FOR NOW</h3><ul id="enc-rules"></ul><h3 style="margin-top:12px">WHO IS MOST LIKELY TO COME, TOP TO BOTTOM</h3><div class="otw"><table id="enc-order"></table></div></section>
 <main id="main"></main>
 <footer>Every one is built on real science: something that exists on Earth, or that scientists have seriously proposed. The green "Why it could be real" box says what. Names, looks and abilities are all open to change.</footer>
 <script src="aliens-art.js?v=7"></script>
-<script src="aliens-encounters.js?v=1"></script>
+<script src="aliens-encounters.js?v=2"></script>
 <script>
 'use strict';
 // ---------- who they are ----------
@@ -193,6 +194,7 @@ const TAG = { life: ['life', 'INTELLIGENT LIFE'], mind: ['mind', 'INTELLIGENCE']
 for (const a of RACES) a.enc = ENC[a.id];
 const li = L => `<ul>${L.map(x => `<li>${x}</li>`).join('')}</ul>`;
 const encHtml = e => `<div class="enc"><h3>HOW YOU MIGHT MEET THEM</h3><h4>${e.name}${e.built ? '<span class="bt">in the game</span>' : ''}</h4><b>It can happen when</b>${li(e.when)}<p><b>First sign:</b> ${e.sign}</p><p><b>What happens:</b> ${e.then}</p><b>What you can do</b>${li(e.choose)}<p><b>How it ends:</b> ${e.end}</p><p><b>On Peaceful:</b> ${e.peace} <b>Later, in the open galaxy:</b> ${e.later}</p></div>`;
+document.getElementById('enc-order').innerHTML = '<tr><th></th><th>Who</th><th>What calls them</th><th>Long games</th><th>Chance</th></tr>' + ENC_ORDER.map(([id, n, share, odds, why], k) => `<tr><td>${k + 1}</td><td><a href="#${id}">${n}</a></td><td>${why}</td><td>${share}</td><td>${odds}</td></tr>`).join('');
 document.getElementById('enc-rules').innerHTML = ENC_RULES.map(x => `<li>${x}</li>`).join('');
 function draw(filter) {
   let h = '', last = null;

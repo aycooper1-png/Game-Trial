@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.83** (build v155)
+Current version: **1.84** (build v156)
 
 You may have been given only one link. Any of these leads here, and they are all the same project:
 
@@ -535,12 +535,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
 
 **Aliens** (decisions: "Aliens, step 1" to "parked", "Alien encounters")
 - **Refined on 2026-12-23** (decisions: "The aliens refined, and how they could turn up"): every alien technology and ability, 11 new ones humans can get, and a draft encounter for each
-  people and monster (`aliens-encounters.js`); **design pages only, nothing built**. One or two encounters a game; most disappear once the galaxy opens (owner). Start there for any alien update.
+  people and monster (`aliens-encounters.js`); **design pages only** (only the Vel'Shari and the Kraal are in the game). **Three encounters a game at most, in the owner's order of likelihood** (decisions: "Who comes first"); most disappear once the galaxy opens (owner). Start there for any alien update.
 - The 14 alien designs are **approved and parked: don't change them unasked**. Round 6 (owner, 2026-12-14): each race's
   units picture (a standard alien, soldiers, a porter where it needs one), on the design page only. No aliens in the solar system, except the
   two rare encounters (the Vel'Shari, the Kraal Swarm) under the owner's conditions; alien technology stays off limits;
-  escort skiffs "not now". The Kraal Swarm's conditions: 2 nations wiped out, 2 airless worlds settled, 2 nukes,
-  **666 haulers** (1.65.3, owner; was 2,000); never on Peaceful.
+  escort skiffs "not now". Conditions (1.84, owner 2026-12-23): Kraal = **5 nuclear weapons fired**, nothing else
+  (a hint after the 4th); Vel'Shari = trade and diplomacy (Radio, 12 trades, 2 active partners, an ally or 2 friends: AI's numbers); the Kraal never on Peaceful.
 
 **Cutscenes and creative mode** (decisions: round 25)
 - **1.77.1** follows aliens/README.md and the portraits. The officer and pointing hand belong to the grey, blue-robed Arbiters. Keep the detailed Vel’Shari greeting separate from the small map sprite. The Kraal soldier has an armoured segmented abdomen and sprays acid from its tip.

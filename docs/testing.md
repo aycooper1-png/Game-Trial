@@ -423,6 +423,10 @@ Serve on port 8765 or set GAME_URL. Run node tests/cinema.mjs with Playwright. I
 
 Serve the repository root on port 8765 and run `node tests/water.mjs` (or set GAME_URL with a trailing slash). Checks Earth and a controlled Moon layout, research rates, station demand, range, fuel, emergency power, ice production and restart after simulated delivery.
 
+## 1.84 · The aliens' conditions (2026-12-23)
+
+`node tests/r45aliens.mjs` (port 8765, on the packed files: **pack first**): the lower thresholds, the hint at the fourth nuke, five nukes, Peaceful.
+
 ## 1.83 · Smooth borders (2026-12-22)
 
 `node tests/r183.mjs` (port 8765; `packed` for the players' files): scraps, spikes, holes, what stays, your attack's front, truce, shortest war, goals you

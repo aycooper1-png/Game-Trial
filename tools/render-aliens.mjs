@@ -21,7 +21,7 @@ const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
 const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.goto(BASE + '/aliens.html?x=' + Date.now());
 const races = await page.evaluate(() => RACES);
-const RULES = await page.evaluate(() => ENC_RULES);      // (2026-12-23) how they could turn up: aliens-encounters.js
+const RULES = await page.evaluate(() => ENC_RULES), ORDER = await page.evaluate(() => ENC_ORDER);      // (2026-12-23) how they could turn up: aliens-encounters.js
 const encL = e => [['It can happen when', e.when], ['First sign', e.sign], ['What happens', e.then], ['What you can do', e.choose], ['How it ends', e.end], ['On Peaceful', e.peace], ['Later, in the open galaxy', e.later]];
 
 // 1. every picture as a PNG, 900 × 600
@@ -101,6 +101,7 @@ knows what each one shows. Everything in one text file: <a href="aliens-all.txt"
 the zoomed-out map view, and in space, or the nearest equivalent); their home; their technology (for monsters: how
 they hunt or travel).</p>
 <h2>Meeting them: draft rules for now (2026-12-23)</h2><ul>${RULES.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+<h2>Who is most likely to come, top to bottom</h2><ol>${ORDER.map(([, n, share, odds, why]) => `<li><b>${esc(n)}</b>: ${esc(why)}. In long games: ${esc(share)}. Chance: ${esc(odds)}.</li>`).join('')}</ol>
 ${order.map(c => races.filter(r => r.cat === c).map(r => `<section id="${r.id}">${textHtml(r, false).replace('</h1>', '</h1>')}
 <p><b>Sheet (everything in one image):</b> <a href="sheets/${r.id}.jpg">sheets/${r.id}.jpg</a></p>
 <p><b>Reference pictures (the owner's, made with ChatGPT: the look to aim for):</b></p><div class="pics">${(r.refs || []).map(([f, c]) => `<figure><a href="${f}"><img src="${f}" alt="${esc(r.name)}: reference, ${esc(c)}. ${esc(dsc(f))}"></a><figcaption>Reference: ${esc(c)} · ${f}<br><span class="d">What it shows: ${esc(dsc(f))}</span></figcaption></figure>`).join('')}</div>
@@ -116,7 +117,7 @@ const md = [`# Ad Infinitum · Aliens: design preview (text version)`, '',
   `- One image per race (pictures and all text): ${SITE}/aliens/sheets/<id>.jpg`,
   `- Everything as one text file: ${SITE}/aliens/aliens-all.txt · as one PDF with the pictures: ${SITE}/aliens/aliens-all.pdf`, '',
   `Every picture below has a written description ("What it shows"), so you can follow the designs without opening the images.`, '',
-  '## Meeting them: draft rules for now (2026-12-23)', '', ...RULES.map(x => `- ${x}`), ''];
+  '## Meeting them: draft rules for now (2026-12-23)', '', ...RULES.map(x => `- ${x}`), '', '**Who is most likely to come, top to bottom:**', '', ...ORDER.map(([, n, share, odds, why], k) => `${k + 1}. **${n}**: ${why}. In long games: ${share}. Chance: ${odds}.`), ''];
 for (const c of order) for (const r of races.filter(x => x.cat === c)) {
   md.push(`## ${r.name} (${CAT[r.cat]})`, '', `*${r.line}*`, '', r.chips.map(([k, v]) => `**${k}:** ${v}`).join(' · '), '',
     `**${mon(r) ? 'What it is' : 'Who they are'}:** ${r.what}`, '', `**${mon(r) ? 'Where it lives' : 'Their settlements'}:** ${r.settle}`, '',

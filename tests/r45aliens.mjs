@@ -26,9 +26,13 @@ await page.evaluate(() => { const G = window.__game; G.stopSaving(); (0, eval)('
 
 // ---- the Vel'Shari's conditions ----
 ok('not ready at first', !(await E('vsReady()')));
-await E(`for (const t of CFG.techs) game.research.done.add(t.id); alState().trades = 25; for (const n of game.nations.filter(n => n.alive && n.tiles).slice(0, 2)) n.tradeP = game.time; scopeAt = -1e9; 0`);
+await E(`for (const t of CFG.techs) game.research.done.add(t.id); alState().trades = 12; { const L = game.nations.filter(n => n.alive && n.tiles && !n.human); for (const n of L) addOp('P', n.id, 25 - getOp('P', n.id)); } for (const n of game.nations.filter(n => n.alive && n.tiles).slice(0, 2)) n.tradeP = game.time; scopeAt = -1e9; 0`);
 ok('the Moon and Aries are settled', await E('alSettled(1) && alSettled(2)'));
-ok('ready with every tech, 25 trades and two active partners', await E('vsReady()'));
+log.push(['   friends', await E(`JSON.stringify([game.research.done.has('radio'), alState().trades, game.nations.filter(n => n.alive && n.tiles).map(n => [n.id, !!n.human, !!n.dumb, getOp('P', n.id), game.time - n.tradeP])])`)]);
+ok('ready with Radio, 12 trades, two active partners and two friends', await E('vsReady()'));
+await E(`{ window.__o = game.nations.filter(n => n.alive && n.tiles && !n.human).map(n => getOp('P', n.id)); for (const n of game.nations.filter(n => n.alive && n.tiles && !n.human)) addOp('P', n.id, -200); } 0`);
+ok('not ready without a friend or an ally', !(await E('vsReady()')) || (await E(`game.nations.filter(n => n.alive && n.tiles && !n.human).some(n => allied('P', n.id))`)));
+await E(`{ for (const n of game.nations.filter(n => n.alive && n.tiles && !n.human)) addOp('P', n.id, 40 - getOp('P', n.id)); } 0`);
 await E('for (const n of game.nations) n.tradeP = -1e9; 0');
 ok('not ready when no nation has traded lately', !(await E('vsReady()')));
 await E(`for (const n of game.nations.filter(n => n.alive && n.tiles).slice(0, 2)) n.tradeP = game.time; 0`);
@@ -75,7 +79,7 @@ await E(`vsDeal('info', true); 0`);
 await page.waitForTimeout(100);
 await page.evaluate(() => { const b = [...document.querySelectorAll('#md-btns button')].find(x => x.textContent === 'Haggle'); if (b) b.click(); });
 ok('haggling: they remember', await E('alState().vs.haggled === true'));
-ok('the information bought (nukes warning, under 2 nukes fired)', await E(`alState().vs.info && alState().vs.follow === 'nukes'`));
+ok('the information bought (nukes warning, under 5 nukes fired)', await E(`alState().vs.info && alState().vs.follow === 'nukes'`));
 await page.screenshot({ path: '/tmp/gg/r45_info.png' });
 ok('no Whatchamacallit after haggling, even at full trust', await E(`(() => { alState().vs.kept = 8; return true; })()`));
 await E('vsPanel(); 0');
@@ -92,6 +96,14 @@ await E('closeModal(); 0');
 
 // ---- the Kraal ----
 ok('Kraal not ready on this game', !(await E('krReady()')));
+// 1.84: five nuclear weapons call them, the fourth warns; never on Peaceful
+await E(`{ const S = game.style || (game.style = {}); window.__n = S.nukes; S.nukes = 3; } 0`);
+await E(`{ document.getElementById('notes').innerHTML = ''; const [x, y] = [game.nations.find(n => n.alive && n.tiles)].map(n => [n.x || 10, n.y || 10])[0]; explode(x, y, { ai: -1, w: 'missile', nuke: true }); } 0`);
+log.push(['   style', await E(`JSON.stringify([game.style, MODE().war, alState().kr.state, LAB, document.getElementById('notes').textContent.slice(0, 300)])`)]);
+ok('the fourth nuke: a warning, not ready yet', await E(`game.style.nukes === 4 && !krReady() && /Something moved in the dark/.test(document.getElementById('notes').textContent)`));
+await E('game.style.nukes = 5; 0');
+ok('five nukes: ready, but not on Peaceful', await E(`(() => { const a = krReady(), d = game.gmode; game.gmode = 'peaceful'; const b = MODE().war ? 'war' : krReady(); game.gmode = d; return a && b === false; })()`));
+await E('game.style.nukes = window.__n || 0; 0');
 const warn = await E(`(() => { const c = [0, 0, 0, 0, 0]; scopeAt = -1e9; for (let k = 0; k < 4000; k++) { const L = krLead(); c[L <= 0 ? 0 : L < 60 ? 1 : L < 120 ? 2 : L < 180 ? 3 : 4]++; } return c; })()`);
 log.push(['   warnings with an observatory (none, <1, 1-2, 2-3, 3-5 min) of 4000', JSON.stringify(warn)]);
 ok('about 10% get no warning with an observatory', warn[0] > 250 && warn[0] < 500);

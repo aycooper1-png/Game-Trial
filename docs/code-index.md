@@ -32,7 +32,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 26 | `js/25-sound.js` | 205 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 28 | `js/27-cutscenes.js` | 1950 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
-| 29 | `js/28-aliens.js` | 965 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
+| 29 | `js/28-aliens.js` | 962 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
 | 30 | `js/29-climate.js` | 1935 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 748 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 213 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 214 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 425 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -561,22 +561,22 @@ The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm.
 **Sections**
 
 - line 6: the alien encounters (owner, 2026-12-02): the Vel'Shari come to trade, the Kraal Swarm comes to eat
-- line 29: counting what the conditions ask for
-- line 51: when they come: a chance in each 10 minutes once the conditions hold
-- line 84: the Vel'Shari
-- line 190: the panel: tap the envoy
-- line 342: the Vel'Shari's hover-porters (rented)
-- line 467: the Kraal Swarm
-- line 526: planning the fall: which world, where, and how much warning the astronomers give
-- line 645: each step
-- line 783: your troops against it
-- line 854: the Vel'Shari's legions
-- line 871: seeing it
-- line 956: saving
+- line 31: counting what the conditions ask for
+- line 50: when they come: a chance in each 10 minutes once the conditions hold
+- line 83: the Vel'Shari
+- line 189: the panel: tap the envoy
+- line 339: the Vel'Shari's hover-porters (rented)
+- line 464: the Kraal Swarm
+- line 523: planning the fall: which world, where, and how much warning the astronomers give
+- line 642: each step
+- line 780: your troops against it
+- line 851: the Vel'Shari's legions
+- line 868: seeing it
+- line 953: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/28-aliens.js`: `AL` 13 · `alState` 24 · `alTrade` 31 · `alWiped` 33 · `alHaulers` 35 · `alSettled` 37 · `alAllTech` 38 · `vsReady` 39 · `alThinWorlds` 46 · `krReady` 47 · `alRoll` 52 · `alTimer` 63 · `stepAliens` 64 · `VS` 86 · `vsTrust` 101 · `vsHere` 102 · `vsC` 104 · `vsArrive` 109 · `vsFocus` 130 · `vsLeave` 132 · `vsKept` 142 · `vsBreak` 143 · `vsStep` 145 · `vsOnProvoke` 172 · `vsOnNuke` 173 · `vsRare` 175 · `vsPrice` 180 · `vsPay` 182 · `vsCostTxt` 189 · `vsPanel` 191 · `vsDealName` 223 · `vsDealState` 224 · `vsRemote` 233 · `vsAgain` 234 · `vsAct` 235 · `vsBuy` 247 · `vsBackOut` 248 · `vsPledge` 249 · `vsSellH` 250 · `vsWhats` 251 · `vsCallHelp` 252 · `vsDeal` 254 · `vsSeal` 258 · `vsInfo` 272 · `vsSellHaulers` 281 · `updateWhats` 293 · `vsSize` 306 · `drawVelshari` 307 · `drawVsRing` 324 · `vsTap` 332 · `hovRent` 347 · `hovRecall` 351 · `hovSpare` 357 · `hovJob` 358 · `hovHome` 392 · `hovStep` 393 · `hovGo` 419 · `P_HOP` 424 · `hovArrive` 425 · `drawHover` 446 · `KRN` 477 · `KR` 489 · `krActive` 490 · `krWorldName` 491 · `krMap` 493 · `krNewMap` 503 · `krSaveMaps` 505 · `krPix` 512 · `drawKraalLayer` 519 · `krPick` 527 · `krRandomSpot` 544 · `krLead` 548 · `krPlan` 555 · `krWarn` 561 · `krLand` 566 · `krSeed` 581 · `krTake` 589 · `krClear` 615 · `krCost` 623 · `krSay` 644 · `krStep` 646 · `krSpread` 679 · `krFight` 704 · `krAmbush` 727 · `krMounds` 747 · `krLaunch` 753 · `krQueenDies` 764 · `krCollapse` 769 · `krBlast` 776 · `krAttack` 784 · `krStepAttack` 810 · `krEndAttack` 847 · `krHelp` 855 · `krHelpStep` 860 · `KRNhelp` 866 · `krHelpEnd` 867 · `krFocus` 872 · `krCount` 878 · `krBadge` 880 · `drawKraal` 891 · `krTap` 944 · `alSaveObj` 957 · `alLoadObj` 958
+`js/28-aliens.js`: `AL` 13 · `alState` 26 · `alTrade` 33 · `alWiped` 35 · `alHaulers` 37 · `alSettled` 39 · `vsReady` 40 · `krReady` 47 · `krHint` 49 · `alRoll` 51 · `alTimer` 62 · `stepAliens` 63 · `VS` 85 · `vsTrust` 100 · `vsHere` 101 · `vsC` 103 · `vsArrive` 108 · `vsFocus` 129 · `vsLeave` 131 · `vsKept` 141 · `vsBreak` 142 · `vsStep` 144 · `vsOnProvoke` 171 · `vsOnNuke` 172 · `vsRare` 174 · `vsPrice` 179 · `vsPay` 181 · `vsCostTxt` 188 · `vsPanel` 190 · `vsDealName` 222 · `vsDealState` 223 · `vsRemote` 232 · `vsAgain` 233 · `vsAct` 234 · `vsBuy` 246 · `vsBackOut` 247 · `vsPledge` 248 · `vsSellH` 249 · `vsWhats` 250 · `vsCallHelp` 251 · `vsDeal` 253 · `vsSeal` 257 · `vsInfo` 271 · `vsSellHaulers` 278 · `updateWhats` 290 · `vsSize` 303 · `drawVelshari` 304 · `drawVsRing` 321 · `vsTap` 329 · `hovRent` 344 · `hovRecall` 348 · `hovSpare` 354 · `hovJob` 355 · `hovHome` 389 · `hovStep` 390 · `hovGo` 416 · `P_HOP` 421 · `hovArrive` 422 · `drawHover` 443 · `KRN` 474 · `KR` 486 · `krActive` 487 · `krWorldName` 488 · `krMap` 490 · `krNewMap` 500 · `krSaveMaps` 502 · `krPix` 509 · `drawKraalLayer` 516 · `krPick` 524 · `krRandomSpot` 541 · `krLead` 545 · `krPlan` 552 · `krWarn` 558 · `krLand` 563 · `krSeed` 578 · `krTake` 586 · `krClear` 612 · `krCost` 620 · `krSay` 641 · `krStep` 643 · `krSpread` 676 · `krFight` 701 · `krAmbush` 724 · `krMounds` 744 · `krLaunch` 750 · `krQueenDies` 761 · `krCollapse` 766 · `krBlast` 773 · `krAttack` 781 · `krStepAttack` 807 · `krEndAttack` 844 · `krHelp` 852 · `krHelpStep` 857 · `KRNhelp` 863 · `krHelpEnd` 864 · `krFocus` 869 · `krCount` 875 · `krBadge` 877 · `drawKraal` 888 · `krTap` 941 · `alSaveObj` 954 · `alLoadObj` 955
 
 ## 30. `js/29-climate.js`
 
@@ -807,7 +807,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 171 · `SEEN_KEY` 172 · `updateIdx` 174 · `isTweak` 180 · `showUpdateLog` 193 · `updateNotice` 200
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 172 · `SEEN_KEY` 173 · `updateIdx` 175 · `isTweak` 181 · `showUpdateLog` 194 · `updateNotice` 201
 
 ## 45. `js/44-relay.js`
 

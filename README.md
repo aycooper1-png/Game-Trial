@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **1.83** (build v155)
+Current version: **1.84** (build v156)
 
 **The game's name is Ad Infinitum** (the owner, 2026-12-17); the project, its repository and these notes keep the name
 Game Trial.
@@ -63,9 +63,12 @@ stand. It was checked against the code on 2026-12-22.
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-22, 1.83 / build v155)**
+**Where things stand (2026-12-23, 1.84 / build v156)**
 
-- **Aliens refined (2026-12-23, design pages only):** every technology and ability, new ones to win, and draft encounters: `aliens.html`, `techs.html`; decisions: "The aliens refined…". Next: the owner picks which to build.
+- **1.84** The Vel'Shari and the Kraal come far more easily (owner): the traders after 12 trades and some friends, the swarm after 5 nuclear weapons.
+- **Aliens refined (2026-12-23, design pages only):** every technology and ability, new ones to win, and a draft encounter for each people, now in the
+  owner's order of likelihood with odds, three a game at most: `aliens.html`, `techs.html`; decisions: "The aliens refined…", "Who comes first…". Next: build
+  them one by one (Stoneborn is next on the list).
 - **1.83** Smooth borders (scraps, spikes and holes tidied, fronts that fill their notches first), a 10-minute truce after every
   peace, real wars of at least 3 minutes, no news of grey nations' wars, no rival bloc before 2 hours, about half the
   council's peace votes pass; science and diplomacy are goals you choose, conquest is the complete victory.
@@ -578,14 +581,13 @@ Each world has its own climate, worked out as real climate is: from how it spins
 ## Alien encounters: the Vel'Shari and the Kraal Swarm
 Two of the alien designs below now turn up in the game, rarely, and only when your game has gone a certain way. Once the
 conditions hold, there is a small chance in every 10 minutes of play, rising, so that it happens within the hour.
-- **The Vel'Shari** (star merchants) come when you have **every technology**, colonies on **the Moon and Aries**, at
-  least **two computer nations still trading with you** lately, and **20 trades** behind you. A scene shows their ring
+- **The Vel'Shari** (star merchants) come when you are a good trading neighbour (1.84): you have **Radio**, **12 trades** behind you, at least
+  **two computer nations still trading with you** lately, and **an ally or two nations who like you** (opinion 25 or more). A scene shows their ring
   appearing out of nowhere over your world; one of them is beamed down into your main territory, with a **"!"** over his
   head. Tap him to trade: three **rare goods very cheaply** (beamed straight down), and **deals sealed over a contract
   crystal**: rent **hover-porters** (no roads, ports or pads; they fly between worlds, a small rocket's load each),
   **star charts** (your telescope sees everything), a **timber pact**, a **brokered peace**, and once, **information**
-  (a warning, and then either a payment for promising never to use nuclear weapons, or an offer to buy some of your
-  haulers). **Break a deal (back out, miss a delivery, break the promise) and they leave for good.** Haggling works, but
+  (a warning, and then a payment for promising never to use nuclear weapons; with 200 haulers or more they also offer to buy some). **Break a deal (back out, miss a delivery, break the promise) and they leave for good.** Haggling works, but
   they remember. Keep your word long enough and they offer the **🌈 Shiny Whatchamacallit** (up to 10, very expensive;
   tap it in the corner of the top bar), and, if the Kraal are loose, **their legions** (very expensive, and very likely
   to win).
@@ -600,8 +602,8 @@ conditions hold, there is a small chance in every 10 minutes of play, rising, so
   - **Colonial Charter** costs 500 gold. With Bubble Habitats, pick open ground on another world.
     Send 40 settlers (leave at least 20), 80 iron, 80 stone, 40 wood and 120 food in ten seconds.
     These flights need no port, pad or rocket. The Sail-sled only carries local traffic in the designs.
-- **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **wiped out two nations**, settled **the Moon
-  and Aries**, **fired two nuclear weapons** and kept **666 haulers**. Your astronomers may see the hive-asteroid coming
+- **The Kraal Swarm** comes (once a game, never on Peaceful) after you have **fired five nuclear weapons** (1.84), nothing else. After the
+  fourth, your astronomers tell you that something moved in the dark: the only hint. Your astronomers may see the hive-asteroid coming
   ("Astronomers detect a meteor heading in the direction of …"), the better your telescope the more warning; it falls
   more often on worlds with thin or no air, anywhere on that world's land, and the scene shows exactly where. Then the swarm spreads, faster the more it holds, eating everything on the
   land it takes (yours and the nations'): it bridges water with its own bodies, eats walls with acid and tunnels under

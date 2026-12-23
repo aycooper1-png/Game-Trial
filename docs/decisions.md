@@ -1188,6 +1188,7 @@ see "Choosing research" below; the design page keeps every technology and took t
   ground ladder doesn't (watching what moves in the solar system; maps of far worlds' surfaces; alien signals and early
   warning).
 
+- **(The conditions below were replaced in 1.84, owner 2026-12-23: see "Who comes first" at the end of this file.)**
 - **Alien encounters: the Vel'Shari and the Kraal Swarm (owner, 2026-12-02; being built).** The rule "no aliens in the
   solar system" holds **under normal circumstances**; these are **temporary encounters triggered only in specific
   scenarios**. *Vel'Shari* conditions (all): **every technology researched** (creative mode counts); **landed on at least
@@ -2678,6 +2679,7 @@ The owner sent notes on every alien people, answered 9 questions, and asked: "up
 and keep it in mind for the next updates for aliens", then "draft a series of different encounter criteria for how they could appear in the current game".
 **Nothing of this is in the game yet.** Everything written is on `techs.html` (data in `techs/refined.js`, `techs/data.js`) and `aliens.html` (`aliens-encounters.js`).
 **The owner's decisions:**
+- *(The number a game changed the same day: three at most, see "Who comes first" below.)*
 - **Encounters:** all peoples may appear, faraway ones as signals, avatars or visitors, **"for now, once the larger updates that open up the world are in, a lot of these events
   will disappear"**. **One or two a game**, so each feels special. The list of alien technology humans can get stays as it was; the AI decides the rest.
 - **Vel'Shari:** contact crystals help make deals with other aliens, needed only for a few intelligent ones that can't communicate with humans. **Spinning habitats** orbit a planet; "not actually
@@ -2698,3 +2700,19 @@ and keep it in mind for the next updates for aliens", then "draft a series of di
 **The AI's choices** (all open): every other number and rule in those files; the names Light-reflector Sail, The Long Throw, Gravity Vault, Tide-lock, Spore house, Blueing forge; the seven gifts (Universal Grammar, Foresight Engine, Cold Computing, Perfect
 Routes, the Living Library, the Weather Loom, the Long Sleep); which peoples need a contact crystal (Lumen, Thalassi, Choir); no hostile or monster encounter on Peaceful (asked, not answered: kept as the Kraal are now); all the encounters' conditions.
 **When building an alien:** read its card on both pages, ask about the numbers, and mark it built there.
+
+## 1.84 · Who comes first: the order of the aliens (2026-12-23)
+The owner gave "a general order of probability in which the aliens should appear" and: **"In this instance alone, I will give you complete authority, accept or discard my ideas as you see fit in
+order to properly gauge how and how often each creature should appear"** (this request only: balance changes otherwise still need a yes). **"The maximum amount of aliens per game should be three for now."**
+**The owner's order and ideas** (top = most likely): 1 Vel'Shari and Kraal ("lower the threshold ... by a decent amount"; Kraal "when you use a nuke 5+ times", Vel'Shari "when you reach a certain point in
+trade/diplomacy"); 2 Stoneborn (a very large amount of rare resources); 3 Bloom (a chance on another planet at a level of terraforming); 4 Skaari (very war-like); 5 Mycelari (a number of long flights returning to
+Earth or another somewhat populated planet); 6 Lumen (peaceful, storms, good atmosphere, a few more); 7 Remnant and 8 Choir ("figure this one out"); 9 Arbiters (max tech and clear winner in every category, or every other
+player defeated); 10 Thalassi (low chance on a planet with liquid water, even under ice); the rest: the AI decides.
+**In the game (1.84):**
+- **Kraal:** 5 nuclear weapons fired by you, nothing else; never on Peaceful. *AI:* a notice after the fourth. The haulers no longer count; the Vel'Shari's information is always the nuclear warning, and their offer to buy haulers appears from 200.
+- **Vel'Shari** *(AI's numbers)*: Radio, 12 trades, 2 nations that traded in the last 10 minutes, and an ally or two nations at opinion 25+. No colony and no full tech tree any more.
+- The hour stays: 10, 15, 25, 40, 60, 100% in each 10 minutes. A game that already fired 5 nukes can now be visited. The limit of three needs no code while only two exist: **add it with the third encounter.**
+**On the design pages only** (`aliens-encounters.js`: `ENC_RULES`, `ENC_ORDER`, `ENC`), all *AI's* within the owner's order: the shares and odds; Stoneborn 25,000 uranium, cobalt and silicon gathered; Bloom thrown once each at 30, 50 and 70%; Skaari any
+two of 3 wars won, 2 nations conquered, 5 wars declared, 5,000 soldiers beaten; Mycelari 40 returns, worlds of 200+ people; Lumen no nuke ever, 30 minutes without a war of your making, 5 thunderstorms, Aries from 85%, at most 6 coal or oil plants;
+Remnant when the C.A.I.S. and machines do the work for 20 minutes; Choir when more than half the power is sunlight; Arbiters as a last hearing on how you won; Thalassi found under Aries' ice by a drill (the home-sea arrival is dropped);
+Archive, Void Leviathans and Gravemaw last (5, 4 and 3%). The shares are estimates, not measured. The Arbiters come last by nature, so they take the third place only if it is free.

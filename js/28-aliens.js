@@ -14,8 +14,10 @@ const AL = {
   check: 5,                                         // seconds between looks at the conditions
   window: 600,                                      // owner: a random moment within each 10 minutes of play
   odds: [0.1, 0.15, 0.25, 0.4, 0.6, 1],             // the chance in each window, rising (AI's); the sixth is certain (owner: within an hour)
-  vsTrades: 20, vsRecent: 600, vsNations: 2,        // "trade a lot" and "actively trading" (AI's readings)
-  krWiped: 2, krNukes: 2, krHaulers: 666, krBodies: 2,    // owner's numbers (haulers 2,000 → 666, owner 2026-12-14)
+  // the Vel'Shari (1.84, owner 2026-12-23: "when you reach a certain point in trade/diplomacy", the threshold lowered; the numbers are the AI's):
+  // Radio (they hear you), 12 trades, 2 nations trading with you in the last 10 minutes, and an ally or two friends (opinion 25+)
+  vsTech: 'radio', vsTrades: 12, vsRecent: 600, vsNations: 2, vsFriend: 25,
+  krNukes: 5,                                       // the Kraal (1.84, owner: "fulfilled when you use a nuke 5+ times"; before: 2 nations wiped out, 2 worlds, 2 nukes, 666 haulers)
   // the Kraal's warning by telescope level (owner: with an observatory 10% none, 25% 30 s–1 min, 30% 1–2 min, 30% up to
   // 3 min, 15% up to 5 min (those add up to 110: used in proportion); each level lower is worse: AI's)
   warn: [[80, 18, 2, 0, 0], [65, 24, 9, 2, 0], [50, 28, 15, 6, 1], [35, 30, 22, 10, 3], [20, 30, 28, 16, 6], [10, 25, 30, 30, 15]],
@@ -35,19 +37,16 @@ function alWiped(n) { if (n && n.lastBy === 'P') alState().wiped++; }
 function alHaulers() { let t = 0; for (const P of WORLDS) { const L = P.id === WORLD ? game.cars : worldData[P.id] ? worldData[P.id].g.cars : []; t += L.length; } return t; }
 // your territories on world w (any settlement standing)
 const alSettled = w => worldGenerated(w) && worldTerritories(w).length > 0;
-const alAllTech = () => CFG.techs.every(t => game.research.done.has(t.id));
 function vsReady() {
   const A = alState();
-  if (!alAllTech() || !alSettled(1) || !alSettled(2) || A.trades < AL.vsTrades) return false;
-  const active = game.nations.filter(n => n.alive && n.tiles && !n.human && n.tradeP != null && game.time - n.tradeP < AL.vsRecent).length;
-  return active >= AL.vsNations;
+  if (!game.research.done.has(AL.vsTech) || A.trades < AL.vsTrades) return false;
+  const L = game.nations.filter(n => n.alive && n.tiles && !n.human);
+  if (L.filter(n => n.tradeP != null && game.time - n.tradeP < AL.vsRecent).length < AL.vsNations) return false;
+  return L.some(n => allied('P', n.id)) || L.filter(n => getOp('P', n.id) >= AL.vsFriend).length >= 2;
 }
-// worlds with very weak or no air that you have settled: the Moon (no air) and Aries (thin air) until terraformed
-const alThinWorlds = () => WORLDS.filter(P => P.id && alSettled(P.id)).length;
-function krReady() {
-  const A = alState();
-  return MODE().war && A.wiped >= AL.krWiped && alThinWorlds() >= AL.krBodies && ((game.style || {}).nukes || 0) >= AL.krNukes && alHaulers() >= AL.krHaulers;
-}
+function krReady() { return MODE().war && ((game.style || {}).nukes || 0) >= AL.krNukes; }
+// one nuke short of it, a word of warning (1.84, the AI's: so that nobody calls them down without a hint)
+function krHint() { if (LAB || !MODE().war || alState().kr.state !== 'none' || ((game.style || {}).nukes || 0) !== AL.krNukes - 1) return; notify('🔭 Astronomers', 'Something moved in the dark beyond the last planet, just after the flash. It has never done that before.', null, null, null, true); }
 // ---------- when they come: a chance in each 10 minutes once the conditions hold ----------
 function alRoll(E, ready) {
   if (E.state !== 'none' || E.at != null) return false;
@@ -209,10 +208,10 @@ function vsPanel() {
   if (!busy('timber')) h += deal('timber', 'Timber pact', `Their rings have no forests. Deliver ${VS.timber.wood} wood every ${VS.timber.every / 60} minutes, ${VS.timber.times} times; they pay ${VS.timber.pay}× the market price each time. Miss one and the deal is broken.`, null);
   const foes = game.nations.filter(n => n.alive && n.tiles && n.hostile);
   if (foes.length && !busy('peace')) h += row('Brokered peace', `They make a nation at war with you sign peace. You must leave it alone for ${VS.peace.keep / 60} minutes.<br><small>Price: ${fmtNum(VS.peace.gold)} gold</small>`, foes.slice(0, 4).map(n => b(`peace:${n.id}`, `With ${n.short}`)).join(''));
-  const K = A.kr, nukes = (game.style || {}).nukes || 0, many = alHaulers() >= AL.krHaulers;
-  if (!V.info && K.state === 'none' && (nukes < AL.krNukes || many)) h += deal('info', 'Information', 'Something they know about this part of space, and think you should too. Sold only once.', { gold: VS.info.gold });
+  const K = A.kr, nukes = (game.style || {}).nukes || 0;
+  if (!V.info && K.state === 'none' && nukes < AL.krNukes) h += deal('info', 'Information', 'Something they know about this part of space, and think you should too. Sold only once.', { gold: VS.info.gold });
   if (V.info && V.follow === 'nukes' && !busy('pledge') && !V.pledged) h += row('A promise', `They will pay you to agree never to fire a nuclear weapon. Firing one breaks the deal.<br><small>They pay: ${fmtNum(VS.pledge.gold)} gold</small>`, b('pledge', 'Promise'));
-  if (V.info && V.follow === 'haulers') h += row('Sell them haulers', `They'll take some of your haulers off your hands, ${VS.buyHaul.each} gold each (empty ones first).`, [100, 500, 1000].map(n => b(`sellh:${n}`, `Sell ${n}`)).join(''));
+  if (V.info && (V.follow === 'haulers' || alHaulers() >= 200)) h += row('Sell them haulers', `They'll take some of your haulers off your hands, ${VS.buyHaul.each} gold each (empty ones first).`, [100, 500, 1000].map(n => b(`sellh:${n}`, `Sell ${n}`)).join(''));
   if (L >= 4 && !V.haggled && V.whats < VS.whats.max) h += row('🌈 Shiny Whatchamacallit', `A rainbow crystal. They won't say what it is. ${V.whats}/${VS.whats.max} bought.`, b('whats:gold', `${fmtNum(VS.whats.gold)} gold`) + b('whats:wood', `${fmtNum(VS.whats.wood)} wood`));
   else if (V.kept && !V.haggled && V.whats < VS.whats.max) h += `<div class="vs-hint">Keep your word and they may show you something special (trust ★★★★).</div>`;
   if (L >= 4 && krActive() && !V.help) h += row('⚔ Their help against the Kraal', `Their legions sweep in. With their technology the tide will very likely turn.<br><small>Price: ${vsCostTxt({ gold: VS.help.gold, iron: VS.help.iron, chips: VS.help.chips })}</small>`, b('help', 'Call them in', false, 'danger'));
@@ -268,13 +267,11 @@ function vsSeal(kind, haggle, nid) {
     vsAgain();
   }
 }
-// the information they sell once: about the Kraal, worded for how you play
+// the information they sell once, about the Kraal: the light of nuclear weapons calls them
 function vsInfo() {
-  const V = alState().vs, many = alHaulers() >= AL.krHaulers;
-  V.follow = many ? 'haulers' : 'nukes';
-  const txt = many
-    ? `"Your little haulers. So many, always moving, always warm, always carrying food... You would not be the first to fill a world with them. Out in the dark, some things count heartbeats the way you count gold. We would not keep quite so many, if we were you."`
-    : `"You have learned to split the atom. Others have, too. Some of them learned what the light of those weapons calls down out of the dark: it is seen a very long way off, and not everything that sees it is curious. Whatever you do, do not use them. We have seen worlds where that light was the last thing anyone chose to make."`;
+  const V = alState().vs;
+  V.follow = 'nukes';
+  const txt = `"You have learned to split the atom. Others have, too. Some of them learned what the light of those weapons calls down out of the dark: it is seen a very long way off, and not everything that sees it is curious. Whatever you do, do not use them. We have seen worlds where that light was the last thing anyone chose to make."`;
   if (!vsRemote()) showModal(`<div class="md-title">👽 What they know</div><div class="md-body vs-info">${txt}</div>`, [{ label: 'Go on…', cls: 'go', act: vsPanel }]);
 }
 // they take haulers off your hands: empty, standing ones first, never a territory's last
@@ -342,7 +339,7 @@ function vsTap(sx, sy) {
 // ---------- the Vel'Shari's hover-porters (rented) ----------
 // They hover: no roads, ports or pads; they fly straight, and between worlds. Each carries a small rocket's load.
 // Jobs: a building site's goods still in its settlement, else whatever one of your territories is shortest of that another
-// (on any world) can spare. A list of their own (not your haulers: they don't count towards the Kraal's 666).
+// (on any world) can spare. A list of their own (not your haulers).
 // =====================================================================================================
 function hovRent(n) {
   const A = alState(), V = A.vs, L = A.hov || (A.hov = []);

@@ -63,4 +63,4 @@ The galaxy preview's About panel also lists questions; the owner answered them o
 - **Peaceful:** should monsters and hostile aliens stay away, as the Kraal do? *Suggestion, and how the drafts are written: yes.*
 - **The Gravity Vault:** can one be captured? The owner called it tentative.
 - **Fungal medicine** (the Spore house with three brews): the owner wants to look at it.
-- **Which encounter to build first?**
+- **Which encounter to build first?** *Suggestion: Stoneborn, next in the owner's order (2026-12-23), together with the limit of three a game.*

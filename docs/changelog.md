@@ -4,6 +4,12 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 1.84 · Company is coming (v156, 2026-12-23)
+
+- **The Vel'Shari** come far earlier: Radio, 12 trades, two nations trading with you and an ally or two friends are enough. No colonies or full tech tree needed.
+- **The Kraal Swarm** comes once you have fired five nuclear weapons, whatever else you did. After the fourth, your astronomers notice something. Never on Peaceful.
+- **Alien pages:** who is most likely to come, in order, with what calls them; three a game at most.
+
 ## 1.83 · Smooth borders and real wars (v155, 2026-12-22)
 
 - **Smooth borders.** Little scraps of land wedged between nations, single stray tiles, thin spikes and holes go to the neighbour they

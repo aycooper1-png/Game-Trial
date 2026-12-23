@@ -312,6 +312,11 @@ needs WebRTC. No adversarial or long late-game mobile load test. Optional Co-op 
 
 Confirm the title-to-intro switch on physical iOS Safari, including a difficulty change that reloads the page.
 
+## 1.84 · The aliens' conditions (2026-12-23)
+
+Not known: how often each comes in real games (the shares on `aliens.html` are estimates), and whether a Kraal landing on the home world, now possible before any colony,
+is too hard for a small realm. The limit of three encounters must be built with the third one.
+
 ## 1.83 · Smooth borders (2026-12-22)
 
 Not seen on a real iPhone, nor in a long game with two real devices (the host tidies the land, the guests receive it as any other change).

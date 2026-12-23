@@ -875,7 +875,7 @@ function explode(x, y, m) {
   if (m.ai < 0 && (m.w === 'missile' || m.nuke)) styleAdd(m.nuke ? 'nukes' : 'missiles', 1);   // yours
   if (m.ai < 0 && m.nuke) councilNuked();           // (1.82) the World Council's ban, if there is one
   if (m.ai < 0 && hb) styleAdd('hnukes', 1);        // (1.68, owner) a hydrogen bomb weighs as 3 nukes on how you play (one for the aliens)
-  if (m.ai < 0 && m.nuke) vsOnNuke();               // a promise to the Vel'Shari broken
+  if (m.ai < 0 && m.nuke) { vsOnNuke(); krHint(); }   // a promise to the Vel'Shari broken; the fourth is a warning (js/28)
   krBlast(x, y, R, !!m.nuke);                       // the swarm under it burns
   if (m.nuke) nukeFallout(x, y, R, m);
   const foe = m.ai >= 0 ? game.nations[m.ai] : null;
