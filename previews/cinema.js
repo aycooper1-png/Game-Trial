@@ -4,7 +4,8 @@ function cinema(id,names,lengths,direct,where) {
   let ready=false, failed=false;
   const frames=names.split(' ').map(name=>{
     const frame=new Image();
-    frame.src='previews/'+id+'/'+name+(['bell','subject'].includes(name)?'.webp':'.jpg');
+    if(id!=='lev'||(name!=='them'&&name!=='strike')) frame.src='previews/'+id+'/'+name+(['bell','subject'].includes(name)?'.webp':'.jpg');
+    if(id==='lev' && (name==='them'||name==='strike')) frame.src='aliens/pics/lev_'+name+'.jpg';
     return frame;
   });
   Promise.all(frames.map(f=>f.decode?f.decode():new Promise((resolve,reject)=>{
