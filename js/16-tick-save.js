@@ -148,7 +148,10 @@ function tick(dt, global = true) {
     // the computer cuts what everything else uses; the AI draws its share of the spare power; batteries soak up the rest
     const fx = c.fx || compFx(c), ai = aiOfDomain(c);
     const base = (Math.max(0, P.need - (c.stopMW || 0)) + (c.trainMW || 0) + (c.carMW || 0)) * (1 - fx.power) + P.compMW;
-    c.aiMW = ai ? aiState(ai).energy * Math.max(0, ((c.mw && c.mw.max) || 0) - base) : 0;
+    c.aiMW = 0;
+    if (ai) c.aiMW = aiPowerDraw(c, aiState(ai).energy, P.solar * B.solar.gen + beamed, base, [
+      [P.reactors * B.reactor.gen, P.reactors * F.reactor, c.res.uranium], [P.oilplants * B.oilplant.gen, P.oilplants * F.oilplant, c.res.oil],
+      [P.burners * B.burner.gen, P.burners * CFG.power.burnerWood, c.res.wood]]);   // (1.86) only from plants that have fuel
     const batCap = (c.res.batteries || 0) * BATTERY.store, batRate = (c.res.batteries || 0) * BATTERY.rate;
     c.charge = Math.min(c.charge || 0, batCap);
     const charging = batCap - c.charge > 0.5 ? Math.min(batRate, (batCap - c.charge) / Math.max(dt, 1e-3)) : 0;

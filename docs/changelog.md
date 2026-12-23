@@ -6,6 +6,13 @@ here are described in the README's topic sections and, for whoever works on the 
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
+## 1.86 (2026-12-23): the in-game AI reworked
+- **Jobs:** mines and wells are their own job (with mining rigs later); hauler buying waits longer the more haulers there are; redundant roads go, not quiet ones; the research director can have a focus; diplomacy has its own switches (treaties, gifts, pacts, calls for help, surrender).
+- **Permissions tab:** rare materials, selling rare goods, reactors, solar panels, storage, rocket fuel, and by world water, pads and terraformers; or full control.
+- **War:** seven strategies, one of which switches by itself; only its own territory's troops; it attacks only when likely to win and breaks off losing fights. Seek peace, with what it may ask for.
+- **Fixed:** it drew power from plants with no fuel; its allowance grew without end; it never asked for peace; it kept announcing demands that were refused; troops jumped to the front; jobs paused for want of compute could not be unticked; clean-up of idle mines rarely ran.
+- **Moods:** at 100% of the power it keeps it, and sometimes it sulks.
+
 ## 1.85 · 2026-12-23 · Trackside train upgrades
 
 A porter brings parts to a stranded train when you order an upgrade. A countdown marks the 15-second line closure. The fuel warning now names the departure territory on return trips too.

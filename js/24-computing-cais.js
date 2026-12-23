@@ -153,92 +153,192 @@ function chipCard(b, C, lines, btns) {
 // =====================================================================================================
 // ---------- C.A.I.S.: the AI a central computer becomes. It runs parts of its domain for you ----------
 // Its "compute" comes from its data centers and the share of the domain's spare power you give it. More compute
-// unlocks more commands, and lets it act on big moves by itself (with less, it asks you first).
-// It only ever spends from what you allot it: a share of the stock there now, and the same share of what's made later.
+// unlocks more jobs, and lets it act on big moves by itself (with less, it asks you first).
+// It only ever spends from what you allot it (aiLedger), and rare materials only with your permission (AIPERM).
+// War, warnings, peace, diplomacy and its sulks: js/58-cais-command.js.
 // =====================================================================================================
 const AICMD = {
-  build:    { name: 'Building strategy', need: 3, desc: 'Builds what the domain lacks: farms when food runs short, power when the grid is short, collectors on deposits nobody works.' },
-  grid:     { name: 'Grid manager', need: 5, desc: 'Crafts batteries to steady the grid, and keeps them charged.' },
-  trade:    { name: 'Trade manager', need: 6, desc: 'Sells what overflows and buys what runs short, at the market or with friendly nations.' },
-  logistics:{ name: 'Logistics', need: 7, desc: 'Buys haulers when goods pile up waiting for one.' },
-  roads:    { name: 'Road restructuring', need: 8, desc: 'Weighs every road against every building that needs hauling, and relays a road when a new shape serves them better overall: swinging past buildings where it costs little, straight where it would not. It may stretch a road 20% beyond its first length, up to 50% with more compute (data centers and power). It looks again as you build.' },
-  warning:  { name: 'Early warning', need: 9, desc: 'Spots incoming attacks early and moves troops to the fortress that will be hit.' },
-  gambit:   { name: "Hadrian's Gambit", need: 10, desc: 'Rings the domain with fortresses and walls along its edges, and upgrades them over time.' },
-  research: { name: 'Research director', need: 12, desc: 'Steers the scientists: research in this domain up to 30% faster (more with more compute).' },
-  war:      { name: 'War command', need: 10, desc: 'Takes command of the troops you allot it when you are at war, with the strategy you pick.' },
-  diplo:    { name: 'Diplomacy', need: 20, desc: 'Keeps treaties renewed, seeks peace when a war goes badly, and demands surrender from a beaten enemy.' },
+  build:    { name: 'Building strategy', need: 3, desc: 'Builds what the territory lacks: farms when food runs short, power when the grid is short, granaries before winter, woodcutters in unworked forests. More kinds of building are in Permissions.' },
+  mines:    { name: 'Mines and wells', need: 4, desc: 'Mines for stone, iron, gold, uranium and cobalt, silicon refineries and oil derricks on deposits nobody works. From compute 14, with power to spare, it upgrades them to mining rigs.' },
+  grid:     { name: 'Grid manager', need: 5, desc: 'Crafts batteries, about one for every 10 MW you use, to steady the grid. Batteries take cobalt and silicon, so it needs permission for rare materials.' },
+  trade:    { name: 'Trade manager', need: 6, desc: 'Sells what overflows and buys what runs short. The harder something is to get in this territory, the longer it holds on to it.' },
+  logistics:{ name: 'Hauler buying', need: 7, desc: 'Buys a hauler when goods pile up waiting for one. The more haulers there are, the more must be waiting before it buys another.' },
+  roads:    { name: 'Road restructuring', need: 8, desc: 'Relays a road when a new shape serves your buildings better overall. It may stretch a road 20% beyond its first length, up to 50% with more compute. With at least 75% of the spare power it also removes redundant roads: those with another way round that is just as good.' },
+  warning:  { name: 'Early warning', need: 9, desc: 'Spots invasions as they set out, tells you if your defences should hold, and marches spare troops to the fortress in their way. It also warns of neighbours preparing to attack.' },
+  gambit:   { name: "Hadrian's Gambit", need: 10, desc: 'Rings the territory with fortresses and walls along the borders facing other nations, and upgrades them over time.' },
+  research: { name: 'Research director', need: 12, desc: 'Organises the scientists of this territory: research 19% faster, rising with compute to 60%. When research picks itself, it also chooses by the focus below.' },
+  war:      { name: 'War command', need: 10, desc: 'Commands the troops you allot it in this territory while you are at war, with the strategy you pick. It never borrows troops from your other territories, and never starts a war.' },
+  peace:    { name: 'Seek peace', need: 14, desc: 'Weighs land lost, the strength of both armies, hunger, tired people, other wars and how long this one has lasted. It only asks when they are likely to say yes.' },
+  diplo:    { name: 'Diplomacy', need: 20, desc: 'Looks after your relations with the other nations. Choose below what it may do.' },
 };
-const STRATS = {
-  defensive: { name: 'Defensive', need: 10, desc: 'Holds your borders: reinforces the threatened front and wears down every attack.' },
-  guerrilla: { name: 'Guerrilla', need: 16, desc: 'Ambushes attackers and pulls back before they can hit hard: best against bigger armies.' },
-  pillage:   { name: 'Pillage', need: 22, desc: "Rushes into enemy land, takes a town and its stores, and pulls back to your border when their troops come." },
-  conquest:  { name: 'Conquest', need: 28, desc: 'Takes the fight to them: strikes their weakest towns again and again.' },
-};
+const WAR_JOBS = ['war', 'peace'];                 // the jobs on the Military tab
 const ACT_ALONE = 25;                              // compute at which it acts on big moves without asking
+// what it may do beyond the basics: each needs your permission, and which ones are offered depends on the world (owner, 2026-12-23)
+const AI_RARE = ['silicon', 'cobalt', 'chips', 'batteries', 'rfuel'];   // (owner: basic goods, uranium and oil are free to use; the rarer ones only when authorised)
+const AIPERM = {
+  full:    { name: 'Full control', desc: 'Everything on this page at once. It still spends only its share.', on: () => true },
+  rare:    { name: 'Use rare materials', desc: 'Silicon, cobalt, chips, batteries and rocket fuel, for anything it builds or crafts.', on: () => true },
+  sell:    { name: 'Sell rare goods', desc: 'Lets it sell goods this territory cannot easily replace. Without it, it keeps them.', on: () => true },
+  reactor: { name: 'Nuclear reactors', desc: 'When power is short and there is uranium.', on: () => true },
+  solar:   { name: 'Solar panels', desc: 'When power is short, silicon included.', on: () => true },
+  storage: { name: 'Storage buildings', desc: 'When a store stays full while more is still being made.', on: () => true },
+  water:   { name: 'Water supply', desc: 'Ice melters on the polar ice and water recyclers, before the tanks run dry.', on: () => !worldWet(WORLD) },
+  fuel:    { name: 'Rocket fuel', desc: 'Ice drills on the polar ice, when this territory has a launch pad and little fuel.', on: () => true },
+  pads:    { name: 'Launch and landing pads', desc: 'One of each, so rockets can come and go.', on: () => WORLD > 0 },
+  terra:   { name: 'Terraformers', desc: 'One at a time on barren land, with 20 MW to spare.', on: () => WORLD === 2 },
+};
+const aiMay = (A, k) => !!(A.perm && (A.perm.full || A.perm[k]));
+const aiMayUse = (A, cost) => aiMay(A, 'rare') || !AI_RARE.some(r => cost[r] > 0);
+// the finer choices: what they start as, and what they can be
+const AIOPT = {
+  spurs: false, treaties: true, gifts: false, pacts: false, friends: false, surrender: true,
+  retreat: true, pay: false, caution: [1, 0, 2], want: ['more', 'peace', 'all'], focus: ['balanced', 'food', 'war', 'science'],
+};
+const aiOpt = (A, k) => { const d = AIOPT[k], v = A.opt && A.opt[k]; return v == null ? (Array.isArray(d) ? d[0] : d) : v; };
 const aiOfDomain = C => { const b = compOf(C); return b && (b.lvl || 0) >= 3 ? b : null; };
-function aiState(b) { return b.ai || (b.ai = { energy: 0.25, pct: 0.25, troops: 0.25, strat: 'defensive', cmds: {}, ledger: null, log: [] }); }
-// compute: data centers are its brain, power its blood
+function aiState(b) {
+  const A = b.ai || (b.ai = { v: 2, energy: 0.25, pct: 0.25, troops: 0.25, strat: 'defensive', cmds: {}, perm: {}, opt: {}, ledger: null, log: [] });
+  if (!A.v) {                                      // an AI from before 1.86: mining was part of the building job
+    A.v = 2; A.perm = A.perm || {}; A.opt = A.opt || {}; A.cmds = A.cmds || {};
+    if (A.cmds.build) A.cmds.mines = true;
+    if (A.spurs) A.opt.spurs = true;
+    delete A.spurs;
+  }
+  return A;
+}
+// compute: data centers are its brain, power its blood (and a present cheers it up a little)
 function aiCompute(C) {
   const b = aiOfDomain(C);
   if (!b) return 0;
-  return Math.round((dcCount(C) * 2 + Math.sqrt(Math.max(0, C.aiMW || 0)) * 1.6) * 10) / 10;
+  return Math.round((dcCount(C) * 2 + Math.sqrt(Math.max(0, C.aiMW || 0)) * 1.6) * (b.ai && b.ai.happy > game.time ? 1.1 : 1) * 10) / 10;
 }
 const aiCan = (C, need) => aiCompute(C) >= need;
-// its allowance: a share of the stock when you set it, plus the same share of everything made since
+// the power the AI may draw: only what plants with fuel can really make. It leaves the last few minutes of fuel and a
+// tenth of the spare power alone, unless you give it everything: then it takes all there is.
+const AI_POWER = { fuelSecs: 180, allSecs: 20, margin: 0.9 };   // (AI's numbers)
+function aiPowerDraw(c, share, free, base, plants) {
+  const all = share >= 0.999, secs = all ? AI_POWER.allSecs : AI_POWER.fuelSecs;
+  let live = free;
+  for (const [max, use, stock] of plants) if (max > 0) live += max * clamp(use > 0 ? Math.max(0, stock) / (use * secs) : 1, 0, 1);
+  c.liveMW = live;
+  return share * Math.max(0, live * (all ? 1 : AI_POWER.margin) - base);
+}
+// is this job switched on, with the compute for it? Once running it keeps going down to one point under its need, so a
+// flickering grid doesn't switch it on and off; it starts again by itself when the compute is back.
+function aiJobOn(b, C, k) {
+  const A = b && b.ai;
+  if (!A || !A.cmds || !A.cmds[k]) return false;
+  return aiCompute(C) >= AICMD[k].need - (A.run && A.run[k] ? 1 : 0);
+}
+// what this territory normally makes of each good, a second. Collectors stop when a store is full, so what is made right
+// now says nothing then: the last figure is kept while the store is full, and otherwise fades over some minutes.
+function aiMakes(b, C, r) { const M = aiState(b).makes; return Math.max(C.prod[r] || 0, (M && M[r]) || 0); }
+function aiRemember(b, C) {
+  const A = aiState(b), M = A.makes || (A.makes = {});
+  for (const r of RESOURCES) {
+    const was = M[r] || 0, now = C.prod[r] || 0, full = C.store && C.store[r] && (C.res[r] || 0) >= C.store[r] - 1;
+    M[r] = Math.max(now, full ? was : was * 0.985);
+    if (M[r] < 0.001) delete M[r];
+  }
+}
+// jobs that stop or start again for want of compute: written in its log, and told once in a while
+function aiWatchJobs(b, C) {
+  const A = aiState(b), run = A.run || (A.run = {}), off = [];
+  for (const k in AICMD) {
+    const on = aiJobOn(b, C, k);
+    if (run[k] && !on && A.cmds[k]) { off.push(AICMD[k].name); A.halt = (A.halt || []).filter(x => x !== k).concat(k); }
+    if (on && A.halt && A.halt.includes(k)) { A.halt = A.halt.filter(x => x !== k); aiNote(b, `back to work: ${AICMD[k].name}`); }
+    if (!A.cmds[k] && A.halt) A.halt = A.halt.filter(x => x !== k);
+    run[k] = on;
+  }
+  if (!off.length) return;
+  aiNote(b, `paused for want of compute: ${off.join(', ')}`);
+  if (game.time < (A.haltTold || 0)) return;
+  A.haltTold = game.time + 300;
+  notify(`🤖 ${C.short}'s AI is short of compute`, `Paused: ${off.join(', ')}. It starts again by itself when it has more power or data centers.`);
+}
+// its allowance: your share of what's in the stores right now, never more. What it spends comes off it; it grows again
+// with your share of what's made.
 function aiLedger(b, C) {
-  const A = aiState(b);
-  if (!A.ledger || A.ledgerPct !== A.pct) { A.ledger = {}; for (const r of RESOURCES) A.ledger[r] = Math.max(0, C.res[r]) * A.pct; A.ledgerPct = A.pct; }
+  const A = aiState(b), p = A.pct;
+  if (!A.ledger) { A.ledger = {}; for (const r of RESOURCES) A.ledger[r] = Math.max(0, C.res[r]) * p; }
+  else if (A.ledgerPct !== p) for (const r of RESOURCES) A.ledger[r] = (A.ledger[r] || 0) + Math.max(0, C.res[r]) * (p - (A.ledgerPct || 0));
+  A.ledgerPct = p;
+  for (const r of RESOURCES) A.ledger[r] = p >= 0.999 ? Math.max(0, C.res[r]) : clamp(A.ledger[r] || 0, 0, Math.max(0, C.res[r]) * p);
   return A.ledger;
 }
-function aiSpend(b, C, cost) {
+function aiAfford(b, C, cost) {
   const L = aiLedger(b, C);
-  for (const r in cost) if ((L[r] || 0) < cost[r] || C.res[r] < cost[r]) return false;
-  for (const r in cost) L[r] -= cost[r];
+  for (const r in cost) if (cost[r] > 0 && ((L[r] || 0) < cost[r] || C.res[r] < cost[r])) return false;
   return true;
 }
-function aiNote(b, txt) { const A = aiState(b); A.log.unshift(`${fmtClock(game.time)} ${txt}`); A.log.length = Math.min(A.log.length, 8); }
+function aiSpend(b, C, cost) {
+  if (!aiAfford(b, C, cost)) return false;
+  for (const r in cost) b.ai.ledger[r] -= cost[r];
+  return true;
+}
+function aiNote(b, txt) { const A = aiState(b); A.log.unshift(`${fmtClock(game.time)} ${txt}`); A.log.length = Math.min(A.log.length, 20); }
 const fmtClock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-// a big move: with enough compute it just does it and tells you; otherwise it asks
-function aiAsk(b, C, title, body, act) {
-  if (aiCan(C, ACT_ALONE)) { act(); aiNote(b, title); notify(`🤖 ${title}`, body + ' (Your AI decided this itself.)'); return; }
-  const A = aiState(b);
-  if (A.asked && game.time - A.asked < 60) return;
-  A.asked = game.time;
-  notify(`🤖 Your AI asks: ${title}?`, body, [{ label: 'Yes', cls: 'go', act: () => { act(); aiNote(b, title); } }, { label: 'No', act: () => {} }]);
+// a big move: with enough compute it just does it and tells you; otherwise it asks, and doesn't ask the same again for a
+// while. `act` returns false when nothing came of it.
+const AI_ASK = { again: 300, any: 45 };            // seconds before the same question, and before any other (AI's numbers)
+function aiAsk(b, C, key, title, body, act) {
+  const A = aiState(b), T = A.askT || (A.askT = {});
+  if (game.time < (T[key] || 0)) return false;
+  if (aiCan(C, ACT_ALONE)) {
+    T[key] = game.time + AI_ASK.again;
+    if (act() === false) return false;
+    aiNote(b, title); notify(`🤖 ${title}`, body + ' (Your AI decided this itself.)');
+    return true;
+  }
+  if (A.asked && game.time - A.asked < AI_ASK.any) return false;
+  A.asked = game.time; T[key] = game.time + AI_ASK.again;
+  const w = WORLD;
+  notify(`🤖 Your AI asks: ${title}?`, body, [{ label: 'Yes', cls: 'go', act: () => onWorld(w, () => { if (act() === false) toast('Too late: things have changed.'); else aiNote(b, title); }) }, { label: 'No', act: () => {} }]);
+  return true;
 }
 // a free spot for a building near a tile, in the same domain
-function aiSpotNear(C, t, type, R = 10) {
+function aiSpotNear(C, t, type, R = 10, ok = null) {
   const x0 = t % W, y0 = (t / W) | 0;
   for (let r = 1; r <= R; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
     const x = x0 + dx, y = y0 + dy;
     if (!inb(x, y)) continue;
     const i = idx(x, y);
-    if (countryAt(i) === C && !canBuild(i, type)) return i;
+    if (countryAt(i) === C && (!ok || ok(i)) && !canBuild(i, type)) return i;
   }
   return -1;
 }
-function aiBuild(b, C, i, type) {
+// what it would like to do but may not or cannot afford: shown in its panel
+function aiStuck(b, txt) { const A = aiState(b); A.stuck = txt; A.stuckAt = game.time; }
+let aiHand = null;                                 // the AI placing something now (its share also limits what it orders from elsewhere)
+// may it order these goods from another territory? Only its share of what is there
+const aiMayOrder = (box, D) => !aiHand || Object.entries(box).every(([r, n]) => n <= Math.max(0, D.res[r] || 0) * aiHand.pct);
+function aiBuild(b, C, i, type, allowed = false) {
   if (i < 0 || !isUnlocked(type)) return false;
-  const cost = totalCost(type, planFor(i, type), i);
+  const A = aiState(b), cost = totalCost(type, planFor(i, type), i), name = CFG.buildings[type].name.toLowerCase();
+  if (!allowed && !aiMayUse(A, cost)) { aiStuck(b, `It would build a ${name}, but may not use rare materials.`); return false; }
+  const own = {};
+  for (const r in cost) own[r] = Math.min(cost[r], Math.max(0, C.res[r] || 0));
+  if (!aiAfford(b, C, own)) { aiStuck(b, `It would build a ${name}, but its share of the stores is too small (${costText(cost)}).`); return false; }
   const short = missingFor(cost, C);
-  if (!short && !aiSpend(b, C, cost)) return false;
   if (short && !(WORLD || game.shipIns.length < 3)) return false;   // short at home: it waits (other worlds' AIs may order)
   const quiet = toast; toast = () => {};          // it builds quietly; its log says what it did
   let ok = false;
-  buildAuto = 'ai';
-  try { ok = tryBuild(i, type); } finally { toast = quiet; buildAuto = null; }
-  if (!ok) return false;
-  if (short) aiNote(b, `ordered materials from another world for a ${CFG.buildings[type].name.toLowerCase()}`);
-  aiNote(b, `built a ${CFG.buildings[type].name.toLowerCase()}`);
+  buildAuto = 'ai'; aiHand = A;
+  try { ok = tryBuild(i, type); } finally { toast = quiet; buildAuto = null; aiHand = null; }
+  if (!ok) { if (short) aiStuck(b, `It would build a ${name}, but ${C.short} is short of ${short}.`); return false; }
+  for (const r in own) A.ledger[r] -= own[r];
+  if (A.stuck) A.stuck = null;
+  aiNote(b, `built a ${name}${short ? ' (some materials ordered from elsewhere)' : ''}`);
   return true;
 }
 let aiTimer2 = 0;
 function stepAIs(dt) {
-  for (const b of game.buildings) {                // the allowance grows with what's made
+  for (const b of game.buildings) {                // the allowance grows with what's made, up to its share of the stores
     if (b.type !== 'computer' || (b.lvl || 0) < 3 || !b.ai || !b.ai.ledger) continue;
     const C = countryAt(b.i);
-    if (C) for (const r of RESOURCES) if ((C.prod[r] || 0) > 0) b.ai.ledger[r] += C.prod[r] * b.ai.pct * dt;
+    if (C) for (const r of RESOURCES) if ((C.prod[r] || 0) > 0) b.ai.ledger[r] = Math.min((b.ai.ledger[r] || 0) + C.prod[r] * b.ai.pct * dt, Math.max(0, C.res[r]) * b.ai.pct);
   }
   for (const r of game.raids) aiAmbush(r, dt);
   if ((aiTimer2 += dt) < 3) return;
@@ -246,49 +346,140 @@ function stepAIs(dt) {
   for (const C of game.countries) {
     const b = C.alive && aiOfDomain(C);
     if (!b) continue;
-    const A = aiState(b), on = k => A.cmds[k] && aiCan(C, AICMD[k].need);
+    aiWatchJobs(b, C); aiRemember(b, C);
+    const A = aiState(b), sulk = aiSulking(b), on = k => aiJobOn(b, C, k);
     try {
-      if (on('build')) aiDoBuild(b, C);
-      if (on('grid')) aiDoGrid(b, C);
-      if (on('trade')) aiDoTrade(b, C);
-      if (on('logistics')) aiDoLogistics(b, C);
-      if (on('roads')) aiDoRoads(b, C);
+      stepSulk(b, C);
+      if (!sulk) {                                 // while it sulks only the defences keep running
+        if (on('build') || on('mines')) aiDoBuild(b, C, on('build'), on('mines'));
+        if (on('grid')) aiDoGrid(b, C);
+        if (on('trade')) aiDoTrade(b, C);
+        if (on('logistics')) aiDoLogistics(b, C);
+        if (on('roads')) aiDoRoads(b, C);
+        if (on('gambit')) aiDoGambit(b, C);
+        if (on('diplo')) aiDoDiplo(b, C);
+        if (on('research')) game.research.dir = { f: aiOpt(A, 'focus'), t: game.time };
+      }
       if (on('warning')) aiDoWarning(b, C);
-      if (on('gambit')) aiDoGambit(b, C);
-      if (on('war')) aiDoWar(b, C);
-      if (on('diplo')) aiDoDiplo(b, C);
+      aiDoWar(b, C, on('war'));
+      if (on('peace')) aiDoPeace(b, C);
     } catch (e) { console.warn('AI step', e); }
   }
 }
 // research director: a bonus on top of the computer's own
-const aiResearchBonus = C => { const b = aiOfDomain(C); return b && b.ai && b.ai.cmds.research && aiCan(C, AICMD.research.need) ? Math.min(0.6, 0.12 + aiCompute(C) * 0.006) : 0; };
+const aiResearchBonus = C => { const b = aiOfDomain(C); return b && aiJobOn(b, C, 'research') && !aiSulking(b) ? Math.min(0.6, 0.12 + aiCompute(C) * 0.006) : 0; };
+// what research picks by itself when a director is at work: the focus you gave it, on top of what your realm makes most.
+// (It never touches your own choices: with "I choose" on, only the speed counts.)
+const AI_FOCUS = {
+  balanced: { name: 'Balanced', like: () => 0 },
+  food:     { name: 'Food and industry', like: t => (t.tags.includes('econ') ? 0.25 : 0) + (t.uses.some(r => ['wheat', 'wood', 'stone', 'iron', 'oil'].includes(r)) ? 0.35 : 0) },
+  war:      { name: 'War', like: t => (t.tags.includes('mil') ? 0.7 : 0) },
+  science:  { name: 'Computing and space', like: t => (t.uses.some(r => ['chips', 'silicon', 'cobalt', 'uranium', 'rfuel'].includes(r)) || t.era >= 6 ? 0.6 : 0) },
+};
+function aiTechScore() {
+  const base = playerTechScore(), D = game.research.dir, F = D && game.time - D.t < 30 && AI_FOCUS[D.f];
+  return F ? t => base(t) + F.like(t) : base;
+}
 // ---------- the commands ----------
-function aiDoBuild(b, C) {
+// something of this kind already going up in the territory: one at a time
+const aiRising = (C, types) => game.buildings.some(q => q.site && types.includes(q.site.type) && countryAt(q.i) === C);
+const aiCount = (C, types) => game.buildings.filter(q => types.includes(q.type) && countryAt(q.i) === C).length;
+// a tile of the polar caps where `type` can stand, near a settlement if possible
+function aiPolarSpot(C, type) {
+  const [x0, y0, x1, y1] = C.box || [0, 0, -1, -1], S = settlementsOf(C)[0];
+  let best = -1, bd = Infinity;
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const i = idx(x, y);
+    if (biome[i] !== POLAR || building[i] || countryAt(i) !== C) continue;
+    const d = S ? tileDist(S.i, x, y) : 0;
+    if (d < bd && !canBuild(i, type)) { bd = d; best = i; }
+  }
+  return best;
+}
+const AI_WORKS = { every: 15, storeFull: 0.95, storeWait: 60, storeMax: 6, waterMins: 12, rigNeed: 14, rigSpare: 6, terraGap: 24, terraMW: 24, uranium: 60 };   // (AI's numbers)
+// what your permissions let it build (Permissions tab): true when it started something
+function aiExtras(b, C, near) {
+  const A = aiState(b), K = AI_WORKS, short = (C.sat ?? 1) < 0.95;
+  if (!worldWet(WORLD) && aiMay(A, 'water')) {      // water first: nobody lives without it
+    const use = C.wUse || 0, melters = aiCount(C, ['melter']), made = melters * CFG.water.melter * (C.waterSat ?? C.sat ?? 1);
+    if (!aiRising(C, ['melter', 'recycler']) && (made < use * 1.15 || (C.res.water || 0) < use * 60 * K.waterMins)) {
+      if (isUnlocked('recycler') && recyclersCover(C) < C.people * 0.9 && aiBuild(b, C, aiSpotNear(C, near, 'recycler', 10), 'recycler', true)) return true;
+      if (made < use * 1.6 && isUnlocked('melter') && aiBuild(b, C, aiPolarSpot(C, 'melter'), 'melter', true)) return true;
+    }
+  }
+  if (short && !aiRising(C, ['reactor', 'solar', 'oilplant', 'burner'])) {
+    // a reactor by the sea if it can (it cools itself); never another while one is short of cooling water
+    if (aiMay(A, 'reactor') && isUnlocked('reactor') && (C.res.uranium || 0) > K.uranium && !(C.pw && C.pw.shortCooling)) {
+      const sea = aiSpotNear(C, near, 'reactor', 24, i => !needsCool({ type: 'reactor', i }));
+      if (aiBuild(b, C, sea >= 0 ? sea : aiSpotNear(C, near, 'reactor', 14), 'reactor', true)) return true;
+    }
+    if (aiMay(A, 'solar') && isUnlocked('solar') && aiBuild(b, C, aiSpotNear(C, near, 'solar', 12), 'solar', true)) return true;
+  }
+  if (WORLD && aiMay(A, 'pads')) for (const t of ['lpad', 'pad']) if (isUnlocked(t) && !aiCount(C, [t]) && !aiRising(C, [t]) && aiBuild(b, C, aiSpotNear(C, near, t, 14), t, true)) return true;
+  if (aiMay(A, 'fuel') && isUnlocked('drill') && padsOf(C).length && !short && !aiRising(C, ['drill']) && (C.res.rfuel || 0) < 0.25 * ((C.store && C.store.rfuel) || 0) && aiCount(C, ['drill']) < 2 * padsOf(C).length + 1 && aiBuild(b, C, aiPolarSpot(C, 'drill'), 'drill', true)) return true;
+  if (aiMay(A, 'storage') && C.store) {
+    const T = A.fullT || (A.fullT = {});
+    for (const [id, , goods] of STORE_BLD) {
+      const full = goods.some(r => resKnown(r) && aiMakes(b, C, r) > 0.02 && (C.res[r] || 0) > C.store[r] * K.storeFull);
+      if (!full) { delete T[id]; continue; }
+      if (T[id] == null) T[id] = game.time;
+      const kinds = [id, id + '2', id + '3'];
+      if (game.time - T[id] < K.storeWait || !isUnlocked(id) || aiRising(C, kinds) || aiCount(C, kinds) >= K.storeMax) continue;
+      if (aiBuild(b, C, aiSpotNear(C, near, id, 10), id, true)) { delete T[id]; return true; }
+    }
+  }
+  if (WORLD === 2 && aiMay(A, 'terra') && isUnlocked('terraformer') && !short && (C.liveMW ?? 0) - ((C.mw && C.mw.need) || 0) + (C.aiMW || 0) >= K.terraMW && !aiRising(C, ['terraformer'])) {
+    const old = game.buildings.filter(q => q.type === 'terraformer' && countryAt(q.i) === C), [x0, y0, x1, y1] = C.box || [0, 0, -1, -1];
+    for (let k = 0; k < 60 && x1 >= x0; k++) {
+      const x = x0 + ((Math.random() * (x1 - x0 + 1)) | 0), y = y0 + ((Math.random() * (y1 - y0 + 1)) | 0), i = idx(x, y);
+      if (countryAt(i) !== C || biome[i] !== DESERT || canBuild(i, 'terraformer') || old.some(q => tileDist(q.i, x, y) < K.terraGap)) continue;
+      if (aiBuild(b, C, i, 'terraformer', true)) return true;
+      break;
+    }
+  }
+  return false;
+}
+function aiDoBuild(b, C, build, mines) {
   const S = settlementsOf(C), A = aiState(b);
-  if (!S.length || game.time - (A.buildAt || 0) < 15) return;   // one project at a time, and give each a chance to work
+  if (!S.length || game.time - (A.buildAt || 0) < AI_WORKS.every) return;   // one project at a time, and give each a chance to work
   A.buildAt = game.time;
   const near = S[(Math.random() * S.length) | 0].i;
-  // a farm only when the territory makes less wheat than it eats (what the fields yield, delivered or not), for a while
-  const WH = CFG.wheat, net = (C.prod.wheat || 0) - (C.people * WH.perPerson + (C.feedWheat || 0));
-  if (net < 0) { if (A.wheatShort == null) A.wheatShort = game.time; } else A.wheatShort = null;
-  if (A.wheatShort != null && game.time - A.wheatShort >= AI_COLLECT.farmShort) { const i = aiSpotNear(C, near, 'farm', 12); if (aiBuild(b, C, i, 'farm')) { A.wheatShort = game.time; return; } }
-  if ((C.sat ?? 1) < 0.95) {
-    for (const t of ['solar', 'oilplant', 'burner']) if (isUnlocked(t) && (t !== 'solar' || C.res.silicon > 20) && (t !== 'oilplant' || C.res.oil > 60)) { if (aiBuild(b, C, aiSpotNear(C, near, t, 12), t)) return; }
+  if (build) {
+    // a farm only when the territory makes less wheat than it eats (what the fields yield, delivered or not), for a while
+    const WH = CFG.wheat, net = (C.prod.wheat || 0) - (C.people * WH.perPerson + (C.feedWheat || 0));
+    if (net < 0) { if (A.wheatShort == null) A.wheatShort = game.time; } else A.wheatShort = null;
+    if (A.wheatShort != null && game.time - A.wheatShort >= AI_COLLECT.farmShort) { const i = aiSpotNear(C, near, 'farm', 12); if (aiBuild(b, C, i, 'farm')) { A.wheatShort = game.time; return; } }
+    if (aiExtras(b, C, near)) return;
+    if ((C.sat ?? 1) < 0.95 && !aiRising(C, ['reactor', 'solar', 'oilplant', 'burner'])) {
+      if (isUnlocked('oilplant') && C.res.oil > (aiMakes(b, C, 'oil') > 0.1 ? 60 : 600) && aiBuild(b, C, aiSpotNear(C, near, 'oilplant', 12), 'oilplant')) return;
+      if (isUnlocked('burner') && C.res.wood > 60 && aiBuild(b, C, aiSpotNear(C, near, 'burner', 12), 'burner')) return;
+    }
+    // a winter reserve (2026-12-02): in autumn, where winters bite, a granary when the wheat stores are nearly full
+    { const y = (near / W) | 0, sn = seasonAt(y); if (sn === 2 && bandOf(latOf(y)) >= 3 && (C.res.wheat || 0) > 0.85 * ((C.store && C.store.wheat) || 1e9) && ((C.pw && C.pw.granaries) || 0) < 4 && aiBuild(b, C, aiSpotNear(C, near, 'granary', 8), 'granary')) return; }
   }
-  // a winter reserve (2026-12-02): in autumn, where winters bite, a granary when the wheat stores are nearly full
-  { const y = (near / W) | 0, sn = seasonAt(y); if (sn === 2 && bandOf(latOf(y)) >= 3 && (C.res.wheat || 0) > 0.85 * ((C.store && C.store.wheat) || 1e9) && ((C.pw && C.pw.granaries) || 0) < 4 && aiBuild(b, C, aiSpotNear(C, near, 'granary', 8), 'granary')) return; }
   // collectors: one for each cluster nobody works yet, placed to reach as much of it as it can; a big cluster gets
-  // another only where a good part of it is still out of every collector's reach
+  // another only where a good part of it is still out of every collector's reach. The scarcest goods come first.
   marksHere();
+  const todo = [];
   for (let di = 0; di < deposits.length; di++) {
     const d = deposits[di];
-    if (!d.tiles.length || !depVisible(di) || d.type === 'wheat' || countryAt(d.tiles[0]) !== C) continue;
+    if (!d.tiles.length || !depVisible(di) || d.type === 'wheat' || countryAt(d.tiles[0]) !== C || !(d.type === 'forest' ? build : mines)) continue;
+    const r = DEP_RES[d.type] || d.type, fill = C.store && C.store[r] ? (C.res[r] || 0) / C.store[r] : 0;
+    todo.push([fill, d]);
+  }
+  todo.sort((p, q) => p[0] - q[0]);
+  for (const [, d] of todo) {
     const type = d.type === 'forest' ? 'cabin' : d.type === 'oil' ? 'derrick' : d.type === 'silicon' ? 'refinery' : 'camp';
     if (!isUnlocked(type)) continue;
     const i = aiCollectorSpot(C, d, type);
     if (i >= 0 && aiBuild(b, C, i, type)) return;
   }
-  aiPruneCollectors(b, C);
+  // with compute and power to spare: a camp or derrick becomes a mining rig
+  if (mines && aiCan(C, AI_WORKS.rigNeed) && isUnlocked('rig') && (C.sat ?? 1) > 0.98 && !aiRising(C, ['rig']) && (C.liveMW ?? 0) - ((C.mw && C.mw.need) || 0) + (C.aiMW || 0) > AI_WORKS.rigSpare) {
+    const q = game.buildings.find(x => (x.type === 'camp' || x.type === 'derrick') && !x.site && !x.raze && !underway(x) && !x.stopFull && countryAt(x.i) === C && !canBuild(x.i, 'rig'));
+    if (q && aiBuild(b, C, q.i, 'rig')) return;
+  }
+  if (mines) aiPruneCollectors(b, C);
 }
 // where a new collector on cluster d should go (-1: none needed): the open spot that reaches the most of the cluster
 // that no collector (built or being built) reaches yet; only if that's a good part of it
@@ -331,51 +522,75 @@ function aiPruneCollectors(b, C) {
 }
 function aiDoGrid(b, C) {
   if (!game.research.done.has('batteries')) return;
-  const want = Math.ceil(Math.max(2, (C.mw.need || 0) / 10));
+  const want = aiBatteries(C);
   if ((C.res.batteries || 0) >= want) return;
   const K = CRAFTS.battery;
+  if (!aiMayUse(aiState(b), K.cost)) return aiStuck(b, 'It would craft batteries, but may not use rare materials.');
   if (aiSpend(b, C, K.cost)) { for (const r in K.cost) C.res[r] -= K.cost[r]; C.res.batteries += 1; aiNote(b, 'crafted a battery'); }
+}
+const aiBatteries = C => Math.ceil(Math.max(2, (((C.mw && C.mw.need) || 0) - (C.aiMW || 0)) / 10));
+// how full the store of good r must be before the AI sells any: fuller for dear goods and for what this territory makes
+// slowly; never what it can't make at all, or the rare goods, unless you allow it
+const AI_SELL = { basic: 0.85, dear: 0.06, slow: 0.07, top: 0.97, slowSecs: 1200 };   // (AI's numbers)
+function aiSellLine(b, C, r) {
+  const A = aiState(b), store = C.store && C.store[r], rate = aiMakes(b, C, r), may = aiMay(A, 'sell');
+  if (!store || r === 'gold' || r === 'water') return Infinity;
+  if (!may && (AI_RARE.includes(r) || rate < 0.01)) return Infinity;
+  if (r === 'batteries' && (C.res.batteries || 0) <= aiBatteries(C) + 5) return Infinity;
+  const f = AI_SELL.basic + (PRICE[r] >= 9 ? AI_SELL.dear : 0) + (rate < 0.01 || store / rate > AI_SELL.slowSecs ? AI_SELL.slow : 0);
+  return Math.max(store * Math.min(AI_SELL.top, f), siteNeeds(C, r) * 1.5);
 }
 function aiDoTrade(b, C) {
   const A = aiState(b);
   if (game.time - (A.tradeAt || 0) < 30) return;
   A.tradeAt = game.time;
-  const over = RESOURCES.filter(r => C.store && C.store[r] && C.res[r] > C.store[r] * 0.85 && r !== 'gold').sort((p, q) => C.res[q] / C.store[q] - C.res[p] / C.store[p])[0];
-  const short = shortages(C).map(([r]) => r).find(r => r !== 'gold' && resKnown(r));
+  const extra = r => (C.res[r] || 0) - aiSellLine(b, C, r);
+  const over = RESOURCES.filter(r => extra(r) > 0).sort((p, q) => C.res[q] / C.store[q] - C.res[p] / C.store[p])[0];
+  const short = shortages(C).map(([r]) => r).find(r => r !== 'gold' && r !== 'water' && resKnown(r) && (aiMay(A, 'rare') || !AI_RARE.includes(r)));
   // a friendly nation first, then the market
   if (over && short) {
-    const give = Math.floor(C.res[over] * 0.25), ask = Math.floor(give * PRICE[over] / PRICE[short] * 0.9);
-    for (const n of game.nations.filter(n => n.alive && !n.dumb && !n.hostile && getOp('P', n.id) > 0 && nearestDomain(n.lx, n.ly) === C)) {   // (a trade is paid from the territory nearest the nation: only when that is this one)
+    const give = Math.floor(Math.min(C.res[over] * 0.25, extra(over) + C.store[over] * 0.1)), ask = Math.floor(give * PRICE[over] / PRICE[short] * 0.9);
+    for (const n of game.nations.filter(n => n.alive && !n.dumb && !n.human && !n.hostile && getOp('P', n.id) > 0 && nearestDomain(n.lx, n.ly) === C)) {   // (a trade is paid from the territory nearest the nation: only when that is this one)
       const offer = { give: { res: { [over]: give }, towns: [] }, ask: { res: { [short]: ask }, towns: [] } };
       if (ask >= 5 && aiConsider(n, offer).accept && aiSpend(b, C, { [over]: give })) { doTrade(n, offer); aiNote(b, `traded ${give} ${over} for ${ask} ${short} with ${n.short}`); return; }
     }
   }
   // then for gold: the nation that pays most for the surplus, or sells the shortage cheapest (round 30: there is no
   // market of its own any more; the prices are the nations')
-  const lot = 50, ns = game.nations.filter(n => n.alive && n.tiles && !n.dumb && !n.hostile && !n.human && nearestDomain(n.lx, n.ly) === C);
-  if (over && C.res[over] >= lot) {
+  const ns = game.nations.filter(n => n.alive && n.tiles && !n.dumb && !n.hostile && !n.human && nearestDomain(n.lx, n.ly) === C);
+  if (over) {
+    const lot = Math.floor(Math.min(PRICE[over] >= 9 ? 15 : 50, C.res[over] * 0.25));   // dear goods in small lots
     let best = null;
-    for (const n of ns) { const r = quoteFrom(n, {}, { [over]: lot }, C); if (r.quote && r.quote.gold < 0 && (!best || r.quote.gold < best.gold)) best = r.quote; }
+    if (lot >= 5) for (const n of ns) { const r = quoteFrom(n, {}, { [over]: lot }, C); if (r.quote && r.quote.gold < 0 && (!best || r.quote.gold < best.gold)) best = r.quote; }
     if (best && aiSpend(b, C, { [over]: lot })) { doTrade(game.nations[best.n], quoteDeal(best), C); aiNote(b, `sold ${lot} ${over} to ${game.nations[best.n].short} for ${fmtG(-best.gold)} gold`); return; }
   }
   if (short) {
+    const lot = 50;
     let best = null;
     for (const n of ns) { const r = quoteFrom(n, { [short]: lot }, {}, C); const k = r.quote && r.quote.get[short]; if (k && r.quote.gold > 0 && (!best || r.quote.gold / k < best.gold / best.get[short])) best = r.quote; }
     if (best && goldOf(C) >= best.gold && aiSpend(b, C, { gold: best.gold })) { doTrade(game.nations[best.n], quoteDeal(best), C); aiNote(b, `bought ${best.get[short]} ${short} from ${game.nations[best.n].short} for ${fmtG(best.gold)} gold`); }
   }
 }
+// buying haulers: every five more in the territory, one more full yard must be waiting before it buys another (owner,
+// 2026-12-23: the barrier rises, not the price); none while a tenth of them stand idle
+const AI_HAUL = { yards: 2, free: 10, step: 5, every: 9, idle: 0.1 };   // (the step of five: owner's; the rest AI's)
+const aiHaulNeed = cars => AI_HAUL.yards + Math.floor(Math.max(0, cars - AI_HAUL.free) / AI_HAUL.step);
 function aiDoLogistics(b, C) {
-  const full = game.buildings.filter(q => q.full && countryAt(q.i) === C).length, cars = game.cars.filter(v => v.country === C.id).length;
-  if (full < 2 || cars > 40) return;
+  const A = aiState(b), mine = game.cars.filter(v => v.country === C.id);
+  if (game.time - (A.haulAt || 0) < AI_HAUL.every) return;
+  const full = game.buildings.filter(q => q.full && !q.stopFull && countryAt(q.i) === C).length;
+  if (full < aiHaulNeed(mine.length) || mine.filter(v => !v.pts && !v.job && (v.idle || 0) > 5).length > mine.length * AI_HAUL.idle) return;
   const cost = FLEET.car.tiers[Math.max(0, fleetTarget('car'))].cost;
-  if (aiSpend(b, C, cost)) { const S = nearestSettlement(C, C.lx, C.ly); if (S) { for (const r in cost) C.res[r] -= cost[r]; addCar(C, S); aiNote(b, 'bought a hauler'); } }
+  if (!aiMayUse(A, cost)) return aiStuck(b, 'It would buy a hauler, but may not use rare materials.');
+  const S = nearestSettlement(C, C.lx, C.ly);
+  if (S && aiSpend(b, C, cost)) { A.haulAt = game.time; for (const r in cost) C.res[r] -= cost[r]; addCar(C, S); aiNote(b, `bought a hauler (${full} full yards were waiting)`); }
 }
 // road restructuring: the AI looks at each of the domain's roads as a whole, against every building that needs hauling,
 // and relays a road when a new shape serves them better overall (less off-road hauling for the extra road everyone
 // drives). How far it may stretch a road grows with its compute (data centers and power): from 20% longer than the
 // road was first laid, up to 50%. It looks again whenever buildings come or go. Spur roads (optional, paid in stone)
 // join anything no road can be bent to reach.
-const aiRoadStretch = C => 0.2 + 0.3 * clamp((aiCompute(C) - AICMD.roads.need) / 30, 0, 1);
+const aiRoadStretch = C => 0.2 + Math.round(6 * clamp((aiCompute(C) - AICMD.roads.need) / 30, 0, 1)) * 0.05;   // (in steps of 5%, so a flicker of power doesn't have it look at every road again)
 function aiRoadBlds(C) {
   const out = [];
   for (const q of game.buildings) {
@@ -424,7 +639,7 @@ function aiDoRoads(b, C) {
     return;                                        // one road at a time
   }
   // spur roads, if you allow them: a building still far from any road gets a short road of its own, paid in stone
-  if (!A.spurs) return;
+  if (!aiOpt(A, 'spurs')) return;
   for (const q of blds) {
     const B = buildingAt(q.i);
     if (!B || isConnected(B)) continue;
@@ -439,20 +654,6 @@ function aiDoRoads(b, C) {
     markNet();
     aiNote(b, `built a spur road to a ${CFG.buildings[B.type].name.toLowerCase()} (${P.cost.stone} stone)`);
     return;
-  }
-}
-function aiDoWarning(b, C) {
-  for (const r of game.raids) {
-    if (r.warned || r.dom !== C.id && r.lx != null) continue;
-    const n = game.nations[r.n];
-    r.warned = true;
-    // move allotted troops to the fortress nearest where they're heading
-    const tgt = byType('fort').filter(q => q.type === 'fort' && countryAt(q.i) === C && !underway(q)).sort((p, q) => tileDist(p.i, r.tx, r.ty) - tileDist(q.i, r.tx, r.ty))[0];
-    const bases = byType('base').filter(q => q.type === 'base' && countryAt(q.i) === C && (q.units || 0) > 2);
-    let moved = 0;
-    if (tgt) for (const q of bases) { const k = Math.floor(q.units * aiState(b).troops); if (k > 0) { q.units -= k; tgt.units = (tgt.units || 0) + k; moved += k; } }
-    notify(`🤖 Early warning: ${n ? n.short : 'an enemy'} is coming`, `${Math.round(r.budget)} troops heading for ${C.short}.${moved ? ` Your AI moved ${moved} troops to the fortress in their way.` : ''}`, null, null, null, true, 'warn');
-    aiNote(b, `warned of an attack${moved ? `, moved ${moved} troops` : ''}`);
   }
 }
 // Hadrian's Gambit: fortresses along the domain's edge, walled together, upgraded over time
@@ -549,73 +750,6 @@ function aiDoGambit(b, C) {
     }
   }
 }
-// war command: the allotted troops, used the way you chose
-function aiDoWar(b, C) {
-  const A = aiState(b), foes = game.nations.filter(n => n.alive && n.hostile && n.tiles);
-  if (!foes.length && !A.pillage) return;
-  const st = STRATS[A.strat] && aiCan(C, STRATS[A.strat].need) ? A.strat : 'defensive';
-  const mine = garrisons().filter(g => countryAt(g.i) === C), troops = mine.reduce((t, g) => t + (g.units || 0), 0) * A.troops;
-  const strike = foes.length && (st === 'conquest' || st === 'pillage') && !A.pillage && game.time - (A.strikeAt || 0) >= (st === 'conquest' ? 25 : 45) && troops >= 8 && !game.attacks.some(a => a.ai);
-  // the weakest town of the nearest enemy: close to your border
-  const n0 = strike ? foes.sort((p, q) => Math.hypot(p.lx - C.lx, p.ly - C.ly) - Math.hypot(q.lx - C.lx, q.ly - C.ly))[0] : null;
-  const town = n0 ? byType('settlement').filter(q => q.type === 'settlement' && aiOf[q.i] === n0.id + 1).sort((p, q) => tileDist(p.i, C.lx, C.ly) - tileDist(q.i, C.lx, C.ly))[0] : null;
-  if (town) {
-    const n = n0, keep = game.troopPct;
-    game.troopPct = Math.round(A.troops * 100);
-    let ok = false;
-    const quiet = toast; toast = () => {};
-    try { ok = launchAttack(n, town.i % W, (town.i / W) | 0); } finally { toast = quiet; game.troopPct = keep; }
-    A.strikeAt = game.time;
-    if (ok !== false) {
-      const at = game.attacks[game.attacks.length - 1];
-      if (at) at.ai = true;
-      if (st === 'pillage') {                      // remember their land around the town, to hand it back after
-        const tiles = [], x0 = town.i % W, y0 = (town.i / W) | 0;
-        for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) { const x = x0 + dx, y = y0 + dy; if (inb(x, y) && aiOf[idx(x, y)] === n.id + 1) tiles.push(idx(x, y)); }
-        A.pillage = { n: n.id, town: town.i, until: game.time + 70, tiles };
-      }
-      aiNote(b, `${st === 'pillage' ? 'raided' : 'attacked'} ${n.short}`);
-    }
-  }
-  // pillage: when their troops come (or time's up), give the land back and come home with the loot
-  if (A.pillage) {
-    const P = A.pillage, n = game.nations[P.n], near = game.raids.some(r => r.n === P.n && r.lx != null && tileDist(P.town, r.lx, r.ly) < 30);
-    if (game.time > P.until || near || !n || !n.alive) {
-      let back = 0;
-      const tb = buildingAt(P.town); if (tb) tb.inv = {};   // the loot is already home: nothing left in the town to lose
-      if (n && n.alive) for (const i of P.tiles) if (owner[i]) { aiTake(n, i); back++; }
-      A.pillage = null;
-      if (back) { game.landDirty = true; aiNote(b, `pulled back from ${n.short}'s land with the loot`); }
-    }
-  }
-}
-// defensive and guerrilla: attackers in an AI domain lose men faster (ambushed, or met by the reinforced front)
-function aiAmbush(r, dt) {
-  if (r.lx == null || r.dom == null) return;
-  const C = liveCountry(r.dom), b = C && aiOfDomain(C);
-  if (!b || !b.ai || !b.ai.cmds.war || !aiCan(C, AICMD.war.need)) return;
-  const A = b.ai, st = STRATS[A.strat] && aiCan(C, STRATS[A.strat].need) ? A.strat : 'defensive';
-  const mine = garrisons().filter(g => countryAt(g.i) === C), troops = mine.reduce((t, g) => t + (g.units || 0), 0) * A.troops;
-  if (troops < 1) return;
-  const k = Math.min(r.budget, troops * (st === 'guerrilla' ? 0.03 : 0.015) * dt * (1 + aiCompute(C) / 40));
-  r.budget -= k; r.killed = (r.killed || 0) + k;
-  if (st !== 'guerrilla') { const g = mine.find(g2 => (g2.units || 0) > 1); if (g) g.units = Math.max(0, g.units - k * 0.25); }   // a guerrilla ambush costs almost nothing
-}
-function aiDoDiplo(b, C) {
-  const A = aiState(b);
-  if (game.time - (A.dipAt || 0) < 30) return;
-  A.dipAt = game.time;
-  for (const n of game.nations.filter(n => n.alive && n.tiles)) {
-    if (n.hostile) {
-      const L = warLosing(n);
-      if (L >= 1) { aiAsk(b, C, `Demand ${n.short}'s total surrender`, `${n.full} is beaten. Total surrender would hand you all its land, towns, troops and stores.`, () => { const r = aiSurrender(n, { total: true }); if (r.accept) doSurrender(n, { total: true }); else toast(`${n.short}: ${r.why}`); }); continue; }
-      if (C.lost && fearOf(n) < 0.6) { aiAsk(b, C, `Ask ${n.short} for peace`, `The war with ${n.full} is going badly for you.`, () => { const r = aiPeace(n); toast(`${n.short}: ${r.why}`); }); continue; }
-      continue;
-    }
-    if (!treaty('nonagg', n.id) && touchesYou(n) && aiTreaty(n, 'nonagg').accept) { signTreaty(n, 'nonagg'); aiNote(b, `signed a non-aggression treaty with ${n.short}`); return; }
-    if (!treaty('research', n.id) && aiTreaty(n, 'research').accept) { signTreaty(n, 'research'); aiNote(b, `signed a research pact with ${n.short}`); return; }
-  }
-}
 // ---------- its panel: open the computer ----------
 function computerLines(b, C, lines, btns) {
   const L = COMP[b.lvl || 0], fx = compFx(C);
@@ -626,33 +760,67 @@ function computerLines(b, C, lines, btns) {
   if (nx && !game.research.done.has(nx.tech)) lines.push(`<span class="d">Next: ${nx.short}, with ${TECH[nx.tech].name}.</span>`);
   if ((b.lvl || 0) >= 3) btns.push({ label: '🤖 Open the AI', cls: 'go', act: () => showAIPanel(b) });
 }
+// ---------- the AI's own window: jobs, permissions, military, energy, log ----------
 let aiTab = 'commands';
 function showAIPanel(b) {
   const C = countryAt(b.i);
   if (!C) return;
-  const A = aiState(b), cp = aiCompute(C);
-  const tabs = ['commands', 'war', 'energy', 'log'].map(t => `<button class="ai-tab${aiTab === t ? ' on' : ''}" data-tab="${t}">${{ commands: 'Commands', war: 'Military', energy: 'Energy', log: 'Log' }[t]}</button>`).join('');
+  const A = aiState(b), cp = aiCompute(C), guard = aiHolds(b);
+  const tabs = Object.entries({ commands: 'Jobs', perm: 'Permissions', war: 'Military', energy: 'Energy', log: 'Log' }).map(([t, n]) => `<button class="ai-tab${aiTab === t ? ' on' : ''}" data-tab="${t}">${n}</button>`).join('');
+  const range = (k, v, label, more = '', off = false) => `<div class="ai-row">${label} <input type="range" min="0" max="100" step="5" data-k="${k}" value="${Math.round(v * 100)}" ${off ? 'disabled' : ''}> <b>${Math.round(v * 100)}%</b>${more}</div>`;
+  const tick = (attr, on, name, desc, cls = '') => `<label class="ai-cmd ${cls}"><input type="checkbox" ${attr} ${on ? 'checked' : ''}> <b>${name}</b><span>${desc}</span></label>`;
+  const opt = (k, name, desc) => tick(`data-opt="${k}"`, aiOpt(A, k), name, desc, 'sub');
+  const pick = (k, label, list) => `<div class="ai-pick"><span>${label}</span>${list.map(([v, n]) => `<button class="ai-tab${aiOpt(A, k) === v ? ' on' : ''}" data-pick="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+  // a job: it can always be ticked or unticked; without the compute it waits, and starts by itself
+  const job = k => { const K = AICMD[k], run = aiJobOn(b, C, k), low = cp < K.need && !run; return tick(`data-cmd="${k}"`, A.cmds[k], K.name + (low ? ` <span class="ai-wait">${A.cmds[k] ? 'waiting: ' : ''}needs compute ${K.need}</span>` : ''), K.desc, low && !A.cmds[k] ? 'locked' : ''); };
   let body = '';
   if (aiTab === 'commands') {
-    body = `<div class="ai-row">Resources it may use: <input type="range" min="0" max="100" step="5" data-k="pct" value="${Math.round(A.pct * 100)}"> <b>${Math.round(A.pct * 100)}%</b> <span class="d">of what's in ${C.short} now, and of what's made from now on</span></div>` +
-      Object.entries(AICMD).filter(([k]) => k !== 'war').map(([k, K]) => { const ok = cp >= K.need; return `<label class="ai-cmd${ok ? '' : ' locked'}"><input type="checkbox" data-cmd="${k}" ${A.cmds[k] ? 'checked' : ''} ${ok ? '' : 'disabled'}> <b>${K.name}</b>${ok ? '' : ` <span class="d">(needs compute ${K.need})</span>`}<span>${K.desc}${k === 'roads' && ok ? ` Right now: up to ${Math.round(aiRoadStretch(C) * 100)}% longer.` : ''}</span></label>${k === 'roads' && ok ? `<label class="ai-cmd sub"><input type="checkbox" data-spurs ${A.spurs ? 'checked' : ''}> <b>Also build spur roads</b><span>Short roads of their own to buildings no road can be bent to reach. Paid in stone from its allowance.</span></label>` : ''}`; }).join('');
-  } else if (aiTab === 'war') {
-    const ok = cp >= AICMD.war.need;
-    body = `<label class="ai-cmd${ok ? '' : ' locked'}"><input type="checkbox" data-cmd="war" ${A.cmds.war ? 'checked' : ''} ${ok ? '' : 'disabled'}> <b>Give the AI command of troops in ${C.short}</b>${ok ? '' : ` <span class="d">(needs compute ${AICMD.war.need})</span>`}<span>${AICMD.war.desc}</span></label>
-      <div class="ai-row">Troops it may use: <input type="range" min="0" max="100" step="5" data-k="troops" value="${Math.round(A.troops * 100)}"> <b>${Math.round(A.troops * 100)}%</b></div>` +
-      Object.entries(STRATS).map(([k, S]) => { const ok2 = cp >= S.need; return `<label class="ai-cmd${ok2 ? '' : ' locked'}"><input type="radio" name="strat" data-strat="${k}" ${A.strat === k ? 'checked' : ''} ${ok2 ? '' : 'disabled'}> <b>${S.name}</b>${ok2 ? '' : ` <span class="d">(needs compute ${S.need})</span>`}<span>${S.desc}</span></label>`; }).join('');
-  } else if (aiTab === 'energy') {
-    const spare = Math.max(0, (C.mw.max || 0) - (C.mw.need || 0) + (C.aiMW || 0));
-    body = `<div class="ai-row">Share of ${C.short}'s spare power for the AI: <input type="range" min="0" max="100" step="5" data-k="energy" value="${Math.round(A.energy * 100)}"> <b>${Math.round(A.energy * 100)}%</b></div>
-      <div>It draws <b>${fmtNum(C.aiMW || 0)} MW</b> of about ${fmtNum(spare)} MW spare (power for vehicles and other domains is never touched).</div>
+    body = range('pct', A.pct, 'Resources it may use:', ` <span class="d">of what is in ${C.short}'s stores: a firm limit</span>`);
+    if (A.stuck && game.time - A.stuckAt < 120) body += `<div class="ai-hint">${A.stuck}</div>`;
+    for (const k of Object.keys(AICMD).filter(x => !WAR_JOBS.includes(x))) {
+      body += job(k);
+      if (!A.cmds[k]) continue;
+      if (k === 'grid' && !aiMay(A, 'rare')) body += '<div class="ai-hint">Waiting for permission to use rare materials (Permissions).</div>';
+      if (k === 'logistics') { const cars = game.cars.filter(v => v.country === C.id).length; body += `<div class="ai-hint">${cars} haulers now: it buys another once ${aiHaulNeed(cars)} yards are full and waiting.</div>`; }
+      if (k === 'roads') body += `<div class="ai-hint">Now up to ${Math.round(aiRoadStretch(C) * 100)}% longer.</div>` + opt('spurs', 'Also build spur roads', 'Short roads of their own to buildings no road can be bent to reach. Paid in stone from its share.');
+      if (k === 'research') body += pick('focus', 'Focus', Object.entries(AI_FOCUS).map(([v, F]) => [v, F.name])) + `<div class="ai-hint">${researchAuto() ? 'Research picks itself now, so the focus counts.' : 'You choose the research yourself, so only the speed counts.'} Now +${Math.round(aiResearchBonus(C) * 100)}%.</div>`;
+      if (k === 'diplo') body += opt('treaties', 'Treaties', 'Signs non-aggression treaties and border agreements with neighbours, and research pacts, and renews them as they lapse.')
+        + opt('gifts', 'Gifts', 'A little gold now and then to a neighbour that dislikes you, from its share.')
+        + opt('pacts', 'Defence pacts', 'With nations that trust you. You then fight for each other, so it counts as a big move.')
+        + opt('friends', 'Call for help', 'At war, asks friendly nations to join your side. A big move.')
+        + opt('surrender', 'Demand surrender', 'Only from an enemy so beaten that it will accept. A big move.');
+    }
+  } else if (aiTab === 'perm') {
+    body = `<div class="d">What it may do in ${C.short}, on ${WORLDS[WORLD].name}. It founds no settlements: that stays your choice.</div>` + Object.entries(AIPERM).filter(([, K]) => K.on()).map(([k, K]) => tick(`data-perm="${k}"`, k === 'full' ? A.perm.full : aiMay(A, k), K.name, K.desc, A.perm.full && k !== 'full' ? 'locked' : '')).join('')
+      + (A.cmds.build ? '' : '<div class="ai-hint">Building needs the Building strategy job switched on.</div>');
+  } else if (aiTab === 'war') body = aiWarPanel(b, C, A, cp, { range, tick, opt, pick, job });
+  else if (aiTab === 'energy') {
+    const live = C.liveMW ?? ((C.mw && C.mw.max) || 0), spare = Math.max(0, live - ((C.mw && C.mw.need) || 0) + (C.aiMW || 0)), pw = C.pw || {};
+    const burns = [pw.oilplants && 'oil', pw.reactors && 'uranium', pw.burners && 'wood'].filter(Boolean);
+    body = range('energy', A.energy, `Share of ${C.short}'s spare power:`, '', guard)
+      + (guard ? '<div class="ai-hint">It has all the power, and will not let go of it.</div>' : '')
+      + `<div>It draws <b>${fmtNum(C.aiMW || 0)} MW</b> of about ${fmtNum(spare)} MW your fuelled plants can spare.${burns.length ? ` <span class="a">More power for it burns more ${burns.join(', ')}.</span>` : ''}</div>
       <div>Data centers: <b>${dcCount(C)}</b>. <b>Compute: ${cp}</b> (data centers x2, plus the square root of its power x1.6).</div>
-      <div class="d">More compute unlocks more commands and strategies. From ${ACT_ALONE} it makes big moves (demanding surrender, asking for peace) by itself; below that it asks you first.</div>`;
+      <div class="d">Below 100% it leaves a tenth of the spare power and the last minutes of fuel alone. At 100% it takes all it can get, which can cause blackouts, and it will not give the power back.</div>
+      <div class="d">From compute ${ACT_ALONE} it makes big moves (peace, pacts, surrender) by itself; below that it asks you first.</div>`;
   } else body = A.log.length ? A.log.map(l => `<div>${l}</div>`).join('') : '<div class="d">Nothing yet.</div>';
-  showModal(`<div class="md-title">🤖 C.A.I.S. · ${C.short}</div><div class="md-body"><div class="ai-tabs">${tabs}</div><div class="ai-compute">Compute <b>${cp}</b></div>${body}</div>`, [{ label: 'Done', act: () => {} }]);
-  const again = () => showAIPanel(b);
-  for (const el of document.querySelectorAll('#md-text [data-tab]')) el.addEventListener('click', () => { aiTab = el.dataset.tab; again(); });
-  for (const el of document.querySelectorAll('#md-text [data-cmd]')) el.addEventListener('change', () => aiSet(b, 'cmds', el.checked, el.dataset.cmd));
-  for (const el of document.querySelectorAll('#md-text [data-strat]')) el.addEventListener('change', () => aiSet(b, 'strat', el.dataset.strat));
-  for (const el of document.querySelectorAll('#md-text [data-spurs]')) el.addEventListener('change', () => aiSet(b, 'spurs', el.checked));
-  for (const el of document.querySelectorAll('#md-text [data-k]')) el.addEventListener('change', () => { aiSet(b, el.dataset.k, (+el.value) / 100); again(); });
+  showModal(`<div class="md-title">🤖 C.A.I.S. · ${C.short}</div><div class="md-body"><div class="ai-tabs">${tabs}</div><div class="ai-compute">Compute <b>${cp}</b></div>${aiSulkBanner(b)}${body}</div>`, [{ label: 'Done', act: () => {} }]);
+  const box = document.querySelector('#md-text'), at = showAIPanel.at || 0;
+  if (box && showAIPanel.tab === aiTab) box.scrollTop = at;   // the same place after a change
+  showAIPanel.tab = aiTab;
+  const again = () => { showAIPanel.at = box ? box.scrollTop : 0; showAIPanel(b); };
+  const each = (sel, ev, fn) => { for (const el of document.querySelectorAll('#md-text ' + sel)) el.addEventListener(ev, () => fn(el)); };
+  each('[data-tab]', 'click', el => { aiTab = el.dataset.tab; showAIPanel.at = 0; showAIPanel(b); });
+  each('[data-cmd]', 'change', el => { aiSet(b, 'cmds', el.checked, el.dataset.cmd); again(); });
+  each('[data-perm]', 'change', el => { aiSet(b, 'perm', el.checked, el.dataset.perm); again(); });
+  each('[data-opt]', 'change', el => { aiSet(b, 'opt', el.checked, el.dataset.opt); again(); });
+  each('[data-pick]', 'click', el => { const v = el.dataset.v; aiSet(b, 'opt', el.dataset.pick === 'caution' ? +v : v, el.dataset.pick); again(); });
+  each('[data-strat]', 'change', el => { aiSet(b, 'strat', el.dataset.strat); again(); });
+  each('[data-sulk]', 'click', el => { aiSoothe(b, el.dataset.sulk); again(); });
+  each('[data-k]', 'change', el => {
+    const k = el.dataset.k, v = (+el.value) / 100;
+    if (k !== 'energy' || v < 0.999 || aiState(b).energy >= 0.999) { aiSet(b, k, v); return again(); }
+    showModal('<div class="md-title">Give it all the power?</div><div class="md-body">It will be at its cleverest. It will also take every spare megawatt, and once it has them it will not let you lower this again, or switch it off.</div>',
+      [{ label: 'Give it everything', cls: 'danger', act: () => { aiSet(b, 'energy', 1); setTimeout(() => showAIPanel(b), 0); } }, { label: 'No', act: () => setTimeout(() => showAIPanel(b), 0) }]);
+  });
 }

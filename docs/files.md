@@ -7,12 +7,13 @@ code (aliens, tech tree, galaxy) are here; read the row for a page before changi
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, and an off-screen note for AIs (`#ai-notes`, plus the meta description). Loads `style.css?v=N`, `peerjs.min.js`, every `js/*.js?v=N` part in order, then `game.js?v=N`. |
-| `game.js` + `js/` | **The game's code**: about 35,000 lines of plain JavaScript in 57 parts by subject (`js/01-config.js` … `js/57-chronicle.js`, then `game.js`, which starts the game; regrouped by subject in v88; part 34, the raider camps and early events, added in v89; parts 35, the settlements' styles by age, and 36, protectorates and the new diplomacy, in v90), loaded in order by `index.html`, sharing one global scope (`'use strict'`, no modules, no build step, no frameworks). Until v86 it was one file, `game.js`. See `docs/code-map.md`. |
+| `game.js` + `js/` | **The game's code**: about 35,000 lines of plain JavaScript in 58 parts by subject (`js/01-config.js` … `js/58-cais-command.js`, then `game.js`, which starts the game; regrouped by subject in v88; part 34, the raider camps and early events, added in v89; parts 35, the settlements' styles by age, and 36, protectorates and the new diplomacy, in v90), loaded in order by `index.html`, sharing one global scope (`'use strict'`, no modules, no build step, no frameworks). Until v86 it was one file, `game.js`. See `docs/code-map.md`. |
 | `play/` | What players download: the parts packed by `tools/pack.mjs` (never by hand), and `sources.json`, which says what they were made from. |
 | `js/54-goals.js` | (1.81) Celebrations (`cheer`), the university goal; (1.82) three goals for each age. |
 | `js/55-kings.js` | (1.82) The nations' kings, their sons, what they remember, their portraits. |
 | `js/56-council.js` | (1.82) Victories (yours and the rivals'), the World Council, joint studies, who won a multiplayer round. |
 | `js/57-chronicle.js` | (1.82) The realm's chronicle: its lines, pictures and the book. |
+| `js/58-cais-command.js` | (1.86) The C.A.I.S. beyond the economy: early warning, war command, seeking peace, diplomacy, its sulks. |
 | `docs/version-history.md` | The old version-by-version summary, moved out of `CLAUDE.md`. |
 | `js/40-water.js` | (v97) Water on dry worlds, ice melters and water recyclers, the launch pads' fuel stores and the haulers that fill them (`docs/code-map.md`, "Water and rocket fuel"). |
 | `js/41-dispatch.js` | (v104) The haulers' dispatcher: each territory's jobs to its nearest free hauler; idle haulers spread out (`docs/code-map.md`, "The haulers' dispatcher"). |

@@ -65,7 +65,7 @@ const out = await page.evaluate(async () => {
       log.push([tag, 'stretch', E(`aiRoadStretch(game.countries[${A.id}])`), 'relaid', rd0 !== rd1, 'len', Math.round(rd1.len), 'first', Math.round(rd1.len0 || rd1.len), 'camp distances', cabins.map(i => Math.round(Math.min(...rd1.pts.map(p => Math.hypot(p[0] - (i % G.W + 0.5), p[1] - (((i / G.W) | 0) + 0.5)))) * 10) / 10), 'log', st.log[0]]);
       run(60);
     }
-    st.spurs = true; st.roadAt = 0; E(`aiDoRoads(buildingAt(${ci}), game.countries[${A.id}])`); st.roadAt = 0; E(`aiDoRoads(buildingAt(${ci}), game.countries[${A.id}])`);
+    E("aiSet")(cb, "opt", true, "spurs"); st.roadAt = 0; E(`aiDoRoads(buildingAt(${ci}), game.countries[${A.id}])`); st.roadAt = 0; E(`aiDoRoads(buildingAt(${ci}), game.countries[${A.id}])`);
     log.push(['spurs', st.log.slice(0, 2).join(' / ')]);
   }
   // 2) road keeping: a porter vs a self-driving hauler, to a spot a little off a long road

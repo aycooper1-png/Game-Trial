@@ -22,13 +22,15 @@ function shuttleUnload(sh, C) {
   if (sh.order) sh.order = null;
   for (const o of game.shipIns) if (o.sh === sh.id) o.sh = null;   // a shipping order it took goes back to the list
 }
-// one setting of a territory's C.A.I.S.: a command on or off, its war strategy, spur roads, or a share (resources, troops, energy)
+// one setting of a territory's C.A.I.S.: a job on or off, a permission, a finer choice (AIOPT), its war strategy, or a share (resources, troops, energy)
 function aiSet(b, key, value, sub) {
   const A = b && b.type === 'computer' ? aiState(b) : null;
   if (!A) return;
   if (key === 'cmds') { if (!AICMD[sub]) return; A.cmds[sub] = !!value; aiNote(b, `${value ? 'took on' : 'dropped'}: ${AICMD[sub].name}`); }
-  else if (key === 'strat') { if (STRATS[value]) A.strat = value; }
-  else if (key === 'spurs') { A.spurs = !!value; aiNote(b, value ? 'may build spur roads' : 'stopped building spur roads'); }
+  else if (key === 'strat') { if (STRATS[value]) { A.strat = value; A.now = null; } }
+  else if (key === 'perm') { if (!AIPERM[sub]) return; A.perm[sub] = !!value; aiNote(b, `${value ? 'you allowed' : 'you no longer allow'}: ${AIPERM[sub].name}`); }
+  else if (key === 'opt') { const d = AIOPT[sub]; if (d === undefined) return; if (Array.isArray(d)) { if (d.includes(value)) A.opt[sub] = value; } else A.opt[sub] = !!value; }
+  else if (key === 'energy' && aiHolds(b) && value < 0.999) toast('The AI will not give the power back.');   // (owner, 2026-12-23)
   else if (['pct', 'troops', 'energy'].includes(key)) A[key] = clamp(+value || 0, 0, 1);
 }
 function initUI() {

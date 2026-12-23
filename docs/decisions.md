@@ -143,6 +143,22 @@ creative mode for the multiplayer host (by 1.75) · 2,000 haulers for the Kraal 
   button; for a demand, you offer to pay less) and both humans in Rivals. (Computer nations trading with each other
   happens out of sight, so there's no counter step there.)
 
+## The C.A.I.S. reworked (1.86, 2026-12-23)
+The owner asked for a breakdown of everything the in-game AI can do, answered it item by item, then six questions. Theirs:
+- **Mines** (iron, stone, silicon and so on) as a separate option or with enough power → a job of its own; rigs from compute 14 (*AI's number*).
+- **Goods:** "basic resources, and even uranium and oil", but "not … the rarer resources unless authorized to do so- or if given full control". Less likely to sell what is rare or hard to get in that territory.
+- **Its share is a firm limit** on what's in stock now. Imports count too.
+- **Permissions:** building reactors, storage and water needs separate permission; "depending on the planet or Moon, there will be extra authorizations". Settlements stay the player's.
+- **Roads:** it "shouldn't delete little used roads, it should delete redundant roads".
+- **Haulers:** "the barrier for getting each one will increase for every five additional haulers" (its willingness, not the price).
+- **Power:** 100% lets it use as much as it wants, which could cause blackouts, but it should generally take that into account. At 100% it refuses to be switched off **and won't let you lower it**.
+- **War:** only its own territory's troops; no foolish attacks; strategies "better at different things" (holding ground against killing faster while giving up land); more options; one that switches by need; the target is the one closest to the player's territory; no teleporting troops.
+- **Peace** sits in the war section, with several factors for when and what it asks. It asks for surrender or peace only with a good chance of a yes.
+- **Compute:** a job that stops for want of it continues by itself when it comes back.
+- **Research:** the description fits what it does; it must fit the game as it is (so it steers only automatic research, never the player's own choices).
+- **A mini rebellion:** "not really going into full rebellion but … causing some minor issues" → the sulk. (The real rebellion waits for the Remnant.)
+**The AI's choices:** every number in `AI_POWER`, `AI_SELL`, `AI_WORKS`, `REDUNDANT`, `STRATS`, `AI_WAR`, `AI_PEACE`, `AI_DIPLO`, `SULK`; which goods are rare (silicon, cobalt, chips, batteries, rocket fuel); solar panels need a permission because they take silicon; the insult verdict is judged again after 10 minutes on what happened since, so the lock is never for ever; the strategies' names; the sulk's jokes; the sulk never at war or in hunger.
+
 ## The in-game AI (C.A.I.S.) and roads
 - **Road restructuring** (an in-game AI command): it weighs each of your roads as a whole against every building that
   needs hauling, and relays a road only when the new shape serves them clearly better overall: swinging past

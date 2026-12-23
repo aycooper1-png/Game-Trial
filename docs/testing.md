@@ -57,6 +57,8 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     roadside buildings, in-game AI road restructuring, second lanes, straight planes), `r13c` (no hauler over
     capacity), `r14` (counter-offers, envoy timing, upkeep, load and speed).
   - Diplomacy, war, walls: `r5dip`, `r5wall`, `r5a`, `r6a`.
+  - **The C.A.I.S. (1.86): `r86cais`** (20 checks, `node tests/r86cais.mjs 5,8` runs some): power, allowance, permissions, mines, trade, haulers, roads, warnings, strategies, peace, surrender, the lock, pausing, the sulk, old saves.
+    (`r6c` and `r37trade` stop at the start since the creative button and trade screen moved; `r13b` ends early. The same before 1.86.)
   - In-game AI and computers: `r6b`, `r6c` (r6c builds 27 buildings with 3 porters: slow on purpose since real loads).
   - Space: `r5pad`, `shut4`, `late4`, `ipbm4`.
   - Multiplayer over a real connection: `r17mp` (`node r17mp.mjs coop` and `rivals`): Host a game → the code → Join a

@@ -773,7 +773,7 @@ function stepCars(dt) {
     if (v.pts) {
       if (!v.done) {
         const onRoad = v.via && v.via[v.k];
-        moveAlong(v, dt * (v.ride && v.ride[v.k] ? 1 : loadSpeed(carFull(v)) * (onRoad ? jam(onRoad) : 1)), v.ride && v.ride[v.k] ? null : 'road');   // laden: slower; empty: faster; in traffic: slower
+        moveAlong(v, dt * (v.ride && v.ride[v.k] ? 1 : loadSpeed(carFull(v)) * (onRoad ? jam(onRoad) : 1) * aiSulkK(C)), v.ride && v.ride[v.k] ? null : 'road');   // laden: slower; empty: faster; in traffic: slower
         v.moving = true; v.riding = !!(v.ride && v.ride[v.k]);
       }
       if (v.done) {
@@ -1317,7 +1317,7 @@ function seaCrossing(beach) {
 // Send troops at a nation: troopPct of all your garrisoned units, from the fortresses nearest the front
 // (a base only goes first when it's nearer than any fortress with troops, or the fortresses run dry).
 // If your land doesn't touch theirs, the troops march across the gap (if it's within reach) and take a foothold.
-function launchAttack(n, tx, ty) {
+function launchAttack(n, tx, ty, only = null) {           // only: { C, pct }: just that territory's troops (the C.A.I.S.)
   if (treaty('truce', n.id)) { toast(`You have a ceasefire with ${n.short} for ${fmtLeft(treaty('truce', n.id))}.`); return false; }
   const plan = strikePlan(n, tx, ty);
   if (!plan) { toast(`${n.full} is out of reach there: your troops can strike up to ${strikeReach()} tiles past your border (more with Equestrianism, Automobiles and Flight).`); return false; }
@@ -1331,9 +1331,9 @@ function launchAttack(n, tx, ty) {
   const T = countryAt(sea ? sea.port : plan.ours) || (plan.passage ? nearestDomain(...tileCenter(plan.ours)) : null);
   if (!T) return false;
   const [sx, sy] = sea ? tileCenter(sea.port) : tileCenter(far ? plan.theirs : plan.ours);
-  const all = garrisons().filter(b => (b.units || 0) >= 1);
+  const all = garrisons().filter(b => (b.units || 0) >= 1 && (!only || countryAt(b.i) === only.C));
   const avail = all.reduce((a, b) => a + Math.floor(b.units), 0);
-  const want = Math.floor(avail * game.troopPct / 100);
+  const want = Math.floor(avail * (only ? only.pct : game.troopPct / 100));
   if (want < 1) {
     toast(isUnlocked('base') ? 'No troops ready. Your military bases train them (and fortresses hold them).' : `You need military units to attack: research ${TECH.warrior.name} and build a military base.`);
     return false;

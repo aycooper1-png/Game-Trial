@@ -423,6 +423,7 @@ body.sheet-open #notes .note:not(.offer) { display: none; }
 /* the AI panel */
 .ai-tabs { display: flex; gap: 4px; margin: 6px 0 8px; flex-wrap: wrap; }
 .ai-tab { padding: 5px 11px; border-radius: 8px; border: 1px solid #3a4658; background: #1d2633; color: #eef2f8; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 12px; }
+.ai-tabs .ai-tab { padding: 5px 8px; font-size: 11.5px; }
 .ai-tab.on { border-color: #9fd0ff; background: #24344a; }
 .ai-compute { font-size: 12px; color: #9fd0ff; margin-bottom: 6px; }
 .ai-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; font-size: 13px; }
@@ -430,7 +431,15 @@ body.sheet-open #notes .note:not(.offer) { display: none; }
 .ai-cmd { display: grid; grid-template-columns: auto 1fr; gap: 1px 8px; padding: 6px 8px; margin: 4px 0; border-radius: 8px; background: rgba(255,255,255,0.03); font-size: 13px; cursor: pointer; }
 .ai-cmd input { grid-row: span 2; margin-top: 3px; }
 .ai-cmd span { grid-column: 2; font-size: 11.5px; color: #a9b3c0; }
-.ai-cmd.locked { opacity: 0.5; cursor: default; }
+.ai-cmd.locked { opacity: 0.6; }
+.ai-cmd b { font-weight: 700; }
+.ai-cmd .ai-wait { grid-column: auto; font-weight: 400; color: #f2c14e; }
+.ai-cmd.sub { margin-left: 22px; }
+.ai-hint { font-size: 11.5px; color: #9fd0ff; margin: 2px 0 6px 10px; }
+.ai-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 6px 10px; font-size: 12px; }
+.ai-pick > span { margin-right: 4px; color: #a9b3c0; }
+.ai-sulk { font-size: 13px; padding: 8px 10px; margin-bottom: 6px; }
+.ai-sulk div { margin-top: 6px; }
 .tech-vals { font-size: 12.5px !important; gap: 4px; }
 .tech-vals svg { vertical-align: -2px; }
 /* tall dialogs (the AI, surrender terms, the market) scroll inside the screen */

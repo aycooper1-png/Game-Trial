@@ -196,6 +196,10 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   (troops crossing by themselves). Used for trades with nations and for troops on the march.
 - **Troops:** `transferTroops`, `troopLeg`, `troopsAtQuay`, `arriveTroops`, `garrisons()`, armies, attacks, raids.
 - **Traffic and speed:** `stepTraffic`, `jam(road)`, `roadCap`, `LANE`, `loadSpeed(f)`.
+- **In-game AI (C.A.I.S.), 1.86:** the economy in `js/24`, war, warning, peace, diplomacy and the sulk in `js/58-cais-command.js`. `b.ai` (saved whole): `cmds` (jobs, `AICMD`), `perm` (`AIPERM`, `aiMay`), `opt` (`AIOPT`, `aiOpt`),
+  `ledger`, `run`/`halt` (jobs running / paused), `makes` (what the territory normally makes, `aiMakes`: production reads 0 while a store is full), `strat`/`now`/`why`, `sulk`, `calmTo`, `talk`. Every setting goes through `aiSet` (an `MP_ORDERS` order), making up through `aiSoothe`.
+  `aiJobOn` decides if a job runs (compute, one point of slack); `aiPowerDraw` (from `tick`) sets `C.aiMW` and `C.liveMW` from plants with fuel only; `aiLedger`/`aiAfford`/`aiSpend` are the allowance, `aiMayOrder` limits imports, `aiBuild(…, allowed)` skips the rare-goods check for a permitted building.
+  War: `aiPlan` picks the strategy, `aiForecast` plays a fight ahead by `stepAttack`'s rules, `launchAttack(n, x, y, {C, pct})` uses one territory's troops, `aiGuardOf`/`aiHoldK`/`aiAmbush` act on `stepRaid`. Peace: `aiPressure`, `aiDoPeace`. `game.research.dir` is the director's focus (`aiTechScore`). `C.sulkTo` slows haulers (`aiSulkK` in `stepCars`). The older bullets below still hold unless they differ.
 - **In-game AI (C.A.I.S.):** `aiState(b)`, `aiCompute(C)`, `AICMD` (its commands), `aiDoRoads` (road restructuring:
   `roadServe`, `roadScore`, `aiRoadStretch`, `aiRoadBlds`), `showAIPanel`.
 - **Computer nations:** `aiThink`, `aiOffers`, `offerTo` (always shows Accept / Counter… / Decline), `aiConsider`

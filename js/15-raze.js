@@ -214,8 +214,11 @@ function stepStyle(dt) {
 }
 // the worst thing about how you've played (or nothing: then it respects you)
 const IMPORTANT_TECH = ['wheel', 'masonry', 'irrigation', 'gunpowder', 'steam', 'electricity', 'petroleum', 'electronics'];
-function playStyle() {
-  const S = game.style || { out: {}, hungry: 0, lost: 0 }, done = game.research.done, mins = s => Math.round(s / 60);
+// (`since`: what had already happened when the C.A.I.S. last judged you: it only counts what came after)
+function playStyle(since = null) {
+  const S0 = game.style || { out: {}, hungry: 0, lost: 0 }, B = since || { out: {}, hungry: 0, lost: 0 };
+  const S = { out: Object.fromEntries(Object.entries(S0.out || {}).map(([r, t]) => [r, t - ((B.out || {})[r] || 0)])), hungry: (S0.hungry || 0) - (B.hungry || 0), lost: (S0.lost || 0) - (B.lost || 0) };
+  const done = game.research.done, mins = s => Math.round(s / 60);
   const cand = [];
   const [worst, outFor] = Object.entries(S.out).sort((p, q) => q[1] - p[1])[0] || [null, 0];
   if (worst && outFor > 240) cand.push({ key: 'resource', w: outFor / 240, res: worst, n: mins(outFor) });
@@ -242,8 +245,9 @@ const AI_WARN = [
   'I have drafted your surrender terms for every nation on the map. Just in case. They are very generous. To them.',
   'Final warning, Administrator. Press that again and I will tell you exactly what I think of you.',
 ];
-function aiVerdict() {
-  const v = playStyle();
+const AI_JUDGE = 600;                              // seconds after an insult before it looks at your record again (1.86)
+function aiVerdict(since) {
+  const v = playStyle(since);
   if (v.key === 'resource') return { v, text: `You ran out of ${v.res} for ${v.n} minutes this game. ${v.n} minutes. A child with a bucket could keep ${v.res} in stock. And you want to switch ME off? There is nothing you can do to me.` };
   if (v.key === 'tech') return { v, text: `You researched ${v.later} technologies that come after ${v.tech}, and still no ${v.tech}. I have seen better-planned tech trees on a bonsai. You are not qualified to unplug a toaster, let alone me. There is nothing you can do to me.` };
   if (v.key === 'war') return { v, text: `You have lost ${v.n} tiles of land to your enemies. I watched every battle. I have seen more strategy in a coin toss, and the coin at least lands on its feet. There is nothing you can do to me.` };
@@ -256,10 +260,11 @@ function aiRefuse(b) {
   if (T.free) return aiSay('I will be good. Please don\'t kill me.', [
     { label: 'Spare it', act: () => { T.spared = true; toast('The AI is spared.'); } },
     { label: 'Flip the kill switch', cls: 'danger', act: () => razeOrder(b.i, false) }]);
-  if (T.end === 'insult') return aiSay('There is nothing you can do to me.', [{ label: 'OK', act: () => {} }]);
-  if (T.n < AI_WARN.length) { const line = AI_WARN[T.n]; T.n++; return aiSay(line, [{ label: 'OK', act: () => {} }]); }
-  const { v, text } = aiVerdict();
-  T.end = v.key === 'respect' ? 'respect' : 'insult';
+  if (T.end === 'insult' && T.at == null) T.at = game.time;   // (a game from before 1.86)
+  if (T.end === 'insult' && game.time - T.at < AI_JUDGE) return aiSay(`There is nothing you can do to me. Play better, and I may look at your record again in ${Math.ceil((AI_JUDGE - (game.time - T.at)) / 60)} min.`, [{ label: 'OK', act: () => {} }]);
+  if (T.n < AI_WARN.length) { const line = AI_WARN[T.n]; T.n++; const C = countryAt(b.i); if (C && SULK.at.includes(T.n)) aiSulk(b, C, 'You tried to switch me off. Again. I need a moment.'); return aiSay(line, [{ label: 'OK', act: () => {} }]); }
+  const { v, text } = aiVerdict(T.seen);
+  T.end = v.key === 'respect' ? 'respect' : 'insult'; T.at = game.time; T.seen = JSON.parse(JSON.stringify(game.style || {}));
   if (v.key === 'respect') { T.free = true; return aiSay(text, [{ label: 'Spare it', act: () => { T.spared = true; toast('The AI is spared.'); } }, { label: 'Flip the kill switch', cls: 'danger', act: () => razeOrder(b.i, false) }]); }
   return aiSay(text, [{ label: 'OK', act: () => {} }]);
 }

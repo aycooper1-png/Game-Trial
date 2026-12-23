@@ -200,7 +200,7 @@ function researchTick(dt, gold) {
   // what can be learned without one (the progress made so far is kept for it)
   if (researchAuto() && !RS.q.length) {
     if (gated(RS.cur) && pickTech(RS.done, () => 0, false)) RS.cur = null;
-    if (!RS.cur) { const p = pickTech(RS.done, playerTechScore(), uni); if (p) { RS.cur = p; researchStarted(); } }
+    if (!RS.cur) { const p = pickTech(RS.done, aiTechScore(), uni); if (p) { RS.cur = p; researchStarted(); } }
   }
   RS.pace = researchPace(uni) + goldBoost(gold).research;   // what research would run at now (the tree's time estimates)
   if (!RS.cur || gated(RS.cur)) {                   // nothing chosen, or waiting for a working university (progress kept)
@@ -236,7 +236,7 @@ function completeTech(id, quiet = false) {
   // the next one lined up starts at once; with none, the player is asked to choose (a lasting notice: tap it for the tree)
   const nx = RS.q && RS.q[0], left = CFG.techs.some(x => !RS.done.has(x.id));
   if (nx && TECH[nx].req.every(q => RS.done.has(q)) && (uniWorks() || !UNI_GATE.has(nx))) { RS.cur = RS.q.shift(); researchStarted(); }
-  else if (!nx && researchAuto()) { const p = pickTech(RS.done, playerTechScore(), uniWorks()); if (p) { RS.cur = p; researchStarted(); } }   // (automatic: the game picks)
+  else if (!nx && researchAuto()) { const p = pickTech(RS.done, aiTechScore(), uniWorks()); if (p) { RS.cur = p; researchStarted(); } }   // (automatic: the game picks)
   notify(`🔬 ${t.name} discovered`, techSummary(id) + (RS.cur ? `<br>Now researching <b>${TECH[RS.cur].name}</b>.` : left ? `<br><b>Choose your next research:</b> tap here for the tech tree.` : ''),
     null, null, RS.cur || !left ? null : () => openTechTree(), !RS.cur && left);
   // 1.54.3 (owner): Radio switches the haulers to the dispatcher (js/41-dispatch.js, porterOld)

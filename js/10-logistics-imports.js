@@ -622,7 +622,7 @@ function askImport(i, type, P) {
   const def = CFG.buildings[type], C = game.countries[P.to], what = costText(P.short);
   const srcs = P.from.map(f => `${game.countries[f.id].short} (${costText(f.res)})`).join(', ');
   const go = () => importAndBuild(i, type, P);
-  if (buildAuto === 'ai') return go();             // the domain's AI decides for itself
+  if (buildAuto === 'ai') return P.from.every(f => aiMayOrder(f.res, game.countries[f.id])) ? go() : false;   // the domain's AI decides for itself, within its share
   if (buildAuto === 'remote') return false;
   showModal(`<div class="md-title">Import from your other territories?</div><div class="md-body">${C.short} doesn't have the materials for a ${def.name.toLowerCase()}: it's short of <b>${what}</b>.
     <br><br>Your nearest territories have it: ${srcs}. Their haulers carry it over land, or out to their port, station or airport for the boat, train or plane across; ${C.short}'s haulers take it from there. The ${def.name.toLowerCase()} is built when it arrives.</div>`,
@@ -741,7 +741,7 @@ function askShipIn(i, type, P) {
     toast(`${C.short} is short of ${what}. ${P.D.short} on ${wn} has it, but worlds are linked only by reusable rockets: ${miss} need${!P.here && !P.ports ? '' : 's'} a launch pad and a landing pad.`);
     return false;
   }
-  if (buildAuto === 'ai') return hasAI(P.w, P.D.id) && hasAI(WORLD, C.id) ? go() : false;   // two AIs settle it between them
+  if (buildAuto === 'ai') return hasAI(P.w, P.D.id) && hasAI(WORLD, C.id) && aiMayOrder(P.need, P.D) ? go() : false;   // two AIs settle it between them
   if (buildAuto === 'remote') return false;        // a co-op friend's build: they answer the question on their own screen
   const rockets = game.shuttles.filter(sh => sh.w === P.w && canReachWorld(sh, P.to === 0 ? P.w : P.to)).length;
   showModal(`<div class="md-title">Ship in from ${wn}?</div><div class="md-body">${C.short} doesn't have the materials for a ${def.name.toLowerCase()}: it's short of <b>${what}</b>.

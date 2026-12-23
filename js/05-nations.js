@@ -641,7 +641,7 @@ function stepRaid(r, dt) {
     r.killed = (r.killed || 0) + ourKill; r.lost = (r.lost || 0) + theirKill;
   }
   const odds = r.budget / (r.budget + (have >= 0.5 ? eng * 1.15 : 0) + guardPower + field * 1.5 + 1e-6);
-  r.work += (1.5 + 1.2 * Math.sqrt(Math.max(0, r.budget))) * odds * A.raidSpeed * 2 * dt;
+  r.work += (1.5 + 1.2 * Math.sqrt(Math.max(0, r.budget))) * odds * A.raidSpeed * 2 * dt * aiHoldK(r);
   for (const c of cands) {
     if (r.work < 1 || r.budget < 0.5) break;
     const w = tileCost(c.f) / CFG.tileCost.grass * defenseMult(c.f);   // forts and walls make your land harder to take

@@ -1126,30 +1126,41 @@ function drawBridgeSel(z) {                      // the bridge whose card is ope
   ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
   ctx.strokeStyle = 'rgba(57,255,104,0.5)'; ctx.lineWidth = Math.max(8, z * 1.6); ctx.stroke();
 }
-// the C.A.I.S. with Road restructuring and at least 75% of the power may take away a road it judges wasted:
-// a settlement road with another way round that's barely longer, which hardly anyone uses
+// the C.A.I.S. with Road restructuring and at least 75% of the power takes away a redundant road (owner, 2026-12-23:
+// redundant, not merely little used): one with another way between the same two towns that is as good as it, whose
+// traffic that way can take, and with no building that needs this one
+const REDUNDANT = { longer: 1.15, near: 3, else: 6, room: 0.6 };   // (AI's numbers)
 function aiPruneRoads(b, C) {
   const A = aiState(b);
-  if (A.energy < 0.75 || game.time - (A.pruneAt || 0) < 60) return;
-  A.pruneAt = game.time;
+  if (A.energy < 0.75 || game.time - (A.roadPruneAt || 0) < 60) return;
+  A.roadPruneAt = game.time;
   const mine = roads.filter(r => r.side > 0 && r.cut == null && !roadWorks(r) && countryAt(r.a) === C && countryAt(r.b) === C);
+  const gap = (r, x, y) => { let d = Infinity; for (let k = 0; k < r.pts.length; k += 2) d = Math.min(d, Math.hypot(r.pts[k][0] - x, r.pts[k][1] - y)); return d; };
+  const blds = aiRoadBlds(C).map(q => tileCenter(q.i));
   for (const r of mine) {
-    if ((r.busy || 0) > 0.08 || (r.lanes || 1) > 1) continue;
-    const alt = altRoadLen(r.a, r.b, mine.filter(q => q !== r));
-    if (alt <= r.len * 1.25) { roadDelete('road', r.key, true); aiNote(b, `took away a little-used road (another way round is only ${Math.round((alt / r.len - 1) * 100)}% longer)`); return; }
+    if ((r.lanes || 1) > 1) continue;              // someone paid to widen it
+    const rest = mine.filter(q => q !== r), way = altRoad(r.a, r.b, rest);
+    if (!way || way.len > r.len * REDUNDANT.longer || way.roads.some(q => ((q.busy || 0) + (r.busy || 0)) / (q.lanes || 1) > LANE.widen * REDUNDANT.room)) continue;
+    if (blds.some(([x, y]) => gap(r, x, y) < REDUNDANT.near && !rest.some(q => gap(q, x, y) < REDUNDANT.else))) continue;
+    roadDelete('road', r.key, true);
+    aiNote(b, `took away a redundant road (another way round is ${way.len <= r.len ? 'no longer' : `only ${Math.round((way.len / r.len - 1) * 100)}% longer`})`);
+    return;
   }
 }
-function altRoadLen(a, b, list) {                    // the shortest way from settlement a to b over these roads
-  const adj = new Map(), add = (p, q, l) => { if (!adj.has(p)) adj.set(p, []); adj.get(p).push([q, l]); };
-  for (const r of list) { add(r.a, r.b, r.len); add(r.b, r.a, r.len); }
-  const dist = new Map([[a, 0]]), todo = [a];
+// the shortest way from settlement a to b over these roads: { len, roads } or null
+function altRoad(a, b, list) {
+  const adj = new Map(), add = (p, q, r) => { if (!adj.has(p)) adj.set(p, []); adj.get(p).push([q, r]); };
+  for (const r of list) { add(r.a, r.b, r); add(r.b, r.a, r); }
+  const dist = new Map([[a, 0]]), via = new Map(), todo = [a], done = new Set();
   while (todo.length) {
     todo.sort((p, q) => dist.get(p) - dist.get(q));
     const u = todo.shift();
-    if (u === b) return dist.get(u);
-    for (const [v, l] of adj.get(u) || []) { const d = dist.get(u) + l; if (!dist.has(v) || d < dist.get(v)) { dist.set(v, d); todo.push(v); } }
+    if (done.has(u)) continue;
+    done.add(u);
+    if (u === b) { const out = []; for (let x = b; x !== a;) { const [p, r] = via.get(x); out.push(r); x = p; } return { len: dist.get(b), roads: out }; }
+    for (const [v, r] of adj.get(u) || []) { const d = dist.get(u) + r.len; if (!dist.has(v) || d < dist.get(v)) { dist.set(v, d); via.set(v, [u, r]); todo.push(v); } }
   }
-  return Infinity;
+  return null;
 }
 // ---------- round 28: Connect to road, two ways ----------
 // "Nearest road" (as before: 30 tiles, then 90) or "Select location": tap one of your roads, buildings or settlements

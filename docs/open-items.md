@@ -99,6 +99,7 @@ The owner's unanswered questions are in `docs/open-questions.md`.
 - Bridges between two **different** territories: roads stay inside one territory (each road belongs to one), so
   "Connect to road" stops at the bridge's end when the far shore is another territory.
 - When a deconstructed hub's vessels move to another route they start at its first end, wherever that is.
+- **The C.A.I.S. (1.86):** its balance was tried in short wars and colonies only, never over a long game; its new settings were not tried in two-player co-op or Rivals; its questions (peace, sulk) show only on the host's screen in co-op (the friend can make up with it in its window).
 - In co-op, the C.A.I.S. dialogue count is kept on each player's own screen (the host's game decides only the kill
   switch). Not saved: imports for purchases (as before), a bridge that was coming down (it is saved as gone).
 - Round 22: the share menu with a file (`navigator.share` with files) and WhatsApp itself were not tested (no phone

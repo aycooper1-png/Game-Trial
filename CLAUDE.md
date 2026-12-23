@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.85** (build v157)
+Current version: **1.86** (build v158)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -255,7 +255,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/57-chronicle.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 57 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/58-cais-command.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 58 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `play/` | **What players download**: the parts packed small by `tools/pack.mjs`. Never edit by hand. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
@@ -279,7 +279,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **57 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82). `index.html` lists `js/01-config.js` … `js/57-chronicle.js`, then
+- **58 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86). `index.html` lists `js/01-config.js` … `js/58-cais-command.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -449,9 +449,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
   brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new
   look (6 styles × 4 sizes, colour shifts between paired ages).
 
-**The in-game AI (C.A.I.S.)** (decisions: "The in-game AI", rounds 18, 26, "the in-game AI and other worlds")
-- Road restructuring may stretch a road 20% → 50% with compute; spur roads off by default; it may delete little-used
-  roads only at 75%+ energy share. It guards itself when it holds all the power (warnings, verdict, plea). Collectors one
+**The in-game AI (C.A.I.S.)** (decisions: "The C.A.I.S. reworked", 1.86; "The in-game AI", rounds 18, 26, "the in-game AI and other worlds")
+- **1.86 (owner):** its share of the stores is a **firm limit**; basic goods, uranium and oil are free to use, **rare ones only with permission**; extra buildings (reactors, storage, and
+  water, pads, terraformers by world) each need **permission**, settlements never; it hardly sells what is scarce in its territory; the barrier to buying haulers **rises every 5 haulers** (not the price);
+  it removes **redundant** roads, not little-used ones; **only its own territory's troops, no foolish attacks, the enemy nearest its territory**; strategies good at different things, and one that switches by itself;
+  it asks for peace or surrender **only when a yes is likely**; 100% power is a **lock**; jobs that lack compute wait and **start again by themselves**; a small harmless **sulk**.
+- Road restructuring may stretch a road 20% → 50% with compute; spur roads off by default; it deletes roads only at 75%+ energy share. It guards itself when it holds all the power (warnings, verdict, plea). Collectors one
   per cluster; farms only when net wheat is short; it may take down idle collectors. Hadrian's Gambit: one line of
   forts and wall along the border, a new line only once the border has moved 25–60 tiles past the old one. It controls nothing on other worlds except the three ways the
   owner accepted.
