@@ -32,7 +32,7 @@ function cinema(id,names,lengths,direct,where) {
     }
     g.save();
     g.beginPath();g.rect(-frameW,-frameH,frameW*2,frameH*2);g.clip();
-    direct({...a,lens,tall},i,e,t,S);
+    direct({...a,lens,tall,frames},i,e,t,S);
     const vignette=g.createRadialGradient(0,0,frameH*.26,0,0,Math.hypot(frameW,frameH));
     vignette.addColorStop(0,'#02030900');vignette.addColorStop(1,'#00020a98');
     box(-w,-h,w*2,h*2,vignette);

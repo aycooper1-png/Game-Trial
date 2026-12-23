@@ -22,7 +22,7 @@ function arrivalFilm(id, lengths, paint, maps = [], camera = null) {
     if (S.standIn) {
       g.save();
       const a=arrivalStage(g,S);
-      if(id==='bloom') paint(a,5,e,t,S);
+      if(S.mapPlate) S.mapPlate(a);
       else a.land(S.standIn===1?'#b3b5bd':'#ad6744','#141723','#050912');
       g.restore();
     }
