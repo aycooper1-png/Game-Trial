@@ -320,7 +320,7 @@
     ];
     // Only a requested film loads its art. Keep the normal game download unchanged.
     const film=q.get('cutscene');
-    if (['bloom','skaari','myco','lumen','stone'].includes(film)) list.push('previews/stage.js','previews/cinema.js','previews/'+film+'.js');
+    if (['bloom','skaari','myco','lumen','rem','stone'].includes(film)) list.push('previews/stage.js','previews/cinema.js','previews/'+film+'.js');
     for (const path of [...list,'game.js']) {
       const script=document.createElement('script');
       script.async=false;
