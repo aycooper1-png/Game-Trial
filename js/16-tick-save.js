@@ -59,10 +59,10 @@ function tickSimulation(dt) {
   useWorld(0); stepEnvoys(); stepTradeUI(); stepAliens(dt); climTickAll(dt); fogTick(dt);
   let g = 0;                                       // the treasury: every domain's gold, on every world
   for (const P of WORLDS) { const cs = P.id === WORLD ? game.countries : worldData[P.id] ? worldData[P.id].g.countries : []; for (const c of cs) if (c.alive) g += Math.max(0, c.res.gold || 0); }
-  game.goldStock = g;
+  game.goldStock = g + sleepSum(c => Math.max(0, c.res.gold || 0));
   useWorld(was);
 }
-const totalPop = () => WORLDS.reduce((a, P) => a + (P.id === WORLD ? game.population : worldData[P.id] ? worldData[P.id].g.population || 0 : 0), 0);
+const totalPop = () => WORLDS.reduce((a, P) => a + (P.id === WORLD ? game.population : worldData[P.id] ? worldData[P.id].g.population || 0 : 0), 0) + sleepSum(c => c.people);
 function tick(dt, global = true) {
   if (global) game.time += dt;
   netTimer += dt;
@@ -110,7 +110,7 @@ function tick(dt, global = true) {
   }
   // harvests: each collector piles up what it works; a hauler takes a cartload to the nearest settlement
   for (const c of game.countries) if (c.alive) {
-    c.staff = c.pw.workers > 0 ? Math.min(1, c.people / c.pw.workers) : 1;   // too few people: collectors slow down
+    c.staff = (c.pw.workers > 0 ? Math.min(1, c.people / c.pw.workers) : 1) * (WORLD > 2 ? starWork(c) : 1);   // too few people: collectors slow down
     c.stopMW = 0;                                  // v104: power not drawn by collectors stopped by a full store
   }
   for (const b of game.buildings) {
@@ -145,7 +145,7 @@ function tick(dt, global = true) {
     // power: solar first (free), then reactors (uranium), oil plants (oil), steam plants (wood).
     // While a reactor is short of coolant the water systems get first call on emergency power.
     const P = c.pw;
-    const beamed = P.receivers * B.receiver.gen * dysonPower() + (P.geo || 0);   // free power: the Dyson swarm, and the heat below (2.0)
+    const beamed = P.receivers * B.receiver.gen * dysonPower() + (P.geo || 0) + (WORLD > 2 ? starHeat(c) : 0);   // free power: the Dyson swarm, and the heat below (2.0)
     // the computer cuts what everything else uses; the AI draws its share of the spare power; batteries soak up the rest
     const fx = c.fx || compFx(c), ai = aiOfDomain(c);
     const base = (Math.max(0, P.need - (c.stopMW || 0)) + (c.trainMW || 0) + (c.carMW || 0) + dockMW(c)) * (1 - fx.power) + P.compMW;
@@ -247,6 +247,7 @@ function tick(dt, global = true) {
   stepUniversity(dt); stepStanding(); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
+  if (!WORLD) starStep(dt);                        // 2.0: planets that sleep, flares, nations among the stars (js/65)
   if (!WORLD) visStep(dt);                         // 2.0: comets, asteroids, tugs (js/64)
   skyStep(dt);                                     // 2.0: fighters and carriers (js/63)
   navyStep(dt);                                    // 2.0: warships and submarines (js/62)
@@ -450,7 +451,7 @@ function saveGame() {
     useWorld(0);
     const data = worldSave();
     if (ROOM) data.roomState = roomState();
-    data.worlds = WORLDS.map(P => P.id && worldData[P.id] ? onWorld(P.id, worldSave) : null);
+    data.worlds = WORLDS.map(P => (P.star ? starSaveOf(P.id) : P.id && worldData[P.id] ? onWorld(P.id, worldSave) : null));
     if (was !== 0 && camOf[0]) data.cam = camOf[0];   // the view saved is home's
     useWorld(was);
     if (!tabOwnsSave()) return;                    // another copy of this game has the save now
@@ -507,6 +508,7 @@ function worldSave() {
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
         return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined, rm: c.realm || undefined };   // (rm: 1.65, the people's mood)
       }),
+      far: WORLD ? undefined : farSave(),          // 2.0 (js/65)
       vis: WORLD ? undefined : visSave(),          // 2.0 (js/64)
       navy: WORLD ? undefined : navSave(),         // 2.0 (js/62)
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
@@ -598,6 +600,7 @@ function loadGame(sv) {
   });
   const RS = sv.research || {};
   if (home) game.more = sv.more || {};           // (1.81) the university goal, and what later parts keep
+  if (home) farLoad(sv.far);                       // 2.0: the worlds of other stars join the list first (js/65)
   if (home) visLoad(sv.vis);                       // 2.0: the sky's visitors (js/64)
   if (home) navLoad(sv.navy);                      // 2.0: the fleets (js/62)
   if (home) game.realm = sv.realm || null;      // (1.65) the realm's events
@@ -705,7 +708,7 @@ function loadGame(sv) {
   if (home && !game.known) { game.known = {}; for (const n of game.nations) game.known[n.id] = 1; }   // (and every nation known)
   if (sv.cam && home) Object.assign(cam, sv.cam);
   game.savedAt = game.time;
-  if (home) (sv.worlds || []).forEach((sw, w) => { if (sw && WORLDS[w]) { if (!worldGenerated(w)) genWorld(w); onWorld(w, () => loadGame(sw)); } });
+  if (home) (sv.worlds || []).forEach((sw, w) => { if (sw && WORLDS[w]) { if (WORLDS[w].star) return starLoadOf(w, sw); if (!worldGenerated(w)) genWorld(w); onWorld(w, () => loadGame(sw)); } });
 }
 function newGame(mode,pair='',options='') {
   noSave = true;

@@ -32,6 +32,7 @@ function stashWorld() {
 function useWorld(w) {
   if (w === WORLD) return;
   stashWorld();
+  if (asleep[w]) { wakeWorld(w); if (WORLD === w) return; stashWorld(); }   // 2.0: a planet that slept (js/65)
   const d = worldData[w];
   ({ elev, moist, detail, oceanDist, iceT, biome, landmass, owner, depositOf, building, aiOf, comp, countryOf, NET, DEFM, WBLK, WSIDE, wallVer, wallSig, slowVer, slowSig, hbVer, hbSig, bridgeAt, bridgeEnd,
     deposits, seaLevel, mtnLevel, maxElev, spawn, capitalTile, frontier, roads, roadsDirty, roadsAt, graphNet, lastSettlements, graphCache, graphStamp, planCache,
@@ -115,6 +116,7 @@ const worldFarm = () => WORLD ? WORLDS[WORLD].farm : 1;      // greenhouse farms
 // make a new world's map: same machinery as home, different settings, its own seed
 function genWorld(w) {
   if (worldGenerated(w)) return;
+  if (asleep[w]) return void wakeWorld(w);          // 2.0 (js/65)
   const was = WORLD, P = WORLDS[w];
   stashWorld();
   elev = new Float32Array(N); moist = new Float32Array(N); detail = new Float32Array(N); oceanDist = new Uint8Array(N); iceT = new Float32Array(N);
@@ -135,6 +137,7 @@ function genWorld(w) {
   stampCraters(P.craters);
   spawn = { x: Math.floor(DISK.cx), y: Math.floor(DISK.cy) };
   scatterDeposits(P.deps);
+  starShape(P);                                    // 2.0: a star's world (js/65)
   if (shrinkOf(w) < 1) shrinkTerrain(shrinkOf(w));
   paintTerrain();
   moist = null;                                    // (1.57) only the making of a map reads the moisture: 4 MB less for every planet
@@ -304,7 +307,7 @@ function viewWorld(w) {
   if (w && !game.countries.some(c2 => c2.alive)) toast(`${WORLDS[w].name[0].toUpperCase() + WORLDS[w].name.slice(1)}: ${WORLDS[w].blurb}`);
   updateCmdMenu && cmdOpen && updateCmdMenu();
 }
-const worldsWithYou = () => WORLDS.filter(P => worldGenerated(P.id) && (P.id === WORLD ? game.countries : worldData[P.id].g.countries).some(c => c.alive));
+const worldsWithYou = () => WORLDS.filter(P => asleep[P.id] ? asleep[P.id].C.length > 0 : worldGenerated(P.id) && (P.id === WORLD ? game.countries : worldData[P.id].g.countries).some(c => c.alive));
 
 // ---------- colony ships: a ready rocket on a launch pad carries settlers and a kit to another world ----------
 const COLONY = { people: 40, kit: { iron: 80, stone: 80, wood: 40, wheat: 120 }, cost: { iron: 120 } };
@@ -382,6 +385,7 @@ function stepColonyShips(dt) {
     if (s.t < s.T) continue;
     s.done = true;
     genWorld(s.w);
+    if (s.star) { const t = starSite(s.w); if (t >= 0) { s.tx = t % W + 0.5; s.ty = ((t / W) | 0) + 0.5; } else { s.tx = DISK.cx; s.ty = DISK.cy; } }   // 2.0
     const name = onWorld(s.w, () => {
       const before = game.countries.length;
       let t = idx(Math.floor(s.tx), Math.floor(s.ty));
@@ -411,6 +415,7 @@ function stepColonyShips(dt) {
       return C.short;
     });
     if (name && name.joined) { notify(`Landed on ${WORLDS[s.w].name}`, `${s.n} settlers and their goods joined ${name.joined}. <b>${say('Click', 'Tap')} here to go there</b>.`, null, null, () => viewWorld(s.w)); continue; }
+    if (s.star) { starLanded(s.w, name); continue; }
     notify(`Landed on ${WORLDS[s.w].name}`, `${name ? `The colony of ${name} is down` : 'The settlers are down'}: bubble habitats up, and a small greenhouse farm going. Wheat grows only on green land here, and the land outside the habitats holds few people, until terraformers turn it green. <b>${say('Click', 'Tap')} here to go there</b> (or use Worlds in the Command menu).`,
       null, null, () => viewWorld(s.w));
   }

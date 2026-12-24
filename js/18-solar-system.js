@@ -1065,7 +1065,7 @@ function skyShift() {
 function skyWorldPos(w) {
   const d = skyShift();
   if (!d) return null;
-  const [x, y] = w === 0 ? [DISK.cx, DISK.cy] : LOCK[WORLDS[w].body].pos();
+  const [x, y] = w === 0 ? [DISK.cx, DISK.cy] : LOCK[WORLDS[w].body] ? LOCK[WORLDS[w].body].pos() : [NaN, NaN]; if (!Number.isFinite(x)) return null;   // (2.0: a star's world is nowhere in this sky)
   return [x + d[0], y + d[1]];
 }
 function drawHomeInSky(z) {
@@ -1291,6 +1291,7 @@ function render0() {
   drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationOrders(z); drawStationHint(z); }
+  drawStarWorld(z);                                // 2.0: the look of another star's world (js/65)
   drawPods(z); drawCometFall(z); drawVisitors(z);  // 2.0: comets, asteroids, pods (js/64)
   drawSky(z);                                      // 2.0: fighters (js/63)
   drawBombers(z); drawIPBMs(z);

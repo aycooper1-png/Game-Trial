@@ -14,6 +14,7 @@
 const TECH_BRANCH = {
   irrigation: 'econ', masonry: 'econ', mechanics: 'econ', steam: 'econ', petroleum: 'econ', refrigeration: 'econ',
   mechfarm: 'econ', geothermal: 'econ', growlight: 'econ', batteries: 'econ', fission: 'econ',
+  subglacial: 'live', heatshell: 'live', scrubbers: 'live', oxygen: 'live', exo: 'live', magshield: 'live', flareshelter: 'live', seastead: 'live', pressurehab: 'live', xenobio: 'live',
   spacescope: 'space', pulsar: 'space', docking: 'space', comet: 'space',
   wheel: 'trans', sailing: 'trans', horses: 'trans', carriages: 'trans', shipbuilding: 'trans', caravans: 'trans',
   railways: 'trans', automobile: 'trans', flight: 'trans',
@@ -32,6 +33,7 @@ const TECH_ICON = {
   metallurgy: 'helmBronze', mechanics: 'gear', printing: 'research', refrigeration: 'granary', meteorology: 'bolt',
   seismology: 'rockA', quakeproof: 'house3', armor: 'helmModern', mccs: 'computer2', qca: 'computer3', cais: 'computerAI',
   nukes: 'nuke', weathersat: 'rocket', shielding: 'computerAI', orbital: 'shuttle', domes: 'settle4', bombers: 'bomber',
+  subglacial: 'settle4', heatshell: 'settle4', scrubbers: 'computer', oxygen: 'solar', exo: 'helmModern', magshield: 'computer3', flareshelter: 'house3', seastead: 'port', pressurehab: 'settle4', xenobio: 'farm',
   spacescope: 'observatory', pulsar: 'radioscope', docking: 'rocket', comet: 'shuttle', logistics: 'caravan', navalwar: 'steamship', submarines: 'boat', carriers: 'airport', ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
 };
 function techIcon(id) {

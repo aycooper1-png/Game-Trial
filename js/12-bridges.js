@@ -101,7 +101,7 @@ function canBuild(i, type) {
   // by the sea. On a world with no sea at all (the Moon, a dry Aries) it may stand anywhere (the AI's choice).
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
   if (type === 'melter' && biome[i] !== POLAR) return 'Ice melters go on the polar ice (the Moon has it at its poles too)';
-  const gw = groundWhy(i, type); if (gw) return gw;   // 2.0: heat from below only where there is any
+  const gw = groundWhy(i, type) || starWhy(i, type); if (gw) return gw;   // 2.0: heat from below only where there is any
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';
   if (CFG.buildings[type].scope && WORLD) return 'Telescopes are built on your home world';
   if (type === 'telescope' && onWorld(0, () => byTypes(...SCOPES).some(q => owner[q.i]))) return 'Only one telescope: tap it to upgrade it';
@@ -116,7 +116,7 @@ function totalCost(type, plan, i = -1) {
   const have = i >= 0 && building[i] ? buildingAt(i).type : null;
   let cost = {};
   for (const t of ladderSteps(type, have) || [type]) cost = addCost(cost, CFG.buildings[t].cost);
-  return addCost(cost, plan && plan.extra);
+  return starCost(addCost(cost, plan && plan.extra), i);   // (2.0: dearer on harsh worlds, js/65)
 }
 function missingFor(cost, C = activeCountry()) {
   for (const [r, n] of Object.entries(cost)) if (!C || C.res[r] < n) return r;

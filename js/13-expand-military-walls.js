@@ -57,7 +57,7 @@ function stepPush(p, dt) {
   for (const m of mine) if (m.d <= minD + band) cands.push({ i: m.i, s: (m.d - minD) / band * 1.2 - m.on * 0.6 + rng() * 0.8 });
   cands.sort((a, b) => a.s - b.s);
   for (const c of cands) {
-    if (owner[c.i] || aiOf[c.i]) continue;
+    if (owner[c.i] || aiOf[c.i] || (WORLD > 2 && starLock(c.i))) continue;
     const cost = tileCost(c.i), work = cost / grassCost;
     if (cost > p.budget) continue;
     if (work > p.work) break;

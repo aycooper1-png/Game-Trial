@@ -166,6 +166,7 @@ function paintTerr(i) {
 let quietClaim = 0;                                // > 0 while land is handed over peacefully (claim then starts no war)
 function claim(i, cid, conquer = false) {
   if (owner[i] || !isLand(i) || (KRW && KRW[i])) return false;   // (the swarm's land: win it back from the swarm first)
+  if (WORLD > 2 && starLock(i)) return false;      // 2.0: this land needs a technology first (js/65)
   const x = i % W, y = (i / W) | 0;
   if (aiOf[i]) {
     if (!conquer) return false;

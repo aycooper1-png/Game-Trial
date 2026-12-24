@@ -21,7 +21,7 @@ const visOn = k => game.research.done.has(k);
 const visScope = () => !!(game.vis && game.vis.scope != null);          // the Space Telescope is up
 const dockOf = w => game.orbitals.find(st => st.nation == null && !st.dead && st.dock && stW(st) === w);
 const anyDock = () => game.orbitals.find(st => st.nation == null && !st.dead && st.dock);
-const dockFuel = w => (dockOf(w) ? VISIT.dockFuel : 1);
+const dockFuel = w => (dockOf(w) ? VISIT.dockFuel : 1) * starFuel(w);
 const pulsarK = () => (visOn('pulsar') ? VISIT.pulsar : 1);
 const dockMW = c => (game.orbitals.some(st => st.dock && st.nation == null && stW(st) === WORLD && st.home === c.id) ? VISIT.dockMW : 0);
 

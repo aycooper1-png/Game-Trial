@@ -1241,8 +1241,9 @@ function startLeg(sh, from) {
   const next = sh.plan[0];
   if (!next) { sh.state = 'docked'; return; }
   sh.from = from; sh.t = 0; sh.leg = next.leg;
+  const far2 = WORLDS[sh.w || 0].star || WORLDS[next.w || 0].star;   // 2.0: between stars, through the drive
   const tw = next.w || 0, gap = next.leg === 'trip' ? (worldGap(sh.w, tw) || WORLDS[next.w || next.from || sh.w || 1].trip) : 0;   // (from the world it is leaving: the Moon to Aries isn't the trip from home)
-  sh.T = next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed / pulsarK();   // later marks fly faster; the drive, near instantly
+  sh.T = far2 ? starLeg(sh.w || 0, next.w || 0) : next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed / pulsarK();   // later marks fly faster; the drive, near instantly
 }
 // where a reusable rocket is, seen from home: up curves bow out from the world, landings drop in from above
 function shuttlePos(sh, lead = 0) {
@@ -1288,7 +1289,7 @@ function aiSpace(dt) {
   // nations that can build domes found outposts on the worlds people have reached, and grow them
   for (const n of game.nations) {
     if (!n.alive || !n.tiles || !n.R.has('domes') || n.people < 300) continue;
-    for (const P of WORLDS.slice(1)) {
+    for (const P of WORLDS.slice(1, 3)) {
       if (!worldData[P.id]) continue;
       onWorld(P.id, () => {
         const mine = (n.outposts || (n.outposts = {}))[P.id];
@@ -1792,7 +1793,7 @@ function buildSheet(b) {
 function colonySheet(b) {
   const C = countryAt(b.i), why = colonyReady(b, true), rows = [];
   for (const P of WORLDS) {
-    if (P.id === WORLD) continue;
+    if (P.id === WORLD || P.star) continue;        // (2.0: other stars are settled from the galaxy map)
     const n = worldGenerated(P.id) ? new Set(worldBuildings(P.id, 'settlement').map(x => x.c)).size : 0;
     rows.push({ ic: P.id === 1 ? '🌕' : P.id === 2 ? '🔴' : '🌍', name: P.id ? WORLDS[P.id].name.replace(/^the /, 'The ') : 'Your home world',
       dt: `${worldGap(WORLD, P.id)} s trip · ${P.id ? 'no air to breathe: bubble habitats' : 'air, water, green land'}${n ? ` · you have ${n} territor${n > 1 ? 'ies' : 'y'} there` : ''}`,

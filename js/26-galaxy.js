@@ -131,6 +131,28 @@ const GAL = (() => {
     for (const s of others.slice().sort((a, b) => app(b) - app(a))) { if (seen.size >= SCOPE_SEE.bright) break; seen.add(s); }
     for (const s of seen) s.vis2 = true;
     nearR = others.find(s => s.dRank === SCOPE_SEE.near - 1).dist;
+    edenStar();
+  }
+  // 2.0 (owner): one world you can breathe on within 5,000 light years, always. If the dice gave none, the nearest quiet star gets one
+  let edenId = -1;
+  function edenStar() {
+    const L = stars.filter(s => !s.sol && s.dist < 5000).sort((a, b) => a.dist - b.dist);
+    for (const s of L) if (genSys(s).bodies.some(b => b.o2 || b.moons.some(m => m.o2))) return;
+    const s = L.filter(q => 'GKF'.includes(q.cls))[0] || L.filter(q => 'MA'.includes(q.cls))[0]; if (!s) return;
+    edenId = s.id; s.sys = null; genSys(s);
+  }
+  // (about ten hot Jupiters in a galaxy, owner: most galaxies had none or one)
+  const HOTJUP = 0.03;
+  function sysExtras(st, S) {
+    if (!S.bodies.length || !'AFGK'.includes(st.cls)) return;
+    const L = st.L + (st.bin && st.bin.close ? st.bin.L : 0), M = st.mass + (st.bin && st.bin.close ? st.bin.mass : 0);
+    if (st.id === edenId) {
+      const a = Math.sqrt(Math.max(L, 1e-4)) * 1.02, b = S.bodies.filter(q => q.kind === 'rocky').sort((p, q) => Math.abs(p.a - a) - Math.abs(q.a - a))[0] || S.bodies[S.bodies.length - 1];
+      Object.assign(b, { kind: 'rocky', a, e: 0.02, mass: 1.05, R: 1.02, iron: false, carbon: false, hycean: false, stripped: false, rings: false, eden: true, moons: b.kind === 'rocky' ? b.moons : [] }); b.P = period(a, M);
+      S.bodies.sort((p, q) => p.a - q.a);
+    } else if (hash2(st.id, SEED % 9973, 77) < HOTJUP && !(st.bin && st.bin.close)) {
+      const b = S.bodies[0]; if (b.a > 0.6) return; Object.assign(b, { kind: 'gas', a: Math.max(0.03, Math.sqrt(Math.max(L, 1e-4)) * 0.05), e: 0.01, mass: 300, R: 14, iron: false, carbon: false, hycean: false, stripped: false, rings: false, moons: [] }); b.P = period(b.a, M);
+    }
   }
   let nOthers = 1, nearR = 1;
   // the level that counts here: everything during a cutscene (the opening shows the whole galaxy)
@@ -363,7 +385,8 @@ const GAL = (() => {
       prev = a; a *= r.range(1.4, 2.1);
     }
     if (prev && r.chance(0.35)) S.belts.push({ a0: prev * r.range(1.5, 2), a1: prev * r.range(2.3, 3.2) });
-    for (const b of S.bodies) { derive(b); for (const m of b.moons) derive(m); }
+    sysExtras(st, S);
+    for (const b of S.bodies) { derive(b); if (b.eden) Object.assign(b, { p: 1.1, T: 289, wf: 0.6, life: true, o2: true, locked: false, air: 'nitrogen and oxygen (breathable)', water: 'seas cover 60%', type: 'terran', hazards: ['native life (germs too)'] }), finish(b); for (const m of b.moons) derive(m); }
     let ext = 0.02;
     for (const b of S.bodies) ext = Math.max(ext, b.a * (1 + b.e));
     for (const L of S.belts) ext = Math.max(ext, L.a1);
@@ -624,6 +647,7 @@ const GAL = (() => {
       if (sel && (sel === st || sel.star === st)) { ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, 9 + px, 0, TAU); ctx.stroke(); }
       hits.push({ x, y, r: Math.max(px, 4), o: st, pri: 1 });
     }
+    if (!close) starDraw(z, starXY, stars);        // 2.0: your worlds, the nations' stars, starships (js/65)
     // names: the Sun always, the picked star, and the brightest ones once you're in closer
     if (!close) {
       const grid = new Set();
@@ -738,6 +762,7 @@ const GAL = (() => {
       if (b.life) chips.push(['life', 'good']);
     } else chips.push(['no surface', 'bad']);
     for (const zz of b.hazards) if (!['extreme heat', 'extreme cold', 'crushing air', 'heavy gravity', 'no surface'].includes(zz)) chips.push([zz, zz.startsWith('native') ? '' : 'bad']);
+    h += starCardHtml(b);                          // 2.0: what it is for a settler (js/65)
     h += '<div class="gchips">' + chips.map(([t, c]) => `<span class="${c}">${esc(t)}</span>`).join('') + '</div>';
     h += `<p class="gnote">${esc(T.blurb)}</p><table>`;
     if (b.parent) h += `<tr><td>Orbit</td><td>${Math.round(b.ma / (b.parent.R * RE))} × ${esc(b.parent.name)}'s radius · a month of ${yearT(b.P)}</td></tr>`;
@@ -755,7 +780,7 @@ const GAL = (() => {
     if (T.real) h += `<div class="greal">Real: ${esc(T.real)}${two ? ' Two suns: Kepler-16b circles a pair of stars.' : ''}</div>`;
     if (b.moons.length) { h += '<h3>Moons</h3>'; for (const m of b.moons) h += row(m, ''); }
     h += `<p><a href="#" class="gback">← ${esc(b.parent ? b.parent.name : b.rogueWorld ? 'Back out' : st.name + ' system')}</a></p>`;
-    open(h);
+    open(h); starCardBind(cardEl, b);
     const bk = cardEl.querySelector('.gback');
     if (bk) bk.onclick = e => { e.preventDefault(); if (b.parent) { showBody(b.parent); flyTo(b.parent, fitBody(b.parent)); } else { showStar(st); flyTo(st, fitSystem(st)); } };
   }

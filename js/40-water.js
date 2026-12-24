@@ -17,7 +17,7 @@ const WT = CFG.water;
 // "I want it to be 85% terraformed before not having to look at the water resource anymore and not having to have it
 // transported" (was 40%, when Aries gets Earth's weather; the weather still turns at 40%)
 const WET_ARIES = 0.85;
-const worldWet = w => w === 0 || (w === 2 && terraFrac(2) > WET_ARIES);
+const worldWet = w => w === 0 || (w === 2 && terraFrac(2) > WET_ARIES) || starWet(w) || starWater();   // (2.0: js/65)
 // a hauler with a driver (or a porter on foot) drinks; a self-driving one doesn't
 const drinks = v => tierOf(v).id !== 'autohauler';
 // Use the highest known milestone even if the branches were researched out of order.

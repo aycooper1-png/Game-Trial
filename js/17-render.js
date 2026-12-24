@@ -17,8 +17,10 @@ const FOREST_A = [78, 126, 60], FOREST_B = [98, 146, 72], STONE_C = [168, 172, 1
 function tileColor(i) {
   const x = i % W, y = (i / W) | 0, b = biome[i];
   let c;
-  if (b === OCEAN) {
-    c = mix(SHALLOW, DEEP_SEA, clamp(oceanDist[i] / 16, 0, 1));
+  const PF = WORLD > 2 ? worldPal() : null;        // 2.0: worlds of other stars (js/65)
+  if (PF && PF.fn && (c = PF.fn(i, b))) { /* its own colours */ }
+  else if (b === OCEAN) {
+    c = PF && PF.sea ? mix(PF.sea[0], PF.sea[1], clamp(oceanDist[i] / 16, 0, 1)) : mix(SHALLOW, DEEP_SEA, clamp(oceanDist[i] / 16, 0, 1));
   } else if (b === GRASS) {
     const h = clamp((elev[i] - seaLevel) / (mtnLevel - seaLevel), 0, 1);
     c = mix(GR_LO, GR_HI, h);
