@@ -78,7 +78,7 @@ const IDEAS = [
     does: 'Warships in orbit: fight over docking stations and wormhole gates, blockade a whole world, bombard the ground.' },
   { id: 'xenoarch', name: 'Xenoarchaeology', br: 'sci', era: 10, req: ['lightsail', 'deepcore'], from: 'Precursor ruins; Anomalies and away missions',
     does: 'Dig sites at the ruins of a vanished people and away teams to strange signals: artefacts, short stories with choices, and a galaxy-wide mystery.' },
-  { id: 'xenodiplo', name: 'Xenodiplomacy', br: 'soc', era: 10, req: ['xeno', 'radio'], from: 'A galactic council',
+  { id: 'xenodiplo', name: 'Xenodiplomacy', br: 'soc', era: 10, req: ['xenobio', 'radio'], from: 'A galactic council',
     does: 'A seat at the galactic council: vote on galactic laws (bans on planet-killers, trade rules) and on sanctions against whoever breaks them.' },
   { id: 'aistate', name: 'AI-run State', br: 'soc', era: 10, req: ['cais', 'technocracy'], from: 'Governments and laws',
     does: 'The C.A.I.S. governs: the whole realm runs at its best, but you give up some choices, and it may not always agree with you.' },
