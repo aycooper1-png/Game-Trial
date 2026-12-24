@@ -247,6 +247,8 @@ function tick(dt, global = true) {
   stepUniversity(dt); stepStanding(); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
+  skyStep(dt);                                     // 2.0: fighters and carriers (js/63)
+  navyStep(dt);                                    // 2.0: warships and submarines (js/62)
   supplyStep(dt);                                  // 2.0: is the way behind the troops open? (js/61)
   for (const at of game.attacks) stepAttack(at, dt);
   for (const at of game.attacks) if (at.done) endAttack(at);
@@ -363,6 +365,7 @@ function tick(dt, global = true) {
       const speed = V.grounded || (L.frozen && V.kind === 'boat' && V.tier < 2) ? 0 : tierOf(V).speed * loadSpeed(linkLoad(V)) * wxVessel(L, V);   // laden: slower; running light: faster; storms and fog slow them; a frozen port holds boats older than steamships
       if (V.cargo === undefined) { loadAt(L, V, V.dir > 0 ? A : B, V.dir > 0 ? B : A, V.dir > 0 ? 'a' : 'b'); V.dwell = 0; }   // a new one loads at its first stop
       // in port: it keeps to its timetable, but holds on a little for goods a hauler is bringing, if it has room
+      if ((V.dwell > 0 || V.held > 0 || V.t <= 0 || V.t >= end) && navLinkHeld(L)) continue;   // 2.0: the port is closed by enemy warships
       if (V.dwell > 0 || V.held > 0) {
         const at = V.dir > 0 ? 'a' : 'b', src = V.dir > 0 ? A : B, dst = V.dir > 0 ? B : A;
         V.dwell -= dt;
@@ -503,11 +506,12 @@ function worldSave() {
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
         return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined, rm: c.realm || undefined };   // (rm: 1.65, the people's mood)
       }),
+      navy: WORLD ? undefined : navSave(),         // 2.0 (js/62)
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0, pa: n.peaceAt || undefined })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined, gr: GROUND_ART[b.type] ? [b.gp ?? null, b.gsrc || null, Math.round(b.ear || 0), b.finds || 0, b.grown ?? 1] : undefined,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.pl >= 1 ? { pl: Math.floor(b.pl) } : {}), ...(b.yard && b.yard.length ? { yd: b.yard.map(Y => [Y.k, Math.round(Y.t)]) } : {}), ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined, gr: GROUND_ART[b.type] ? [b.gp ?? null, b.gsrc || null, Math.round(b.ear || 0), b.finds || 0, b.grown ?? 1] : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,
@@ -592,6 +596,7 @@ function loadGame(sv) {
   });
   const RS = sv.research || {};
   if (home) game.more = sv.more || {};           // (1.81) the university goal, and what later parts keep
+  if (home) navLoad(sv.navy);                      // 2.0: the fleets (js/62)
   if (home) game.realm = sv.realm || null;      // (1.65) the realm's events
   if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidX = sv.raidX || null; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.mus = sv.mus || (sv.time > 600 ? { start: 1 } : {}); game.evlog = sv.evlog || []; game.evNew = sv.evNew || 0; game.tips = sv.tips || (sv.evlog ? {} : { warn: 1, starve: 1, raid: 1, war: 1, fallen: 1, disaster: 1, strike: 1, thirst: 1 }); /* (2026-12-16) first-time tips: an older game has seen them all */ game.reveal = sv.reveal || null; game.obj = sv.obj || null; /* (2026-12-17) an older game sees everything */ game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }
   let i = 0;
@@ -613,6 +618,8 @@ function loadGame(sv) {
     if (sb.lvl) b.lvl = sb.lvl;
     if (sb.rk) b.rk = 1;                          // (1.67) a colony founded by a hand-flown rocket: the rocket is its tower
     if (sb.gl != null) b.gl = sb.gl;
+    if (sb.pl) b.pl = sb.pl;
+    if (sb.yd) b.yard = sb.yd.map(Y => ({ k: Y[0], t: Y[1] }));   // 2.0 (js/62)
     if (sb.gr) { if (sb.gr[0] != null) b.gp = sb.gr[0]; if (sb.gr[1]) b.gsrc = sb.gr[1]; b.ear = sb.gr[2]; b.finds = sb.gr[3]; b.grown = sb.gr[4]; }   // 2.0 (js/60)
     if (sb.cool) b.cool = sb.cool;                 // (2026-12-17) an inland reactor's cooling water
     if (sb.why) { b.why = sb.why; b.when = sb.when; }   // (1.65) a statue: why the people raised it               // a fortress of the C.A.I.S.'s border line

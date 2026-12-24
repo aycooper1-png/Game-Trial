@@ -446,7 +446,7 @@ function aiTrain(n, dt) {
   if (n.units >= cap || n.people < n.cap * 0.45) return;
   // (1.66) the best players kept armies in step with their size: a big nation that learned from them trains in proportion
   const B = lessonK(n, 'best'), big = B ? 1 + B * Math.min(4, n.cap / 5000) * ((n.iron || 0) > (n.ironCap || 1) * LESSONS.hoard ? 1.4 : 1) : 1;
-  const k = Math.min(cap - n.units, 0.18 * techFactor(n.R) * dt * (0.5 + n.pers.military * 2) * Math.sqrt(MODE().army) * (n.comp ? 1.3 : 1) * big);
+  const k = Math.min(cap - n.units, 0.18 * techFactor(n.R) * dt * (0.5 + n.pers.military * 2) * Math.sqrt(MODE().army) * (n.comp ? 1.3 : 1) * (n.navShut ? 0.75 : 1) * big);   // (2.0: less while its ports are closed)
   n.units += k; n.people -= k * u.type.people;
 }
 // your troops near a nation: all your garrisoned units, for an opportunist sizing you up

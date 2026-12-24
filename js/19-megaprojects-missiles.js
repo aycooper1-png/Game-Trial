@@ -441,6 +441,7 @@ function skyDanger(x, y) {
   }
   const i = inb(Math.floor(x), Math.floor(y)) ? idx(Math.floor(x), Math.floor(y)) : -1, n = i >= 0 && aiOf[i] ? game.nations[aiOf[i] - 1] : null;
   if (n && n.R.has('flight')) p += BOMBER.fighters;
+  if (skyFoe(x, y, 0)) p += SKY.danger;             // 2.0: their fighters hold this sky (js/63)
   return p;
 }
 function stepBombers(dt) {

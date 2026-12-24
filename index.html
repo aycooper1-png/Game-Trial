@@ -51,7 +51,7 @@
         numbers, edge cases, conflicts with earlier decisions, how it should look, the iPhone layout. Explain hard
         questions with examples and options. Then wait for the answers. If the owner says "explain this before acting",
         explain and wait.</li>
-      <li>Build in stages. The code is in 61 parts by subject (js/01-config.js to js/61-supply.js, then game.js; every update adds its line to UPDATES in js/43-updates.js, the in-game update log), loaded in
+      <li>Build in stages. The code is in 63 parts by subject (js/01-config.js to js/63-sky.js, then game.js; every update adds its line to UPDATES in js/43-updates.js, the in-game update log), loaded in
         order and sharing one global scope; docs/code-index.md says where everything is. After each stage run the
         matching tests in tests/.</li>
       <li>Before publishing run node tests/check.mjs (one command: syntax, version tags, phone and desktop with no errors,
@@ -242,7 +242,7 @@
   <div id="tut" class="panel" hidden></div>
   <div id="toast"></div>
 
-  <!-- the game's code, in parts by system (js/01 … js/61), loaded in this order; game.js (last) starts the game.
+  <!-- the game's code, in parts by system (js/01 … js/63), loaded in this order; game.js (last) starts the game.
        Every part shares one global scope. On every publish raise ?v=N on every line here and on style.css. -->
   <script src="fflate.min.js?v=161"></script>
   <template id="game-sources">
@@ -307,6 +307,8 @@
   <script src="js/59-raiders.js?v=161"></script>
   <script src="js/60-ground.js?v=161"></script>
   <script src="js/61-supply.js?v=161"></script>
+  <script src="js/62-navy.js?v=161"></script>
+  <script src="js/63-sky.js?v=161"></script>
   </template>
   <script>
   // The template is the ordered source manifest. Each classic script keeps
@@ -320,7 +322,7 @@
       ...[2,6,10,14,18,21,25,28,32,38].map(n=>'play/'+n+'.js'),
       q.get('lab')?'js/39-labs.js':'play/regular.js','play/45.js','play/50.js',
       ...(q.get('open')==='1'?['js/51-rooms.js','js/52-sync.js']:['play/solo.js']),
-      'play/61.js'
+      'play/63.js'
     ];
     // Only a requested film loads its art. Keep the normal game download unchanged.
     const film=q.get('cutscene');

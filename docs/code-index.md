@@ -5,28 +5,28 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | # | File | Lines | What it holds |
 |---|---|---|---|
 | 1 | `fflate.min.js` | 2 |  |
-| 2 | `js/01-config.js` | 640 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
+| 2 | `js/01-config.js` | 646 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 3 | `js/02-helpers-sprites.js` | 1808 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 514 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 6 | `js/05-nations.js` | 1130 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 814 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
-| 8 | `js/07-trade.js` | 950 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
+| 8 | `js/07-trade.js` | 953 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1359 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 486 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
 | 11 | `js/10-logistics-imports.js` | 911 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 327 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 405 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1424 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
-| 15 | `js/14-fleet-porters.js` | 1642 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
+| 15 | `js/14-fleet-porters.js` | 1643 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 300 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 745 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 752 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 870 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
-| 19 | `js/18-solar-system.js` | 1716 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
-| 20 | `js/19-megaprojects-missiles.js` | 559 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
+| 19 | `js/18-solar-system.js` | 1718 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
+| 20 | `js/19-megaprojects-missiles.js` | 560 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 536 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1877 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
-| 23 | `js/22-input-camera.js` | 664 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
+| 23 | `js/22-input-camera.js` | 667 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 536 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 828 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 205 | Sound (the owner's recordings). |
@@ -65,8 +65,10 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 59 | `js/58-cais-command.js` | 347 | The C.A.I.S. beyond the economy (1.86): early warning, war command and its strategies, seeking peace, diplomacy, and its sulks. |
 | 60 | `js/59-raiders.js` | 855 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
 | 61 | `js/60-ground.js` | 171 | 2.0: what comes out of the ground: geothermal plants, grow-light farms, seismographs. |
-| 62 | `js/61-supply.js` | 141 | 2.0: supply lines (Military Logistics): armies far from home need the way behind them open. |
-| 63 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 62 | `js/61-supply.js` | 142 | 2.0: supply lines (Military Logistics): armies far from home need the way behind them open. |
+| 63 | `js/62-navy.js` | 489 | 2.0: warships and submarines: guard your sea routes, close an enemy's port, cover a landing. |
+| 64 | `js/63-sky.js` | 152 | 2.0: fighters that hold the sky round every airport, and carriers that take that sky to sea. |
+| 65 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -88,11 +90,11 @@ Stand-ins for older phones, then CFG: every tuning number (buildings, techs, uni
 
 - line 5: older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them)
 - line 36: CONFIG — all tuning numbers live here
-- line 552: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
+- line 558: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/01-config.js`: `CFG` 38 · `STORE_LVL` 558 · `STORE_BLD` 559 · `STORE_WORD` 572 · `BLD_SHORT` 583 · `SELL` 639
+`js/01-config.js`: `CFG` 38 · `STORE_LVL` 564 · `STORE_BLD` 565 · `STORE_WORD` 578 · `BLD_SHORT` 589 · `SELL` 645
 
 ## 3. `js/02-helpers-sprites.js`
 
@@ -185,17 +187,17 @@ Trade: what goods are worth, shipments (goods and marching troops) between natio
 
 - line 5: trade: what things are worth to a nation
 - line 29: trade shipments: what's traded between nations (and you) is carried, and arrives when it gets there
-- line 222: spending gold: the market, rushing a building, hiring troops
-- line 225: trade (round 30): one screen for the market and for trading with nations
-- line 311: a nation weighs a deal: { accept, why } (and a counter-offer in gold when it would do it for more)
-- line 394: 1.55 (owner): trade never works against your diplomacy (idea 35)
-- line 406: standing orders
-- line 480: the trade screen
-- line 674: the orders (multiplayer orders: plain data)
+- line 223: spending gold: the market, rushing a building, hiring troops
+- line 226: trade (round 30): one screen for the market and for trading with nations
+- line 312: a nation weighs a deal: { accept, why } (and a counter-offer in gold when it would do it for more)
+- line 395: 1.55 (owner): trade never works against your diplomacy (idea 35)
+- line 407: standing orders
+- line 481: the trade screen
+- line 675: the orders (multiplayer orders: plain data)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/07-trade.js`: `PRICE` 6 · `settlementLand` 8 · `settlementValue` 22 · `offerValue` 23 · `tradeEnd` 31 · `techOf` 45 · `tierSpeed` 46 · `legOf` 47 · `straightLeg` 48 · `polyLeg` 49 · `overland` 50 · `max` 50 · `shoreOf` 52 · `TP_G` 59 · `TP_FROM` 59 · `tradePath` 60 · `portOn` 95 · `QUAY_WAIT` 104 · `shipGoods` 105 · `stepShipments` 160 · `shipmentPos` 184 · `drawShipments` 192 · `goldOf` 223 · `MK_ORDER` 224 · `TRADE` 233 · `natHave` 245 · `natWant` 246 · `rarAt` 256 · `rarV` 256 · `rarity` 257 · `lowOf` 269 · `natLow` 270 · `mktAt` 273 · `mktV` 273 · `mktPrices` 274 · `mktPrice` 285 · `mktValue` 286 · `gouge` 288 · `natPrice` 295 · `natSide` 302 · `greedOf` 303 · `tradeC` 305 · `tradeNations` 309 · `aiConsider` 313 · `doTrade` 330 · `quoteFrom` 352 · `quoteDeal` 373 · `takeQuote` 379 · `tradeBlock` 397 · `standLabel` 410 · `addStanding` 415 · `cancelStanding` 420 · `stepStanding` 432 · `standDeal` 457 · `standingGo` 468 · `standingSkip` 475 · `setStandingOn` 476 · `setStandAuto` 477 · `setStandAsk` 478 · `TR` 481 · `trOpen` 482 · `showTrade` 483 · `showMarket` 491 · `fmtG` 492 · `trDeal` 494 · `trDrawSwap` 505 · `trDraw` 580 · `bestPartner` 659 · `stepTradeUI` 672 · `tradePropose` 676 · `tradeAskAll` 706 · `rushCost` 729 · `rushSite` 736 · `MERC` 745 · `mercCost` 746 · `hireTroops` 747 · `cardOf` 758 · `CARD_HELD` 758 · `refreshCard` 759 · `showStationCard` 768 · `vesselBtn` 789 · `showBuildingCard` 796
+`js/07-trade.js`: `PRICE` 6 · `settlementLand` 8 · `settlementValue` 22 · `offerValue` 23 · `tradeEnd` 31 · `techOf` 45 · `tierSpeed` 46 · `legOf` 47 · `straightLeg` 48 · `polyLeg` 49 · `overland` 50 · `max` 50 · `shoreOf` 52 · `TP_G` 59 · `TP_FROM` 59 · `tradePath` 60 · `portOn` 95 · `QUAY_WAIT` 104 · `shipGoods` 105 · `stepShipments` 160 · `shipmentPos` 185 · `drawShipments` 193 · `goldOf` 224 · `MK_ORDER` 225 · `TRADE` 234 · `natHave` 246 · `natWant` 247 · `rarAt` 257 · `rarV` 257 · `rarity` 258 · `lowOf` 270 · `natLow` 271 · `mktAt` 274 · `mktV` 274 · `mktPrices` 275 · `mktPrice` 286 · `mktValue` 287 · `gouge` 289 · `natPrice` 296 · `natSide` 303 · `greedOf` 304 · `tradeC` 306 · `tradeNations` 310 · `aiConsider` 314 · `doTrade` 331 · `quoteFrom` 353 · `quoteDeal` 374 · `takeQuote` 380 · `tradeBlock` 398 · `standLabel` 411 · `addStanding` 416 · `cancelStanding` 421 · `stepStanding` 433 · `standDeal` 458 · `standingGo` 469 · `standingSkip` 476 · `setStandingOn` 477 · `setStandAuto` 478 · `setStandAsk` 479 · `TR` 482 · `trOpen` 483 · `showTrade` 484 · `showMarket` 492 · `fmtG` 493 · `trDeal` 495 · `trDrawSwap` 506 · `trDraw` 581 · `bestPartner` 660 · `stepTradeUI` 673 · `tradePropose` 677 · `tradeAskAll` 707 · `rushCost` 730 · `rushSite` 737 · `MERC` 746 · `mercCost` 747 · `hireTroops` 748 · `cardOf` 759 · `CARD_HELD` 759 · `refreshCard` 760 · `showStationCard` 769 · `vesselBtn` 790 · `showBuildingCard` 797
 
 ## 9. `js/08-roads-paths.js`
 
@@ -315,7 +317,7 @@ The fleet: haulers, boats, trains and planes; Request porter; Request boat (trai
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 134 · `openYards` 138 · `localPriority` 155 · `localPickup` 156 · `carNextJob` 178 · `siteHaul` 303 · `helpersFor` 310 · `takeUpTo` 311 · `siteCheck` 317 · `siteArrived` 322 · `carArrive` 324 · `railClosed` 511 · `railParts` 514 · `railCalls` 521 · `railDelivery` 547 · `stepRailWork` 579 · `trainTier` 597 · `carRefit` 610 · `atHub` 622 · `tileOf` 658 · `stationNearSettlement` 659 · `viaLink` 664 · `loadSpeed` 720 · `LANE` 723 · `roadCap` 724 · `jam` 725 · `stepTraffic` 726 · `CAR_THINK_MS` 741 · `porterCursor` 744 · `stepCars` 745 · `dropCarJob` 847 · `startDelivery` 863 · `carNeed` 870 · `buyVehicle` 875 · `carWord` 910 · `PORTER_WAY` 911 · `porterHop` 913 · `porterChoose` 929 · `porterPick` 949 · `PORTER_BY` 974 · `askPorter` 976 · `requestPorter` 991 · `porterGo` 1001 · `porterArrive` 1024 · `HUB_LINK` 1051 · `VESSEL_WORD` 1052 · `railNet` 1054 · `vesselPlan` 1060 · `requestVessel` 1076 · `porterLands` 1087 · `fleetSummary` 1095 · `costText` 1106 · `multCost` 1107 · `orderUpgrade` 1108 · `moveAlong` 1115 · `sendArmy` 1136 · `stepArmy` 1142 · `armyArrives` 1149 · `transferTimer` 1160 · `militaryTick` 1161 · `garRouteMemo` 1204 · `garRouteSig` 1205 · `graphSig` 1208 · `garrisonRoute` 1221 · `nationStats` 1232 · `frontWith` 1237 · `attackId` 1251 · `strikeReach` 1253 · `strikePlan` 1261 · `waterBetween` 1290 · `seaCrossing` 1298 · `launchAttack` 1321 · `ATTACK_MOVE` 1371 · `stepAttack` 1374 · `defendTimer` 1461 · `autoDefend` 1462 · `WALL_OUT` 1542 · `beyondWall` 1543 · `wallGroups` 1593 · `wallTimer` 1601 · `wallGarrisons` 1602 · `nearestFrontierOwned` 1636
+`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 134 · `openYards` 138 · `localPriority` 155 · `localPickup` 156 · `carNextJob` 178 · `siteHaul` 303 · `helpersFor` 310 · `takeUpTo` 311 · `siteCheck` 317 · `siteArrived` 322 · `carArrive` 324 · `railClosed` 511 · `railParts` 514 · `railCalls` 521 · `railDelivery` 547 · `stepRailWork` 579 · `trainTier` 597 · `carRefit` 610 · `atHub` 622 · `tileOf` 658 · `stationNearSettlement` 659 · `viaLink` 664 · `loadSpeed` 720 · `LANE` 723 · `roadCap` 724 · `jam` 725 · `stepTraffic` 726 · `CAR_THINK_MS` 741 · `porterCursor` 744 · `stepCars` 745 · `dropCarJob` 847 · `startDelivery` 863 · `carNeed` 870 · `buyVehicle` 875 · `carWord` 910 · `PORTER_WAY` 911 · `porterHop` 913 · `porterChoose` 929 · `porterPick` 949 · `PORTER_BY` 974 · `askPorter` 976 · `requestPorter` 991 · `porterGo` 1001 · `porterArrive` 1024 · `HUB_LINK` 1051 · `VESSEL_WORD` 1052 · `railNet` 1054 · `vesselPlan` 1060 · `requestVessel` 1076 · `porterLands` 1087 · `fleetSummary` 1095 · `costText` 1106 · `multCost` 1107 · `orderUpgrade` 1108 · `moveAlong` 1115 · `sendArmy` 1136 · `stepArmy` 1142 · `armyArrives` 1149 · `transferTimer` 1160 · `militaryTick` 1161 · `garRouteMemo` 1204 · `garRouteSig` 1205 · `graphSig` 1208 · `garrisonRoute` 1221 · `nationStats` 1232 · `frontWith` 1237 · `attackId` 1251 · `strikeReach` 1253 · `strikePlan` 1261 · `waterBetween` 1290 · `seaCrossing` 1298 · `launchAttack` 1321 · `ATTACK_MOVE` 1372 · `stepAttack` 1375 · `defendTimer` 1462 · `autoDefend` 1463 · `WALL_OUT` 1543 · `beyondWall` 1544 · `wallGroups` 1594 · `wallTimer` 1602 · `wallGarrisons` 1603 · `nearestFrontierOwned` 1637
 
 ## 16. `js/15-raze.js`
 
@@ -338,13 +340,13 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 **Sections**
 
 - line 6: simulation tick
-- line 394: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
-- line 437: saving
-- line 708: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 397: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
+- line 440: saving
+- line 715: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `simRandom` 39 · `tickAll` 45 · `tickSimulation` 50 · `totalPop` 65 · `tick` 66 · `DEBUG_RES` 395 · `toggleDebug` 396 · `debugOn` 403 · `debugOff` 419 · `noSave` 438 · `saveWarned` 439 · `slowFrames` 440 · `SAVE_T` 441 · `saveGame` 442 · `inHand` 466 · `worldSave` 467 · `greenRuns` 540 · `loadGame` 549 · `newGame` 700 · `WIN_LINES` 712 · `aggression` 722 · `winProgress` 726 · `checkVictory` 732
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `simRandom` 39 · `tickAll` 45 · `tickSimulation` 50 · `totalPop` 65 · `tick` 66 · `DEBUG_RES` 398 · `toggleDebug` 399 · `debugOn` 406 · `debugOff` 422 · `noSave` 441 · `saveWarned` 442 · `slowFrames` 443 · `SAVE_T` 444 · `saveGame` 445 · `inHand` 469 · `worldSave` 470 · `greenRuns` 544 · `loadGame` 553 · `newGame` 707 · `WIN_LINES` 719 · `aggression` 729 · `winProgress` 733 · `checkVictory` 739
 
 ## 18. `js/17-render.js`
 
@@ -387,7 +389,7 @@ The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what yo
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 799 · `trainWarnTap` 806 · `TRAIN_LOOK` 829 · `drawTrain` 834 · `RES_COLOR` 880 · `drawYards` 882 · `shadowCache` 904 · `tintCache` 904 · `spriteShadow` 905 · `spriteTint` 914 · `drawPlane` 920 · `drawBridge` 942 · `badge` 967 · `nameBoxes` 973 · `badgeGroups` 974 · `drawTroops` 985 · `skyHide` 1057 · `skyShift` 1058 · `skyWorldPos` 1065 · `drawHomeInSky` 1071 · `drawForeignSky` 1079 · `foreignSkyClick` 1099 · `linkLayer` 1118 · `cachedLayer` 1119 · `mapIcons` 1131 · `iconSeen` 1131 · `mapIcon` 1132 · `render` 1145 · `render0` 1149 · `GROUND` 1365 · `ROCKS` 1367 · `drawDepositsDetail` 1368 · `sprawlOf` 1408 · `OWN_HEX` 1425 · `drawSettlementDetail` 1426 · `TOWN_LIFE` 1437 · `townLife` 1438 · `PIXEL` 1476 · `settleLayer` 1479 · `drawSettlementPixels` 1480 · `drawSettlementPixels0` 1486 · `reachRing` 1507 · `reachSquare` 1513 · `drawReachPreview` 1518 · `drawHarvestPreview` 1533 · `drawSettlementHover` 1545 · `drawReachHover` 1560 · `drawVehicle` 1571 · `troopBar` 1618 · `townRing` 1625 · `drawCountryLabels` 1637 · `nearestFrontier` 1708
+`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 799 · `trainWarnTap` 806 · `TRAIN_LOOK` 829 · `drawTrain` 834 · `RES_COLOR` 880 · `drawYards` 882 · `shadowCache` 904 · `tintCache` 904 · `spriteShadow` 905 · `spriteTint` 914 · `drawPlane` 920 · `drawBridge` 942 · `badge` 967 · `nameBoxes` 973 · `badgeGroups` 974 · `drawTroops` 985 · `skyHide` 1057 · `skyShift` 1058 · `skyWorldPos` 1065 · `drawHomeInSky` 1071 · `drawForeignSky` 1079 · `foreignSkyClick` 1099 · `linkLayer` 1118 · `cachedLayer` 1119 · `mapIcons` 1131 · `iconSeen` 1131 · `mapIcon` 1132 · `render` 1145 · `render0` 1149 · `GROUND` 1367 · `ROCKS` 1369 · `drawDepositsDetail` 1370 · `sprawlOf` 1410 · `OWN_HEX` 1427 · `drawSettlementDetail` 1428 · `TOWN_LIFE` 1439 · `townLife` 1440 · `PIXEL` 1478 · `settleLayer` 1481 · `drawSettlementPixels` 1482 · `drawSettlementPixels0` 1488 · `reachRing` 1509 · `reachSquare` 1515 · `drawReachPreview` 1520 · `drawHarvestPreview` 1535 · `drawSettlementHover` 1547 · `drawReachHover` 1562 · `drawVehicle` 1573 · `troopBar` 1620 · `townRing` 1627 · `drawCountryLabels` 1639 · `nearestFrontier` 1710
 
 ## 20. `js/19-megaprojects-missiles.js`
 
@@ -402,11 +404,11 @@ The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear 
 - line 155: the Alcubierre drive at work
 - line 184: drawing the megaprojects
 - line 415: nuclear bombers: from an airport, anywhere on this world; terribly expensive, and easy to shoot down
-- line 501: interplanetary missiles: a silo on any world can strike any other world
+- line 502: interplanetary missiles: a silo on any world can strike any other world
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/19-megaprojects-missiles.js`: `DYSON` 11 · `MEGA` 18 · `megaOf` 22 · `megaFrac` 23 · `MEGA_BOOM` 29 · `megaPause` 30 · `megaResume` 31 · `megaBlowUp` 32 · `megaBringDown` 39 · `megaHome` 47 · `askMegaCancel` 51 · `megaChunk` 60 · `worldAnchor` 61 · `worldOrbitR` 62 · `dysonStage` 63 · `normalizeDyson` 65 · `megaPos` 71 · `megaShuttleBack` 78 · `startMega` 82 · `stepMega` 95 · `megaLaunch` 125 · `stepDyson` 142 · `dysonPower` 143 · `buildDysonRocket` 144 · `launchDyson` 145 · `megaRunPos` 147 · `WARP` 159 · `warpFree` 160 · `me` 160 · `warpUsers` 161 · `stepWarpUsers` 163 · `warpPath` 177 · `drawDyson` 185 · `drawMegaBoom` 199 · `megaBlast` 209 · `drawSwarm` 237 · `drawWarp` 284 · `drawWarpDrive` 299 · `drawReceiverBeams` 374 · `drawReceiverGlow` 388 · `drawReceiverSkyBeams` 401 · `BOMBER` 416 · `bomberAirports` 417 · `sendBomber` 418 · `skyDanger` 434 · `stepBombers` 446 · `bomberPos` 467 · `drawBombers` 468 · `bombing` 493 · `setBombing` 494 · `IPBM` 502 · `ipbmSilos` 503 · `fireIPBM` 508 · `stepIPBMs` 525 · `drawIPBMs` 541
+`js/19-megaprojects-missiles.js`: `DYSON` 11 · `MEGA` 18 · `megaOf` 22 · `megaFrac` 23 · `MEGA_BOOM` 29 · `megaPause` 30 · `megaResume` 31 · `megaBlowUp` 32 · `megaBringDown` 39 · `megaHome` 47 · `askMegaCancel` 51 · `megaChunk` 60 · `worldAnchor` 61 · `worldOrbitR` 62 · `dysonStage` 63 · `normalizeDyson` 65 · `megaPos` 71 · `megaShuttleBack` 78 · `startMega` 82 · `stepMega` 95 · `megaLaunch` 125 · `stepDyson` 142 · `dysonPower` 143 · `buildDysonRocket` 144 · `launchDyson` 145 · `megaRunPos` 147 · `WARP` 159 · `warpFree` 160 · `me` 160 · `warpUsers` 161 · `stepWarpUsers` 163 · `warpPath` 177 · `drawDyson` 185 · `drawMegaBoom` 199 · `megaBlast` 209 · `drawSwarm` 237 · `drawWarp` 284 · `drawWarpDrive` 299 · `drawReceiverBeams` 374 · `drawReceiverGlow` 388 · `drawReceiverSkyBeams` 401 · `BOMBER` 416 · `bomberAirports` 417 · `sendBomber` 418 · `skyDanger` 434 · `stepBombers` 447 · `bomberPos` 468 · `drawBombers` 469 · `bombing` 494 · `setBombing` 495 · `IPBM` 503 · `ipbmSilos` 504 · `fireIPBM` 509 · `stepIPBMs` 526 · `drawIPBMs` 542
 
 ## 21. `js/20-worlds.js`
 
@@ -466,14 +468,14 @@ Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return 
 
 - line 6: input
 - line 8: any drag pans (or, in build mode, drags the building you're placing) · plain clicks = actions
-- line 355: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
-- line 458: the telescope (2026-12-01): what you can see beyond the solar system
-- line 543: camera follow (lock onto a body)
-- line 628: lost in space: a button to get back to your map
+- line 358: touch: one finger pans (or drags the building you're placing), two pinch-zoom, a tap is a click
+- line 461: the telescope (2026-12-01): what you can see beyond the solar system
+- line 546: camera follow (lock onto a body)
+- line 631: lost in space: a button to get back to your map
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `bldUnderTap` 137 · `commandClick` 159 · `playerAttack` 195 · `clearBattleLock` 202 · `battleHud` 206 · `enemyTap` 220 · `tapChoiceClose` 238 · `askAttack` 240 · `keys` 274 · `cancelAll` 318 · `goHome` 330 · `nextCountry` 337 · `askNewGame` 343 · `lastTouch` 356 · `fingers` 357 · `tch` 358 · `fingerMid` 359 · `liftFinger` 399 · `dropHeld` 411 · `lastTap` 419 · `touchTap` 420 · `enterBody` 431 · `clampCam` 439 · `SCOPES` 462 · `SCOPE_SEE` 463 · `scopeAt` 464 · `scopeLv` 464 · `scopeLevel` 465 · `keepInScope` 475 · `solarReach` 481 · `scopeFree` 484 · `worldOnly` 485 · `scopeHintT` 486 · `scopeHint` 487 · `zoomFloor` 490 · `mapStage` 499 · `orbitZoom` 500 · `systemZoom` 501 · `toggleMapView` 502 · `panKeys` 523 · `followBody` 548 · `followMoon` 561 · `followVulcan` 562 · `followSun` 563 · `lockWorld` 566 · `flyToCountry` 575 · `stepCamAnim` 585 · `stopFollow` 594 · `nudgeCam` 602 · `nudgeScreen` 610 · `applyFollow` 615 · `LOSTVIEW` 631 · `LV` 632 · `viewingWorld` 633 · `stepLostView` 641 · `returnToMap` 649 · `saneCamera` 660
+`js/22-input-camera.js`: `mouse` 9 · `hoverTile` 11 · `tileAtScreen` 16 · `tx` 16 · `onGhost` 18 · `moveGhost` 24 · `moveGhostSoft` 51 · `clickAt` 62 · `bldUnderTap` 139 · `commandClick` 161 · `playerAttack` 197 · `clearBattleLock` 204 · `battleHud` 208 · `enemyTap` 222 · `tapChoiceClose` 240 · `askAttack` 242 · `keys` 276 · `cancelAll` 320 · `goHome` 333 · `nextCountry` 340 · `askNewGame` 346 · `lastTouch` 359 · `fingers` 360 · `tch` 361 · `fingerMid` 362 · `liftFinger` 402 · `dropHeld` 414 · `lastTap` 422 · `touchTap` 423 · `enterBody` 434 · `clampCam` 442 · `SCOPES` 465 · `SCOPE_SEE` 466 · `scopeAt` 467 · `scopeLv` 467 · `scopeLevel` 468 · `keepInScope` 478 · `solarReach` 484 · `scopeFree` 487 · `worldOnly` 488 · `scopeHintT` 489 · `scopeHint` 490 · `zoomFloor` 493 · `mapStage` 502 · `orbitZoom` 503 · `systemZoom` 504 · `toggleMapView` 505 · `panKeys` 526 · `followBody` 551 · `followMoon` 564 · `followVulcan` 565 · `followSun` 566 · `lockWorld` 569 · `flyToCountry` 578 · `stepCamAnim` 588 · `stopFollow` 597 · `nudgeCam` 605 · `nudgeScreen` 613 · `applyFollow` 618 · `LOSTVIEW` 634 · `LV` 635 · `viewingWorld` 636 · `stepLostView` 644 · `returnToMap` 652 · `saneCamera` 663
 
 ## 24. `js/23-hud-menus-cards.js`
 
@@ -1066,13 +1068,48 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 **Sections**
 
 - line 5: Owner (2026-12-24): "I don't want to have to do extra building when I'm fighting a war ... just focus on commanding troops while
-- line 107: on the map: a thin green line with little wagons on it; red beyond the cut
+- line 108: on the map: a thin green line with little wagons on it; red beyond the cut
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/61-supply.js`: `SUP` 11 · `supplyOn` 12 · `supplyK` 14 · `supplyHurt` 16 · `supTimer` 18 · `supplyStep` 19 · `supplyLook` 33 · `go4` 51 · `supplyFoes` 53 · `supplySources` 61 · `supSeen` 75 · `supFrom` 75 · `supplyPath` 76 · `supplyDraw` 108
+`js/61-supply.js`: `SUP` 11 · `supplyOn` 12 · `supplyK` 14 · `supplyHurt` 16 · `supTimer` 18 · `supplyStep` 19 · `supplyLook` 33 · `go4` 51 · `supplyFoes` 53 · `supplySources` 62 · `supSeen` 76 · `supFrom` 76 · `supplyPath` 77 · `supplyDraw` 109
 
-## 63. `game.js`
+## 63. `js/62-navy.js`
+
+2.0: warships and submarines: guard your sea routes, close an enemy's port, cover a landing.
+
+**Sections**
+
+- line 5: Owner (design "go" on techs.html, 2026-12-24): one kind of warship that modernises with your age; fleets with one badge, moved
+- line 53: the way over water
+- line 104: ports
+- line 124: building them
+- line 156: sending them
+- line 184: every step
+- line 306: the nations' fleets
+- line 385: tapping a fleet, then the sea
+- line 427: on the map
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/62-navy.js`: `NAVY` 12 · `NAV_TIER` 24 · `NAV_NAME` 25 · `navTech` 26 · `navTier` 27 · `navPow` 28 · `navHas` 29 · `navCost` 30 · `navFleets` 31 · `navHere` 32 · `navN` 33 · `navShips` 34 · `navSilent` 35 · `navId` 36 · `navWord` 37 · `navFoe` 38 · `navForce` 45 · `navSeen` 47 · `navHeard` 51 · `navSeenT` 54 · `navFrom` 54 · `navSea` 55 · `navNearSea` 56 · `navPath` 63 · `navOpen` 87 · `navStraits` 93 · `navTile` 94 · `navSail` 96 · `navPorts` 106 · `navDock` 107 · `navShut` 109 · `navShutTile` 118 · `navHolds` 120 · `navLinkHeld` 122 · `navBuild` 125 · `navLaunch` 136 · `navYards` 144 · `navGo` 157 · `navAuto` 172 · `navEscort` 174 · `navT` 185 · `navSlow` 186 · `navyStep` 187 · `navMove` 200 · `navHurt` 214 · `navFight` 215 · `NAV_GUNS` 235 · `navCoast` 236 · `navPrey` 250 · `navWet` 269 · `navShow` 270 · `navWarn` 271 · `navRest` 277 · `navCover` 302 · `navOnLine` 304 · `navNations` 307 · `navAiPort` 332 · `navBig` 342 · `navAiFleet` 350 · `navOff` 379 · `navSel` 386 · `navChoose` 387 · `navTap` 397 · `navCard` 416 · `NAV_PIC` 428 · `navPic` 429 · `drawNavy` 445 · `all5` 479 · `navClosing` 481 · `navSave` 487 · `navLoad` 488
+
+## 64. `js/63-sky.js`
+
+2.0: fighters that hold the sky round every airport, and carriers that take that sky to sea.
+
+**Sections**
+
+- line 5: Owner (design "go" on techs.html, 2026-12-24): with Carriers each of your airports keeps 4 fighters by itself. They hold a circle of
+- line 63: a carrier's planes against ships, and Strike
+- line 108: the airport's card
+- line 115: on the map
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/63-sky.js`: `SKY` 10 · `skyOn` 11 · `skyBases` 13 · `skyHolds` 25 · `skyAll` 26 · `skySides` 27 · `skyOver` 29 · `skyFoe` 30 · `skyTroops` 31 · `skyHears` 32 · `skyT` 34 · `skyStep` 35 · `skyFlak` 61 · `skyShips` 65 · `skyReady` 71 · `skyStrike` 72 · `skyLaunch` 85 · `skyStrikes` 86 · `skyCard` 109 · `skyPic` 116 · `skyPlane` 117 · `skyFly` 126 · `drawSky` 127 · `k2` 150 · `navStrike` 151
+
+## 65. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

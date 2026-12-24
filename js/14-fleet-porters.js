@@ -1363,6 +1363,7 @@ function launchAttack(n, tx, ty, only = null) {           // only: { C, pct }: j
   at.start = at.coming;
   if (sea) [at.lx, at.ly] = tileCenter(sea.land);
   game.attacks.push(at);
+  if (sea) navEscort(at, sea);                     // 2.0: the nearest fleet goes along (js/62)
   n.hitAt = game.time;
   provoke(n);
   toast(`${at.coming} ${unitStats().type.name} march on ${n.full}${far ? `, ${Math.round(plan.gap)} tiles past your border` : ''}. They attack as they arrive.`);
@@ -1385,8 +1386,8 @@ function stepAttack(at, dt) {
   if (foeN >= 0.5) {
     const k = M.kill * dt * eng, home = at.defend ? 1.15 : 1;  // defenders fight on home ground
     const edge = rangeEdge(us.range, them.range), kite = at.kite ? FALLBACK : null;   // longer guns hit first; falling back, they keep their distance
-    const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1) * realmAtkK() * supplyK(at));   // (1.65: a triumph's glow)
-    const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)) * supplyK(raid) * supplyHurt(at));   // attacking in snow costs more; 2.0: cut-off troops hit less, supplied ones lose fewer
+    const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1) * realmAtkK() * supplyK(at) * navCover(at) * skyTroops(at.lx, at.ly, 0));   // (1.65: a triumph's glow)
+    const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)) * supplyK(raid) * supplyHurt(at) * skyTroops(at.lx, at.ly, n.id + 1));   // attacking in snow costs more; 2.0: cut-off troops hit less, supplied ones lose fewer
     if (raid) { raid.budget -= ourKill; raid.killed = (raid.killed || 0) + ourKill; } else n.units -= ourKill;
     n.lost = (n.lost || 0) + ourKill;
     at.units -= theirKill; at.killed = (at.killed || 0) + ourKill; at.lost = (at.lost || 0) + theirKill;

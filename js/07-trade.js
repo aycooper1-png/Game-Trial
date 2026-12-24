@@ -161,6 +161,7 @@ function stepShipments(dt) {
   for (const S of game.shipments) {
     if (!S.legs) { S.done = true; continue; }
     const L = S.legs[S.li];
+    if (L.kind === 'quay' && (S.w || 0) === WORLD && navHolds(S.legs[S.li + 1], S.fs === 'P' ? 0 : S.fs + 1)) continue;   // 2.0: closed by warships
     if (L.kind === 'land' && game.bridges.length && (S.w || 0) === WORLD) {   // a bridge ahead: troops first, the rest take turns
       const [x0, y0] = shipmentPos(S), d0 = S.d; S.d = Math.min(L.len, S.d + 1); const [x1, y1] = shipmentPos(S); S.d = d0;
       if (!bridgeGate(shipKind(S), x0, y0, x1, y1)) continue;
@@ -928,6 +929,8 @@ function showBuildingCard(b) {
     lines.push(`Reusable rockets land here: trucks take the cargo away, then tow the rocket to a launch pad to load and fuel.${n ? ` <b>${n} on the way.</b>` : ''}`);
     for (const sh of here) lines.push(sh.note ? `<span class="a">A rocket waits here: ${sh.note.toLowerCase()}.</span>` : sh.state === 'tow' ? 'A rocket is being towed to the launch pad.' : 'A rocket has just landed.');
   }
+  skyCard(b, lines);                               // 2.0 (js/63)
+  navCard(b, C, lines, btns);                      // 2.0 (js/62)
   groundCard(b, C, lines);                         // 2.0 (js/60)
   waterCardLines(b, C, lines);                     // ice drills, ice melters and water recyclers (v97)
   const fam = upFamOf(b.type);                     // (1.59) upgrade every one of this kind as you can afford it

@@ -1282,6 +1282,7 @@ function render0() {
 
   drawVehicles(z);
   if (!WORLD) drawShipments(z);
+  drawNavy(z);                                     // 2.0: warships (js/62)
   drawSites(z);
   drawPuffs(z);
   drawEnvoys(z);
@@ -1290,6 +1291,7 @@ function render0() {
   drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationOrders(z); drawStationHint(z); }
+  drawSky(z);                                      // 2.0: fighters (js/63)
   drawBombers(z); drawIPBMs(z);
   drawBuildPreview(z);
   drawReachHover(z);

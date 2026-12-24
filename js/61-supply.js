@@ -55,6 +55,7 @@ function supplyFoes(side, q) {
   if (!side) { for (const r of game.raids) if (!r.done && r.lx != null && r.budget >= 2) L.push([r.lx, r.ly]); }
   else for (const at of game.attacks) if (!at.done && at.units >= 2 && at.nation === side - 1) L.push([at.lx, at.ly]);
   if (!side && game.raidX && game.raidX.riders && !WORLD) for (const p of game.raidX.riders) if (!p.done && p.x != null) L.push([p.x, p.y]);
+  L.push(...navOnLine(side));                                                       // warships, over water (js/62)
   return L.filter(f => Math.hypot(f[0] - q.lx, f[1] - q.ly) > SUP.block);          // (whoever they are fighting right now doesn't cut them off)
 }
 // the places supplies come from: a side's settlements, bases, fortresses and ports
