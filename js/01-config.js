@@ -289,7 +289,11 @@ const CFG = {
     { id: 'weathersat',  name: 'Weather Satellites', era: 7, uses: ['iron', 'chips'], tags: ['econ'], req: ['spaceflight', 'meteorology'] },
     { id: 'shielding',   name: 'Radiation Shielding', era: 8, uses: ['iron', 'cobalt'], tags: ['econ'], req: ['mccs'] },
     { id: 'orbital',     name: 'Orbital Mechanics', era: 7, uses: ['iron', 'oil'],   tags: ['trans'], req: ['spaceflight'] },
+    { id: 'spacescope',  name: 'Space Telescope',   era: 7, uses: ['silicon', 'chips'], tags: ['econ'], req: ['spaceflight', 'computing', 'optics'] },   // 2.0
     { id: 'reusable',    name: 'Reusable Rockets',  era: 7, uses: ['iron', 'cobalt'], tags: ['trans'], req: ['orbital', 'computing'] },
+    { id: 'pulsar',      name: 'Pulsar Navigation', era: 8, uses: ['chips', 'silicon'], tags: ['trans'], req: ['reusable', 'radio'] },   // 2.0
+    { id: 'docking',     name: 'Docking Stations',  era: 8, uses: ['iron', 'chips'], tags: ['trans'], req: ['reusable'] },   // 2.0
+    { id: 'comet',       name: 'Comet Tugs',        era: 8, uses: ['uranium', 'iron'], tags: ['econ'], req: ['docking', 'fission', 'spacescope'] },   // 2.0
     { id: 'domes',       name: 'Bubble Habitats',   era: 7, uses: ['stone', 'iron'], tags: ['econ'],  req: ['spaceflight'] },
     { id: 'iceharvest',  name: 'Ice Harvesting',    era: 7, uses: ['iron', 'stone'], tags: ['econ'],  req: ['spaceflight'] },   // v97 (owner: "use your discretion for creating the tech")
     { id: 'waterloop',   name: 'Closed-loop Water Recycling', era: 7, uses: ['iron', 'chips'], tags: ['econ'], req: ['domes'] },   // v97: the yellow design, now built
@@ -313,6 +317,10 @@ const CFG = {
     growlight:    { note: 'Grow-light farms: wheat anywhere, in any season' },
     seismo:       { note: 'Seismographs you can build: they find hidden ore, and feel earthquakes a full minute ahead' },
     logistics:    { note: 'Supply lines: your armies in the field lose 10% fewer troops, and any army cut off from home, yours or an enemy\'s, slowly weakens. Nothing to build: only keep the way behind them open' },
+    spacescope:   { note: 'A telescope above the air: launch it from a launch pad. It shows everything that moves in the solar system, and rocks on course for you five minutes ahead' },
+    pulsar:       { note: 'Four pulsars tell every rocket exactly where it is: flights between your worlds are a quarter faster, and a line shows the way into orbit' },
+    docking:      { note: 'Make a space station a docking station: rockets leaving that world use a quarter of the fuel' },
+    comet:        { note: 'Tugs from a docking station catch what flies past: comets for water, asteroids for metal' },
     navalwar:     { note: 'Warships from any port: tap one, then tap where it should go. They guard your sea routes, close an enemy\'s port and cover a landing' },
     carriers:     { note: 'Fighters hold the sky 20 tiles round every airport by themselves; carriers take that sky to sea and can strike a target' },
     submarines:   { note: 'Submarines from any port: unseen until they fire. Strong against cargo and carriers, weak once a warship hears them' },

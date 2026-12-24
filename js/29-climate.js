@@ -486,7 +486,8 @@ function disStep(dt) {
     const C = disChoices();
     let tot = 0; for (const c of C) tot += c[2];
     let r = Math.random() * tot;
-    for (const [k, w] of C) { r -= C.find(c => c[0] === k && c[1] === w)[2]; if (r <= 0) { disStart(k, w); break; } }
+    for (const [k, w] of C) { r -= C.find(c => c[0] === k && c[1] === w)[2]; if (r <= 0) { if (k === 'meteor') visRock(w); else disStart(k, w); break; }   // (2.0: a real rock, on its way for 5 minutes: js/64)
+      }
   }
   for (const d of CL.dis) if (d.st !== 'done') onWorld(d.w, () => disRun(d, dt));
   if (CL.dis.length > 40) CL.dis = CL.dis.filter(d => d.st !== 'done' || t - d.at < 600);
@@ -524,10 +525,10 @@ function disStart(k, w, at) {
     Object.assign(d, { x: p.x, y: p.y, r: 70 + Math.random() * 40, at: game.time + (game.research.done.has('meteorology') ? 60 : 0), dur: CLIM.season });
     if (d.at > game.time + 5) disTell(d, '🏜 Drought ahead', `Your forecasters see the rains failing round ${placeName(0, d.x, d.y)}: store wheat.`);
   } else if (k === 'meteor') {
-    const p = climSpot(w, i => isLand(i) && biome[i] !== POLAR, 30);
+    const p = at || climSpot(w, i => isLand(i) && biome[i] !== POLAR, 30);
     if (!p) return;
-    const L = scopeWarn(), seen = Math.random() < 0.15 + 0.17 * L, lead = seen ? 20 + Math.random() * 40 + 20 * L : 4;
-    Object.assign(d, { x: p.x, y: p.y, R: 2.5 + Math.random() * 3.5, at: game.time + lead, shower: w === 1 && Math.random() < 0.4 ? 3 + ((Math.random() * 3) | 0) : 0 });
+    const L = scopeWarn(), seen = at ? at.seen : Math.random() < 0.15 + 0.17 * L, lead = at ? at.lead : seen ? 20 + Math.random() * 40 + 20 * L : 4;
+    Object.assign(d, { x: p.x, y: p.y, R: at ? at.R : 2.5 + Math.random() * 3.5, at: game.time + lead, shower: at ? at.shower : w === 1 && Math.random() < 0.4 ? 3 + ((Math.random() * 3) | 0) : 0, ...(at ? { vis: at.vis } : {}) });   // (2.0: a rock from js/64 brings its own numbers)
     if (seen) disTell(d, '☄ Astronomers spot a meteor', `Your astronomers see a meteor heading for ${wn}, near ${placeName(w, d.x, d.y)}. It strikes in about ${Math.round(lead)} s.`);
   } else if (k === 'solar') {
     const L = scopeWarn(), lead = L ? 30 + Math.random() * 30 * Math.min(4, L) : 3;
@@ -1270,7 +1271,7 @@ function evStep() {
     const mines = game.buildings.filter(b => owner[b.i] && countryAt(b.i) === C && ['camp', 'rig', 'derrick', 'refinery'].includes(b.type) && !b.site);
     const coast = settlementsOf(C).filter(S => coastD(S.i) <= 6);
     const hurt = game.nations.filter(n => n.alive && n.climHit && t - n.climHit.t < 300);
-    const E = [['comet', 1], ['migrants', 1.2]];
+    const E = [['migrants', 1.2]];                  // (2.0: comets come by themselves, js/64)
     E.push(['strike', 0.8 * strikeK(C)]);          // (1.65, owner) gold and hard work make it likelier; much rarer when things are good; on Peaceful too: it is your own doing (1.65.1, owner)
     if (farms) E.push(['bumper', 1.2], ['pests', 0.9]);
     if (mines.length && disOn()) E.push(['collapse', 0.7]);

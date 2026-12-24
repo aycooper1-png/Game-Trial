@@ -20,7 +20,12 @@ function techMigrate(R, preWater = false) {
   if (R.has('reusable')) R.add('orbital');
   return R;
 }
-const techCost = (R, id) => CFG.research.base * CFG.research.slow * Math.pow(CFG.research.growth, R.size) * ((id && TECH[id] && TECH[id].costMult) || 1);   // a few techs cost several times more; all 2.5x slower (owner)
+// 2.0 (owner): the new side branches (war at sea and in the sky, alien technologies, giant works, harsh worlds) don't make other
+// technologies dearer and aren't needed for the science victory
+const SIDE_TECH = new Set(['logistics', 'navalwar', 'submarines', 'carriers', 'orbitalwar', 'matrioshka', 'chitin']);
+const mainTechs = () => CFG.techs.reduce((n, t) => n + !SIDE_TECH.has(t.id), 0);
+function mainSize(R) { let n = R.size; for (const id of SIDE_TECH) if (R.has(id)) n--; return n; }
+const techCost = (R, id) => CFG.research.base * CFG.research.slow * Math.pow(CFG.research.growth, mainSize(R)) * ((id && TECH[id] && TECH[id].costMult) || 1);   // a few techs cost several times more; all 2.5x slower (owner)
 // Mechanics and everything built on it need a working university (owner: the hurdle out of the middle ages)
 const UNI_GATE = new Set(['mechanics']);
 for (let grew = true; grew;) { grew = false; for (const t of CFG.techs) if (!UNI_GATE.has(t.id) && t.req.some(q => UNI_GATE.has(q))) { UNI_GATE.add(t.id); grew = true; } }

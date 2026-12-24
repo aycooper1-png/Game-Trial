@@ -41,6 +41,7 @@ function callOff(n) {
   });
 }
 function setWar(a, b, on) {
+  if (on && !warByYou && !atWar(a, b) && visPeace()) return;   // 2.0: the great comet: no nation starts a war (js/64)
   if (on && !MODE().war && !warByYou) return;     // peaceful: nobody goes to war but you (1.65.2, owner), and those who join yours
   const atWarBefore = atWar(a, b);
   if (a === 'P' || b === 'P') { const n = game.nations[a === 'P' ? b : a], was = n.hostile; n.hostile = on; if (on) n.knowsP = true;   // (at war with you: it knows of you, v94)

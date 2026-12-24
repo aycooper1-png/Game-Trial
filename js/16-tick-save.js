@@ -148,7 +148,7 @@ function tick(dt, global = true) {
     const beamed = P.receivers * B.receiver.gen * dysonPower() + (P.geo || 0);   // free power: the Dyson swarm, and the heat below (2.0)
     // the computer cuts what everything else uses; the AI draws its share of the spare power; batteries soak up the rest
     const fx = c.fx || compFx(c), ai = aiOfDomain(c);
-    const base = (Math.max(0, P.need - (c.stopMW || 0)) + (c.trainMW || 0) + (c.carMW || 0)) * (1 - fx.power) + P.compMW;
+    const base = (Math.max(0, P.need - (c.stopMW || 0)) + (c.trainMW || 0) + (c.carMW || 0) + dockMW(c)) * (1 - fx.power) + P.compMW;
     c.aiMW = 0;
     if (ai) c.aiMW = aiPowerDraw(c, aiState(ai).energy, P.solar * B.solar.gen + beamed, base, [
       [P.reactors * B.reactor.gen, P.reactors * F.reactor, c.res.uranium], [P.oilplants * B.oilplant.gen, P.oilplants * F.oilplant, c.res.oil],
@@ -247,6 +247,7 @@ function tick(dt, global = true) {
   stepUniversity(dt); stepStanding(); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
+  if (!WORLD) visStep(dt);                         // 2.0: comets, asteroids, tugs (js/64)
   skyStep(dt);                                     // 2.0: fighters and carriers (js/63)
   navyStep(dt);                                    // 2.0: warships and submarines (js/62)
   supplyStep(dt);                                  // 2.0: is the way behind the troops open? (js/61)
@@ -506,6 +507,7 @@ function worldSave() {
         for (const r of RESOURCES) res[r] = c.res[r] + back[c.id][r];
         return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined, rm: c.realm || undefined };   // (rm: 1.65, the people's mood)
       }),
+      vis: WORLD ? undefined : visSave(),          // 2.0 (js/64)
       navy: WORLD ? undefined : navSave(),         // 2.0 (js/62)
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
@@ -596,6 +598,7 @@ function loadGame(sv) {
   });
   const RS = sv.research || {};
   if (home) game.more = sv.more || {};           // (1.81) the university goal, and what later parts keep
+  if (home) visLoad(sv.vis);                       // 2.0: the sky's visitors (js/64)
   if (home) navLoad(sv.navy);                      // 2.0: the fleets (js/62)
   if (home) game.realm = sv.realm || null;      // (1.65) the realm's events
   if (home) { game.research.done = techMigrate(new Set(RS.done || []), !sv.wv); game.research.cur = RS.cur || null; game.research.pts = RS.pts || 0; game.research.q = (RS.q || []).filter(id => TECH[id] && !game.research.done.has(id)); game.research.got = RS.got || {}; game.research.head = RS.head || {}; game.research.manual = !!RS.manual; game.raiders = sv.raiders || []; game.raidX = sv.raidX || null; game.raidNext = sv.raidNext || 0; game.protect = sv.protect || []; game.tribs = sv.tribs || []; game.hidden = sv.hidden || []; { const Pr = sv.promises || {}; game.peaceWith = Pr.peaceWith || {}; game.noTradeP = Pr.noTradeP || {}; game.backoffN = Pr.backoffN || {}; } game.style = sv.style || { out: {}, hungry: 0, lost: 0 }; game.mus = sv.mus || (sv.time > 600 ? { start: 1 } : {}); game.evlog = sv.evlog || []; game.evNew = sv.evNew || 0; game.tips = sv.tips || (sv.evlog ? {} : { warn: 1, starve: 1, raid: 1, war: 1, fallen: 1, disaster: 1, strike: 1, thirst: 1 }); /* (2026-12-16) first-time tips: an older game has seen them all */ game.reveal = sv.reveal || null; game.obj = sv.obj || null; /* (2026-12-17) an older game sees everything */ game.cutState = sv.cutState || null; alLoadObj(sv.aliens); game.noRoad = sv.noRoad || []; game.sellX = sv.sellX || {}; }

@@ -227,7 +227,7 @@ function missionStep(b, C) {
 }
 // a docked reusable rocket starts a run: its plan and load (trucks bring the load; with none, straight from stock)
 function shStart(sh, P, C) {
-  sh.plan = P.plan; sh.want = P.load; sh.sale = P.sale || null; sh.claimed = 0; sh.wclaim = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel; sh.wantPeople = P.people; sh.since = game.time;
+  sh.plan = P.plan; sh.want = P.load; sh.sale = P.sale || null; sh.claimed = 0; sh.wclaim = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel * dockFuel(sh.w); sh.wantPeople = P.people; sh.since = game.time;
   if (!game.cars.some(v => v.country === C.id)) {
     for (const r in sh.want) { const k = Math.min(sh.want[r], Math.max(0, C.res[r])); C.res[r] -= k; sh.cargo[r] = k; }
     sh.want = {};
@@ -1242,7 +1242,7 @@ function startLeg(sh, from) {
   if (!next) { sh.state = 'docked'; return; }
   sh.from = from; sh.t = 0; sh.leg = next.leg;
   const tw = next.w || 0, gap = next.leg === 'trip' ? (worldGap(sh.w, tw) || WORLDS[next.w || next.from || sh.w || 1].trip) : 0;   // (from the world it is leaving: the Moon to Aries isn't the trip from home)
-  sh.T = next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed;   // later marks fly faster; the drive, near instantly
+  sh.T = next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed / pulsarK();   // later marks fly faster; the drive, near instantly
 }
 // where a reusable rocket is, seen from home: up curves bow out from the world, landings drop in from above
 function shuttlePos(sh, lead = 0) {
@@ -1462,6 +1462,7 @@ function drawStation(st, z) {
   const mine = !n && (liveCountry(st.home) || activeCountry()), hx = mine && /^#[0-9a-f]{6}$/i.test(mine.hex || '') ? mine.hex : null;
   const myCol = hx ? [1, 3, 5].map(k => parseInt(hx.slice(k, k + 2), 16)) : null;
   const wing = n ? `rgb(${n.col.map(v => Math.round(v * 0.55)).join(',')})` : myCol ? `rgb(${myCol.map(v => Math.round(v * 0.55)).join(',')})` : '#1f4f8c';
+  if (st.dock) dockDraw(st, sx, sy, s);            // 2.0 (js/64)
   ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.35 + (cam.rot || 0));
   const out = s * 1.25 + (st.level - 1) * s * 0.34;
   ctx.fillStyle = '#7d8896'; ctx.fillRect(-out - s * 1.0, -s * 0.05, (out + s * 1.0) * 2, s * 0.1);
@@ -1713,6 +1714,7 @@ function padCard(b, C, lines, btns) {
   lines.push(padStoreLine(b, C));                 // v97: the pad's own fuel store
   lines.push(h);
   btns.push({ label: 'Build…', tip: 'space station, megaprojects', cls: 'blue', act: () => buildSheet(b) });
+  if (visOn('spacescope') && !visScope()) btns.push({ label: `Launch the Space Telescope · ${costText(VISIT.scope)}`, tip: rocketState(b) === 'ready' ? 'with the rocket on this pad' : 'needs a fuelled one-way rocket here', cls: rocketState(b) === 'ready' ? 'go' : '', off: rocketState(b) !== 'ready', act: () => { visLaunch(b.i); refreshCard(true); } });   // 2.0 (js/64)
   const domes = game.research.done.has('domes');
   btns.push({ label: 'Colony ship…', tip: domes ? 'to a world in reach' : 'needs Bubble Habitats', cls: 'blue', off: !domes, act: () => colonySheet(b) });
   const st = rocketState(b), fly = padBusy(b) ? 'a reusable rocket is on the pad' : st === 'ready' ? '' : st === 'fuelling' ? `rocket fuelling: ${Math.floor(b.rocket.fuel / R.tank * 100)}%` : 'no one-way rocket on the pad';

@@ -67,6 +67,7 @@ function clickAt(btn, x, y) {
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && !game.aiming && raidTap(x, y)) return;   // a raider camp (v89)
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && !game.aiming && !bombing && !game.colonyPick && navTap(x, y)) return;   // 2.0: a fleet (js/62)
   if (btn !== 0 && navSel != null) { navChoose(null); return; }
+  if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && !game.aiming && !bombing && !game.colonyPick && visTap(x, y)) return;   // 2.0: a comet, an asteroid (js/64)
   if (PK.from >= 0) {                              // picking where a road goes (round 28): before anything else, and generously
     if (btn !== 0 && performance.now() - lastTouch > 1500) { cancelPick(true); return; }
     return pickAt(x, y);
@@ -318,6 +319,7 @@ window.addEventListener('keyup', e => { if (e.key) keys.delete(e.key.toLowerCase
 
 // Esc: let go of whatever you're doing
 function cancelAll() {
+  if (visPick) { visPick = null; visHint(); return; }
   if (navSel != null) { navChoose(null); return; }
   if (PK.from >= 0) { cancelPick(true); return; }
   if (game.wallFrom >= 0) { cancelWall(); return; }

@@ -23,7 +23,7 @@ const WIN = { every: 1, accord: 180, rival: 300, rivalFrom: 7200, work: 1500, ba
 const workDone = () => { try { return dysonStage() === 'done' || (game.warp && ['ready', 'done'].includes(game.warp.stage)); } catch (e) { return false; } };
 const bondOf = n => (allied('P', n.id) ? 'ally' : (game.protect || []).some(p => p.r === 'P' && p.s === n.id) ? 'protected' : null);
 function winState() {
-  const all = Object.keys(TECH).length, have = Object.keys(TECH).filter(id => game.research.done.has(id)).length, R = realNations(), with_ = R.filter(bondOf);
+  const main = Object.keys(TECH).filter(id => !SIDE_TECH.has(id)), all = main.length, have = main.filter(id => game.research.done.has(id)).length, R = realNations(), with_ = R.filter(bondOf);
   let frac = 0; try { frac = workDone() ? 1 : Math.max(megaFrac('dyson') || 0, megaFrac('warp') || 0); } catch (e) { /* none begun */ }
   const left = game.nations.filter(n => n.alive && n.tiles > 0);
   return { all, have, work: Math.min(1, frac || 0), sci: (have / all) * 0.75 + Math.min(1, frac || 0) * 0.25, real: R.length, bonds: with_.length, dip: R.length ? with_.length / R.length : 0, left: left.length, con: 1 - left.length / Math.max(1, game.nations.length) };
@@ -125,10 +125,10 @@ function worldMini(px = 220) {
 // ---------- the rivals' race ----------
 function stepRace(dt) {
   if (!MODE().war || game.debug) return;           // never on Peaceful (owner)
-  const M = moreG(), Rc = M.race || (M.race = {}), all = Object.keys(TECH).length, R = realNations();
+  const M = moreG(), Rc = M.race || (M.race = {}), all = mainTechs(), R = realNations();
   for (const n of R) {
     // science: with every technology known, its great work goes on while it is at peace with everyone; each town lost sets it back
-    if (n.R.size < all) continue;
+    if (mainSize(n.R) < all) continue;
     if (n.proj >= 1) continue;
     const towns = n.kTowns || 0, atW = n.hostile || warsOf(n.id).length > 0;
     if (n.projT != null && towns < n.projT) n.proj = Math.max(0, (n.proj || 0) - WIN.back * (n.projT - towns));
@@ -303,12 +303,12 @@ function councilDraw(force) {
   let h = `<div class="bm-head"><div><div class="bm-title">${tab === 'race' ? '🏆 The race' : '🏛 World Council'}</div></div><button class="x" data-shut aria-label="Close">✕</button></div>
     <div class="dp-tabs" role="tablist"><button data-t="council" class="${tab === 'council' ? 'on' : ''}" role="tab">Council</button><button data-t="race" class="${tab === 'race' ? 'on' : ''}" role="tab">Ways to win</button></div>`;
   if (tab === 'race') {
-    const R = realNations(), sci = R.map(n => [n, (n.R.size / S.all) * 0.75 + (n.proj || 0) * 0.25]).sort((a, b) => b[1] - a[1])[0], dipN = R.map(n => [n, R.length > 1 ? R.filter(m => m !== n && allied(n.id, m.id)).length / (R.length - 1) : 0]).sort((a, b) => b[1] - a[1])[0];
+    const R = realNations(), sci = R.map(n => [n, (mainSize(n.R) / S.all) * 0.75 + (n.proj || 0) * 0.25]).sort((a, b) => b[1] - a[1])[0], dipN = R.map(n => [n, R.length > 1 ? R.filter(m => m !== n && allied(n.id, m.id)).length / (R.length - 1) : 0]).sort((a, b) => b[1] - a[1])[0];
     const land = R.concat(game.nations.filter(n => n.alive && n.dumb)).sort((a, b) => b.tiles - a.tiles)[0], accord = game.more && game.more.accord != null ? Math.max(0, Math.ceil(WIN.accord - (game.time - game.more.accord))) : null;
     const aim = winAim(), row = (ic, t, what, f, rival, done, big) => `<div class="race${big ? ' big' : ''}"><div class="rc-h"><b>${ic} ${t}</b>${done != null ? `<span class="g">✓ ${big ? 'won' : 'reached'}</span>` : `<span class="d">${Math.floor(f * 100)}%</span>`}</div>${bar(done != null ? 1 : f, big ? '#ff8a6b' : '#7bd389')}<div class="d">${what}</div>${rival || ''}${aim === t.toLowerCase() ? '<div class="rc-a on">🎯 Your goal</div>' : `<button class="rc-a" data-aim="${t.toLowerCase()}">Make this my goal</button>`}</div>`;
     const riv = (e, w) => (e && e[1] > 0 ? `<div class="rc-r">${seatPic(e[0].id, 0, 28)}<div>${e[0].short} leads the rivals: ${w}${bar(e[1], e[0].hex)}</div></div>` : '');
     h += row('👑', 'Conquest', `The complete victory: no rival left on the home world. ${S.left ? `${S.left} still stand.` : 'None are left.'}`, S.con, land ? `<div class="rc-r">${seatPic(land.id, 0, 28)}<div>The biggest left: ${land.short}, ${fmtNum(land.tiles)} tiles</div></div>` : '', wins.conquest, true)
-      + row('🔬', 'Science', `Every technology (${S.have} of ${S.all}), then a great work: the Dyson swarm or the Alcubierre drive${S.work ? ` (${Math.round(S.work * 100)}%)` : ''}.`, S.sci, riv(sci, sci && sci[0].proj ? `great work ${Math.round(sci[0].proj * 100)}%` : `${sci ? sci[0].R.size : 0} technologies`), wins.science)
+      + row('🔬', 'Science', `Every technology but the side branches (${S.have} of ${S.all}), then a great work: the Dyson swarm or the Alcubierre drive${S.work ? ` (${Math.round(S.work * 100)}%)` : ''}.`, S.sci, riv(sci, sci && sci[0].proj ? `great work ${Math.round(sci[0].proj * 100)}%` : `${sci ? sci[0].R.size : 0} technologies`), wins.science)
       + (soloLike() ? row('🕊', 'Diplomacy', `Every real nation left is your ally, protectorate or vassal, for 3 minutes (${S.bonds} of ${S.real} now).${accord != null ? ` <b class="g">${accord} seconds to go.</b>` : ''}`, S.dip, riv(dipN, `${dipN ? Math.round(dipN[1] * 100) : 0}% of the others are its allies`), wins.diplomacy) : '')
       + `<div class="d rc-n">${soloLike() ? (MODE().war ? 'Science and diplomacy are goals you can choose to end on. Conquest is the complete victory. Rivals can reach the first two as well: you are warned, and always play on.' : 'On Peaceful the rivals never win.') : 'When this world stops with more than one player standing, the round is judged on science, diplomacy and might. A close call goes to a vote of the nations.'}</div>`;
   } else if (!C) h += `<div class="d cn-p">${soloLike() ? 'The council is founded once somebody knows the Printing Press, at least three nations with kings live and one of them has found you. Its members will vote on wars, embargoes and nuclear weapons.' : 'In Rivals the council meets only once: when the world stops and two players are too close to call.'}</div>`;

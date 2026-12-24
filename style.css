@@ -472,14 +472,14 @@ body.sheet-open #notes .note:not(.offer) { display: none; }
   #season { font-size: 11px; padding: 2px 6px; }
 }
 /* building a wall: what to do, and a way out */
-#wall-hint, #navy-hint, #colony-hint, #shared-hint, #pick-hint {
+#wall-hint, #navy-hint, #comet-hint, #colony-hint, #shared-hint, #pick-hint {
   position: fixed; left: 50%; top: calc(var(--top-h, 58px) + 56px); transform: translateX(-50%); z-index: 9;
   display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px);
   background: rgba(20, 26, 37, 0.95); border: 1px solid #f2c14e; color: var(--text);
   padding: 6px 8px 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
 }
-@media (max-width: 760px) { #navy-hint { width: calc(100vw - 24px); justify-content: space-between; } }
-#wall-hint button, #navy-hint button, #colony-hint button, #shared-hint button, #pick-hint button { padding: 6px 12px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
+@media (max-width: 760px) { #navy-hint, #comet-hint { width: calc(100vw - 24px); justify-content: space-between; } }
+#wall-hint button, #navy-hint button, #comet-hint button, #colony-hint button, #shared-hint button, #pick-hint button { padding: 6px 12px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
 /* a settlement's stock, laid out like the stock in the top bar */
 .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 4px; margin: 4px 0 2px; }
 .inv-res { display: flex; align-items: center; gap: 7px; padding: 5px 7px 5px 4px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
