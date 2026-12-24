@@ -22,7 +22,7 @@ const errs = []; page.on('pageerror', e => errs.push(e.message));
 {
   await page.goto(BASE + '/?seed=42&x=' + Date.now());
   await page.waitForSelector('#loading', { state: 'detached', timeout: 90000 });
-  const keys = [...new Set([...fs.readFileSync(path.join(OUT, 'art10.js'), 'utf8').matchAll(/gs\('(\w+)'/g)].map(m => m[1]))];
+  const keys = [...new Set([...(fs.readFileSync(path.join(OUT, 'art10.js'), 'utf8') + fs.readFileSync(path.join(OUT, 'art12.js'), 'utf8')).matchAll(/gs\('(\w+)'/g)].map(m => m[1]))];
   const G = await page.evaluate(keys => { const S = (0, eval)('SVG'), C = (0, eval)('CFG');
     return { svg: Object.fromEntries(keys.filter(k => S[k]).map(k => [k, S[k]])), era: Object.fromEntries(C.techs.map(t => [t.id, t.era])) }; }, keys);
   const miss = keys.filter(k => !G.svg[k]);
@@ -30,11 +30,13 @@ const errs = []; page.on('pageerror', e => errs.push(e.message));
   fs.writeFileSync(path.join(OUT, 'gamesprites.js'), `// The game's own drawings used by art10.js, and each game technology's era. Written by tools/render-techs.mjs from the game: don't edit.\n'use strict';\nconst GSVG = ${JSON.stringify(G.svg)};\nconst GERA_OF = ${JSON.stringify(G.era)};\nif (typeof module !== 'undefined') module.exports = { GSVG, GERA_OF };\n`);
 }
 await page.goto(BASE + '/techs/draw.html?only=none&x=' + Date.now());
+const { HUMAN, INFLUENCE, SIZE } = createRequire(import.meta.url)(path.join(OUT, 'human.js'));   // (2026-12-23) the human ideas designed in full, and how each design changes the game
 const { TECHS, SECS, TIER, GDESC } = await page.evaluate(() => ({ TECHS, SECS, TIER, GDESC: GPIC_DESC }));
 
 // 1. the pictures
 let n = 0;
-for (const t of TECHS) for (const [p] of t.pics) {
+for (const t of TECHS) t.changes = t.changes || (INFLUENCE[t.id] ? [INFLUENCE[t.id]] : null);
+for (const t of [...TECHS, ...Object.values(HUMAN)]) for (const [p] of t.pics) {
   const b64 = await page.evaluate(async (p) => {
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TPIC[p]());
     await im.decode();
@@ -81,7 +83,7 @@ const worlds = keep(/<!--worlds-->([\s\S]*?)<!--\/worlds-->/);
 const water = keep(/<section id="water">([\s\S]*?)<\/section>/);
 const galaxy = keep(/<section id="galaxy">([\s\S]*?)<\/section>/);
 const questions = keep(/<section id="questions">([\s\S]*?)<\/section>/);
-const balance = fs.readFileSync(path.join(OUT, 'balance.html'), 'utf8');
+const balance = fs.readFileSync(path.join(OUT, 'balance.html'), 'utf8'), plans = fs.readFileSync(path.join(OUT, 'plans.html'), 'utf8');
 const require = createRequire(import.meta.url);
 delete require.cache[require.resolve(path.join(OUT, 'tree.js'))];
 const TR = require(path.join(OUT, 'tree.js'));
@@ -130,7 +132,8 @@ for (const t of TECHS) {
   N.set(t.id, { id: t.id, name: t.name, st: t.have ? 'green' : 'yellow', br: alien ? 'alien' : (TR.DESIGN_BRANCH_OF[t.id] || TR.DESIGN_BRANCH[t.sec]),
     era: alien ? TR.ALIEN_ERA[t.tier] : (t.have ? 0 : TR.TIER_ERA[t.tier]), req, design: t, loose: alien, race: t.race });
 }
-for (const t of TR.IDEAS) N.set(t.id, { id: t.id, name: t.name, st: 'red', br: t.br, era: t.era, req: t.req, idea: t });
+for (const t of TR.IDEAS) { const h = HUMAN[t.id]; if (N.has(t.id)) { N.get(t.id).design = h; continue; }   // (built since: the game's own, green, keeps the design in its card)
+  N.set(t.id, h ? { id: t.id, name: t.name, st: 'yellow', br: t.br, era: t.era, req: t.req, design: h } : { id: t.id, name: t.name, st: 'red', br: t.br, era: t.era, req: t.req, idea: t }); }
 for (const n of N.values()) for (const r of n.req) if (!N.has(r)) throw new Error(n.id + ' needs unknown ' + r);
 // a designed or brainstormed technology comes after everything it needs (in-game ones keep their own era)
 const eraOf = (n, seen = new Set()) => {
@@ -168,8 +171,9 @@ const link = id => { const n = N.get(id) || (ALIEN_NODE[id] && ALIEN_NODE[id].n)
 const picsHtml = pics => pics && pics.length ? `<div class="pics">${pics.map(([p, c, d]) => `<figure><img src="techs/pics/${p}.jpg" alt="${esc(d)}" loading="lazy" width="900" height="600"><figcaption><b>${esc(c)}.</b> <span class="desc">${esc(d)}</span></figcaption></figure>`).join('')}</div>` : '';
 const designBody = t => `
     ${picsHtml(t.pics)}
-    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}</dl>
+    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}${t.size ? `<dt>To build</dt><dd>${esc(SIZE[t.size])}</dd>` : ''}</dl>
     <p class="ig"><b>In the game (proposal)</b></p><ul>${t.game.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
+    ${t.changes ? `<p class="ig"><b>How it changes your game</b></p>${t.changes.length > 1 ? `<ul>${t.changes.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : `<p class="chg">${esc(t.changes[0])}</p>`}` : ''}
     ${t.trade ? `<div class="trade"><b>Trade-off:</b> ${esc(t.trade)}</div>` : ''}
     <div class="real"><b>Real basis:</b> ${esc(t.real)}</div>`;
 const gameBody = (g) => {
@@ -339,6 +343,8 @@ const html = `<!DOCTYPE html>
   .ig { margin: 10px 0 0; font-size: 13.5px; color: var(--gold); }
   .info ul { margin: 2px 0 0; padding-left: 18px; font-size: 13.5px; }
   .info li { margin: 2px 0; }
+  .info .chg { font-size: 13.5px; margin: 2px 0 0; }
+  #plans h3 { margin: 18px 0 4px; } #plans li { margin: 5px 0; } #plans table { display: block; overflow-x: auto; }
   .real { margin-top: 8px; font-size: 13px; background: #12261b; border: 1px solid #234a32; border-radius: 8px; padding: 6px 9px; color: #bfe8cc; }
   .real b { color: var(--green); }
   .trade { margin-top: 8px; font-size: 13px; background: #2a1e12; border: 1px solid #5a3a20; border-radius: 8px; padding: 6px 9px; color: #f0d8b8; }
@@ -366,7 +372,7 @@ const html = `<!DOCTYPE html>
   Lines show what each one needs first. Each alien people has its own tree, and some have an ability tree (✦) that grows with them; the monsters have only abilities (the buttons below); the alien technologies humans
   can get also stand on the human tree, apart from the lines (dashed edge).</p>
   <div class="legend"><span><i style="background:#7ee0a0"></i>In the game</span><span><i style="background:#f5d76e"></i>Designed and refined, not in the game yet</span><span><i style="background:#b8443a"></i>Brainstormed, not refined yet</span></div>
-  <p class="toc"><a href="#tree">The tree</a> <a href="#how">How they work</a> <a href="#balance">Balance</a> <a href="#worlds">Worlds</a> <a href="#water">Water</a> <a href="#galaxy">Aliens in the galaxy</a> <a href="#questions">Questions</a></p>
+  <p class="toc"><a href="#tree">The tree</a> <a href="#plans">How it fits together</a> <a href="#how">How they work</a> <a href="#balance">Balance</a> <a href="#worlds">Worlds</a> <a href="#water">Water</a> <a href="#galaxy">Aliens in the galaxy</a> <a href="#questions">Questions</a></p>
 </header>
 <main>
 <section id="tree">
@@ -382,6 +388,8 @@ ${GR.map(alienTree).join('\n')}
 <p class="lead swipe" style="font-size:13px">On a phone, swipe the tree sideways to see every branch.</p>
 <p class="lead" style="font-size:13px">Monsters (the Kraal swarm, Void Leviathans, the Gravemaw, the Bloom) have no technology: they have ability trees (✦, round-ended), which they gain as they grow. The human defences against them are on the human tree (Military).</p>
 </section>
+
+<section id="plans">${plans}</section>
 
 <section id="how">
 <h2>How the new technologies work</h2>
@@ -532,7 +540,7 @@ for (const g of GR) {
   if (g.tech) { md += 'Technology:\n'; for (const n of g.tech.nodes) md += `- ${n.name} [${SM[n.st]}] (${TR.ALIEN_STAGES[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}${n.human ? ' · humans can get it (pictures under "Every technology in full")' : ''}${n.does ? ': ' + n.does : ''}\n${n.human ? '' : refTxt(n)}${picTxt(n.pics)}`; }
   if (g.abil) { md += `Abilities (stages: ${g.abil.stages.join(', ')}; ${g.abil.growth}):\n`; for (const n of g.abil.nodes) md += `- ${n.name} [ABILITY, ${SM[n.st]}] (${g.abil.stages[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}: ${n.does}\n${refTxt(n)}${picTxt(n.pics)}`; }
 }
-md += `\n## Balance\n\n${strip(balance)}\n\n`;
+md += `\n## How it would all fit together\n\n${strip(plans).replace(/^How it would all fit together\s*/, '')}\n\n## Balance\n\n${strip(balance)}\n\n`;
 md += `\n## Every technology in full\n`;
 for (const n of [...N.values()].sort((a, b) => a.era - b.era)) {
   md += `\n### ${n.name} [${SM[n.st]}]\n${TR.ERAS[n.era]} era · ${BRN[n.br]}${n.race ? ' · from the ' + n.race : ''}${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}\n\n`;
@@ -553,7 +561,7 @@ for (const n of [...N.values()].sort((a, b) => a.era - b.era)) {
     if (t.rcost) md += `Research: ${t.rcost}\n\n`;
     if (t.build) md += `Costs: ${t.build}\n\n`;
     if (t.trade) md += `Trade-off: ${t.trade}\n\n`;
-    md += `In the game (proposal):\n${t.game.map(g => '- ' + g).join('\n')}\n\nReal basis: ${t.real}\n\nPictures:\n`;
+    md += `In the game (proposal):\n${t.game.map(g => '- ' + g).join('\n')}\n\n${t.changes ? `How it changes your game:\n${t.changes.map(g => '- ' + g).join('\n')}\n\n` : ''}Real basis: ${t.real}\n\nPictures:\n`;
     for (const [p, c, d] of t.pics) md += `- ${c} (${SITE}/techs/pics/${p}.jpg): ${d}\n`;
   }
   if (n.idea) md += `Does: ${n.idea.does}\nFrom the brainstorm: ${n.idea.from} (${SITE}/future.html)\n`;

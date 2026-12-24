@@ -27,7 +27,7 @@ subject comes up):
 
 **Keep them up to date with the game:** whenever you add, change or remove a technology in the game's code (`CFG.techs` in `js/01-config.js`), re-run
 `node tools/render-techs.mjs` (it reads the game's technologies live, so they show green) and commit the result; when a
-designed technology is built into the game, mark it in `techs/data.js` (`have: true`, or map it with `DESIGN_IS_GAME` in
+designed technology is built into the game, mark it in `techs/data.js` (one of `techs/human.js` turns green by itself when the game has a technology of the same id) (`have: true`, or map it with `DESIGN_IS_GAME` in
 `techs/tree.js`); when a brainstormed (red) technology is refined, move it from `IDEAS` in `techs/tree.js` to `TECHS` in
 `techs/data.js` (it turns yellow). When aliens, the galaxy or brainstormed features are built, say so on their pages too.
 **The test lab too** (owner, 2026-12-07: it "should update as the game updates"): it runs on the game's own code, so it

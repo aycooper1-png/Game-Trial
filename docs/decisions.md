@@ -143,6 +143,14 @@ creative mode for the multiplayer host (by 1.75) · 2,000 haulers for the Kraal 
   button; for a demand, you offer to pay less) and both humans in Rivals. (Computer nations trading with each other
   happens out of sight, so there's no counter step there.)
 
+## The tech tree's open ideas, designed in full (2026-12-23, design pages only)
+The owner: "expand upon and refine everything that has not yet been implemented but is currently in the tech tree. Flush the ideas out, create a design and explain how they will influence the game". **Nothing of it is in the game.**
+- The 25 human technologies that were only ideas (red) are now designed (yellow): `techs/human.js`, pictures `techs/art12.js` (a scene and an in-game view each).
+- The 51 already designed each got "How it changes your game" (`INFLUENCE` in `techs/human.js`). The aliens' own trees were refined earlier the same day.
+- New section "How it would all fit together" (`techs/plans.html`): six threads, what leans on what, rules, a suggested build order.
+- **Waiting for the owner's answers** (Questions on `techs.html`): a visible mood, side branches that don't raise the price of others and a science goal that doesn't need every branch, plague with Medicine, three made goods, the AI-run State's votes, what to build first.
+**The AI's choices:** all designs, numbers, sizes and the order.
+
 ## Raiders reworked (1.87, 2026-12-23)
 The owner: "significantly improve the raider camps and how they interact with players"; four drafts were shown. The answer:
 - **A (raids you can see):** "almost all the elements" → riders on the map, cut off or caught on the way home, walls matter, loot kept in the camp, your attacks march.

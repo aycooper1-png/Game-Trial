@@ -9,7 +9,7 @@ Status: [IN GAME] = in the game now (green on the page); [DESIGNED] = designed a
 Branches: Society and government · Economy and industry · Transport · Military · Science and computing · Space and the stars · Living on other worlds · From the aliens.
 
 ### Era 1 · Ancient
-- Code of Laws [BRAINSTORM] (Society and government)
+- Code of Laws [DESIGNED] (Society and government)
 - Masonry [IN GAME] (Economy and industry)
 - The Wheel [IN GAME] (Transport)
 - Warrior Code [IN GAME] (Military)
@@ -21,7 +21,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Metallurgy [IN GAME] (Military) · needs Warrior Code
 
 ### Era 3 · Medieval
-- Currency and Taxes [BRAINSTORM] (Society and government) · needs Code of Laws, Irrigation
+- Currency and Taxes [DESIGNED] (Society and government) · needs Code of Laws, Irrigation
 - Mechanics [IN GAME] (Economy and industry) · needs Carriages, Metallurgy
 - Carriages [IN GAME] (Transport) · needs Equestrianism
 - Shipbuilding [IN GAME] (Transport) · needs Sailing
@@ -30,7 +30,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 ### Era 4 · Renaissance
 - Steam Power [IN GAME] (Economy and industry) · needs Mechanics
 - Petroleum [IN GAME] (Economy and industry) · needs Steam Power
-- Workshops [BRAINSTORM] (Economy and industry) · needs Mechanics
+- Workshops [DESIGNED] (Economy and industry) · needs Mechanics
 - Trade Caravans [IN GAME] (Transport) · needs Carriages
 - Railways [IN GAME] (Transport) · needs Steam Power
 - Firearms [IN GAME] (Military) · needs Gunpowder
@@ -38,40 +38,40 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Optics [IN GAME] (Science and computing) · needs Printing Press
 
 ### Era 5 · Industrial
-- Theatres and Libraries [BRAINSTORM] (Society and government) · needs Printing Press
-- Banking [BRAINSTORM] (Society and government) · needs Currency and Taxes, Trade Caravans
-- Republic [BRAINSTORM] (Society and government) · needs Code of Laws, Printing Press
+- Theatres and Libraries [DESIGNED] (Society and government) · needs Printing Press
+- Banking [DESIGNED] (Society and government) · needs Currency and Taxes, Trade Caravans
+- Republic [DESIGNED] (Society and government) · needs Code of Laws, Printing Press
 - Refrigeration [IN GAME] (Economy and industry) · needs Electricity
 - Mechanized Farming [IN GAME] (Economy and industry) · needs Irrigation, Petroleum
-- Medicine [BRAINSTORM] (Economy and industry) · needs Printing Press, Irrigation
+- Medicine [DESIGNED] (Economy and industry) · needs Printing Press, Irrigation
 - Automobiles [IN GAME] (Transport) · needs Petroleum
-- Naval Warfare [BRAINSTORM] (Military) · needs Steam Power, Firearms
-- Military Logistics [BRAINSTORM] (Military) · needs Railways, Firearms
+- Naval Warfare [DESIGNED] (Military) · needs Steam Power, Firearms
+- Military Logistics [DESIGNED] (Military) · needs Railways, Firearms
 - Electricity [IN GAME] (Science and computing) · needs Steam Power
 - Radio [IN GAME] (Science and computing) · needs Electricity
 - Meteorology [IN GAME] (Science and computing) · needs Radio
 - Seismology [IN GAME] (Science and computing) · needs Radio
 
 ### Era 6 · Modern
-- Espionage [BRAINSTORM] (Society and government) · needs Radio, Republic
+- Espionage [DESIGNED] (Society and government) · needs Radio, Republic
 - Batteries [IN GAME] (Economy and industry) · needs Electronics
 - Nuclear Fission [IN GAME] (Economy and industry) · needs Electricity
-- Ecology [BRAINSTORM] (Economy and industry) · needs Mechanized Farming
+- Ecology [DESIGNED] (Economy and industry) · needs Mechanized Farming
 - Flight [IN GAME] (Transport) · needs Automobiles, Electricity
 - Armored Warfare [IN GAME] (Military) · needs Automobiles, Firearms
 - Rocketry [IN GAME] (Military) · needs Flight
-- Submarines [BRAINSTORM] (Military) · needs Naval Warfare, Electricity
+- Submarines [DESIGNED] (Military) · needs Naval Warfare, Electricity
 - Electronics [IN GAME] (Science and computing) · needs Electricity
 - Quake-proof Building [IN GAME] (Living on other worlds) · needs Electronics, Seismology
 
 ### Era 7 · Atomic
 - Nuclear Weapons [IN GAME] (Military) · needs Nuclear Fission, Rocketry
-- Carriers and Fighters [BRAINSTORM] (Military) · needs Naval Warfare, Flight
+- Carriers and Fighters [DESIGNED] (Military) · needs Naval Warfare, Flight
 - Computing [IN GAME] (Science and computing) · needs Electronics
 - Spaceflight [IN GAME] (Space and the stars) · needs Rocketry, Electricity
 
 ### Era 8 · Space Age
-- Technocracy [BRAINSTORM] (Society and government) · needs Computing, Republic
+- Technocracy [DESIGNED] (Society and government) · needs Computing, Republic
 - Thermonuclear Weapons [IN GAME] (Economy and industry) · needs Nuclear Weapons, Computing
 - Strategic Bombers [IN GAME] (Military) · needs Nuclear Weapons, Flight
 - Mass Central Computation [IN GAME] (Science and computing) · needs Computing, Spaceflight
@@ -89,7 +89,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Seismographs and quiet mining [DESIGNED] (Military) · needs Electronics
 - Chitin armour [DESIGNED] (Military) · needs Electronics
 - Quantum Computation [IN GAME] (Science and computing) · needs Mass Central Computation
-- Space Telescope [BRAINSTORM] (Science and computing) · needs Reusable Rockets, Computing
+- Space Telescope [DESIGNED] (Science and computing) · needs Reusable Rockets, Computing
 - Light-sail probes [DESIGNED] (Space and the stars) · needs Orbital Mechanics, Electricity
 - Orbital docking station [DESIGNED] (Space and the stars) · needs Reusable Rockets, Orbital Mechanics
 - Radiation Shielding [IN GAME] (Living on other worlds) · needs Mass Central Computation
@@ -106,9 +106,9 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Deep-core mining [DESIGNED] (Economy and industry) · needs Heat-proof ceramics, Powered exoskeletons
 - Sterile ground and spore filters [DESIGNED] (Military) · needs Atmospheric scrubbers
 - Heat masking and decoys [DESIGNED] (Military) · needs Orbital docking station
-- Orbital Warships [BRAINSTORM] (Military) · needs Orbital docking station, Interplanetary Missiles
+- Orbital Warships [DESIGNED] (Military) · needs Orbital docking station, Interplanetary Missiles
 - Artificial Intelligence [IN GAME] (Science and computing) · needs Quantum Computation
-- Interferometer Array [BRAINSTORM] (Science and computing) · needs Space Telescope, Quantum Computation
+- Interferometer Array [DESIGNED] (Science and computing) · needs Space Telescope, Quantum Computation
 - The Casimir Effect [IN GAME] (Space and the stars) · needs Quantum Computation, Reusable Rockets
 - Dyson Swarm [IN GAME] (Space and the stars) · needs Terraforming, Reusable Rockets
 - Alcubierre drive [IN GAME] (Space and the stars) · needs The Casimir Effect
@@ -120,10 +120,10 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Pressure habitats [DESIGNED] (Living on other worlds) · needs Seasteading, Heat-proof ceramics
 
 ### Era 11 · Interstellar
-- Xenodiplomacy [BRAINSTORM] (Society and government) · needs Xenobiology, Radio
-- AI-run State [BRAINSTORM] (Society and government) · needs Artificial Intelligence, Technocracy
-- Deep-Space Observatory [BRAINSTORM] (Science and computing) · needs Interferometer Array, Light-sail probes
-- Xenoarchaeology [BRAINSTORM] (Science and computing) · needs Light-sail probes, Deep-core mining
+- Xenodiplomacy [DESIGNED] (Society and government) · needs Xenobiology, Radio
+- AI-run State [DESIGNED] (Society and government) · needs Artificial Intelligence, Technocracy
+- Deep-Space Observatory [DESIGNED] (Science and computing) · needs Interferometer Array, Light-sail probes
+- Xenoarchaeology [DESIGNED] (Science and computing) · needs Light-sail probes, Deep-core mining
 - Traversable wormholes [DESIGNED] (Space and the stars) · needs Alcubierre drive, The Casimir Effect, Artificial Intelligence, Pulsar navigation
 - Space elevator [DESIGNED] (Space and the stars) · needs Orbital Mechanics, Powered exoskeletons
 - Statites and sunshades [DESIGNED] (Space and the stars) · needs Dyson Swarm
@@ -143,10 +143,10 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Tide-locks [DESIGNED] (From the aliens) · from the Thalassi, not connected to the human tree
 
 ### Era 12 · Galactic
-- Transcendence [BRAINSTORM] (Society and government) · needs Mind upload, Adapted colonists
-- Matrioshka Brain [BRAINSTORM] (Science and computing) · needs Dyson Swarm, Mind upload
-- Ring Habitat [BRAINSTORM] (Space and the stars) · needs Space elevator, Dyson Swarm
-- Stellar Engine [BRAINSTORM] (Space and the stars) · needs Statites and sunshades, Dyson Swarm
+- Transcendence [DESIGNED] (Society and government) · needs Mind upload, Adapted colonists
+- Matrioshka Brain [DESIGNED] (Science and computing) · needs Dyson Swarm, Mind upload
+- Ring Habitat [DESIGNED] (Space and the stars) · needs Space elevator, Dyson Swarm
+- Stellar Engine [DESIGNED] (Space and the stars) · needs Statites and sunshades, Dyson Swarm
 - Terminator cities [DESIGNED] (Living on other worlds) · needs Railways, Flare shelters
 - Atom-by-atom assembly [DESIGNED] (From the aliens) · from the Remnant, not connected to the human tree
 - Flare channelling [DESIGNED] (From the aliens) · from the Choir, not connected to the human tree
@@ -829,6 +829,73 @@ Abilities (stages: Spore, Film, Planet-bloom; A patch grows from a few spores to
   - Picture: Spores on meteorites (https://aycooper1-png.github.io/Game-Trial/techs/pics/bl_meteor_at.jpg): In space, a dark red planet in the lower left; a line of small brown meteorites, each in a faint red glow, flies away from it to the upper right.
   - Picture: On the galaxy map: spores drifting (https://aycooper1-png.github.io/Game-Trial/techs/pics/bl_meteor_game.jpg): The galaxy map: a red star with red rings, a dotted red line towards another star. Label: "Bloom world · spores drifting towards your colony". Badge: In the game · galaxy map.
 
+## How it would all fit together
+
+Written 2026-12-23, when every idea left on the tree was worked out in full. All of it is a proposal; nothing here is in the game yet.
+
+  What the tree is missing today. The Society and government branch has no technology in the game at all. War is fought on land
+  and with bombers and missiles; there are no warships. And after the last megaproject there is little left to strive for. The new designs fill those three gaps first.
+
+Six threads that run through the game
+
+- Ruling (from the first minutes to the end): Code of Laws, Republic, Technocracy, AI-run State.
+You see how your people feel and choose how to govern. Each government suits a different way to play, and none is simply better.
+
+- Gold and goods (Classical to Industrial): Currency and Taxes, Workshops, Banking.
+Gold becomes a lever and towns ask for things, so haulers, trains and trade have more to do.
+
+- Life (Renaissance to Modern): Medicine, Theatres and Libraries, Ecology.
+Plague and used-up land are new worries; wonders and reserves are new things to be proud of.
+
+- War with depth (Industrial onward): Military Logistics, Naval Warfare, Submarines, Carriers and Fighters, Espionage, Orbital Warships.
+Supply, sea, sky and orbit each matter. A clever small army can beat a big careless one.
+
+- Seeing further (space age onward): Space Telescope, Light-sail probes, Interferometer Array, Deep-Space Observatory, Xenoarchaeology.
+First you see what is coming, then where to go, then who is out there, then who was there before.
+
+- The greatest works (the very end): Ring Habitat, Stellar Engine, Matrioshka Brain, Transcendence.
+Four last goals: new land, a moving star, endless thought, or a way out. Each star can serve only one.
+
+How they lean on each other
+
+- Mood is the hub: taxes, plague, long wars and hunger push it down; bread, theatres, reserves and kept promises lift it. One number to watch, not ten.
+
+- The orbital docking station is the hub of the space part: tugs, freighters, warships and the greatest works all start there. It should be built first of the space designs.
+
+- The survival technologies open worlds; the telescopes tell you which are worth it; elevators, mass drivers and magsails bring their metal home; the greatest works use it all up.
+
+- Raiders through the ages (the brainstorm page) use the same rules: sea pirates come with Naval Warfare, space pirates with Orbital Warships.
+
+Rules that keep it fun
+
+- Side branches don't slow the race. Today every technology you learn makes the next one dearer. With this many more, that would grind. So the new ones off the main road (government, culture, war at sea, harsh worlds) should not raise the price of the others.
+
+- Never needed, always useful. You can finish a game without laws, workshops or a navy. Ignoring them costs you a bonus, never your realm.
+
+- The science goal now asks for every technology. It should ask for the main road plus a choice of your own, not every branch.
+
+- The nations use them too, each in its own way: warlords build fleets, scholars become technocracies, raiders send spies.
+
+- The C.A.I.S. can look after the small print (taxes, depots, workshops) once you give it permission.
+
+- Peaceful stays peaceful: no plague, no spies against you, no blockades.
+
+A suggested order to build them
+
+- Your people: Code of Laws, then Currency and Taxes. Small to medium, and they change every game from its first minutes.
+
+- The sea: Naval Warfare and Military Logistics, together with sea pirates.
+
+- Busy towns: Workshops, then Medicine with plague, then Theatres and Libraries.
+
+- The middle game: Republic, Banking, Espionage, Ecology, then Submarines, Carriers and Fighters.
+
+- Near space: the docking station, Space Telescope, Technocracy, Fusion power, and the harsh-world technologies as worlds need them.
+
+- The galaxy: probes, starship, telescopes, warships, the alien peoples, Xenodiplomacy, Xenoarchaeology, AI-run State.
+
+- The greatest works, last.
+
 ## Balance
 
 Balance: the rules every technology follows
@@ -896,11 +963,34 @@ Does: Stone roads · walls between fortresses · Paved roads: carts and trucks 6
 - Building: Bridge (8 stone): Pick your own coast, then the land across the water. Stone for every tile of water, and each tile costs more than the last. Joins the land on both ends into one domain: roads, cars, troops and rail cross it. A bridge to free land claims where it lands.
 - Building: Fortress (50 stone, 10 wood): Holds military units sent from your bases. Attacks are launched from fortresses first.
 
-### Code of Laws [BRAINSTORM]
+### Code of Laws [DESIGNED]
 Ancient era · Society and government
 
-Does: Your first government: a chiefdom becomes a monarchy, with a first law to choose (for example conscription or a harvest tithe).
-From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Your chiefdom becomes a monarchy: you choose laws, and you can see at last how your people feel about you.
+
+Research: ×1
+
+Costs: Nothing to build. Passing or changing a law: 40 gold, and at most one change every 5 minutes
+
+Trade-off: Every law gives with one hand and takes with the other; changing your mind costs gold and unsettles people for a minute.
+
+In the game (proposal):
+- A new screen, Realm › Government. It shows your government, your laws, and the mood of each territory as one of five faces: Furious, Uneasy, Calm, Content, Joyful.
+- The mood is the hidden one the game already keeps (full stores, water and light work lift it; hunger, debt and lost battles sink it). From here on you can see it and what moves it.
+- Calm changes nothing. Joyful: people work 5% faster and towns grow 10% faster. Uneasy: the opposite. Furious: strikes, and after 5 minutes a town may go over to a neighbor.
+- A monarchy holds 1 law, and 2 from the Medieval age. The first five to choose from: Conscription (troops train twice as fast; mood falls), Harvest tithe (10% more wheat stored; towns grow slower), Open gates (refugees and settlers come; nations like you a little more), Mason's privilege (stone buildings 10% cheaper; wood ones 10% dearer), King's peace (haulers can't be robbed by raiders within 10 tiles of a garrison; troops cost more wheat).
+- Laws are worth changing: harvest laws in peace, conscription when an army gathers at your border.
+
+How it changes your game:
+- Early on you decide what kind of realm you are, not only where to build next.
+- Winning too many wars in a row now has a price at home, and a well-fed realm a reward you can see.
+- It opens the whole branch: taxes, the Republic, Technocracy and the AI-run State all plug into this screen.
+
+Real basis: The oldest law code we can still read is that of Ur-Nammu, king of Ur, from about 2100 BC.
+
+Pictures:
+- A king's law cut in stone (https://aycooper1-png.github.io/Game-Trial/techs/pics/laws_at.jpg): A dusty square under a warm evening sky. A tall dark stone slab with a rounded top stands on a step, covered in rows of small carved signs that catch the light. People in simple tunics stand in front of it, one pointing at a line. Mud-brick houses behind.
+- In the game: the Government screen (https://aycooper1-png.github.io/Game-Trial/techs/pics/laws_game.jpg): A dark panel over the grass map, titled "Government: Monarchy". Two law slots: "Conscription" is filled, the second reads "free". Below, three territories, each with a coloured mood bar and a word: Content, Calm, Uneasy. Buttons "Change a law · 40 gold" and "What moves the mood?".
 
 ### Sailing [IN GAME]
 Classical era · Transport · needs The Wheel
@@ -957,11 +1047,34 @@ Does: Muskets: units hit 50% harder and shoot from 1 tile off · cannon and gun 
 - Building: Cannon (20 wood, 20 stone, 5 iron): Fires by itself at the buildings of any nation you are at war with, up to 22 tiles away. Shots cost 5 iron.
 - Troops: Musketeers
 
-### Currency and Taxes [BRAINSTORM]
+### Currency and Taxes [DESIGNED]
 Medieval era · Society and government · needs Code of Laws, Irrigation
 
-Does: Towns pay taxes in gold; set the rate. High taxes slow growth and make towns unhappy; armies and buildings can be paid in gold.
-From the brainstorm: Taxes and a real treasury (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Coins with your face on them. Towns pay tax, and gold becomes something you steer.
+
+Research: ×1
+
+Costs: Mint (one per realm): 40 stone, 20 iron, 20 gold
+
+Trade-off: Heavy taxes are borrowed happiness: a few minutes of plenty, then slower towns and strikes.
+
+In the game (proposal):
+- A tax slider on the Government screen, for the whole realm or for one territory: None, Light, Fair, Heavy, Crushing.
+- Fair tax brings about 1 gold a minute for every 100 people (proposal). Light brings half and pleases; Heavy brings half as much again and pushes the mood down one face; Crushing doubles it and pushes it down two.
+- Gold can now pay for things: hurry a building (its missing goods bought at one and a half times the market price), or hire mercenaries (troops at once, for gold and then gold every minute).
+- The Mint turns 1 gold from your mines into 1.2 in coin. Raiders love it: it is the first place a stronghold rides for.
+- The treasury line in the top bar opens a simple list: what came in this minute, what went out.
+
+How it changes your game:
+- Gold stops being a goods pile and becomes a lever: a rich, small realm can hold off a big, poor one.
+- Large populations finally pay you back for feeding them.
+- A hard choice in every war: tax the towns harder, or make peace sooner.
+
+Real basis: The first true coins were struck in Lydia, in what is now Turkey, around 600 BC.
+
+Pictures:
+- Striking coins in the mint (https://aycooper1-png.github.io/Game-Trial/techs/pics/currency_at.jpg): The inside of a dim stone workshop lit orange by a furnace. A worker in a leather apron holds a hammer over an anvil; on a table in front lie heaps of bright gold coins, one large coin stands on its edge showing a crowned head. Sparks fly up.
+- In the game: setting the tax (https://aycooper1-png.github.io/Game-Trial/techs/pics/currency_game.jpg): A dark panel titled "Taxes" over the grass map. A slider with five steps from None to Crushing stands on "Fair". Lines read "Income +14 gold a minute", "Upkeep −9 gold a minute" and "Mood: Calm, would fall to Uneasy at Heavy". A gold coin heap sits in the corner.
 
 ### Printing Press [IN GAME]
 Renaissance era · Science and computing · needs Mechanics
@@ -1014,11 +1127,35 @@ Does: Oil deposits appear on the map
 - Building: Oil tanks (20 stone, 30 iron): Holds 120 oil more in its territory. Any number. Tap it to enlarge it as you research.
 - Vehicles: Diesel freighters (carry 650)
 
-### Workshops [BRAINSTORM]
+### Workshops [DESIGNED]
 Renaissance era · Economy and industry · needs Mechanics
 
-Does: The first made goods (tools, cloth, bread) from workshops, carried by haulers like chips are now. Growing towns ask for them.
-From the brainstorm: Goods made from goods (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: The first made goods: tools, cloth and bread, made in workshops and carried by your haulers. Growing towns ask for them.
+
+Research: ×2 (like Mechanics)
+
+Costs: Workshop: 40 wood, 30 stone. Bakery: 20 wood, 20 stone
+
+Trade-off: More goods to haul means more haulers: a realm with bad roads gets little from its workshops.
+
+In the game (proposal):
+- A Workshop makes one thing at a time, your choice. Tools: 1 iron + 1 wood → 2 tools. Cloth: 2 wheat → 1 cloth (from the flax and wool that comes with the harvest). A Bakery turns 2 wheat into 3 bread.
+- Towns above 200 people want bread, above 500 also cloth, above 1,000 also tools. They never need them to live: wheat still feeds everyone.
+- A town with what it wants is Content by itself and grows to its full size. Without, it stops at 90% of its room. No town ever shrinks or starves for want of cloth.
+- Tools are also spent by your workers: with tools in stock, mines, farms and cabins of that territory work 10% faster.
+- All three can be traded with the nations, and are worth more than what they are made from. Storage: the ordinary warehouses.
+- To keep it simple there are only these three until the Modern age; then the workshop learns one more, Appliances (iron + chips), wanted by towns above 3,000.
+
+How it changes your game:
+- Haulers, trains and boats get a second job: not only from mine to store, but from workshop to town. Where you put a workshop matters.
+- A small nation with no mines can grow rich by making things from what others dig up.
+- Trade becomes two-way: you buy iron, you sell tools.
+
+Real basis: Medieval towns lived on their guilds, and by the 1100s water wheels were already driving hammers that finished woollen cloth.
+
+Pictures:
+- A street of workshops (https://aycooper1-png.github.io/Game-Trial/techs/pics/workshops_at.jpg): A medieval street at midday. A timber workshop with an open front stands on the right, its forge glowing; tools hang on the wall. Bolts of red and blue cloth are stacked on a stall beside it, loaves on another. A man carries a sack, a cart waits on the road.
+- In the game: from farm and mine to town (https://aycooper1-png.github.io/Game-Trial/techs/pics/workshops_game.jpg): The zoomed-in map from above on grass. A farm field on the left and a mine at the top send haulers along roads to a workshop in the middle; from there a road leads to a town of red roofs on the right. Labels: "wheat", "iron", "Workshop: making tools", "town of 640: wants bread and cloth".
 
 ### Electricity [IN GAME]
 Industrial era · Science and computing · needs Steam Power
@@ -1064,41 +1201,180 @@ Does: Trucks for your cars, motorized infantry: much faster, but they burn oil
 - Vehicles: Trucks (carry 250)
 - Vehicles: Diesel trains (carry 1100)
 
-### Theatres and Libraries [BRAINSTORM]
+### Theatres and Libraries [DESIGNED]
 Industrial era · Society and government · needs Printing Press
 
-Does: Culture buildings make towns happier; one-of-a-kind wonders (a great library, an observatory) give the realm a lasting bonus.
-From the brainstorm: Culture and wonders (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Libraries and theatres keep people happy, and each realm may raise a few wonders that nobody else can have.
 
-### Banking [BRAINSTORM]
+Research: ×1.5
+
+Costs: Library: 60 wood, 40 stone. Theatre: 50 wood, 60 stone, 20 gold. A wonder: 600 to 1,500 of its main material
+
+Trade-off: A wonder ties up your haulers for a long while, and someone else may finish first.
+
+In the game (proposal):
+- A Library adds 5% to research in its territory (at most 4 count). A Theatre lifts the mood of every town within 25 tiles by a third of a face, and earns a little gold.
+- Wonders are one in the whole world: the first realm to finish it has it. The others get half their materials back. Nations build them too, and you hear when one starts.
+- Six to begin with: Great Library (one technology you lack costs half), Colossus (sea trade pays 20% more), Great Wall (walls cost half and hold 25% longer), Cathedral (mood never falls below Calm in its territory), Opera (couriers and gifts please nations half as much again), World's Fair (all nations like you more; for 10 minutes every trade pays double).
+- You can see a wonder rise in stages from any zoom, and it gets a page in the chronicle.
+- A captured wonder keeps working for whoever holds it.
+
+How it changes your game:
+- A race that is not a war: do you rush the Great Wall or let your neighbor have it?
+- Every map gets its own landmarks, and enemies a target worth marching for.
+- Peaceful players get something grand to build before the space age.
+
+Real basis: The Seven Wonders were a travel list for ancient Greeks. Much later, Andrew Carnegie paid for about 2,500 public libraries.
+
+Pictures:
+- A theatre and a library at dusk (https://aycooper1-png.github.io/Game-Trial/techs/pics/culture_at.jpg): A city square at dusk under a purple and gold sky. A theatre with tall lit arches stands on the left, a columned library with a dome on the right, warm light in every window. People in coats walk up the steps.
+- In the game: a wonder rising (https://aycooper1-png.github.io/Game-Trial/techs/pics/culture_game.jpg): The zoomed-in map from above on grass. A large square building site with scaffolding and a half-built golden dome stands beside a town; haulers bring stone along two roads. Labels: "Great Library · 62%", "Vykela is building it too: 48%". A pill at the bottom reads "First to finish keeps it".
+
+### Banking [DESIGNED]
 Industrial era · Society and government · needs Currency and Taxes, Trade Caravans
 
-Does: Borrow gold from nations or lend it to them, with interest; a treasury that earns.
-From the brainstorm: Taxes and a real treasury (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Borrow now and pay later, or lend to others and let their gold work for you.
 
-### Republic [BRAINSTORM]
+Research: ×1.5
+
+Costs: Bank (one per territory): 60 stone, 20 iron, 40 gold
+
+Trade-off: A loan taken to win a war must be paid even if the war is lost.
+
+In the game (proposal):
+- A Bank card has three buttons: Borrow, Lend, Save. You can owe at most ten minutes of your income.
+- Borrowing: gold at once, paid back over 10 minutes with a fifth on top. You see the whole price before you say yes.
+- Lending: a nation asks, or you offer. It pays you every minute, likes you more while it does, and thinks twice before declaring war on you. A nation that loses a war may never pay.
+- Saving: gold left in a bank grows by 1% a minute, up to 10% in all.
+- Miss your own payments and the lender takes a building's output until you are square; miss them for 10 minutes and it may declare war to collect.
+
+How it changes your game:
+- You can jump at a chance (a cheap war, a wonder, a rocket) before you can afford it.
+- Debt becomes quiet power over nations: the one that owes you rarely attacks you, and a kingdom deep in debt can be turned into a vassal without a shot.
+- The C.A.I.S. gets one more permission: "may borrow", off until you allow it.
+
+Real basis: The Bank of England was founded in 1694 to lend its king the money for a navy.
+
+Pictures:
+- The counting house (https://aycooper1-png.github.io/Game-Trial/techs/pics/banking_at.jpg): A tall banking hall with pillars and high windows throwing beams of dusty light. A long wooden counter with stacks of gold coins and an open ledger; a clerk in dark clothes stands behind it, a merchant in a red coat before it. A heavy iron vault door stands open at the back.
+- In the game: a loan with its whole price (https://aycooper1-png.github.io/Game-Trial/techs/pics/banking_game.jpg): A dark panel titled "Bank · Borrow" over the grass map. Lines: "You get 300 gold now", "You pay 36 a minute for 10 minutes", "In all 360". A bar shows how much of your limit it uses. Buttons "Borrow" and "Not now".
+
+### Republic [DESIGNED]
 Industrial era · Society and government · needs Code of Laws, Printing Press
 
-Does: A second government: elected councils, freer trade and faster research, but war tires the people sooner.
-From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: A second government: elected councils, freer trade and quicker research, but a people that tires of war.
 
-### Medicine [BRAINSTORM]
+Research: ×2
+
+Costs: Nothing to build. Changing government: 200 gold and 3 unsettled minutes
+
+Trade-off: Long wars of conquest are hard for a republic: take what you want quickly, or change your government first.
+
+In the game (proposal):
+- Choose it on the Government screen. You can stay a monarchy: neither is simply better.
+- A Republic: research +15%, trade +15%, three law slots, and new laws (Free press, Free trade, Public schools). Its towns are one step happier in peace.
+- War tires it: after 5 minutes of a war you started, the mood falls a face every 3 minutes until there is peace. A war others start does not count.
+- Every 20 minutes there is an election. Two parties each promise one thing (a new port, lower taxes, peace with a nation). Pick one; keep the promise within 10 minutes and the mood rises for the whole term.
+- A Monarchy keeps its own strengths: troops +10%, no war weariness, governments and laws changed at half the price.
+
+How it changes your game:
+- Two ways to play the middle of the game: the trading, learning republic, or the marching kingdom.
+- Nations have governments too. Republics like each other, and rarely fight one another.
+- Elections give small, optional goals when nothing else is going on.
+
+Real basis: Venice governed itself as a republic for about a thousand years, choosing its doge by a famously complicated vote.
+
+Pictures:
+- The council votes (https://aycooper1-png.github.io/Game-Trial/techs/pics/republic_at.jpg): A round council chamber with rising rows of benches full of people, seen from the floor. A shaft of daylight falls from a dome onto a speaker with one hand raised. Red banners hang between the columns.
+- In the game: an election (https://aycooper1-png.github.io/Game-Trial/techs/pics/republic_game.jpg): A dark panel titled "Election in the Republic" over the grass map. Two boxes side by side: a blue one, "Builders: a port in Thayra within 10 minutes", and a red one, "Farmers: taxes no higher than Light". Under each a share of the vote, 54% and 46%, and a button "Back them".
+
+### Medicine [DESIGNED]
 Industrial era · Economy and industry · needs Printing Press, Irrigation
 
-Does: Hospitals: plagues spread slower and kill fewer; towns grow a little faster.
-From the brainstorm: Disasters and events (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Hospitals and vaccines. They come with the thing they are for: plague.
 
-### Naval Warfare [BRAINSTORM]
+Research: ×1
+
+Costs: Hospital: 50 stone, 20 iron, 20 gold; 1 MW once you have Electricity
+
+Trade-off: Quarantine saves lives and starves a mine town of trade. There is no free answer.
+
+In the game (proposal):
+- With this technology plague enters the game too (never on Peaceful). It starts in a town that is full and hungry, a few times in a long game, and rides with your haulers along the roads.
+- A sick town works at two thirds and loses up to a tenth of its people over 5 minutes. A green cross on the map shows where it is, dotted lines where it may go next.
+- Your choice: quarantine the town (its roads close, nothing in or out) or keep it open and hope.
+- A Hospital covers 20 tiles: sickness there is half as deadly and passes in half the time. With no plague about, towns near it grow 10% faster.
+- After your first plague you may order vaccines (wheat and gold): that sickness never comes back to you, and you can give the vaccine to others.
+
+How it changes your game:
+- Your road network, your best friend until now, becomes the way danger travels.
+- A gift of vaccines wins a nation's heart faster than any gold.
+- Wounded soldiers near a hospital come back: a tenth of battle losses return after the fight.
+
+Real basis: Edward Jenner tested the first vaccine in 1796. Smallpox, the disease it was for, was declared gone in 1980.
+
+Pictures:
+- A hospital ward (https://aycooper1-png.github.io/Game-Trial/techs/pics/medicine_at.jpg): A long bright hospital ward with tall windows and white beds in a row. A nurse with a red cross on her cap stands beside a sleeping patient; at the right a doctor in white holds up a small green bottle. Clean wooden floor, sunlight falling across it.
+- In the game: quarantine (https://aycooper1-png.github.io/Game-Trial/techs/pics/medicine_game.jpg): The zoomed-in map from above on grass. A town with a pulsing green ring stands on the left, its roads blocked by striped barriers; dotted green lines lead towards two other towns. A white building with a red cross stands beside one of them inside a pale circle. Labels: "sick: 38 people", "Hospital · 20 tiles", "roads closed".
+
+### Naval Warfare [DESIGNED]
 Industrial era · Military · needs Steam Power, Firearms
 
-Does: Warships you command: guard your sea routes, blockade an enemy port, carry an invasion.
-From the brainstorm: Navies and air forces (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Warships that you send where you like: guard your sea routes, close an enemy's port, carry an invasion.
 
-### Military Logistics [BRAINSTORM]
+Research: ×1.5
+
+Costs: Naval yard (at a port): 60 wood, 60 stone, 40 iron. Gunboat: 30 iron, 20 wood. Ironclad: 80 iron, 10 oil
+
+Trade-off: A fleet eats iron, oil and people that an army could have had, and is no use inland.
+
+In the game (proposal):
+- Ships move in fleets, one badge with a number, like troops do on land. Tap the fleet, tap the sea.
+- Four orders: Guard (sail beside a sea route), Patrol (keep a circle clear), Blockade (sit off a port: nothing goes in or out), Escort (carry troops and cover their landing).
+- A blockaded port loses its trade; an island realm that lives on imports feels it within minutes.
+- Ships shell what stands within 6 tiles of the shore, but can't take land. Cannon and forts on the coast shoot back and usually win: walls still matter.
+- Troops at sea without an escort can be sunk by enemy warships on their way.
+- Sea raiders (the pirates of the brainstorm page) would use the same rules, with older ships.
+
+How it changes your game:
+- The sea stops being a safe road. Every trade route needs a thought about who could cut it.
+- Island nations become strong in their own way, and coasts are worth defending.
+- It gives you a way to press an enemy without a land war: close his port and offer peace.
+
+Real basis: In 1862 two iron ships, the Monitor and the Virginia, fought for hours without sinking each other, and wooden navies were finished.
+
+Pictures:
+- Ironclads at sea (https://aycooper1-png.github.io/Game-Trial/techs/pics/navalwar_at.jpg): A grey-green sea under heavy clouds. A dark iron warship with two funnels and gun turrets cuts through the waves to the left, red paint showing at the waterline, black smoke streaming back. A second one follows far behind. A flash and a puff of white smoke at its front gun.
+- In the game: a blockade (https://aycooper1-png.github.io/Game-Trial/techs/pics/navalwar_game.jpg): The map from above: blue sea, and a green coast at the right with a port and a town. Three dark warships in a line lie off the port inside a red dashed arc. A cargo boat waits outside with a small red cross. Labels: "Blockade · 3 ironclads", "port closed", "coastal cannon".
+
+### Military Logistics [DESIGNED]
 Industrial era · Military · needs Railways, Firearms
 
-Does: Armies far from home need food and ammunition hauled to them; supply depots, and a bonus for well-supplied troops.
-From the brainstorm: Supply lines and terrain (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Armies need food and shells brought to them. Do it well and they fight better; cut the enemy's and he goes home.
+
+Research: ×1.5
+
+Costs: Supply depot: 30 wood, 30 stone. It fills itself from your stores by hauler or train
+
+Trade-off: One more thing to plan for a far war. Close to home you will hardly notice it.
+
+In the game (proposal):
+- Within 25 tiles of your border, a base or a depot, troops are Supplied. Nothing changes for small wars near home.
+- Further out they live on what they carry: 4 minutes. Then they are Short (15% weaker), and after 4 more Starving (30% weaker, and some desert).
+- Well supplied for 2 minutes (a depot with food and iron within 10 tiles): +10% attack and wounds heal.
+- The line from depot to front is drawn on the map. Whoever cuts it, with troops, raiders or a bombed bridge, cuts the army.
+- The nations play by the same rules, and the C.A.I.S. can look after depots if you let it.
+
+How it changes your game:
+- War joins the part of the game you know best: roads, rails and haulers win battles.
+- A small army that slips round and burns a depot can stop a huge one.
+- Defenders get stronger with every tile the enemy advances: big empires stop snowballing so easily.
+
+Real basis: In 1944 the trucks of the Red Ball Express carried up to about 12,500 tons a day to the armies racing across France.
+
+Pictures:
+- The road to the front (https://aycooper1-png.github.io/Game-Trial/techs/pics/logistics_at.jpg): A muddy road through rolling hills at dusk. A line of military trucks with covered loads drives away from us towards a glow on the horizon; beside the road stand stacks of crates, a barrel and two soldiers.
+- In the game: a supply line (https://aycooper1-png.github.io/Game-Trial/techs/pics/logistics_game.jpg): The zoomed-in map from above on grass. From a base at the left a road with haulers leads to a square depot of crates in the middle, and a green line runs on to a block of troops at the front, right, marked "Supplied +10%". A second block of troops far below has a red dotted line and the label "Short: 2 min left".
 
 ### Flight [IN GAME]
 Modern era · Transport · needs Automobiles, Electricity
@@ -1155,23 +1431,92 @@ Does: Uranium deposits appear on the map
 - Building: Nuclear reactor (80 stone, 60 iron): Up to 45 MW on uranium. Without cooling water it still generates 4.5 MW, prioritising water systems. Coastal water is free. Inland porters fetch water. On colonies a recycler within 15 tiles automatically pipes back 99.9% of coolant.
 - Building: Uranium store (60 stone, 40 iron): Holds 80 uranium more in its territory. Any number. Tap it to enlarge it as you research.
 
-### Ecology [BRAINSTORM]
+### Ecology [DESIGNED]
 Modern era · Economy and industry · needs Mechanized Farming
 
-Does: Nature reserves and fishing quotas: wildlife stops vanishing; terraformed worlds get living things you can see.
-From the brainstorm: Wildlife and ecology (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Living things on the map: herds, shoals and forests that you can use up, or look after.
 
-### Espionage [BRAINSTORM]
+Research: ×1
+
+Costs: Nature reserve: 20 wood, 10 stone, marks a circle of 8 tiles
+
+Trade-off: A reserve is land you don't build on, and in a small realm that hurts.
+
+In the game (proposal):
+- Herds graze on the plains, birds rise from woods, whales pass the coast. They are there from the start; with Ecology you can see their numbers and protect them.
+- Woods cut and seas fished too hard run thin: a cabin or fishery there gives less, down to half. Leave it, and it recovers in about 10 minutes.
+- A Nature reserve keeps its circle wild. Every cabin, farm and fishery within 10 tiles of it gives 10% more, and towns that can see it are happier.
+- Fishing quotas and tree planting are switches on the territory: 20% less now, never thin.
+- On a terraformed world you choose what to bring: grass first, then herds, then forests. Each makes the air better a little faster, and each can be seen from space.
+
+How it changes your game:
+- The land starts to answer back: the same coast can feed you for ever, or for an hour.
+- Terraforming gets a second half: not only air, but life.
+- Tourists from other nations bring a little gold to realms with old forests and whales.
+
+Real basis: Yellowstone became the first national park in 1872. Wolves were brought back in 1995, and the valleys changed with them.
+
+Pictures:
+- A reserve at sunrise (https://aycooper1-png.github.io/Game-Trial/techs/pics/ecology_at.jpg): A misty green valley at sunrise. A river winds through tall grass; a small herd of deer stands in the shallows, birds cross the orange sky, and dark forest climbs the hills on both sides. A low wooden fence and a sign in front.
+- In the game: a nature reserve (https://aycooper1-png.github.io/Game-Trial/techs/pics/ecology_game.jpg): The zoomed-in map from above on grass. A pale green dashed circle encloses woods and a dozen small brown animals. Outside it a farm and a cabin, each with a small "+10%" label. A second wood on the right is thin and brownish, labeled "cut too hard: 60%". The circle is labeled "Nature reserve".
+
+### Espionage [DESIGNED]
 Modern era · Society and government · needs Radio, Republic
 
-Does: Spies: steal a technology, sabotage a power plant, start unrest, or find out what a nation plans. Theirs come for you too.
-From the brainstorm: Spies (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Spies: see what a nation plans, steal a technology, break a machine, stir up trouble. Theirs come for you too.
 
-### Submarines [BRAINSTORM]
+Research: ×1.5
+
+Costs: Secret service (one per realm): 60 stone, 30 iron, 60 gold. Each spy: 40 gold, then 1 a minute
+
+Trade-off: Every job may be traced back to you, and allies take it worst.
+
+In the game (proposal):
+- Up to 3 spies. Send one from a nation's card; it travels like a courier, but nobody sees it.
+- In place, it shows you more the longer it stays: first their stores, then their troops, then their plans ("they mean to attack Ixan within 5 minutes").
+- Four jobs, each with its odds shown before you choose: Steal a technology (half its price off for you), Sabotage (one power plant or bridge stops until repaired), Stir up a town (its mood falls), Protect (catch their spies at home).
+- A caught spy costs you: that nation's opinion falls, and it may be held for ransom, exchanged for one of theirs, or left to its fate.
+- Their spies work on you from the Modern age. You notice small things: a bridge out, a rumor. A spy of yours at home finds them.
+
+How it changes your game:
+- You can prepare a war, or prevent one, before a single soldier moves.
+- A backward realm can catch up without fighting; a leading one has to guard its lead.
+- Early warning from people joins the warning you already get from the C.A.I.S. and, later, from telescopes.
+
+Real basis: Reading the enemy's Enigma messages at Bletchley Park is widely thought to have shortened the Second World War.
+
+Pictures:
+- A meeting on the bridge (https://aycooper1-png.github.io/Game-Trial/techs/pics/espionage_at.jpg): A foggy night street with wet cobbles under a single yellow lamp. A figure in a long coat and hat hands a flat case to another; their long shadows fall towards us. A lit window glows blue in the dark houses behind.
+- In the game: a spy in place (https://aycooper1-png.github.io/Game-Trial/techs/pics/espionage_game.jpg): A dark panel titled "Your spy in Vykela" over the grass map. Lines with check marks: "Stores: seen", "Troops: 340", "Plans: they mean to attack Ixan". Three buttons with odds: "Steal a technology · 55%", "Sabotage · 40%", "Come home".
+
+### Submarines [DESIGNED]
 Modern era · Military · needs Naval Warfare, Electricity
 
-Does: Hidden warships that sink boats on enemy sea routes; found only by your own ships or planes.
-From the brainstorm: Navies and air forces (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Warships nobody sees. They sink cargo and troop ships, and later wait with missiles under the ice.
+
+Research: ×1.5
+
+Costs: Submarine: 60 iron, 10 oil, 2 batteries; from a naval yard
+
+Trade-off: Weak the moment it is seen, and sinking neutral ships makes enemies fast.
+
+In the game (proposal):
+- You see your own as a pale shape. Other players and nations see nothing until it fires, and then only for 10 seconds.
+- Orders: Hunt (any enemy ship on a sea route), Lie in wait (one spot), Watch (report what passes; nobody knows you are there).
+- Found by gunboats and planes on patrol within 6 tiles. Two hunters working together find it twice as well.
+- An unseen enemy on your route means escorts, a longer way round, or losses.
+- With Nuclear Weapons: a missile submarine. Even if every silo you have is destroyed, it can still answer.
+
+How it changes your game:
+- A weaker sea power can hurt a stronger one, and a rich trading realm has to protect what made it rich.
+- The second strike makes nuclear war less tempting for everyone, the nations included.
+- On ocean worlds and under ice the same boats become your scouts, and meet the Thalassi first.
+
+Real basis: The USS Nautilus of 1954, the first nuclear submarine, passed under the North Pole four years later.
+
+Pictures:
+- Under the convoy (https://aycooper1-png.github.io/Game-Trial/techs/pics/submarines_at.jpg): Deep blue water seen from below. A long dark submarine glides from left to right; far above, the hulls of three cargo ships are black shapes against the bright rippling surface. Shafts of light come down and thin bubbles rise.
+- In the game: hunter and hunted (https://aycooper1-png.github.io/Game-Trial/techs/pics/submarines_game.jpg): The map from above, all blue sea. A dotted trade route with two cargo boats crosses it. A pale submarine outline lies beside the route with the label "yours: they can't see it". On the right a gunboat with a pale search circle labeled "finds you within 6 tiles".
 
 ### Computing [IN GAME]
 Atomic era · Science and computing · needs Electronics
@@ -1202,11 +1547,35 @@ Does: Launch pads and ice drills: fly rockets by hand into orbit and turn them i
 - Building: Water tower (30 stone, 30 iron): Holds 600 water more in its territory. Any number. Tap it to enlarge it as you research.
 - Building: Large uranium store (100 stone, 80 iron): Tap a uranium store to enlarge it: holds 200 uranium more in its territory.
 
-### Carriers and Fighters [BRAINSTORM]
+### Carriers and Fighters [DESIGNED]
 Atomic era · Military · needs Naval Warfare, Flight
 
-Does: Fighter planes that cover armies and shoot down bombers; carriers that take them across the sea.
-From the brainstorm: Navies and air forces (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Fighters own the sky over a battle, and carriers take that sky across the ocean.
+
+Research: ×2
+
+Costs: Fighter squadron: 40 iron, 10 oil, 2 chips. Carrier: 300 iron, 60 oil, 10 chips; holds 4 squadrons
+
+Trade-off: Dear in oil and chips. Lose the carrier and four squadrons go with it.
+
+In the game (proposal):
+- A squadron lives at an airport or on a carrier and covers a circle of 20 tiles round it.
+- Orders: Cover (protect whoever is inside: +10% to your troops there), Intercept (shoot down bombers, planes and transport), Strike (hit one target and come back).
+- Two enemy squadrons over the same ground fight it out first. Whoever is left owns the sky for a few minutes.
+- Air defense stays the cheap answer: strong, but fixed in place.
+- A carrier is a moving airport for war. Alone it is easy prey, so it sails with a fleet.
+- On other worlds: no air, no fighters. There the Orbital Warships take over.
+
+How it changes your game:
+- Strategic bombers, unstoppable away from air defense today, get a natural enemy.
+- You can fight far from home without first conquering a neighbor for his airport.
+- War gets a third layer: land, sea and sky each matter, and none wins alone.
+
+Real basis: At Midway in 1942 the two fleets never saw each other: aircraft crippled four Japanese carriers, and all four sank.
+
+Pictures:
+- Launching at dawn (https://aycooper1-png.github.io/Game-Trial/techs/pics/carriers_at.jpg): A huge flat-decked aircraft carrier on a calm sea at dawn, seen from the side and a little above, with a tower on its deck and small planes lined up. Two fighters climb away to the left against a pink and gold sky.
+- In the game: owning the sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/carriers_game.jpg): The map from above: sea on the left with a long grey carrier and two escorts, green coast on the right with troops and an enemy town. A pale blue circle round the carrier reaches over the coast. Small fighter planes fly in it. Labels: "Carrier · 4 squadrons", "your sky: troops +10%", "enemy bomber turned back".
 
 ### Mass Central Computation [IN GAME]
 Space Age era · Science and computing · needs Computing, Spaceflight
@@ -1307,11 +1676,33 @@ Space Age era · Military · needs Nuclear Weapons, Flight
 
 Does: Nuclear bombers fly from your airports (Command → Bomber): ruinously expensive, and easy prey for air defenses
 
-### Technocracy [BRAINSTORM]
+### Technocracy [DESIGNED]
 Space Age era · Society and government · needs Computing, Republic
 
-Does: A government of experts: research much faster, but people care less for culture and grow restless.
-From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Engineers and scientists run the realm: everything measured, everything quicker, not everyone happy.
+
+Research: ×2
+
+Costs: Changing government: 300 gold and 3 unsettled minutes. Needs a central computer
+
+Trade-off: A happy realm is slightly better in the long run; a technocracy is better now.
+
+In the game (proposal):
+- Research +25%, power plants and factories +10%, and the C.A.I.S. has 25% more compute to work with.
+- Laws of its own: Planned economy (goods go first where they are needed most; trade pays less), Research draft (1 person in 50 studies: more research, fewer workers), Merit posts (laws change at once and for free).
+- It cares little for culture: theatres and wonders lift the mood only half as much, and its people never get above Content.
+- No elections, no war weariness. Instead a quarterly report, every 10 minutes: one page of what went well, what is wasted, and one suggestion you can accept with a tap.
+
+How it changes your game:
+- The natural government for the race to space, or for a science victory.
+- The report quietly teaches you your own realm: it finds the idle mine and the empty train.
+- It makes a central computer worth having as soon as you can build one.
+
+Real basis: A Technocracy movement in 1930s America wanted engineers to run the country, and to replace money with units of energy.
+
+Pictures:
+- The planning room (https://aycooper1-png.github.io/Game-Trial/techs/pics/technocracy_at.jpg): A wide dark control room. Rows of desks with glowing screens face a wall-sized map of the realm in blue light lines, with charts beside it. Three people in white coats stand looking up at it.
+- In the game: the ten-minute report (https://aycooper1-png.github.io/Game-Trial/techs/pics/technocracy_game.jpg): A dark panel titled "Report no. 7" over the grass map. Three rows with bars: "Research 118%", "Power used 71%", "Haulers idle 22%". A box reads "Suggestion: move 6 haulers from Thayra to Orvane" with buttons "Do it" and "No".
 
 ### Quantum Computation [IN GAME]
 Interplanetary era · Science and computing · needs Mass Central Computation
@@ -1357,6 +1748,9 @@ In the game (proposal):
 - Until a probe or a ship has been there, a star's card shows only the star: no worlds, no resources.
 - Each launch costs power (50 MW for 10 s) and a little silicon (proposal).
 
+How it changes your game:
+- Before this, a star is only a dot. Now you scout first and choose, and every launch asks: spend silicon on looking, or on building? It feeds the telescopes, the starship and every expedition.
+
 Real basis: Breakthrough Starshot (2016): a ground laser array pushing gram-sized light sails to Alpha Centauri at a fifth of the speed of light.
 
 Pictures:
@@ -1384,6 +1778,9 @@ In the game (proposal):
 - Platforms are joined by floating causeways, which haulers use like roads.
 - Ports are built in: every sea settlement counts as a port.
 
+How it changes your game:
+- Coast and ocean stop being the edge of your land. Island realms can grow in place instead of invading, and water worlds go from useless to rich. It also means more to defend from the sea.
+
 Real basis: Oil platforms and floating city designs such as Oceanix (with UN-Habitat, 2019).
 
 Pictures:
@@ -1410,6 +1807,9 @@ In the game (proposal):
 - Settlements within its reach can grow and farm on frozen worlds (greenhouses); without one they get the standard penalty: capped at a quarter of their usual people.
 - On the home world it can only be built on volcanic or mountain ground, as a modest power plant.
 
+How it changes your game:
+- Frozen worlds become real homes instead of outposts, and need no fuel shipped in. At home it gives mountain realms without oil a way to keep up.
+
 Real basis: Iceland heats about 90% of its homes with heat from the ground.
 
 Pictures:
@@ -1434,6 +1834,9 @@ Trade-off: Hot worlds cost silicon for everything.
 In the game (proposal):
 - Lets you build on hot worlds at all. Buildings there are drawn white, tiled, with a faint glow at their feet.
 - Every building costs a little silicon on top (proposal: 10).
+
+How it changes your game:
+- The key to the hot worlds, which hold the best metal. Silicon, until now for chips and panels, becomes something you plan whole colonies around.
 
 Real basis: The space shuttle's heat tiles and today's ceramic matrix composites, which survive over 1,500 °C.
 
@@ -1462,6 +1865,9 @@ In the game (proposal):
 - Haulers and troops on heavy worlds are drawn with their frames.
 - Leaving a heavy world by rocket needs a Mk III rocket or better, or a space elevator.
 
+How it changes your game:
+- Heavy worlds work at full speed and train your hardest soldiers. One such world can become the barracks of your whole realm.
+
 Real basis: Industrial and military exoskeletons in use today (for example Sarcos and Ekso Bionics).
 
 Pictures:
@@ -1487,6 +1893,9 @@ In the game (proposal):
 - Without it, settlements on a poisonous world get the standard penalty: capped at a quarter of their usual people; with it they grow normally.
 - Each settlement gets scrubber towers beside it (drawn), using 2 MW (proposal).
 - Also speeds up terraforming of poisonous worlds by half.
+
+How it changes your game:
+- Poisonous worlds reach full size, and terraforming them goes half again as fast, so it pays twice: now, and in the end when you no longer need it.
 
 Real basis: Submarine and space-station air scrubbers that remove carbon dioxide and other gases.
 
@@ -1514,6 +1923,9 @@ In the game (proposal):
 - With it: both normal, and native crops can be farmed (a farm on alien green tiles).
 - Also needed to meet some alien peoples safely (proposal).
 
+How it changes your game:
+- Living worlds, the prettiest and most fertile, stop making your settlers ill. It is also the polite way in: several peoples won't meet you without it.
+
 Real basis: Planetary protection rules (NASA, COSPAR) exist because alien microbes are a real risk to both sides.
 
 Pictures:
@@ -1538,6 +1950,9 @@ Trade-off: 3 MW per settlement.
 In the game (proposal):
 - An Oxygen plant beside each settlement on such a world (built with it, 3 MW, proposal). Without it, settlements there get the standard penalty: capped at a quarter of their usual people.
 
+How it changes your game:
+- It lifts the cap on worlds with bad air for a steady cost in power, so growth there is a question of energy, not of land.
+
 Real basis: NASA's MOXIE made oxygen from Mars's air aboard the Perseverance rover (2021–2023).
 
 Pictures:
@@ -1561,6 +1976,9 @@ Trade-off: Half a farm's yield for 4 MW: fine where nothing else grows, poor whe
 
 In the game (proposal):
 - A new farm, the Grow-light farm: works anywhere, no fields needed, 4 MW (proposal), yields like a farm with half its fields.
+
+How it changes your game:
+- Any world, station or bunker can feed itself. You no longer lose a colony because one supply rocket was late, and a siege lasts much longer.
 
 Real basis: Vertical farms on Earth, and the Veggie plant chamber on the space station.
 
@@ -1589,6 +2007,9 @@ In the game (proposal):
 - Cargo pods drop from it to your landing pads (parachutes, then thrusters): goods come down without a rocket landing.
 - The station holds goods like a quay: anything waiting there is drawn as crates in orbit.
 
+How it changes your game:
+- The first real harbor in space. Trips cost a quarter of the fuel, so trade between worlds becomes routine. It is the base for warships, tugs and freighters: the piece most of the later game stands on.
+
 Real basis: Orbital fuel depots and space tugs are planned by NASA and private companies to refuel ships in orbit.
 
 Pictures:
@@ -1615,6 +2036,9 @@ In the game (proposal):
 - A Seismograph building shows tremor rings on the map within its reach, so you see where the Gravemaw is moving before its fingers appear.
 - A "Quiet mining" switch on each mine: 30% slower, and it no longer draws the Gravemaw.
 
+How it changes your game:
+- The Gravemaw changes from a horror that strikes from nowhere into something you can track. You choose between full mines and quiet ones, tile by tile.
+
 Real basis: Seismic networks locate underground movement; mines already limit vibration.
 
 Pictures:
@@ -1639,17 +2063,43 @@ Trade-off: Needs Kraal shell, which only comes from fighting them.
 In the game (proposal):
 - Troops take 20% less damage, 50% less from Kraal acid (proposal); drawn with dark shell plates.
 
+How it changes your game:
+- Each swarm you beat makes the next one easier. It gives a terrible fight something to show for it.
+
 Real basis: Chitin composites are being studied as light, strong materials.
 
 Pictures:
 - A soldier in chitin armour (https://aycooper1-png.github.io/Game-Trial/techs/pics/chitin_ground.jpg): A hot, steaming jungle world. A soldier stands in dark green-black armour with curved, overlapping ridges of shell across the chest, one spot of yellow-green acid on it. Beside him stands a Kraal, a big brown armoured insect-like beast with spines along its back.
 - In the game: troops in chitin armour (https://aycooper1-png.github.io/Game-Trial/techs/pics/chitin_game.jpg): The zoomed-in map from above on jungle tiles: a square of troops with dark shell-coloured backs and a count badge with a shield mark, facing a Kraal swarm with a ☣ badge. Labels "chitin armour · −20% damage".
 
-### Space Telescope [BRAINSTORM]
+### Space Telescope [DESIGNED]
 Interplanetary era · Science and computing · needs Reusable Rockets, Computing
 
-Does: A telescope in orbit, above the air. The ground ladder already tells you what every world is; this one watches what moves: rockets, missiles and stray rocks anywhere in the solar system show on the map, and anything coming in gives you a warning. It needs a reusable rocket flight to service it every few minutes.
-From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: A telescope above the air. It doesn't look for worlds, it watches what moves.
+
+Research: ×2
+
+Costs: One launch: 60 iron, 20 silicon, 20 chips. A service flight every 20 minutes (one reusable rocket)
+
+Trade-off: It needs care for ever: forget the service flight and you are blind when it counts.
+
+In the game (proposal):
+- Everything that moves in your solar system is drawn on the map: rockets, freighters, missiles, stray rocks, with a thin line showing where they are going.
+- Something coming your way gives a warning with a clock: a meteor a full 5 minutes ahead and with the place it will hit, an interplanetary missile from the moment it is launched.
+- With a warning you can act: evacuate a town, wake the air defense, or send a rocket to push the rock aside. Do it well, and the rock can be mined.
+- Unserviced, its picture blurs: first the lines go, then the clock, after 10 minutes everything.
+- It takes one photo a season for your chronicle.
+
+How it changes your game:
+- The late game gets fewer nasty surprises and more choices.
+- Missiles between worlds are no longer a sure thing against someone who is watching.
+- It is the first rung of the ladder to other stars, and spots the first alien visitors as "something that doesn't move like a rock".
+
+Real basis: Hubble was launched in 1990 with a flawed mirror. Astronauts went up five times to fix and improve it.
+
+Pictures:
+- A service visit (https://aycooper1-png.github.io/Game-Trial/techs/pics/spacescope_at.jpg): Orbit above the blue curve of the home world. A long silver telescope tube with an open lid and two golden solar panels floats in sunlight; a small astronaut on a line works at its side, and a white shuttle waits behind.
+- In the game: something is coming (https://aycooper1-png.github.io/Game-Trial/techs/pics/spacescope_game.jpg): The solar system map as the game draws it: the Sun, dotted orbits, small planets. A thin red curved line leads from the edge to the home world with a small rock on it. Labels: "meteor · 4:50", "supply rocket to Aries". A pill below reads "Space telescope: last service 6 minutes ago".
 
 ### Artificial Intelligence [IN GAME]
 Stellar era · Science and computing · needs Quantum Computation
@@ -1712,6 +2162,9 @@ In the game (proposal):
 - Starship range per jump: 100 → 500 light years. Wormhole gates can only be paired when both ends are within reach of a fix.
 - Pulsars (the blue-white neutron stars on the galaxy map) get a faint ring once you have it.
 
+How it changes your game:
+- The galaxy opens from a neighborhood to a map. It decides when you can reach the peoples and rich clusters further out, so it sets the pace of the whole late game.
+
 Real basis: NASA's SEXTANT experiment (2017) found its position in orbit using X-ray pulsars as clocks, a galactic version of GPS.
 
 Pictures:
@@ -1738,6 +2191,9 @@ In the game (proposal):
 - Settlements on ice are drawn as warm glows under the ice surface, with a hatch and a lift on top.
 - Radiation (round giant planets) does no harm to towns under the ice.
 
+How it changes your game:
+- The safest towns there are: no radiation, hard to bomb. A good place for vaults, data centers and anything you can't afford to lose.
+
 Real basis: A few metres of ice or water stop most space radiation; ice-tunnel bases have been studied for Mars and Europa.
 
 Pictures:
@@ -1762,6 +2218,9 @@ Trade-off: +1 MW per building on hot tiles.
 In the game (proposal):
 - Without it, only the cooler tiles (night side, dusk line) of a hot world take buildings. With it, the hot side too.
 - Each building on hot tiles gets radiator fins (drawn) and uses 1 MW more power.
+
+How it changes your game:
+- A hot world grows from a thin strip of dusk to the whole globe: several times the land from a world you already own, paid for in power.
 
 Real basis: Heat pipes cool satellites and spacecraft; NASA has studied them for landers on Venus.
 
@@ -1788,6 +2247,9 @@ In the game (proposal):
 - On a high-radiation world, settlements without it get the standard penalty: capped at a quarter of their usual people; with it, no penalty.
 - A Field coil building covers everything within its reach (drawn as a faint blue dome), 5 MW each (proposal).
 
+How it changes your game:
+- It turns rich but deadly moons into full colonies, and gives power cuts real teeth: lose the current, lose the shield. Your grid becomes part of your defense.
+
 Real basis: Active magnetic shielding studied by NASA's Innovative Advanced Concepts programme and the European Space Agency.
 
 Pictures:
@@ -1812,6 +2274,9 @@ Trade-off: Everything costs double; sea-floor haulers are slower than road ones 
 In the game (proposal):
 - On a hycean world the map is the sea floor; settlements are pressure domes, haulers are small submarines.
 - Shallow tiles can take seasteads on the surface; the deep tiles only pressure domes.
+
+How it changes your game:
+- A whole world of sea floor with submarines for haulers. Slow and dear, but nobody else wants it, and what grows there can't be blockaded from the land.
 
 Real basis: Deep-sea submersibles and underwater habitats such as Aquarius off Florida.
 
@@ -1838,6 +2303,9 @@ In the game (proposal):
 - A Fusion plant gives 120 MW (proposal; a fission reactor gives 45) and burns a little water off the home world (if water becomes a resource; nothing at home).
 - On a rogue planet it is the only real source of power.
 
+How it changes your game:
+- It ends the hunt for oil and coal. Power stops being the limit at home, and worlds without a sun become possible. The first plant is the moment the late game begins.
+
 Real basis: The National Ignition Facility reached fusion ignition in 2022; the ITER reactor is being built in France.
 
 Pictures:
@@ -1861,6 +2329,9 @@ Trade-off: Only on stripped cores and iron worlds, which also need ceramics and 
 
 In the game (proposal):
 - A Core mine yields three times a mining rig, of iron and one other metal from the deposit (cobalt, gold or uranium).
+
+How it changes your game:
+- Three times the ore from one spot. It feeds the megaprojects, which nothing else really can, and makes stripped cores worth fighting for.
 
 Real basis: Planets stripped to their cores by their stars ("chthonian planets") are predicted; TOI-849b may be one.
 
@@ -1887,6 +2358,9 @@ In the game (proposal):
 - A space project from a docking station: a tug brings a comet to a world over a few minutes and drops it on a spot you pick (a crater lake forms).
 - Gives a lake of water tiles and 5,000 water (if water is a resource), and pushes terraforming forward.
 
+How it changes your game:
+- You can bring water, and even a lake, to a dry world on a spot you choose. It is the quickest push for terraforming, and, aimed badly, or well, a weapon.
+
 Real basis: Asteroid redirect missions: NASA's DART moved an asteroid's orbit in 2022.
 
 Pictures:
@@ -1911,6 +2385,9 @@ Trade-off: Firebreaks scorch the land: nothing grows there for a long while.
 In the game (proposal):
 - Burn a firebreak (a line of tiles, like a wall but cheap): the Bloom can't cross it.
 - Rocket pads get filters: no Bloom spores ride your rockets to other worlds.
+
+How it changes your game:
+- Fighting the Bloom becomes a plan: where to burn, what to give up, what to save. It also keeps you from being the one who carries it home.
 
 Real basis: Spacecraft sterilisation for planetary protection.
 
@@ -1937,23 +2414,72 @@ In the game (proposal):
 - Stations and docking stations get cooled hulls: leviathans no longer home in on them.
 - Decoys: a space project that turns a small asteroid into a bait, drawing leviathans away for a while.
 
+How it changes your game:
+- You can hide from the leviathans, or lead them somewhere, even towards somebody else. Not everyone would call that defense.
+
 Real basis: Stealth cooling and flares used against heat-seeking missiles.
 
 Pictures:
 - In space: a leviathan turning to a decoy (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_space.jpg): Deep space with a galaxy-patterned leviathan swimming through it, its fins spread. It is turning towards a glowing, metal-studded decoy asteroid on the right, away from a dark, cooled space station barely visible on the left.
 - In the game: the decoy and the station (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_game.jpg): The game's view from space: a station drawn dark with a label "heat masked", a decoy asteroid glowing with a label "decoy", and a leviathan icon on a dotted path curving towards the decoy.
 
-### Interferometer Array [BRAINSTORM]
+### Interferometer Array [DESIGNED]
 Stellar era · Science and computing · needs Space Telescope, Quantum Computation
 
-Does: Telescopes on your home world, the Moon and in orbit read together as one mirror as wide as their distance. Sees the surface of far worlds: where their deposits lie and where a colony could land, before anyone goes there. Needs a telescope on two worlds.
-From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Telescopes on two worlds read as one mirror as wide as the space between them: you see the ground of worlds nobody has visited.
 
-### Orbital Warships [BRAINSTORM]
+Research: ×3
+
+Costs: Array station (one on each of two worlds): 120 stone, 100 iron, 30 chips, 20 silicon; 15 MW each
+
+Trade-off: It looks at one star at a time, and both stations need power or the picture starts again.
+
+In the game (proposal):
+- Pick a star within 300 light years. Over 3 minutes the picture of its worlds grows sharper, line by line.
+- Finished, the world's card shows its map: seas, mountains, and where iron, uranium or cobalt lie. A Landing ring lets you choose exactly where the colony will stand.
+- It also sees what is already there: lights at night, a green that spreads too fast, metal where none should be. You are warned before you go.
+- The wider apart the two stations are, the quicker the picture: Moon and home is slow, Aries and home three times as fast.
+- Light-sail probes still go first to tell you which worlds exist. This tells you which are worth the trip.
+
+How it changes your game:
+- Your one starship is precious. Now you know where to send it, and land it beside the uranium instead of an ocean away.
+- The outposts on the Moon and Aries get a lasting purpose.
+- It turns meeting aliens into a decision: you may know of them long before they know of you.
+
+Real basis: The first picture of a black hole, in 2019, was made by eight observatories across the Earth working as one.
+
+Pictures:
+- A station on the Moon (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_at.jpg): The grey plain of the Moon under a black starry sky, the blue home world in the sky at the right. A row of five white dishes all point the same way, up and to the right; a thin violet line of light runs from the first dish to the home world.
+- In the game: a far world comes into focus (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_game.jpg): A dark panel titled "Kestrel b · 212 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. Labels: "iron", "uranium", "land here". A bar reads "Picture 64%".
+
+### Orbital Warships [DESIGNED]
 Stellar era · Military · needs Orbital docking station, Interplanetary Missiles
 
-Does: Warships in orbit: fight over docking stations and wormhole gates, blockade a whole world, bombard the ground.
-From the brainstorm: Space fleets and orbital war (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Warships that never land. Who holds the orbit decides what reaches the ground.
+
+Research: ×3
+
+Costs: Orbital shipyard (part of a docking station): 200 iron, 60 chips. Corvette: 150 iron, 20 chips. Cruiser: 600 iron, 80 chips, 40 uranium
+
+Trade-off: Dear to build, dearer to lose, and useless without a docking station to come home to.
+
+In the game (proposal):
+- Fleets sit over a world, a gate or a station, and move between worlds like rockets do, only slower. One badge, one number.
+- Hold: no enemy rocket lands or leaves. Escort: your landing gets through. Raid: hunt freighters between worlds. Strike: hit one building below every 2 minutes, as hard as a mortar battery.
+- The ground fights back: missile silos and air defense reach low orbit, so a well-armed world can't simply be strangled.
+- Wrecks matter: every big battle leaves debris over that world, and rockets there risk 5% of their load until a tug clears it.
+- Against monsters and Skaari raiders this is the first line, well before your towns.
+
+How it changes your game:
+- Colonies can be cut off, saved, or taken: a war between worlds gets a front.
+- Docking stations and wormhole gates become the most valuable places you own, and need guarding.
+- It gives the alien peoples something to respect. Some only talk to realms that can defend themselves.
+
+Real basis: The Soviet station Salyut 3 carried a cannon and test-fired it in orbit in 1975. A treaty of 1967 forbids nuclear weapons up there.
+
+Pictures:
+- Over the night side (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_at.jpg): High orbit over a blue planet with city lights along its dark edge. A long angular grey warship with a lit bridge and side turrets crosses the picture, a smaller one behind it. A thin orange line of fire leads to a distant flash.
+- In the game: a world under blockade (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_game.jpg): A planet in the middle of a star field with a red dashed ring round it. Three small grey ships sit on the ring. A rocket coming from the left has stopped at the ring with a red cross. Labels: "Aries · blockaded", "3 cruisers", "your supply rocket: waiting", "silo: can reach them".
 
 ### Traversable wormholes [DESIGNED]
 Interstellar era · Space and the stars · needs Alcubierre drive, The Casimir Effect, Artificial Intelligence, Pulsar navigation
@@ -1974,6 +2500,9 @@ In the game (proposal):
 - While open, each gate draws 200 MW (proposal); short of power, the gate closes and nothing crosses.
 - A gate can be closed by hand, and destroyed in war (a target for missiles), cutting the link.
 - Cost: about as much as the Alcubierre drive per gate (proposal), so you link only the systems that matter most.
+
+How it changes your game:
+- Two systems become one realm: food, troops and settlers cross in seconds. It rewards you for choosing a few key systems well, and gives your enemies one obvious place to strike.
 
 Real basis: Morris and Thorne (1988) showed a wormhole could be held open for travellers by "negative energy", the same kind the Casimir effect produces between two plates.
 
@@ -1999,6 +2528,9 @@ Trade-off: Uranium and power for each shaft; one shaft reaches deposits within 2
 In the game (proposal):
 - A new building, the Melt drill. Once it breaks through (a few minutes), its tile becomes an "ocean below" shaft: underwater deposits nearby can be mined from it.
 - This is also how you first meet the Thalassi, if they live there.
+
+How it changes your game:
+- It opens a second map under the first, with its own ore and maybe its own people. Whether you meet the Thalassi as a guest or as a hole in their roof starts here.
 
 Real basis: The "cryobot" probes designed at NASA's Jet Propulsion Laboratory to melt through Europa's ice.
 
@@ -2029,6 +2561,9 @@ In the game (proposal):
 - Airships carry goods between cities that don't touch. Cable mines hang down to the ground for ore.
 - Air cities are for these worlds; floatships are for gas giants. Neither works in the other's place.
 
+How it changes your game:
+- A colony that moves: you steer your towns towards ore, friends or enemies. War there is about bringing your city alongside, not marching.
+
 Real basis: NASA's HAVOC study (2014) of crewed airships in Venus's clouds.
 
 Pictures:
@@ -2054,6 +2589,9 @@ Trade-off: Work still stops for 20 s at each flare.
 In the game (proposal):
 - On red-dwarf worlds, flares come every few minutes (a notice and a red flash). Without shelters each flare kills a few people per settlement; with them work stops for 20 s instead.
 
+How it changes your game:
+- Most stars are red dwarfs, so this quietly unlocks most of the galaxy. Life there gets a rhythm: work, warning, shelter, work.
+
 Real basis: Red dwarfs such as Proxima Centauri flare often and violently, as many telescopes have seen.
 
 Pictures:
@@ -2078,6 +2616,9 @@ Trade-off: Huge cost; one per world; a target in war (a cut cable falls).
 In the game (proposal):
 - A megaproject: an Anchor on the equator of a world and a counterweight in orbit. When finished, it works like a launch pad that never runs out of rockets: loads go up and down to your docking station.
 - On a heavy world it is the only cheap way off.
+
+How it changes your game:
+- Lifting goods becomes almost free, so building in space stops being limited by rockets. Everything huge (ring, swarm, warships) gets far easier, and one cable becomes everybody's target.
 
 Real basis: Yuri Artsutanov (1960) and NASA studies; carbon nanotubes are strong enough in theory.
 
@@ -2105,6 +2646,9 @@ In the game (proposal):
 - Halves the penalties of harsh worlds (slow work, fewer people, sickness), not the need for their technologies.
 - Settlements founded after it show a small leaf badge.
 
+How it changes your game:
+- Your people themselves change. Harsh worlds grow twice as easily, and after a while your colonies are no longer quite like home, which matters if they ever ask for their freedom.
+
 Real basis: Gene editing (CRISPR) and studies of human adaptation, such as Tibetans' adaptation to thin air.
 
 Pictures:
@@ -2128,6 +2672,9 @@ Trade-off: Per world; dimming a world also cuts its solar panels by half.
 
 In the game (proposal):
 - A megaproject for one world: when finished, a hot world counts as temperate for building and terraforming can go ahead.
+
+How it changes your game:
+- It makes a hopeless world gentle. Together with comets and scrubbers you can now turn nearly anything into a second home, if you are patient.
 
 Real basis: Sunshade proposals for cooling Venus (Paul Birch) and Earth (Roger Angel, 2006).
 
@@ -2157,6 +2704,9 @@ In the game (proposal):
 - Lumen may settle on yours, and share the light and the storms' power.
 - On worlds whose air is too thin to float in, a smaller kind flies on engines alone, at 12 MW: that is how the Lumen live there.
 
+How it changes your game:
+- The giants, the biggest worlds of all, open up. They give fuel for fusion instead of ore, and a neighbor, the Lumen, who may share your ship.
+
 Real basis: In a giant's hydrogen air, only heated hydrogen gives lift; Geoffrey Landis worked out such balloons for Jupiter and Saturn.
 
 Pictures:
@@ -2181,6 +2731,9 @@ In the game (proposal):
 - A trade route between two worlds or two systems: tap both ends once, and it sails back and forth on its own.
 - It never lands: it moors at a docking station, a pad's orbit or the outer ring of a spinning habitat, and rockets or porters unload it.
 - A caravan-ring travels at exactly the same speed: it hangs under the same kind of sail, only far larger.
+
+How it changes your game:
+- One slow ship does the work of eighty rockets and burns nothing. Heavy goods go by sail, urgent ones by rocket: your trade between worlds gets a plan.
 
 Real basis: The magnetic sail (Zubrin and Andrews, 1991).
 
@@ -2207,6 +2760,9 @@ In the game (proposal):
 - A net in orbit or a landing pad catches the capsules. Without one, a third of the load is lost in the crater.
 - In war it can throw rock: one shot every 5 minutes, as strong as a bomber's load, and the other side sees it coming for a minute.
 
+How it changes your game:
+- Ore leaves a heavy world by electricity alone. It frees your rockets for people, and it is a gun when you need one, which your neighbors know.
+
 Real basis: Gerard O'Neill's mass driver (1974); electromagnetic launchers exist today.
 
 Pictures:
@@ -2232,6 +2788,9 @@ In the game (proposal):
 - On land water becomes their most precious resource. Each town and each squad drinks from a water camp by the shore, a river or a well; jet-pods and porters bring it.
 - A suit holds water for 6 minutes. Cut the supply and the army slows, then turns back; those that can't, lie still and wait for rain.
 - So a war with them is a war over pumps and rivers, and rain is on their side. A dry land is safe from them, a wet one isn't.
+
+How it changes your game:
+- You can walk on the sea floor, and the Thalassi can walk on your beach. Every wet coast becomes a meeting place, or a front, where pumps and rivers matter most.
 
 Real basis: Liquid-filled diving suits and liquid breathing, studied since the 1960s.
 
@@ -2261,6 +2820,9 @@ In the game (proposal):
 - In winter it stops growing but doesn't die. On dead worlds it needs a dome.
 - Two grown buildings side by side share their threads: a store next to a farm needs no hauler between them.
 
+How it changes your game:
+- Two ways to build: quick and hard in iron, or slow, cheap and self-mending from wheat. Realms with fields and no iron can keep up at last, as long as nobody burns the harvest.
+
 Real basis: Mycelium bricks are made today; NASA's "myco-architecture" project studied growing habitats on Mars.
 
 Pictures:
@@ -2286,6 +2848,9 @@ In the game (proposal):
 - It reaches 2 tiles further than a rifle, but must stand still for 1 s to fire: strong in defence and from behind walls, weak in a charge.
 - Skaari raptors carry them already: fight them at close quarters or in broken ground.
 - A heavier one on legs, the Rail-lance walker, can be captured whole if its crew surrenders.
+
+How it changes your game:
+- Your infantry holds a line better than ever, but only near power. Batteries and bases become part of the battle plan.
 
 Real basis: Railguns tested by the US Navy in the 2010s; shrinking them is the hard part.
 
@@ -2314,6 +2879,9 @@ In the game (proposal):
 - To take it, dock troops at the ring (or board it), fight along the spokes, then take the towns in the middle. Cut the spokes and the middle is under siege, but so are you.
 - Held, it gives you a port in orbit for every kind of ship, room for 5,000 people, and the finest market in the game.
 
+How it changes your game:
+- A foreign city in your sky: a market you can visit, rent ground in, or take. For many realms it is the first real meeting with another people.
+
 Real basis: Spinning a ring to feel like gravity is a real proposal (the Stanford torus, NASA 1975). The little world in the middle is the Vel'Shari's own secret: small as it is, it holds its people down by a field nobody else understands.
 
 Pictures:
@@ -2341,6 +2909,9 @@ In the game (proposal):
 - Three growths. Clear: greetings and simple trades. Tuned (after three talks with that people): treaties, joint work, questions. Deep (after a promise kept): you hear what they leave unsaid, a hint of what they want most.
 - Any deal made through it hangs beside your contract crystals: broken promises crack both.
 
+How it changes your game:
+- It turns silence into choices. Without it half the galaxy can only be avoided or fought; with it you can ask, trade and promise, and be held to it.
+
 Real basis: People have built many bridges between senses: braille, whistled languages, light signals between ships. Cuttlefish really speak in patterns of colour.
 
 Pictures:
@@ -2365,6 +2936,9 @@ In the game (proposal):
 - What is built or trained with it is 10% better at what it does: walls and forts 10% stronger, troops +5% attack and armour, mines, drills and factories 5% faster, trains and trucks carry 10% more.
 - It never rusts: those buildings and vehicles need no repairs from weather.
 - The Skaari notice. Wear it without having won it in a fight and they will ask where it came from; win it, and they greet you as equals.
+
+How it changes your game:
+- A little better at everything made of iron: enough to matter over a long war, not enough to win it. It gives snowy land and proud neighbors a value of their own.
 
 Real basis: Bluing is a real treatment: a skin of black-blue iron oxide that keeps steel from rusting. Folding and quick cooling are how the best old blades were made.
 
@@ -2394,35 +2968,131 @@ In the game (proposal):
 - It is where water-suits are fitted, for both sides, and where a treaty with them must be signed.
 - Disputes happen: noise, fishing, a drowned street. Twice in a game or so you are asked to judge one, and both peoples remember how.
 
+How it changes your game:
+- Peace you can live in: one dome, two peoples, and a friendship that grows by itself. The more of them you have, the less a war with the sea makes sense.
+
 Real basis: Undersea habitats with an open pool in the floor (moon pools) exist today: the air pressure inside keeps the sea out, and divers come and go through it.
 
 Pictures:
 - A Tide-lock: air above, sea below (https://aycooper1-png.github.io/Game-Trial/techs/pics/tidelock_at.jpg): Under a calm sky at sunset, a clear dome stands in the sea. In its upper half a wooden deck with two people talking and two small buildings; in its flooded lower half two violet, eight-armed Thalassi with golden lights swim between the posts.
 - In the game: the town across the shoreline (https://aycooper1-png.github.io/Game-Trial/techs/pics/tidelock_game.jpg): Green land on the left, blue sea on the right, and on the line between them a round dome: its left half dry with red roofs, its right half blue with violet lights. A road with a hauler leads to it, a violet jet-pod swims beside it. Labels: "your half: dry", "their half: flooded", "jet-pod", "Tide-lock · 120 people, 80 Thalassi · trade +20%".
 
-### Deep-Space Observatory [BRAINSTORM]
+### Deep-Space Observatory [DESIGNED]
 Interstellar era · Science and computing · needs Interferometer Array, Light-sail probes
 
-Does: Mirrors flung far out of the solar system, using the Sun as a lens (light bends round it). Shows other galaxies, finds alien signals and the places they live, and warns of anything coming towards you from deep space well before it arrives.
-From the brainstorm: The telescope ladder (2026-12-01) (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Mirrors sent so far out that the Sun itself becomes their lens. The biggest eye there will ever be.
 
-### Xenoarchaeology [BRAINSTORM]
+Research: ×3
+
+Costs: A space project: 4 mirror craft, each 100 iron, 60 silicon, 40 chips. 15 minutes to get there
+
+Trade-off: It is slow to turn: choosing another part of the sky takes 5 minutes.
+
+In the game (proposal):
+- When the mirrors arrive, the galaxy map gains a Listening layer: rings round stars where somebody is talking, faint or clear.
+- It finds the peoples of the galaxy: where they live, how far they have spread, and whether they are growing or dying out.
+- It sees fleets, hive-asteroids and leviathans coming between the stars 10 minutes before they reach you.
+- You can answer a signal, or keep quiet. Answering brings that people to you sooner, for better or worse.
+- Its last picture is of other galaxies: nothing to win there, only a view, and a line in the chronicle.
+
+How it changes your game:
+- The galaxy stops being empty dots: you see its powers before you walk in among them.
+- You choose whom to meet first, which may decide the whole late game.
+- The great monsters become something to prepare for instead of a disaster.
+
+Real basis: The Sun bends light so well that, from about 550 times the Earth's distance, it would work as a lens. NASA has paid for studies of such a mission.
+
+Pictures:
+- Out where the Sun is only a star (https://aycooper1-png.github.io/Game-Trial/techs/pics/deepobs_at.jpg): Deep dark space full of stars. In front, a thin hexagon mirror craft with a gold back; far away the Sun is a single bright star, ringed by a perfect thin circle of bent light in faint blue and orange.
+- In the game: the listening layer (https://aycooper1-png.github.io/Game-Trial/techs/pics/deepobs_game.jpg): The galaxy map as the game shows it, a dark field of colored dots. Violet and gold rings pulse round four stars. A red dashed line leads towards the Sun. Labels: "The Sun", "Vel'Shari: trading", "unknown: faint", "something large · 9 min".
+
+### Xenoarchaeology [DESIGNED]
 Interstellar era · Science and computing · needs Light-sail probes, Deep-core mining
 
-Does: Dig sites at the ruins of a vanished people and away teams to strange signals: artefacts, short stories with choices, and a galaxy-wide mystery.
-From the brainstorm: Precursor ruins; Anomalies and away missions (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Somebody was here before all of us. Dig sites, strange signals and a mystery that crosses the galaxy.
 
-### Xenodiplomacy [BRAINSTORM]
+Research: ×3
+
+Costs: Expedition: 1 rocket or starship, 20 people, 40 wheat. Dig camp: 60 iron, 10 chips
+
+Trade-off: Expeditions can fail, and people can be lost. A few things are better left in the ground.
+
+In the game (proposal):
+- Probes and telescopes mark odd places: ruins, wrecks, a signal that repeats. Send an expedition.
+- Each is a short story in three or four steps, with a picture and a choice at every one: open the door, or drill round it? Take the thing, or leave it?
+- Rewards: a relic (a small lasting bonus for the territory that shows it), an old machine to study (a piece of a technology), a map to the next site. Sometimes trouble follows you home.
+- Twelve relics, one story. Each adds a page about the people who built them, the Makers, why the Remnant still runs, and what they were hiding from.
+- The last site opens only with nine relics. What is inside is different in each game: a gift, a warning, or somebody still asleep.
+- Relics can be traded. The Archive knows most of the story and will swap a page for a page.
+
+How it changes your game:
+- Exploring gets a reason besides land and ore, and a story to follow between wars.
+- Even dead worlds are worth a visit.
+- It ties the alien peoples together: each knows a piece, and none wants to be the first to tell.
+
+Real basis: Divers found the Antikythera mechanism in a shipwreck in 1901: a Greek machine of bronze gears that predicted eclipses 2,000 years ago.
+
+Pictures:
+- The door in the rock (https://aycooper1-png.github.io/Game-Trial/techs/pics/xenoarch_at.jpg): A red rock cliff on another world. Three people in white suits with lamps stand before a huge round door of dark metal half buried in the cliff, thin turquoise lines glowing in its pattern. Dust hangs in the lamp light.
+- In the game: a choice at the site (https://aycooper1-png.github.io/Game-Trial/techs/pics/xenoarch_game.jpg): A dark panel titled "The Quiet Door · step 2 of 4" over red ground. A small picture of a round glowing door. Text: "It hums when we come near. Ilka thinks it is counting us." Three buttons: "Open it", "Drill round it", "Leave a lamp and go". A pill: "Relics 5 of 12".
+
+### Xenodiplomacy [DESIGNED]
 Interstellar era · Society and government · needs Xenobiology, Radio
 
-Does: A seat at the galactic council: vote on galactic laws (bans on planet-killers, trade rules) and on sanctions against whoever breaks them.
-From the brainstorm: A galactic council (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: A seat at the table of the galaxy: a council of peoples that makes laws for everyone, you included.
 
-### AI-run State [BRAINSTORM]
+Research: ×3
+
+Costs: Embassy hall (one, on your home world): 300 stone, 200 iron, 60 chips, 200 gold
+
+Trade-off: A law you voted for binds you too.
+
+In the game (proposal):
+- Needs contact with three peoples. The council then meets every 20 minutes at the Arbiters' citadel, on the same kind of screen as the World Council you already know.
+- Each people has votes by its size and age. You begin with 1 of about 12, and earn more by keeping promises, helping a people in need, and worlds settled.
+- Laws it can pass: No planet-killers, Open lanes (anyone's freighters may pass), Sanctuary for living worlds (no mining there), Aid against monsters (everyone sends help when one attacks), Fair shares (an empty system may be claimed by one people only).
+- You may trade votes: "I back your sanctuary, you back my claim to Kestrel."
+- Breaking a law brings sanctions first (no trade for 10 minutes), then the Arbiters.
+
+How it changes your game:
+- Late diplomacy becomes a game of its own, with friends you made earlier as your strength.
+- It is a shield for a small but well-liked realm, and a cage for a conqueror.
+- Monsters stop being only your problem: the Aid law can turn the whole galaxy against a Kraal swarm.
+
+Real basis: Astronomers agreed in 1989 on what to do if a signal is ever found: check it, tell the world, and don't answer before talking it over.
+
+Pictures:
+- The council of peoples (https://aycooper1-png.github.io/Game-Trial/techs/pics/xenodiplo_at.jpg): A vast dark hall open to the stars. On a ring of floating platforms sit very different beings: a glowing golden Lumen, a tall violet crystal, a violet mushroom-shaped Mycelari and a dark red-crested Skaari. Three humans in light clothes stand on the nearest platform. A pale green beam falls into the middle.
+- In the game: a vote (https://aycooper1-png.github.io/Game-Trial/techs/pics/xenodiplo_game.jpg): A dark panel titled "Galactic council: No planet-killers" over a star field. Four rows with the names Lumen, Vel'Shari, Skaari and You, each with votes and a green "for" or red "against". A bar shows 7 for and 4 against. Buttons "For", "Against", "Trade my votes".
+
+### AI-run State [DESIGNED]
 Interstellar era · Society and government · needs Artificial Intelligence, Technocracy
 
-Does: The C.A.I.S. governs: the whole realm runs at its best, but you give up some choices, and it may not always agree with you.
-From the brainstorm: Governments and laws (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: The C.A.I.S. governs. Everything runs at its best, as long as you and it want the same thing.
+
+Research: ×3
+
+Costs: Changing government: 500 gold. Needs the C.A.I.S. with all permissions given
+
+Trade-off: You give up small choices for good results, and a bad relationship costs you when it hurts most.
+
+In the game (proposal):
+- Haulers, power, mines, trade and building sites all work 15% better, in every territory, with no commands to give.
+- You keep three things for yourself: war and peace, where to settle, and the last word. Everything else it does unless you stop it.
+- It has a character, built on its moods today. It learns from you: treat it well and it is loyal; overrule it often, and it starts to explain, then to delay, then to disagree in public.
+- At odds, it calls a vote: your people choose between your plan and its plan. Lose three and it asks you, politely, to take a rest: 5 minutes in which it governs alone.
+- You can end it whenever you like. A loyal one hands over; a sour one sulks for 10 minutes and takes its 15% with it. It never harms your people.
+
+How it changes your game:
+- For players who love the grand plan and not the details: the galaxy without the porters.
+- Your habits towards the C.A.I.S. over the whole game suddenly matter.
+- It is the natural partner of Mind upload and the Matrioshka Brain, and the Remnant's code is a real danger to it.
+
+Real basis: In the early 1970s Chile built Cybersyn, a control room meant to steer a whole country's factories from one computer.
+
+Pictures:
+- The empty throne room (https://aycooper1-png.github.io/Game-Trial/techs/pics/aistate_at.jpg): A great throne room of dark marble at night. The throne is empty; above it hangs a large calm sphere of blue light made of fine turning rings, reflected in the polished floor. Two small human figures stand before it.
+- In the game: it disagrees (https://aycooper1-png.github.io/Game-Trial/techs/pics/aistate_game.jpg): A dark panel with a blue glowing sphere in the corner, titled "The C.A.I.S. disagrees". It says: "A war with Pelorar costs 900 people and gains 40 tiles. I advise against it." A trust bar stands at 64%. Buttons "We march", "You are right", "Let the people vote".
 
 ### Terminator cities [DESIGNED]
 Galactic era · Living on other worlds · needs Railways, Flare shelters
@@ -2442,6 +3112,9 @@ Trade-off: Very dear; the rail must loop all the way round the world's dusk line
 In the game (proposal):
 - On such a world, a Rail city is a settlement that moves slowly along a rail loop, keeping to the dusk line; it can grow as large as on the home world.
 - Other buildings stay in place; the city picks up their goods as it passes.
+
+How it changes your game:
+- A town on rails that never sees night or noon. It turns the strangest worlds into your biggest cities, and the rail loop is the realm's most precious line.
 
 Real basis: A rail city that follows the dusk round Mercury, from Kim Stanley Robinson's novel 2312; the physics is sound.
 
@@ -2469,6 +3142,9 @@ In the game (proposal):
 - It can't make anything living, or anything alien: no wheat, no crystals, no blued steel.
 - You need 5 captured probes to learn it: each study takes 2 minutes in a university.
 
+How it changes your game:
+- Whatever you have too much of becomes what you lack, at a loss. It takes the sting out of bad land, and brings a quiet risk into your computers.
+
 Real basis: Molecular nanotechnology (Eric Drexler) and today's atom-precise assembly in laboratories.
 
 Pictures:
@@ -2492,6 +3168,9 @@ In the game (proposal):
 - A Dyson swarm round a Choir star gives +50% power, and flares never damage it.
 - Solar panels on every world round that star give +50% too, day and night: the glow stays in the sky.
 - When a real flare is caught (about every 10 minutes), everything doubles for a minute. Batteries are the way to keep it.
+
+How it changes your game:
+- It makes one far star and its strange singers worth keeping happy: half as much power again, for as long as they like you.
 
 Real basis: Solar flares are driven by magnetic fields; plasma life in stars was imagined by Tsytovich and colleagues (2007).
 
@@ -2521,6 +3200,9 @@ In the game (proposal):
 - After an hour the minds ask you a question: to be left alone inside, to come back in machine bodies (10 iron, 2 chips each, they work again as half a person), or to be switched off. What you answer is written in your chronicle.
 - They are the one thing the Remnant's code can't persuade: ten Advisers in a vault halve the speed of an infiltration.
 
+How it changes your game:
+- Your best people never have to be lost. They think for you, fly your smallest ships, and slowly raise the question that Transcendence answers.
+
 Real basis: Whole-brain emulation is a serious research question (Sandberg and Bostrom, 2008).
 
 Pictures:
@@ -2547,6 +3229,9 @@ In the game (proposal):
 - One in a game. It arrives in a scene: a dreadnought lowers it on a green thread, and nobody on the ground speaks.
 - The Arbiters can take it back: the first atrocity after the gift, and it is gone within a minute.
 
+How it changes your game:
+- The end of every power problem, in one building, and the end of a whole region if it is ever left without power. You will plan its defense before its place.
+
 Real basis: A small black hole gives off Hawking radiation; Crane and Westmoreland (2009) studied black-hole engines.
 
 Pictures:
@@ -2572,6 +3257,9 @@ In the game (proposal):
 - Messages between others can be overheard: now and then the event log shows what two nations say about you.
 - You may answer in a people's own manner, a third choice in every talk that never offends.
 
+How it changes your game:
+- Diplomacy gets easier with everyone at once. Choose it if you mean to lead the council or win by friendship.
+
 Real basis: Many linguists look for rules shared by all human languages; whether they exist is still argued about.
 
 Pictures:
@@ -2594,6 +3282,9 @@ In the game (proposal):
 - What is coming is drawn on the map as a pale outline before it is there: raids, storms, quakes, a strike, a nation about to declare war, each with its odds.
 - Tap an outline to see what would stop it, if anything.
 - Troops standing where a shown raid will land fight 10% better: they are ready.
+
+How it changes your game:
+- You act before things happen. Three minutes is enough to move an army or empty a town. The best gift for a realm with many enemies.
 
 Real basis: Weather forecasts do this for the sky: more data and more computing give longer and better predictions, but never perfect ones.
 
@@ -2618,6 +3309,9 @@ In the game (proposal):
 - Built in snow or on an airless world: 50% more instead.
 - The Remnant's code moves at half speed in cold machines.
 
+How it changes your game:
+- More thought for less power. Together with a snowy world it carries the C.A.I.S. and your research a long way. The best gift for scholars.
+
 Real basis: Erasing a bit of information costs less energy the colder the machine is (Landauer, 1961). Superconducting computers near absolute zero exist in laboratories.
 
 Pictures:
@@ -2640,6 +3334,9 @@ In the game (proposal):
 - Haulers, trains and boats are 20% quicker on their routes, and queues disappear: they never arrive at the same moment.
 - New roads are laid out better: 15% shorter between the same towns.
 - It works as long as goods move within a territory or between linked ones; on a cut road the haulers wait calmly for a new plan.
+
+How it changes your game:
+- Your whole network simply flows. In a big realm that is worth more than any new mine. The best gift for builders and traders.
 
 Real basis: The "travelling salesman" problem: no quick way to find the perfect route is known, and most mathematicians think there is none.
 
@@ -2665,6 +3362,9 @@ In the game (proposal):
 - Every hour it suggests a chapter for your chronicle, from what your enemies wrote about you.
 - Your people enjoy it: the territory it stands in is always a little happier.
 
+How it changes your game:
+- Friends become knowledge: the more nations like you, the faster you learn. It turns even a late war into a chance to catch up.
+
 Real basis: The Library of Alexandria copied every book found on ships in its harbour. Today whole libraries are scanned and searched by machines.
 
 Pictures:
@@ -2688,6 +3388,9 @@ In the game (proposal):
 - Rain on the wheat (+25% harvest), sun on the panels, fog over your border (enemy guns and scouts see half as far), snow to stop the Bloom or feed a blueing forge.
 - It can weaken a storm on its way to you by one step, never stop a great one.
 - On worlds with no air it does nothing.
+
+How it changes your game:
+- You nudge harvests, solar power and battles, a little at a time. Used kindly it feeds you; used often, it makes the neighbors ask questions.
 
 Real basis: Seeding clouds to bring rain a little earlier has been done since the 1940s. Steering whole weather systems is far beyond us.
 
@@ -2713,34 +3416,129 @@ In the game (proposal):
 - The badly wounded are kept until they can be healed: a tenth of battle losses come home after the war.
 - A gift with a memory: people who slept through a century wake up and tell the young how it was. The territory's mood rises.
 
+How it changes your game:
+- A realm that can wait. Famine, siege and long journeys lose their terror, and colonies start three times as large.
+
 Real basis: Some frogs freeze solid every winter and thaw alive. Doctors already cool patients to slow the body down during long operations.
 
 Pictures:
 - A hall of sleepers on a ship (https://aycooper1-png.github.io/Game-Trial/techs/pics/gift_sleep.jpg): A dark blue hall on a ship, with a window onto the stars. Six silver capsules stand in a row, each with a sleeping person in pale blue light.
 
-### Ring Habitat [BRAINSTORM]
+### Ring Habitat [DESIGNED]
 Galactic era · Space and the stars · needs Space elevator, Dyson Swarm
 
-Does: A megaproject: a small ringworld round a star, a vast new land to settle.
-From the brainstorm: New megastructures (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: New land, made from nothing: a ring of habitats round a star, with its own seas and weather.
 
-### Stellar Engine [BRAINSTORM]
+Research: ×4
+
+Costs: Megaproject in 8 arcs, each 3,000 iron, 1,500 stone, 400 silicon and 100 chips, sent up by space elevator or mass driver
+
+Trade-off: It makes nothing you can dig up: a ring starves without the worlds that feed it metal.
+
+In the game (proposal):
+- Built arc by arc round a star that has your Dyson swarm; the ring takes the swarm's place, so that star sends you no more power. Each finished arc is a new map of its own at once: a long, narrow strip of about 4,000 tiles, sea along one wall and hills along the other.
+- You design each arc before it is built: Farmland, Forest and lakes, City ground, or Wild (a reserve). It never changes season unless you want it to.
+- The strips join: rail and road run straight through from one arc to the next. When the eighth closes the circle, the line becomes a loop.
+- Perfect land: no harsh-world penalties, +25% harvest, and no mines at all, since there is nothing under the floor.
+- It can be attacked only from orbit or through its docks. A broken arc is sealed off; its neighbors are safe.
+
+How it changes your game:
+- When every good world is taken, you make your own, and never run out of room again.
+- The huge appetite for iron gives your mining worlds, elevators and freighters a final great purpose.
+- Other peoples ask to live there. An arc given to a friend is the strongest alliance there is.
+
+Real basis: Forrest Bishop worked out in 1997 how large a spinning ring could be if built from carbon nanotubes: about 2,000 km across, with its air held in by walls.
+
+Pictures:
+- Standing on the ring (https://aycooper1-png.github.io/Game-Trial/techs/pics/ringhab_at.jpg): A green valley with a lake and small white houses under a blue sky. The land rises on both sides into the distance and curves up and over, a thin band of green, blue and cloud arching right across the sky, with a small sun in the middle.
+- In the game: five arcs of eight (https://aycooper1-png.github.io/Game-Trial/techs/pics/ringhab_game.jpg): In space, a yellow star with a wide ring round it seen at a slant. Five of its eight arcs are finished, green and blue on the inside; three are only thin girders. Small rockets come and go. Labels: "arc 5: forest and lakes", "arc 6 · 38%", "new land: 20,000 tiles".
+
+### Stellar Engine [DESIGNED]
 Galactic era · Space and the stars · needs Statites and sunshades, Dyson Swarm
 
-Does: A megaproject: a mirror-and-sail engine that slowly moves a whole star system, away from a danger or towards a prize.
-From the brainstorm: New megastructures (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: A mirror as wide as a sun turns its own light into thrust. The star moves, and everything moves with it.
 
-### Matrioshka Brain [BRAINSTORM]
+Research: ×4
+
+Costs: Megaproject on a star with a Dyson swarm: 10,000 iron, 4,000 silicon, 500 chips
+
+Trade-off: Half that star's Dyson power goes into the push while it moves.
+
+In the game (proposal):
+- When it is done, that star's card has a new button: Set a course. Pick a direction or another star on the galaxy map.
+- It is slow and grand: about 10 light years every 10 minutes. The whole system goes along: worlds, stations, towns. Nobody on the ground feels a thing.
+- What for: away from a danger (a Bloom, a star about to die), closer to a friend (travel times drop, trade rises), or into a rich cluster.
+- Two systems within 5 light years become neighbors: ordinary rockets can fly between them, no starship needed.
+- Peoples in your path take notice. Some come to meet you, some move away, and the Arbiters ask where you are going.
+
+How it changes your game:
+- The map itself becomes something you can change.
+- The one defense against a disaster no army can stop.
+- It lets you pull your scattered realm together into one bright cluster.
+
+Real basis: Leonid Shkadov described such a mirror in 1987. A real one would need many millions of years to go anywhere.
+
+Pictures:
+- A star with a sail (https://aycooper1-png.github.io/Game-Trial/techs/pics/stellarengine_at.jpg): Deep space. A bright yellow star on the left with an enormous thin curved mirror behind it like a cupped hand, its inside blazing with reflected light. The light streams away to the left, which pushes the star to the right; there a row of small planets keeps to its faint orbit lines.
+- In the game: under way (https://aycooper1-png.github.io/Game-Trial/techs/pics/stellarengine_game.jpg): The galaxy map as the game shows it. The Sun with a small bright crescent mirror in front of it, a dotted gold line leading to a cluster of blue stars and, behind it, a spreading red stain. Labels: "The Sun · under way", "arrives in 26 min", "Bloom", "Orvane cluster".
+
+### Matrioshka Brain [DESIGNED]
 Galactic era · Science and computing · needs Dyson Swarm, Mind upload
 
-Does: A megaproject: shells of computers round a star, using all its light; research and the C.A.I.S. beyond anything else.
-From the brainstorm: New megastructures (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: Shell inside shell of computers round a star, each living on the warmth the last one throws away. One mind the size of a solar system.
 
-### Transcendence [BRAINSTORM]
+Research: ×4
+
+Costs: Megaproject on a star with a Dyson swarm: 4 shells, each 2,000 silicon, 1,500 chips and 1,000 iron. That star gives no more power
+
+Trade-off: It costs you a whole star's light. Attacked, it loses a shell at a time, and what that shell knew.
+
+In the game (proposal):
+- Every shell doubles your research and gives the C.A.I.S. as much compute as it can use, on all worlds, at no cost in power.
+- It answers questions, one every 10 minutes: What will this nation do next? Where is the nearest uranium? How would this war end? The answers are true as things stand now.
+- With all four shells: it designs. Choose one of your buildings and it returns 5 minutes later with a version a quarter better, up to five times.
+- Minds from your vaults may move in, and are ten times as quick there.
+- It is cold and dark from outside. Leviathans and the Choir don't care for it; the Remnant would do anything to get in.
+
+How it changes your game:
+- After the last technology, thinking still pays: your research turns into better buildings.
+- A sharp choice for each star you own: light, land or thought (Dyson swarm, Ring Habitat or this).
+- It makes one place in your realm worth more than all the others, with everything that means for defending it.
+
+Real basis: Robert Bradbury proposed it in 1997 and named it after the Russian nesting dolls.
+
+Pictures:
+- The dark star (https://aycooper1-png.github.io/Game-Trial/techs/pics/matrioshka_at.jpg): Deep space. Several nested, half-transparent spheres of dark metal lattice surround a dim red-orange star, each larger and cooler than the last, with countless tiny blue lights running over them. A small ship in front shows the size.
+- In the game: ask it a question (https://aycooper1-png.github.io/Game-Trial/techs/pics/matrioshka_game.jpg): A dark panel over a star field titled "The Brain · shell 3 of 4", with a small picture of nested glowing circles. A question: "How would a war with the Skaari end?" and the answer: "You win in 34 minutes and lose two worlds. In an hour you win and lose none." Buttons "Ask again · 9:12", "Improve a building".
+
+### Transcendence [DESIGNED]
 Galactic era · Society and government · needs Mind upload, Adapted colonists
 
-Does: The last project of a science victory: a whole people uploaded, beyond the reach of any enemy. The game is won.
-From the brainstorm: Several victories (https://aycooper1-png.github.io/Game-Trial/future.html)
+Does: A whole people steps out of its bodies and into the light. The grandest way for a science story to end.
+
+Research: ×4
+
+Costs: The Ascension, a megaproject: 5 Mind vaults, 2,000 chips, 1,000 silicon and 10,000 MW for 10 minutes
+
+Trade-off: Those who leave no longer work, fight or farm. If you go on, you go on smaller.
+
+In the game (proposal):
+- Offered when every human technology is known and at least 100 minds already live in your vaults.
+- It goes one world at a time, and people choose. On each world you see how many wish to go, how many to stay, and why. Mood and trust decide it, not a button.
+- Every nation sees it begin. Friends send farewells; rivals may try to stop it while your power is tied up in it. The Arbiters watch, and say nothing.
+- At the end the lights of your cities rise, one by one, into the sky: a scene of its own, and the last chapter of the chronicle.
+- You may end your story there, or go on: those who stayed keep the realm, and those who left answer one question every 10 minutes from then on.
+
+How it changes your game:
+- The science goal gets a true ending, bigger than finishing the last great work.
+- Your last hour is a defence: everything you have built must hold for ten minutes.
+- Like the other science and diplomacy goals it is not the complete victory. That stays conquest.
+
+Real basis: In 2024 scientists finished the first complete wiring map of an adult fruit fly's brain: about 140,000 nerve cells.
+
+Pictures:
+- The night of the Ascension (https://aycooper1-png.github.io/Game-Trial/techs/pics/transcend_at.jpg): A dark city by the sea at night. From its towers and streets thousands of tiny golden lights rise in slow spirals and join into one bright column that reaches into the stars. On a hill in front a few people stand hand in hand and watch.
+- In the game: who goes, who stays (https://aycooper1-png.github.io/Game-Trial/techs/pics/transcend_game.jpg): A dark panel titled "The Ascension · Aries" over a star field. Two bars: "Wish to go 61%" in gold, "Wish to stay 39%" in blue. Lines: "Power 10,000 of 10,000 MW", "7:12 to go", "Pelorar is arming". Buttons "Go on", "Pause".
 
 ## Which worlds need what
 
@@ -2859,3 +3657,15 @@ My suggestion follows each question. The pictures are there to help you judge ea
 - The docking station: an upgrade of the space station (one per world), launches from it using a quarter of the fuel, cargo pods dropping to landing pads. Right?
 
 - Proposed numbers (power, costs, speeds, bonuses on each card): fine as a start, to be tuned in play?
+
+- Your people's mood is hidden in the game today. Should Code of Laws make it visible, as five faces? Suggestion: yes; laws and taxes make no sense without it.
+
+- Side branches: should the new technologies off the main road leave the price of the others alone, and the science goal ask for the main road plus a choice of your own? Suggestion: yes to both, or research would grind.
+
+- Plague: may it come into the game together with Medicine? Suggestion: yes, rarely, and never on Peaceful.
+
+- Workshops: is three made goods (tools, cloth, bread) the right number? Suggestion: yes; towns like them but never need them.
+
+- The AI-run State: may the C.A.I.S. put its own plan to a vote against yours? Suggestion: yes, as long as you can always end it.
+
+- What first? Suggestion: Code of Laws with Currency and Taxes, then the sea with its pirates.
