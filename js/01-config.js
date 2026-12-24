@@ -317,6 +317,7 @@ const CFG = {
     { id: 'seastead', name: 'Seasteading', era: 8, uses: ['iron', 'stone'], tags: ['econ'], req: ['domes', 'shipbuilding'] },
     { id: 'pressurehab', name: 'Pressure Habitats', era: 9, uses: ['iron', 'cobalt'], tags: ['econ'], req: ['seastead', 'reusable'] },
     { id: 'xenobio', name: 'Xenobiology', era: 8, uses: ['wheat', 'chips'], tags: ['econ'], req: ['domes', 'refrigeration'] },
+    { id: 'orbitalwar',  name: 'Orbital Warships',  era: 9, uses: ['iron', 'chips'], tags: ['mil'],  req: ['docking', 'mccs', 'armor'] },   // 2.0
     { id: 'hbomb',       name: 'Thermonuclear Weapons', era: 7, uses: ['uranium', 'oil'], tags: ['mil'], req: ['nukes', 'computing'] },
     { id: 'bombers',     name: 'Strategic Bombers', era: 7, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['nukes', 'flight'] },
     { id: 'ipbm',        name: 'Interplanetary Missiles', era: 8, uses: ['uranium', 'oil'], tags: ['mil'], req: ['nukes', 'reusable'] },
@@ -353,6 +354,7 @@ const CFG = {
     seastead: { note: 'Towns that float: ocean worlds open to you' },
     pressurehab: { note: 'Steel domes on the sea floor: the deep warm oceans under hydrogen skies open to you' },
     xenobio: { note: 'Living worlds open whole, not only for one town, and their plants give a quarter more food than wheat' },
+    orbitalwar:   { note: 'Cruisers and landers from a docking station: hold the orbit of a world, strike from above, and put soldiers down anywhere on it' },
     navalwar:     { note: 'Warships from any port: tap one, then tap where it should go. They guard your sea routes, close an enemy\'s port and cover a landing' },
     carriers:     { note: 'Fighters hold the sky 20 tiles round every airport by themselves; carriers take that sky to sea and can strike a target' },
     submarines:   { note: 'Submarines from any port: unseen until they fire. Strong against cargo and carriers, weak once a warship hears them' },

@@ -18,7 +18,7 @@ const TECH_BRANCH = {
   lightsail: 'space', interferometer: 'space', deepobs: 'space', spacescope: 'space', pulsar: 'space', docking: 'space', comet: 'space',
   wheel: 'trans', sailing: 'trans', horses: 'trans', carriages: 'trans', shipbuilding: 'trans', caravans: 'trans',
   railways: 'trans', automobile: 'trans', flight: 'trans',
-  warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', logistics: 'mil', navalwar: 'mil', submarines: 'mil', carriers: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
+  warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', logistics: 'mil', navalwar: 'mil', submarines: 'mil', carriers: 'mil', orbitalwar: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
   bombers: 'mil', ipbm: 'mil',
   printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
   cais: 'sci', meteorology: 'sci', seismology: 'sci', seismo: 'sci',
@@ -34,7 +34,7 @@ const TECH_ICON = {
   seismology: 'rockA', quakeproof: 'house3', armor: 'helmModern', mccs: 'computer2', qca: 'computer3', cais: 'computerAI',
   nukes: 'nuke', weathersat: 'rocket', shielding: 'computerAI', orbital: 'shuttle', domes: 'settle4', bombers: 'bomber',
   subglacial: 'settle4', heatshell: 'settle4', scrubbers: 'computer', oxygen: 'solar', exo: 'helmModern', magshield: 'computer3', flareshelter: 'house3', seastead: 'port', pressurehab: 'settle4', xenobio: 'farm',
-  lightsail: 'laserarray', interferometer: 'arraystation', deepobs: 'observatory', spacescope: 'observatory', pulsar: 'radioscope', docking: 'rocket', comet: 'shuttle', logistics: 'caravan', navalwar: 'steamship', submarines: 'boat', carriers: 'airport', ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
+  lightsail: 'laserarray', interferometer: 'arraystation', deepobs: 'observatory', spacescope: 'observatory', pulsar: 'radioscope', docking: 'rocket', comet: 'shuttle', logistics: 'caravan', navalwar: 'steamship', submarines: 'boat', carriers: 'airport', orbitalwar: 'shuttle', ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
 };
 function techIcon(id) {
   if (TECH_ICON[id] && SVG[TECH_ICON[id]]) return TECH_ICON[id];

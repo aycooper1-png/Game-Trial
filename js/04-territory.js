@@ -173,7 +173,7 @@ function claim(i, cid, conquer = false) {
     const n = game.nations[aiOf[i] - 1];
     n.lastBy = 'P';
     if (building[i] === BLD_CODE.settlement && liveCountry(cid)) lootNation(buildingAt(i), n, liveCountry(cid));   // their stores in it are yours
-    n.tiles--; n.sx -= x; n.sy -= y;
+    if (!WORLD) { n.tiles--; n.sx -= x; n.sy -= y; } else if (n.outposts && n.outposts[WORLD]) n.outposts[WORLD].tiles = Math.max(0, n.outposts[WORLD].tiles - 1);   // (2.0: an outpost's land is not counted with its home's)
     if (n.tiles) { n.lx = n.sx / n.tiles + 0.5; n.ly = n.sy / n.tiles + 0.5; }
     aiOf[i] = 0;                                   // their buildings on this tile are now yours
     if (!quietClaim) provoke(n);                   // taken by force: war (land handed over in a deal or a surrender is not)

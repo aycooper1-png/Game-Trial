@@ -1293,6 +1293,7 @@ function render0() {
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationOrders(z); drawStationHint(z); }
   drawStarWorld(z);                                // 2.0: the look of another star's world (js/65)
   drawBeam(z);                                     // 2.0: the laser array (js/66)
+  drawOrbitWar(z); orbHint();                      // 2.0: war between worlds (js/67)
   drawPods(z); drawCometFall(z); drawVisitors(z);  // 2.0: comets, asteroids, pods (js/64)
   drawSky(z);                                      // 2.0: fighters (js/63)
   drawBombers(z); drawIPBMs(z);

@@ -248,6 +248,7 @@ function tick(dt, global = true) {
   stepTerraform(dt);
   stepPlanetTerraform(dt);
   if (!WORLD) starStep(dt);                        // 2.0: planets that sleep, flares, nations among the stars (js/65)
+  if (!WORLD) orbStep(dt);                         // 2.0: war between worlds (js/67)
   if (!WORLD) visStep(dt);                         // 2.0: comets, asteroids, tugs (js/64)
   skyStep(dt);                                     // 2.0: fighters and carriers (js/63)
   navyStep(dt);                                    // 2.0: warships and submarines (js/62)
@@ -509,6 +510,7 @@ function worldSave() {
         return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined, rm: c.realm || undefined };   // (rm: 1.65, the people's mood)
       }),
       far: WORLD ? undefined : farSave(),          // 2.0 (js/65)
+      orb: WORLD ? undefined : orbSave(),          // 2.0 (js/67)
       vis: WORLD ? undefined : visSave(),          // 2.0 (js/64)
       navy: WORLD ? undefined : navSave(),         // 2.0 (js/62)
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
@@ -601,6 +603,7 @@ function loadGame(sv) {
   const RS = sv.research || {};
   if (home) game.more = sv.more || {};           // (1.81) the university goal, and what later parts keep
   if (home) farLoad(sv.far);                       // 2.0: the worlds of other stars join the list first (js/65)
+  if (home) orbLoad(sv.orb);                       // 2.0 (js/67)
   if (home) visLoad(sv.vis);                       // 2.0: the sky's visitors (js/64)
   if (home) navLoad(sv.navy);                      // 2.0: the fleets (js/62)
   if (home) game.realm = sv.realm || null;      // (1.65) the realm's events

@@ -1381,14 +1381,14 @@ function stepAttack(at, dt) {
   // defenders meet the wave invading your land where it is; attackers meet the nation's army
   const raid = at.defend ? game.raids.find(q => q.n === n.id && !q.done && q.lx != null && Math.hypot(q.lx - at.lx, q.ly - at.ly) < 30) : null;
   if (raid) { at.tx = raid.lx; at.ty = raid.ly; }
-  const foeN = at.defend ? (raid ? raid.budget : 0) : Math.max(0, n.units);
+  const foeN = at.defend ? (raid ? raid.budget : 0) : Math.max(0, at.pool != null ? Math.min(at.pool, n.units) : n.units);   // (2.0: on another world only the soldiers who are there: js/67)
   const eng = Math.min(at.units, foeN, 25 + at.units * 0.5);   // how many meet at the front
   if (foeN >= 0.5) {
     const k = M.kill * dt * eng, home = at.defend ? 1.15 : 1;  // defenders fight on home ground
     const edge = rangeEdge(us.range, them.range), kite = at.kite ? FALLBACK : null;   // longer guns hit first; falling back, they keep their distance
     const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1) * realmAtkK() * supplyK(at) * navCover(at) * skyTroops(at.lx, at.ly, 0) * starVets());   // (1.65: a triumph's glow)
     const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)) * supplyK(raid) * supplyHurt(at) * skyTroops(at.lx, at.ly, n.id + 1));   // attacking in snow costs more; 2.0: cut-off troops hit less, supplied ones lose fewer
-    if (raid) { raid.budget -= ourKill; raid.killed = (raid.killed || 0) + ourKill; } else n.units -= ourKill;
+    if (raid) { raid.budget -= ourKill; raid.killed = (raid.killed || 0) + ourKill; } else { n.units -= ourKill; if (at.pool != null) at.pool = Math.max(0, at.pool - ourKill); }
     n.lost = (n.lost || 0) + ourKill;
     at.units -= theirKill; at.killed = (at.killed || 0) + ourKill; at.lost = (at.lost || 0) + theirKill;
   }

@@ -62,6 +62,7 @@ window.addEventListener('mouseup', e => {
 function clickAt(btn, x, y) {
   mouse.x = x; mouse.y = y;
   tapChoiceClose();                                // (1.55: the Attack / Talk choice goes with any other tap)
+  if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && orbTap(x, y)) return;   // 2.0: aiming from orbit (js/67)
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && GAL.tap(x, y)) return;   // a star or a world of the galaxy
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && vsTap(x, y)) return;      // the Vel'Shari envoy
   if (btn === 0 && PK.from < 0 && game.wallFrom < 0 && !game.ghost && !game.aiming && raidTap(x, y)) return;   // a raider camp (v89)

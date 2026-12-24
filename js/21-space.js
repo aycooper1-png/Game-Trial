@@ -1140,6 +1140,7 @@ function stepShuttlesGround(dt) {
     if (warpNext && !warpFree(sh.w, sh.id)) {      // the drive has moved on (or is busy): wait for it, or fly the normal way if we can
       if (canReachWorld(sh, sh.plan[0].w || sh.plan[0].from || 1)) delete sh.plan[0].warp; else { sh.note = 'Waiting for the Alcubierre drive'; continue; }
     }
+    if (orbShut(sh.w)) { sh.note = 'An enemy holds the orbit'; continue; }   // 2.0 (js/67)
     if (sh.fuel >= Math.min(CFG.shuttle.tank, sh.needFuel * heavy) - 0.5 && (loaded || waited)) {
       if (sh.plan[0] && sh.plan[0].warp) { game.warp.busy = sh.id; sh.jumped = false; }
       sh.needFuel = Math.min(sh.fuel, sh.needFuel * heavy);
@@ -1161,7 +1162,7 @@ function stepShuttlesAir(dt) {
       if (game.time - (sh.look || 0) < 1 && game.time >= (sh.look || 0)) continue;
       sh.look = game.time;
       if (!landSpots(sh.orbW).length) { sh.state = 'fly'; sh.plan = [sh.stop]; sh.stop = null; sh.t = sh.T = 0; continue; }   // its pads are gone: the old rules
-      const i = openSpot(sh.orbW, sh.stop.i, sh);
+      const i = orbShut(sh.orbW) ? null : openSpot(sh.orbW, sh.stop.i, sh);
       if (i == null) continue;
       sh.stop.i = i; sh.state = 'fly'; sh.plan = [sh.stop]; sh.stop = null; sh.t = sh.T = 0;   // (lands below, this frame)
     }
@@ -1184,10 +1185,12 @@ function stepShuttlesAir(dt) {
     const lpadsOn = ww => (ww === WORLD || worldGenerated(ww)) ? onWorld(ww, () => byType('lpad').filter(q => q.type === 'lpad' && owner[q.i] && !underway(q)).map(q => q.i)) : [];
     // (a run planned back to its own launch pad, when there is no landing pad, may land there too)
     const padOk = (ww, i) => (ww === WORLD || worldGenerated(ww)) && onWorld(ww, () => { const q = buildingAt(i); return !!q && q.type === 'pad' && !!owner[i] && !underway(q); });
+    if (orbShut(w) && !stop.turned) { sh.state = 'orbit'; sh.orbW = w; sh.stop = stop; sh.look = game.time; sh.oa = Math.random() * 6.3; continue; }   // 2.0: an enemy holds this orbit
+    if (orbWreck(w) && Math.random() < ORB.lose) { sh.dead = true; sh.cargo = {}; sh.people = 0; notify('🚀 A rocket was lost', `It ran into the wreckage of the battle over ${WORLDS[w].name}.`); continue; }
     const spots = landSpots(w);
     if (spots.length) {                            // (1.67) any open launch pad or landing pad; none open: wait in orbit
       if (!(spots.includes(stop.i) && onWorld(w, () => spotOpen(stop.i, sh)))) {
-        const i = openSpot(w, stop.i, sh);
+        const i = orbShut(w) ? null : openSpot(w, stop.i, sh);
         if (i == null) { sh.state = 'orbit'; sh.orbW = w; sh.stop = stop; sh.look = game.time; sh.oa = Math.random() * 6.3; continue; }
         stop.i = i;
       }
@@ -1318,7 +1321,7 @@ function aiSpace(dt) {
 // an outpost spreads over the free land next to it (it stops at about 1,200 tiles)
 function growOutpost(n, w, k) {
   const O = n.outposts[w], id = n.id + 1;
-  if (O.tiles > 1200) return;
+  if (O.tiles > 1200 || orbHolder(w) === 0) return;   // (2.0: nothing grows while you hold its orbit)
   const ox = O.i % W, oy = (O.i / W) | 0;
   let got = 0;
   for (let r = 0; r < 60 && got < k; r++) for (let dx = -r; dx <= r && got < k; dx++) for (const dy of (r ? [-r, r] : [0])) {
