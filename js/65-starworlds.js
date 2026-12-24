@@ -336,7 +336,7 @@ function starSaveOf(w) {
 function starLoadOf(w, sw) { const { zz, ...sv } = sw; worldData[w] = undefined; delete worldData[w]; asleep[w] = { sv, t: game.time, C: zz || [] }; }
 // how long a freighter takes between two worlds of which one is another star's
 function starLeg(a, b) { const S = w => (WORLDS[w].star ? GAL.stars[WORLDS[w].star.st] : GAL.stars[0]), p = S(a), q = S(b); return p === q ? 40 : starTime(Math.hypot(p.x - q.x, p.y - q.y)) / pulsarK(); }
-const WORLD_PIC = { barren: 'barren', ice: 'ice', titan: 'ice', lava: 'lava', scorch: 'lava', volcanic: 'lava', poison: 'air', co2: 'oxy', carbon: 'oxy', heavy: 'heavy', radiation: 'mag', ocean: 'sea', seas: 'sea', deep: 'deep', living: 'life', giant: 'giant', venus: 'giant', twilight: 'twilight' };
+const WORLD_PIC = { barren: 'barren', desert: 'desert', colddes: 'desert', tundra: 'tundra', ice: 'ice', titan: 'ice', lava: 'lava', scorch: 'lava', volcanic: 'lava', poison: 'air', co2: 'oxy', carbon: 'oxy', heavy: 'heavy', radiation: 'mag', ocean: 'sea', seas: 'sea', deep: 'deep', living: 'life', giant: 'giant', venus: 'giant', twilight: 'twilight' };
 function starLanded(w, name) {
   const P = WORLDS[w], h = P.h, first = !far().first; far().first = 1;
   evLog('🌌', `The first people stepped out on ${P.name}`, null, null, w);
