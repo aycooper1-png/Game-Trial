@@ -25,8 +25,8 @@ function brainShell(k) {                             // an order (MP_ORDERS): th
 }
 function brainStep() {                               // with the home world: a load goes up whenever a territory can spare it
   const B = brainOf(); if (!B || !B.now || game.time < B.next) return; const box = {}; for (const r in BRAIN.cost) box[r] = BRAIN.cost[r] / BRAIN.loads; let ok = false; B.why = null;
-  forWorlds(() => { if (ok || !byType('pad').some(b => b.type === 'pad' && owner[b.i] && !underway(b))) return; for (const C of game.countries) if (C.alive && !missingFor(box, C)) { for (const r in box) C.res[r] -= box[r]; ok = true; return; } });
-  if (!ok) { B.next = game.time + 10; B.why = 'No territory with a launch pad has 400 silicon, 300 chips and 200 iron to spare.'; return; }
+  const lacks = helpJoint(box); ok = !lacks;        // (every world with a launch pad brings its part: js/71)
+  if (!ok) { B.next = game.time + 10; B.why = `Your worlds with a launch pad together still need ${lacks} for the next load.`; return; }
   B.next = game.time + BRAIN.every / (shellOn('loom') ? 2 : 1); const k = B.now; B.S[k] = (B.S[k] || 0) + 1; visitLaunch(); if (B.S[k] < BRAIN.loads) return; B.now = null; const n = shellsDone(); game.bldDirty = true;
   notify(`${SHELLS[k][2]} ${SHELLS[k][0]} has closed`, n < 4 ? `${SHELLS[k][1]} The Sun is a little redder this evening.` : `${SHELLS[k][1]} Four shells. Far away, something enormous has opened its eyes, and it is on your side.${MP.role ? '' : ' Once every 20 minutes you may tell it that the last three minutes were only a thought.'}`, [{ label: 'The Brain', cls: 'go', act: brainOpen }], null, null, true); evLog('🧠', `${SHELLS[k][0]} closed round the Sun`);
   if (n === 4) chronAdd('The Sun went out, shell by shell, and somebody was thinking where it had been. It thought of us.', { key: 'brain' });

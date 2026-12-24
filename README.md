@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **2.0** (build v162)
+Current version: **2.0.1** (build v163)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter is in the game since 2.0. That gallery change shipped with v156.
 
@@ -65,8 +65,9 @@ stand. It was checked against the code on 2026-12-22.
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-24, 2.0 / build v162)**
+**Where things stand (2026-12-24, 2.0.1 / build v163)**
 
+- **2.0.1** A launch pad or rocket factory short of something gets help from your other worlds (js/71); rockets no longer leave without the goods still on the trucks; idle rockets on other worlds are towed to waiting pads.
 - **2.0** The big update: warships, submarines, carriers, supply lines, comets, the opened galaxy with harsh worlds, war in orbit, twelve alien visitors with their gifts,
   the Matrioshka Brain, nuclear weapons for the nations (js/60 to js/70; decisions: the "2.0" sections). Left out for now: `docs/open-items.md`.
 - **1.85** Porters can upgrade stranded trains. The affected line closes for 15 game seconds during work.
@@ -559,6 +560,7 @@ Pause): every rocket job is a **mission**.
   on that world (no rockets made, no power used; a half-built one waits). They make reusable rockets only while a pad
   waits for one and none can come; before building one, an **idle rocket on another world is called back**, carrying
   what this world needs.
+- **A pad that is short of something (2.0.1):** another of your launch pads whose territory has everything does the job (a megaproject's load from any world of the solar system; a station or colony ship from the same world). Otherwise the missing goods are ordered by themselves: by haulers from your territories on that world, by reusable rocket from other worlds. They are kept aside for that mission until all is there. The pad says what is missing, what is on its way and from where, or what is in the way (no launch pad there, no Reusable Rockets, too far). Rocket factories, docking stations, tugs and cruisers get their goods the same way, and the Matrioshka Brain's loads are paid by all worlds with a launch pad together.
 - **Sharing between worlds (v81):** when a world is low on something (under 30% of its storage) and another has plenty
   (60%+), an AUTO supply mission carries it over. Not often at first, more often the closer the worlds, the more techs
   you have and the fuller the stores. A world crowded with idle reusable rockets sends them out with goods until things

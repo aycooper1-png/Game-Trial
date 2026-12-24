@@ -357,3 +357,4 @@ Built too: the twelve visitors and what they teach (js/68, js/69), the Observato
 Published with the owner's go-ahead on 2026-12-24 (v162). To roll back: commit `db1ba6c` is the last version before it (1.87.2).
 Not in 2.0, or simpler than its design page: nations fire nuclear missiles only at you, not at each other; Seasteading at home; melt drills as a building; medicine from living worlds; the alien gifts are effects for the whole realm (no sky-town or Tide-lock you place by hand); the Sun's dimming doesn't change the climate; films have no sound (owner: "later").
 Never tested: a real iPhone, two real devices with the 2.0 parts.
+- 2.0.1, pads that help each other: tested on the owner's old game with goods set by the test, not in a long natural game. A mission that waits for settlers isn't helped. The pad's queue still waits behind a stuck mission, except for ordered shipments and rockets called back for them.

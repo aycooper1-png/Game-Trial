@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **2.0** (build v162)
+Current version: **2.0.1** (build v163)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter is in the game since 2.0. That gallery change shipped with v156.
 
@@ -255,7 +255,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/70-brain.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 70 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/71-share.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 71 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `play/` | **What players download**: the parts packed small by `tools/pack.mjs`. Never edit by hand. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
@@ -279,7 +279,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **70 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86; 59 raiders, 1.87; 60–70 the 2.0 update: 60 ground, 61 supply lines, 62 navy, 63 sky, 64 comets and docking, 65 worlds of other stars, 66 looking far, 67 war in orbit, 68 visitors, 69 their looks, 70 the Brain and the nations' nuclear weapons). `index.html` lists `js/01-config.js` … `js/70-brain.js`, then
+- **71 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86; 59 raiders, 1.87; 60–70 the 2.0 update: 60 ground, 61 supply lines, 62 navy, 63 sky, 64 comets and docking, 65 worlds of other stars, 66 looking far, 67 war in orbit, 68 visitors, 69 their looks, 70 the Brain and the nations' nuclear weapons; 71 pads that help each other, 2.0.1). `index.html` lists `js/01-config.js` … `js/71-share.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -481,6 +481,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   turns NOW into NEXT). Supplies between worlds and for stations are made automatically. Factories make reusable rockets
   only while a pad waits for one and none can come (an idle one elsewhere is called back first); one on/off switch per
   world. Navigation menu with a computer: countdown from 10, the player starts the engine, no autopilot along the line.
+- **2.0.1 (owner):** a pad that waits for goods other planets have: **another planet does the job, or the goods are flown over**, by itself (js/71).
 - **1.67 (owner; decisions: "Rocket fixes"):** every rocket lands on any **open** launch pad or landing pad, else **waits
   in orbit** (one rocket a pad); no pad of either kind: the round 18 rules; no launch pad: grounded. Idle reusable rockets
   are **towed to a rocket factory and stored**, refitted there **one model a visit** like porters; factories build the

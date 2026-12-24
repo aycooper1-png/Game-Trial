@@ -158,11 +158,11 @@ r = JSON.parse(await E(`(() => { const out = {}; game.mqLast = {}; for (const m 
 ok('a world low on something gets a supply mission from a world with plenty, after a wait', r.first === 0 && r.later === 1, JSON.stringify(r));
 ok('and not another one straight away', r.again === 1);
 // 9) saved and loaded: the queue and the pads' slots come back
-r = JSON.parse(await E(`(() => { const a = mqAll().map(m => m.id + ':' + (m.at ? m.at.i + m.at.s : '-')).join(','); noSave = false; saveGame(); noSave = true; return JSON.stringify({ a }); })()`));
+r = JSON.parse(await E(`(() => { const a = mqAll().map(m => m.id + ':' + (m.at ? m.at.i + m.at.s : '-')).join(','); const cut = CUT.on && CUT.id; if (CUT.on) cutEnd(); noSave = false; saveGame(); noSave = true; return JSON.stringify({ a, cut }); })()`));
 await page.reload(); await load();
 await E("window.__game.stopSaving(); tutEnd(); CUT.on && cutEnd(); viewWorld(0); 0");
 const b2 = await E(`mqAll().map(m => m.id + ':' + (m.at ? m.at.i + m.at.s : '-')).join(',')`);
-ok('the missions and their slots survive a reload', b2 === r.a, b2.slice(0, 80));
+ok('the missions and their slots survive a reload', b2 === r.a, b2.slice(0, 80), String(r.cut));
 // 10) the card at phone size: NOW, NEXT, the queue; drag a queued mission up into NEXT; Build…; Colony ship…
 await E(`(() => { missionAdd({ k: 'station' }); const b = padsOf(activeCountry())[0]; cam.x = b.i % W + 0.5; cam.y = ((b.i / W) | 0) + 0.5 - 3; cam.zoom = 14; showBuildingCard(b); window.__pi = b.i; })(); document.querySelectorAll('.note').forEach(n => n.remove()); 0`);
 await page.waitForTimeout(300);

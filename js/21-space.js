@@ -71,12 +71,12 @@ const reuseComing = w => game.shuttles.filter(sh => !sh.dead && ((sh.state === '
   mqAll().filter(m => m.recall && m.to === w).length;
 // option (b) (owner): before a new reusable rocket is built for world w, an idle one on another world that can reach it
 // is called back (it loads what w needs first); returns true when one was
-function mqRecall(w) {
+function mqRecall(w, help = false) {
   for (const sh of game.shuttles) {
     if (sh.dead || (sh.state !== 'docked' && sh.state !== 'stored') || sh.w === w || !worldGenerated(sh.w) || !reachFrom(sh, sh.w, w)) continue;
     if (mqAll().some(m => m.recall && m.rs === sh.id)) continue;
-    if (!onWorld(sh.w, () => shSpare(sh))) continue;
-    const m = { id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: sh.w, to: w, auto: true, recall: true, rs: sh.id };
+    if (!onWorld(sh.w, () => shSpare(sh) || (help && sh.state === 'docked' && !sh.plan.length && helpStuck(sh.pad)))) continue;
+    const m = { id: game.mqSeq = (game.mqSeq || 0) + 1, k: 'freight', w: sh.w, to: w, auto: true, recall: true, rs: sh.id, ...(help ? { help: true } : {}) };
     mqAll().unshift(m);                            // (called back first: a pad there waits for it)
     return true;
   }
@@ -157,16 +157,18 @@ const mqKey = m => (m.k === 'supply' ? 's' + m.st : m.order != null ? 'o' + m.or
 function mqGone(m) {
   const Q = mqAll(), n = Q.indexOf(m);
   if (n >= 0) Q.splice(n, 1);
+  helpDrop(m);                                     // goods kept aside for it go into the stock (js/71)
   const sh = m.sh != null && game.shuttles.find(s => s.id === m.sh);
   if (sh) { sh.mission = null; if (sh.state === 'docked') shuttleUnload(sh, worldCountry(sh.w, sh.c)); }
 }
 // ---------- each pad's turn (from stepPads, on the pad's world) ----------
 function padSlots(b) {
+  helpFirst(b);                                    // (a stuck mission lets goods another world waits for go first: js/71)
   for (let k = 0; k < 2; k++) {
     let now = padNow(b), nx = padNext(b);
     if (!now && nx) { nx.at.s = 'n'; now = nx; nx = null; }
     if (now && nx) return;
-    const q = mqAll().find(m => !m.at && mqOn(m, WORLD));
+    const q = mqAll().find(m => !m.at && mqOn(m, WORLD) && helpMine(m, b));
     if (!q) return;
     q.at = { w: WORLD, i: b.i, s: now ? 'x' : 'n' };
   }
@@ -181,16 +183,20 @@ function missionStep(b, C) {
     if (!s || s.dead || s.state === 'fly' || s.state === 'mega' || (s.w !== WORLD || s.pad !== b.i)) { if (s) s.mission = null; m.sh = null; mqGone(m); return; }
     if (!s.plan.length) { s.mission = null; m.sh = null; } else return;   // (its load was dropped: plan it again)
   }
+  const lack = mqShort(m, b, C); if (m.at && (m.at.w !== WORLD || m.at.i !== b.i)) return;   // short of something: another pad does it, or the goods are fetched (js/71)
   if (need === 'one') {
     if (sh && sh.mission == null && !sh.plan.length) shuttleAside(b.i);   // a reusable rocket waits beside the pad meanwhile
+    if (lack) return why(lack);
     if (rocketState(b) !== 'ready') return;
     if (padBusy(b)) return why('a reusable rocket is still on the pad');
     if (m.k === 'station') {
+      helpBank(m, C);
       const miss = missingFor(STATION_ORDER.cost, C);
       if (miss) return why(`short of ${miss}`);
       orderStation(b); return mqGone(m);
     }
     if (m.k === 'colony') {
+      helpBank(m, C);
       const no = colonyReady(b);
       if (no) return why(no.charAt(0).toLowerCase() + no.slice(1));
       launchColony(b.i, m.to, m.tx, m.ty); return mqGone(m);
@@ -201,7 +207,7 @@ function missionStep(b, C) {
       if (bestComputer() < 0) return why('a supply rocket needs a computer to steer it');
       launchSupply(b, C, st); return mqGone(m);   // (nothing to send any more: it's over too)
     }
-    if (m.k === 'mega') { const r = megaLaunch(m.m, b, null); if (r === 'go' || r === 'gone') return mqGone(m); return why(r); }
+    if (m.k === 'mega') { const r = megaLaunch(m.m, b, null, m); if (r === 'go' || r === 'gone') return mqGone(m); return why(r); }
     return;
   }
   // a reusable rocket's mission
@@ -210,6 +216,7 @@ function missionStep(b, C) {
     if (f) fabState(f).st++; else if (C) C.res.iron += rocketCost(C);
     b.rocket = null;
   }
+  if (lack) return why(lack);
   if (!sh) return;
   if (m.k === 'colony') {
     const no = settleWhy(sh, m.to);
@@ -217,7 +224,7 @@ function missionStep(b, C) {
     if (settleShuttle(b.i, m.to, m.tx, m.ty, m.how || 'all')) mqGone(m);
     return;
   }
-  if (m.k === 'mega') { const r = megaLaunch(m.m, b, sh); if (r === 'go' || r === 'gone') return mqGone(m); return why(r); }
+  if (m.k === 'mega') { const r = megaLaunch(m.m, b, sh, m); if (r === 'go' || r === 'gone') return mqGone(m); return why(r); }
   if (m.k === 'supply' && !stationByN(m.st)) return mqGone(m);
   if (bestComputer() < 0) return why('reusable rockets need a computer to fly themselves');
   const P = planShuttle(sh, m);
@@ -234,7 +241,6 @@ function shStart(sh, P, C) {
   }
 }
 // an idle reusable rocket moves (towed) to a pad of its territory whose mission needs one
-let mqMoveAt = -99;
 function mqRelocate(C) {
   for (const p of padsOf(C)) {
     if (padNeed(p) !== 'reuse' || shDocked(p) || padTaken(p) || p.rocket) continue;
@@ -257,16 +263,17 @@ function stepMissions() {
     if (!ok) { m.at = null; m.sh = null; mqFront(m); }
   }
   for (const m of [...Q]) if ((m.k === 'supply' && !stationByN(m.st)) || (m.k === 'freight' && m.order != null && !game.shipIns.some(o => o.id === m.order)) || !mqWorlds(m).every(w => WORLDS[w])) mqGone(m);
-  mqSyncMega(); mqGenSupply(); mqGenFreight();
+  helpTidy(); mqSyncMega(); mqGenSupply(); mqGenFreight();
 }
 const mqSkipped = key => game.mqSkip && game.mqSkip[key] > game.time;
 // which worlds share a megaproject's loads: those with your pads within 25% of the easiest (owner)
 function megaWorlds(k, M) {
-  const cost = w => (k === 'dyson' ? SUN_AU[w] : worldGap(M.w || 0, w) + 1);
+  const cost = w => (k === 'dyson' ? SUN_AU[w] ?? 99 : worldGap(M.w || 0, w) + 1);
   const ws = WORLDS.map(P => P.id).filter(w => worldGenerated(w) && worldBuildings(w, 'pad').length);
   if (!ws.length) return [k === 'dyson' ? 0 : M.w || 0];
   const best = Math.min(...ws.map(cost));
-  return ws.filter(w => cost(w) <= best * 1.25 + 1e-9);
+  const near = ws.filter(w => cost(w) <= best * 1.25 + 1e-9), can = w => onWorld(w, () => game.countries.some(C => C.alive && padsOf(C).length && !missingFor(megaChunk(k), C)));
+  return near.some(can) ? near : [...near, ...ws.filter(w => !near.includes(w) && !WORLDS[w].star && can(w))];   // none of them has the goods for a load: worlds farther away that do help out (owner, 2026-12-24)
 }
 function mqSyncMega() {
   for (const k of ['dyson', 'warp']) {
@@ -427,12 +434,13 @@ function stepFabs(dt) {
         if (owed > 0) { kind = 'oneway'; auto = true; owed--; }
         else if (owedR > 0 && !fabWhy('reuse', C) && fabMk(C, reuseNeed(C)) >= 0) { kind = 'reuse'; auto = true; owedR--; }
         else if (F.q.length) kind = F.q[0];
-        if (!kind) { F.wait = null; continue; }
+        if (!kind) { F.wait = null; helpBank(F, C); continue; }
         const why = fabWhy(kind, C);
         if (why) { F.wait = why; if (!auto) F.q.shift(); continue; }   // (an order it can't make here is dropped)
         const mk = kind === 'reuse' ? fabMk(C, auto ? reuseNeed(C) : 0) : 0;
         const cost = kind === 'reuse' ? mkCost(Math.max(0, mk)) : fabCost(kind, C), miss = kind === 'reuse' && mk < 0 ? missingFor(mkCost(0), C) || 'a model that reaches that far' : missingFor(cost, C);
-        if (miss || (kind === 'oneway' && C.res.iron - cost.iron < CFG.rocket.ironReserve)) { F.wait = `waiting for ${miss || 'iron'}`; continue; }
+        if (miss || (kind === 'oneway' && C.res.iron - cost.iron < CFG.rocket.ironReserve)) { const ask = kind === 'oneway' ? { iron: cost.iron + CFG.rocket.ironReserve } : mk < 0 ? mkCost(0) : cost; F.wait = helpMiss({}, C, ask) ? fabHelp(b, C, ask, F) || 'loading what came in' : `waiting for ${miss || 'iron'}`; continue; }
+        F.lack = null; helpBank(F, C);
         for (const r in cost) C.res[r] -= cost[r];
         if (!auto) F.q.shift();
         F.cur = { kind, auto, ...(mk > 0 ? { mk } : {}) }; F.t = 0; F.wait = null;
@@ -484,7 +492,7 @@ function stepPads(dt) {
     // everything waiting for fuel here: rockets on pads, and reusable rockets sitting on their pads
     const tanks = [];
     for (const b of pads) { b.paused = false; padSlots(b); }   // (no pausing any more: pads take their missions)
-    if (game.time - mqMoveAt > 2 || game.time < mqMoveAt) { mqMoveAt = game.time; mqRelocate(C); }
+    if (game.time - (C.rkMove ?? -99) > 2 || game.time < C.rkMove) { C.rkMove = game.time; mqRelocate(C); }   // (each territory by itself: with one clock for all of them, home used it up and rockets on other worlds were never towed to a waiting pad)
     for (const b of pads) {
       b.useFuel = 0;
       const busy = padBusy(b);
@@ -916,7 +924,8 @@ function planShuttle(sh, m) {
   if (m.order != null) {                           // materials a building site on another world ordered
     const ord = game.shipIns.find(o => o.id === m.order && o.sh == null);
     if (!ord || !reachFrom(sh, sh.w, ord.to || 0)) return null;
-    for (const r in ord.res) { const k = Math.floor(Math.min(ord.res[r], room, Math.max(0, C.res[r]))); if (k >= 1) { load[r] = k; room -= k; } }
+    if (ord.h) room = helpLoad(ord, C, load, room);
+    else for (const r in ord.res) { const k = Math.floor(Math.min(ord.res[r], room, Math.max(0, C.res[r]))); if (k >= 1) { load[r] = k; room -= k; } }
     if (boxSum(load) < 1) return null;
     ord.sh = sh.id;
     fillScarce(load, room, C, worldCountry(ord.to, ord.c));   // the rest of the hold: what that territory is short of
@@ -944,6 +953,8 @@ function planShuttle(sh, m) {
   return { ...(sale && boxSum(sale) >= 1 ? { sale } : {}), plan: [{ w: col.w, i: col.i, leg: 'trip', ...(sh.w ? { from: sh.w } : {}), ...(col.w === 0 ? { home: true } : {}), ...(col.fwd != null ? { fwd: col.fwd } : {}), ...(worldGap(sh.w, col.w) > shRange(sh) ? { warp: true } : {}) }], load, people: 0, fuel: L.trip };
 }
 // loading: trucks bring each part of the load from the domain's stock (no cars: it's simply loaded)
+// a truck is still on its way to the rocket with a part of its load (before 2.0.1 rockets left without it, small loads quite empty)
+const shTruck = sh => game.cars.some(v => v.job && v.job.type === 'rocketLoad' && v.job.sh === sh && boxSum(v.cargo || {}) > 0.01);
 function shuttleLoadLeft(sh) { return boxSum(sh.want || {}) - (sh.claimed || 0) - (sh.wclaim || 0); }
 // ---------- (1.67) rocket factories store reusable rockets (owner, 2026-12-15) ----------
 // A rocket with nothing to do is taken back by porters to a rocket factory of its territory on the same land, and waits
@@ -1066,7 +1077,7 @@ function askSettleCustom(b, w, hold) {   // (hold: as askSettleGoods works it ou
 function stepShuttlesGround(dt) {
   for (const o of game.shipIns) {
     if (o.sh != null && !game.shuttles.some(sh => sh.id === o.sh)) o.sh = null;   // its rocket was lost: another one goes
-    if (o.to === WORLD && o.sh == null) { const b = buildingAt(o.site); if (!b || !b.site) o.done = true; }   // built (or cancelled): no more needed
+    if (o.to === WORLD && o.sh == null && !o.h) { const b = buildingAt(o.site); if (!b || !b.site) o.done = true; }   // built (or cancelled): no more needed
   }
   if (game.shipIns.some(x => x.done)) game.shipIns = game.shipIns.filter(x => !x.done);
   for (const sh of game.shuttles) {
@@ -1132,7 +1143,7 @@ function stepShuttlesGround(dt) {
       if (sh.mission == null && shIdle(sh) && (wanted || idle > STORE.long) && boxSum(sh.cargo || {}) < 0.5) shToStore(sh, C, sh.pad);
       continue;
     }
-    const loaded = shuttleLoadLeft(sh) < 1 && !(sh.claimed > 0.5) && !(sh.wclaim > 0.5), waited = game.time - sh.since > STORE.wait;   // round 29: it goes when full (its load is planned as full as the territory can make it); 75 s (owner, 1.67; was 3 min) only if the haulers can't bring it
+    const loaded = shuttleLoadLeft(sh) < 1 && !(sh.claimed > 0.5) && !(sh.wclaim > 0.5) && !shTruck(sh), waited = game.time - sh.since > STORE.wait && !helpHold(sh);   // round 29: it goes when full (its load is planned as full as the territory can make it); 75 s (owner, 1.67; was 3 min) only if the haulers can't bring it
     const heavy = 1 + 0.5 * clamp((boxSum(sh.cargo || {}) + (sh.wantPeople || 0) * 2) / shCargo(sh), 0, 1);   // a full hold burns half as much fuel again
     if (bestComputer() < 0) { if (!sh.toldComp) { sh.toldComp = true; needsComputer('A reusable rocket'); } continue; }   // nothing to steer it
     sh.toldComp = false;
@@ -1163,7 +1174,8 @@ function stepShuttlesAir(dt) {
       sh.look = game.time;
       if (!landSpots(sh.orbW).length) { sh.state = 'fly'; sh.plan = [sh.stop]; sh.stop = null; sh.t = sh.T = 0; continue; }   // its pads are gone: the old rules
       const i = orbShut(sh.orbW) ? null : openSpot(sh.orbW, sh.stop.i, sh);
-      if (i == null) continue;
+      if (i == null) { helpFromOrbit(sh); continue; }
+      sh.orbT = null;
       sh.stop.i = i; sh.state = 'fly'; sh.plan = [sh.stop]; sh.stop = null; sh.t = sh.T = 0;   // (lands below, this frame)
     }
     if (sh.state !== 'fly') continue;
@@ -1216,7 +1228,8 @@ function stepShuttlesAir(dt) {
     }
     if (stop.order) {                              // a shipping order: what came off it; anything left goes on the next run
       const o = game.shipIns.find(x => x.id === stop.order);
-      if (o) { for (const r in o.res) o.res[r] = Math.max(0, o.res[r] - (sh.cargo[r] || 0)); o.sh = null; if (boxSum(o.res) < 1) o.done = true; }
+      if (o && !helpLanded(o, sh.cargo, w)) { for (const r in o.res) o.res[r] = Math.max(0, o.res[r] - (sh.cargo[r] || 0)); if (boxSum(o.res) < 1) o.done = true; }
+      if (o) o.sh = null;
       if (game.shipIns.some(x => x.done)) game.shipIns = game.shipIns.filter(x => !x.done);
     }
     sh.w = w; sh.at = stop.i; sh.state = 'landed'; sh.since = game.time; sh.runs++; sh.mission = null; visitFlight(sh, w);

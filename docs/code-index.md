@@ -23,9 +23,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 17 | `js/16-tick-save.js` | 767 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 873 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
 | 19 | `js/18-solar-system.js` | 1723 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
-| 20 | `js/19-megaprojects-missiles.js` | 560 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
+| 20 | `js/19-megaprojects-missiles.js` | 561 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 541 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
-| 22 | `js/21-space.js` | 1884 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
+| 22 | `js/21-space.js` | 1897 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 23 | `js/22-input-camera.js` | 671 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 538 | The HUD: icons, Build and Command modes, the build menu, building cards. |
 | 25 | `js/24-computing-cais.js` | 828 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 220 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 221 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 425 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -75,7 +75,8 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 69 | `js/68-visits.js` | 284 | 2.0: the twelve visitors: when each comes, what it does, what you can do, and what it teaches you. |
 | 70 | `js/69-visit-art.js` | 77 | 2.0: how the twelve visitors look on the map, and the dark that comes with the Leviathan. |
 | 71 | `js/70-brain.js` | 98 | 2.0: the Matrioshka Brain (four shells round your Sun, and "that was only a thought"), and nuclear weapons in the hands of other nations. |
-| 72 | `game.js` | 205 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 72 | `js/71-share.js` | 154 | A launch pad (or rocket factory) that is short of something: another of your pads takes the job over, or your other territories and worlds send the goods. |
+| 73 | `game.js` | 205 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -408,14 +409,14 @@ The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear 
 - line 8: The Dyson swarm: a launch pad at home builds one enormous rocket (slowly, and at a huge price). Launched, it flies
 - line 12: megaprojects: the Dyson swarm and the Alcubierre drive
 - line 24: pausing, cancelling and dismantling a megaproject (round 30, part 4; owner's rules)
-- line 155: the Alcubierre drive at work
-- line 184: drawing the megaprojects
-- line 415: nuclear bombers: from an airport, anywhere on this world; terribly expensive, and easy to shoot down
-- line 502: interplanetary missiles: a silo on any world can strike any other world
+- line 156: the Alcubierre drive at work
+- line 185: drawing the megaprojects
+- line 416: nuclear bombers: from an airport, anywhere on this world; terribly expensive, and easy to shoot down
+- line 503: interplanetary missiles: a silo on any world can strike any other world
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/19-megaprojects-missiles.js`: `DYSON` 11 · `MEGA` 18 · `megaOf` 22 · `megaFrac` 23 · `MEGA_BOOM` 29 · `megaPause` 30 · `megaResume` 31 · `megaBlowUp` 32 · `megaBringDown` 39 · `megaHome` 47 · `askMegaCancel` 51 · `megaChunk` 60 · `worldAnchor` 61 · `worldOrbitR` 62 · `dysonStage` 63 · `normalizeDyson` 65 · `megaPos` 71 · `megaShuttleBack` 78 · `startMega` 82 · `stepMega` 95 · `megaLaunch` 125 · `stepDyson` 142 · `dysonPower` 143 · `buildDysonRocket` 144 · `launchDyson` 145 · `megaRunPos` 147 · `WARP` 159 · `warpFree` 160 · `me` 160 · `warpUsers` 161 · `stepWarpUsers` 163 · `warpPath` 177 · `drawDyson` 185 · `drawMegaBoom` 199 · `megaBlast` 209 · `drawSwarm` 237 · `drawWarp` 284 · `drawWarpDrive` 299 · `drawReceiverBeams` 374 · `drawReceiverGlow` 388 · `drawReceiverSkyBeams` 401 · `BOMBER` 416 · `bomberAirports` 417 · `sendBomber` 418 · `skyDanger` 434 · `stepBombers` 447 · `bomberPos` 468 · `drawBombers` 469 · `bombing` 494 · `setBombing` 495 · `IPBM` 503 · `ipbmSilos` 504 · `fireIPBM` 509 · `stepIPBMs` 526 · `drawIPBMs` 542
+`js/19-megaprojects-missiles.js`: `DYSON` 11 · `MEGA` 18 · `megaOf` 22 · `megaFrac` 23 · `MEGA_BOOM` 29 · `megaPause` 30 · `megaResume` 31 · `megaBlowUp` 32 · `megaBringDown` 39 · `megaHome` 47 · `askMegaCancel` 51 · `megaChunk` 60 · `worldAnchor` 61 · `worldOrbitR` 62 · `dysonStage` 63 · `normalizeDyson` 65 · `megaPos` 71 · `megaShuttleBack` 78 · `startMega` 82 · `stepMega` 95 · `megaLaunch` 125 · `stepDyson` 143 · `dysonPower` 144 · `buildDysonRocket` 145 · `launchDyson` 146 · `megaRunPos` 148 · `WARP` 160 · `warpFree` 161 · `me` 161 · `warpUsers` 162 · `stepWarpUsers` 164 · `warpPath` 178 · `drawDyson` 186 · `drawMegaBoom` 200 · `megaBlast` 210 · `drawSwarm` 238 · `drawWarp` 285 · `drawWarpDrive` 300 · `drawReceiverBeams` 375 · `drawReceiverGlow` 389 · `drawReceiverSkyBeams` 402 · `BOMBER` 417 · `bomberAirports` 418 · `sendBomber` 419 · `skyDanger` 435 · `stepBombers` 448 · `bomberPos` 469 · `drawBombers` 470 · `bombing` 495 · `setBombing` 496 · `IPBM` 504 · `ipbmSilos` 505 · `fireIPBM` 510 · `stepIPBMs` 527 · `drawIPBMs` 543
 
 ## 21. `js/20-worlds.js`
 
@@ -446,26 +447,26 @@ Space: launch missions, rocket factories, freight between worlds, hand flight, s
 - line 8: A launch pad with no rocket builds one at once for `iron`. Then it is fuelled: the domain's ice drills pump into
 - line 21: launch missions (owner, 2026-12-02: no pad modes, one queue of missions)
 - line 119: the orders (they work for the second player too)
-- line 163: each pad's turn (from stepPads, on the pad's world)
-- line 249: the game's own missions, every 5 s: megaproject loads, station supplies, supplies between worlds
-- line 360: rocket factories (round 30, part 3)
-- line 451: freight between worlds (owner, 2026-11-30; as missions since 2026-12-02)
-- line 514: hand flight: real thrust, mass, gravity and air
-- line 686: space stations
-- line 699: ordering a station from a launch pad's card: its fuelled rocket flies itself up and becomes a station
-- line 829: reusable rockets: big interplanetary freighters (and station supply on the way)
-- line 948: (1.67) rocket factories store reusable rockets (owner, 2026-12-15)
-- line 962: (1.67) where a rocket comes down: any open launch pad or landing pad (owner, 2026-12-15)
-- line 979: round 29: a reusable rocket you've paused: let a one-way rocket use the pad, or settle with it
-- line 1272: the more advanced AI nations go to space too
-- line 1351: drawing space
-- line 1579: the navigation menu for hand flight (round 30, part 5; owner's rules)
-- line 1676: reusable rockets: four marks, each faster, bigger and with longer range
-- line 1698: the launch pad's card (owner, 2026-12-02): this pad's NOW and NEXT missions, the shared queue, three buttons
+- line 164: each pad's turn (from stepPads, on the pad's world)
+- line 255: the game's own missions, every 5 s: megaproject loads, station supplies, supplies between worlds
+- line 367: rocket factories (round 30, part 3)
+- line 459: freight between worlds (owner, 2026-11-30; as missions since 2026-12-02)
+- line 522: hand flight: real thrust, mass, gravity and air
+- line 694: space stations
+- line 707: ordering a station from a launch pad's card: its fuelled rocket flies itself up and becomes a station
+- line 837: reusable rockets: big interplanetary freighters (and station supply on the way)
+- line 959: (1.67) rocket factories store reusable rockets (owner, 2026-12-15)
+- line 973: (1.67) where a rocket comes down: any open launch pad or landing pad (owner, 2026-12-15)
+- line 990: round 29: a reusable rocket you've paused: let a one-way rocket use the pad, or settle with it
+- line 1285: the more advanced AI nations go to space too
+- line 1364: drawing space
+- line 1592: the navigation menu for hand flight (round 30, part 5; owner's rules)
+- line 1689: reusable rockets: four marks, each faster, bigger and with longer range
+- line 1711: the launch pad's card (owner, 2026-12-02): this pad's NOW and NEXT missions, the shared queue, three buttons
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/21-space.js`: `rocketState` 10 · `rocketCount` 11 · `stationCount` 11 · `padsOf` 12 · `padBusy` 14 · `ROCKET_OFF` 17 · `rocketCost` 18 · `megaByShuttle` 20 · `MQ` 34 · `mqLegacy` 35 · `SUN_AU` 36 · `mqAll` 37 · `mqWorlds` 38 · `mqOn` 39 · `mqSlot` 40 · `padNow` 41 · `padNext` 41 · `mqQueue` 42 · `mqById` 43 · `mqNeed` 44 · `mqReuseOk` 45 · `shDocked` 46 · `mqFront` 47 · `mqPadsAt` 48 · `mqPadsN` 48 · `shIdle` 50 · `shSpare` 56 · `reuseFree` 58 · `reuseBuildOk` 65 · `fabOff` 67 · `setRocketFabs` 68 · `reuseComing` 70 · `mqRecall` 74 · `padNeed` 86 · `mqName` 99 · `k10` 107 · `MQ_ICON` 108 · `mqIcon` 109 · `mqDetail` 110 · `missionAdd` 120 · `missionMove` 131 · `missionDrop` 148 · `mqKey` 155 · `mqGone` 157 · `padSlots` 164 · `missionStep` 174 · `shStart` 229 · `mqMoveAt` 237 · `mqRelocate` 238 · `mqAt` 250 · `stepMissions` 251 · `mqSkipped` 262 · `megaWorlds` 264 · `mqSyncMega` 271 · `mqGenSupply` 284 · `MQF` 300 · `techShare` 301 · `rocketSurplus` 303 · `shareNeed` 305 · `mqGenFreight` 321 · `mqStatus` 343 · `FAB` 366 · `FAB_NAME` 367 · `fabsOf` 368 · `fabState` 369 · `fabKinds` 371 · `padFree` 373 · `padWants` 375 · `mkCost` 378 · `mkOk` 379 · `bestMkOk` 380 · `reuseNeed` 382 · `fabMk` 389 · `fabCost` 397 · `fabWhy` 399 · `setFabKind` 404 · `fabMakeOne` 405 · `fabCancel` 406 · `stepFabs` 407 · `SH_SITS` 453 · `padTaken` 455 · `reachFrom` 457 · `fabHaulJob` 459 · `rocketBack` 471 · `stepPads` 476 · `launchRocket` 515 · `flightColony` 541 · `rkPick` 555 · `rkDown` 564 · `toggleEngine` 570 · `takeRocket` 577 · `practiceGravity` 585 · `flightMu` 586 · `gravityAt` 587 · `airAt` 593 · `rocketMass` 594 · `orbitOf` 595 · `stepFlight` 604 · `crashRocket` 643 · `endFlight` 656 · `flightStatus` 657 · `predictPath` 667 · `stationCap` 687 · `stationByN` 688 · `isMoonWorld` 690 · `stW` 691 · `myStations` 692 · `circularStation` 694 · `STATION_ORDER` 700 · `orderStation` 701 · `orderPos` 711 · `stepStationOrders` 716 · `drawStationOrders` 729 · `drawStationHint` 733 · `makeStation` 745 · `stepOrbit` 760 · `incomingStation` 768 · `stationWants` 775 · `launchSupply` 786 · `stepSupplyRuns` 797 · `unloadStation` 807 · `expandStation` 814 · `supplyPos` 822 · `shuttlesOf` 834 · `buyShuttle` 835 · `stopPos` 846 · `worldBuildings` 852 · `worldCountry` 857 · `shortages` 859 · `worldTerritories` 863 · `fillScarce` 866 · `bestDelivery` 879 · `planShuttle` 902 · `shuttleLoadLeft` 947 · `STORE` 953 · `shToStore` 954 · `landSpots` 965 · `spotOpen` 967 · `openSpot` 974 · `shuttleAside` 981 · `shuttlePaid` 992 · `SETTLE` 999 · `settleHold` 1000 · `settleLoad` 1002 · `settleWhy` 1016 · `settleShuttle` 1025 · `askSettleGoods` 1047 · `halfBox` 1059 · `askSettleCustom` 1060 · `stepShuttlesGround` 1066 · `stepShuttlesAir` 1158 · `startLeg` 1243 · `shuttlePos` 1252 · `drawShuttlesHere` 1262 · `aiSpaceTimer` 1273 · `aiSpace` 1274 · `growOutpost` 1322 · `stepSpace` 1339 · `stationPeople` 1349 · `drawAtmosphere` 1352 · `drawDome` 1361 · `drawColonyShips` 1365 · `drawExhaust` 1372 · `drawFlights` 1379 · `drawMovingRocket` 1429 · `drawOrbitHere` 1440 · `drawStations` 1450 · `stationSize` 1459 · `drawStation` 1461 · `drawPadRockets` 1517 · `NAV` 1586 · `navLeft` 1587 · `navCounting` 1588 · `navPos` 1591 · `navR` 1598 · `navName` 1599 · `navTrip` 1602 · `navList` 1611 · `navPick` 1622 · `navArrived` 1623 · `navHud` 1631 · `flightHud` 1649 · `SHUTTLE_MK` 1677 · `shMk` 1683 · `shCargo` 1684 · `shRange` 1686 · `canReachWorld` 1687 · `upgradeShuttle` 1688 · `PADINFO` 1699 · `MQD` 1699 · `padCard` 1700 · `mqBind` 1731 · `sheetModal` 1772 · `buildSheet` 1776 · `colonySheet` 1797 · `askColonyKind` 1809 · `fabCard` 1815 · `fillCard` 1843
+`js/21-space.js`: `rocketState` 10 · `rocketCount` 11 · `stationCount` 11 · `padsOf` 12 · `padBusy` 14 · `ROCKET_OFF` 17 · `rocketCost` 18 · `megaByShuttle` 20 · `MQ` 34 · `mqLegacy` 35 · `SUN_AU` 36 · `mqAll` 37 · `mqWorlds` 38 · `mqOn` 39 · `mqSlot` 40 · `padNow` 41 · `padNext` 41 · `mqQueue` 42 · `mqById` 43 · `mqNeed` 44 · `mqReuseOk` 45 · `shDocked` 46 · `mqFront` 47 · `mqPadsAt` 48 · `mqPadsN` 48 · `shIdle` 50 · `shSpare` 56 · `reuseFree` 58 · `reuseBuildOk` 65 · `fabOff` 67 · `setRocketFabs` 68 · `reuseComing` 70 · `mqRecall` 74 · `padNeed` 86 · `mqName` 99 · `k10` 107 · `MQ_ICON` 108 · `mqIcon` 109 · `mqDetail` 110 · `missionAdd` 120 · `missionMove` 131 · `missionDrop` 148 · `mqKey` 155 · `mqGone` 157 · `padSlots` 165 · `missionStep` 176 · `shStart` 236 · `mqRelocate` 244 · `mqAt` 256 · `stepMissions` 257 · `mqSkipped` 268 · `megaWorlds` 270 · `mqSyncMega` 278 · `mqGenSupply` 291 · `MQF` 307 · `techShare` 308 · `rocketSurplus` 310 · `shareNeed` 312 · `mqGenFreight` 328 · `mqStatus` 350 · `FAB` 373 · `FAB_NAME` 374 · `fabsOf` 375 · `fabState` 376 · `fabKinds` 378 · `padFree` 380 · `padWants` 382 · `mkCost` 385 · `mkOk` 386 · `bestMkOk` 387 · `reuseNeed` 389 · `fabMk` 396 · `fabCost` 404 · `fabWhy` 406 · `setFabKind` 411 · `fabMakeOne` 412 · `fabCancel` 413 · `stepFabs` 414 · `SH_SITS` 461 · `padTaken` 463 · `reachFrom` 465 · `fabHaulJob` 467 · `rocketBack` 479 · `stepPads` 484 · `launchRocket` 523 · `flightColony` 549 · `rkPick` 563 · `rkDown` 572 · `toggleEngine` 578 · `takeRocket` 585 · `practiceGravity` 593 · `flightMu` 594 · `gravityAt` 595 · `airAt` 601 · `rocketMass` 602 · `orbitOf` 603 · `stepFlight` 612 · `crashRocket` 651 · `endFlight` 664 · `flightStatus` 665 · `predictPath` 675 · `stationCap` 695 · `stationByN` 696 · `isMoonWorld` 698 · `stW` 699 · `myStations` 700 · `circularStation` 702 · `STATION_ORDER` 708 · `orderStation` 709 · `orderPos` 719 · `stepStationOrders` 724 · `drawStationOrders` 737 · `drawStationHint` 741 · `makeStation` 753 · `stepOrbit` 768 · `incomingStation` 776 · `stationWants` 783 · `launchSupply` 794 · `stepSupplyRuns` 805 · `unloadStation` 815 · `expandStation` 822 · `supplyPos` 830 · `shuttlesOf` 842 · `buyShuttle` 843 · `stopPos` 854 · `worldBuildings` 860 · `worldCountry` 865 · `shortages` 867 · `worldTerritories` 871 · `fillScarce` 874 · `bestDelivery` 887 · `planShuttle` 910 · `shTruck` 957 · `shuttleLoadLeft` 958 · `STORE` 964 · `shToStore` 965 · `landSpots` 976 · `spotOpen` 978 · `openSpot` 985 · `shuttleAside` 992 · `shuttlePaid` 1003 · `SETTLE` 1010 · `settleHold` 1011 · `settleLoad` 1013 · `settleWhy` 1027 · `settleShuttle` 1036 · `askSettleGoods` 1058 · `halfBox` 1070 · `askSettleCustom` 1071 · `stepShuttlesGround` 1077 · `stepShuttlesAir` 1169 · `startLeg` 1256 · `shuttlePos` 1265 · `drawShuttlesHere` 1275 · `aiSpaceTimer` 1286 · `aiSpace` 1287 · `growOutpost` 1335 · `stepSpace` 1352 · `stationPeople` 1362 · `drawAtmosphere` 1365 · `drawDome` 1374 · `drawColonyShips` 1378 · `drawExhaust` 1385 · `drawFlights` 1392 · `drawMovingRocket` 1442 · `drawOrbitHere` 1453 · `drawStations` 1463 · `stationSize` 1472 · `drawStation` 1474 · `drawPadRockets` 1530 · `NAV` 1599 · `navLeft` 1600 · `navCounting` 1601 · `navPos` 1604 · `navR` 1611 · `navName` 1612 · `navTrip` 1615 · `navList` 1624 · `navPick` 1635 · `navArrived` 1636 · `navHud` 1644 · `flightHud` 1662 · `SHUTTLE_MK` 1690 · `shMk` 1696 · `shCargo` 1697 · `shRange` 1699 · `canReachWorld` 1700 · `upgradeShuttle` 1701 · `PADINFO` 1712 · `MQD` 1712 · `padCard` 1713 · `mqBind` 1744 · `sheetModal` 1785 · `buildSheet` 1789 · `colonySheet` 1810 · `askColonyKind` 1822 · `fabCard` 1828 · `fillCard` 1856
 
 ## 23. `js/22-input-camera.js`
 
@@ -820,7 +821,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 178 · `SEEN_KEY` 179 · `updateIdx` 181 · `isTweak` 187 · `showUpdateLog` 200 · `updateNotice` 207
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 179 · `SEEN_KEY` 180 · `updateIdx` 182 · `isTweak` 188 · `showUpdateLog` 201 · `updateNotice` 208
 
 ## 45. `js/44-relay.js`
 
@@ -1228,7 +1229,19 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 `js/70-brain.js`: `BRAIN` 11 · `SHELLS` 12 · `brainOf` 16 · `shellOn` 17 · `shellsDone` 18 · `brainAwake` 19 · `brainSun` 20 · `brainMay` 21 · `brainShell` 22 · `brainStep` 26 · `brainMine` 34 · `brainGuard` 35 · `brainGarden` 36 · `brainLoom` 37 · `brainPast` 39 · `brainKeep` 40 · `brainWait` 44 · `brainReach` 45 · `brainThought` 46 · `brainWoke` 51 · `brainOpen` 52 · `drawBrain` 57 · `NNUKE` 69 · `nukeWill` 70 · `nukeSilo` 74 · `nukeAim` 75 · `nnT` 79 · `nationNukes` 80 · `nukeStruck` 96 · `drawNukeAims` 97
 
-## 72. `game.js`
+## 72. `js/71-share.js`
+
+A launch pad (or rocket factory) that is short of something: another of your pads takes the job over, or your other territories and worlds send the goods.
+
+**Sections**
+
+- line 5: Owner (2026-12-24): when the launch pad waits for a rare resource that other planets have, "figure out a way that either of the planets
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/71-share.js`: `HELP` 15 · `helpFor` 16 · `helpSame` 17 · `mqCost` 19 · `helpHas` 20 · `helpMiss` 21 · `helpBank` 23 · `helpDrop` 24 · `liveCountry2` 28 · `helpKeep` 29 · `helpSpare` 31 · `helpPad` 37 · `mqShort` 44 · `helpBest` 63 · `helpText` 68 · `helpFetch` 70 · `helpArrived` 105 · `helpLanded` 110 · `helpFromOrbit` 115 · `helpOrder` 122 · `helpMine` 123 · `helpFirst` 124 · `helpTidy` 129 · `helpRocket` 135 · `C` 135 · `helpLoad` 137 · `helpHold` 138 · `fabHelp` 140 · `helpStock` 144 · `helpJoint` 148 · `helpStuck` 153 · `m` 153
+
+## 73. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

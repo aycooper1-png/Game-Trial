@@ -101,7 +101,7 @@ function visLaunch(pad) {                                              // an ord
   if (!b || b.type !== 'pad' || !owner[pad] || !C || !visOn('spacescope')) return false;
   if (visScope()) { toast('Your Space Telescope is already up there.'); return false; }
   if (rocketState(b) !== 'ready') { toast('It needs a fuelled one-way rocket on this pad.'); return false; }
-  const miss = missingFor(VISIT.scope, C); if (miss) { toast(`${C.short} is short of ${miss}`); return false; }
+  const miss = missingFor(VISIT.scope, C); if (miss) { toast(helpStock(WORLD, C, VISIT.scope, 'The Space Telescope')); return false; }
   for (const r in VISIT.scope) C.res[r] -= VISIT.scope[r];
   b.rocket = null; vis().scope = Math.round(game.time);
   floatText(pad % W + 0.5, ((pad / W) | 0) - 1.5, 'Lift-off!', '#f2c14e'); evLog('🔭', 'The Space Telescope opened its eye above the air', pad % W, (pad / W) | 0);
@@ -112,7 +112,7 @@ function visLaunch(pad) {                                              // an ord
 function dockBuild(n) {                                                // an order
   const st = game.orbitals.find(q => q.n === n && q.nation == null && !q.dead); if (!st || st.dock || !visOn('docking')) return false;
   const C = onWorld(stW(st), () => liveCountry(st.home) || activeCountry()), miss = C && missingFor(VISIT.dock, C);
-  if (!C || miss) { toast(`${C ? C.short : 'Your territory'} is short of ${miss || 'everything'}`); return false; }
+  if (!C || miss) { toast(C ? helpStock(stW(st), C, VISIT.dock, 'The docking station') : 'It needs a territory of yours below it.'); return false; }
   for (const r in VISIT.dock) C.res[r] -= VISIT.dock[r];
   st.home = C.id; st.dock = Math.round(game.time); game.bldDirty = true;
   toast(`Station ${n} is now a docking station: rockets that leave ${WORLDS[stW(st)].name} use a quarter of the fuel.`); evLog('🛰', `Station ${n} became a harbour in orbit`);
@@ -121,7 +121,7 @@ function dockBuild(n) {                                                // an ord
 function tugBuild(n) {                                                 // an order
   const st = game.orbitals.find(q => q.n === n && q.dock); if (!st || !visOn('comet')) return false;
   if (vis().tugs >= VISIT.maxTugs) { toast(`${VISIT.maxTugs} tugs are enough for this sky.`); return false; }
-  const C = onWorld(stW(st), () => liveCountry(st.home)), miss = C && missingFor(VISIT.tug, C); if (!C || miss) { toast(`${C ? C.short : 'Its territory'} is short of ${miss || 'everything'}`); return false; }
+  const C = onWorld(stW(st), () => liveCountry(st.home)), miss = C && missingFor(VISIT.tug, C); if (!C || miss) { toast(C ? helpStock(stW(st), C, VISIT.tug, 'The tug') : 'Its territory is gone.'); return false; }
   for (const r in VISIT.tug) C.res[r] -= VISIT.tug[r];
   vis().tugs++; toast('A comet tug is ready. When a comet or an asteroid crosses the solar system, tap it and choose Catch it.'); return true;
 }
@@ -139,7 +139,7 @@ function tugSend(id, dest) {                                           // an ord
   if (!st) { toast('A comet tug flies from a docking station.'); return false; }
   if (V.tugs <= V.out.length) { toast(V.tugs ? 'All your tugs are under way.' : 'Build a comet tug first: tap your docking station.'); return false; }
   if (v.t0 + v.T - game.time < VISIT.fly + 10) { toast('Too late: it will be gone before the tug gets there.'); return false; }
-  const C = onWorld(stW(st), () => liveCountry(st.home)), miss = C && missingFor(VISIT.trip, C); if (!C || miss) { toast(`${C ? C.short : 'Its territory'} is short of ${miss || 'uranium'}`); return false; }
+  const C = onWorld(stW(st), () => liveCountry(st.home)), miss = C && missingFor(VISIT.trip, C); if (!C || miss) { toast(C ? helpStock(stW(st), C, VISIT.trip, 'The tug\'s flight') : 'Its territory is gone.'); return false; }
   if (v.k === 'comet' && !dest) return false;
   for (const r in VISIT.trip) C.res[r] -= VISIT.trip[r];
   v.tug = V.out.length + 1; V.out.push({ v: id, st: st.n, t0: game.time, dest: dest || null, ph: 0 });

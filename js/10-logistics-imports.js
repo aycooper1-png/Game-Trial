@@ -187,7 +187,7 @@ function troopsAtQuay(on) {
 function impArrive(C, site, res) {
   const b = buildingAt(site), C2 = (b && countryAt(b.i)) || C;
   if (b && !b.site && b.type === 'reactor' && res.water > 0) { res = { ...res }; coolArrive(b, res.water); delete res.water; if (boxSum(res) < 0.01) return; }   // (2026-12-17) cooling water
-  if (!b || !b.site) { if (!buyArrived(site, res, C2)) storeIn(C2, res); return; }
+  if (!b || !b.site) { if (!helpArrived(site, res, C2) && !buyArrived(site, res, C2)) storeIn(C2, res); return; }
   const S = b.site;
   S.imported = S.imported || {};
   for (const r in res) {

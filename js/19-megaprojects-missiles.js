@@ -122,14 +122,15 @@ function stepMega(k, dt) {
 }
 // a mission's load goes up from pad b: on the pad's one-way rocket, or on reusable rocket sh (which comes back).
 // 'go' when it flew, 'gone' when the project no longer needs it, else why it waits.
-function megaLaunch(k, b, sh) {
+function megaLaunch(k, b, sh, m = null) {
   const M = megaOf(k), K = MEGA[k];
   if (!M || M.stage !== 'building' || M.paused) return 'gone';
   if (M.runs >= K.runs) return 'gone';
   if (M.run && M.run.leg === 'out') return `load ${M.runs + 1} is still on its way up`;
-  const C = countryAt(b.i), ch = megaChunk(k), miss = C ? missingFor(ch, C) : 'a territory';
+  const C = countryAt(b.i), ch = megaChunk(k), miss = C ? helpMiss(m || {}, C, ch) : 'a territory';
   if (miss) return `short of ${miss}`;
   if (sh && (sh.fuel < CFG.shuttle.tank * 0.9 || boxSum(sh.cargo || {}) > 0.5)) return `the reusable rocket is fuelling (${Math.floor(sh.fuel / CFG.shuttle.tank * 100)}%)`;
+  if (m) helpBank(m, C);
   for (const r in ch) C.res[r] -= ch[r];
   if (M.run) megaShuttleBack(M);                   // (the last load's rocket, on its way back, lands at once)
   if (sh) { sh.plan = []; sh.want = {}; sh.claimed = 0; sh.wclaim = 0; sh.state = 'mega'; sh.mega = k; sh.fuel = 0; sh.mission = null; }

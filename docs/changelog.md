@@ -4,6 +4,10 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 2.0.1 (2026-12-24): worlds help each other's launch pads
+- A launch pad or rocket factory short of something: another world does the job, or the goods are flown over by themselves. The pad says what is on its way.
+- Fixed: rockets that left without goods still on the trucks; idle rockets on other worlds that nobody towed to a waiting pad.
+
 ## 2.0 (2026-12-24): other suns, wars at sea and in orbit, twelve visitors
 - New on the ground: geothermal plants, grow-light farms, seismographs, supply lines for troops.
 - At sea and in the air: warships, submarines, fighters, carriers.

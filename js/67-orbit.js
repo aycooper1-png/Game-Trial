@@ -25,7 +25,7 @@ function orbBuild(n, k) {                            // an order (MP_ORDERS)
   const st = game.orbitals.find(q => q.n === n && q.dock && q.nation == null); if (!st || !visOn('orbitalwar') || !ORB[k]) return false;
   const O = orb(), w = stW(st); let F = orbAt(w, 0)[0]; if (F && F.cr + F.la >= ORB.max) { toast(`${ORB.max} ships are as many as this station can look after.`); return false; }
   if (orbShut(w)) { toast('An enemy fleet lies in this orbit.'); return false; }
-  const C = onWorld(w, () => liveCountry(st.home)), miss = C && missingFor(ORB[k], C); if (!C || miss) { toast(`${C ? C.short : 'Its territory'} is short of ${miss || 'everything'}`); return false; }
+  const C = onWorld(w, () => liveCountry(st.home)), miss = C && missingFor(ORB[k], C); if (!C || miss) { toast(C ? helpStock(w, C, ORB[k], k === 'cr' ? 'The cruiser' : 'The lander') : 'Its territory is gone.'); return false; }
   for (const r in ORB[k]) C.res[r] -= ORB[k][r]; if (!F) { F = { id: ++O.seq, s: 0, w, cr: 0, la: 0 }; O.F.push(F); } F[k]++; return true;
 }
 const orbTime = (a, b) => (WORLDS[a].star || WORLDS[b].star ? Math.max(ORB.cross[0], starLeg(a, b)) : clamp(120 + worldGap(a, b) * 1.6, ...ORB.cross)) / (visOn('pulsar') ? 1.25 : 1);
