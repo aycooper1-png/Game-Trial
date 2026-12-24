@@ -469,7 +469,7 @@ choose from). **☰ → 👽 Visitors** lists them, their gifts and what the Obs
 **Nuclear weapons in other hands.** Every real nation can now learn them, like you. A king who is losing, hates you or was struck himself may fuel a missile: you get a minute's warning to break the silo, make peace or trust your air defence. Never on Peaceful.
 
 ## The test lab (v96)
-**https://aycooper1-png.github.io/Game-Trial/lab.html** lists 26 labs: war, walls and forts, porters and roads, boats,
+**https://aycooper1-png.github.io/Game-Trial/lab.html** lists 25 labs: war, walls and forts, porters and roads, boats,
 trains and planes, rockets and space, diplomacy, surrender and vassals, trade, research, exploring, expanding, climate and
 disasters, computing and the C.A.I.S., settlements through the ages, alien encounters, raider camps and early events,
 resources and industry. Each opens a small ready-made world where only that part of the game works (everything else is

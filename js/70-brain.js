@@ -10,7 +10,7 @@
 // =====================================================================================================
 const BRAIN = { cost: { silicon: 2000, chips: 1500, iron: 1000 }, loads: 5, every: 40, back: 180, again: 1200, keep: 20 };
 const SHELLS = {
-  hand: ['The Hand', 'Every mine, farm and factory on every world works a quarter faster.', '✋'], shield: ['The Shield', 'Every wall, fort and warship is a fifth stronger, and your garrisons are never surprised.', '🛡'],
+  hand: ['The Hand', 'Every mine, farm and factory on every world works a quarter faster.', '✋'], shield: ['The Shield', 'Every wall, fort and warship is a fifth stronger, and your garrisons lose fewer.', '🛡'],
   garden: ['The Garden', 'Terraforming goes twice as fast, and harsh worlds lose their penalties.', '🌿'], loom: ['The Loom', 'Buildings, rockets and megaprojects go up twice as fast.', '🧵'],
 };
 const brainOf = () => (game.more && game.more.brain) || null;
