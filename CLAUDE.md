@@ -448,7 +448,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   your attacks march too. **Warlords** have a name, face, personality and memory; bands grow tent → war camp → stronghold. Pay, hire (against a nation), or take them in as soldiers or settlers.
   Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; they get **rarer with every age but never quite stop** (1.87.2, owner), and a stronghold stays until destroyed; never on Peaceful.
   **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): a rough draft on `future.html#raiders`, not built; wait for the owner's go-ahead.
-- **Technologies to build next:** `docs/tech-notes.md` (the owner's notes, word for word) and `techs/round2.js`; all answered. **Release only as version 2.0, together with the opened galaxy**: build on a branch, never on `main`. Waiting for the owner's review of the galaxy's rules.
+- **Technologies to build next:** `docs/tech-notes.md` (the owner's notes, word for word) and `techs/round2.js`; all answered. **Release only as version 2.0, together with the opened galaxy**: build on a branch, never on `main`. The galaxy's rules and the harsh worlds (`harsh.html`) are settled; the work is on branch `v2`.
 - New events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
   brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new
@@ -527,8 +527,8 @@ is a reminder, not a replacement: before changing a system, read its sections in
 
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,
-  bombers and interplanetary missiles; **3 nukes for play style, 1 for the aliens**; price *AI's*. The nations will get
-  nukes and hydrogen bombs "eventually" (owner): not built, questions waiting.
+  bombers and interplanetary missiles; **3 nukes for play style, 1 for the aliens**; price *AI's*. The real nations
+  (never the grey ones) can eventually unlock nukes like the player (owner, 2026-12-24): part of 2.0, not built yet.
 
 **Worlds, galaxy, climate** (decisions: "The galaxy", "Climate…", v66, v67, v73, v79)
 - 1.60: before a telescope you can't zoom out past your own world (owner).
@@ -718,4 +718,4 @@ and build on it. So update them **carefully and accurately, as you go**, not onl
   file and section where the next AI will look for them.
 - **Mention in your report to the owner** that you updated the notes, and anything important you changed in them.
 
-[Arrival previews](previews/README.md) are separate from playable encounters. No game version change.
+[Arrival films](previews/README.md) are separate from playable encounters (videos since 2026-12-24, made by `tools/films`). No game version change.

@@ -103,7 +103,7 @@ function start() {
   const preview = params.get('cutscene');
   const showPreview = titleWanted() && !freshNow && !params.has('on') &&
     ['velshari','kraal','aliens','galaxy'].includes(preview);
-  const filmPreview = typeof arrivalFilm === 'function' && !!CUT_SCENES[preview] && !MP.role && !LAB && !params.has('shared');
+  const filmPreview = typeof filmReel === 'function' && !!CUT_SCENES[preview] && !MP.role && !LAB && !params.has('shared');
   if (filmPreview) cutPreview(titleStart);
   else if (showPreview) cutStart(preview, { done: titleStart });
   else if (titleWanted() && !freshNow) titleStart();   // the title screen (2026-12-16), and from it the opening for a new world

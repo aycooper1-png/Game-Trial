@@ -12,12 +12,8 @@ answers"). Left, to build next, with no question open:
 - **City zones and walls (F4)** (smoother fronts, F5, were built in 1.83): the design and the balance tests the owner
   asked for come first (with a test bot, F11); show the owner before building.
 
-## The nations and nuclear weapons (asked 2026-12-15, after 1.68)
-The owner wants the nations to get nukes and hydrogen bombs "eventually", "the same as any regular player" (decisions:
-"The hydrogen bomb", item 4). Asked before building: (1) which nations and difficulties (only Hard and Murder? the dumb
-nations never? Peaceful never?); (2) at whom (only a nation at war with them; you, each other, both?); (3) how often (a
-limit, a reload, only when losing badly?); (4) any warning first (a threat by courier, a notice that a nation has the
-bomb?); (5) whether nukes should also sour every nation's opinion of whoever uses them (today only the victim is angered).
+## The nations and nuclear weapons
+**Answered 2026-12-24:** every real nation, never the grey ones, can eventually unlock them, the same as the player; part of 2.0 (decisions, "Four answers before 2.0"). The finer rules (at whom, how often, warnings) are the AI's to propose and mark.
 
 ## The next big projects (asked 2026-12-01)
 
@@ -60,6 +56,6 @@ The galaxy preview's About panel also lists questions; the owner answered them o
 
 ## Aliens (asked 2026-12-23, after the refinement)
 
-- **The Gravity Vault:** can one be captured? The owner called it tentative.
+- *(Both this and the next: not in 2.0, owner 2026-12-24.)* **The Gravity Vault:** can one be captured? The owner called it tentative.
 - **Fungal medicine** (the Spore house with three brews): the owner wants to look at it.
 - **Which encounter to build first?** *Suggestion: Stoneborn, next in the owner's order (2026-12-23), together with the limit of three a game.*
