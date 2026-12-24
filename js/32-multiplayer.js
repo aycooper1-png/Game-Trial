@@ -407,7 +407,7 @@ function mpSlim(sv) {
   const w1 = (w, k) => w && { countries: w.countries, sb: B(w.buildings, k) };
   return { slim: 1, ...w1(sv, 0), worlds: (sv.worlds || []).map((w, k) => w1(w, k)), nations: sv.nations, research: sv.research, raiders: sv.raiders, raidX: sv.raidX, protect: sv.protect, tribs: sv.tribs,
     hidden: sv.hidden, known: sv.known, aiPair:sv.aiPair, gmode: sv.gmode, debug: sv.debug, time: sv.time, peakPop: sv.peakPop, sendPct: sv.sendPct, troopPct: sv.troopPct,
-    dip: sv.dip, treaties: sv.treaties, standing: sv.standing, alliances: sv.alliances, live: sv.live, aliens: sv.aliens,
+    dip: sv.dip, treaties: sv.treaties, standing: sv.standing, alliances: sv.alliances, live: sv.live, aliens: sv.aliens, visits: sv.visits, orb: sv.orb, vis: sv.vis, navy: sv.navy, brain: sv.more && sv.more.brain,   // (2.0: the last five)
     clim: sv.clim && { t0: sv.clim.t0, dis: sv.clim.dis, fx: sv.clim.fx, comet: sv.clim.comet } };
 }
 // the host has just sent the whole game (on joining, coming back, or a full update): the slim ones follow from here
@@ -846,6 +846,10 @@ function mpApplyRest(sv, live, was, camWas, first) {
   }
   if (sv.aliens !== undefined) { const key = sv.aliens ? JSON.stringify(sv.aliens.kr && sv.aliens.kr.maps || null) : ''; if (key !== MP.alKey) { MP.alKey = key; const was2 = WORLD; useWorld(0); alLoadObj(sv.aliens); useWorld(was2); } else game.aliens = sv.aliens; }   // the aliens (co-op: the host's)
   if (sv.clim !== undefined) { const w2 = WORLD; useWorld(0); climRemote(sv.clim); useWorld(w2); }   // the climate (co-op: the host's)
+  if (MP.role === 'guest' && !mpRival()) {         // 2.0: visitors, war in orbit, comets, fleets, the Brain (co-op: the host's); what you are pointing at stays
+    const keep = [navSel, orbAim, visPick, visitAim]; visitLoad(sv.visits); orbLoad(sv.orb); visLoad(sv.vis); navLoad(sv.navy); [navSel, orbAim, visPick, visitAim] = keep; if (navSel != null && typeof navSel !== 'number' && !game.fleets.some(F => F.id === navSel.id)) navSel = null;
+    const br = sv.slim ? sv.brain : sv.more && sv.more.brain; if (br) moreG().brain = br;
+  }
   if (was && worldGenerated(was)) useWorld(was);
   if (!first) Object.assign(cam, camWas);
   else if (sv.mpCam) { cam.x = sv.mpCam[0]; cam.y = sv.mpCam[1]; }
