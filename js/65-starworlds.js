@@ -78,7 +78,7 @@ function starJoin(d) {
 // ---------- worlds that never turn: noon on the left, midnight on the right, a strip of evening between ----------
 const starStrip = x => { const u = (x + 0.5 - DISK.cx) / DISK.R; return Math.abs(u) <= STAR.strip ? 0 : u < 0 ? -(-u - STAR.strip) / (1 - STAR.strip) : (u - STAR.strip) / (1 - STAR.strip); };   // -1 the full heat ... 0 the strip ... 1 the deepest cold
 function starStripColor(i, b) {
-  const u = starStrip(i % W), D = detail[i], n = (D - 0.5) * 0.22 + (elev[i] - seaLevel) * 0.35; if (b === MOUNTAIN || b === ICE) return null; const v = clamp(u + (u ? n : 0), -1, 1);
+  const u = starStrip(i % W), D = detail[i], n = (D - 0.5) * 0.22 + (elev[i] - (seaLevel + mtnLevel) / 2) * 0.35; if (b === MOUNTAIN || b === ICE) return null; const v = clamp(u + (u ? n : 0), -1, 1);
   if (b === OCEAN) return v < -0.3 ? mix([255, 150, 40], [206, 56, 18], D) : v > 0.18 ? mix([206, 226, 242], [160, 192, 222], D) : null;
   if (b === GRASS) return null;
   if (v < 0) return v > -0.4 ? mix([176, 146, 104], [226, 176, 104], -v / 0.4) : v > -0.75 ? mix([200, 132, 84], [120, 76, 62], (-v - 0.4) / 0.35) : mix([92, 62, 56], [58, 42, 44], D);
@@ -175,7 +175,7 @@ function starShape(P) {
   const M = P.map, h = P.h, r = mulberry32((SEED * 53 + P.id * 977) >>> 0);
   if (M.life) for (let i = 0; i < N; i++) if (biome[i] === GRASS && depositOf[i] < 0 && detail[i] > 0.63 && r() < 0.012) addDeposit('forest', growBlob(i % W, (i / W) | 0, 10 + ((r() * 24) | 0), j => biome[j] === GRASS && depositOf[j] < 0));
   if (h.sort === 'ice' || M.lava || M.deep) for (let i = 0; i < N; i++) if (biome[i] === POLAR) biome[i] = DESERT;
-  if (h.locked) for (let i = 0; i < N; i++) { const u = starStrip(i % W) + (elev[i] - seaLevel) * 0.5 + (detail[i] - 0.5) * 0.12; if (biome[i] === DESERT && Math.abs(u) < 0.13 && detail[i] > 0.34) biome[i] = GRASS; else if (biome[i] === GRASS && Math.abs(u) > 0.2) biome[i] = DESERT; else if (biome[i] === POLAR) biome[i] = DESERT; }
+  if (h.locked) for (let i = 0; i < N; i++) { const u = starStrip(i % W) + (elev[i] - (seaLevel + mtnLevel) / 2) * 0.5 + (detail[i] - 0.5) * 0.12; if (biome[i] === DESERT && Math.abs(u) < 0.13 && detail[i] > 0.34) biome[i] = GRASS; else if (biome[i] === GRASS && Math.abs(u) > 0.2) biome[i] = DESERT; else if (biome[i] === POLAR) biome[i] = DESERT; }
   for (const t in M.x) {                              // more of what this kind of world is rich in
     if (M.x[t] <= 1 || !P.deps.includes(t)) continue; const have = deposits.filter(d => d.type === t).length, want = Math.round(have * (M.x[t] - 1)) + 4;
     for (let k = 0, made = 0; k < want * 60 && made < want; k++) { const i = (r() * N) | 0; if ((biome[i] !== DESERT && biome[i] !== MOUNTAIN) || depositOf[i] >= 0 || Math.hypot(i % W - DISK.cx, ((i / W) | 0) - DISK.cy) > DISK_R0) continue; if (h.locked && (t === 'cobalt' || t === 'uranium') && starStrip(i % W) > -0.1) continue; const n = deposits.length; addDeposit(t, growBlob(i % W, (i / W) | 0, 8 + ((r() * 9) | 0), j => (biome[j] === DESERT || biome[j] === MOUNTAIN) && depositOf[j] < 0)); if (deposits.length > n) made++; }
@@ -221,7 +221,7 @@ function starStep(dt) {                              // with the home world, eac
     starIdle[w] = busy ? 0 : (starIdle[w] || 0) + T; awake++;
   }
   if (awake > STAR.awake && !MP.role) { const w = WORLDS.filter(P => P.star && worldData[P.id] && (starIdle[P.id] || 0) > STAR.sleepAfter).sort((a, b) => starIdle[b.id] - starIdle[a.id])[0]; if (w) sleepWorld(w.id); }
-  starFlares(T); starNations(T);
+  starFlares(T); starNations(T); lookStep();
 }
 // ---------- the flares of small red stars ----------
 function starFlares(dt) {
@@ -280,7 +280,7 @@ function starCardHtml(b) {
   else if (under) t += `<br><span class="gok">Your starship arrives in ${Math.max(1, Math.ceil((under.T - under.t) / 60))} min.</span>`;
   else if (no) t += `<br><span class="gno">${no}</span>`;
   else { const r = starRoute(b.star); t += `<br><button class="gbtn go" data-far="settle">Settle it · ${COLONY.people} people, ${Math.max(1, Math.round(starTime(r.ly) / 60))} min</button>`; }
-  return t + '</div>';
+  return t + lookCardHtml(b) + '</div>';
 }
 function starCardBind(el, b) {
   const k = starKeyOf(b);
@@ -288,6 +288,7 @@ function starCardBind(el, b) {
 }
 // on the galaxy map: your worlds, the nations' stars, starships under way (js/26 calls it with its own helpers)
 function starDraw(z, starXY, stars) {
+  if (!CUT.on) lookDraw(z, starXY, stars);         // sails, pulsars, signals (js/66)
   if (CUT.on || !game.far && !game.colonyShips.some(s => s.star)) return;
   const at = id => toScreen(...starXY(stars[id])), ring = (id, col, r) => { const [x, y] = at(id); if (x < -20 || y < -20 || x > cw + 20 || y > ch + 20) return; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke(); };
   for (const P of WORLDS) if (P.star && starSettled(P.id)) ring(P.star.st, '#7fe0a0', 8);

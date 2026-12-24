@@ -161,6 +161,11 @@ const CFG = {
                desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
     seismo:  { cat: 'Resources', name: 'Seismograph', tech: 'seismo', cost: { stone: 40, iron: 20 }, use: 3,
                desc: 'Listens 40 tiles around. Finds hidden veins of ore, feels an earthquake a full minute ahead, and halves the damage in its circle. Uses 3 MW.' },
+    // 2.0: looking further (js/66)
+    laserarray: { cat: 'Space', name: 'Laser array', tech: 'lightsail', cost: { stone: 120, iron: 80, silicon: 20 }, use: 3,
+               desc: 'Sends light sails to the stars: a fan of mirrors no heavier than a coin, pushed by light. Each star they reach is known from then on. Uses 3 MW.' },
+    arraystation: { cat: 'Space', name: 'Array station', tech: 'interferometer', cost: { stone: 120, iron: 100, chips: 30 }, use: 15,
+               desc: 'On another world only. Together with your telescope at home it sees as one eye as wide as the way between them: the maps of worlds within 5,000 light years. Uses 15 MW.' },
     // the granary (2026-12-02): the first answer to winter
     granary: { cat: 'Housing', name: 'Granary', tech: null, cost: { wood: 30, stone: 20 }, store: 150,
                desc: 'Stores 150 more wheat in its territory, for the winter (and for droughts and floods). Any number.' },
@@ -294,6 +299,9 @@ const CFG = {
     { id: 'pulsar',      name: 'Pulsar Navigation', era: 8, uses: ['chips', 'silicon'], tags: ['trans'], req: ['reusable', 'radio'] },   // 2.0
     { id: 'docking',     name: 'Docking Stations',  era: 8, uses: ['iron', 'chips'], tags: ['trans'], req: ['reusable'] },   // 2.0
     { id: 'comet',       name: 'Comet Tugs',        era: 8, uses: ['uranium', 'iron'], tags: ['econ'], req: ['docking', 'fission', 'spacescope'] },   // 2.0
+    { id: 'lightsail',   name: 'Light Sails',       era: 8, uses: ['silicon', 'iron'], tags: ['econ'], req: ['spacescope', 'reusable'] },   // 2.0
+    { id: 'interferometer', name: 'Interferometer', era: 8, uses: ['silicon', 'chips'], tags: ['econ'], req: ['spacescope', 'domes'] },   // 2.0
+    { id: 'deepobs',     name: 'Deep-Space Observatory', era: 9, uses: ['silicon', 'chips'], tags: ['econ'], req: ['interferometer', 'mccs'] },   // 2.0
     { id: 'domes',       name: 'Bubble Habitats',   era: 7, uses: ['stone', 'iron'], tags: ['econ'],  req: ['spaceflight'] },
     { id: 'iceharvest',  name: 'Ice Harvesting',    era: 7, uses: ['iron', 'stone'], tags: ['econ'],  req: ['spaceflight'] },   // v97 (owner: "use your discretion for creating the tech")
     { id: 'waterloop',   name: 'Closed-loop Water Recycling', era: 7, uses: ['iron', 'chips'], tags: ['econ'], req: ['domes'] },   // v97: the yellow design, now built
@@ -328,6 +336,9 @@ const CFG = {
     growlight:    { note: 'Grow-light farms: wheat anywhere, in any season' },
     seismo:       { note: 'Seismographs you can build: they find hidden ore, and feel earthquakes a full minute ahead' },
     logistics:    { note: 'Supply lines: your armies in the field lose 10% fewer troops, and any army cut off from home, yours or an enemy\'s, slowly weakens. Nothing to build: only keep the way behind them open' },
+    lightsail:    { note: 'A laser array sends tiny sails to the nearest stars, a minute for every 1,000 light years: each one they pass is known, whatever your telescope can see' },
+    interferometer: { note: 'An Array station on another world looks at a star within 5,000 light years: you see the maps of its worlds, and mark where to land' },
+    deepobs:      { note: 'Mirrors sent far out from your launch pads: you hear who else is out there, long before they come' },
     spacescope:   { note: 'A telescope above the air: launch it from a launch pad. It shows everything that moves in the solar system, and rocks on course for you five minutes ahead' },
     pulsar:       { note: 'Four pulsars tell every rocket exactly where it is: flights between your worlds are a quarter faster, and a line shows the way into orbit' },
     docking:      { note: 'Make a space station a docking station: rockets leaving that world use a quarter of the fuel' },
@@ -632,6 +643,8 @@ const BLD_SHORT = {
   reactor: "45 MW from a pinch of uranium. Please don't lick the glowing bits.",
   geoplant: 'Free heat from below. Ice or volcanoes only. The planet pays the bill.',
   growfarm: 'Wheat under purple lamps, any time, any place. 4 MW.',
+  laserarray: 'Pushes mirrors to the stars with light. 3 MW.',
+  arraystation: 'Half of a telescope as wide as the solar system. Not at home. 15 MW.',
   seismo: 'Listens to the ground. The ground has a lot to say, mostly about ore. 3 MW.',
   solar: '1.5 MW from sunshine, free, forever. Takes up its tile.',
   pad: 'Fuels rockets from its own tank and sends them up. Rockets come from the rocket factory.',

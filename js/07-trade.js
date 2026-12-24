@@ -930,6 +930,7 @@ function showBuildingCard(b) {
     lines.push(`Reusable rockets land here: trucks take the cargo away, then tow the rocket to a launch pad to load and fuel.${n ? ` <b>${n} on the way.</b>` : ''}`);
     for (const sh of here) lines.push(sh.note ? `<span class="a">A rocket waits here: ${sh.note.toLowerCase()}.</span>` : sh.state === 'tow' ? 'A rocket is being towed to the launch pad.' : 'A rocket has just landed.');
   }
+  lookBtns(b, C, lines, btns);                     // 2.0 (js/66)
   skyCard(b, lines);                               // 2.0 (js/63)
   navCard(b, C, lines, btns);                      // 2.0 (js/62)
   groundCard(b, C, lines);                         // 2.0 (js/60)

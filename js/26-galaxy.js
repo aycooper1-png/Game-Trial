@@ -159,12 +159,12 @@ const GAL = (() => {
   const lvl = () => CUT.on ? 5 : scopeLevel();
   // can you see this star? and its planets: 0 not at all, 1 what can be measured from here, 2 everything
   function seeStar(st, L = lvl()) {
-    if (st.sol || L >= 3) return true;
+    if (st.sol || L >= 3 || farKnown(st.id)) return true;
     if (L === 2) return !!st.vis2;
     return L === 1 && st.dRank < SCOPE_SEE.near;
   }
   function seePlanets(st, L = lvl()) {
-    if (st.sol || L >= 5) return 2;
+    if (st.sol || L >= 5 || farKnown(st.id)) return 2;   // (2.0: a sail has been there: js/66)
     const f = st.dRank / nOthers;
     if (L === 4) return f < SCOPE_SEE.half ? 2 : 1;
     if (L === 3) return f < SCOPE_SEE.half ? (f < SCOPE_SEE.closeFull ? 2 : 1) : 0;
@@ -741,18 +741,19 @@ const GAL = (() => {
     h += `<tr><td>Where</td><td>${st.cls === 'SMBH' ? 'The centre' : st.region === 'bulge' ? 'The crowded bulge at the centre' : st.region === 'arm' ? 'A spiral arm' : 'Between the arms'}</td></tr></table>`;
     const real = { M: 'Most stars are red dwarfs; TRAPPIST-1 has seven planets packed this close.', NS: 'The first planets ever found circle a pulsar: PSR B1257+12 (1992).', WD: 'Planets have been found circling white dwarfs, such as WD 1856+534 b.', RG: 'This is what the Sun will become in about 5 billion years.', O: 'The brightest and shortest-lived stars.', BH: 'Black holes like Cygnus X-1 are left when giant stars collapse.', SMBH: 'Sagittarius A*, photographed in 2022, sits at the centre of our own galaxy.' }[st.cls];
     if (real) h += `<div class="greal">Real: ${real}</div>`;
+    h += lookStarHtml(st);                         // 2.0 (js/66)
     if (!seePlanets(st) && st.cls !== 'SMBH') h += '<p class="gnote">Its planets can\'t be made out yet: a better telescope will show them.</p>';
     else if (S.bodies.length) {
       h += `<h3>${S.bodies.length} world${S.bodies.length > 1 ? 's' : ''}${S.belts.length ? ' · ' + S.belts.length + ' asteroid belt' + (S.belts.length > 1 ? 's' : '') : ''}</h3>`;
       for (const b of S.bodies) { h += row(b, ''); for (const m of b.moons) h += row(m, '↳ '); }
     } else if (st.cls !== 'SMBH') h += '<p class="gnote">No planets.</p>';
-    open(h);
+    open(h); lookStarBind(cardEl, st);
   }
   function showBody(b) {
     if (infoOf(b) < 2) return showFar(b);
     sel = b; rows = {};
     const T = TYPES[b.type], st = b.star, two = st.bin && st.bin.close && !b.parent;
-    let h = `<h2>${esc(b.name)}</h2><div class="gsub">${two ? 'Two-sun ' + T.n.toLowerCase() : T.n}${b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped ? ' · super-Earth' : ''}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.name)}</div>`;
+    let h = `<h2>${esc(starName(b))}</h2><div class="gsub">${two ? 'Two-sun ' + T.n.toLowerCase() : T.n}${b.kind === 'rocky' && b.mass > 2 && !b.hycean && !b.stripped ? ' · super-Earth' : ''}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.name)}</div>`;
     const chips = [];
     if (b.kind === 'rocky') {
       chips.push([tempWord(b.T), b.T > 330 || b.T < 220 ? 'bad' : '']);
@@ -788,7 +789,7 @@ const GAL = (() => {
   function showFar(b) {
     sel = b; rows = {};
     const st = b.star;
-    let h = `<h2>${esc(b.name)}</h2><div class="gsub">${kindName(b)}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.name)}</div>`;
+    let h = `<h2>${esc(starName(b))}</h2><div class="gsub">${kindName(b)}${b.parent ? ' · moon of ' + esc(b.parent.name) : b.rogueWorld ? '' : ' · ' + esc(st.name)}</div>`;
     h += '<p class="gnote">Seen from afar: only what can be measured from here.</p><table>';
     if (b.parent) h += `<tr><td>Orbit</td><td>round ${esc(b.parent.name)} · a month of ${yearT(b.P)}</td></tr>`;
     else if (!b.rogueWorld) h += `<tr><td>Orbit</td><td>${fmtN(b.a, 2)} AU from its star</td></tr><tr><td>Year</td><td>${yearT(b.P)}</td></tr>`;

@@ -102,6 +102,8 @@ function canBuild(i, type) {
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
   if (type === 'melter' && biome[i] !== POLAR) return 'Ice melters go on the polar ice (the Moon has it at its poles too)';
   const gw = groundWhy(i, type) || starWhy(i, type); if (gw) return gw;   // 2.0: heat from below only where there is any
+  if (type === 'arraystation' && !WORLD) return 'It belongs on another world: your telescope at home is the other half';
+  if (type === 'laserarray' && laserOf()) return 'One laser array is enough';
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';
   if (CFG.buildings[type].scope && WORLD) return 'Telescopes are built on your home world';
   if (type === 'telescope' && onWorld(0, () => byTypes(...SCOPES).some(q => owner[q.i]))) return 'Only one telescope: tap it to upgrade it';
