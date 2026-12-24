@@ -28,7 +28,10 @@ const DESIGN_BRANCH_OF = { fusion: 'econ', geothermal: 'econ', growlight: 'econ'
   adapted: 'live' };
 // A designed technology that is the same thing as one of the game's: shown as the game's node (green), with the
 // design's proposed additions in its card.
-const DESIGN_IS_GAME = { bubbles: 'domes', water: 'waterloop' };   // (v97: Closed-loop Water Recycling is built)
+const DESIGN_IS_GAME = { bubbles: 'domes', water: 'waterloop',
+  subice: 'subglacial', ceramics: 'heatshell', xeno: 'xenobio', flare: 'flareshelter', pressure: 'pressurehab' };   // (2.0: built under these names)
+// Merged away or dropped (owner, 2026-12-24, harsh.html): melt drills are part of Subglacial Habitats, heat pipes of Heat-proof Shells, and worlds that never turn have a strip to live on.
+const DESIGN_GONE = ['meltdrill', 'heatpipe', 'terminator'];   // (v97: Closed-loop Water Recycling is built)
 // The earliest era of each design tier (a technology also comes at least one era after everything it needs).
 const TIER_ERA = { 1: 7, 2: 8, 3: 9, 4: 10 };
 // Alien technologies need contact, which needs a starship.
@@ -259,4 +262,4 @@ const ABILITY_TREES = [
     ] },
 ];
 
-if (typeof module !== 'undefined') module.exports = { ERAS, BRANCHES, DESIGN_BRANCH, DESIGN_BRANCH_OF, DESIGN_IS_GAME, TIER_ERA, ALIEN_ERA, IDEAS, ALIEN_STAGES, ALIEN_TREES, ABILITY_TREES };
+if (typeof module !== 'undefined') module.exports = { ERAS, BRANCHES, DESIGN_BRANCH, DESIGN_BRANCH_OF, DESIGN_IS_GAME, DESIGN_GONE, TIER_ERA, ALIEN_ERA, IDEAS, ALIEN_STAGES, ALIEN_TREES, ABILITY_TREES };

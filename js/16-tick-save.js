@@ -203,7 +203,7 @@ function tick(dt, global = true) {
     } else if (c.cap > 0 && c.people < c.cap && (c.prod.wheat >= eat || c.res.wheat > 0)) {
       // nobody goes hungry while there's wheat in store, even if the fields feed fewer than eat
       c.hungry = false;
-      c.growth = CFG.growthRate * c.people * (1 - c.people / c.cap) + CFG.growthBase;
+      c.growth = (CFG.growthRate * c.people * (1 - c.people / c.cap) + CFG.growthBase) * (WORLD > 2 && WORLDS[WORLD].star && game.research.done.has('adapted') ? 1.5 : 1);   // (2.0: adapted colonists)
       if (c.prod.wheat >= eat) c.growth = Math.min(c.growth, (c.foodCap - c.people) * 0.5 + 0.05);   // no faster than the food allows
       c.growth *= realmGrowK(c);                    // (1.65) golden ages and harvest festivals
       c.people = Math.min(c.cap, c.people + Math.max(0, c.growth) * dt);

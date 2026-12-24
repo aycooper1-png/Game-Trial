@@ -96,7 +96,7 @@ function starLock(i, w = WORLD) {
 }
 // how much dearer building is here (0.35 = +35%): the world's own price, and on a world that never turns the distance from the evening
 function starDear(i = -1, w = WORLD) {
-  const P = WORLDS[w]; if (!P || !P.star || shellOn('garden')) return 0;
+  const P = WORLDS[w]; if (!P || !P.star || shellOn('garden') || game.research.done.has('adapted')) return 0;
   if (P.h.locked) { if (i < 0) return 0; const u = starStrip(i % W); return u < 0 ? -u * STAR.light : u * STAR.dark; }
   return P.h.soft && !game.research.done.has(P.h.soft) ? 0 : P.h.k;
 }
@@ -336,8 +336,9 @@ function starSaveOf(w) {
 function starLoadOf(w, sw) { const { zz, ...sv } = sw; worldData[w] = undefined; delete worldData[w]; asleep[w] = { sv, t: game.time, C: zz || [] }; }
 // how long a freighter takes between two worlds of which one is another star's
 function starLeg(a, b) { const S = w => (WORLDS[w].star ? GAL.stars[WORLDS[w].star.st] : GAL.stars[0]), p = S(a), q = S(b); return p === q ? 40 : starTime(Math.hypot(p.x - q.x, p.y - q.y)) / pulsarK(); }
+const WORLD_PIC = { ice: 'ice', titan: 'ice', lava: 'lava', scorch: 'lava', volcanic: 'lava', poison: 'air', co2: 'oxy', carbon: 'oxy', heavy: 'heavy', radiation: 'mag', ocean: 'sea', seas: 'sea', deep: 'deep', living: 'life', giant: 'giant', venus: 'giant', twilight: 'twilight' };
 function starLanded(w, name) {
   const P = WORLDS[w], h = P.h, first = !far().first; far().first = 1;
   evLog('🌌', `The first people stepped out on ${P.name}`, null, null, w);
-  notify(`🌌 ${first ? 'Under another star' : 'A new world'}: ${P.name}`, `<b>${SORT_NAME[h.sort]}.</b> ${SORT_GOOD[h.sort]} ${name && !name.joined ? `The colony of ${name} is down. ` : 'Your settlers are down. '}${h.k ? `Building costs ${Math.round(h.k * 100)}% more here.` : ''}`, [{ label: 'Go there', cls: 'go', act: () => viewWorld(w) }], null, () => viewWorld(w));
+  const pic = WORLD_PIC[h.sort]; notify(`🌌 ${first ? 'Under another star' : 'A new world'}: ${P.name}`, `${pic ? `<div class="vs-pic small" style="background-image:url(visits/worlds/${pic}.jpg)"></div>` : ''}<b>${SORT_NAME[h.sort]}.</b> ${SORT_GOOD[h.sort]} ${name && !name.joined ? `The colony of ${name} is down. ` : 'Your settlers are down. '}${h.k ? `Building costs ${Math.round(h.k * 100)}% more here.` : ''}`, [{ label: 'Go there', cls: 'go', act: () => viewWorld(w) }], null, () => viewWorld(w));
 }

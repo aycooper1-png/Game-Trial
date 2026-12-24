@@ -37,6 +37,8 @@ const { TECHS, SECS, TIER, GDESC } = await page.evaluate(() => ({ TECHS, SECS, T
 const { ROUND2, SKY_RULES, GO_TXT } = createRequire(import.meta.url)(path.join(OUT, 'round2.js'));
 for (const [id, r] of Object.entries(ROUND2)) { const t = TECHS.find(x => x.id === id) || HUMAN[id]; if (t) Object.assign(t, r); else TECHS.push({ id, ...r }); }
 
+for (let k = TECHS.length - 1; k >= 0; k--) if (createRequire(import.meta.url)(path.join(OUT, 'tree.js')).DESIGN_GONE.includes(TECHS[k].id)) TECHS.splice(k, 1);   // (2.0) merged into others
+
 // 1. the pictures
 let n = 0;
 for (const t of TECHS) t.changes = t.changes || (INFLUENCE[t.id] ? [INFLUENCE[t.id]] : null);
@@ -102,7 +104,7 @@ const GAME = await page.evaluate(() => {
   for (const [kind, F] of Object.entries(C.fleet)) for (const t of F.tiers || []) veh.push({ kind, name: t.name, tech: t.tech, cargo: t.cargo });
   const BR = (0, eval)('TECH_BRANCH');            // the branch of each game technology lives in the game (js/33-tech-tree.js)
   return { techs: C.techs.map(t => ({ id: t.id, name: t.name, era: t.era, req: t.req || [], costMult: t.costMult || 1, br: BR[t.id] })),
-    fx: C.techFx, blds, units: C.units.map(u => ({ name: u.name, tech: u.tech })), veh };
+    gifts: Object.keys((0, eval)('V_TECH')), fx: C.techFx, blds, units: C.units.map(u => ({ name: u.name, tech: u.tech })), veh };
 });
 
 // names → ids, so the designs' "Needs" text becomes lines in the tree
@@ -131,9 +133,10 @@ const BRN = Object.fromEntries(TR.BRANCHES);
 for (const t of GAME.techs) N.set(t.id, { id: t.id, name: t.name, st: 'green', br: t.br || 'econ', era: t.era, req: t.req, game: t });
 for (const t of TECHS) {
   if (TR.DESIGN_IS_GAME[t.id]) { N.get(TR.DESIGN_IS_GAME[t.id]).design = t; continue; }
+  if (N.has(t.id)) { N.get(t.id).design = t; continue; }   // (2.0) built since: green, the design stays in its card
   const alien = t.src === 'alien';
   const req = alien ? [] : reqOf(t.needs);
-  N.set(t.id, { id: t.id, name: t.name, st: t.have ? 'green' : 'yellow', br: alien ? 'alien' : (TR.DESIGN_BRANCH_OF[t.id] || TR.DESIGN_BRANCH[t.sec]),
+  N.set(t.id, { id: t.id, name: t.name, st: t.have || GAME.gifts.includes(t.id) ? 'green' : 'yellow', br: alien ? 'alien' : (TR.DESIGN_BRANCH_OF[t.id] || TR.DESIGN_BRANCH[t.sec]),
     era: alien ? TR.ALIEN_ERA[t.tier] : (t.have ? 0 : TR.TIER_ERA[t.tier]), req, design: t, loose: alien, race: t.race });
 }
 for (const t of TR.IDEAS) { const h = HUMAN[t.id]; if (N.has(t.id)) { N.get(t.id).design = h; continue; }   // (built since: the game's own, green, keeps the design in its card)
@@ -157,7 +160,7 @@ const refine = t => { const f = REFINED[t.id]; return f ? { ...t, ...f, game: un
 const refHtml = n => n.ig ? `<p class="ig"><b>In the game (proposal)</b></p><ul>${n.ig.map(g => `<li>${esc(g)}</li>`).join('')}</ul>${n.trade ? `<div class="trade"><b>${n.abil ? 'Its limit, and how to counter it' : 'Limit'}:</b> ${esc(n.trade)}</div>` : ''}${n.get ? `<div class="real"><b>For you:</b> ${esc(n.get)}</div>` : ''}` : '';
 const refTxt = n => n.ig ? n.ig.map(g => `  - ${g}\n`).join('') + (n.trade ? `  - Limit: ${n.trade}\n` : '') + (n.get ? `  - For you: ${n.get}\n` : '') : '';
 const AT = TR.ALIEN_TREES.map(T => ({ ...T, nodes: T.techs.map(t => {
-  if (t.human) { const d = TECHS.find(x => x.id === t.human); return { id: t.human, name: d.name, st: 'yellow', stg: t.st, req: t.req, design: d, human: true }; }
+  if (t.human) { const d = TECHS.find(x => x.id === t.human); return { id: t.human, name: d.name, st: GAME.gifts.includes(t.human) ? 'green' : 'yellow', stg: t.st, req: t.req, design: d, human: true }; }
   return { ...refine(t), stg: t.st, alienOnly: true, pics: picsOf(t.id) };
 }) }));
 const GR = [];                      // one tab per alien: { race, name, icon, monster, tech, abil }
@@ -198,7 +201,7 @@ const info = (n, where) => {
   const reqs = n.req.length ? `<p class="rq"><b>Needs:</b> ${n.req.map(link).join(', ')}</p>` : (n.loose ? `<p class="rq"><b>Needs:</b> meeting the ${esc(n.race)} (it stands apart from the human tree; see <a href="#tree-${ALIEN_NODE[n.id].T.race}" class="tt">their tree</a>)</p>` : '');
   const ld = nx && nx.length ? `<p class="rq"><b>Leads to:</b> ${nx.map(m => link(m.id)).join(', ')}</p>` : '';
   let body = '';
-  if (n.game) body = gameBody(n.game) + (n.design ? `<p class="ig"><b>Proposed additions</b></p>${designBody(n.design)}` : '');
+  if (n.game) body = gameBody(n.game) + (n.design ? `<p class="ig"><b>${n.design.go ? 'The design it was built from (the game keeps it simpler)' : 'Proposed additions'}</b></p>${designBody(n.design)}` : '');
   else if (n.design) body = designBody(n.design);
   else if (n.idea) body = `<dl><dt>Does</dt><dd>${esc(n.idea.does)}</dd><dt>From</dt><dd>the brainstorm, <a href="future.html">${esc(n.idea.from)}</a></dd></dl>`;
   else body = picsHtml(n.pics) + `<dl><dt>Does</dt><dd>${esc(n.does)}</dd>${n.abil ? `<dt>Growth</dt><dd>Gained at the ${esc(stage)} stage; how strong it is depends on that one's own age. ${esc(where.abil.growth)}</dd>` : ''}<dt>From</dt><dd>the <a href="aliens.html">alien designs</a></dd></dl>${refHtml(n)}`;

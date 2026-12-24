@@ -5,7 +5,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | # | File | Lines | What it holds |
 |---|---|---|---|
 | 1 | `fflate.min.js` | 2 |  |
-| 2 | `js/01-config.js` | 692 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
+| 2 | `js/01-config.js` | 694 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 3 | `js/02-helpers-sprites.js` | 1811 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 514 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 377 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
@@ -43,11 +43,11 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 37 | `js/36-protectorates-diplomacy.js` | 697 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 40 | `js/39-labs.js` | 385 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `js/39-labs.js` | 403 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 219 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 220 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 425 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -69,7 +69,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 63 | `js/62-navy.js` | 489 | 2.0: warships and submarines: guard your sea routes, close an enemy's port, cover a landing. |
 | 64 | `js/63-sky.js` | 152 | 2.0: fighters that hold the sky round every airport, and carriers that take that sky to sea. |
 | 65 | `js/64-visitors.js` | 325 | 2.0: comets and asteroids that really fly by, the Space Telescope, docking stations, comet tugs, pulsar navigation. |
-| 66 | `js/65-starworlds.js` | 344 | 2.0: the opened galaxy: worlds of other stars as places to settle, starships, harsh worlds and their technologies, planets that sleep. |
+| 66 | `js/65-starworlds.js` | 345 | 2.0: the opened galaxy: worlds of other stars as places to settle, starships, harsh worlds and their technologies, planets that sleep. |
 | 67 | `js/66-farlook.js` | 110 | 2.0: light sails, the Interferometer (maps of worlds nobody has visited), the Deep-Space Observatory. |
 | 68 | `js/67-orbit.js` | 188 | 2.0: war between worlds: cruisers and landers, the battle for an orbit, holding it, landing from it. |
 | 69 | `js/68-visits.js` | 283 | 2.0: the twelve visitors: when each comes, what it does, what you can do, and what it teaches you. |
@@ -97,11 +97,11 @@ Stand-ins for older phones, then CFG: every tuning number (buildings, techs, uni
 
 - line 5: older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them)
 - line 36: CONFIG — all tuning numbers live here
-- line 602: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
+- line 604: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/01-config.js`: `CFG` 38 · `STORE_LVL` 608 · `STORE_BLD` 609 · `STORE_WORD` 622 · `BLD_SHORT` 633 · `SELL` 691
+`js/01-config.js`: `CFG` 38 · `STORE_LVL` 610 · `STORE_BLD` 611 · `STORE_WORD` 624 · `BLD_SHORT` 635 · `SELL` 693
 
 ## 3. `js/02-helpers-sprites.js`
 
@@ -761,14 +761,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 182: the ready-made world
-- line 290: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 310: the lab bar
-- line 348: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 198: the ready-made world
+- line 308: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 328: the lab bar
+- line 366: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 174 · `LAB` 175 · `labSpeed` 176 · `labBuildOK` 177 · `labCmdOK` 178 · `labUiOK` 179 · `labNo` 180 · `labTech` 183 · `labGrow` 189 · `labSettle` 197 · `labPlace` 199 · `labTroops` 215 · `labCars` 216 · `labNear` 217 · `labNearWar` 219 · `labMeet` 227 · `labMoods` 228 · `g_op` 229 · `labForts` 231 · `labSecond` 239 · `labTriumph` 267 · `labDisaster` 275 · `labEvent` 281 · `labNextAge` 282 · `labStart` 291 · `labBar` 311 · `labMarks` 336 · `LABLOG` 349 · `labLog` 350 · `labClock` 351 · `labReport` 359 · `labBugDialog` 367 · `labBugSend` 374
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 190 · `LAB` 191 · `labSpeed` 192 · `labBuildOK` 193 · `labCmdOK` 194 · `labUiOK` 195 · `labNo` 196 · `labTech` 199 · `labGrow` 205 · `labSettle` 213 · `labPlace` 215 · `labFleet` 232 · `labTroops` 233 · `labCars` 234 · `labNear` 235 · `labNearWar` 237 · `labMeet` 245 · `labMoods` 246 · `g_op` 247 · `labForts` 249 · `labSecond` 257 · `labTriumph` 285 · `labDisaster` 293 · `labEvent` 299 · `labNextAge` 300 · `labStart` 309 · `labBar` 329 · `labMarks` 354 · `LABLOG` 367 · `labLog` 368 · `labClock` 369 · `labReport` 377 · `labBugDialog` 385 · `labBugSend` 392
 
 ## 41. `js/40-water.js`
 
@@ -820,7 +820,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 177 · `SEEN_KEY` 178 · `updateIdx` 180 · `isTweak` 186 · `showUpdateLog` 199 · `updateNotice` 206
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 178 · `SEEN_KEY` 179 · `updateIdx` 181 · `isTweak` 187 · `showUpdateLog` 200 · `updateNotice` 207
 
 ## 45. `js/44-relay.js`
 
@@ -1153,7 +1153,7 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/65-starworlds.js`: `STAR` 11 · `far` 19 · `HARSH` 21 · `harshOf` 29 · `SORT_NAME` 47 · `SORT_GOOD` 48 · `SORT_MAP` 50 · `starBody` 62 · `starKeyOf` 63 · `starWorldOf` 64 · `starName` 65 · `starJoin` 67 · `starStrip` 80 · `starStripColor` 81 · `starLock` 89 · `starDear` 98 · `starCost` 103 · `starWhy` 104 · `starShips` 114 · `starTime` 115 · `starJump` 116 · `starRoute` 118 · `starSettled` 128 · `starNo` 130 · `starPads` 141 · `starSettle` 142 · `starSite` 158 · `starShape` 174 · `asleep` 189 · `starIdle` 190 · `sleepWorld` 191 · `wakeWorld` 196 · `sleepForecast` 204 · `sleepSum` 213 · `starT` 214 · `starStep` 215 · `starFlares` 228 · `starFlareOn` 238 · `starWork` 240 · `starHeat` 249 · `starWater` 251 · `starWet` 252 · `starFuel` 254 · `starVets` 256 · `starNations` 259 · `LY1` 272 · `starCardHtml` 274 · `starCardBind` 286 · `starDraw` 291 · `STAR_DOME` 304 · `drawStarWorld` 305 · `farSave` 324 · `farLoad` 325 · `sleepC` 330 · `starSaveOf` 331 · `starLoadOf` 336 · `starLeg` 338 · `starLanded` 339
+`js/65-starworlds.js`: `STAR` 11 · `far` 19 · `HARSH` 21 · `harshOf` 29 · `SORT_NAME` 47 · `SORT_GOOD` 48 · `SORT_MAP` 50 · `starBody` 62 · `starKeyOf` 63 · `starWorldOf` 64 · `starName` 65 · `starJoin` 67 · `starStrip` 80 · `starStripColor` 81 · `starLock` 89 · `starDear` 98 · `starCost` 103 · `starWhy` 104 · `starShips` 114 · `starTime` 115 · `starJump` 116 · `starRoute` 118 · `starSettled` 128 · `starNo` 130 · `starPads` 141 · `starSettle` 142 · `starSite` 158 · `starShape` 174 · `asleep` 189 · `starIdle` 190 · `sleepWorld` 191 · `wakeWorld` 196 · `sleepForecast` 204 · `sleepSum` 213 · `starT` 214 · `starStep` 215 · `starFlares` 228 · `starFlareOn` 238 · `starWork` 240 · `starHeat` 249 · `starWater` 251 · `starWet` 252 · `starFuel` 254 · `starVets` 256 · `starNations` 259 · `LY1` 272 · `starCardHtml` 274 · `starCardBind` 286 · `starDraw` 291 · `STAR_DOME` 304 · `drawStarWorld` 305 · `farSave` 324 · `farLoad` 325 · `sleepC` 330 · `starSaveOf` 331 · `starLoadOf` 336 · `starLeg` 338 · `WORLD_PIC` 339 · `starLanded` 340
 
 ## 67. `js/66-farlook.js`
 
