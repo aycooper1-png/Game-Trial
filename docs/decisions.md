@@ -143,6 +143,14 @@ creative mode for the multiplayer host (by 1.75) · 2,000 haulers for the Kraal 
   button; for a demand, you offer to pay less) and both humans in Rivals. (Computer nations trading with each other
   happens out of sight, so there's no counter step there.)
 
+## The owner's notes on the technologies (2026-12-24, design pages only so far)
+Word for word in `docs/tech-notes.md`. The six questions of the day before: "your assumptions are correct" (so: the suggestions stand). Then a long list of notes: refine with them, sort, hold some off, and put every other technology named there into the game **after one more pass on its logic and art**, adding as little complication as possible.
+- Done: refined designs in `techs/round2.js`, 34 new or redrawn pictures in `techs/art13.js`, labels on `techs.html`: 17 go in, 25 come with their visitor, 8 on hold (fusion, deep-core mining, xenoarchaeology, wormholes, space elevator, sunshades, ring habitat, stellar engine). Not mentioned by the owner: no label, wait.
+- A technology against one visitor is hidden until that visitor has appeared (owner). Quiet mining is now the Stoneborn's gift; the seismograph is a human technology of its own.
+- *AI's choices:* all numbers; supply lines that need no building; one kind of warship that modernises by itself; the five steps of a war between worlds; the Matrioshka Brain's four shells and "only a thought" (undo 3 minutes); "Going Dark"; how often comets and asteroids come (`SKY_RULES`); new uses for alien technology that would have been useless when it came (sky-towns at home, floatship fuel, the Choir's gift on your own Sun and others).
+- The leviathan pictures use the owner's approved Ambush portrait (`aliens/pics/lev_them.jpg`). It must be one of the most frightening things in the game (owner).
+- **Waiting:** nine questions on `techs.html#questions`. Nothing is built until they are answered.
+
 ## The tech tree's open ideas, designed in full (2026-12-23, design pages only)
 The owner: "expand upon and refine everything that has not yet been implemented but is currently in the tech tree. Flush the ideas out, create a design and explain how they will influence the game". **Nothing of it is in the game.**
 - The 25 human technologies that were only ideas (red) are now designed (yellow): `techs/human.js`, pictures `techs/art12.js` (a scene and an in-game view each).

@@ -78,7 +78,7 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   or vassals. Concealing is not offered against the other human player (their map mirrors your land live, so it can't be
   hidden). "Offer surrender to all" sends the same terms to each nation (each would get the goods listed); a vassal state
   can't be offered to several. Every number (answers, counters, the nations' choices, discovery) is a first guess.
-- **The tech tree's designs (2026-12-23):** every unbuilt human technology is designed; none may be built until the owner chooses. Six questions wait on `techs.html#questions`.
+- **The tech tree's designs (2026-12-23):** every unbuilt human technology is designed; the owner's notes of 2026-12-24 (`docs/tech-notes.md`) say which go in. Nine questions wait on `techs.html#questions`; build nothing before they are answered. The Hydrogen Bomb has no picture on the tech page (`g_hbomb`).
 - **Raiders (1.87):** balanced in computer-played games of up to an hour only; never tried by two people together (in co-op the host's game runs them, the second player's orders are sent like others) or on a real iPhone.
   **Raiders through the ages** (draft D: pirates, outlaws, smugglers and hackers, space pirates) is a rough draft on `future.html#raiders`: build nothing until the owner says so, then one age at a time.
 - **Early building is slow** now that porters carry only 10 and nothing carries more than it holds. The owner chose

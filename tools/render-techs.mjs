@@ -33,10 +33,14 @@ await page.goto(BASE + '/techs/draw.html?only=none&x=' + Date.now());
 const { HUMAN, INFLUENCE, SIZE } = createRequire(import.meta.url)(path.join(OUT, 'human.js'));   // (2026-12-23) the human ideas designed in full, and how each design changes the game
 const { TECHS, SECS, TIER, GDESC } = await page.evaluate(() => ({ TECHS, SECS, TIER, GDESC: GPIC_DESC }));
 
+// (2026-12-24) round 2, after the owner's notes: replaces parts of the designs, and says what goes into the game
+const { ROUND2, SKY_RULES, GO_TXT } = createRequire(import.meta.url)(path.join(OUT, 'round2.js'));
+for (const [id, r] of Object.entries(ROUND2)) { const t = TECHS.find(x => x.id === id) || HUMAN[id]; if (t) Object.assign(t, r); else TECHS.push({ id, ...r }); }
+
 // 1. the pictures
 let n = 0;
 for (const t of TECHS) t.changes = t.changes || (INFLUENCE[t.id] ? [INFLUENCE[t.id]] : null);
-for (const t of [...TECHS, ...Object.values(HUMAN)]) for (const [p] of t.pics) {
+for (const t of [...TECHS, ...Object.values(HUMAN), { pics: [SKY_RULES.pic] }]) for (const [p] of t.pics) {
   const b64 = await page.evaluate(async (p) => {
     const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(TPIC[p]());
     await im.decode();
@@ -135,6 +139,7 @@ for (const t of TECHS) {
 for (const t of TR.IDEAS) { const h = HUMAN[t.id]; if (N.has(t.id)) { N.get(t.id).design = h; continue; }   // (built since: the game's own, green, keeps the design in its card)
   N.set(t.id, h ? { id: t.id, name: t.name, st: 'yellow', br: t.br, era: t.era, req: t.req, design: h } : { id: t.id, name: t.name, st: 'red', br: t.br, era: t.era, req: t.req, idea: t }); }
 for (const n of N.values()) for (const r of n.req) if (!N.has(r)) throw new Error(n.id + ' needs unknown ' + r);
+for (const m of N.values()) if (m.design && m.design.go && m.design.name && !m.game) m.name = m.design.name;
 // a designed or brainstormed technology comes after everything it needs (in-game ones keep their own era)
 const eraOf = (n, seen = new Set()) => {
   if (n.st === 'green' && n.game) return n.era;
@@ -171,7 +176,7 @@ const link = id => { const n = N.get(id) || (ALIEN_NODE[id] && ALIEN_NODE[id].n)
 const picsHtml = pics => pics && pics.length ? `<div class="pics">${pics.map(([p, c, d]) => `<figure><img src="techs/pics/${p}.jpg" alt="${esc(d)}" loading="lazy" width="900" height="600"><figcaption><b>${esc(c)}.</b> <span class="desc">${esc(d)}</span></figcaption></figure>`).join('')}</div>` : '';
 const designBody = t => `
     ${picsHtml(t.pics)}
-    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}${t.size ? `<dt>To build</dt><dd>${esc(SIZE[t.size])}</dd>` : ''}</dl>
+    <dl>${t.for ? `<dt>For</dt><dd>${esc(t.for)}</dd>` : ''}<dt>Does</dt><dd>${esc(t.does)}</dd>${t.needs ? `<dt>Needs</dt><dd>${esc(t.needs)}</dd>` : ''}${t.how ? `<dt>How</dt><dd>${esc(t.how)}</dd>` : ''}${t.rcost ? `<dt>Research</dt><dd>${esc(t.rcost)}</dd>` : ''}${t.build ? `<dt>Costs</dt><dd>${esc(t.build)}</dd>` : ''}${t.with ? `<dt>Comes with</dt><dd>${esc(t.with)}: it stays hidden, and can't be researched, until they have appeared in your game.</dd>` : ''}${t.worth ? `<dt>Worth</dt><dd><b>${esc(t.worth)}</b></dd>` : ''}${t.size ? `<dt>To build</dt><dd>${esc(SIZE[t.size])}</dd>` : ''}</dl>
     <p class="ig"><b>In the game (proposal)</b></p><ul>${t.game.map(g => `<li>${esc(g)}</li>`).join('')}</ul>
     ${t.changes ? `<p class="ig"><b>How it changes your game</b></p>${t.changes.length > 1 ? `<ul>${t.changes.map(g => `<li>${esc(g)}</li>`).join('')}</ul>` : `<p class="chg">${esc(t.changes[0])}</p>`}` : ''}
     ${t.trade ? `<div class="trade"><b>Trade-off:</b> ${esc(t.trade)}</div>` : ''}
@@ -188,7 +193,8 @@ const info = (n, where) => {
   const nx = where ? null : leads(n.id);
   const stage = where ? (n.abil ? where.abil.stages : TR.ALIEN_STAGES)[n.stg] : '';
   const tags = `<span class="tag st-${n.st}">${ST[n.st]}</span>` + (where ? `<span class="tag alien">${esc(where.name)} · ${esc(stage)}</span>` + (n.abil ? '<span class="tag abil">Ability</span>' : n.human ? '<span class="tag player">Humans can get it</span>' : '<span class="tag">Theirs alone</span>')
-    : `<span class="tag">${TR.ERAS[n.era]} era</span><span class="tag">${esc(BRN[n.br])}</span>` + (n.race ? `<span class="tag alien">From the ${esc(n.race)}</span>` : ''));
+    : `<span class="tag">${TR.ERAS[n.era]} era</span><span class="tag">${esc(BRN[n.br])}</span>` + (n.race ? `<span class="tag alien">From the ${esc(n.race)}</span>` : ''))
+    + (goOf(n) ? `<span class="tag" style="color:${GO_TXT[goOf(n)][1]};border-color:${GO_TXT[goOf(n)][1]}">${GO_TXT[goOf(n)][0]}</span>` : '');
   const reqs = n.req.length ? `<p class="rq"><b>Needs:</b> ${n.req.map(link).join(', ')}</p>` : (n.loose ? `<p class="rq"><b>Needs:</b> meeting the ${esc(n.race)} (it stands apart from the human tree; see <a href="#tree-${ALIEN_NODE[n.id].T.race}" class="tt">their tree</a>)</p>` : '');
   const ld = nx && nx.length ? `<p class="rq"><b>Leads to:</b> ${nx.map(m => link(m.id)).join(', ')}</p>` : '';
   let body = '';
@@ -202,9 +208,10 @@ const info = (n, where) => {
 // one tree: sections (eras or stages) × branches (columns), nodes in each cell; the lines are drawn by the page's script
 // a circle with the technology's picture and its name underneath (v88: the same look as the game's own tech tree)
 const BR_ICON = { soc: '⚖', econ: '⚙', trans: '🛞', mil: '⚔', sci: '🔬', space: '🚀', live: '🫧', alien: '👽' };
+const goOf = n => !n.game && n.design && n.design.go;
 const picOf = n => n.game ? `g_${n.id}` : n.design && n.design.pics && n.design.pics[0] ? n.design.pics[0][0] : n.pics && n.pics[0] ? n.pics[0][0] : null;
 const nodeHtml = (n, loose) => { const pic = picOf(n);
-  return `<a class="node ${n.st}${loose || n.human ? ' loose' : ''}${n.abil ? ' abil' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}"><span class="c">${pic ? `<img src="techs/pics/${pic}.jpg" alt="" loading="lazy">` : `<b>${n.abil ? '✦' : BR_ICON[n.br] || '·'}</b>`}</span><span class="nm">${esc(n.name)}</span></a>`; };
+  return `<a class="node ${n.st}${loose || n.human ? ' loose' : ''}${n.abil ? ' abil' : ''}" href="#t-${n.id}" data-id="${n.id}" data-req="${loose ? '' : n.req.join(' ')}"><span class="c">${pic ? `<img src="techs/pics/${pic}.jpg" alt="" loading="lazy">` : `<b>${n.abil ? '✦' : BR_ICON[n.br] || '·'}</b>`}</span>${goOf(n) ? `<i class="go">${GO_TXT[goOf(n)][0].split(' ')[0]}</i>` : ''}<span class="nm">${esc(n.name)}</span></a>`; };
 const orderCell = list => { const out = [], ids = new Set(list.map(n => n.id)); const visit = n => { if (out.includes(n)) return; for (const r of n.req) { const m = list.find(x => x.id === r); if (m) visit(m); } out.push(n); }; list.forEach(visit); return out; };
 const humanTree = () => {
   const eras = TR.ERAS.map((name, e) => ({ name, e })).filter(x => [...N.values()].some(n => n.era === x.e));
@@ -343,6 +350,7 @@ const html = `<!DOCTYPE html>
   .ig { margin: 10px 0 0; font-size: 13.5px; color: var(--gold); }
   .info ul { margin: 2px 0 0; padding-left: 18px; font-size: 13.5px; }
   .info li { margin: 2px 0; }
+  .node { position: relative; } .node .go { position: absolute; top: -4px; right: 12px; font-style: normal; font-size: 13px; }
   .info .chg { font-size: 13.5px; margin: 2px 0 0; }
   #plans h3 { margin: 18px 0 4px; } #plans li { margin: 5px 0; } #plans table { display: block; overflow-x: auto; }
   .real { margin-top: 8px; font-size: 13px; background: #12261b; border: 1px solid #234a32; border-radius: 8px; padding: 6px 9px; color: #bfe8cc; }
@@ -372,7 +380,7 @@ const html = `<!DOCTYPE html>
   Lines show what each one needs first. Each alien people has its own tree, and some have an ability tree (✦) that grows with them; the monsters have only abilities (the buttons below); the alien technologies humans
   can get also stand on the human tree, apart from the lines (dashed edge).</p>
   <div class="legend"><span><i style="background:#7ee0a0"></i>In the game</span><span><i style="background:#f5d76e"></i>Designed and refined, not in the game yet</span><span><i style="background:#b8443a"></i>Brainstormed, not refined yet</span></div>
-  <p class="toc"><a href="#tree">The tree</a> <a href="#plans">How it fits together</a> <a href="#how">How they work</a> <a href="#balance">Balance</a> <a href="#worlds">Worlds</a> <a href="#water">Water</a> <a href="#galaxy">Aliens in the galaxy</a> <a href="#questions">Questions</a></p>
+  <p class="toc"><a href="#tree">The tree</a> <a href="#plans">How it fits together</a> <a href="#sky">Comets</a> <a href="#how">How they work</a> <a href="#balance">Balance</a> <a href="#worlds">Worlds</a> <a href="#water">Water</a> <a href="#galaxy">Aliens in the galaxy</a> <a href="#questions">Questions</a></p>
 </header>
 <main>
 <section id="tree">
@@ -381,6 +389,7 @@ const html = `<!DOCTYPE html>
 <select id="tt-jump"><option value="">Jump to…</option>${TR.BRANCHES.filter(([b]) => [...N.values()].some(n => n.br === b)).map(([b, t]) => `<option value="${b}">${esc(t)}</option>`).join('')}</select>
 <button data-show="green">● In game</button><button data-show="yellow">● Designed</button><button data-show="red">● Ideas</button>
 <button class="zm" data-zoom="-1" aria-label="Zoom out">−</button><button class="zm" data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="0">Fit</button></div>
+<p class="lead" style="font-size:13px;margin:0 0 6px">✅ goes into the game · 👽 comes with its visitor · ⏸ on hold · no mark: not decided yet</p>
 <div class="wrap">
 ${humanTree()}
 ${GR.map(alienTree).join('\n')}
@@ -390,6 +399,8 @@ ${GR.map(alienTree).join('\n')}
 </section>
 
 <section id="plans">${plans}</section>
+
+<section id="sky"><h2>Comets and asteroids: how often</h2><p>${esc(SKY_RULES.now)}</p>${picsHtml([SKY_RULES.pic])}<ul>${SKY_RULES.rules.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul></section>
 
 <section id="how">
 <h2>How the new technologies work</h2>
@@ -541,6 +552,7 @@ for (const g of GR) {
   if (g.abil) { md += `Abilities (stages: ${g.abil.stages.join(', ')}; ${g.abil.growth}):\n`; for (const n of g.abil.nodes) md += `- ${n.name} [ABILITY, ${SM[n.st]}] (${g.abil.stages[n.stg]})${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}: ${n.does}\n${refTxt(n)}${picTxt(n.pics)}`; }
 }
 md += `\n## How it would all fit together\n\n${strip(plans).replace(/^How it would all fit together\s*/, '')}\n\n## Balance\n\n${strip(balance)}\n\n`;
+md += `\n## Comets and asteroids: how often\n\n${SKY_RULES.now}\n\n${SKY_RULES.rules.map(r => '- ' + r.join(' ')).join('\n')}\n${picTxt([SKY_RULES.pic])}\n`;
 md += `\n## Every technology in full\n`;
 for (const n of [...N.values()].sort((a, b) => a.era - b.era)) {
   md += `\n### ${n.name} [${SM[n.st]}]\n${TR.ERAS[n.era]} era · ${BRN[n.br]}${n.race ? ' · from the ' + n.race : ''}${n.req.length ? ' · needs ' + n.req.map(nm).join(', ') : ''}\n\n`;
@@ -554,6 +566,8 @@ for (const n of [...N.values()].sort((a, b) => a.era - b.era)) {
   const t = n.design;
   if (t) {
     if (n.game) md += `\nProposed additions:\n`;
+    if (t.go) md += `Decision: ${GO_TXT[t.go][0]}${t.with ? ` (${t.with}; hidden until they have appeared)` : ''}\n\n`;
+    if (t.worth) md += `Worth: ${t.worth}\n\n`;
     if (t.for) md += `For: ${t.for}\n\n`;
     md += `Does: ${t.does}\n\n`;
     if (t.needs) md += `Needs: ${t.needs}\n\n`;

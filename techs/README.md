@@ -86,7 +86,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Geothermal heating [DESIGNED] (Economy and industry) · needs Bubble Habitats, Electricity
 - Grow-light farms [DESIGNED] (Economy and industry) · needs Electricity, Mechanized Farming
 - Interplanetary Missiles [IN GAME] (Military) · needs Nuclear Weapons, Reusable Rockets
-- Seismographs and quiet mining [DESIGNED] (Military) · needs Electronics
+- Seismograph [DESIGNED] (Military) · needs Seismology
 - Chitin armour [DESIGNED] (Military) · needs Electronics
 - Quantum Computation [IN GAME] (Science and computing) · needs Mass Central Computation
 - Space Telescope [DESIGNED] (Science and computing) · needs Reusable Rockets, Computing
@@ -105,7 +105,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Fusion power [DESIGNED] (Economy and industry) · needs Nuclear Fission, Quantum Computation
 - Deep-core mining [DESIGNED] (Economy and industry) · needs Heat-proof ceramics, Powered exoskeletons
 - Sterile ground and spore filters [DESIGNED] (Military) · needs Atmospheric scrubbers
-- Heat masking and decoys [DESIGNED] (Military) · needs Orbital docking station
+- Going Dark (heat masking and decoys) [DESIGNED] (Military) · needs Orbital docking station
 - Orbital Warships [DESIGNED] (Military) · needs Orbital docking station, Interplanetary Missiles
 - Artificial Intelligence [IN GAME] (Science and computing) · needs Quantum Computation
 - Interferometer Array [DESIGNED] (Science and computing) · needs Space Telescope, Quantum Computation
@@ -141,10 +141,11 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Contact crystals [DESIGNED] (From the aliens) · from the Vel'Shari, not connected to the human tree
 - Blued steel [DESIGNED] (From the aliens) · from the Skaari, not connected to the human tree
 - Tide-locks [DESIGNED] (From the aliens) · from the Thalassi, not connected to the human tree
+- Quiet mining [DESIGNED] (From the aliens) · from the Stoneborn, not connected to the human tree
 
 ### Era 12 · Galactic
 - Transcendence [DESIGNED] (Society and government) · needs Mind upload, Adapted colonists
-- Matrioshka Brain [DESIGNED] (Science and computing) · needs Dyson Swarm, Mind upload
+- Matrioshka Brain [DESIGNED] (Science and computing) · needs Dyson Swarm, Artificial Intelligence
 - Ring Habitat [DESIGNED] (Space and the stars) · needs Space elevator, Dyson Swarm
 - Stellar Engine [DESIGNED] (Space and the stars) · needs Statites and sunshades, Dyson Swarm
 - Terminator cities [DESIGNED] (Living on other worlds) · needs Railways, Flare shelters
@@ -286,6 +287,7 @@ Technology:
   - Picture: Stoneborn pins hold a fault still, deep in the crust (https://aycooper1-png.github.io/Game-Trial/techs/pics/st_tectonic_at.jpg): A cut-away of the ground: layers of brown and red rock, split by a glowing orange fault line down the middle; glowing blue pins are driven into the rock beside the fault. Two Stoneborn stand on the surface above.
   - Picture: In the game: a fault held quiet (https://aycooper1-png.github.io/Game-Trial/techs/pics/st_tectonic_game.jpg): Top-down rocky tiles: a glowing orange crack runs diagonally across the map with small blue pillars standing along it; a town nearby. Label: "Fault held quiet · no earthquakes near your towns". Badge: In the game · zoomed in.
 - Mass drivers [DESIGNED] (Rise) · needs Pressure-grown Diamond · humans can get it (pictures under "Every technology in full")
+- Quiet mining [DESIGNED] (undefined) · humans can get it (pictures under "Every technology in full")
 - The Long Throw [DESIGNED] (Height) · needs Mass drivers, Tectonic Engineering: They throw themselves into space from a rail in the deep, aimed so that the pull of planets and stars bends the path to where they want to go.
   - A rail 40 km long, run straight up through the crust, throws one stone capsule with 12 Stoneborn asleep inside. No engine, no fuel, no way back.
   - The throw must be aimed: the path bends round moons, planets and stars, each swing drawn on the map as a dotted line. The launch waits until the worlds line up (a window every 8 to 15 minutes).
@@ -831,7 +833,7 @@ Abilities (stages: Spore, Film, Planet-bloom; A patch grows from a few spores to
 
 ## How it would all fit together
 
-Written 2026-12-23, when every idea left on the tree was worked out in full. All of it is a proposal; nothing here is in the game yet.
+Written 2026-12-23, when every idea left on the tree was worked out in full. All of it is a proposal; nothing here is in the game yet. Several were changed on 2026-12-24 after the owner's notes: the cards are right where this page differs.
 
   What the tree is missing today. The Society and government branch has no technology in the game at all. War is fought on land
   and with bombers and missiles; there are no warships. And after the last megaproject there is little left to strive for. The new designs fill those three gaps first.
@@ -941,6 +943,21 @@ Caged black hole (Arbiters only) | 5,000 MW | a final gift, one in a game | if i
   7. Changes made for balance on 2026-12-01: Fusion 150 → 120 MW; rail-lances +40% → +25%; atom-by-atom assembly −30% cost and ×2 speed → −20% and ×1.5, and only where an assembler stands; a mind 10 people → 5 people, at most 100; a caged black hole "a whole Dyson swarm" → 500 MW; geothermal at home only on volcanic or mountain ground; exoskeleton troops' +15% only for troops trained on heavy worlds; every soft penalty brought to the same standard.
 
   8. The owner's notes of 2026-12-23: a caged black hole 500 → 5,000 MW, and only as a last gift; magsails carry 40,000; blued steel gives 5 to 10% and doesn't add to itself; the Archive's seven gifts replace research and each has a limit; solar panels share in the Choir's gifts.
+
+
+## Comets and asteroids: how often
+
+In the game today a comet is only a line in the news (and 10% more research for 4 minutes), a meteor is a disaster you may be warned of but never see coming across space, and asteroid belts are a word on a star's card. Nothing really flies.
+
+- One list for the whole solar system. Every 60 seconds of play the game asks once: does something new come? The answer follows from the map's own number, so two players in one game see the same sky.
+- Asteroids: about one every 8 minutes (chance 1 in 8 each time), never more than three at once. Seven in ten are small, one in four middling, one in twenty large. Each crosses in 5 minutes.
+- Nine in ten miss. The path is known from the start. One in ten is aimed at a world: that is where meteor strikes now come from, tuned so that there are no more of them than today. Worlds with thin or no air are hit about twice as often.
+- Comets: about one every 30 minutes (after the first 20 minutes), only one at a time. It takes 8 minutes to swing round the Sun; its tail grows, points away from the Sun, and is seen in your night sky. While it is there: research +10%, as now.
+- The great comet: one in ten. Seen by day. Kings take it as a sign: for 5 minutes, no nation starts a war.
+- Limits: nothing large in the first 30 minutes; nothing large ever aimed at your home town; on Peaceful, none is aimed at anyone.
+- Without a telescope, you see a light in the sky and no more. With one, a warning. With the Space Telescope, the whole path, 5 minutes ahead. With a comet tug, you can go and get it.
+- At other stars, the same rules, with more asteroids where a star has belts.
+  - Picture: In the game: a busy sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/sky_rules.jpg): The solar map as the game draws it: the Sun, dotted orbits and small planets. A comet with a long blue-white tail pointing away from the Sun swings past on a dashed curve; two small rocks cross on thin lines, one of them red and leading to the Moon. A tug flies towards the comet. Labels: "comet · leaves in 5:20", "misses", "hits the Moon · 3:40", "your tug".
 
 
 ## Every technology in full
@@ -1320,61 +1337,67 @@ Pictures:
 ### Naval Warfare [DESIGNED]
 Industrial era · Military · needs Steam Power, Firearms
 
-Does: Warships that you send where you like: guard your sea routes, close an enemy's port, carry an invasion.
+Decision: ✅ Goes into the game
+
+Does: Warships. They guard your sea routes, close an enemy's port and cover a landing.
 
 Research: ×1.5
 
-Costs: Naval yard (at a port): 60 wood, 60 stone, 40 iron. Gunboat: 30 iron, 20 wood. Ironclad: 80 iron, 10 oil
+Costs: No new building: any port builds them. Warship: 60 iron, 20 wood (oil from the Modern age)
 
-Trade-off: A fleet eats iron, oil and people that an army could have had, and is no use inland.
+Trade-off: A fleet costs iron your army could have had, and is no use inland.
 
 In the game (proposal):
-- Ships move in fleets, one badge with a number, like troops do on land. Tap the fleet, tap the sea.
-- Four orders: Guard (sail beside a sea route), Patrol (keep a circle clear), Blockade (sit off a port: nothing goes in or out), Escort (carry troops and cover their landing).
-- A blockaded port loses its trade; an island realm that lives on imports feels it within minutes.
-- Ships shell what stands within 6 tiles of the shore, but can't take land. Cannon and forts on the coast shoot back and usually win: walls still matter.
-- Troops at sea without an escort can be sunk by enemy warships on their way.
-- Sea raiders (the pirates of the brainstorm page) would use the same rules, with older ships.
+- There is one kind of warship and it modernises by itself with your age, as haulers do: gunboat, ironclad, destroyer, missile cruiser.
+- Ships gather in fleets: one badge, one number, moved like troops. Tap the fleet, tap where it should go.
+- What it does follows from where you send it. Your own route or port: it guards. An enemy port: it blockades, and nothing goes in or out. Open sea: it keeps that water clear.
+- Troops you send over water pick up the nearest fleet as escort by themselves.
+- Who beats whom: warships beat submarines, submarines beat carriers and cargo, carriers beat warships. Cannon on the coast beat any of them close in.
+- Ships mend themselves in port. The C.A.I.S. can look after your routes if you let it.
 
 How it changes your game:
-- The sea stops being a safe road. Every trade route needs a thought about who could cut it.
-- Island nations become strong in their own way, and coasts are worth defending.
-- It gives you a way to press an enemy without a land war: close his port and offer peace.
+- The sea becomes a place to win or lose. A blockade can end a war without a landing.
+- Island realms get a strength of their own, and every coast a reason for cannon.
+- The sea pirates of the raiders' next age use the same rules.
 
 Real basis: In 1862 two iron ships, the Monitor and the Virginia, fought for hours without sinking each other, and wooden navies were finished.
 
 Pictures:
-- Ironclads at sea (https://aycooper1-png.github.io/Game-Trial/techs/pics/navalwar_at.jpg): A grey-green sea under heavy clouds. A dark iron warship with two funnels and gun turrets cuts through the waves to the left, red paint showing at the waterline, black smoke streaming back. A second one follows far behind. A flash and a puff of white smoke at its front gun.
+- An ironclad opens fire (https://aycooper1-png.github.io/Game-Trial/techs/pics/navalwar_at.jpg): A rolling green sea under heavy clouds with low golden light. A dark iron warship with two funnels and lit portholes steams to the right, black smoke trailing behind; its front gun has just fired in a burst of flame. Two more ships follow on the horizon.
+- The same ship, age by age (https://aycooper1-png.github.io/Game-Trial/techs/pics/navalwar_ages.jpg): Four warships on blue water: a wooden gunboat with sail and funnel, an ironclad with two funnels, a grey destroyer, and a pale missile cruiser with a tall mast. Under each its name and age.
 - In the game: a blockade (https://aycooper1-png.github.io/Game-Trial/techs/pics/navalwar_game.jpg): The map from above: blue sea, and a green coast at the right with a port and a town. Three dark warships in a line lie off the port inside a red dashed arc. A cargo boat waits outside with a small red cross. Labels: "Blockade · 3 ironclads", "port closed", "coastal cannon".
 
 ### Military Logistics [DESIGNED]
 Industrial era · Military · needs Railways, Firearms
 
-Does: Armies need food and shells brought to them. Do it well and they fight better; cut the enemy's and he goes home.
+Decision: ✅ Goes into the game
+
+Does: Your troops need supplies, and they come by themselves. You only have to keep the way open.
 
 Research: ×1.5
 
-Costs: Supply depot: 30 wood, 30 stone. It fills itself from your stores by hauler or train
+Costs: Nothing. No depots, no wagons to order, no buttons
 
-Trade-off: One more thing to plan for a far war. Close to home you will hardly notice it.
+Trade-off: A deep attack along a single road can be stopped by a few troops in the right place.
 
 In the game (proposal):
-- Within 25 tiles of your border, a base or a depot, troops are Supplied. Nothing changes for small wars near home.
-- Further out they live on what they carry: 4 minutes. Then they are Short (15% weaker), and after 4 more Starving (30% weaker, and some desert).
-- Well supplied for 2 minutes (a depot with food and iron within 10 tiles): +10% attack and wounds heal.
-- The line from depot to front is drawn on the map. Whoever cuts it, with troops, raiders or a bombed bridge, cuts the army.
-- The nations play by the same rules, and the C.A.I.S. can look after depots if you let it.
+- Every army draws a thin green line on the map to the nearest town, base or port of yours. Small supply wagons run along it on their own; they are not taken from your haulers.
+- Supplies come out of that territory's stores: a little wheat, and a little iron once you have firearms.
+- Near home you never notice: inside your land and up to 15 tiles beyond it, troops are always supplied. Land you take carries the line forward with you.
+- The line can be cut: by enemy troops standing on it, raiders, a broken bridge, or, over water, enemy warships. It turns red there, with one notice: "Your northern army is cut off", and a tap takes you to the spot.
+- A cut-off army carries enough for 3 minutes. After that it slowly weakens, down to a quarter weaker, never more. No one deserts and no one starves.
+- It works the other way too: slip behind the enemy, stand on his line, and his great army fades.
 
 How it changes your game:
-- War joins the part of the game you know best: roads, rails and haulers win battles.
-- A small army that slips round and burns a depot can stop a huge one.
-- Defenders get stronger with every tile the enemy advances: big empires stop snowballing so easily.
+- You command, and think about the road behind you, and never build anything for it.
+- Going round the enemy becomes as good as going through him.
+- Huge armies far from home are weaker than they look, for the nations as well as for you.
 
 Real basis: In 1944 the trucks of the Red Ball Express carried up to about 12,500 tons a day to the armies racing across France.
 
 Pictures:
 - The road to the front (https://aycooper1-png.github.io/Game-Trial/techs/pics/logistics_at.jpg): A muddy road through rolling hills at dusk. A line of military trucks with covered loads drives away from us towards a glow on the horizon; beside the road stand stacks of crates, a barrel and two soldiers.
-- In the game: a supply line (https://aycooper1-png.github.io/Game-Trial/techs/pics/logistics_game.jpg): The zoomed-in map from above on grass. From a base at the left a road with haulers leads to a square depot of crates in the middle, and a green line runs on to a block of troops at the front, right, marked "Supplied +10%". A second block of troops far below has a red dotted line and the label "Short: 2 min left".
+- In the game: the line behind your army (https://aycooper1-png.github.io/Game-Trial/techs/pics/logistics_game.jpg): The zoomed-in map from above on grass. A green line with small wagons runs from a town at the left to a block of 420 troops at the right, marked "supplied". A second line, to 160 troops lower down, turns red where an enemy squad stands on it, with the label "cut here: 2:10 left".
 
 ### Flight [IN GAME]
 Modern era · Transport · needs Automobiles, Electricity
@@ -1492,31 +1515,33 @@ Pictures:
 ### Submarines [DESIGNED]
 Modern era · Military · needs Naval Warfare, Electricity
 
-Does: Warships nobody sees. They sink cargo and troop ships, and later wait with missiles under the ice.
+Decision: ✅ Goes into the game
+
+Does: Warships nobody sees, until somebody listens for them.
 
 Research: ×1.5
 
-Costs: Submarine: 60 iron, 10 oil, 2 batteries; from a naval yard
+Costs: Built at any port. Submarine: 60 iron, 10 oil, 2 batteries
 
-Trade-off: Weak the moment it is seen, and sinking neutral ships makes enemies fast.
+Trade-off: Strong against cargo and carriers, helpless against a warship that has heard it.
 
 In the game (proposal):
-- You see your own as a pale shape. Other players and nations see nothing until it fires, and then only for 10 seconds.
-- Orders: Hunt (any enemy ship on a sea route), Lie in wait (one spot), Watch (report what passes; nobody knows you are there).
-- Found by gunboats and planes on patrol within 6 tiles. Two hunters working together find it twice as well.
-- An unseen enemy on your route means escorts, a longer way round, or losses.
-- With Nuclear Weapons: a missile submarine. Even if every silo you have is destroyed, it can still answer.
+- Send it onto a sea route and it hunts there; send it to a port or strait and it lies in wait. That is all there is to it.
+- The other side sees nothing until it fires, and then its place for 10 seconds.
+- Warships hear submarines within 6 tiles, planes on cover within 4. Heard, it is shown to that side and loses to any warship of its age.
+- Two or more warships guarding a strait or a harbour mouth close it: no submarine passes while they are there. A thin line of sonar rings between them shows it is shut.
+- After each attack it must move off and be quiet for 30 seconds, so a guarded convoy loses one ship, not all.
+- Cargo ships with a warship beside them are attacked last. An escort always helps.
 
 How it changes your game:
-- A weaker sea power can hurt a stronger one, and a rich trading realm has to protect what made it rich.
-- The second strike makes nuclear war less tempting for everyone, the nations included.
-- On ocean worlds and under ice the same boats become your scouts, and meet the Thalassi first.
+- A smaller sea power can hurt a bigger one, but only where it is careless.
+- Straits and harbour mouths become places worth holding.
 
 Real basis: The USS Nautilus of 1954, the first nuclear submarine, passed under the North Pole four years later.
 
 Pictures:
 - Under the convoy (https://aycooper1-png.github.io/Game-Trial/techs/pics/submarines_at.jpg): Deep blue water seen from below. A long dark submarine glides from left to right; far above, the hulls of three cargo ships are black shapes against the bright rippling surface. Shafts of light come down and thin bubbles rise.
-- In the game: hunter and hunted (https://aycooper1-png.github.io/Game-Trial/techs/pics/submarines_game.jpg): The map from above, all blue sea. A dotted trade route with two cargo boats crosses it. A pale submarine outline lies beside the route with the label "yours: they can't see it". On the right a gunboat with a pale search circle labeled "finds you within 6 tiles".
+- In the game: a closed strait (https://aycooper1-png.github.io/Game-Trial/techs/pics/submarines_game.jpg): The map from above: a narrow strait of blue sea between two green coasts. Two warships stand across it with a line of pale sonar rings between them, labeled "closed to submarines". A red-outlined submarine lies below it, labeled "heard". Above, two cargo boats sail safely.
 
 ### Computing [IN GAME]
 Atomic era · Science and computing · needs Electronics
@@ -1550,26 +1575,27 @@ Does: Launch pads and ice drills: fly rockets by hand into orbit and turn them i
 ### Carriers and Fighters [DESIGNED]
 Atomic era · Military · needs Naval Warfare, Flight
 
-Does: Fighters own the sky over a battle, and carriers take that sky across the ocean.
+Decision: ✅ Goes into the game
+
+Does: Fighters that own the sky, and a ship that carries that sky across the ocean.
 
 Research: ×2
 
-Costs: Fighter squadron: 40 iron, 10 oil, 2 chips. Carrier: 300 iron, 60 oil, 10 chips; holds 4 squadrons
+Costs: Fighters come with every airport (20 iron, 10 oil each, replaced by themselves). Carrier: 300 iron, 60 oil, 10 chips, at a port
 
-Trade-off: Dear in oil and chips. Lose the carrier and four squadrons go with it.
+Trade-off: A carrier without warships beside it is a gift to the first submarine.
 
 In the game (proposal):
-- A squadron lives at an airport or on a carrier and covers a circle of 20 tiles round it.
-- Orders: Cover (protect whoever is inside: +10% to your troops there), Intercept (shoot down bombers, planes and transport), Strike (hit one target and come back).
-- Two enemy squadrons over the same ground fight it out first. Whoever is left owns the sky for a few minutes.
-- Air defense stays the cheap answer: strong, but fixed in place.
-- A carrier is a moving airport for war. Alone it is easy prey, so it sails with a fleet.
-- On other worlds: no air, no fighters. There the Orbital Warships take over.
+- With this technology each of your airports keeps 4 fighters. A pale circle, 20 tiles wide, shows the sky they hold. You don't fly them; they rise when something comes.
+- In your sky: enemy bombers and transport planes are turned back or shot down, and your troops fight 10% better.
+- Where two skies meet, the planes fight it out in a few seconds, and the winner's circle stays. Lost planes are built again from the territory's iron and oil.
+- A carrier is an airport that sails: the same circle, wherever you send it. It moves in a fleet, with one badge.
+- One order besides moving: Strike. Tap a target inside the circle, and the planes hit it once and come home. Ready again after 2 minutes.
+- Balance: carriers beat warships from far off, submarines beat carriers, air defense beats planes.
 
 How it changes your game:
-- Strategic bombers, unstoppable away from air defense today, get a natural enemy.
-- You can fight far from home without first conquering a neighbor for his airport.
-- War gets a third layer: land, sea and sky each matter, and none wins alone.
+- Bombers get a natural enemy, and air defense a partner that can move.
+- You can fight far from home without first taking somebody's airport.
 
 Real basis: At Midway in 1942 the two fleets never saw each other: aircraft crippled four Japanese carriers, and all four sank.
 
@@ -1732,31 +1758,34 @@ Does: Missile silos can strike other worlds: aim from the world you want to hit
 ### Light-sail probes [DESIGNED]
 Interplanetary era · Space and the stars · needs Orbital Mechanics, Electricity
 
-Does: Cheap scouts: a ground laser pushes gram-sized sails to nearby stars. A probe reveals a system's worlds (their cards) before anyone goes there.
+Decision: ✅ Goes into the game
+
+Does: A fan of mirrors no heavier than a coin, pushed to the stars by light.
 
 Needs: Orbital Mechanics, Electricity
 
 Research: ×1.5
 
-Costs: Laser array: 120 stone, 80 iron, 20 silicon. Each probe: 5 silicon and 50 MW for 10 s
+Costs: Laser array: 120 stone, 80 iron, 20 silicon. Each launch: 10 silicon, and 50 MW for 10 seconds
 
-Trade-off: Probes only look: they can't stop, carry anything or claim a world.
+Trade-off: A sail only looks. It can't stop, land or claim anything.
 
 In the game (proposal):
-- A new building, the Laser array (a field of emitters round a big lens), on any world. Its card has "Launch a probe" and a list of stars in range.
-- A probe flies at a fifth of the speed of light: in game minutes, about 1 minute per 5 light years (proposal). It can't stop: it reveals the system as it passes.
-- Until a probe or a ship has been there, a star's card shows only the star: no worlds, no resources.
-- Each launch costs power (50 MW for 10 s) and a little silicon (proposal).
+- One tap: "Launch". Twenty tiny sails leave together like a handful of sparks and fan out to the five nearest stars you know least about. Or tap a star first and they all go there.
+- They fly at a fifth of the speed of light: about a minute for every 5 light years here.
+- They can't stop. For a few seconds they fall past the star, and each sends home one picture. The system's worlds are then known, whatever your telescopes can see.
+- Every system reached gives a little research. Some give more: a ruin, a light on the night side, a signal.
+- The array is a landmark: a field of blue lamps round a lens, and a violet beam that everyone on the map can see.
 
 How it changes your game:
-- Before this, a star is only a dot. Now you scout first and choose, and every launch asks: spend silicon on looking, or on building? It feeds the telescopes, the starship and every expedition.
+- The first thing you send to another star, long before people can go. One tap now and then, and the map around you fills up.
 
 Real basis: Breakthrough Starshot (2016): a ground laser array pushing gram-sized light sails to Alpha Centauri at a fifth of the speed of light.
 
 Pictures:
-- The laser array firing at night (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_ground.jpg): A dark plain at night under a starry sky. A wide field of hundreds of small round emitters on short pillars spreads to the horizon, each glowing blue; in the middle stands a large lens dome. A single brilliant violet-white beam rises from the field straight up into the sky and thins away among the stars. Low hills on the horizon, lit faintly by the beam.
-- In the game: a Laser array next to a settlement (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_game.jpg): The game's zoomed-in map from straight above on grassland tiles: a settlement of red roofs, a road, and beside it a square field of small blue-glowing emitter dots round a large round lens. Labels point to "Laser array", "lens", "emitters" and the settlement. A short bright violet streak rises from the lens.
-- In space: a probe arriving at another star (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_space.jpg): Deep space. A tiny square silver sail, no bigger than a hand, glints in the light of a large orange star at the right. Behind the sail a faint violet beam fades out. Two small planets of the star show as crescents.
+- The launch (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_ground.jpg): A dark plain at night, covered to the horizon with rows of small blue-white lamps. In the middle stands a pale building with a glowing lens on top; a violet beam shoots straight up from it, and five tiny bright squares fan out in the sky.
+- Five sails fall past a star (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_space.jpg): Space beside a boiling orange sun. Five thin square mirrors of different sizes, each with a tiny chip in the middle, sail past with faint violet trails, catching the orange light. A blue-green planet and a small red one hang below the star.
+- In the game: the laser array (https://aycooper1-png.github.io/Game-Trial/techs/pics/lightsail_game.jpg): The zoomed-in map from above on grass: a square field of blue emitters round a white lens with a pale beam, a road to a settlement. Labels: "Laser array", "lens", "emitters".
 
 ### Seasteading [DESIGNED]
 Interplanetary era · Living on other worlds · needs Computing, Bubble Habitats
@@ -1790,31 +1819,35 @@ Pictures:
 ### Geothermal heating [DESIGNED]
 Interplanetary era · Economy and industry · needs Bubble Habitats, Electricity
 
+Decision: ✅ Goes into the game
+
 For: Tundra and frozen worlds
 
-Does: Heat drawn from deep underground keeps towns and greenhouses warm; a geothermal plant also gives power.
+Does: Free power from the deep, for ever. Only on ice, or beside a volcano.
 
 Needs: Bubble Habitats, Electricity
 
 Research: ×1
 
-Costs: Geothermal plant: 60 stone, 40 iron; gives 15 MW, no fuel
+Costs: Geothermal plant: 60 stone, 40 iron. No fuel, no upkeep
 
-Trade-off: Only 15 MW; at home only on volcanic or mountain ground (so it doesn't replace oil and coal plants everywhere).
+Trade-off: The drill needs spare power before it gives any, so it can't be your first power plant.
 
 In the game (proposal):
-- A new building, the Geothermal plant: 15 MW (proposal), anywhere on a frozen world, more on volcanic ground.
-- Settlements within its reach can grow and farm on frozen worlds (greenhouses); without one they get the standard penalty: capped at a quarter of their usual people.
-- On the home world it can only be built on volcanic or mountain ground, as a modest power plant.
+- It can stand in two places only: on ice (the polar caps at home, ice on other worlds), or within 3 tiles of a volcano. The map lights up the good tiles while you place it.
+- By a volcano the heat is close: it works at once and gives 25 MW. An eruption may take it with it.
+- On ice it must drill first, about 5 minutes, and the drill draws 20 MW all that time. The percentage stands over the building ("Drilling 64%"), with a tower, a turning drill and steam that grows as it nears the heat.
+- Short of power, the drill simply waits and keeps its place. Nothing is lost and there is nothing to restart.
+- At 100% a white plume breaks through, the tower folds away, and it gives 15 MW for ever. It pays its drilling back in under 7 minutes.
 
 How it changes your game:
-- Frozen worlds become real homes instead of outposts, and need no fuel shipped in. At home it gives mountain realms without oil a way to keep up.
+- The empty ice caps become worth claiming, and a volcano is a prize as well as a danger. You place it once and never think of it again.
 
 Real basis: Iceland heats about 90% of its homes with heat from the ground.
 
 Pictures:
-- A geothermal plant on a frozen world (https://aycooper1-png.github.io/Game-Trial/techs/pics/geothermal_ground.jpg): A snowy white landscape under a pale cold sky with a small sun low on the horizon. A plant of grey buildings and pipes stands in the snow, with white steam rising from tall vents; beside it, a long glass greenhouse glows green and warm. Black rock shows through the snow round the plant.
-- In the game: the plant and a warm settlement in the snow (https://aycooper1-png.github.io/Game-Trial/techs/pics/geothermal_game.jpg): The zoomed-in map from above on snow tiles: a grey plant with three round vents puffing steam, pipes running to a settlement, and a glowing green greenhouse. The snow round the plant has melted to dark rock. Labels "Geothermal plant · 15 MW" and "greenhouse".
+- Drilling through the ice (https://aycooper1-png.github.io/Game-Trial/techs/pics/geothermal_ground.jpg): A tall drilling tower on a snowfield at dusk, steam rising round it. The ice is cut open below: a steel pipe runs down a shaft that turns from blue to glowing orange. Two workers, tanks and a lit station beside it. A label reads "Drilling 64%".
+- In the game: the two places (https://aycooper1-png.github.io/Game-Trial/techs/pics/geothermal_game.jpg): The map from above in two halves. Left, on ice: the drill in a ring three fifths filled with orange, "Drilling 64%", "on ice: 5 minutes". Right, on grass beside a round volcano with a glowing crater: a finished plant with steam, "by a volcano: 25 MW now".
 
 ### Heat-proof ceramics [DESIGNED]
 Interplanetary era · Living on other worlds · needs Reusable Rockets
@@ -1962,9 +1995,11 @@ Pictures:
 ### Grow-light farms [DESIGNED]
 Interplanetary era · Economy and industry · needs Electricity, Mechanized Farming
 
+Decision: ✅ Goes into the game
+
 For: Rogue planets, the night side of eyeball worlds, dark ice worlds
 
-Does: Indoor farms under lamps: wheat without sunlight, at a cost in power.
+Does: A farm in a tall glass house, under violet lamps: wheat anywhere, in any season.
 
 Needs: Electricity, Mechanized Farming
 
@@ -1972,99 +2007,114 @@ Research: ×1.5
 
 Costs: Grow-light farm: 40 stone, 20 iron, 10 silicon; 4 MW
 
-Trade-off: Half a farm's yield for 4 MW: fine where nothing else grows, poor where fields work.
+Trade-off: A summer field gives as much for no power at all, so at home it is a safety net, not a replacement.
 
 In the game (proposal):
-- A new farm, the Grow-light farm: works anywhere, no fields needed, 4 MW (proposal), yields like a farm with half its fields.
+- Place it like any farm. It needs no fields, no water nearby and no good soil: ice, desert, rock and other worlds all do.
+- It gives as much as an ordinary farm in summer, all year round. Winter, drought, pests and storms don't touch it.
+- Without power it goes dark and simply stops. The plants keep for 5 minutes.
+- It is three glass floors high with shelves of green under violet light, and at night it glows across the map.
 
 How it changes your game:
-- Any world, station or bunker can feed itself. You no longer lose a colony because one supply rocket was late, and a siege lasts much longer.
+- Your food stops depending on the weather. One or two by a mining town or a colony, and it feeds itself.
 
 Real basis: Vertical farms on Earth, and the Veggie plant chamber on the space station.
 
 Pictures:
-- Grow-light farms glowing in the dark (https://aycooper1-png.github.io/Game-Trial/techs/pics/growlight_ground.jpg): Night on an icy plain. Long greenhouse halls glow magenta-pink from the lamps inside, with green wheat in stacked racks visible through the glass. The pink light spills onto the snow.
-- In the game: a grow-light farm (https://aycooper1-png.github.io/Game-Trial/techs/pics/growlight_game.jpg): The zoomed-in map from above on dark snow tiles: a long rectangular building with a glowing pink roof and green rows inside, pink light on the snow round it. Labels "Grow-light farm · 4 MW".
+- A glass farm in the polar night (https://aycooper1-png.github.io/Game-Trial/techs/pics/growlight_ground.jpg): A dark snowy valley under stars and a faint green aurora. Two glass houses, three floors high, glow violet from within; on every floor rows of bright green plants stand under strips of light. Two workers and a small cart in front, violet light on the snow.
+- In the game: green in winter (https://aycooper1-png.github.io/Game-Trial/techs/pics/growlight_game.jpg): The map from above on dark rock at night. A white-framed glass roof with four rows of green plants under violet lamps throws a violet glow around it; a hauler drives to a town. Labels: "Grow-light farm · 4 MW", "winter: still 100%".
 
 ### Orbital docking station [DESIGNED]
 Interplanetary era · Space and the stars · needs Reusable Rockets, Orbital Mechanics
 
+Decision: ✅ Goes into the game
+
 For: Every world you ship a lot from (the owner's idea)
 
-Does: Ships launch and dock in orbit for a fraction of the fuel; rockets ferry goods up to it, and cargo pods drop down to landing pads.
+Does: A harbour in orbit. Everything that flies between worlds gets cheaper, by itself.
 
 Needs: Reusable Rockets, Orbital Mechanics
 
 Research: ×1.5
 
-Costs: Upgrading a space station: 300 iron, 40 chips; holds 5,000 goods
+Costs: Upgrading a space station: 300 iron, 40 chips; 10 MW from the world below
 
-Trade-off: Goods must still be ferried up by reusable rockets; the station draws 10 MW from the world below.
+Trade-off: Losing it means paying the full price for every launch again.
 
 In the game (proposal):
-- An upgrade of the space station (proposal): one per world, in orbit over it.
-- Reusable rockets ferry goods up to it; ships between worlds leave from it and dock at it, using a quarter of the fuel of a launch from the ground (proposal).
-- Cargo pods drop from it to your landing pads (parachutes, then thrusters): goods come down without a rocket landing.
-- The station holds goods like a quay: anything waiting there is drawn as crates in orbit.
+- Choose "Make it a docking station" on a space station's card. It grows a long spine, four berths, tanks and a turning ring for the crew.
+- From then on all your flights from that world pass through it without any order from you, and use a quarter of the fuel.
+- Goods for the ground come down in pods under an orange parachute, straight to your landing pad.
+- You see it work: ships at the berths, crates along the spine, a shuttle going up and down.
+- It is where comet tugs, warships and carriers of the sky are built and mended.
 
 How it changes your game:
-- The first real harbor in space. Trips cost a quarter of the fuel, so trade between worlds becomes routine. It is the base for warships, tugs and freighters: the piece most of the later game stands on.
+- One upgrade, and trade between your worlds becomes easy. Everything else in space starts here, so it is also what an enemy goes for first.
 
 Real basis: Orbital fuel depots and space tugs are planned by NASA and private companies to refuel ships in orbit.
 
 Pictures:
-- In space: the docking station with ships and pods (https://aycooper1-png.github.io/Game-Trial/techs/pics/docking_space.jpg): High above a blue home world whose curve fills the bottom of the picture. A large wheel-shaped station with long docking arms; one reusable rocket is docked at an arm and another approaches with a small flame. Below the station, a cargo pod drops towards the planet with a glowing heat shield.
-- In the game: a cargo pod landing on a pad (https://aycooper1-png.github.io/Game-Trial/techs/pics/docking_game.jpg): The zoomed-in map from above on grass: a round landing pad with a yellow H, a cargo pod coming down on it under an orange-and-white parachute with its shadow on the pad, and a hauler waiting beside it. Labels "cargo pod", "landing pad".
-- In the game: the station in orbit over your world (https://aycooper1-png.github.io/Game-Trial/techs/pics/docking_orbit.jpg): The game's view from space: the home world as a disc with its land, the docking station drawn as a small wheel in orbit with a label "Docking station · 1,240 goods", a rocket icon going up to it on a dotted line, and a pod icon coming down.
+- A harbour in orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/docking_space.jpg): Orbit above the blue home world. A long silver spine of trusses with a turning ring and lit windows at one end, dark blue solar wings at the other, tanks and crates between, and three white ships with red fins at its berths. A pod falls towards the clouds, a rocket climbs up.
+- In the game: it all goes through here (https://aycooper1-png.github.io/Game-Trial/techs/pics/docking_orbit.jpg): The home world in space with a dotted orbit. The small station sits on it; a green dashed line with a rocket leads away, a yellow one with a pod leads down. Labels: "Docking station · 1,240 goods", "to Aries: ¼ of the fuel", "pods come down by themselves".
 
-### Seismographs and quiet mining [DESIGNED]
-Interplanetary era · Military · needs Electronics
+### Seismograph [DESIGNED]
+Interplanetary era · Military · needs Seismology
+
+Decision: ✅ Goes into the game
 
 For: The Gravemaw
 
-Does: Seismographs show its tremors on the map; quiet mining (slower) keeps its fingers from twitching.
+Does: A needle that writes down every tremor: quakes, tunnels, hidden ore, and things that move below.
 
-Needs: Electronics
+Needs: Seismology
 
 Research: ×1
 
-Costs: Seismograph: 40 stone, 20 iron; 3 MW
+Costs: Seismograph: 40 stone, 20 iron; 3 MW. Covers 40 tiles round it
 
-Trade-off: Quiet mining is 30% slower.
+Trade-off: It only listens. What it hears, you must deal with yourself.
 
 In the game (proposal):
-- A Seismograph building shows tremor rings on the map within its reach, so you see where the Gravemaw is moving before its fingers appear.
-- A "Quiet mining" switch on each mine: 30% slower, and it no longer draws the Gravemaw.
+- It is a human technology of its own and useful in every game. (Quiet mining is now a gift of the Stoneborn.)
+- It finds ore: over 3 minutes it marks two or three hidden deposits in its circle, which you can mine like any other. A new one every 20 minutes or so.
+- It feels quakes a full minute ahead, and everything in its circle takes half the damage, because people were ready.
+- It hears digging: the Kraal's tunnels under your walls show as a dotted line before they come up.
+- And if something large moves below, the needle shows that too: slow rings on the map that nobody can explain at first. (The Gravemaw.)
 
 How it changes your game:
-- The Gravemaw changes from a horror that strikes from nowhere into something you can track. You choose between full mines and quiet ones, tile by tile.
+- You place one by a mining town and it keeps paying: new ore, fewer broken houses. It is also the first warning that you are not alone down there.
 
-Real basis: Seismic networks locate underground movement; mines already limit vibration.
+Real basis: Quakes really are used to look underground: oil and ore have been found by listening to echoes in the rock since the 1920s.
 
 Pictures:
-- A seismograph station watching the ground (https://aycooper1-png.github.io/Game-Trial/techs/pics/seismo_ground.jpg): A grey mining landscape at dusk. A small station with an antenna and a lit window; inside, a seismograph pen scrawls jagged lines on a paper drum. In the distance beyond a mine, pale jointed fingers poke up out of the ground.
-- In the game: tremor rings near a mine (https://aycooper1-png.github.io/Game-Trial/techs/pics/seismo_game.jpg): The zoomed-in map from above on rock tiles: a mine with a "quiet" sign, a seismograph building, and red rings spreading from a point near the mine with a label "tremor". A ring of small pale fingers pokes up round the mine.
+- The listening station (https://aycooper1-png.github.io/Game-Trial/techs/pics/seismo_ground.jpg): Night on a rocky plain under a violet dusk. A small round concrete station with a lit window stands on the right; in front, large and close, a brass drum turns under a needle that has drawn a jagged red line. Far below, seen through the cut ground, pale rings spread from something dark.
+- In the game: what the needle hears (https://aycooper1-png.github.io/Game-Trial/techs/pics/seismo_game.jpg): The zoomed-in map from above on brown rock. A round station in the middle with a wide pale circle. In it: two sparkling ore marks labeled "new ore", a dotted line labeled "tunnel", and at the edge slow red rings labeled "something large".
 
 ### Chitin armour [DESIGNED]
 Interplanetary era · Military · needs Electronics
 
+Decision: ✅ Goes into the game (The Kraal Swarm; hidden until they have appeared)
+
 For: The Kraal
 
-Does: Armour made from dead Kraal shells: troops take less damage, especially from acid.
+Does: Armour from the shells of dead Kraal. Your soldiers wear what they beat.
 
 Needs: Defeating a Kraal swarm, Mechanized Infantry
 
-Research: ×1.5 (after defeating a Kraal swarm)
+Research: ×1
 
-Costs: Refitting each troop square: 10 Kraal shell (dropped by beaten swarms)
+Costs: Kraal shell, gathered from the field by itself: 10 for each 10 troops
 
-Trade-off: Needs Kraal shell, which only comes from fighting them.
+Trade-off: There is only as much of it as you have killed.
 
 In the game (proposal):
-- Troops take 20% less damage, 50% less from Kraal acid (proposal); drawn with dark shell plates.
+- It appears in the tree once the Kraal have come to this game, and can be studied as soon as the first shells are in.
+- Shells are gathered after every fight with them, with no order from you.
+- New troops, and those in your bases and forts, put it on by themselves until the shells run out. They are drawn dark and ridged.
+- They take 20% less damage from anyone, and half from Kraal acid.
 
 How it changes your game:
-- Each swarm you beat makes the next one easier. It gives a terrible fight something to show for it.
+- The first fight with the swarm is terrible, the second less so, and afterwards your army is stronger for the rest of the game.
 
 Real basis: Chitin composites are being studied as light, strong materials.
 
@@ -2075,31 +2125,32 @@ Pictures:
 ### Space Telescope [DESIGNED]
 Interplanetary era · Science and computing · needs Reusable Rockets, Computing
 
-Does: A telescope above the air. It doesn't look for worlds, it watches what moves.
+Decision: ✅ Goes into the game
+
+Does: A telescope above the air. It watches everything that moves in your solar system.
 
 Research: ×2
 
-Costs: One launch: 60 iron, 20 silicon, 20 chips. A service flight every 20 minutes (one reusable rocket)
+Costs: One launch: 60 iron, 20 silicon, 20 chips. No upkeep
 
-Trade-off: It needs care for ever: forget the service flight and you are blind when it counts.
+Trade-off: It is one satellite. An enemy fleet in your orbit can shoot it down.
 
 In the game (proposal):
-- Everything that moves in your solar system is drawn on the map: rockets, freighters, missiles, stray rocks, with a thin line showing where they are going.
-- Something coming your way gives a warning with a clock: a meteor a full 5 minutes ahead and with the place it will hit, an interplanetary missile from the moment it is launched.
-- With a warning you can act: evacuate a town, wake the air defense, or send a rocket to push the rock aside. Do it well, and the rock can be mined.
-- Unserviced, its picture blurs: first the lines go, then the clock, after 10 minutes everything.
-- It takes one photo a season for your chronicle.
+- Everything that moves appears on the solar map with a thin line to where it is going: rockets, asteroids, comets, enemy fleets, missiles.
+- Whatever is coming at one of your worlds gives one warning with a clock: asteroids 5 minutes ahead, fleets and missiles from the moment they leave.
+- The warning has a button when something can be done: push the rock aside (one reusable rocket), or wake the defenses.
+- No repairs and no service flights: once it is up, it works.
+- Every comet and every close asteroid gets its photo in the chronicle.
 
 How it changes your game:
 - The late game gets fewer nasty surprises and more choices.
-- Missiles between worlds are no longer a sure thing against someone who is watching.
-- It is the first rung of the ladder to other stars, and spots the first alien visitors as "something that doesn't move like a rock".
+- It is what makes comets, asteroids and wars between worlds readable: you see them coming.
 
 Real basis: Hubble was launched in 1990 with a flawed mirror. Astronauts went up five times to fix and improve it.
 
 Pictures:
-- A service visit (https://aycooper1-png.github.io/Game-Trial/techs/pics/spacescope_at.jpg): Orbit above the blue curve of the home world. A long silver telescope tube with an open lid and two golden solar panels floats in sunlight; a small astronaut on a line works at its side, and a white shuttle waits behind.
-- In the game: something is coming (https://aycooper1-png.github.io/Game-Trial/techs/pics/spacescope_game.jpg): The solar system map as the game draws it: the Sun, dotted orbits, small planets. A thin red curved line leads from the edge to the home world with a small rock on it. Labels: "meteor · 4:50", "supply rocket to Aries". A pill below reads "Space telescope: last service 6 minutes ago".
+- The telescope over the home world (https://aycooper1-png.github.io/Game-Trial/techs/pics/spacescope_at.jpg): Orbit above the blue, cloud-streaked curve of the home world. A long silver telescope with a gold-wrapped end and two dark blue solar wings floats in sunlight, its lid open; the big mirror shines pale blue inside.
+- In the game: something is coming (https://aycooper1-png.github.io/Game-Trial/techs/pics/spacescope_game.jpg): The solar system map as the game draws it: the Sun, dotted orbits, small planets. A thin red curved line leads from the edge to the home world with a small rock on it. Labels: "meteor · 4:50", "supply rocket to Aries".
 
 ### Artificial Intelligence [IN GAME]
 Stellar era · Science and computing · needs Quantum Computation
@@ -2147,30 +2198,33 @@ Pictures:
 ### Pulsar navigation [DESIGNED]
 Stellar era · Space and the stars · needs Radio, Quantum Computation
 
-Does: Ships fix their position from the steady ticks of pulsars, so starship jumps can be five times longer, and wormhole gates can be paired across the galaxy.
+Decision: ✅ Goes into the game
+
+Does: Dead stars tick more evenly than any clock. Listen to four of them and you know exactly where you are.
 
 Needs: Radio, Quantum Computation
 
 Research: ×2
 
-Costs: Pulsar observatory: 150 stone, 100 iron, 10 chips; 10 MW
+Costs: Nothing to place: your telescope learns it. 40 chips once
 
-Trade-off: One per realm; it does nothing by itself, it only extends the starship and the gates.
+Trade-off: It changes how you travel, not what you own.
 
 In the game (proposal):
-- A new building, the Pulsar observatory (a big radio dish), on your home world. One is enough for the whole realm.
-- Starship range per jump: 100 → 500 light years. Wormhole gates can only be paired when both ends are within reach of a fix.
-- Pulsars (the blue-white neutron stars on the galaxy map) get a faint ring once you have it.
+- No new building. When it is known, four pulsars on the galaxy map begin to blink, each with its own beat, and thin lines meet at your Sun.
+- Works at once, long before starships: rockets between your worlds fly the shortest path, a quarter faster, and none is ever lost to a solar storm.
+- Flying a rocket by hand, a pale line shows the perfect way into orbit.
+- Fleets arrive together instead of one by one, which counts in a battle for an orbit.
+- Later, when starships come: one jump reaches 500 light years instead of 100.
 
 How it changes your game:
-- The galaxy opens from a neighborhood to a map. It decides when you can reach the peoples and rich clusters further out, so it sets the pace of the whole late game.
+- A quiet improvement to everything that flies, now, and the key to the far galaxy later.
 
 Real basis: NASA's SEXTANT experiment (2017) found its position in orbit using X-ray pulsars as clocks, a galactic version of GPS.
 
 Pictures:
-- The pulsar observatory under the night sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/pulsar_ground.jpg): A huge white radio dish on a steel frame tilted up at a starry sky, standing on dark grass with a small control building lit at its foot. High above, a tiny bright star sends out two thin blue beams like a lighthouse.
-- In the game: the Pulsar observatory (https://aycooper1-png.github.io/Game-Trial/techs/pics/pulsar_game.jpg): The zoomed-in map from above on grass: a big round white dish seen from above with its long shadow falling down-right, a control hut beside it and a road to it. Labels "Pulsar observatory" and "dish". Faint blue rings spread out from the dish.
-- In space: a pulsar sweeping its beams (https://aycooper1-png.github.io/Game-Trial/techs/pics/pulsar_space.jpg): Deep space. In the centre, a tiny blue-white star (a neutron star) with two narrow cones of light pointing out from its poles, crossing the picture diagonally, and a faint glowing disc of gas round it. A small starship at the lower left, with thin dotted lines from it to the pulsar and to two other distant bright points, as if taking a fix.
+- Finding the way by dead stars (https://aycooper1-png.github.io/Game-Trial/techs/pics/pulsar_space.jpg): Deep blue space. A tiny blinding star throws two long blue beams in opposite directions, with faint field rings round it. Three smaller ones blink further off. Thin golden lines run from all four to a small rocket.
+- In the game: you are exactly here (https://aycooper1-png.github.io/Game-Trial/techs/pics/pulsar_game.jpg): The galaxy map, a dark field of colored dots. Four blue-white stars with rings and labels like "tick 1.3 s" are joined by dashed blue lines that cross at the Sun. Labels: "You are exactly here", "rockets between worlds: a quarter faster".
 
 ### Sub-ice habitats [DESIGNED]
 Stellar era · Living on other worlds · needs Bubble Habitats, Geothermal heating
@@ -2287,6 +2341,8 @@ Pictures:
 ### Fusion power [DESIGNED]
 Stellar era · Economy and industry · needs Nuclear Fission, Quantum Computation
 
+Decision: ⏸ On hold (owner)
+
 For: Rogue planets (no sunlight), and useful everywhere
 
 Does: A new power plant: huge output from a little fuel, no sunlight needed.
@@ -2315,6 +2371,8 @@ Pictures:
 ### Deep-core mining [DESIGNED]
 Stellar era · Economy and industry · needs Heat-proof ceramics, Powered exoskeletons
 
+Decision: ⏸ On hold (owner)
+
 For: Stripped cores and iron worlds
 
 Does: Mines that reach the exposed metal core: very rich iron, cobalt, gold and uranium.
@@ -2342,173 +2400,207 @@ Pictures:
 ### Comet-ice tugs [DESIGNED]
 Stellar era · Space and the stars · needs Orbital docking station, Nuclear Fission
 
+Decision: ✅ Goes into the game
+
 For: Dry worlds; a source of water
 
-Does: Tugs push icy comets to dry worlds, for water and to speed up terraforming.
+Does: Tugs that catch what flies past: comets for water, asteroids for metal.
 
 Needs: Orbital docking station, Nuclear Fission
 
 Research: ×2
 
-Costs: Each tug trip: 60 uranium; about 3 minutes
+Costs: Built at a docking station. Tug: 80 iron, 20 chips, used again and again. Each trip: 20 uranium
 
-Trade-off: A comet that lands near your own buildings destroys them, like a missile.
+Trade-off: Dropped on an enemy it is a weapon, and every nation will treat it as one.
 
 In the game (proposal):
-- A space project from a docking station: a tug brings a comet to a world over a few minutes and drops it on a spot you pick (a crater lake forms).
-- Gives a lake of water tiles and 5,000 water (if water is a resource), and pushes terraforming forward.
+- Comets and asteroids now really fly through your solar system, on paths you can see. (How often: see "Comets and asteroids" below.)
+- Tap one while it is near and choose "Catch it". Your tug goes by itself, about 3 minutes.
+- A comet: choose the world, then the spot. It comes down as a long white fire and leaves a round lake, 5,000 water, and a dry world a step closer to living (+5% terraforming).
+- An asteroid: the tug parks it beside the docking station, and it is mined there: 2,000 to 6,000 iron, cobalt or gold over 10 minutes.
+- The map won't let you drop one on your own town by mistake: it shows the circle first and asks.
 
 How it changes your game:
-- You can bring water, and even a lake, to a dry world on a spot you choose. It is the quickest push for terraforming, and, aimed badly, or well, a weapon.
+- The sky brings you gifts, if you are quick enough.
+- It is the fastest help for a dry world, and a way to metal when your own mines run low.
 
 Real basis: Asteroid redirect missions: NASA's DART moved an asteroid's orbit in 2022.
 
 Pictures:
-- In space: a tug pushing a comet to a dry world (https://aycooper1-png.github.io/Game-Trial/techs/pics/comet_space.jpg): Space above a dry orange-red world. A dirty white icy comet with a faint tail, and fixed to its back a small tug with a bright blue engine flame pushing it towards the world.
-- In the game: the crater lake after the comet (https://aycooper1-png.github.io/Game-Trial/techs/pics/comet_game.jpg): The zoomed-in map from above on orange desert tiles: a fresh round crater filled with blue water and a ring of steam, with a settlement and a road nearby. Labels "crater lake" and "+5,000 water".
+- Catching a comet (https://aycooper1-png.github.io/Game-Trial/techs/pics/comet_space.jpg): Space near a red world. A pale rock of ice and dust glows in a white haze with two long tails streaming up to the left. Two cables tie it to a small golden tug with a white cabin and a blue engine flame that pulls it towards the planet.
+- In the game: a lake where there was none (https://aycooper1-png.github.io/Game-Trial/techs/pics/comet_game.jpg): The zoomed-in map from above on sand: a round blue crater lake, a road and a settlement. Labels: "crater lake", "+5,000 water".
 
 ### Sterile ground and spore filters [DESIGNED]
 Stellar era · Military · needs Atmospheric scrubbers
 
+Decision: 👽 Comes with its visitor (The Bloom; hidden until they have appeared)
+
 For: The Bloom
 
-Does: Firebreaks it can't cross, and filters on rockets so it can't stow away.
+Does: How to fight something that grows: burn a line, close a ring, let it starve.
 
 Needs: Atmospheric scrubbers
 
-Research: ×1.5
+Research: ×1
 
-Costs: A firebreak: 1 oil a tile; spore filters on each pad: 5 silicon
+Costs: A burn line: 1 oil a tile (or 2 wood). Spore filters: come by themselves on every pad, 5 silicon each
 
-Trade-off: Firebreaks scorch the land: nothing grows there for a long while.
+Trade-off: Fire doesn't choose: farms and woods on the line burn too.
 
 In the game (proposal):
-- Burn a firebreak (a line of tiles, like a wall but cheap): the Bloom can't cross it.
-- Rocket pads get filters: no Bloom spores ride your rockets to other worlds.
+- It appears in the tree once the Bloom has been seen in this game.
+- One tool: Burn. Draw a line with your finger, up to 30 tiles; the card shows the cost, and the nearest troops go and burn it, about a tile a second.
+- Burnt ground stays black and bare for 6 minutes, and the Bloom can't cross it. The line shows how long it still holds, and your troops keep it bare as long as they stand by it.
+- Close a ring, and it starves. A patch with burnt ground, water or walls all round it shrinks from the edge, a tile every few seconds, until nothing is left. That is how you win.
+- "Ring it" on the patch's card does the drawing for you: the shortest ring, what it costs, and what lies inside it that you would give up.
+- Know your enemy: it runs in summer and heat, crawls in the cold, stops in snow. Its towers throw spores downwind every 2 minutes, so burn those first: one tap, one squad.
+- Filters: no rocket of yours carries it any more. Without them, one in ten from that world does.
+- Ground it has covered is the richest there is once it is clean: a fifth more harvest, for good.
 
 How it changes your game:
-- Fighting the Bloom becomes a plan: where to burn, what to give up, what to save. It also keeps you from being the one who carries it home.
+- A different kind of war: not strength but shape. You read the wind, the season and the land, and decide what to give up.
+- A small, early ring costs almost nothing. Waiting is what makes it terrible.
 
 Real basis: Spacecraft sterilisation for planetary protection.
 
 Pictures:
-- A firebreak holding back the Bloom (https://aycooper1-png.github.io/Game-Trial/techs/pics/sterile_ground.jpg): A landscape where red fleshy growth with glowing bulbs creeps across the land from the left. A wide burnt black strip with low flames along it stops the growth; on the right, green fields and a farm are safe.
-- In the game: a firebreak on the map (https://aycooper1-png.github.io/Game-Trial/techs/pics/sterile_game.jpg): The zoomed-in map from above: red Bloom tiles on the left, a dark burnt line of tiles with small flames across the middle, green farm tiles on the right. Labels "firebreak" and "Bloom".
+- Holding the line (https://aycooper1-png.github.io/Game-Trial/techs/pics/sterile_ground.jpg): Dusk. On the left, a glistening red film covers the land and climbs over a half-dissolved farmhouse, with pale stalks swelling out of it. Down the middle runs a wide belt of black, burning ground; three soldiers with flame-throwers stand on it, sending long tongues of fire into the red. Green fields behind them.
+- In the game: the ring closes (https://aycooper1-png.github.io/Game-Trial/techs/pics/sterile_game.jpg): The zoomed-in map from above on grass. A ragged red patch with three pale towers is enclosed by a ring of black burnt tiles, open at one place where a squad is burning. Labels: "Ring 91%", "burn the towers first", "wind" with an arrow. Pale pink dust drifts downwind.
 
-### Heat masking and decoys [DESIGNED]
+### Going Dark (heat masking and decoys) [DESIGNED]
 Stellar era · Military · needs Orbital docking station
+
+Decision: 👽 Comes with its visitor (The Void Leviathans; hidden until they have appeared)
 
 For: Void Leviathans
 
-Does: Stations and rockets hide their heat; metal-rich decoy asteroids lure leviathans away.
+Does: It hunts by warmth. So you put out every light you have, and hold your breath.
 
 Needs: Orbital docking station
 
-Research: ×2
+Research: ×1.5
 
-Costs: Cooling: +2 MW per station; a decoy: 50 iron and a rocket trip
+Costs: Nothing to build. Decoy: 100 iron and one rocket
 
-Trade-off: Decoys only work for a while (about 10 minutes each).
+Trade-off: In the dark nothing flies, nothing is supplied, and people are afraid. Every trick works less well the next time.
 
 In the game (proposal):
-- Stations and docking stations get cooled hulls: leviathans no longer home in on them.
-- Decoys: a space project that turns a small asteroid into a bait, drawing leviathans away for a while.
+- It appears in the tree once a leviathan has been noticed in this game. Nobody sees it come. On the map there is no icon and no line, only stars that go out, one after another, and come back.
+- One button, on that world's orbit: Go dark. Engines stop, stations cool, city lights die from one horizon to the other. The music stops too. What is left is a heartbeat, and now and then something very low that you feel more than hear.
+- Then you wait, 2 to 4 minutes; you are not told how long. It passes close. Once, an amber eye opens in the dark, as wide as a town, and looks along your station.
+- A thin line shows how warm you still are. Any launch, any battle, any forge at work, and it rises. If it crosses the mark, the eye turns back.
+- Going dark works most times, not always. Every time it hunts you it has learned a little.
+- The Decoy: a small ship that screams with heat and flies away from everything you love. It follows. The first buys 10 minutes, the second 5. The third time it doesn't follow the decoy. It follows the trail back.
+- It is never killed by this, never tamed, and never explained. When the stars all stay lit again, it has gone, for now.
 
 How it changes your game:
-- You can hide from the leviathans, or lead them somewhere, even towards somebody else. Not everyone would call that defense.
+- For a few minutes the whole game changes: everything you built to be bright and busy is what will kill you.
+- You run your realm differently afterwards. You will look at the stars, and count.
 
-Real basis: Stealth cooling and flares used against heat-seeking missiles.
+Real basis: In space heat is the one thing you can't hide: a warm ship shines in infrared against a sky just 3 degrees above absolute zero.
 
 Pictures:
-- In space: a leviathan turning to a decoy (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_space.jpg): Deep space with a galaxy-patterned leviathan swimming through it, its fins spread. It is turning towards a glowing, metal-studded decoy asteroid on the right, away from a dark, cooled space station barely visible on the left.
-- In the game: the decoy and the station (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_game.jpg): The game's view from space: a station drawn dark with a label "heat masked", a decoy asteroid glowing with a label "decoy", and a leviathan icon on a dotted path curving towards the decoy.
+- It passes (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_space.jpg): Almost everything is black. A dark space station hangs small in the foreground without a single light. Behind it, filling the whole width, something enormous blots out the stars: only the edge of a ridged head shows, a row of teeth like cliffs, and one narrow amber eye, open.
+- In the game: gone dark (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_game.jpg): The solar map nearly black. The home world is a faint outline with no lights. A wide area of the star field has no stars at all, in a long, unclear shape. One line of text: "Do not launch anything." Below, a thin bar "warmth 18%" with a red mark.
+- The third decoy (https://aycooper1-png.github.io/Game-Trial/techs/pics/heatmask_decoy.jpg): Deep space. Far away a tiny decoy burns white-hot and drops sparks. In front of it, much nearer, the vast dark head has turned towards us instead, jaws a little open, a red glow between long uneven teeth, both amber eyes on the viewer.
 
 ### Interferometer Array [DESIGNED]
 Stellar era · Science and computing · needs Space Telescope, Quantum Computation
 
-Does: Telescopes on two worlds read as one mirror as wide as the space between them: you see the ground of worlds nobody has visited.
+Decision: ✅ Goes into the game
+
+Does: Telescopes on two worlds that see as one: the ground of worlds nobody has visited.
 
 Research: ×3
 
-Costs: Array station (one on each of two worlds): 120 stone, 100 iron, 30 chips, 20 silicon; 15 MW each
+Costs: One Array station on another world: 120 stone, 100 iron, 30 chips; 15 MW. It pairs with your telescope at home by itself
 
-Trade-off: It looks at one star at a time, and both stations need power or the picture starts again.
+Trade-off: One star at a time.
 
 In the game (proposal):
-- Pick a star within 300 light years. Over 3 minutes the picture of its worlds grows sharper, line by line.
-- Finished, the world's card shows its map: seas, mountains, and where iron, uranium or cobalt lie. A Landing ring lets you choose exactly where the colony will stand.
-- It also sees what is already there: lights at night, a green that spreads too fast, metal where none should be. You are warned before you go.
-- The wider apart the two stations are, the quicker the picture: Moon and home is slow, Aries and home three times as fast.
-- Light-sail probes still go first to tell you which worlds exist. This tells you which are worth the trip.
+- Only one new building, on the Moon or Aries. The violet line between the two worlds shows that it works.
+- Tap any star within 300 light years and choose "Look closer". In 3 minutes its worlds come into focus, line by line, from a blur to a map.
+- You see seas, mountains and ore, and whether somebody lives there: lights at night, or a green that spreads too fast.
+- Each new world seen in full gives research, a page in the chronicle and a name you may choose.
+- You can mark a landing place. When you can fly there, that is where your ship will land.
 
 How it changes your game:
-- Your one starship is precious. Now you know where to send it, and land it beside the uranium instead of an ocean away.
-- The outposts on the Moon and Aries get a lasting purpose.
-- It turns meeting aliens into a decision: you may know of them long before they know of you.
+- The galaxy turns from dots into places. Your outpost on another world gets a lasting purpose, and research a new source.
 
 Real basis: The first picture of a black hole, in 2019, was made by eight observatories across the Earth working as one.
 
 Pictures:
-- A station on the Moon (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_at.jpg): The grey plain of the Moon under a black starry sky, the blue home world in the sky at the right. A row of five white dishes all point the same way, up and to the right; a thin violet line of light runs from the first dish to the home world.
-- In the game: a far world comes into focus (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_game.jpg): A dark panel titled "Kestrel b · 212 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. Labels: "iron", "uranium", "land here". A bar reads "Picture 64%".
+- A station on the Moon (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_at.jpg): The rough grey plain of the Moon under a pale violet Milky Way, the blue home world in the sky. A line of five white dishes on steel legs, the first huge and close, all look the same way. A thin violet beam runs from the first to the home world. A small astronaut stands beside it.
+- In the game: a far world comes into focus (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_game.jpg): A dark panel titled "Kestrel b · 212 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. A bar reads "Picture 64%".
 
 ### Orbital Warships [DESIGNED]
 Stellar era · Military · needs Orbital docking station, Interplanetary Missiles
 
-Does: Warships that never land. Who holds the orbit decides what reaches the ground.
+Decision: ✅ Goes into the game
+
+Does: War between worlds, with a front of its own: first the orbit, then the ground.
 
 Research: ×3
 
-Costs: Orbital shipyard (part of a docking station): 200 iron, 60 chips. Corvette: 150 iron, 20 chips. Cruiser: 600 iron, 80 chips, 40 uranium
+Costs: Built and mended at a docking station. Cruiser: 300 iron, 40 chips. Lander: 150 iron, 10 chips; carries 200 troops
 
-Trade-off: Dear to build, dearer to lose, and useless without a docking station to come home to.
+Trade-off: A fleet far from home protects nothing at home. And every big battle leaves wreckage: for 10 minutes, one rocket in twenty is lost over that world.
 
 In the game (proposal):
-- Fleets sit over a world, a gate or a station, and move between worlds like rockets do, only slower. One badge, one number.
-- Hold: no enemy rocket lands or leaves. Escort: your landing gets through. Raid: hunt freighters between worlds. Strike: hit one building below every 2 minutes, as hard as a mortar battery.
-- The ground fights back: missile silos and air defense reach low orbit, so a well-armed world can't simply be strangled.
-- Wrecks matter: every big battle leaves debris over that world, and rockets there risk 5% of their load until a tug clears it.
-- Against monsters and Skaari raiders this is the first line, well before your towns.
+- Every world has an orbit, and somebody holds it. A ring round the world shows whose: green yours, red theirs, white nobody's.
+- 1 · The crossing. Pick a fleet, pick a world. It takes 3 to 6 minutes, and a space telescope sees it leave: the defender has that long to get ready.
+- 2 · The battle for the orbit. It is fought in about a minute, on a view of its own over the curve of the planet. You make one choice at the start: Stand off (safer, slower), Close in (quick, costly) or Break through (get the landers down, whatever it costs). You may pull back at any time.
+- 3 · Holding it. While the ring is yours, no enemy rocket lands or leaves that world. Every 2 minutes you may strike one building from above. The world below lives on what it has.
+- 4 · The landing. Tap a landing place. The landers come down in fire and unload; from there on it is the ground war you know, with the orbit as your supply line.
+- 5 · The end. Take the world, or make peace from above: a nation whose orbit you hold gives far better terms.
+- The ground can answer: missile silos and air defense reach low orbit, and wear down a fleet that sits above them. A defended world must be weakened first.
+- Only two kinds of ship: cruisers fight, landers carry. One badge, one number. They mend at your docking station.
+- The nations that reach space do the same to you, and they have to announce it by crossing.
 
 How it changes your game:
-- Colonies can be cut off, saved, or taken: a war between worlds gets a front.
-- Docking stations and wormhole gates become the most valuable places you own, and need guarding.
-- It gives the alien peoples something to respect. Some only talk to realms that can defend themselves.
+- Colonies on other worlds can at last be fought over, saved and won. Today such a war hardly has a front.
+- It has a rhythm you can follow: a warning, a battle, a siege, a landing.
+- Your docking station becomes the most precious thing you own.
+- The first line against whatever comes out of the dark: raiders, swarms and worse.
 
 Real basis: The Soviet station Salyut 3 carried a cannon and test-fired it in orbit in 1975. A treaty of 1967 forbids nuclear weapons up there.
 
 Pictures:
-- Over the night side (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_at.jpg): High orbit over a blue planet with city lights along its dark edge. A long angular grey warship with a lit bridge and side turrets crosses the picture, a smaller one behind it. A thin orange line of fire leads to a distant flash.
-- In the game: a world under blockade (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_game.jpg): A planet in the middle of a star field with a red dashed ring round it. Three small grey ships sit on the ring. A rocket coming from the left has stopped at the ring with a red cross. Labels: "Aries · blockaded", "3 cruisers", "your supply rocket: waiting", "silo: can reach them".
+- The battle for the orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_at.jpg): High orbit over a blue planet with city lights along its dark edge. A long grey warship with a lit bridge fires orange lines at a burning enemy ship far off; two smaller ships keep beside it, and wreckage drifts between them.
+- The landing (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_land.jpg): Night on a red world. Four blunt landing ships come down in columns of fire over dark hills; the first stands on the ground with its ramp open and rows of soldiers walking out. High above, a bright line of ships hangs in the stars.
+- In the game: who holds the orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/orbitalwar_game.jpg): A red planet in a star field inside a ring that is half green, half red. Three grey ships sit on the green part, two dark red ones on the other. Below stands a card with a bar "Orbit of Aries: 62% yours" and three buttons: "Stand off", "Close in", "Break through".
 
 ### Traversable wormholes [DESIGNED]
 Interstellar era · Space and the stars · needs Alcubierre drive, The Casimir Effect, Artificial Intelligence, Pulsar navigation
 
-Does: The step after the Alcubierre drive (owner approved). A starship carries a gate to a star and builds it there; once two gates are paired, ships, goods and troops pass between them at once.
+Decision: ⏸ On hold (owner)
+
+Does: Two doors, any distance apart, with nothing in between.
 
 Needs: Alcubierre drive built, the Casimir Effect, Artificial Intelligence, Pulsar navigation (to pair across far distances)
 
 Research: ×4 (like the Casimir Effect)
 
-Costs: Each gate: about as much as the Alcubierre drive (a megaproject); the far one needs a starship trip with its kit
+Costs: Each gate: a megaproject of 8 loads. A starship carries the second one out
 
-Trade-off: 200 MW per gate while open; a war target; no gate without a starship to carry its kit there first.
+Trade-off: Dear enough that you will build only a few, and each is worth a war.
 
 In the game (proposal):
-- A Wormhole gate is a megaproject built in orbit round a world, like the Dyson swarm: one at home, one carried by a starship to the other end.
-- Once both are finished, the pair is a link like a sea route or rail line: rockets, goods, settlers and troops cross in seconds. Gates are drawn in orbit, a ring with the other system's stars inside.
-- While open, each gate draws 200 MW (proposal); short of power, the gate closes and nothing crosses.
-- A gate can be closed by hand, and destroyed in war (a target for missiles), cutting the link.
-- Cost: about as much as the Alcubierre drive per gate (proposal), so you link only the systems that matter most.
+- Build one gate over your world. A starship takes its twin to another star, and opens it there. After that the two are one place.
+- Everything crosses in seconds, with no orders from you: haulers, trains of goods, settlers, troops, fleets. A far territory works as if it lay next door.
+- Through the ring you see the other side: its sun, its sky, its weather.
+- It stays open for 200 MW. Short of power it dims and closes gently; what is under way waits.
+- An open gate is a door for others too. Close it with one tap, and whoever has already come through is alone.
 
 How it changes your game:
-- Two systems become one realm: food, troops and settlers cross in seconds. It rewards you for choosing a few key systems well, and gives your enemies one obvious place to strike.
+- Distance ends. You choose three or four places in the galaxy that matter, and tie them into one realm.
 
 Real basis: Morris and Thorne (1988) showed a wormhole could be held open for travellers by "negative energy", the same kind the Casimir effect produces between two plates.
 
 Pictures:
-- In space: a gate open, another system visible through it (https://aycooper1-png.github.io/Game-Trial/techs/pics/wormhole_space.jpg): Deep space above the curve of a blue planet. A huge ring-shaped gate of dark metal with blue lights hangs in orbit. Inside the ring, instead of the stars behind it, there is a different sky: a red star and a ringed gas giant, slightly distorted and glowing at the edge. A small rocket is passing into the ring, its flame trailing.
-- In the game: the gate in orbit, with its link line (https://aycooper1-png.github.io/Game-Trial/techs/pics/wormhole_game.jpg): The game's view from space: the home world as a blue disc on the left, a gate drawn as a small glowing ring in orbit near it, labelled "Wormhole gate · 200 MW". A bright dashed cyan line leaves the gate and goes off the right edge, labelled "→ Lorumia (paired)". A rocket icon sits on the line.
+- The other side (https://aycooper1-png.github.io/Game-Trial/techs/pics/wormhole_space.jpg): Orbit above the home world. A great metal ring with sixteen glowing blocks and a thin blue edge. Through it you don't see space but another world: a red evening sky with a large sun, a banded giant planet and dark dunes. A rocket flies in.
+- In the game: a gate in orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/wormhole_game.jpg): The home world in space, a small cyan ring beside it, a dashed line with a rocket leading away. Labels: "Wormhole gate · 200 MW", "→ Lorumia (paired)", "Your world".
 
 ### Nuclear melt drills [DESIGNED]
 Interstellar era · Living on other worlds · needs Nuclear Fission, Sub-ice habitats
@@ -2541,9 +2633,13 @@ Pictures:
 ### Aerostat cities [DESIGNED]
 Interstellar era · From the aliens · from the Lumen
 
+Decision: 👽 Comes with its visitor (The Lumen; hidden until they have appeared)
+
+Worth: New land where there was none: over the sea, over mountains, over a neighbor's head.
+
 For: Smaller worlds with thick, deadly air (like Venus)
 
-Does: Towns float about 50 km up, where the air is at Earth's pressure and warmth and ordinary breathing air is a lifting gas.
+Does: Towns that float among the clouds, over any world with air. Yours at home too.
 
 How you get it: Only the Lumen can teach a friend to send colonies above a lethal surface.
 
@@ -2551,18 +2647,17 @@ Research: Learned from the Lumen
 
 Costs: A floating city: twice a settlement; a cable mine: twice a mining rig
 
-Trade-off: Everything costs double. A city that loses power (3 MW) sinks slowly: ten minutes to save it.
+Trade-off: Costs twice an ordinary town. Without power (3 MW) it sinks slowly; ten minutes to save it.
 
 In the game (proposal):
-- On such a world the map is the cloud tops: settlements are floating cities, drawn with their shadows on the clouds.
-- You can build on them: farms under glass, workshops, guns, a landing deck. A city starts with 24 building tiles, and ring after ring can be added.
-- They can be steered: choose a place or another city as the destination and it drifts there, about a tile every 8 seconds. The wind helps or hinders.
-- Two cities that touch lock together: roads join, porters cross, and so can troops. Bring your city against an enemy's and you can storm it; pull away to end the fight.
-- Airships carry goods between cities that don't touch. Cable mines hang down to the ground for ore.
-- Air cities are for these worlds; floatships are for gas giants. Neither works in the other's place.
+- You don't need another planet for it. A sky-town can be launched over your home world or Aries as well as over worlds with crushing air.
+- It brings its own ground: 24 tiles to build on, over sea, mountains or ice, and a new ring of tiles whenever it is full.
+- It drifts where you send it, about a tile every 8 seconds, and hangs a cable down: haulers come up and go down by themselves.
+- Storms, floods, quakes and raiders pass beneath it.
+- Over a front it is a fortress nobody can walk to. Only air defense, planes and another sky-town reach it.
 
 How it changes your game:
-- A colony that moves: you steer your towns towards ore, friends or enemies. War there is about bringing your city alongside, not marching.
+- When your land is full, you still have the sky. A town you can move is also the best answer to a bad place, or a bad neighbor.
 
 Real basis: NASA's HAVOC study (2014) of crewed airships in Venus's clouds.
 
@@ -2601,31 +2696,35 @@ Pictures:
 ### Space elevator [DESIGNED]
 Interstellar era · Space and the stars · needs Orbital Mechanics, Powered exoskeletons
 
+Decision: ⏸ On hold (owner)
+
 For: Super-Earths, and any world you ship a lot from
 
-Does: A cable to orbit: goods go up and down cheaply, without rockets.
+Does: A thread from the ground to the sky, and a lift that never stops.
 
 Needs: Orbital Mechanics, Powered exoskeletons; carbon nanotubes (from carbon worlds, or made with silicon and chips)
 
 Research: ×3
 
-Costs: A megaproject: about half a Dyson swarm
+Costs: Megaproject of 6 loads, on the equator of a world with a docking station
 
-Trade-off: Huge cost; one per world; a target in war (a cut cable falls).
+Trade-off: One for each world, and everyone can see where it is.
 
 In the game (proposal):
-- A megaproject: an Anchor on the equator of a world and a counterweight in orbit. When finished, it works like a launch pad that never runs out of rockets: loads go up and down to your docking station.
-- On a heavy world it is the only cheap way off.
+- A thin bright line rises from an anchor in the sea and is lost overhead. Climbers go up and down it day and night.
+- All goods to and from orbit take it by themselves, for power alone. Rockets are then only for people in a hurry, and for war.
+- Megaprojects over that world go up at half the price and twice the speed.
+- If it is cut, the upper part drifts off and the lower part falls along the equator: a long scar, and a day nobody forgets.
 
 How it changes your game:
-- Lifting goods becomes almost free, so building in space stops being limited by rockets. Everything huge (ring, swarm, warships) gets far easier, and one cable becomes everybody's target.
+- Building in space stops being about rockets. Everything huge becomes possible.
 
 Real basis: Yuri Artsutanov (1960) and NASA studies; carbon nanotubes are strong enough in theory.
 
 Pictures:
-- The elevator rising from its anchor (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_ground.jpg): A wide sea and coastline under a blue sky. From a huge anchor platform at the shore, a thin bright cable rises straight up into the sky until it vanishes. A climber pod is partway up, glinting in the sun.
-- In the game: the anchor (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_game.jpg): The zoomed-in map from above on grass and sea tiles: a large round anchor platform with a bright dot in its centre (the cable going straight up), rails for climbers, a road and a port. Labels "Space elevator anchor" and "climber".
-- In space: the cable from the world to its counterweight (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_space.jpg): A view from space: a blue-green world below, its curve filling the lower part. A thin line rises from the equator up past a ring-shaped station partway to a dark counterweight at the top right. Two climber pods are on the line.
+- The thread to the sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_ground.jpg): A calm sea at sunset. A round white platform with a tall cone in the middle and two lit buildings; from the cone a thin bright line rises straight up through the clouds. Two climbers with small blue wings are on it. A grey ship lies alongside.
+- In the game: the anchor (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_game.jpg): The map from above: a round silver anchor at the edge of land and sea, a road and a small port. Labels: "Space elevator anchor", "climber", "port".
+- From orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_space.jpg): Orbit above the home world: a thin line runs from the ground past a docking station to a dark rock far out, with two climbers on it.
 
 ### Adapted colonists [DESIGNED]
 Interstellar era · Living on other worlds · needs Xenobiology, Artificial Intelligence
@@ -2658,36 +2757,45 @@ Pictures:
 ### Statites and sunshades [DESIGNED]
 Interstellar era · Space and the stars · needs Dyson Swarm
 
+Decision: ⏸ On hold (owner)
+
 For: Scorching worlds; terraforming hot worlds
 
-Does: Giant shades between a world and its star cool it, as part of terraforming hot worlds. Built like a small Dyson swarm.
+Does: A fleet of thin mirrors between a world and its star. You turn the sun up or down.
 
 Needs: Dyson Swarm
 
 Research: ×3
 
-Costs: A megaproject: about a third of a Dyson swarm per world
+Costs: Megaproject of 5 loads for each world
 
-Trade-off: Per world; dimming a world also cuts its solar panels by half.
+Trade-off: If an enemy scatters the sails, the old climate comes back within 10 minutes.
 
 In the game (proposal):
-- A megaproject for one world: when finished, a hot world counts as temperate for building and terraforming can go ahead.
+- Ten thousand sails hang between the world and its sun, held there by the light itself.
+- One slider, Cooler to Warmer. A scorched world becomes mild; a frozen one can be warmed by turning the mirrors the other way.
+- A hot or cold world then counts as temperate for building, farming and terraforming.
+- From the ground you see it: at noon a pale, sharp-edged spot of shade crosses the sun.
 
 How it changes your game:
-- It makes a hopeless world gentle. Together with comets and scrubbers you can now turn nearly anything into a second home, if you are patient.
+- The hardest worlds become ordinary ones, and you never pay for their technologies again.
 
 Real basis: Sunshade proposals for cooling Venus (Paul Birch) and Earth (Roger Angel, 2006).
 
 Pictures:
-- In space: shades between a star and its world (https://aycooper1-png.github.io/Game-Trial/techs/pics/sunshade_space.jpg): A blazing white star on the left. A swarm of thin, silvery square shades hangs in space in a loose disc, casting a soft shadow cone towards a hazy yellow world on the right, whose day side is dimmed.
-- In the game: the shade in the world's sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/sunshade_game.jpg): The game's view from space: a hot yellow world as a disc, with a curved grey band of small squares between it and the star, labelled "Sunshade · 78%", and the world's label "temperate (shaded)".
+- Ten thousand mirrors (https://aycooper1-png.github.io/Game-Trial/techs/pics/sunshade_space.jpg): A huge yellow sun at the left edge. In front of it hangs an oval swarm of small golden sails in neat rows; behind them a soft cone of shadow falls across a red world on the right.
+- In the game: the shade (https://aycooper1-png.github.io/Game-Trial/techs/pics/sunshade_game.jpg): A golden world in space with a thin curved line of shades between it and a pale star. Labels: "Sunshade · 78%", "temperate (shaded)".
 
 ### Hot-hydrogen floatships [DESIGNED]
 Interstellar era · From the aliens · from the Lumen
 
+Decision: 👽 Comes with its visitor (The Lumen; hidden until they have appeared)
+
+Worth: Fuel without oil wells, for everything that flies.
+
 For: Gas giants and ice giants
 
-Does: Habitats that float in a giant's clouds, held up by heated hydrogen: the only way for humans to live on a giant. Lets you mine the clouds for fuel.
+Does: Great ships that swim in a giant's clouds and drink from them.
 
 How you get it: Taught by a Lumen reef to a close friend, after Aerostat cities.
 
@@ -2695,17 +2803,17 @@ Research: Not researched: learned from the Lumen (a few minutes of study once gi
 
 Costs: Floatship: twice a settlement; cloud scoop: like a mining rig
 
-Trade-off: A floatship's heaters need 4 MW; giants offer no land, so no farms except grow-light farms.
+Trade-off: Far away and unarmed: in a war between worlds, the first thing you lose.
 
 In the game (proposal):
-- Giants get a playable map: the cloud tops. Settlements are floatships; Cloud scoops mine hydrogen and helium-3 (fuel for fusion and rockets).
-- Like air cities they are steered slowly towards a place or another floatship, can be built on, and lock together when they touch: goods and troops cross then, yours and the enemy's.
-- Bands of wind on a giant blow opposite ways: changing band is how a floatship travels fast.
-- Lumen may settle on yours, and share the light and the storms' power.
-- On worlds whose air is too thin to float in, a smaller kind flies on engines alone, at 12 MW: that is how the Lumen live there.
+- One space project, "Floatship to the giant": it settles into the clouds of the largest planet in your solar system and stays there.
+- It sends home 200 fuel a minute, by itself. All your rockets, planes and power plants that burn oil can use it.
+- Up to three ships; each is a small town of 500 people with a view nobody else has: tap it to look out at the storms.
+- With fusion, later, the same ships bring the fuel for that.
+- The Lumen like to live near them. Where they do, the ship also gives 20 MW of their light.
 
 How it changes your game:
-- The giants, the biggest worlds of all, open up. They give fuel for fusion instead of ore, and a neighbor, the Lumen, who may share your ship.
+- Your worry about oil is over for the rest of the game, and you own something at the edge of the solar system.
 
 Real basis: In a giant's hydrogen air, only heated hydrogen gives lift; Geoffrey Landis worked out such balloons for Jupiter and Saturn.
 
@@ -2716,24 +2824,28 @@ Pictures:
 ### Magsail freighters [DESIGNED]
 Interstellar era · From the aliens · from the Vel'Shari
 
-Does: Huge cargo ships with sails of magnetic field that ride a star's wind: slow, but nothing carries more, and they burn no fuel.
+Decision: 👽 Comes with its visitor (The Vel'Shari; hidden until they have appeared)
+
+Worth: It carries what eighty rockets carry, for nothing. Colonies stop being a burden.
+
+Does: One enormous, silent freighter that rides the wind of the Sun.
 
 How you get it: Bought from the Vel'Shari, at a steep price.
 
 Research: Not researched: bought from the Vel'Shari (a large gold price)
 
-Costs: Each magsail: 300 iron, 40 chips; its first purchase 8,000 gold
+Costs: Bought from the Vel'Shari: 4,000 gold for the first, then 300 iron and 40 chips each at a docking station
 
-Trade-off: Three times slower than a starship, and only between places with a star's wind: no use close to the ground.
+Trade-off: Slow: a crossing takes three times as long as a rocket. Send the urgent things yourself.
 
 In the game (proposal):
-- The biggest hold there is: 40,000 units, as much as eighty of your best rockets. It takes any mix of goods.
-- A trade route between two worlds or two systems: tap both ends once, and it sails back and forth on its own.
-- It never lands: it moors at a docking station, a pad's orbit or the outer ring of a spinning habitat, and rockets or porters unload it.
-- A caravan-ring travels at exactly the same speed: it hangs under the same kind of sail, only far larger.
+- Tap two of your worlds once. It sails between them for ever, and carries whatever one has too much of and the other needs, up to 40,000 at a time.
+- No fuel, no pad, no orders. Your rockets are free for people and for war.
+- It also brings the loads for megaprojects to any world.
+- It is as beautiful as anything in the game: a loop of light 60 km wide with a string of holds beneath it.
 
 How it changes your game:
-- One slow ship does the work of eighty rockets and burns nothing. Heavy goods go by sail, urgent ones by rocket: your trade between worlds gets a plan.
+- Supplying other worlds stops being work. You settle more of them, because each one is easy to feed.
 
 Real basis: The magnetic sail (Zubrin and Andrews, 1991).
 
@@ -2744,7 +2856,11 @@ Pictures:
 ### Mass drivers [DESIGNED]
 Interstellar era · From the aliens · from the Stoneborn
 
-Does: A magnetic rail that flings cargo to orbit without rockets. Makes heavy worlds easy to ship from.
+Decision: 👽 Comes with its visitor (The Stoneborn; hidden until they have appeared)
+
+Worth: Every load for a megaproject, without a rocket. It makes the greatest works affordable.
+
+Does: A rail up a mountainside that throws cargo into the sky.
 
 How you get it: Traded by the Stoneborn for rare ores.
 
@@ -2752,16 +2868,16 @@ Research: Not researched: traded by the Stoneborn
 
 Costs: Mass driver: 400 iron, 100 stone, 30 chips; 20 MW
 
-Trade-off: Only on a mountain slope; 20 MW.
+Trade-off: It needs a mountain, and it can't be moved. People can't ride it.
 
 In the game (proposal):
-- A long building (a rail up a mountain side) that sends goods up to your docking station, one capsule every few seconds, for power only.
-- A second use: throw a capsule straight to another world of yours. The path bends round the planets, so it must wait for a window (every 8 to 15 minutes), and it lands hard: goods only, never people.
-- A net in orbit or a landing pad catches the capsules. Without one, a third of the load is lost in the crater.
-- In war it can throw rock: one shot every 5 minutes, as strong as a bomber's load, and the other side sees it coming for a minute.
+- Built on a mountain slope. From then on, goods and megaproject loads leave that world by rail: one capsule every few seconds, for 20 MW and nothing else.
+- Dyson swarm, Alcubierre drive, stations: their loads go up on their own while you do something else, about three times as fast as with rockets.
+- It throws straight to your other worlds as well. A landing pad there catches the capsules.
+- In war it throws stone: one shot every 5 minutes at any place on that world, as strong as a bomber's load. They see it coming for a minute.
 
 How it changes your game:
-- Ore leaves a heavy world by electricity alone. It frees your rockets for people, and it is a gun when you need one, which your neighbors know.
+- The end of building rocket after rocket for one great work. It is also the only heavy gun that can't be shot down.
 
 Real basis: Gerard O'Neill's mass driver (1974); electromagnetic launchers exist today.
 
@@ -2772,7 +2888,11 @@ Pictures:
 ### Water-suits [DESIGNED]
 Interstellar era · From the aliens · from the Thalassi
 
-Does: Suits that carry the sea. Humans use them the wrong way round, to walk on the sea floor; the Thalassi use them to come out of it: to settle, trade and even conquer on dry land.
+Decision: 👽 Comes with its visitor (The Thalassi; hidden until they have appeared)
+
+Worth: Your armies walk across the sea. No ports, no boats, no warning.
+
+Does: Suits that carry the sea with them. In them your troops cross under water, and theirs come out of it.
 
 How you get it: A gift from the Thalassi once you share a Tide-lock.
 
@@ -2780,17 +2900,17 @@ Research: Not researched: a gift from the Thalassi
 
 Costs: Refitting each troop square: 5 silicon
 
-Trade-off: For you: troops in them are 30% slower and weaker on land. For the Thalassi: out of the sea, water is the one thing they can't do without.
+Trade-off: Slower than a boat by a third, and tired when they come out: 10 seconds before they can fight.
 
 In the game (proposal):
-- Your troops and haulers cross and work on sea-floor tiles directly (drawn as blue bubbles).
-- The Thalassi in water-suits can leave the sea and spread over land like any people: towns, farms of kelp under glass, armies.
-- On land water becomes their most precious resource. Each town and each squad drinks from a water camp by the shore, a river or a well; jet-pods and porters bring it.
-- A suit holds water for 6 minutes. Cut the supply and the army slows, then turns back; those that can't, lie still and wait for rain.
-- So a war with them is a war over pumps and rivers, and rain is on their side. A dry land is safe from them, a wet one isn't.
+- Your troops no longer need a port or a boat. Send them anywhere: they go down into the water on one coast and come up on the other.
+- Under water nobody sees them but warships and submarines right above.
+- Haulers can take the sea floor too, so an island needs no port to be fed.
+- You can build on shallow sea tiles beside your coast: farms, mines and towns, at the usual price.
+- And the Thalassi can now walk on land: they trade in your streets, and, if you ever fight them, water is what they fight for.
 
 How it changes your game:
-- You can walk on the sea floor, and the Thalassi can walk on your beach. Every wet coast becomes a meeting place, or a front, where pumps and rivers matter most.
+- Every coast on the map becomes a front door. The best gift there is for an island realm, and a nasty surprise for one that felt safe.
 
 Real basis: Liquid-filled diving suits and liquid breathing, studied since the 1960s.
 
@@ -2802,7 +2922,11 @@ Pictures:
 ### Grown buildings [DESIGNED]
 Interstellar era · From the aliens · from the Mycelari
 
-Does: Buildings grown from fungus instead of built: they cost wheat and a little stone instead of iron, mend themselves, and grow a size larger with age.
+Decision: 👽 Comes with its visitor (The Mycelari; hidden until they have appeared)
+
+Worth: You can build without iron, and what you build mends itself.
+
+Does: Buildings you plant instead of build.
 
 How you get it: The Mycelari share it with a realm that doesn't burn its forests.
 
@@ -2810,18 +2934,17 @@ Research: Not researched: shared by the Mycelari
 
 Costs: Wheat and stone instead of iron
 
-Trade-off: A third slower to finish, and it burns twice as fast. The Mycelari let it wither (over 5 minutes) if you burn forests.
+Trade-off: A third slower to finish, and fire is their enemy. If you burn forests, the Mycelari let them wither.
 
 In the game (proposal):
-- A leaf on the Build menu switches between built and grown. These can be grown: settlements, farms, storage, walls, workshops. Not machines, power or anything with an engine.
-- It starts as a pale button on the ground, swells, and opens its cap when finished. The better fed the territory, the quicker it grows.
-- Left standing for 20 minutes it grows a size larger by itself: a tenth more room or harvest, once.
-- Damage heals at 1% a second as long as the territory has wheat.
-- In winter it stops growing but doesn't die. On dead worlds it needs a dome.
-- Two grown buildings side by side share their threads: a store next to a farm needs no hauler between them.
+- A small leaf on the Build menu: tap it, and towns, farms, stores, walls and forts are grown instead of built. They cost wheat only, half of what the wood, stone and iron would have been.
+- They heal by themselves: from raids, storms and wars, in about a minute.
+- After 20 minutes they grow a size larger for nothing: a fifth more room, harvest or strength.
+- No hauler is needed between two that touch: their roots carry the goods.
+- Existing buildings can be overgrown one by one, or a whole territory at once.
 
 How it changes your game:
-- Two ways to build: quick and hard in iron, or slow, cheap and self-mending from wheat. Realms with fields and no iron can keep up at last, as long as nobody burns the harvest.
+- A realm full of fields can suddenly build like one full of mines. A wall that heals itself changes how you defend.
 
 Real basis: Mycelium bricks are made today; NASA's "myco-architecture" project studied growing habitats on Mars.
 
@@ -2832,25 +2955,28 @@ Pictures:
 ### Rail-lances [DESIGNED]
 Interstellar era · From the aliens · from the Skaari
 
-Does: Hand-held railguns for troops: a slug faster than sound that goes through the first thing it meets and into the second.
+Decision: 👽 Comes with its visitor (The Skaari; hidden until they have appeared)
+
+Worth: The strongest army there is allowed to be.
+
+Does: A gun that shoots through the first enemy and into the second.
 
 How you get it: Taken from Skaari raiders you defeat (wreckage), or earned in an honour duel.
 
 Research: Not researched: taken from Skaari wreckage, or won in a duel
 
-Costs: Refitting each troop square: 2 chips (and 1 blued steel, if you have it: then it never needs a battery)
+Costs: Studied from Skaari wreckage, or won in a duel. All troops get it by themselves, 2 chips for each 10
 
-Trade-off: +25% attack and no more, so walls and forts still count. Each shot takes power: a lance squad more than 25 tiles from a base or battery fights as ordinary troops after 2 minutes.
+Trade-off: The Skaari respect whoever won it, and hunt whoever stole it.
 
 In the game (proposal):
-- Troops get +25% attack, shown with a lightning mark on their badge.
-- Its slug goes through: against troops standing close together it hits two rows; against walls, half its harm goes to whatever stands behind.
-- It reaches 2 tiles further than a rifle, but must stand still for 1 s to fire: strong in defence and from behind walls, weak in a charge.
-- Skaari raptors carry them already: fight them at close quarters or in broken ground.
-- A heavier one on legs, the Rail-lance walker, can be captured whole if its crew surrenders.
+- All your troops: +25% attack, the most any technology may give.
+- It shoots through: walls no longer protect whoever stands behind them, and crowded troops suffer twice.
+- It reaches 2 tiles further, so your line fires first.
+- Air defense with it reaches ships in low orbit.
 
 How it changes your game:
-- Your infantry holds a line better than ever, but only near power. Batteries and bases become part of the battle plan.
+- War on the ground turns in your favor for the rest of the game. The nations notice, and some would rather be your friends.
 
 Real basis: Railguns tested by the US Navy in the 2010s; shrinking them is the hard part.
 
@@ -2860,6 +2986,10 @@ Pictures:
 
 ### Spinning habitats [DESIGNED]
 Interstellar era · From the aliens · from the Vel'Shari
+
+Decision: 👽 Comes with its visitor (The Vel'Shari; hidden until they have appeared)
+
+Worth: The best market in the game, and a harbour in orbit.
 
 Does: One wide ring in orbit round a planet, with a small round world hanging in its middle where the Vel'Shari live. Ships dock at the ring; the people, towns and markets are on the little world.
 
@@ -2892,25 +3022,28 @@ Pictures:
 ### Contact crystals [DESIGNED]
 Interstellar era · From the aliens · from the Vel'Shari
 
+Decision: 👽 Comes with its visitor (The Vel'Shari; hidden until they have appeared)
+
+Worth: It makes friends of the nations you already know, long before you meet anyone else.
+
 Does: A crystal that turns one people's way of speaking into another's. For some aliens it is the only way to be understood.
 
 How you get it: Sold by the Vel'Shari once two deals have been kept.
 
 Research: Not researched: bought from the Vel'Shari
 
-Costs: 2,000 gold for the first; each people it learns: 200 gold and a minute of listening
+Costs: 1,000 gold. It learns the rest by itself
 
-Trade-off: It carries meaning, not trust: it can't make anyone like you, and a lie told through it is known at once.
+Trade-off: It works both ways: a lie told by you is known at once.
 
 In the game (proposal):
-- Needed for peoples who share no way of speaking with humans: the Lumen (light), the Thalassi (sound and electric pulses) and the Choir (radio song). Without it you see only colours, pulses or notes, and can trade gifts but not make deals.
-- Helpful but not needed for the Mycelari (their speaker talks, slowly: the crystal lets you follow its thinking), the Stoneborn and the Archive.
-- No use with the Skaari and Arbiters (they already speak your language, when they care to) or with monsters.
-- Three growths. Clear: greetings and simple trades. Tuned (after three talks with that people): treaties, joint work, questions. Deep (after a promise kept): you hear what they leave unsaid, a hint of what they want most.
-- Any deal made through it hangs beside your contract crystals: broken promises crack both.
+- One purchase. It hangs in your council hall and hums when somebody lies.
+- With the nations: you see what each one truly wants before you make an offer, and any fair offer is accepted. Opinions rise twice as fast.
+- Before a nation breaks a treaty or plans a war against you, the crystal darkens, and you are told who.
+- With other peoples: the Lumen, the Thalassi and the Choir can't be understood without it. With it, you talk to them as to anyone.
 
 How it changes your game:
-- It turns silence into choices. Without it half the galaxy can only be avoided or fought; with it you can ask, trade and promise, and be held to it.
+- Diplomacy stops being guesswork. It pays for itself in the first treaty, and later it is the key to half the galaxy.
 
 Real basis: People have built many bridges between senses: braille, whistled languages, light signals between ships. Cuttlefish really speak in patterns of colour.
 
@@ -2921,24 +3054,28 @@ Pictures:
 ### Blued steel [DESIGNED]
 Interstellar era · From the aliens · from the Skaari
 
-Does: Steel folded with ice-iron and cooled in mountain snow until it turns blue. Anything made with iron comes out a little better.
+Decision: 👽 Comes with its visitor (The Skaari; hidden until they have appeared)
+
+Worth: Everything you make of iron gets better, at once, everywhere.
+
+Does: Steel folded with ice-iron, cooled in mountain snow until it turns blue.
 
 How you get it: Three ways: cut from the wrecks of Skaari ships and raptors (5 to 20 each), taken as tribute when you win a duel, or, once you have 200 of it, learned by your own smiths.
 
 Research: Not researched: 200 pieces and 3 minutes of study in a university
 
-Costs: Blueing forge: 200 stone, 150 iron; 4 MW. It turns 4 iron into 1 blued steel, 20 a minute
+Costs: 200 pieces of theirs and 3 minutes of study. After that, nothing: your workshops know it
 
-Trade-off: A small bonus on purpose, and it doesn't add to itself. The forge works only where there is snow, or beside a mountain in winter.
+Trade-off: Buy it instead of winning it, and the Skaari will want to see whether you deserve it.
 
 In the game (proposal):
-- A resource of its own, beside iron. A switch on each territory says "Use blued steel": a tenth of any iron cost is then paid in it.
-- What is built or trained with it is 10% better at what it does: walls and forts 10% stronger, troops +5% attack and armour, mines, drills and factories 5% faster, trains and trucks carry 10% more.
-- It never rusts: those buildings and vehicles need no repairs from weather.
-- The Skaari notice. Wear it without having won it in a fight and they will ask where it came from; win it, and they greet you as equals.
+- No new resource, no forge and no switch. From the day you learn it, all your steel is blue.
+- Walls, forts and troops are 10% stronger. Trains, trucks, ships and rockets carry 15% more. Mines, drills and factories work 10% faster.
+- Nothing of iron needs repair from weather any more.
+- It adds to rail-lances and chitin only up to the limit of +25%.
 
 How it changes your game:
-- A little better at everything made of iron: enough to matter over a long war, not enough to win it. It gives snowy land and proud neighbors a value of their own.
+- Not one big thing but every small one. You feel it an hour later, when you are ahead everywhere.
 
 Real basis: Bluing is a real treatment: a skin of black-blue iron oxide that keeps steel from rusting. Folding and quick cooling are how the best old blades were made.
 
@@ -2949,7 +3086,11 @@ Pictures:
 ### Tide-locks [DESIGNED]
 Interstellar era · From the aliens · from the Thalassi
 
-Does: A town on the shore that is half dry and half flooded, under one dome: the only place where humans and Thalassi can live, work and argue at the same table.
+Decision: 👽 Comes with its visitor (The Thalassi; hidden until they have appeared)
+
+Worth: A town that feeds and guards a whole coast.
+
+Does: Half a town above the water, half below, under one dome, with both peoples in it.
 
 How you get it: Built together: they offer it at the first friendly meeting on a coast of yours.
 
@@ -2957,19 +3098,17 @@ Research: Not researched: built with the Thalassi
 
 Costs: Tide-lock: 200 stone, 100 iron, 40 silicon, 500 water; they grow the lower half
 
-Trade-off: One on each coast, at most four. Heavy industry within 10 tiles, or war in its waters, makes them leave: the lower half stands empty and the dome is only a small town.
+Trade-off: At most four, one on each coast. War in its waters, and they leave.
 
 In the game (proposal):
-- It looks like a round dome across the shoreline: your half with streets, theirs with coral and lights.
-- People and Thalassi both live in it. Each one that does adds to the friendship, slowly and steadily: the best way to become allies without a single gift.
-- Trade through it: their pearls, coral and grown tools for your metal, glass and power. Every port of yours on that sea earns 20% more.
-- A joint workshop: choose one project at a time. Reef walls (your harbours are protected), Kelp farms (food from sea tiles), Sound post (their Sound-map shared with you), Echo mathematics (with a university nearby).
-- A joint crew: mixed boats, human sailors above and a Thalassi pilot below. They cross 25% quicker and are never lost in storms.
-- It is where water-suits are fitted, for both sides, and where a treaty with them must be signed.
-- Disputes happen: noise, fishing, a drowned street. Twice in a game or so you are asked to judge one, and both peoples remember how.
+- Built on any coast. It counts as a big town and a port in one.
+- It feeds 1,500 people from the sea by itself, and every port of yours on that water earns 20% more.
+- The reef they grow round it keeps the coast: no storm, tsunami, pirate or enemy ship harms anything within 20 tiles.
+- The friendship with the Thalassi rises on its own while it stands.
+- Now and then the two halves quarrel, and you are asked to judge, with two buttons. Both peoples remember.
 
 How it changes your game:
-- Peace you can live in: one dome, two peoples, and a friendship that grows by itself. The more of them you have, the less a war with the sea makes sense.
+- One building that solves food, storms and sea defense for a whole coast. The more you have, the less anybody wants a war.
 
 Real basis: Undersea habitats with an open pool in the floor (moon pools) exist today: the air pressure inside keeps the sea out, and divers come and go through it.
 
@@ -2977,37 +3116,69 @@ Pictures:
 - A Tide-lock: air above, sea below (https://aycooper1-png.github.io/Game-Trial/techs/pics/tidelock_at.jpg): Under a calm sky at sunset, a clear dome stands in the sea. In its upper half a wooden deck with two people talking and two small buildings; in its flooded lower half two violet, eight-armed Thalassi with golden lights swim between the posts.
 - In the game: the town across the shoreline (https://aycooper1-png.github.io/Game-Trial/techs/pics/tidelock_game.jpg): Green land on the left, blue sea on the right, and on the line between them a round dome: its left half dry with red roofs, its right half blue with violet lights. A road with a hauler leads to it, a violet jet-pod swims beside it. Labels: "your half: dry", "their half: flooded", "jet-pod", "Tide-lock · 120 people, 80 Thalassi · trade +20%".
 
+### Quiet mining [DESIGNED]
+Interstellar era · From the aliens · from the Stoneborn
+
+Decision: 👽 Comes with its visitor (The Stoneborn; hidden until they have appeared)
+
+Worth: More from every mine you own, on the day you get it.
+
+Does: The Stoneborn don't hammer. They ask the rock where it wants to break, and it does.
+
+How you get it: Taught by the Stoneborn, once they trust you
+
+Costs: Nothing to build: every mine you have learns it
+
+Trade-off: They teach it to friends only. Break your word to them, and your miners find they have forgotten how.
+
+In the game (proposal):
+- All your mines, on every world, give 25% more, and deposits last half as long again: nothing is wasted.
+- They fall silent. No dust, no shaking: towns within 10 tiles of a mine are happier, and mines no longer start small quakes.
+- What lives below doesn't hear them. If the Gravemaw is in your game, it loses interest in your mines for good.
+- There is no switch and no slower mode. Once they have taught you, you can't imagine doing it any other way.
+
+How it changes your game:
+- A plain, large gift: a quarter more of everything you dig, everywhere. And one great fear less.
+
+Real basis: Miners already cut rock without blasting, with slow expanding cement or diamond wire, where a town above mustn't feel it.
+
+Pictures:
+- The rock opens (https://aycooper1-png.github.io/Game-Trial/techs/pics/quietmine_at.jpg): Deep underground, lit in blue and amber. A low, broad, six-legged Stoneborn with blue crystals along its back lays one foot against a wall of dark rock; a clean glowing crack runs up from it and a slab of bright ore slides out. A human miner with a lamp stands beside it, hammer lowered.
+- In the game: the mines go quiet (https://aycooper1-png.github.io/Game-Trial/techs/pics/quietmine_game.jpg): The zoomed-in map from above on brown rock. Three mines, each with a calm pale blue ring and "+25%" over it; a town close by with a small smiling face. Far off, faint rings are fading, labeled "it no longer listens".
+
 ### Deep-Space Observatory [DESIGNED]
 Interstellar era · Science and computing · needs Interferometer Array, Light-sail probes
 
-Does: Mirrors sent so far out that the Sun itself becomes their lens. The biggest eye there will ever be.
+Decision: ✅ Goes into the game
+
+Does: Mirrors sent so far out that the Sun itself becomes their lens. You hear who else is out there.
 
 Research: ×3
 
-Costs: A space project: 4 mirror craft, each 100 iron, 60 silicon, 40 chips. 15 minutes to get there
+Costs: A space project: 4 loads, each 100 iron, 60 silicon, 40 chips. 10 minutes to get there
 
-Trade-off: It is slow to turn: choosing another part of the sky takes 5 minutes.
+Trade-off: Answer, and they know where you are. So does everyone else who listens.
 
 In the game (proposal):
-- When the mirrors arrive, the galaxy map gains a Listening layer: rings round stars where somebody is talking, faint or clear.
-- It finds the peoples of the galaxy: where they live, how far they have spread, and whether they are growing or dying out.
-- It sees fleets, hive-asteroids and leviathans coming between the stars 10 minutes before they reach you.
-- You can answer a signal, or keep quiet. Answering brings that people to you sooner, for better or worse.
-- Its last picture is of other galaxies: nothing to win there, only a view, and a line in the chronicle.
+- When the mirrors arrive, the galaxy map gets a Listening layer. Rings pulse where somebody is talking.
+- It tells you who will come. The visitors of this game are shown as a direction and a color long before they arrive, and a few minutes' warning when they set out.
+- One choice, once for each signal: answer, or stay quiet. Answering brings that people sooner and in a better mood. Quiet makes them later.
+- Monsters don't talk. For them there is only a place where the stars go out.
+- Its last picture, after an hour, is of the sky behind all skies: a view, and a page in the chronicle.
 
 How it changes your game:
-- The galaxy stops being empty dots: you see its powers before you walk in among them.
-- You choose whom to meet first, which may decide the whole late game.
-- The great monsters become something to prepare for instead of a disaster.
+- You choose whom to meet first, and nothing that comes out of the dark finds you unprepared.
 
 Real basis: The Sun bends light so well that, from about 550 times the Earth's distance, it would work as a lens. NASA has paid for studies of such a mission.
 
 Pictures:
-- Out where the Sun is only a star (https://aycooper1-png.github.io/Game-Trial/techs/pics/deepobs_at.jpg): Deep dark space full of stars. In front, a thin hexagon mirror craft with a gold back; far away the Sun is a single bright star, ringed by a perfect thin circle of bent light in faint blue and orange.
-- In the game: the listening layer (https://aycooper1-png.github.io/Game-Trial/techs/pics/deepobs_game.jpg): The galaxy map as the game shows it, a dark field of colored dots. Violet and gold rings pulse round four stars. A red dashed line leads towards the Sun. Labels: "The Sun", "Vel'Shari: trading", "unknown: faint", "something large · 9 min".
+- Where the Sun is only a star (https://aycooper1-png.github.io/Game-Trial/techs/pics/deepobs_at.jpg): Deep dark space crossed by a violet river of stars. In front a great mirror of nineteen golden hexagons with a layered lilac sunshield behind it; two sister craft glint far away. In the distance the Sun is a single bright point inside a perfect ring of bent light, blue inside and orange outside.
+- In the game: the listening layer (https://aycooper1-png.github.io/Game-Trial/techs/pics/deepobs_game.jpg): The galaxy map as the game shows it, a dark field of colored dots. Violet and gold rings pulse round four stars. A red dashed line leads towards the Sun. Labels: "Vel'Shari: trading", "unknown: faint", "something large · 9 min".
 
 ### Xenoarchaeology [DESIGNED]
 Interstellar era · Science and computing · needs Light-sail probes, Deep-core mining
+
+Decision: ⏸ On hold (owner)
 
 Does: Somebody was here before all of us. Dig sites, strange signals and a mystery that crosses the galaxy.
 
@@ -3125,25 +3296,28 @@ Pictures:
 ### Atom-by-atom assembly [DESIGNED]
 Galactic era · From the aliens · from the Remnant
 
-Does: A machine that builds things from raw matter, one layer of atoms at a time: cheaper, quicker, and able to turn one good into another.
+Decision: 👽 Comes with its visitor (The Remnant; hidden until they have appeared)
+
+Worth: You can never run out of anything again.
+
+Does: A machine that takes one thing apart and builds another, atom by atom.
 
 How you get it: Studied from captured Remnant probes, at the risk of the code trying to take over your C.A.I.S.
 
 Research: Not researched: studied from captured Remnant probes
 
-Costs: Assembler: 200 iron, 40 chips; 25 MW (needed in each territory that uses it)
+Costs: Learned from 5 captured probes. Assembler: 200 iron, 40 chips; 25 MW; one serves the whole realm
 
-Trade-off: A 10% chance per probe studied that the code gets into your C.A.I.S. (see Infiltration Code). It uses 25 MW all the time, and its thinnest layers can't stand rain: a storm stops it.
+Trade-off: Its code comes from the Remnant. Each probe you study has one chance in ten of slipping into your C.A.I.S.
 
 In the game (proposal):
-- Buildings within the assembler's territory cost 20% less and go up 1.5 times as fast, in glowing layers from the ground up.
-- Re-make: it takes any good apart and builds another, at a loss. 3 stone for 1 iron, 6 for 1 silicon, 20 for 1 uranium, 200 units a minute.
-- Mend: it repairs one damaged building at a time, for a tenth of its price.
-- It can't make anything living, or anything alien: no wheat, no crystals, no blued steel.
-- You need 5 captured probes to learn it: each study takes 2 minutes in a university.
+- It runs by itself: whatever you are shortest of, it makes from whatever you have most of. Stone into iron, iron into chips, 3 for 1; the rarest things 10 for 1.
+- Buildings anywhere in your realm cost 20% less and rise in glowing layers, half again as fast.
+- If you want to decide yourself, tap it and choose what it makes.
+- It can't make anything alive, or anything alien.
 
 How it changes your game:
-- Whatever you have too much of becomes what you lack, at a loss. It takes the sting out of bad land, and brings a quiet risk into your computers.
+- Bad land stops mattering. A missing deposit of uranium or cobalt no longer decides your game.
 
 Real basis: Molecular nanotechnology (Eric Drexler) and today's atom-precise assembly in laboratories.
 
@@ -3154,7 +3328,11 @@ Pictures:
 ### Flare channelling [DESIGNED]
 Galactic era · From the aliens · from the Choir
 
-Does: The Choir steer their star's flares into your collectors instead of burning them: a large boost for the Dyson swarm and for solar panels.
+Decision: 👽 Comes with its visitor (The Choir; hidden until they have appeared)
+
+Worth: Your own Sun gives half as much again, by night as well.
+
+Does: The Choir sing to a star, and it turns its fire where they ask. They will sing to yours.
 
 How you get it: Only while you have their goodwill (learning their song first).
 
@@ -3162,15 +3340,16 @@ Research: Not researched: the Choir's goodwill
 
 Costs: None
 
-Trade-off: Only at a Choir star; lost the moment they turn against you.
+Trade-off: Only while they like you. Offend them, and the sky goes dark again within a minute.
 
 In the game (proposal):
-- A Dyson swarm round a Choir star gives +50% power, and flares never damage it.
-- Solar panels on every world round that star give +50% too, day and night: the glow stays in the sky.
-- When a real flare is caught (about every 10 minutes), everything doubles for a minute. Batteries are the way to keep it.
+- It works on your own Sun; you need go nowhere. Every solar panel, on every world, gives +50%, and works at night too, under a green and gold sky.
+- A Dyson swarm gives +50% as well.
+- Solar storms stop being a danger: the Choir catch them, and for one minute all solar power is doubled.
+- You see it on the ground: slow curtains of light over your towns, brighter when they sing.
 
 How it changes your game:
-- It makes one far star and its strange singers worth keeping happy: half as much power again, for as long as they like you.
+- The Choir come to realms that live on sunlight, and make sunlight the strongest way to live. You can shut down the last smoky plant.
 
 Real basis: Solar flares are driven by magnetic fields; plasma life in stars was imagined by Tsytovich and colleagues (2007).
 
@@ -3181,27 +3360,29 @@ Pictures:
 ### Mind upload [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
-Does: Minds read into a computer, one at a time. They think far faster than people and never tire, but they no longer work the land, eat, or have children.
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Your greatest people never leave you. Research and the realm both run faster.
+
+Does: Those who wish to may go on, as light in a quiet hall.
 
 How you get it: Offered by the Archive in exchange for your history and music.
 
 Research: Not researched: offered by the Archive
 
-Costs: Mind vault: 300 stone, 200 iron, 60 chips; 30 MW
+Costs: Mind vault, one: 300 stone, 200 iron, 60 chips; 30 MW
 
-Trade-off: Each mind researches like 5 people but is gone from the fields for good; at most 100 minds. A vault without power for 5 minutes loses a tenth of them.
+Trade-off: They are gone from the fields for good. A vault without power for 5 minutes loses some of them for ever.
 
 In the game (proposal):
-- A new building, the Mind vault. Only volunteers go: the old, the sick and the curious, up to 1 person in 50, over several minutes. Forcing more makes the whole realm uneasy.
-- Each mind has a name and what it was in life. Give each one of three tasks: Study (research like 5 people), Advise (roads, trade and power run 1% better for each, up to 20%), or Remember (an old general, builder or king whose skill stays with you: +10% to one thing).
-- Minds can be copied once, to a vault on another world: if the first is lost, they wake up in the second and remember up to yesterday.
-- A mind in a ship needs no air, food or water: with one aboard, a small rocket can found an outpost with no settlers.
-- Families visit: a town with a vault holds a Day of Voices once a year, and is a little happier for it.
-- After an hour the minds ask you a question: to be left alone inside, to come back in machine bodies (10 iron, 2 chips each, they work again as half a person), or to be switched off. What you answer is written in your chronicle.
-- They are the one thing the Remnant's code can't persuade: ten Advisers in a vault halve the speed of an infiltration.
+- One building and nothing to manage. Over the years the old and the curious go into it, up to 100 minds, each with a name.
+- Each mind studies like 10 people. Full, the vault is worth a second university.
+- Every tenth is a great one, and leaves its mark for good: a general (troops +5%), a builder (building 5% cheaper), a merchant (trade +5%), a farmer (harvest +5%). They are shown with a face.
+- They protect your machines: the Remnant's code can't pass them.
+- After an hour they ask one thing of you. What you answer is the last page of a chapter in your chronicle.
 
 How it changes your game:
-- Your best people never have to be lost. They think for you, fly your smallest ships, and slowly raise the question that Transcendence answers.
+- You begin to know your people by name. And you hold the key to Transcendence.
 
 Real basis: Whole-brain emulation is a serious research question (Sandberg and Bostrom, 2008).
 
@@ -3211,6 +3392,10 @@ Pictures:
 
 ### Caged black holes [DESIGNED]
 Galactic era · From the aliens · from the Arbiters
+
+Decision: 👽 Comes with its visitor (The Arbiters; hidden until they have appeared)
+
+Worth: All the power you will ever need.
 
 Does: The greatest power source there is: a black hole no wider than an atom, in a cage of force, fed a little matter and giving back light. A final reward from the Arbiters.
 
@@ -3223,11 +3408,11 @@ Costs: A Caged black hole: a megaproject
 Trade-off: If the cage ever fails (its power cut for 3 minutes, or struck by a hydrogen bomb), it takes everything within 60 tiles with it.
 
 In the game (proposal):
-- 5,000 MW from one building: as much as twenty Dyson receivers, on any world, day and night.
-- It eats 5 units a minute of anything at all: stone, ruins, old iron. That is its only cost.
-- It powers what nothing else can: a force cage, a drive's recharge in seconds, a whole planet's heating.
-- One in a game. It arrives in a scene: a dreadnought lowers it on a green thread, and nobody on the ground speaks.
-- The Arbiters can take it back: the first atrocity after the gift, and it is gone within a minute.
+- 5,000 MW from one building, on any world, day and night: as much as twenty Dyson receivers. You will never look at the power number again.
+- It eats 5 units a minute of anything you have too much of. It chooses by itself.
+- With it, what was slow becomes quick: starships recharge at once, drills and forges never wait, and every town on that world is warm in winter.
+- One in a game. It arrives in a scene of its own: a dreadnought lowers it on a green thread, and nobody on the ground speaks.
+- The Arbiters can take it back: after the first atrocity it is gone within a minute.
 
 How it changes your game:
 - The end of every power problem, in one building, and the end of a whole region if it is ever left without power. You will plan its defense before its place.
@@ -3241,6 +3426,10 @@ Pictures:
 ### Universal Grammar [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Every nation left becomes easier to win over.
+
 Does: The one rule that lies under every language: with it, any speech can be learned in minutes.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
@@ -3252,10 +3441,10 @@ Costs: None: it is knowledge
 Trade-off: It takes the mystery away too: peoples who like to be a riddle (the Choir, the Mycelari) are a little cooler to you.
 
 In the game (proposal):
-- Works as a contact crystal for every people at once, grown to its second stage.
-- The computer nations feel understood: every opinion of you rises by 10, and each trade warms them twice as much.
-- Messages between others can be overheard: now and then the event log shows what two nations say about you.
-- You may answer in a people's own manner, a third choice in every talk that never offends.
+- All nations like you more at once (+20), and every treaty, trade and gift counts double from then on.
+- Every alien people understands you, without a contact crystal.
+- You hear what the nations say to each other about you.
+- Once in a game: speak to a nation at war with you, and it stops.
 
 How it changes your game:
 - Diplomacy gets easier with everyone at once. Choose it if you mean to lead the council or win by friendship.
@@ -3268,6 +3457,10 @@ Pictures:
 ### Foresight Engine [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Nothing ever surprises you again.
+
 Does: A sphere that works out the next three minutes of your world from everything that is happening now.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
@@ -3279,9 +3472,9 @@ Costs: Foresight Engine: 400 stone, 300 iron, 120 chips; 60 MW; one in a game
 Trade-off: It knows only what can be reckoned: not aliens, not the choices of another player, and never more than 3 minutes.
 
 In the game (proposal):
-- What is coming is drawn on the map as a pale outline before it is there: raids, storms, quakes, a strike, a nation about to declare war, each with its odds.
-- Tap an outline to see what would stop it, if anything.
-- Troops standing where a shown raid will land fight 10% better: they are ready.
+- Whatever will happen in the next 3 minutes is drawn on the map as a pale outline: raids, quakes, storms, an attack, a missile, with a clock beside it.
+- Your garrisons go where the outline is, by themselves, and fight 15% better there because they were waiting.
+- You can turn the outlines off. The garrisons still know.
 
 How it changes your game:
 - You act before things happen. Three minutes is enough to move an army or empty a town. The best gift for a realm with many enemies.
@@ -3294,20 +3487,25 @@ Pictures:
 ### Cold Computing [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Twice the thinking for half the power.
+
 Does: Machines that think at the edge of absolute zero, where a thought costs almost no power.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
 
 Research: Not researched: given by the Archive, whole and at once
 
-Costs: Refitting a data center or the central computer: 40 silicon, 100 water
+Costs: None: your computers change overnight
 
-Trade-off: Warmth ruins it: in a heatwave, a desert or on a hot world it works like an ordinary one.
+Trade-off: In a heatwave it falls back to what you had before.
 
 In the game (proposal):
-- Data centers and the central computer use half the power and give 25% more computing.
-- Built in snow or on an airless world: 50% more instead.
-- The Remnant's code moves at half speed in cold machines.
+- Every data center and the central computer: half the power, and half as much compute again.
+- Research goes 25% faster, on top of everything else.
+- The C.A.I.S. thinks more clearly: it plans further ahead and makes fewer mistakes with your haulers.
+- In snow, or where there is no air, all of this counts double.
 
 How it changes your game:
 - More thought for less power. Together with a snowy world it carries the C.A.I.S. and your research a long way. The best gift for scholars.
@@ -3320,6 +3518,10 @@ Pictures:
 ### Perfect Routes [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Your whole network carries a third more, without a new road.
+
 Does: The shortest answer to the oldest question: how to bring everything to everyone.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
@@ -3331,9 +3533,10 @@ Costs: None: your dispatchers learn it
 Trade-off: Only roads, rails and sea lanes: it doesn't help troops or aircraft.
 
 In the game (proposal):
-- Haulers, trains and boats are 20% quicker on their routes, and queues disappear: they never arrive at the same moment.
-- New roads are laid out better: 15% shorter between the same towns.
-- It works as long as goods move within a territory or between linked ones; on a cut road the haulers wait calmly for a new plan.
+- Haulers, trains, boats and planes are a third quicker, and queues are gone.
+- Redundant roads fade away on their own, and what is missing is laid at half price.
+- Troops and their supplies use it as well.
+- You can see it: from above, the traffic runs like water.
 
 How it changes your game:
 - Your whole network simply flows. In a big realm that is worth more than any new mine. The best gift for builders and traders.
@@ -3346,21 +3549,25 @@ Pictures:
 ### The Living Library [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Two technologies at once, and the rest at a discount.
+
 Does: A library that finds, copies and reads aloud everything anybody has ever written on your world.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
 
 Research: Not researched: given by the Archive, whole and at once
 
-Costs: Living Library: 300 stone, 100 wood, 20 chips; it stands beside the university
+Costs: Living Library: 300 stone, 100 wood, 20 chips
 
 Trade-off: It needs books to grow: at war with everyone, it learns nothing.
 
 In the game (proposal):
-- Any technology a friendly or allied nation knows costs you 30% less. One that nobody knows costs the same as ever.
-- When a nation falls, its library comes to you: one technology you lack, whoever conquered it.
-- Every hour it suggests a chapter for your chronicle, from what your enemies wrote about you.
-- Your people enjoy it: the territory it stands in is always a little happier.
+- On the day it opens you choose two technologies you lack, and they are yours.
+- Anything a friendly nation knows costs you half. A nation that falls leaves you one more.
+- If you already know everything, it gives something else: your scholars improve what you have, one building every 10 minutes, a tenth better for good.
+- Every hour it adds a chapter to your chronicle, from what your enemies wrote about you.
 
 How it changes your game:
 - Friends become knowledge: the more nations like you, the faster you learn. It turns even a late war into a chance to catch up.
@@ -3373,21 +3580,24 @@ Pictures:
 ### The Weather Loom [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Good harvests every year, and your battles on your terms.
+
 Does: It doesn't make weather. It moves it: a little rain from here, a little sun from there.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
 
 Research: Not researched: given by the Archive, whole and at once
 
-Costs: Weather Loom: 300 stone, 150 iron, 60 chips; 40 MW; one in a territory
+Costs: Weather Loom, one: 300 stone, 150 iron, 60 chips; 40 MW
 
 Trade-off: What you take is missing elsewhere: a neighbour whose rain you use too often will know why its fields are dry, and like you less.
 
 In the game (proposal):
-- Once in 5 minutes choose one for a circle 25 tiles wide: rain, sun, snow, fog or calm. It lasts 5 minutes.
-- Rain on the wheat (+25% harvest), sun on the panels, fog over your border (enemy guns and scouts see half as far), snow to stop the Bloom or feed a blueing forge.
-- It can weaken a storm on its way to you by one step, never stop a great one.
-- On worlds with no air it does nothing.
+- Left alone, it looks after you: no drought in your land, rain when the fields want it (harvest +15%), and every storm one step weaker.
+- Every 3 minutes you may ask for more: tap a place and choose rain, sun, snow or fog, for 5 minutes, 25 tiles wide.
+- Fog hides your army until it is close. Snow stops the Bloom. Sun feeds the panels. Rain puts out a burning town.
 
 How it changes your game:
 - You nudge harvests, solar power and battles, a little at a time. Used kindly it feeds you; used often, it makes the neighbors ask questions.
@@ -3400,21 +3610,25 @@ Pictures:
 ### The Long Sleep [DESIGNED]
 Galactic era · From the aliens · from the Archive
 
+Decision: 👽 Comes with its visitor (The Archive; hidden until they have appeared)
+
+Worth: Your soldiers come back, and hunger can't kill anyone.
+
 Does: A sleep without ageing, hunger or dreams that hurt, for as long as you like.
 
 How you get it: A Knowledge Gift: one of three the Archive lays in front of you. You choose one.
 
 Research: Not researched: given by the Archive, whole and at once
 
-Costs: Sleep hall: 150 stone, 100 iron, 30 chips; 5 MW for each 1,000 sleepers
+Costs: Sleep hall, one: 150 stone, 100 iron, 30 chips; 5 MW
 
 Trade-off: Sleepers do nothing. A hall without power wakes everyone at once, hungry.
 
 In the game (proposal):
-- Colony ships carry three times the settlers, who need no food or water on the way.
-- A Sleep hall takes in up to 5,000 people: in a famine, a siege or a plague they wait it out, and nobody starves. Waking them takes a minute.
-- The badly wounded are kept until they can be healed: a tenth of battle losses come home after the war.
-- A gift with a memory: people who slept through a century wake up and tell the young how it was. The territory's mood rises.
+- A fifth of all your soldiers who fall come home healed when the battle is over.
+- Nobody starves in your realm any more: in a famine, people sleep until there is bread.
+- Colony ships carry four times the settlers, who need nothing on the way.
+- Nothing to manage: people go in and wake by themselves.
 
 How it changes your game:
 - A realm that can wait. Famine, siege and long journeys lose their terror, and colonies start three times as large.
@@ -3427,20 +3641,22 @@ Pictures:
 ### Ring Habitat [DESIGNED]
 Galactic era · Space and the stars · needs Space elevator, Dyson Swarm
 
+Decision: ⏸ On hold (owner)
+
 Does: New land, made from nothing: a ring of habitats round a star, with its own seas and weather.
 
 Research: ×4
 
-Costs: Megaproject in 8 arcs, each 3,000 iron, 1,500 stone, 400 silicon and 100 chips, sent up by space elevator or mass driver
+Costs: Megaproject in 4 great arcs, each 6,000 iron, 3,000 stone and 800 silicon
 
 Trade-off: It makes nothing you can dig up: a ring starves without the worlds that feed it metal.
 
 In the game (proposal):
-- Built arc by arc round a star that has your Dyson swarm; the ring takes the swarm's place, so that star sends you no more power. Each finished arc is a new map of its own at once: a long, narrow strip of about 4,000 tiles, sea along one wall and hills along the other.
-- You design each arc before it is built: Farmland, Forest and lakes, City ground, or Wild (a reserve). It never changes season unless you want it to.
-- The strips join: rail and road run straight through from one arc to the next. When the eighth closes the circle, the line becomes a loop.
-- Perfect land: no harsh-world penalties, +25% harvest, and no mines at all, since there is nothing under the floor.
-- It can be attacked only from orbit or through its docks. A broken arc is sealed off; its neighbors are safe.
+- Built arc by arc round a star that has your Dyson swarm; the ring takes the swarm's place, so that star sends you no more power.
+- Each finished arc is a new land at once: a long strip of about 8,000 tiles with sea along one side and hills along the other. Pick its face before it is built: Fields, Forest and lakes, or City.
+- The strips join. When the fourth closes the circle, a train can leave home and come back from the other side.
+- Perfect land: no storms you didn't ask for, no harsh-world rules, a quarter more harvest. And no mines: there is nothing under the floor.
+- Look up from the ground and you see the rest of it: fields and seas rising on both sides, thinning into a bright arch overhead.
 
 How it changes your game:
 - When every good world is taken, you make your own, and never run out of room again.
@@ -3456,6 +3672,8 @@ Pictures:
 ### Stellar Engine [DESIGNED]
 Galactic era · Space and the stars · needs Statites and sunshades, Dyson Swarm
 
+Decision: ⏸ On hold (owner)
+
 Does: A mirror as wide as a sun turns its own light into thrust. The star moves, and everything moves with it.
 
 Research: ×4
@@ -3465,11 +3683,11 @@ Costs: Megaproject on a star with a Dyson swarm: 10,000 iron, 4,000 silicon, 500
 Trade-off: Half that star's Dyson power goes into the push while it moves.
 
 In the game (proposal):
-- When it is done, that star's card has a new button: Set a course. Pick a direction or another star on the galaxy map.
-- It is slow and grand: about 10 light years every 10 minutes. The whole system goes along: worlds, stations, towns. Nobody on the ground feels a thing.
-- What for: away from a danger (a Bloom, a star about to die), closer to a friend (travel times drop, trade rises), or into a rich cluster.
-- Two systems within 5 light years become neighbors: ordinary rockets can fly between them, no starship needed.
-- Peoples in your path take notice. Some come to meet you, some move away, and the Arbiters ask where you are going.
+- A mirror as wide as a sun is hung on one side of it. Its light can only leave the other way, and slowly, the star begins to move.
+- Tap the star, tap where it should go. It travels about 10 light years in 10 minutes, and takes its worlds, stations and towns along. On the ground nobody feels a thing; only the stars at night are a little different.
+- Bring it near another star of yours, and the two become neighbors: ordinary rockets fly between them.
+- Or take it away: from a dying star, a red cloud, a war.
+- Everyone in the galaxy sees it. Some peoples come out to watch you pass.
 
 How it changes your game:
 - The map itself becomes something you can change.
@@ -3483,33 +3701,36 @@ Pictures:
 - In the game: under way (https://aycooper1-png.github.io/Game-Trial/techs/pics/stellarengine_game.jpg): The galaxy map as the game shows it. The Sun with a small bright crescent mirror in front of it, a dotted gold line leading to a cluster of blue stars and, behind it, a spreading red stain. Labels: "The Sun · under way", "arrives in 26 min", "Bloom", "Orvane cluster".
 
 ### Matrioshka Brain [DESIGNED]
-Galactic era · Science and computing · needs Dyson Swarm, Mind upload
+Galactic era · Science and computing · needs Dyson Swarm, Artificial Intelligence
 
-Does: Shell inside shell of computers round a star, each living on the warmth the last one throws away. One mind the size of a solar system.
+Decision: ✅ Goes into the game
+
+Does: Shells of thinking metal round a star. When it wakes, it runs your realm's hardest problems, and once in a while it lets you try again.
 
 Research: ×4
 
 Costs: Megaproject on a star with a Dyson swarm: 4 shells, each 2,000 silicon, 1,500 chips and 1,000 iron. That star gives no more power
 
-Trade-off: It costs you a whole star's light. Attacked, it loses a shell at a time, and what that shell knew.
+Trade-off: It costs you a whole sun's light. If a shell is destroyed, its gift is lost. (Turning back is for games you play alone; with others, it warns you of every attack 3 minutes ahead instead.)
 
 In the game (proposal):
-- Every shell doubles your research and gives the C.A.I.S. as much compute as it can use, on all worlds, at no cost in power.
-- It answers questions, one every 10 minutes: What will this nation do next? Where is the nearest uranium? How would this war end? The answers are true as things stand now.
-- With all four shells: it designs. Choose one of your buildings and it returns 5 minutes later with a version a quarter better, up to five times.
-- Minds from your vaults may move in, and are ten times as quick there.
-- It is cold and dark from outside. Leviathans and the Choir don't care for it; the Remnant would do anything to get in.
+- No questions and no answers to read. Each shell takes over one part of your realm, for good, and you choose which comes first.
+- The Hand: every factory, mine and farm on every world works a quarter faster.
+- The Shield: every wall, fort and warship is a fifth stronger, and surprise attacks are always seen coming.
+- The Garden: terraforming goes twice as fast, and harsh worlds lose their penalties.
+- The Loom: buildings, rockets and megaprojects go up twice as fast.
+- With all four, it wakes. Once every 20 minutes you may say "That was only a thought", and the last 3 minutes never happened: it had only imagined them for you. A lost battle, a mistake, a missile: gone, and you stand where you stood.
+- It is dark outside. Shell by shell the star dims from yellow to deep red, seen from every world that had its light.
 
 How it changes your game:
-- After the last technology, thinking still pays: your research turns into better buildings.
-- A sharp choice for each star you own: light, land or thought (Dyson swarm, Ring Habitat or this).
-- It makes one place in your realm worth more than all the others, with everything that means for defending it.
+- The last great work changes everything you own at once, without a new menu.
+- Nothing else in the game can turn back time. It is worth a star.
 
 Real basis: Robert Bradbury proposed it in 1997 and named it after the Russian nesting dolls.
 
 Pictures:
-- The dark star (https://aycooper1-png.github.io/Game-Trial/techs/pics/matrioshka_at.jpg): Deep space. Several nested, half-transparent spheres of dark metal lattice surround a dim red-orange star, each larger and cooler than the last, with countless tiny blue lights running over them. A small ship in front shows the size.
-- In the game: ask it a question (https://aycooper1-png.github.io/Game-Trial/techs/pics/matrioshka_game.jpg): A dark panel over a star field titled "The Brain · shell 3 of 4", with a small picture of nested glowing circles. A question: "How would a war with the Skaari end?" and the answer: "You win in 34 minutes and lose two worlds. In an hour you win and lose none." Buttons "Ask again · 9:12", "Improve a building".
+- The star goes dark (https://aycooper1-png.github.io/Game-Trial/techs/pics/matrioshka_at.jpg): Deep space. A deep red star glows through the gaps of huge nested shells of black lattice; threads of blue light race along their ribs and gather in one bright point, like a pupil. A cold, small planet with a dim red dawn on its rim hangs in front.
+- In the game: the four shells (https://aycooper1-png.github.io/Game-Trial/techs/pics/matrioshka_game.jpg): A dark panel over a star field titled "The Brain · 3 of 4 shells". Four rows with small symbols: The Hand, The Shield and The Garden are lit, The Loom is 40% built. Below, a wide dim button "That was only a thought", with the note "wakes with the fourth shell".
 
 ### Transcendence [DESIGNED]
 Galactic era · Society and government · needs Mind upload, Adapted colonists
@@ -3638,34 +3859,30 @@ How each could turn up in the game as it is now, before the galaxy opens: the al
 
 ## Questions
 
-My suggestion follows each question. The pictures are there to help you judge each technology; changing any of them later just means redrawing a few.
+Written 2026-12-24, after the owner's notes. My suggestion follows each question.
 
-- The survival technologies: are they right for each kind of world, and are the tiers (where each sits in the tree) sensible? Suggestion: keep them as they are.
+- Far stars: no ship can reach another star yet. Should light-sail probes, the Interferometer, the Deep-Space Observatory and pulsar navigation go in now, with the uses they have today, or wait for starships? Suggestion: now; each has a use from the first day.
 
-- Water as a resource, only off your home world? Answered (2026-12-07): yes, where there is no liquid water; built in v97.
+- Which visitors next? Only the Vel'Shari, the Kraal and the Arbiters are in the game, so most alien technology has nobody to bring it. Suggestion: the Void Leviathans, then the Bloom, then the Stoneborn, each with its technology.
 
-- Alien technologies: is the way you get each one right (trade, gift, alliance, wreckage)? Should a few become researchable after long contact with that people? Answered (2026-12-23): the list stays, the AI proposes the rest; each card says how to get it.
+- The leviathan's fear: may it take whole stations for good, darken the screen, stop the music and use sudden sound? Suggestion: yes to all, with one setting for a milder version.
 
-- Caged black holes: never for the player, or a final reward? Answered (2026-12-23): a final reward from the Arbiters, 5,000 MW.
+- Supply lines: is "a quarter weaker at most, nobody dies of it" right, for the nations too? Suggestion: yes.
 
-- Light-sail probes and pulsar navigation: keep them? Refined since: probes reveal a system before you go; pulsar navigation makes starship jumps five times longer and lets wormhole gates be paired across the galaxy. Suggestion: keep both.
+- The nations at sea and in orbit: may they blockade you and attack your colonies? Suggestion: at sea from Normal up; in orbit only nations that have reached space, always with a warning; never on Peaceful.
 
-- The monsters spreading: are the ways in "Aliens in the galaxy" right, in particular the Gravemaw riding in your own ore shipments from an infested world? Suggestion: yes, with its fingers appearing round the mine first as a warning.
+- The Matrioshka Brain: may it undo the last 3 minutes, once every 20 minutes, in games you play alone? Suggestion: yes.
 
-- The starship: the finished Alcubierre drive becomes a starship that carries a colony, troops or a gate kit, about 1 minute per 20 light years. Right? Or should the drive only open the way for ordinary rockets?
+- Main road or side branch? Suggestion: geothermal, grow-light farms, the seismograph, telescopes, docking station, comet tugs and pulsars are main road. Everything for war, everything from visitors, and the great works are side branches: they don't raise other prices and the science goal doesn't ask for them.
 
-- The docking station: an upgrade of the space station (one per world), launches from it using a quarter of the fuel, cargo pods dropping to landing pads. Right?
+- Technologies you didn't mention (Workshops, Republic, Medicine, the harsh-world ones and so on): Suggestion: they wait, except Code of Laws with Currency and Taxes, which you agreed come first.
 
-- Proposed numbers (power, costs, speeds, bonuses on each card): fine as a start, to be tuned in play?
+- The order. Suggestion: 1 geothermal, grow-light, seismograph, chitin; 2 Code of Laws, Currency and Taxes; 3 supply lines, warships and submarines, carriers; 4 comets and asteroids, Space Telescope, docking station, tugs, pulsars; 5 probes, Interferometer, Deep-Space Observatory; 6 war in orbit; 7 the leviathans; then the Bloom, the Stoneborn and the Matrioshka Brain.
 
-- Your people's mood is hidden in the game today. Should Code of Laws make it visible, as five faces? Suggestion: yes; laws and taxes make no sense without it.
+Answered
 
-- Side branches: should the new technologies off the main road leave the price of the others alone, and the science goal ask for the main road plus a choice of your own? Suggestion: yes to both, or research would grind.
+- 2026-12-24, "your assumptions are correct": the people's mood becomes visible with Code of Laws; side branches don't raise the price of other technologies and the science goal doesn't ask for every branch; plague comes with Medicine, rarely, never on Peaceful; three made goods; the C.A.I.S. may put its plan to a vote; Code of Laws with Currency and Taxes first, then warships with the sea pirates.
 
-- Plague: may it come into the game together with Medicine? Suggestion: yes, rarely, and never on Peaceful.
+- 2026-12-24: a technology against one visitor appears only when that visitor has.
 
-- Workshops: is three made goods (tools, cloth, bread) the right number? Suggestion: yes; towns like them but never need them.
-
-- The AI-run State: may the C.A.I.S. put its own plan to a vote against yours? Suggestion: yes, as long as you can always end it.
-
-- What first? Suggestion: Code of Laws with Currency and Taxes, then the sea with its pirates.
+- Earlier: water as a resource only where there is no liquid water (built in v97); the caged black hole is a final reward of 5,000 MW; alien technology comes from its people.
