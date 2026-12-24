@@ -1,5 +1,7 @@
 # Alien arrival cutscenes: rules for every AI that builds one
 
+**Changed 2026-12-24 (owner):** the narration goes, scenes must flow into each other with fluid movement "as opposed to weird graphics over a picture", and they must not glitch on a phone. So the twelve films are now finished videos (`tools/films/README.md`), which replaces rules 3 and 6 below: nothing is drawn over a picture, no narrator, and an alien's own words only.
+
 The owner (2026-12-23) asked for a simple script for each alien, to paste into a chat so that an AI can build its scene. The pasted script says **what happens**; this file says **how to build it**.
 The Vel'Shari and the Kraal already have scenes: use them as the example. The other twelve ids: `stone`, `bloom`, `skaari`, `myco`, `lumen`, `rem`, `choir`, `arb`, `thal`, `arch`, `lev`, `maw`.
 

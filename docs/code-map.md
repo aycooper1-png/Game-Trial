@@ -1344,7 +1344,5 @@ The PeerJS room address arbitrates elections. A returning founder proves their s
 sends a realm update and acknowledges takeover before the temporary host releases the address. Addressed
 messages route trade, peace, tribute, surrender and protectorates. No guest co-op commands enter this path.
 
-## Arrival previews
-The index loads previews/stage.js and one requested film before game.js only for listed IDs. arrivalFilm registers timed Canvas shots in CUT_SCENES. cutPreview(titleStart) keeps the home realm name, uses an existing requested world or marks a stand-in, and bypasses the title queue. No trigger or reward. See previews/README.md.
-
-The HD films add previews/cinema.js to the preview-only script list. Each film identifies its own JPEGs under previews/<id>/, timed lens positions and live Canvas effects. cinema holds the clock until decoding completes. The normal game does not request the films.
+## Arrival films
+`previews/films.js` is loaded (after the game, before `game.js`) only for `?cutscene=<one of the twelve ids>`. `filmReel(id, seconds)` puts one long shot in `CUT_SCENES`; `filmOpen` lays a `<video>` under the scene's canvas (`previews/film/<id>_wide.mp4` or `_tall.mp4`), the scene's clock follows the video's, and `filmClose` removes it and frees its memory. `FILM_WORDS`: what an alien says, drawn by the game because it names the realm. A tap starts the film if the phone's Low Power Mode blocks it; a film that can't load lets the player go on after 2 seconds (20 if it only hangs). `cutPreview(titleStart)` as before. How the films are made: `tools/films/README.md`.

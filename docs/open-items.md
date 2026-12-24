@@ -4,6 +4,9 @@ Part of the notes (start at `CLAUDE.md`). Everything known to be untested, unfin
 Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't finish, or noticed and left alone).
 The owner's unanswered questions are in `docs/open-questions.md`.
 
+- **The arrival films as videos (2026-12-24):** tested in Chrome at phone and computer size, not on a real iPhone (Safari, Low Power Mode, a slow connection). About 2 to 4 MB each. No sound yet.
+- **`harsh.html`** waits for the owner's answer; GPT's 27 pictures (branch `gpt-films`): 25 accepted on 2026-12-24, 2 being redone; the accepted ones still have to be filmed into the videos.
+
 - **1.65, the realm's events:** every number is a first guess (see decisions, "The realm's events"), never played through
   a long game: how often golden ages, festivals, strikes and petitions really come. The events fire as tested in the lab
   and the mood and statues survive a reload, but the natural paths (a real 15-minute golden age, a real great triumph,

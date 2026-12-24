@@ -320,13 +320,13 @@
       ...(q.get('open')==='1'?['js/51-rooms.js','js/52-sync.js']:['play/solo.js']),
       'play/59.js'
     ];
-    // Only a requested film loads its art. Keep the normal game download unchanged.
+    // Only a requested film loads the film player. Keep the normal game download unchanged.
     const film=q.get('cutscene');
-    if (['bloom','skaari','myco','lumen','rem','choir','arb','thal','arch','lev','maw','stone'].includes(film)) list.push('previews/stage.js','previews/cinema.js','previews/'+film+'.js');
+    if (['bloom','skaari','myco','lumen','rem','choir','arb','thal','arch','lev','maw','stone'].includes(film)) list.push('previews/films.js');
     for (const path of [...list,'game.js']) {
       const script=document.createElement('script');
       script.async=false;
-      script.src=path+'?'+v+(path.startsWith('previews/')?'&hd=2':'');
+      script.src=path+'?'+v+(path.startsWith('previews/')?'&hd=3':'');
       script.onerror=()=>{
         if(q.has('source')) return;
         q.set('source','1');

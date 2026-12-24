@@ -718,4 +718,4 @@ and build on it. So update them **carefully and accurately, as you go**, not onl
   file and section where the next AI will look for them.
 - **Mention in your report to the owner** that you updated the notes, and anything important you changed in them.
 
-[Arrival previews](previews/README.md) are separate from playable encounters. No game version change.
+[Arrival films](previews/README.md) are separate from playable encounters (videos since 2026-12-24, made by `tools/films`). No game version change.
