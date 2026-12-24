@@ -6,3 +6,4 @@ GPT: add one line here each time a round is finished (round, date and time, file
 
 - Round 2 · 2026-12-24 09:29 UTC · lev/lev_over_v2.png, rem/many_probes_v2.png
 - Round 3 · 2026-12-24 15:16 UTC · worlds/ice_v1.png, worlds/lava_v1.png, worlds/air_v1.png, worlds/oxy_v1.png
+- Round 3 · 2026-12-24 15:18 UTC · worlds/heavy_v1.png, worlds/mag_v1.png, worlds/red_v1.png, worlds/sea_v1.png
