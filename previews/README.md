@@ -1,6 +1,6 @@
 # Ad Infinitum · Arrival previews
 
-Standalone films for review; nothing in the game starts them yet. **Remade 2026-12-24:** each is one video, filmed from the pictures in these folders with a moving camera and real depth (`tools/films/README.md`), 19 to 24 seconds, an upright and a wide version. No narration: only what an alien (or the C.A.I.S. on its screen) says itself.
+Standalone films for review; nothing in the game starts them yet. **Remade 2026-12-24:** each is one video, filmed from the pictures in these folders with a moving camera and real depth (`tools/films/README.md`), 20 to 27 seconds, an upright and a wide version. No narration: only what an alien (or the C.A.I.S. on its screen) says itself.
 
 1. [Stoneborn](https://aycooper1-png.github.io/Game-Trial/?cutscene=stone) · The Long Throw. A lunar flyby, impact, quartz lighting up, the bore-shaft and a slow blink.
 2. [Bloom](https://aycooper1-png.github.io/Game-Trial/?cutscene=bloom&on=aries)

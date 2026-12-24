@@ -4,7 +4,7 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
-**Alien films · 2026-12-24.** All twelve arrival films were remade as videos: real camera movement, soft blends, no narrator, and light work for a phone.
+**Alien films · 2026-12-24.** All twelve arrival films were remade as videos: real camera movement, soft blends, no narrator, and light work for a phone. Later that day they were filmed again with 27 new pictures: more scenes and closer looks at each visitor.
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
