@@ -13,13 +13,13 @@
 // the branch of each game technology (the design page, techs.html, reads this from the game: give a new technology one)
 const TECH_BRANCH = {
   irrigation: 'econ', masonry: 'econ', mechanics: 'econ', steam: 'econ', petroleum: 'econ', refrigeration: 'econ',
-  mechfarm: 'econ', batteries: 'econ', fission: 'econ',
+  mechfarm: 'econ', geothermal: 'econ', growlight: 'econ', batteries: 'econ', fission: 'econ',
   wheel: 'trans', sailing: 'trans', horses: 'trans', carriages: 'trans', shipbuilding: 'trans', caravans: 'trans',
   railways: 'trans', automobile: 'trans', flight: 'trans',
   warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
   bombers: 'mil', ipbm: 'mil',
   printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
-  cais: 'sci', meteorology: 'sci', seismology: 'sci',
+  cais: 'sci', meteorology: 'sci', seismology: 'sci', seismo: 'sci',
   spaceflight: 'space', orbital: 'space', reusable: 'space', casimir: 'space', dyson: 'space', weathersat: 'space',
   domes: 'live', terraform: 'live', quakeproof: 'live', shielding: 'live', iceharvest: 'live', waterloop: 'live',
 };

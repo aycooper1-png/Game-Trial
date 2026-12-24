@@ -1344,6 +1344,9 @@ The PeerJS room address arbitrates elections. A returning founder proves their s
 sends a realm update and acknowledges takeover before the temporary host releases the address. Addressed
 messages route trade, peace, tribute, surrender and protectorates. No guest co-op commands enter this path.
 
+## 2.0 (branch `v2`, not published)
+- `js/60-ground.js`: **geothermal plants** (`geoSource`: ice, or within `GEO.near` tiles of a volcano; an ice well's progress `b.gp`, 0 to 1; its MW go into `c.pw.geo` through `groundCount`), **grow-light farms** (make wheat straight into their yard, no fields), **seismographs** (`seismoFind` adds veins and keeps them in `CL.deps`; `seismoHears` gives a minute's warning and halves quake damage). `groundStep` runs from `tick`, `drawGround` draws them at work, `groundPreview` lights up good ground while placing. Saved per building as `gr: [gp, source, ear, finds, grown]`. Test: `tests/r2ground.mjs`.
+
 ## Arrival previews
 The index loads previews/stage.js and one requested film before game.js only for listed IDs. arrivalFilm registers timed Canvas shots in CUT_SCENES. cutPreview(titleStart) keeps the home realm name, uses an existing requested world or marks a stand-in, and bypasses the title queue. No trigger or reward. See previews/README.md.
 

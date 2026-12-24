@@ -2784,3 +2784,6 @@ The owner restarted with Stoneborn, approved the detailed semi-realistic key art
 
 ## Trackside train upgrades · 2026-12-23
 The owner wants porters to bring materials when a train needs an upgrade between stations. The work takes five times as long and the rail cannot be used while it is underway. This extends station-only upgrades. AI choices were automatic dispatch for stranded trains under the existing upgrade order, sourcing from the departure territory, and using the existing three-second station stop as the baseline. The affected line closes for 15 game seconds after delivery.
+
+## 2.0, group 1: geothermal, grow-light farms, seismograph · 2026-12-24 (branch `v2`)
+From the owner's notes (`docs/tech-notes.md`). *AI's choices:* the technologies are Geothermal Power (Electricity, Petroleum), Listening to the Rock (Seismology, Electronics) and Grow-light Farming (Electronics, Mechanized Farming); numbers in `GEO`, `GROWL`, `SEISMO`. The C.A.I.S. builds a geothermal plant by a volcano when power is short; the nations don't build these yet. The seismograph's lines for tunnels and the Gravemaw come with those encounters. Not tested: a long game, two-device multiplayer (veins found in co-op), a real iPhone.

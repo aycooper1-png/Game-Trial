@@ -275,7 +275,7 @@ const defenseAt = i => {
 
 const depBox = () => ({ forest: 0, stone: 0, iron: 0, gold: 0, oil: 0, wheat: 0, uranium: 0, silicon: 0, cobalt: 0 });
 const resBox = () => ({ wood: 0, stone: 0, iron: 0, oil: 0, wheat: 0, uranium: 0, gold: 0, silicon: 0, cobalt: 0, chips: 0, batteries: 0, rfuel: 0, water: 0 });
-const newPower = () => ({ compMW: 0, burners: 0, solar: 0, receivers: 0, oilplants: 0, reactors: 0, need: 0, capPow: 0, workers: 0, fields: 0,
+const newPower = () => ({ compMW: 0, burners: 0, solar: 0, receivers: 0, geo: 0, oilplants: 0, reactors: 0, need: 0, capPow: 0, workers: 0, fields: 0,
   rigDep: depBox(), colDep: depBox() });
 // people not working a collector: only they can be sent on pushes and expeditions
 const freePeople = c => Math.max(0, c.people - c.pw.workers);

@@ -138,13 +138,14 @@ function tick(dt, global = true) {
     if (load >= capacity) { const k = capacity / load; for (const r in b.buf) b.buf[r] *= k; b.full = true; pingYard(C, b); }
   }
   game.goldRate = gold;
+  groundStep(dt);                                  // 2.0: geothermal wells, grow-light farms, seismographs (js/60)
   iceStep(dt);                                     // v97: ice drills (rocket fuel) and ice melters (water) pile up their output
   for (const c of game.countries) {
     if (!c.alive) continue;
     // power: solar first (free), then reactors (uranium), oil plants (oil), steam plants (wood).
     // While a reactor is short of coolant the water systems get first call on emergency power.
     const P = c.pw;
-    const beamed = P.receivers * B.receiver.gen * dysonPower();   // free power from the Dyson swarm
+    const beamed = P.receivers * B.receiver.gen * dysonPower() + (P.geo || 0);   // free power: the Dyson swarm, and the heat below (2.0)
     // the computer cuts what everything else uses; the AI draws its share of the spare power; batteries soak up the rest
     const fx = c.fx || compFx(c), ai = aiOfDomain(c);
     const base = (Math.max(0, P.need - (c.stopMW || 0)) + (c.trainMW || 0) + (c.carMW || 0)) * (1 - fx.power) + P.compMW;
@@ -505,7 +506,7 @@ function worldSave() {
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0, pa: n.peaceAt || undefined })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined, gr: GROUND_ART[b.type] ? [b.gp ?? null, b.gsrc || null, Math.round(b.ear || 0), b.finds || 0, b.grown ?? 1] : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,
@@ -611,6 +612,7 @@ function loadGame(sv) {
     if (sb.lvl) b.lvl = sb.lvl;
     if (sb.rk) b.rk = 1;                          // (1.67) a colony founded by a hand-flown rocket: the rocket is its tower
     if (sb.gl != null) b.gl = sb.gl;
+    if (sb.gr) { if (sb.gr[0] != null) b.gp = sb.gr[0]; if (sb.gr[1]) b.gsrc = sb.gr[1]; b.ear = sb.gr[2]; b.finds = sb.gr[3]; b.grown = sb.gr[4]; }   // 2.0 (js/60)
     if (sb.cool) b.cool = sb.cool;                 // (2026-12-17) an inland reactor's cooling water
     if (sb.why) { b.why = sb.why; b.when = sb.when; }   // (1.65) a statue: why the people raised it               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;

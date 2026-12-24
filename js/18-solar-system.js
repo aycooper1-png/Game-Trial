@@ -1243,6 +1243,7 @@ function render0() {
         const l = .85 + (b.fishLane - .85) * (.5 - .5 * Math.cos(game.time * .78 + b.i));
         drawSprite('catch' + CFG.buildings[b.type].boat, x+.5+b.fishDX*l, y+.5+b.fishDY*l, z*.9);
       }
+      if (z >= 6 && GROUND_ART[b.type] && !underway(b)) drawGround(b, z);
       if (z >= 6 && DRILL_ANIM[b.type] && !underway(b)) drawDrill(b, z);
     }
     drawWorkers(x0, y0, x1, y1, z);

@@ -928,6 +928,7 @@ function showBuildingCard(b) {
     lines.push(`Reusable rockets land here: trucks take the cargo away, then tow the rocket to a launch pad to load and fuel.${n ? ` <b>${n} on the way.</b>` : ''}`);
     for (const sh of here) lines.push(sh.note ? `<span class="a">A rocket waits here: ${sh.note.toLowerCase()}.</span>` : sh.state === 'tow' ? 'A rocket is being towed to the launch pad.' : 'A rocket has just landed.');
   }
+  groundCard(b, C, lines);                         // 2.0 (js/60)
   waterCardLines(b, C, lines);                     // ice drills, ice melters and water recyclers (v97)
   const fam = upFamOf(b.type);                     // (1.59) upgrade every one of this kind as you can afford it
   if (fam && !b.site && (nextUp(b.type) || UPFAM[fam].types.some(t => t !== b.type && nextUp(t)))) {

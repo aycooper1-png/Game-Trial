@@ -507,7 +507,7 @@ function disStart(k, w, at) {
     const p = quakeSpot(w);
     if (!p) return;
     const mag = w === 0 ? 5.5 + Math.random() * 2.5 : w === 1 ? 4 + Math.random() * 2 : 4.5 + Math.random() * 2;
-    Object.assign(d, { x: p.x, y: p.y, mag, r: 6 * Math.pow(1.6, mag - 5), at: game.time + (game.research.done.has('seismology') ? 10 + Math.random() * 20 : 0) });
+    Object.assign(d, { x: p.x, y: p.y, mag, r: 6 * Math.pow(1.6, mag - 5), at: game.time + (onWorld(w, () => seismoHears(p.x, p.y)) ? SEISMO.warn : game.research.done.has('seismology') ? 10 + Math.random() * 20 : 0) });
     if (d.at > game.time + 1) disTell(d, `🌐 Seismographs: ${/^[aeiou]/i.test(quakeName(w)) ? 'an' : 'a'} ${quakeName(w).toLowerCase()} is coming`, `Your seismographs feel the first tremors near ${placeName(w, d.x, d.y)}. It strikes in about ${Math.round(d.at - game.time)} s.`);
   } else if (k === 'flood') {
     const p = climSpot(0, i => isLand(i) && coastD(i) <= 3, 40);
@@ -575,7 +575,7 @@ function disStrike(d) {
     let dmg = 0, hurt = 0;
     const proof = d.w === 0 && game.research.done.has('quakeproof') ? 0.3 : 1;
     for (const { b, d: dd } of climNear(d.x, d.y, d.r)) {
-      const p = (1 - dd / d.r) * clamp((d.mag - 4) / 4, 0.15, 1) * proof;
+      const p = (1 - dd / d.r) * clamp((d.mag - 4) / 4, 0.15, 1) * proof * (seismoHears(b.i % W + 0.5, ((b.i / W) | 0) + 0.5) ? SEISMO.half : 1);   // (2.0: people near a seismograph were ready)
       if (Math.random() < p) { const r = climHit(b, 0.3); if (r === 'damaged') dmg++; else if (r === 'hurt') hurt++; }
     }
     for (const R of roads) if (R.tiles && R.tiles.some(i => Math.hypot(i % W - d.x, ((i / W) | 0) - d.y) < d.r * 0.6)) R.works = Math.max(R.works || 0, t + 45);   // cracked: closed for mending

@@ -101,6 +101,7 @@ function canBuild(i, type) {
   // by the sea. On a world with no sea at all (the Moon, a dry Aries) it may stand anywhere (the AI's choice).
   if (type === 'drill' && biome[i] !== POLAR) return 'Ice drills go on the polar ice caps';
   if (type === 'melter' && biome[i] !== POLAR) return 'Ice melters go on the polar ice (the Moon has it at its poles too)';
+  const gw = groundWhy(i, type); if (gw) return gw;   // 2.0: heat from below only where there is any
   if (type === 'university' && anyUni()) return 'Only one university in your whole realm';
   if (CFG.buildings[type].scope && WORLD) return 'Telescopes are built on your home world';
   if (type === 'telescope' && onWorld(0, () => byTypes(...SCOPES).some(q => owner[q.i]))) return 'Only one telescope: tap it to upgrade it';

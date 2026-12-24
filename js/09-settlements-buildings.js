@@ -270,6 +270,7 @@ function recomputeBuildings() {
     if (b.type === 'burner' && !zap) c.pw.burners++;
     if (b.type === 'solar' && !zap) c.pw.solar++;
     if (b.type === 'receiver' && !zap) c.pw.receivers++;
+    groundCount(b, c, zap);                        // 2.0: geothermal plants (js/60)
     if (b.type === 'oilplant' && !zap) c.pw.oilplants++;
     if (b.type === 'reactor') (c.pw.plants || (c.pw.plants = [])).push(b);
     if (b.type === 'recycler') (c.pw.loops || (c.pw.loops = [])).push(b);

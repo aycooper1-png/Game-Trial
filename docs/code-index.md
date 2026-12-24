@@ -5,37 +5,37 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | # | File | Lines | What it holds |
 |---|---|---|---|
 | 1 | `fflate.min.js` | 2 |  |
-| 2 | `js/01-config.js` | 622 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
-| 3 | `js/02-helpers-sprites.js` | 1803 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
+| 2 | `js/01-config.js` | 638 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
+| 3 | `js/02-helpers-sprites.js` | 1808 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 514 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 6 | `js/05-nations.js` | 1130 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 814 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
-| 8 | `js/07-trade.js` | 949 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
+| 8 | `js/07-trade.js` | 950 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1359 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
-| 10 | `js/09-settlements-buildings.js` | 485 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
+| 10 | `js/09-settlements-buildings.js` | 486 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
 | 11 | `js/10-logistics-imports.js` | 911 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
 | 12 | `js/11-research.js` | 327 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
-| 13 | `js/12-bridges.js` | 404 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
+| 13 | `js/12-bridges.js` | 405 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1424 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 15 | `js/14-fleet-porters.js` | 1642 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 300 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 742 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 744 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 870 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
-| 19 | `js/18-solar-system.js` | 1714 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
+| 19 | `js/18-solar-system.js` | 1715 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 559 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 536 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1877 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
 | 23 | `js/22-input-camera.js` | 664 | Input: mouse, keys, touch; the telescope and zoom limits; camera follow; Return to map. |
 | 24 | `js/23-hud-menus-cards.js` | 536 | The HUD: icons, Build and Command modes, the build menu, building cards. |
-| 25 | `js/24-computing-cais.js` | 827 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
+| 25 | `js/24-computing-cais.js` | 828 | Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its commands and panel. |
 | 26 | `js/25-sound.js` | 205 | Sound (the owner's recordings). |
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 28 | `js/27-cutscenes.js` | 1958 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 29 | `js/28-aliens.js` | 962 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
 | 30 | `js/29-climate.js` | 1936 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
-| 32 | `js/31-notices-hud.js` | 748 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
+| 32 | `js/31-notices-hud.js` | 749 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
 | 33 | `js/32-multiplayer.js` | 982 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 34 | `js/33-tech-tree.js` | 207 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 35 | `js/34-raiders-events.js` | 55 | The realm's age, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. (Raiders: js/59-raiders.js.) |
@@ -64,7 +64,8 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 58 | `js/57-chronicle.js` | 161 | The realm's chronicle: a book that writes itself as you play, a chapter for each age, with an epilogue (1.82). |
 | 59 | `js/58-cais-command.js` | 347 | The C.A.I.S. beyond the economy (1.86): early warning, war command and its strategies, seeking peace, diplomacy, and its sulks. |
 | 60 | `js/59-raiders.js` | 855 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
-| 61 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 61 | `js/60-ground.js` | 171 | 2.0: what comes out of the ground: geothermal plants, grow-light farms, seismographs. |
+| 62 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -86,11 +87,11 @@ Stand-ins for older phones, then CFG: every tuning number (buildings, techs, uni
 
 - line 5: older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them)
 - line 36: CONFIG — all tuning numbers live here
-- line 537: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
+- line 550: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/01-config.js`: `CFG` 38 · `STORE_LVL` 543 · `STORE_BLD` 544 · `STORE_WORD` 557 · `BLD_SHORT` 568 · `SELL` 621
+`js/01-config.js`: `CFG` 38 · `STORE_LVL` 556 · `STORE_BLD` 557 · `STORE_WORD` 570 · `BLD_SHORT` 581 · `SELL` 637
 
 ## 3. `js/02-helpers-sprites.js`
 
@@ -101,12 +102,12 @@ Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then 
 - line 6: small helpers
 - line 84: sprites (same item models as the concept art)
 - line 86: little front-on buildings, reused to draw settlements at each level
-- line 1450: airless worlds: haulers in space gear
-- line 1633: v104: storage buildings (one drawing each; the larger levels wear a badge of 2 or 3 gold bars)
+- line 1455: airless worlds: haulers in space gear
+- line 1638: v104: storage buildings (one drawing each; the larger levels wear a badge of 2 or 3 gold bars)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/02-helpers-sprites.js`: `$` 8 · `TOUCH` 10 · `say` 11 · `clamp` 12 · `lerp` 13 · `mix` 14 · `mulberry32` 16 · `hash2` 24 · `vnoise` 30 · `fbm` 36 · `fmtTime` 41 · `fmtNum` 45 · `addCost` 46 · `MinHeap` 52 · `cot` 87 · `roof` 87 · `blk` 92 · `SHADOW` 97 · `SETTLE_ART` 98 · `ring` 108 · `ox` 108 · `star` 112 · `rot` 112 · `TSHADOW` 116 · `broadleaf` 118 · `chunk` 121 · `at` 127 · `fleck` 128 · `GREY` 129 · `PALE` 129 · `RUST` 130 · `DEEP` 130 · `SHAPES` 131 · `K` 706 · `lvlBadge` 1645 · `STB` 1648 · `stFig` 1652 · `STATUE_SHAPES` 1655 · `SVG` 1716 · `SPR` 1716 · `DEP_SPRITE` 1731 · `DEP_RES` 1732 · `DEP_KINDS` 1733 · `DEP_COLOR` 1734 · `BLD_CODE` 1735 · `BLD_COLOR` 1738 · `bldVer` 1743 · `bldMaps` 1744 · `buildingAt` 1745 · `siteKey` 1756 · `siteArr` 1756 · `siteBlds` 1757 · `typeVer` 1765 · `byTypeArr` 1765 · `byTypeIdx` 1766 · `NO_BLDS` 1766 · `byType` 1767 · `byTypes` 1781 · `ladderSteps` 1789 · `RES_ICON` 1801 · `RESOURCES` 1802
+`js/02-helpers-sprites.js`: `$` 8 · `TOUCH` 10 · `say` 11 · `clamp` 12 · `lerp` 13 · `mix` 14 · `mulberry32` 16 · `hash2` 24 · `vnoise` 30 · `fbm` 36 · `fmtTime` 41 · `fmtNum` 45 · `addCost` 46 · `MinHeap` 52 · `cot` 87 · `roof` 87 · `blk` 92 · `SHADOW` 97 · `SETTLE_ART` 98 · `ring` 108 · `ox` 108 · `star` 112 · `rot` 112 · `TSHADOW` 116 · `broadleaf` 118 · `chunk` 121 · `at` 127 · `fleck` 128 · `GREY` 129 · `PALE` 129 · `RUST` 130 · `DEEP` 130 · `SHAPES` 131 · `K` 706 · `lvlBadge` 1650 · `STB` 1653 · `stFig` 1657 · `STATUE_SHAPES` 1660 · `SVG` 1721 · `SPR` 1721 · `DEP_SPRITE` 1736 · `DEP_RES` 1737 · `DEP_KINDS` 1738 · `DEP_COLOR` 1739 · `BLD_CODE` 1740 · `BLD_COLOR` 1743 · `bldVer` 1748 · `bldMaps` 1749 · `buildingAt` 1750 · `siteKey` 1761 · `siteArr` 1761 · `siteBlds` 1762 · `typeVer` 1770 · `byTypeArr` 1770 · `byTypeIdx` 1771 · `NO_BLDS` 1771 · `byType` 1772 · `byTypes` 1786 · `ladderSteps` 1794 · `RES_ICON` 1806 · `RESOURCES` 1807
 
 ## 4. `js/03-world-mapgen.js`
 
@@ -221,13 +222,13 @@ Settlements and the land they hold; collectors; placing buildings and what a col
 
 - line 5: settlements: the land holds the capacity, a settlement unlocks what's in its reach
 - line 151: collectors: each works the deposit tiles within its reach
-- line 292: buildings
-- line 302: a resource building only goes where it has something to harvest
-- line 387: where the goods are: each settlement holds a share of its domain's stock
+- line 293: buildings
+- line 303: a resource building only goes where it has something to harvest
+- line 388: where the goods are: each settlement holds a share of its domain's stock
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/09-settlements-buildings.js`: `servStamp` 6 · `servD` 6 · `servN` 7 · `landVer` 11 · `landKey` 11 · `sideOf` 12 · `terrSpeed` 14 · `offTime` 16 · `landCapAt` 25 · `isServed` 26 · `reachOffs` 28 · `reachOf` 29 · `eachInReach` 38 · `sqOffs` 47 · `squareOf` 48 · `sqOf` 57 · `fieldOffs` 58 · `harvOffs` 59 · `eachInOffs` 60 · `recomputeLand` 69 · `AGE_GROW` 115 · `ageGrowth` 116 · `settlementCap` 122 · `levelOfCap` 128 · `settlementLevel` 134 · `hpOf` 136 · `isRuin` 138 · `settlementGain` 140 · `HARVESTS` 152 · `yardSizes` 156 · `yardCapacity` 167 · `harvStamp` 168 · `harvD` 168 · `harvN` 169 · `stampWorld` 171 · `marksHere` 172 · `isHarvested` 173 · `harvestable` 175 · `recomputeHarvest` 179 · `depFlats` 236 · `depositTiles` 237 · `recomputeBuildings` 249 · `isCoastal` 294 · `COLLECT_KINDS` 306 · `KIND_WORD` 307 · `claimedTile` 308 · `harvestWhy` 319 · `idleCollector` 374 · `drawIdleMarks` 375 · `INV` 393 · `invTimer` 394 · `settlementsOf` 395 · `nearInv` 398 · `invPull` 399 · `stepInventories` 423 · `invOf` 446 · `lootSettlement` 448 · `lootNation` 458 · `sourceSettlement` 475
+`js/09-settlements-buildings.js`: `servStamp` 6 · `servD` 6 · `servN` 7 · `landVer` 11 · `landKey` 11 · `sideOf` 12 · `terrSpeed` 14 · `offTime` 16 · `landCapAt` 25 · `isServed` 26 · `reachOffs` 28 · `reachOf` 29 · `eachInReach` 38 · `sqOffs` 47 · `squareOf` 48 · `sqOf` 57 · `fieldOffs` 58 · `harvOffs` 59 · `eachInOffs` 60 · `recomputeLand` 69 · `AGE_GROW` 115 · `ageGrowth` 116 · `settlementCap` 122 · `levelOfCap` 128 · `settlementLevel` 134 · `hpOf` 136 · `isRuin` 138 · `settlementGain` 140 · `HARVESTS` 152 · `yardSizes` 156 · `yardCapacity` 167 · `harvStamp` 168 · `harvD` 168 · `harvN` 169 · `stampWorld` 171 · `marksHere` 172 · `isHarvested` 173 · `harvestable` 175 · `recomputeHarvest` 179 · `depFlats` 236 · `depositTiles` 237 · `recomputeBuildings` 249 · `isCoastal` 295 · `COLLECT_KINDS` 307 · `KIND_WORD` 308 · `claimedTile` 309 · `harvestWhy` 320 · `idleCollector` 375 · `drawIdleMarks` 376 · `INV` 394 · `invTimer` 395 · `settlementsOf` 396 · `nearInv` 399 · `invPull` 400 · `stepInventories` 424 · `invOf` 447 · `lootSettlement` 449 · `lootNation` 459 · `sourceSettlement` 476
 
 ## 11. `js/10-logistics-imports.js`
 
@@ -272,11 +273,11 @@ Bridges: building one, one kind of traffic at a time, upgrades, roads over them,
 **Sections**
 
 - line 5: bridges: a stone span over the water
-- line 170: bridges: one kind of traffic at a time, troops first; upgrade, connect to the road, deconstruct
+- line 171: bridges: one kind of traffic at a time, troops first; upgrade, connect to the road, deconstruct
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/12-bridges.js`: `bridgeAt` 6 · `bridgeEnd` 7 · `bridgeCost` 8 · `bridgePlan` 11 · `railable` 36 · `lgArr` 39 · `lgKey` 39 · `lgMemo` 40 · `landGroup` 41 · `bridgeEndsOf` 60 · `addBridge` 61 · `buildBridge` 66 · `worldHasSea` 80 · `canBuild` 85 · `planFor` 110 · `totalCost` 114 · `missingFor` 120 · `shortfall` 125 · `empireCap` 130 · `placeBuilding` 131 · `afterBuilt` 148 · `BRIDGE` 177 · `brMaps` 178 · `bridgeOf` 179 · `tileAtXY` 185 · `stepBridges` 186 · `shipKind` 203 · `canCross` 205 · `bridgeGate` 219 · `bridgeNear` 224 · `bridgeKey` 234 · `bridgeByKey` 235 · `bridgeUpCost` 236 · `bridgeRoaded` 237 · `bridgeRoadPlan` 239 · `brEndTile` 255 · `deckRoaded` 256 · `bridgeEndDone` 258 · `bridgeEndPlan` 265 · `bridgeEndName` 290 · `bridgeSel` 294 · `showBridgeCard` 295 · `bridgeConnect` 318 · `bridgeUpgrade` 343 · `bridgeClose` 353 · `bridgeGone` 363 · `roadToBridge` 388
+`js/12-bridges.js`: `bridgeAt` 6 · `bridgeEnd` 7 · `bridgeCost` 8 · `bridgePlan` 11 · `railable` 36 · `lgArr` 39 · `lgKey` 39 · `lgMemo` 40 · `landGroup` 41 · `bridgeEndsOf` 60 · `addBridge` 61 · `buildBridge` 66 · `worldHasSea` 80 · `canBuild` 85 · `planFor` 111 · `totalCost` 115 · `missingFor` 121 · `shortfall` 126 · `empireCap` 131 · `placeBuilding` 132 · `afterBuilt` 149 · `BRIDGE` 178 · `brMaps` 179 · `bridgeOf` 180 · `tileAtXY` 186 · `stepBridges` 187 · `shipKind` 204 · `canCross` 206 · `bridgeGate` 220 · `bridgeNear` 225 · `bridgeKey` 235 · `bridgeByKey` 236 · `bridgeUpCost` 237 · `bridgeRoaded` 238 · `bridgeRoadPlan` 240 · `brEndTile` 256 · `deckRoaded` 257 · `bridgeEndDone` 259 · `bridgeEndPlan` 266 · `bridgeEndName` 291 · `bridgeSel` 295 · `showBridgeCard` 296 · `bridgeConnect` 319 · `bridgeUpgrade` 344 · `bridgeClose` 354 · `bridgeGone` 364 · `roadToBridge` 389
 
 ## 14. `js/13-expand-military-walls.js`
 
@@ -336,13 +337,13 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 **Sections**
 
 - line 6: simulation tick
-- line 392: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
-- line 435: saving
-- line 705: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 393: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
+- line 436: saving
+- line 707: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `simRandom` 39 · `tickAll` 45 · `tickSimulation` 50 · `totalPop` 65 · `tick` 66 · `DEBUG_RES` 393 · `toggleDebug` 394 · `debugOn` 401 · `debugOff` 417 · `noSave` 436 · `saveWarned` 437 · `slowFrames` 438 · `SAVE_T` 439 · `saveGame` 440 · `inHand` 464 · `worldSave` 465 · `greenRuns` 538 · `loadGame` 547 · `newGame` 697 · `WIN_LINES` 709 · `aggression` 719 · `winProgress` 723 · `checkVictory` 729
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `simRandom` 39 · `tickAll` 45 · `tickSimulation` 50 · `totalPop` 65 · `tick` 66 · `DEBUG_RES` 394 · `toggleDebug` 395 · `debugOn` 402 · `debugOff` 418 · `noSave` 437 · `saveWarned` 438 · `slowFrames` 439 · `SAVE_T` 440 · `saveGame` 441 · `inHand` 465 · `worldSave` 466 · `greenRuns` 539 · `loadGame` 548 · `newGame` 699 · `WIN_LINES` 711 · `aggression` 721 · `winProgress` 725 · `checkVictory` 731
 
 ## 18. `js/17-render.js`
 
@@ -385,7 +386,7 @@ The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what yo
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 799 · `trainWarnTap` 806 · `TRAIN_LOOK` 829 · `drawTrain` 834 · `RES_COLOR` 880 · `drawYards` 882 · `shadowCache` 904 · `tintCache` 904 · `spriteShadow` 905 · `spriteTint` 914 · `drawPlane` 920 · `drawBridge` 942 · `badge` 967 · `nameBoxes` 973 · `badgeGroups` 974 · `drawTroops` 985 · `skyHide` 1056 · `skyShift` 1057 · `skyWorldPos` 1064 · `drawHomeInSky` 1070 · `drawForeignSky` 1078 · `foreignSkyClick` 1098 · `linkLayer` 1117 · `cachedLayer` 1118 · `mapIcons` 1130 · `iconSeen` 1130 · `mapIcon` 1131 · `render` 1144 · `render0` 1148 · `GROUND` 1363 · `ROCKS` 1365 · `drawDepositsDetail` 1366 · `sprawlOf` 1406 · `OWN_HEX` 1423 · `drawSettlementDetail` 1424 · `TOWN_LIFE` 1435 · `townLife` 1436 · `PIXEL` 1474 · `settleLayer` 1477 · `drawSettlementPixels` 1478 · `drawSettlementPixels0` 1484 · `reachRing` 1505 · `reachSquare` 1511 · `drawReachPreview` 1516 · `drawHarvestPreview` 1531 · `drawSettlementHover` 1543 · `drawReachHover` 1558 · `drawVehicle` 1569 · `troopBar` 1616 · `townRing` 1623 · `drawCountryLabels` 1635 · `nearestFrontier` 1706
+`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 799 · `trainWarnTap` 806 · `TRAIN_LOOK` 829 · `drawTrain` 834 · `RES_COLOR` 880 · `drawYards` 882 · `shadowCache` 904 · `tintCache` 904 · `spriteShadow` 905 · `spriteTint` 914 · `drawPlane` 920 · `drawBridge` 942 · `badge` 967 · `nameBoxes` 973 · `badgeGroups` 974 · `drawTroops` 985 · `skyHide` 1056 · `skyShift` 1057 · `skyWorldPos` 1064 · `drawHomeInSky` 1070 · `drawForeignSky` 1078 · `foreignSkyClick` 1098 · `linkLayer` 1117 · `cachedLayer` 1118 · `mapIcons` 1130 · `iconSeen` 1130 · `mapIcon` 1131 · `render` 1144 · `render0` 1148 · `GROUND` 1364 · `ROCKS` 1366 · `drawDepositsDetail` 1367 · `sprawlOf` 1407 · `OWN_HEX` 1424 · `drawSettlementDetail` 1425 · `TOWN_LIFE` 1436 · `townLife` 1437 · `PIXEL` 1475 · `settleLayer` 1478 · `drawSettlementPixels` 1479 · `drawSettlementPixels0` 1485 · `reachRing` 1506 · `reachSquare` 1512 · `drawReachPreview` 1517 · `drawHarvestPreview` 1532 · `drawSettlementHover` 1544 · `drawReachHover` 1559 · `drawVehicle` 1570 · `troopBar` 1617 · `townRing` 1624 · `drawCountryLabels` 1636 · `nearestFrontier` 1707
 
 ## 20. `js/19-megaprojects-missiles.js`
 
@@ -500,12 +501,12 @@ Central computers; batteries; chip factories; the in-game AI (C.A.I.S.), its com
 - line 73: chip factories: silicon and a little gold into chips
 - line 154: C.A.I.S.: the AI a central computer becomes. It runs parts of its domain for you
 - line 383: the commands
-- line 753: its panel: open the computer
-- line 763: the AI's own window: jobs, permissions, military, energy, log
+- line 754: its panel: open the computer
+- line 764: the AI's own window: jobs, permissions, military, energy, log
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/24-computing-cais.js`: `COMP` 11 · `compOf` 20 · `dcCount` 21 · `compFx` 23 · `bestComputer` 30 · `needsComputer` 36 · `upgradeComputer` 41 · `researchPeople` 53 · `BATTERY` 59 · `CRAFTS` 60 · `craft` 64 · `CHIP_DEF` 77 · `chipSet` 78 · `compLvl` 79 · `setChipFabs` 81 · `chipHalt` 92 · `chipsWaiting` 102 · `stepChipFabs` 107 · `chipCard` 128 · `AICMD` 160 · `WAR_JOBS` 174 · `ACT_ALONE` 175 · `AI_RARE` 177 · `AIPERM` 178 · `aiMay` 190 · `aiMayUse` 191 · `AIOPT` 193 · `aiOpt` 197 · `v` 197 · `aiOfDomain` 198 · `aiState` 199 · `aiCompute` 210 · `aiCan` 215 · `AI_POWER` 218 · `aiPowerDraw` 219 · `aiJobOn` 228 · `aiMakes` 235 · `aiRemember` 236 · `aiWatchJobs` 245 · `aiLedger` 262 · `aiAfford` 270 · `aiSpend` 275 · `aiNote` 280 · `fmtClock` 281 · `AI_ASK` 284 · `aiAsk` 285 · `aiSpotNear` 301 · `aiStuck` 313 · `aiHand` 314 · `aiMayOrder` 316 · `aiBuild` 317 · `aiTimer2` 336 · `stepAIs` 337 · `aiResearchBonus` 370 · `AI_FOCUS` 373 · `aiTechScore` 379 · `aiRising` 385 · `aiCount` 386 · `aiPolarSpot` 388 · `AI_WORKS` 399 · `aiExtras` 401 · `aiDoBuild` 442 · `AI_COLLECT` 486 · `aiCollectorSpot` 487 · `aiPruneCollectors` 509 · `aiDoGrid` 523 · `aiBatteries` 531 · `AI_SELL` 534 · `aiSellLine` 535 · `aiDoTrade` 543 · `AI_HAUL` 576 · `aiHaulNeed` 577 · `aiDoLogistics` 578 · `aiRoadStretch` 593 · `aiRoadBlds` 594 · `roadScore` 604 · `aiDoRoads` 614 · `GAMBIT` 664 · `gambitEdges` 665 · `aiDoGambit` 687 · `computerLines` 754 · `aiTab` 764 · `showAIPanel` 765
+`js/24-computing-cais.js`: `COMP` 11 · `compOf` 20 · `dcCount` 21 · `compFx` 23 · `bestComputer` 30 · `needsComputer` 36 · `upgradeComputer` 41 · `researchPeople` 53 · `BATTERY` 59 · `CRAFTS` 60 · `craft` 64 · `CHIP_DEF` 77 · `chipSet` 78 · `compLvl` 79 · `setChipFabs` 81 · `chipHalt` 92 · `chipsWaiting` 102 · `stepChipFabs` 107 · `chipCard` 128 · `AICMD` 160 · `WAR_JOBS` 174 · `ACT_ALONE` 175 · `AI_RARE` 177 · `AIPERM` 178 · `aiMay` 190 · `aiMayUse` 191 · `AIOPT` 193 · `aiOpt` 197 · `v` 197 · `aiOfDomain` 198 · `aiState` 199 · `aiCompute` 210 · `aiCan` 215 · `AI_POWER` 218 · `aiPowerDraw` 219 · `aiJobOn` 228 · `aiMakes` 235 · `aiRemember` 236 · `aiWatchJobs` 245 · `aiLedger` 262 · `aiAfford` 270 · `aiSpend` 275 · `aiNote` 280 · `fmtClock` 281 · `AI_ASK` 284 · `aiAsk` 285 · `aiSpotNear` 301 · `aiStuck` 313 · `aiHand` 314 · `aiMayOrder` 316 · `aiBuild` 317 · `aiTimer2` 336 · `stepAIs` 337 · `aiResearchBonus` 370 · `AI_FOCUS` 373 · `aiTechScore` 379 · `aiRising` 385 · `aiCount` 386 · `aiPolarSpot` 388 · `AI_WORKS` 399 · `aiExtras` 401 · `aiDoBuild` 443 · `AI_COLLECT` 487 · `aiCollectorSpot` 488 · `aiPruneCollectors` 510 · `aiDoGrid` 524 · `aiBatteries` 532 · `AI_SELL` 535 · `aiSellLine` 536 · `aiDoTrade` 544 · `AI_HAUL` 577 · `aiHaulNeed` 578 · `aiDoLogistics` 579 · `aiRoadStretch` 594 · `aiRoadBlds` 595 · `roadScore` 605 · `aiDoRoads` 615 · `GAMBIT` 665 · `gambitEdges` 666 · `aiDoGambit` 688 · `computerLines` 755 · `aiTab` 765 · `showAIPanel` 766
 
 ## 26. `js/25-sound.js`
 
@@ -623,14 +624,14 @@ Notifications, toasts and questions (notify, toast, showModal); updating the top
 **Sections**
 
 - line 5: notifications and questions
-- line 662: first-time tips (2026-12-16, owner: "tips show up the first time in each new game and they will also indicate
-- line 688: the simplified view (2026-12-17, owner: "at the bottom of the menu, there is an option with a toggle. The
-- line 712: the step-by-step reveal (2026-12-17, owner: ok to "a small version: the Pressure tab after your first war,
-- line 731: the controls box (2026-12-17, owner: "ok" to 4c, "show the controls box once, then hide it": on a computer,
+- line 663: first-time tips (2026-12-16, owner: "tips show up the first time in each new game and they will also indicate
+- line 689: the simplified view (2026-12-17, owner: "at the bottom of the menu, there is an option with a toggle. The
+- line 713: the step-by-step reveal (2026-12-17, owner: ok to "a small version: the Pressure tab after your first war,
+- line 732: the controls box (2026-12-17, owner: "ok" to 4c, "show the controls box once, then hide it": on a computer,
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/31-notices-hud.js`: `NOTE_LIFE` 13 · `NOTE_FADE` 13 · `NOTE_KIND` 19 · `NOTE_LOOK` 20 · `noteSeen` 21 · `noteGone` 22 · `noteFade` 28 · `noteLast` 30 · `noteClock` 31 · `notify` 46 · `modalOpen` 100 · `showModal` 101 · `closeModal` 114 · `EVLOG_MAX` 122 · `evLog` 123 · `evAt` 131 · `evGo` 132 · `showEventLog` 137 · `setPct` 148 · `setTroopPct` 153 · `toastTimer` 158 · `toast` 159 · `fmtCap` 166 · `RUNS_OUT` 171 · `uniWarn` 172 · `uniWarnAt` 172 · `warnMark` 173 · `hudBarAt` 183 · `hudLive` 184 · `fmtBar` 192 · `fitBar` 194 · `updateHud` 203 · `updateHover` 334 · `WEAPON_RING` 411 · `drawHBomb` 415 · `drawMissiles` 483 · `drawBuildPreview` 623 · `TIPS` 667 · `tip` 678 · `SIMPLE` 695 · `setSimple` 697 · `applySimple` 704 · `REVEAL` 717 · `revealed` 722 · `reveal` 723 · `CTL_BOX` 736 · `helpSeen` 737 · `helpStart` 740 · `showControls` 747
+`js/31-notices-hud.js`: `NOTE_LIFE` 13 · `NOTE_FADE` 13 · `NOTE_KIND` 19 · `NOTE_LOOK` 20 · `noteSeen` 21 · `noteGone` 22 · `noteFade` 28 · `noteLast` 30 · `noteClock` 31 · `notify` 46 · `modalOpen` 100 · `showModal` 101 · `closeModal` 114 · `EVLOG_MAX` 122 · `evLog` 123 · `evAt` 131 · `evGo` 132 · `showEventLog` 137 · `setPct` 148 · `setTroopPct` 153 · `toastTimer` 158 · `toast` 159 · `fmtCap` 166 · `RUNS_OUT` 171 · `uniWarn` 172 · `uniWarnAt` 172 · `warnMark` 173 · `hudBarAt` 183 · `hudLive` 184 · `fmtBar` 192 · `fitBar` 194 · `updateHud` 203 · `updateHover` 334 · `WEAPON_RING` 411 · `drawHBomb` 415 · `drawMissiles` 483 · `drawBuildPreview` 623 · `TIPS` 668 · `tip` 679 · `SIMPLE` 696 · `setSimple` 698 · `applySimple` 705 · `REVEAL` 718 · `revealed` 723 · `reveal` 724 · `CTL_BOX` 737 · `helpSeen` 738 · `helpStart` 741 · `showControls` 748
 
 ## 33. `js/32-multiplayer.js`
 
@@ -1040,7 +1041,24 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 `js/59-raiders.js`: `RAID` 13 · `RANKS` 38 · `WARLORD` 41 · `WL_KEYS` 47 · `WL_M` 48 · `WL_F` 48 · `WL_BY` 49 · `raidGoods` 51 · `raidX` 52 · `raidMen` 54 · `raidMax` 55 · `raidOn` 56 · `raidAge` 57 · `raidWait` 58 · `raidOf` 59 · `raidT` 60 · `raidShe` 61 · `raidId` 62 · `raidOut` 63 · `raidLeader` 64 · `rpick` 69 · `raidFix` 71 · `raidWay` 77 · `raidStep` 108 · `raidSpot` 149 · `raidSpawn` 162 · `raidLook` 175 · `raidMove` 178 · `raidDemand` 198 · `raidChallenge` 204 · `raidGoal` 212 · `raidParty` 214 · `raidStrike` 219 · `raidReach` 245 · `raidOnNation` 251 · `raidGlide` 260 · `raidBatter` 272 · `ridersTick` 281 · `raidPace` 298 · `raidSally` 300 · `raidThere` 307 · `raidGrow` 322 · `raidTurn` 332 · `raidLoot` 338 · `raidDrop` 354 · `raidNationHit` 362 · `raidShare` 380 · `raidForce` 389 · `raidSend` 400 · `raidMarch` 413 · `raidHomeward` 432 · `raidFights` 442 · `raidFall` 484 · `raidBribe` 501 · `raidHire` 502 · `raidStr` 503 · `raidNeed` 505 · `raidBusy` 506 · `raidCard` 508 · `raidStrMax` 519 · `k` 519 · `roundRes` 520 · `raidTalk` 521 · `raidHireList` 535 · `raidJoinCost` 540 · `raidSettleCost` 540 · `raidRoom` 541 · `raidBow` 543 · `attackRaiders` 552 · `huntRiders` 560 · `duelRaiders` 567 · `bribeRaiders` 573 · `hireRaiders` 581 · `recruitRaiders` 589 · `settleRaiders` 590 · `raidTakeIn` 591 · `raidWelcome` 607 · `raidTap` 617 · `raidRiderCard` 623 · `RAIDER_PICS` 631 · `raiderPic` 632 · `WL_COL` 640 · `raiderFace` 641 · `raidTone` 682 · `f` 682 · `raidEdge` 684 · `RIDER_SPR` 693 · `RIDER_COAT` 693 · `RIDER_STAND` 694 · `RIDER_STEP` 695 · `riderSpr` 700 · `CAMP_SPR` 744 · `CAMP_U` 744 · `campSpr` 745 · `raidFlame` 802 · `drawRaiders` 807
 
-## 61. `game.js`
+## 61. `js/60-ground.js`
+
+2.0: what comes out of the ground: geothermal plants, grow-light farms, seismographs.
+
+**Sections**
+
+- line 5: Owner (2026-12-24, docs/tech-notes.md): geothermal "only ... on ice or by/on volcanos. When placed on ice it would have to
+- line 15: geothermal
+- line 36: their step (from tick, after the ice drills; the world in hand)
+- line 78: the seismograph
+- line 111: on the map
+- line 161: its card, and why it can't stand somewhere
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/60-ground.js`: `GEO` 11 · `GROWL` 12 · `SEISMO` 13 · `geoSource` 17 · `geoReady` 26 · `geoMW` 27 · `groundCount` 29 · `groundStep` 37 · `seismoOn` 79 · `seismoHears` 80 · `seismoFind` 82 · `sideTaken` 109 · `GROUND_ART` 112 · `drawGround` 113 · `groundPreview` 148 · `groundWhy` 162 · `groundCard` 163
+
+## 62. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

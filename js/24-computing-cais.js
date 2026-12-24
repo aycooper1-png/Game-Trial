@@ -413,6 +413,7 @@ function aiExtras(b, C, near) {
       const sea = aiSpotNear(C, near, 'reactor', 24, i => !needsCool({ type: 'reactor', i }));
       if (aiBuild(b, C, sea >= 0 ? sea : aiSpotNear(C, near, 'reactor', 14), 'reactor', true)) return true;
     }
+    if (isUnlocked('geoplant') && !aiRising(C, ['geoplant'])) { const v = aiSpotNear(C, near, 'geoplant', 24, i => geoSource(i) === 'volcano'); if (v >= 0 && aiBuild(b, C, v, 'geoplant', true)) return true; }   // 2.0
     if (aiMay(A, 'solar') && isUnlocked('solar') && aiBuild(b, C, aiSpotNear(C, near, 'solar', 12), 'solar', true)) return true;
   }
   if (WORLD && aiMay(A, 'pads')) for (const t of ['lpad', 'pad']) if (isUnlocked(t) && !aiCount(C, [t]) && !aiRising(C, [t]) && aiBuild(b, C, aiSpotNear(C, near, t, 14), t, true)) return true;

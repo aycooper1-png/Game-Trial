@@ -104,6 +104,8 @@ const CFG = {
                desc: 'Tap a farm to upgrade it: canals and crop rotation, 1.7x the wheat from the same fields.' },
     farm3:   { cat: 'Food', name: 'Mechanized farm', tech: 'mechfarm', from: 'farm2', cost: { stone: 20, iron: 20, oil: 10 }, workers: 2, on: ['wheat'], farm: 2.8,
                desc: 'Tap an irrigated farm to upgrade it: tractors and harvesters, 2.8x the wheat and fewer workers.' },
+    growfarm: { cat: 'Food', name: 'Grow-light farm', tech: 'growlight', cost: { stone: 40, iron: 20, silicon: 10 }, use: 4, workers: 2,
+               desc: 'Wheat anywhere, in any season: ice, desert, rock or another world. Three glass floors under violet lamps give as much as a farm in summer, all year. Uses 4 MW.' },
     // 1.64 (owner, 2026-12-13): the mega farm: its fields fill a square 5 tiles out (11 x 11, up to 120 fields) instead of the
     // round patch 3 tiles out, with much more wheat from each field (owner: "much higher"; it grows with the fields it has),
     // comes with Electronics and costs a large amount of wood (owner). sq = how far the square reaches. (AI's numbers: 4.5x, the cost but the wood's size, 4 workers)
@@ -149,11 +151,16 @@ const CFG = {
                desc: 'Up to 45 MW on uranium. Without cooling water it still generates 4.5 MW, prioritising water systems. Coastal water is free. Inland porters fetch water. On colonies a recycler within 15 tiles automatically pipes back 99.9% of coolant.' },
     solar:   { cat: 'Energy', name: 'Solar panel', tech: 'electronics', cost: { stone: 10, iron: 5, silicon: 4 }, gen: 1.5,
                desc: '1.5 MW, free, forever. Each panel takes a tile you can\'t use for anything else.' },
+    // 2.0 (js/60-ground.js)
+    geoplant: { cat: 'Energy', name: 'Geothermal plant', tech: 'geothermal', cost: { stone: 60, iron: 40 },
+               desc: 'Free power from the deep, for ever. Only on ice, or within 3 tiles of a volcano. By a volcano: 25 MW at once. On ice it first drills for about 5 minutes, drawing 20 MW, and then gives 15 MW.' },
     // space: rockets fly from launch pads; ice drills on the polar caps make their fuel (oil does too, slower and dearer)
     pad:     { cat: 'Space', name: 'Launch pad', tech: 'spaceflight', cost: { stone: 80, iron: 60, chips: 4 },
                desc: 'Rockets are made at a rocket factory and brought here by haulers; the pad fuels them from its own store, which haulers keep filled with rocket fuel from your ice drills (or with oil, slower and dearer): tap it to fly. On any world, reusable rockets load and fuel here.' },
     university: { cat: 'Housing', name: 'University', tech: 'irrigation', cost: { wood: 60, stone: 80, gold: 30 },
                desc: 'Only one in your whole realm. Research 15% faster, and without a working one nothing from Mechanics on can be researched. Its upkeep in gold and wheat grows with your realm\'s size, income and progress; when its territory can\'t pay, it closes.' },
+    seismo:  { cat: 'Resources', name: 'Seismograph', tech: 'seismo', cost: { stone: 40, iron: 20 }, use: 3,
+               desc: 'Listens 40 tiles around. Finds hidden veins of ore, feels an earthquake a full minute ahead, and halves the damage in its circle. Uses 3 MW.' },
     // the granary (2026-12-02): the first answer to winter
     granary: { cat: 'Housing', name: 'Granary', tech: null, cost: { wood: 30, stone: 20 }, store: 150,
                desc: 'Stores 150 more wheat in its territory, for the winter (and for droughts and floods). Any number.' },
@@ -264,6 +271,9 @@ const CFG = {
     { id: 'rocketry',    name: 'Rocketry',          era: 5, uses: ['oil', 'iron'],   tags: ['mil'],   req: ['flight'] },
     { id: 'electronics', name: 'Electronics',       era: 5, uses: ['silicon', 'iron'], tags: ['econ'], req: ['electricity'] },
     { id: 'quakeproof',  name: 'Quake-proof Building', era: 5, uses: ['iron', 'stone'], tags: ['econ'], req: ['electronics', 'seismology'] },
+    { id: 'geothermal',  name: 'Geothermal Power',  era: 5, uses: ['iron', 'stone'], tags: ['econ'], req: ['electricity', 'petroleum'] },   // 2.0
+    { id: 'seismo',      name: 'Listening to the Rock', era: 5, uses: ['iron', 'stone'], tags: ['econ'], req: ['seismology', 'electronics'] },   // 2.0
+    { id: 'growlight',   name: 'Grow-light Farming', era: 6, uses: ['silicon', 'wheat'], tags: ['econ'], req: ['electronics', 'mechfarm'] },   // 2.0
     { id: 'batteries',   name: 'Batteries',         era: 5, uses: ['cobalt', 'iron'], tags: ['econ'], req: ['electronics'] },
     { id: 'computing',   name: 'Computing',         era: 6, uses: ['chips', 'silicon'], tags: ['econ'], req: ['electronics'] },
     { id: 'mccs',        name: 'Mass Central Computation', era: 7, uses: ['chips'], tags: ['econ'], req: ['computing', 'spaceflight'] },
@@ -295,6 +305,9 @@ const CFG = {
     refrigeration:{ note: 'Cold stores: every territory holds 50% more wheat' },
     meteorology:  { note: 'Forecasts: what the next season brings, where weather is heading, hurricane paths on the map, and warnings of floods and droughts' },
     seismology:   { note: 'Seismographs: 10 to 30 s warning before an earthquake' },
+    geothermal:   { note: 'Geothermal plants: free power from ice caps and volcanoes' },
+    growlight:    { note: 'Grow-light farms: wheat anywhere, in any season' },
+    seismo:       { note: 'Seismographs you can build: they find hidden ore, and feel earthquakes a full minute ahead' },
     quakeproof:   { note: 'Earthquakes do 70% less damage on your home world' },
     weathersat:   { note: 'Weather satellites: exact forecasts, how long each storm will last' },
     shielding:    { note: 'Solar storms no longer stop your computers, the C.A.I.S. or your self-driving and electric haulers' },
@@ -580,6 +593,9 @@ const BLD_SHORT = {
   burner: '8 MW from burning wood. Smells like a campfire, works like one too.',
   oilplant: '14 MW from burning oil. No oil, no power.',
   reactor: "45 MW from a pinch of uranium. Please don't lick the glowing bits.",
+  geoplant: 'Free heat from below. Ice or volcanoes only. The planet pays the bill.',
+  growfarm: 'Wheat under purple lamps, any time, any place. 4 MW.',
+  seismo: 'Listens to the ground. The ground has a lot to say, mostly about ore. 3 MW.',
   solar: '1.5 MW from sunshine, free, forever. Takes up its tile.',
   pad: 'Fuels rockets from its own tank and sends them up. Rockets come from the rocket factory.',
   university: "Research 15% faster. Only one: it's very exclusive.",
