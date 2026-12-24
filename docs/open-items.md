@@ -5,7 +5,7 @@ Remove a gap when you fix it; add new ones (anything you couldn't test, couldn't
 The owner's unanswered questions are in `docs/open-questions.md`.
 
 - **The arrival films as videos (2026-12-24):** tested in Chrome at phone and computer size, not on a real iPhone (Safari, Low Power Mode, a slow connection). About 2 to 4 MB each. No sound yet.
-- **`harsh.html`** is settled (2026-12-24), to be built in 2.0; GPT's 27 pictures (branch `gpt-films`): all accepted and filmed into the videos (2026-12-24). Next: version 2.0, finished on branch `v2`, waiting for the owner.
+- **`harsh.html`** is settled (2026-12-24), to be built in 2.0; GPT's 27 pictures (branch `gpt-films`): all accepted and filmed into the videos (2026-12-24). Version 2.0 was published the same day.
 
 - **1.65, the realm's events:** every number is a first guess (see decisions, "The realm's events"), never played through
   a long game: how often golden ages, festivals, strikes and petitions really come. The events fire as tested in the lab
@@ -350,10 +350,10 @@ Measured in desktop Chrome on saved games (steps over 50 ms in a minute: 34 to 8
 available. Left: `markNet` after a new road, `recomputeBuildings` in big wars, and searches in fleets of 1,500 or more haulers. A cargo between
 two far nations may be drawn going straight over land or sea.
 
-## 2.0 on branch `v2`: what is built and what is left (2026-12-24)
+## 2.0: what is built and what was left out (published 2026-12-24)
 Built and tested by themselves: geothermal, grow-light, seismograph, supply lines, warships, submarines, carriers, comets and asteroids, Space Telescope, docking stations, tugs, pulsars, the opened galaxy with the harsh worlds (floatships wait for the Lumen), light sails, Interferometer, Deep-Space Observatory, war between worlds.
 Built too: the twelve visitors and what they teach (js/68, js/69), the Observatory's signals, chitin, the Matrioshka Brain and the nations' nuclear weapons (js/70).
 
-Labs, `techs.html`, notes, the update log and v162 are ready on `v2`; nothing is published before the owner agrees. Version 1.87.2 stays ready to roll back to.
+Published with the owner's go-ahead on 2026-12-24 (v162). To roll back: tag `v1.87.2` is the last version before it.
 Not in 2.0, or simpler than its design page: nations fire nuclear missiles only at you, not at each other; Seasteading at home; melt drills as a building; medicine from living worlds; the alien gifts are effects for the whole realm (no sky-town or Tide-lock you place by hand); the Sun's dimming doesn't change the climate; films have no sound (owner: "later").
 Never tested: a real iPhone, two real devices with the 2.0 parts.
