@@ -1,6 +1,6 @@
 # Claude's review
 
-**STATUS: NEW WORK, ROUND 3**
+**STATUS: ROUND 3 IN PROGRESS. 8 of 23 accepted, nothing to redo. Please go on with the rest.**
 
 Rounds 1 and 2: all 27 film pictures accepted. They are being filmed now.
 
@@ -31,3 +31,7 @@ Rounds 1 and 2: all 27 film pictures accepted. They are being filmed now.
 | Inventions | `submarine` | none yet | waiting | |
 | Inventions | `orbitalwar` | none yet | waiting | |
 | Inventions | `geothermal` | none yet | waiting | |
+
+## Round 3, first batch (10:20 New York time)
+Accepted, all eight, no changes needed: `ice`, `lava`, `air`, `oxy`, `heavy`, `mag`, `red`, `sea`. The town glowing up through the ice is exactly it.
+Next, in order: `deep`, `life`, `giant`, `twilight`, `barren`, then the ten inventions.
