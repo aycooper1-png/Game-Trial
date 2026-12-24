@@ -229,7 +229,7 @@ function labPlace(C, type, rmin, rmax) {
 }
 // troops already trained, in your bases and fortresses
 // a ready-made fleet off a port (0 = yours, nation + 1)
-function labFleet(s, box) { const P = navPorts(s)[0] || navPorts(0)[0]; if (!P) return toast('Build a port first.'); const at = navDock(P); if (at == null || at < 0) return toast('No water there.'); game.fleets.push({ id: (game.fleets.reduce((m, f) => Math.max(m, f.id || 0), 0)) + 1, s, w: 0, x: at % W + 0.5, y: ((at / W) | 0) + 0.5, war: 0, sub: 0, car: 0, home: P.i, ...box }); cam.x = at % W; cam.y = (at / W) | 0; }
+function labFleet(s, box) { let P = navPorts(s)[0]; if (!P) { let i = -1; for (let j = 0; j < N && i < 0; j++) if ((s ? aiOf[j] === s : owner[j]) && !building[j] && isCoastal(j) && navNearSea(j % W, (j / W) | 0, 3) >= 0) i = j; if (i >= 0) { P = placeBuilding(i, 'port'); recomputeBuildings(); } } P = P || navPorts(0)[0]; if (!P) return toast('Neither of you has a coast here: restart, or build a port first.'); const at = navDock(P); if (at == null || at < 0) return toast('No water there.'); game.fleets.push({ id: (game.fleets.reduce((m, f) => Math.max(m, f.id || 0), 0)) + 1, s, w: 0, x: at % W + 0.5, y: ((at / W) | 0) + 0.5, war: 0, sub: 0, car: 0, home: P.i, ...box }); cam.x = at % W; cam.y = (at / W) | 0; }
 function labTroops(n) { const G = garrisons(); for (const g of G) g.units = (g.units || 0) + Math.ceil(n / Math.max(1, G.length)); }
 function labCars(C, n) { const S = nearestSettlement(C, C.lx, C.ly); if (S) for (let k = 0; k < n; k++) addCar(C, S, 0); }
 function labNear(C) { return game.nations.filter(n => n.alive && n.tiles && !n.dumb).sort((a, b) => Math.hypot(a.lx - C.lx, a.ly - C.ly) - Math.hypot(b.lx - C.lx, b.ly - C.ly))[0] || null; }
