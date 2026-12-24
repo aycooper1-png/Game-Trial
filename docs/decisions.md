@@ -143,6 +143,16 @@ creative mode for the multiplayer host (by 1.75) · 2,000 haulers for the Kraal 
   button; for a demand, you offer to pay less) and both humans in Rivals. (Computer nations trading with each other
   happens out of sight, so there's no counter step there.)
 
+## Raiders reworked (1.87, 2026-12-23)
+The owner: "significantly improve the raider camps and how they interact with players"; four drafts were shown. The answer:
+- **A (raids you can see):** "almost all the elements" → riders on the map, cut off or caught on the way home, walls matter, loot kept in the camp, your attacks march.
+- **B (warlords with a name):** "the elements of draft b" → name, face, personality, memory; tent, war camp, stronghold; word spreads that you pay; revenge; a big reward for beating one for good.
+- **C:** hire them for a raid, recruit them, let them settle, or pay them to leave you alone. (The draft's other ideas were not chosen.)
+- **D (raiders through the ages):** "I like the draft d idea" → **to follow, one age at a time**; not in 1.87.
+- **The five questions:** the suggested answers were accepted: annoying at first, a real threat if ignored, never able to take a territory; they raid nations too; new camps stop at Gunpowder but a stronghold stays until destroyed; never on Peaceful.
+**The AI's choices:** every number in `RAID` and `WARLORD`; the names, faces and sayings; the four personalities' exact behaviour; the duel; 60% of a hired raid's loot; your garrisons can be sent within 90 tiles.
+**Found in long test games:** the border used to make a camp vanish, so no warlord lived long enough to grow. Now a small camp pulls back (and rides soon after) and a war camp or stronghold stands its ground (*AI's choice; replaces "a camp your border reaches flees", v89*).
+
 ## The C.A.I.S. reworked (1.86, 2026-12-23)
 The owner asked for a breakdown of everything the in-game AI can do, answered it item by item, then six questions. Theirs:
 - **Mines** (iron, stone, silicon and so on) as a separate option or with enough power → a job of its own; rigs from compute 14 (*AI's number*).

@@ -78,8 +78,8 @@ The owner's unanswered questions are in `docs/open-questions.md`.
   or vassals. Concealing is not offered against the other human player (their map mirrors your land live, so it can't be
   hidden). "Offer surrender to all" sends the same terms to each nation (each would get the goods listed); a vassal state
   can't be offered to several. Every number (answers, counters, the nations' choices, discovery) is a first guess.
-- **Raider camps** (v89) harass only you, never the computer nations; their numbers and the early events' prices are first
-  guesses. In Co-op the host's game runs them (the second player can attack or pay a camp: multiplayer orders).
+- **Raiders (1.87):** balanced in computer-played games of up to an hour only; never tried by two people together (in co-op the host's game runs them, the second player's orders are sent like others) or on a real iPhone.
+  **Raiders through the ages** (draft D: pirates, outlaws, smugglers and hackers, space pirates) is approved and to be built one age at a time.
 - **Early building is slow** now that porters carry only 10 and nothing carries more than it holds. The owner chose
   this; upgrading haulers pays off a lot. Watch for complaints and offer options, don't change it unasked.
 - **Multiplayer over the real internet is still untested by an AI**: the new connection code was tested between two

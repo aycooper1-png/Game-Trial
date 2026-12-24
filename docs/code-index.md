@@ -18,7 +18,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 12 | `js/11-research.js` | 327 | Research: technologies and their costs, the university, fuel-burning techs, choosing research (the player's line). |
 | 13 | `js/12-bridges.js` | 404 | Bridges: building one, one kind of traffic at a time, upgrades, roads over them, their card. |
 | 14 | `js/13-expand-military-walls.js` | 1424 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
-| 15 | `js/14-fleet-porters.js` | 1641 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
+| 15 | `js/14-fleet-porters.js` | 1642 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 300 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
 | 17 | `js/16-tick-save.js` | 742 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 870 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
@@ -33,21 +33,21 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 27 | `js/26-galaxy.js` | 818 | The galaxy (GAL). |
 | 28 | `js/27-cutscenes.js` | 1958 | Cutscenes (creative mode, the kings, aliens, galaxy, the opening) and the alien encounters' scenes. |
 | 29 | `js/28-aliens.js` | 962 | The alien encounters: the Vel'Shari, hover-porters, the Kraal Swarm. |
-| 30 | `js/29-climate.js` | 1935 | Climate, seasons, weather, disasters and events. |
+| 30 | `js/29-climate.js` | 1936 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 748 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
 | 33 | `js/32-multiplayer.js` | 982 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 34 | `js/33-tech-tree.js` | 207 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
-| 35 | `js/34-raiders-events.js` | 204 | Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. |
+| 35 | `js/34-raiders-events.js` | 55 | The realm's age, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. (Raiders: js/59-raiders.js.) |
 | 36 | `js/35-age-styles.js` | 150 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
 | 37 | `js/36-protectorates-diplomacy.js` | 696 | More diplomacy: defence pacts, guarantees, embargoes, technology exchange, gifts, denouncing, reparations, demands both ways, and protectorates. |
 | 38 | `js/37-surrender.js` | 654 | Surrender both ways: offering your own, the terms window, tribute and tributaries, vassal states, total surrender, concealed territory. |
 | 39 | `js/38-explore.js` | 268 | Exploring: the haze over the unknown, explorers, discovering nations, what telescopes show of other worlds. |
-| 40 | `js/39-labs.js` | 383 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
+| 40 | `js/39-labs.js` | 385 | The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id> opens one). |
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 216 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 217 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 425 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -59,11 +59,12 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 53 | `js/52-sync.js` | 133 |  |
 | 54 | `js/53-setup.js` | 128 |  |
 | 55 | `js/54-goals.js` | 137 | Celebrations (the banner with confetti), and the goal to build the university (1.81). |
-| 56 | `js/55-kings.js` | 203 | Kings with faces: each nation's king and his sons, what he remembers of you and of the other kings, his portrait (1.82). |
+| 56 | `js/55-kings.js` | 204 | Kings with faces: each nation's king and his sons, what he remembers of you and of the other kings, his portrait (1.82). |
 | 57 | `js/56-council.js` | 399 | Ways to win (conquest, science, diplomacy), the race with the rivals, the World Council, joint studies, and who won a multiplayer round (1.82). |
 | 58 | `js/57-chronicle.js` | 161 | The realm's chronicle: a book that writes itself as you play, a chapter for each age, with an epilogue (1.82). |
 | 59 | `js/58-cais-command.js` | 347 | The C.A.I.S. beyond the economy (1.86): early warning, war command and its strategies, seeking peace, diplomacy, and its sulks. |
-| 60 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 60 | `js/59-raiders.js` | 741 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
+| 61 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -312,7 +313,7 @@ The fleet: haulers, boats, trains and planes; Request porter; Request boat (trai
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 134 · `openYards` 138 · `localPriority` 155 · `localPickup` 156 · `carNextJob` 178 · `siteHaul` 303 · `helpersFor` 310 · `takeUpTo` 311 · `siteCheck` 317 · `siteArrived` 322 · `carArrive` 324 · `railClosed` 511 · `railParts` 514 · `railCalls` 521 · `railDelivery` 547 · `stepRailWork` 579 · `trainTier` 597 · `carRefit` 610 · `atHub` 622 · `tileOf` 658 · `stationNearSettlement` 659 · `viaLink` 664 · `loadSpeed` 720 · `LANE` 723 · `roadCap` 724 · `jam` 725 · `stepTraffic` 726 · `CAR_THINK_MS` 741 · `porterCursor` 744 · `stepCars` 745 · `dropCarJob` 847 · `startDelivery` 863 · `carNeed` 870 · `buyVehicle` 875 · `carWord` 910 · `PORTER_WAY` 911 · `porterHop` 913 · `porterChoose` 929 · `porterPick` 949 · `PORTER_BY` 974 · `askPorter` 976 · `requestPorter` 991 · `porterGo` 1001 · `porterArrive` 1024 · `HUB_LINK` 1051 · `VESSEL_WORD` 1052 · `railNet` 1054 · `vesselPlan` 1060 · `requestVessel` 1076 · `porterLands` 1087 · `fleetSummary` 1095 · `costText` 1106 · `multCost` 1107 · `orderUpgrade` 1108 · `moveAlong` 1115 · `sendArmy` 1136 · `stepArmy` 1142 · `armyArrives` 1148 · `transferTimer` 1159 · `militaryTick` 1160 · `garRouteMemo` 1203 · `garRouteSig` 1204 · `graphSig` 1207 · `garrisonRoute` 1220 · `nationStats` 1231 · `frontWith` 1236 · `attackId` 1250 · `strikeReach` 1252 · `strikePlan` 1260 · `waterBetween` 1289 · `seaCrossing` 1297 · `launchAttack` 1320 · `ATTACK_MOVE` 1370 · `stepAttack` 1373 · `defendTimer` 1460 · `autoDefend` 1461 · `WALL_OUT` 1541 · `beyondWall` 1542 · `wallGroups` 1592 · `wallTimer` 1600 · `wallGarrisons` 1601 · `nearestFrontierOwned` 1635
+`js/14-fleet-porters.js`: `FLEET` 11 · `carId` 12 · `airless` 14 · `tierOpen` 15 · `fleetTarget` 16 · `workTier` 18 · `vehKey` 26 · `vehCache` 26 · `scaledTier` 27 · `tierOf` 40 · `carProf` 41 · `nearestSettlement` 46 · `storeIn` 59 · `addCar` 68 · `carRideRoute` 78 · `carGo` 107 · `carLoad` 134 · `openYards` 138 · `localPriority` 155 · `localPickup` 156 · `carNextJob` 178 · `siteHaul` 303 · `helpersFor` 310 · `takeUpTo` 311 · `siteCheck` 317 · `siteArrived` 322 · `carArrive` 324 · `railClosed` 511 · `railParts` 514 · `railCalls` 521 · `railDelivery` 547 · `stepRailWork` 579 · `trainTier` 597 · `carRefit` 610 · `atHub` 622 · `tileOf` 658 · `stationNearSettlement` 659 · `viaLink` 664 · `loadSpeed` 720 · `LANE` 723 · `roadCap` 724 · `jam` 725 · `stepTraffic` 726 · `CAR_THINK_MS` 741 · `porterCursor` 744 · `stepCars` 745 · `dropCarJob` 847 · `startDelivery` 863 · `carNeed` 870 · `buyVehicle` 875 · `carWord` 910 · `PORTER_WAY` 911 · `porterHop` 913 · `porterChoose` 929 · `porterPick` 949 · `PORTER_BY` 974 · `askPorter` 976 · `requestPorter` 991 · `porterGo` 1001 · `porterArrive` 1024 · `HUB_LINK` 1051 · `VESSEL_WORD` 1052 · `railNet` 1054 · `vesselPlan` 1060 · `requestVessel` 1076 · `porterLands` 1087 · `fleetSummary` 1095 · `costText` 1106 · `multCost` 1107 · `orderUpgrade` 1108 · `moveAlong` 1115 · `sendArmy` 1136 · `stepArmy` 1142 · `armyArrives` 1149 · `transferTimer` 1160 · `militaryTick` 1161 · `garRouteMemo` 1204 · `garRouteSig` 1205 · `graphSig` 1208 · `garrisonRoute` 1221 · `nationStats` 1232 · `frontWith` 1237 · `attackId` 1251 · `strikeReach` 1253 · `strikePlan` 1261 · `waterBetween` 1290 · `seaCrossing` 1298 · `launchAttack` 1321 · `ATTACK_MOVE` 1371 · `stepAttack` 1374 · `defendTimer` 1461 · `autoDefend` 1462 · `WALL_OUT` 1542 · `beyondWall` 1543 · `wallGroups` 1593 · `wallTimer` 1601 · `wallGarrisons` 1602 · `nearestFrontierOwned` 1636
 
 ## 16. `js/15-raze.js`
 
@@ -591,17 +592,17 @@ Climate, seasons, weather, disasters and events.
 - line 165: weather
 - line 306: what the climate does to your farms (worked out every second for each farm)
 - line 347: the climate's step: every world, once a second
-- line 377: natural disasters
-- line 1257: events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten)
-- line 1349: drawing: snow, autumn, the climate map, the weather, the disasters
-- line 1562: v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters")
-- line 1825: the top bar's badges (season, Whatchamacallit, Kraal)
-- line 1838: the season badge in the top bar, and the forecast it opens
-- line 1889: saving
+- line 378: natural disasters
+- line 1258: events: small stories, often with a choice (one every 8 to 12 minutes, after your first ten)
+- line 1350: drawing: snow, autumn, the climate map, the weather, the disasters
+- line 1563: v97: the disasters drawn better (owner, 2026-12-07: "improve look of volcanos and other natural disasters")
+- line 1826: the top bar's badges (season, Whatchamacallit, Kraal)
+- line 1839: the season badge in the top bar, and the forecast it opens
+- line 1890: saving
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/29-climate.js`: `CLIM` 21 · `CLIMW` 32 · `climOf` 37 · `CL` 39 · `climT` 40 · `latOf` 42 · `isNorth` 43 · `BANDS` 45 · `bandOf` 46 · `SEASONS` 47 · `SEASON_ICON` 47 · `seasonPhase` 49 · `seasonAt` 56 · `warmthAt` 63 · `seasonLeft` 70 · `snowLat` 78 · `SNOW_BAND` 84 · `VEG_NAME` 88 · `VEG_FOREST` 89 · `VEG_HARSH` 90 · `VEG_WHEAT` 91 · `VEG_SPEED` 92 · `VEG_SOW` 93 · `VEG_COL` 94 · `vegAt` 96 · `climDryness` 100 · `climVegetation` 138 · `vegColor` 147 · `SCAR` 152 · `scarN` 152 · `SCAR_COL` 153 · `TREEOFF` 160 · `treeBare` 161 · `vegSowable` 163 · `WX` 170 · `WX_MAXLIFE` 185 · `WX_SPAWN` 187 · `wxMake` 190 · `oceanNear` 221 · `y` 221 · `terraFrac` 222 · `wxNow` 225 · `WXS` 236 · `WXG` 237 · `wxStepWorld` 238 · `envK` 281 · `wxCell` 289 · `wxVessel` 291 · `portFrozen` 300 · `SEASON_WHEAT` 309 · `seasonWheat` 310 · `climFxAt` 319 · `climFarm` 327 · `droughtK` 345 · `climTimer` 348 · `climTickAll` 349 · `nationWheat` 371 · `winterWar` 373 · `winterK` 375 · `DIS_NAME` 382 · `DIS_ICON` 384 · `NO_DMG` 387 · `quakeName` 388 · `disOn` 389 · `shielded` 390 · `solarDown` 391 · `climHit` 394 · `climWreck` 416 · `climHurtNations` 424 · `climNear` 440 · `climSpot` 447 · `disChoices` 463 · `disStep` 480 · `disGap` 493 · `scopeWarn` 495 · `disStart` 497 · `disNote` 546 · `disTell` 547 · `disFocus` 548 · `disRun` 554 · `disStrike` 566 · `placeName` 609 · `windDir` 619 · `VOLC` 622 · `VKIND` 630 · `VNAMES` 636 · `VGEN` 637 · `VPART` 638 · `VROLE` 638 · `VR_CORE` 639 · `VR_CRATER` 639 · `volcGeom` 641 · `volcStamp` 648 · `volcGen` 689 · `volcanoes` 752 · `volcTileColor` 775 · `volcAll` 811 · `volcDeposits` 814 · `oceanNearR` 829 · `y` 829 · `volcDist` 830 · `volcStart` 832 · `volcFlow` 833 · `lavaTile` 856 · `COAST` 865 · `coastD` 866 · `floodStrike` 880 · `wallShield` 905 · `y` 905 · `flam` 907 · `fireStep` 915 · `burnOut` 947 · `fireTroops` 952 · `droughtCreep` 963 · `meteorHit` 977 · `NUKE_SCAR` 1010 · `nukeScar` 1011 · `craterFree` 1044 · `CRATER_CLAIM` 1066 · `craterClaim` 1067 · `climDepGone` 1069 · `stampCrater` 1073 · `climScarRaw` 1086 · `climScar` 1087 · `climLand` 1088 · `climEdits` 1090 · `stampCraterQuiet` 1100 · `climFxExpire` 1102 · `quakeSpot` 1124 · `FAULTS` 1129 · `RUPT` 1136 · `quakeRupture` 1137 · `VBORN` 1187 · `quakeVolcano` 1188 · `faults` 1212 · `distToSeg` 1222 · `wxSevere` 1225 · `evStep` 1258 · `evRun` 1288 · `strikeK` 1341 · `climResearchK` 1346 · `struck` 1347 · `CLMASK` 1351 · `climMasks` 1352 · `drawWorldRows` 1375 · `drawImgPart` 1386 · `CAP_EDGE` 1391 · `capEdge` 1392 · `drawWorldCap` 1406 · `CLIMV` 1420 · `drawClimateLayer` 1422 · `drawClimateLabels` 1443 · `WX_COL` 1456 · `drawWeather` 1458 · `drawRain` 1500 · `drawSnow` 1509 · `drawHurricane` 1518 · `drawTwister` 1534 · `drawBolt` 1554 · `onScr` 1564 · `drawVolcCones` 1569 · `drawEruption` 1603 · `drawLava` 1634 · `drawFire` 1658 · `drawFlood` 1687 · `drawQuake` 1716 · `shakeOn` 1737 · `quakeShake` 1738 · `drawMeteorIn` 1747 · `drawMeteorAfter` 1755 · `DRY_PAT` 1767 · `drawDrought` 1768 · `drawDisasters` 1785 · `drawAurora` 1810 · `PHONE_BAR` 1828 · `placeBadges` 1829 · `updateSeason` 1839 · `showForecast` 1855 · `portFrozenHere` 1885 · `dirWord` 1886 · `k` 1886 · `toggleClimateMap` 1887 · `climSaveObj` 1890 · `climLoadObj` 1894 · `sowSeason` 1911 · `carHalt` 1916 · `climRemote` 1923
+`js/29-climate.js`: `CLIM` 21 · `CLIMW` 32 · `climOf` 37 · `CL` 39 · `climT` 40 · `latOf` 42 · `isNorth` 43 · `BANDS` 45 · `bandOf` 46 · `SEASONS` 47 · `SEASON_ICON` 47 · `seasonPhase` 49 · `seasonAt` 56 · `warmthAt` 63 · `seasonLeft` 70 · `snowLat` 78 · `SNOW_BAND` 84 · `VEG_NAME` 88 · `VEG_FOREST` 89 · `VEG_HARSH` 90 · `VEG_WHEAT` 91 · `VEG_SPEED` 92 · `VEG_SOW` 93 · `VEG_COL` 94 · `vegAt` 96 · `climDryness` 100 · `climVegetation` 138 · `vegColor` 147 · `SCAR` 152 · `scarN` 152 · `SCAR_COL` 153 · `TREEOFF` 160 · `treeBare` 161 · `vegSowable` 163 · `WX` 170 · `WX_MAXLIFE` 185 · `WX_SPAWN` 187 · `wxMake` 190 · `oceanNear` 221 · `y` 221 · `terraFrac` 222 · `wxNow` 225 · `WXS` 236 · `WXG` 237 · `wxStepWorld` 238 · `envK` 281 · `wxCell` 289 · `wxVessel` 291 · `portFrozen` 300 · `SEASON_WHEAT` 309 · `seasonWheat` 310 · `climFxAt` 319 · `climFarm` 327 · `droughtK` 345 · `climTimer` 348 · `climTickAll` 349 · `nationWheat` 372 · `winterWar` 374 · `winterK` 376 · `DIS_NAME` 383 · `DIS_ICON` 385 · `NO_DMG` 388 · `quakeName` 389 · `disOn` 390 · `shielded` 391 · `solarDown` 392 · `climHit` 395 · `climWreck` 417 · `climHurtNations` 425 · `climNear` 441 · `climSpot` 448 · `disChoices` 464 · `disStep` 481 · `disGap` 494 · `scopeWarn` 496 · `disStart` 498 · `disNote` 547 · `disTell` 548 · `disFocus` 549 · `disRun` 555 · `disStrike` 567 · `placeName` 610 · `windDir` 620 · `VOLC` 623 · `VKIND` 631 · `VNAMES` 637 · `VGEN` 638 · `VPART` 639 · `VROLE` 639 · `VR_CORE` 640 · `VR_CRATER` 640 · `volcGeom` 642 · `volcStamp` 649 · `volcGen` 690 · `volcanoes` 753 · `volcTileColor` 776 · `volcAll` 812 · `volcDeposits` 815 · `oceanNearR` 830 · `y` 830 · `volcDist` 831 · `volcStart` 833 · `volcFlow` 834 · `lavaTile` 857 · `COAST` 866 · `coastD` 867 · `floodStrike` 881 · `wallShield` 906 · `y` 906 · `flam` 908 · `fireStep` 916 · `burnOut` 948 · `fireTroops` 953 · `droughtCreep` 964 · `meteorHit` 978 · `NUKE_SCAR` 1011 · `nukeScar` 1012 · `craterFree` 1045 · `CRATER_CLAIM` 1067 · `craterClaim` 1068 · `climDepGone` 1070 · `stampCrater` 1074 · `climScarRaw` 1087 · `climScar` 1088 · `climLand` 1089 · `climEdits` 1091 · `stampCraterQuiet` 1101 · `climFxExpire` 1103 · `quakeSpot` 1125 · `FAULTS` 1130 · `RUPT` 1137 · `quakeRupture` 1138 · `VBORN` 1188 · `quakeVolcano` 1189 · `faults` 1213 · `distToSeg` 1223 · `wxSevere` 1226 · `evStep` 1259 · `evRun` 1289 · `strikeK` 1342 · `climResearchK` 1347 · `struck` 1348 · `CLMASK` 1352 · `climMasks` 1353 · `drawWorldRows` 1376 · `drawImgPart` 1387 · `CAP_EDGE` 1392 · `capEdge` 1393 · `drawWorldCap` 1407 · `CLIMV` 1421 · `drawClimateLayer` 1423 · `drawClimateLabels` 1444 · `WX_COL` 1457 · `drawWeather` 1459 · `drawRain` 1501 · `drawSnow` 1510 · `drawHurricane` 1519 · `drawTwister` 1535 · `drawBolt` 1555 · `onScr` 1565 · `drawVolcCones` 1570 · `drawEruption` 1604 · `drawLava` 1635 · `drawFire` 1659 · `drawFlood` 1688 · `drawQuake` 1717 · `shakeOn` 1738 · `quakeShake` 1739 · `drawMeteorIn` 1748 · `drawMeteorAfter` 1756 · `DRY_PAT` 1768 · `drawDrought` 1769 · `drawDisasters` 1786 · `drawAurora` 1811 · `PHONE_BAR` 1829 · `placeBadges` 1830 · `updateSeason` 1840 · `showForecast` 1856 · `portFrozenHere` 1886 · `dirWord` 1887 · `k` 1887 · `toggleClimateMap` 1888 · `climSaveObj` 1891 · `climLoadObj` 1895 · `sowSeason` 1912 · `carHalt` 1917 · `climRemote` 1924
 
 ## 31. `js/30-tutorial.js`
 
@@ -665,16 +666,15 @@ The in-game tech tree: choosing research (owner, 2026-12-03, v88).
 
 ## 35. `js/34-raiders-events.js`
 
-Raider camps of the early ages, and the early events: a travelling merchant, ancient ruins, a royal wedding offer.
+The realm's age, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. (Raiders: js/59-raiders.js.)
 
 **Sections**
 
-- line 11: raider camps
-- line 160: the early events (they join the climate's events: evStep picks one every 8 to 12 minutes)
+- line 11: the early events (they join the climate's events: evStep picks one every 8 to 12 minutes)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/34-raiders-events.js`: `realmEra` 9 · `RAID` 16 · `raidMen` 27 · `raidOn` 28 · `raidSeq` 29 · `raidStep` 30 · `raidSpawn` 53 · `raidLook` 70 · `raidStrike` 71 · `raidCard` 99 · `raidBribe` 107 · `raidGarrison` 108 · `attackRaiders` 113 · `bribeRaiders` 132 · `raidTap` 139 · `drawRaiders` 145 · `earlyEvents` 162 · `weddingNation` 169 · `EARLY_EV` 173
+`js/34-raiders-events.js`: `realmEra` 9 · `earlyEvents` 13 · `weddingNation` 20 · `EARLY_EV` 24
 
 ## 36. `js/35-age-styles.js`
 
@@ -750,14 +750,14 @@ The test lab: each feature of the game on its own (lab.html lists them; ?lab=<id
 **Sections**
 
 - line 12: the labs
-- line 180: the ready-made world
-- line 288: starting a lab (from start(), instead of the tutorial and the welcome)
-- line 308: the lab bar
-- line 346: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
+- line 182: the ready-made world
+- line 290: starting a lab (from start(), instead of the tutorial and the welcome)
+- line 310: the lab bar
+- line 348: bug reports (owner: a ready-filled report on GitHub, also copied to paste in a chat)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 172 · `LAB` 173 · `labSpeed` 174 · `labBuildOK` 175 · `labCmdOK` 176 · `labUiOK` 177 · `labNo` 178 · `labTech` 181 · `labGrow` 187 · `labSettle` 195 · `labPlace` 197 · `labTroops` 213 · `labCars` 214 · `labNear` 215 · `labNearWar` 217 · `labMeet` 225 · `labMoods` 226 · `g_op` 227 · `labForts` 229 · `labSecond` 237 · `labTriumph` 265 · `labDisaster` 273 · `labEvent` 279 · `labNextAge` 280 · `labStart` 289 · `labBar` 309 · `labMarks` 334 · `LABLOG` 347 · `labLog` 348 · `labClock` 349 · `labReport` 357 · `labBugDialog` 365 · `labBugSend` 372
+`js/39-labs.js`: `LAB_LIST` 18 · `LAB_ID_` 174 · `LAB` 175 · `labSpeed` 176 · `labBuildOK` 177 · `labCmdOK` 178 · `labUiOK` 179 · `labNo` 180 · `labTech` 183 · `labGrow` 189 · `labSettle` 197 · `labPlace` 199 · `labTroops` 215 · `labCars` 216 · `labNear` 217 · `labNearWar` 219 · `labMeet` 227 · `labMoods` 228 · `g_op` 229 · `labForts` 231 · `labSecond` 239 · `labTriumph` 267 · `labDisaster` 275 · `labEvent` 281 · `labNextAge` 282 · `labStart` 291 · `labBar` 311 · `labMarks` 336 · `LABLOG` 349 · `labLog` 350 · `labClock` 351 · `labReport` 359 · `labBugDialog` 367 · `labBugSend` 374
 
 ## 41. `js/40-water.js`
 
@@ -809,7 +809,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 174 · `SEEN_KEY` 175 · `updateIdx` 177 · `isTweak` 183 · `showUpdateLog` 196 · `updateNotice` 203
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 175 · `SEEN_KEY` 176 · `updateIdx` 178 · `isTweak` 184 · `showUpdateLog` 197 · `updateNotice` 204
 
 ## 45. `js/44-relay.js`
 
@@ -964,13 +964,13 @@ Kings with faces: each nation's king and his sons, what he remembers of you and 
 **Sections**
 
 - line 6: Every real nation has a king (owner, 2026-12-22). He rules the territory he lives in; each of the nation's other
-- line 97: what he remembers
-- line 127: his portrait: drawn once for each face, colours and mood, kept as a picture
-- line 181: in the diplomacy panel
+- line 98: what he remembers
+- line 128: his portrait: drawn once for each face, colours and mood, kept as a picture
+- line 182: in the diplomacy panel
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/55-kings.js`: `KG` 14 · `KING_A` 15 · `KING_B` 16 · `ROMAN` 17 · `KMEM` 19 · `kingly` 36 · `kingRnd` 37 · `kingBorn` 39 · `kingName` 46 · `kingLands` 48 · `kingNext` 54 · `kingK` 54 · `stepKings` 56 · `kingCheck` 62 · `kingFalls` 85 · `kingMem` 99 · `kingFade` 105 · `kingBond` 107 · `kingPair` 114 · `kingWord` 115 · `kingWarK` 117 · `kingRally` 119 · `KING_PICS` 128 · `kingPic` 129 · `kingFace` 137 · `kingMood` 182 · `kingSays` 183 · `kingHtml` 192
+`js/55-kings.js`: `KG` 14 · `KING_A` 15 · `KING_B` 16 · `ROMAN` 17 · `KMEM` 19 · `kingly` 37 · `kingRnd` 38 · `kingBorn` 40 · `kingName` 47 · `kingLands` 49 · `kingNext` 55 · `kingK` 55 · `stepKings` 57 · `kingCheck` 63 · `kingFalls` 86 · `kingMem` 100 · `kingFade` 106 · `kingBond` 108 · `kingPair` 115 · `kingWord` 116 · `kingWarK` 118 · `kingRally` 120 · `KING_PICS` 129 · `kingPic` 130 · `kingFace` 138 · `kingMood` 183 · `kingSays` 184 · `kingHtml` 193
 
 ## 57. `js/56-council.js`
 
@@ -1019,7 +1019,27 @@ The C.A.I.S. beyond the economy (1.86): early warning, war command and its strat
 
 `js/58-cais-command.js`: `STRATS` 12 · `AI_WAR` 21 · `aiMine` 22 · `aiTroops` 23 · `aiForecast` 26 · `aiRaidOn` 36 · `aiFoes` 37 · `aiMayStrat` 38 · `aiPlan` 40 · `aiGuardOf` 61 · `aiHoldK` 68 · `aiAmbush` 70 · `aiTargets` 81 · `aiStrike` 89 · `aiHomeward` 98 · `aiDoWar` 99 · `aiPillageHome` 135 · `aiDoWarning` 151 · `AI_PEACE` 194 · `aiPressure` 196 · `aiDoPeace` 207 · `AI_DIPLO` 241 · `aiDoDiplo` 242 · `aiWarPanel` 270 · `SULK` 290 · `SULK_WHY` 291 · `SULK_DO` 292 · `aiSulking` 301 · `aiSulkK` 302 · `aiHolds` 303 · `aiSulkOk` 304 · `aiSulk` 305 · `aiSoothe` 316 · `stepSulk` 327 · `aiSulkBanner` 346
 
-## 60. `game.js`
+## 60. `js/59-raiders.js`
+
+Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them.
+
+**Sections**
+
+- line 69: the way over land
+- line 103: once a second: camps come, grow, ride out and go
+- line 171: what a warlord does next
+- line 205: riding out
+- line 253: every tick: parties ride, loot, fight and carry it home
+- line 381: your soldiers against them
+- line 494: talking to them
+- line 545: the orders (multiplayer orders too)
+- line 624: how they look
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/59-raiders.js`: `RAID` 12 · `RANKS` 35 · `WARLORD` 38 · `WL_KEYS` 44 · `WL_M` 45 · `WL_F` 45 · `WL_BY` 46 · `raidGoods` 48 · `raidX` 49 · `raidMen` 51 · `raidMax` 52 · `raidOn` 53 · `raidLives` 54 · `raidOf` 55 · `raidT` 56 · `raidShe` 57 · `raidId` 58 · `raidOut` 59 · `raidLeader` 60 · `rpick` 65 · `raidFix` 67 · `raidWay` 73 · `raidStep` 104 · `raidSpot` 143 · `raidSpawn` 156 · `raidLook` 169 · `raidMove` 172 · `raidDemand` 192 · `raidChallenge` 198 · `raidGoal` 206 · `raidParty` 208 · `raidStrike` 213 · `raidReach` 239 · `raidOnNation` 245 · `raidGlide` 254 · `raidBatter` 266 · `ridersTick` 275 · `raidPace` 292 · `raidSally` 294 · `raidThere` 301 · `raidGrow` 316 · `raidTurn` 326 · `raidLoot` 332 · `raidDrop` 348 · `raidNationHit` 356 · `raidShare` 374 · `raidForce` 383 · `raidSend` 394 · `raidMarch` 407 · `raidHomeward` 426 · `raidFights` 436 · `raidFall` 478 · `raidBribe` 495 · `raidHire` 496 · `raidStr` 497 · `raidNeed` 499 · `raidBusy` 500 · `raidCard` 502 · `raidStrMax` 513 · `k` 513 · `roundRes` 514 · `raidTalk` 515 · `raidHireList` 529 · `raidJoinCost` 534 · `raidSettleCost` 534 · `raidRoom` 535 · `raidBow` 537 · `attackRaiders` 546 · `huntRiders` 554 · `duelRaiders` 561 · `bribeRaiders` 567 · `hireRaiders` 575 · `recruitRaiders` 583 · `settleRaiders` 584 · `raidTakeIn` 585 · `raidWelcome` 601 · `raidTap` 611 · `raidRiderCard` 617 · `RAIDER_PICS` 625 · `raiderPic` 626 · `WL_COL` 634 · `raiderFace` 635 · `RIDER_SPR` 675 · `riderSpr` 676 · `drawRaiders` 692
+
+## 61. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

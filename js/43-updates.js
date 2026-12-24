@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['1.87', '2026-12-23', 'The raiders have names now, and faces, and very long memories. Watch them ride, chase them down for your stolen grain, pay them, hire them, or offer them a nice house. Whatever you do, do not let them build walls.', 159],
   ['1.86', '2026-12-23', 'Your AI went back to school! It fights cleverer wars, begs for peace on your behalf, waters your colonies if you let it, and keeps its hands off your rare goods. Just be nice to it: it has started to have moods.', 158],
   ['1.85', '2026-12-23', 'Porters bring upgrades to stranded trains and the line closes while they work.', 157],
   ['1.84', '2026-12-23', "Company is coming! Good neighbours and busy traders may now meet the Vel'Shari much earlier. And think twice before you press that red button too often: something out there can see the flash.", 156],

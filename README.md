@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **1.86** (build v158)
+Current version: **1.87** (build v159)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -449,7 +449,7 @@ trains and planes, rockets and space, diplomacy, surrender and vassals, trade, r
 disasters, computing and the C.A.I.S., settlements through the ages, alien encounters, raider camps and early events,
 resources and industry. Each opens a small ready-made world where only that part of the game works (everything else is
 crossed out ✕), with a short note on what to try. The lab bar: ↺ restart, ×1 / ×4 speed, ⚡ set something off at once
-(disasters, events, the next age, aliens, a raider camp), 🐞 report a bug (it opens a ready-filled report on the game's
+(disasters, events, the next age, aliens, a raider camp and its raids), 🐞 report a bug (it opens a ready-filled report on the game's
 GitHub page and copies it to paste in a chat), ☰ back to the list. Labs are never saved and never touch your own game.
 
 ## Sending your game to someone
@@ -477,11 +477,14 @@ protectorates and vassals, nations whose independence you guarantee, defence-pac
 you or your allies. On new maps you also **start anywhere on the globe**, not always near the middle. Saved games keep
 their maps as they were.
 
-## Raider camps (early ages, v89)
-- From about 8 minutes into a game, bands of **raiders who belong to nobody** pitch camp in empty land 12–34 tiles beyond your border (at most 3 at a time; never on Peaceful; home world only). A camp shows as a red tent with its number (🏕 12).
-- Every 2½–4 minutes a camp strikes your nearest farm, cabin or camp within 36 tiles. A garrison of yours within 14 tiles that is at least 80% of the band's size beats them off (the band shrinks). If not, they carry off 12% of that territory's wood, stone and wheat (80 of each at most) and wreck the building: it waits for your haulers to mend it.
-- **Tap a camp** to deal with it: **attack** with troops from your nearest fortress or base (it sends up to twice the band's number; more troops than raiders win and bring back gold, wood and stone), **pay them to go** (6 gold per raider), or leave them. A camp your border reaches flees. Once you know **Gunpowder** the bands break up and go home.
-- Bands grow with the age you're in (6 + 4 per age, give or take).
+## Raiders (early ages; reworked in 1.87)
+- From about 8 minutes into a game, bands of raiders pitch camp in empty land 12–34 tiles beyond your border (at most 3 at a time; never on Peaceful; home world only). Each has a **warlord** with a name, a face and a personality: **Greedy** (cheap to pay, soon back), **Proud** (insulted by gold, respects a fair fight), **Cruel** (burns more, may break a promise), **Honorable** (burns nothing, keeps a promise).
+- **Raids ride over the map.** The band gathers for 12 seconds, rides to a farm, cabin, camp or other collector within 55 tiles, loots for 8 seconds and rides home slowly with the goods. They go round your walls if they can and batter through if they can't. A garrison within 10 tiles rides out by itself. **Tap the riders** to send troops after them: beat them on the way home and the goods are yours again.
+- **The loot stays in their camp** and comes back, with gold and more, when you destroy it.
+- **Bands grow:** 2 raids that work make a war camp, 4 a **stronghold**, which can strike towns. A small camp your border reaches pulls back and pitches further out; a war camp or a stronghold stays where it is until it is stormed. They raid the nations near them as well, and a strong nation may burn them out.
+- **Tap a camp** to deal with it. **Attack:** your troops march there and fight. **Talk:** pay them to leave you alone for a while (others hear that you pay, and ask more), **hire** them to raid a nation of your choice (you get 60% of the loot; if they are caught, that nation knows), or take them in as **soldiers** or **settlers** once you are strong enough near them or have beaten them. A Proud warlord accepts a duel of equal numbers.
+- A beaten warlord often gets away and is back 8 to 13 minutes later, stronger and with a grudge. Beating one for good brings a big reward, a celebration and a page in the chronicle.
+- Once you know **Gunpowder** no new camps come and the small ones break up. A stronghold stays until you destroy it. Raiders can never take a territory.
 
 ## Settlements through the ages (v90)
 - Each age your realm reaches (from its technologies) makes **every settlement hold 15% more people** on the same land, on top of the usual rule (about twice as many by the space age); the nations' towns grow with their own ages too. A notice marks each new age.

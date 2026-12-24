@@ -1140,6 +1140,7 @@ function sendArmy(from, n, route, purpose, extra = {}) {
   return a;
 }
 function stepArmy(a, dt) {
+  if (a.purpose === 'hunt' || a.purpose === 'camp') return raidMarch(a, dt);   // against raiders (js/59)
   if (a.purpose === 'work') return;              // a crew mending a wall stays put (see stepRepairs)
   moveAlong(a, dt, 'troops');
   if (a.done && a.rep && crewArrives(a)) return;

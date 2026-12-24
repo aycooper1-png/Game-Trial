@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.86** (build v158)
+Current version: **1.87** (build v159)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -255,7 +255,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/58-cais-command.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 58 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/59-raiders.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 59 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `play/` | **What players download**: the parts packed small by `tools/pack.mjs`. Never edit by hand. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
@@ -279,7 +279,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **58 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86). `index.html` lists `js/01-config.js` … `js/58-cais-command.js`, then
+- **59 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86; 59 raiders, 1.87). `index.html` lists `js/01-config.js` … `js/59-raiders.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -443,8 +443,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
   Overfull territories send people to one with room (owner: "not an event"). The king, heirs, riots, breakaways and the
   rest: the brainstorm page. Numbers not named here are *AI's*.
 
-**The early ages** (decisions: "Freezes, notices, the first hours…", v89)
-- Raider camps that belong to nobody until Gunpowder (never on Peaceful); new events: merchant, ruins, royal wedding;
+**The early ages** (decisions: "Raiders reworked", 1.87; "Freezes, notices, the first hours…", v89)
+- **Raiders (1.87, owner):** raids ride over the map, go round or through walls, can be cut off or caught on the way home; the loot stays in their camp and comes back when it falls;
+  your attacks march too. **Warlords** have a name, face, personality and memory; bands grow tent → war camp → stronghold. Pay, hire (against a nation), or take them in as soldiers or settlers.
+  Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; new camps stop at Gunpowder but a stronghold stays until destroyed; never on Peaceful.
+  **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): approved, not built.
+- New events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
   brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new
   look (6 styles × 4 sizes, colour shifts between paired ages).

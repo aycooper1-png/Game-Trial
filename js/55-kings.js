@@ -24,6 +24,7 @@ const KMEM = {
   father:  ['you killed his father', 'killed his father', -30, -40, 1],
   shame:   ['you shamed him before the world', 'shamed him before the world', -8, -16],
   against: ['you voted against him in the council', 'voted against him in the council', -6, -12],
+  raiders: ['you paid raiders to rob him', 'paid raiders to rob him', -14, -28],
   peace:   ['you made an honourable peace', 'made an honourable peace', 6, 12],
   gift:    ['you sent him gifts', 'sent him gifts', 6, 18],
   trade:   ['you trade fairly with him', 'trades fairly with him', 0.6, 12],

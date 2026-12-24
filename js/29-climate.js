@@ -348,6 +348,7 @@ const droughtK = C => (C && aiOfDomain(C) ? 0.85 : game.research.done.has('irrig
 let climTimer = 0;
 function climTickAll(dt) {
   if (CUT.on) return;
+  if (game.raidX || (game.raiders && game.raiders.length)) onWorld(0, () => ridersTick(dt));   // raiders on the move (js/59)
   climTimer += dt;
   if (climTimer < 1) return;
   const step = climTimer; climTimer = 0;

@@ -743,10 +743,12 @@ section", "end of file"): since v88 those places mean nothing; search the code i
   - *Learning by doing:* `LEARN_BY` (what → techs), `LEARN_WORD`, `BOOST` 0.1, `BOOST_MAX` 0.2, `researchDid(kind)`;
     `game.research.got` (granted so far) and `.head` (head starts, applied by `researchStarted`), both saved. Called from
     `finishSite` (your buildings), `startPush`, `launchExpedition` (`bySea`), `doTrade`, `provoke`, `signTreaty` ('research').
-  - *Raiders and early events* (`js/34-raiders-events.js`): `realmEra()`, `RAID` (numbers), `raidStep` (from `climTickAll`,
-    host or Rivals), `raidSpawn`, `raidStrike` (uses `climHit`), `raidCard`, `raidTap` (from `clickAt`), `attackRaiders(id)`,
-    `bribeRaiders(id)` (both in `MP_ORDERS`), `drawRaiders(z)`; `game.raiders` [{ id, x, y, men, next }] and
-    `game.raidNext`, saved at home (the light load copies `raiders`). `earlyEvents(C, E)` adds `merchant`, `ruins`,
+  - *Raiders* (`js/59-raiders.js`, 1.87): numbers in `RAID`, `RANKS`, `WARLORD`. State: `game.raiders` [{ id, x, y, men, next, lead { n, f, t, look, beat, fame, paid }, rank, wins, hoard, truce, grudge }],
+    `game.raidNext`, `game.raidX` (`raidX()`) { riders, foes, paid, seq }; saved at home and in the light multiplayer copy; `raidFix` completes an old camp. `raidStep` (once a second, `climTickAll`, host or Rivals): coming, pulling back
+    (`raidSpot`), `raidMove` (demand, challenge, raid a nation or you). `ridersTick(dt)` every tick: `raidGlide`, `raidBatter` (walls), `raidSally`, `raidThere`, `raidTurn`, `raidFights`. `raidWay` finds the way over land (a wall counts as 28 tiles).
+    Your troops: armies with purpose `hunt` or `camp` and `a.raid`, moved by `raidMarch` (from `stepArmy`), home by `raidHomeward`. Cards `raidCard`, `raidTalk`, `raidHireList`, `raidRiderCard`; `raidTap` (from `clickAt`); `drawRaiders(z)`, `raiderPic`.
+    Orders (`MP_ORDERS`): `attackRaiders`, `huntRiders`, `duelRaiders`, `bribeRaiders`, `hireRaiders`, `recruitRaiders`, `settleRaiders`.
+  - *Early events* (`js/34-raiders-events.js`): `realmEra()`; `earlyEvents(C, E)` adds `merchant`, `ruins`,
     `wedding` to `evStep`'s list; `EARLY_EV[k](C, go)` runs them (from `evRun`); `weddingNation(C)`.
   - *Nations:* `CFG.ai.count` 10 (was 7), `NATION_COLORS` has 10.
 - **Choosing research and the tech tree (v88):** `game.research` = `{ done, cur, pts, rate, gold, q }`; `q` is the line

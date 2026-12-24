@@ -6,6 +6,13 @@ here are described in the README's topic sections and, for whoever works on the 
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
+## 1.87 (2026-12-23): raiders with names
+- **Raids you can see:** riders cross the map, go round walls or batter through, loot, and carry the goods home slowly. Troops nearby ride out by themselves; tap the riders to send more. Catch them and the goods are yours again. Your attacks on a camp march there too.
+- **Warlords:** each band has a leader with a name, a face, a personality (Greedy, Proud, Cruel, Honorable) and a memory. Bands grow from a tent to a war camp to a stronghold. Beaten leaders often come back angrier.
+- **More than fighting:** pay them, hire them to raid a nation, or take them in as soldiers or settlers.
+- They raid the nations too. New camps stop at Gunpowder; a stronghold stays until you destroy it.
+- **Changed:** a camp your border reaches no longer vanishes: it moves further out, and bigger ones stand their ground.
+
 ## 1.86 (2026-12-23): the in-game AI reworked
 - **Jobs:** mines and wells are their own job (with mining rigs later); hauler buying waits longer the more haulers there are; redundant roads go, not quiet ones; the research director can have a focus; diplomacy has its own switches (treaties, gifts, pacts, calls for help, surrender).
 - **Permissions tab:** rare materials, selling rare goods, reactors, solar panels, storage, rocket fuel, and by world water, pads and terraformers; or full control.

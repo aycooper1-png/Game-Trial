@@ -996,7 +996,7 @@ function drawTroops(z) {
     if (a.k + 1 < a.pts.length) {                  // the road ahead, faintly
       ctx.beginPath(); ctx.moveTo(sx, sy);
       for (let k = a.k + 1; k < a.pts.length; k++) { const [px, py] = toScreen(...a.pts[k]); ctx.lineTo(px, py); }
-      ctx.setLineDash([3, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = a.purpose === 'attack' ? 'rgba(255,170,120,0.55)' : 'rgba(123,211,137,0.45)'; ctx.stroke(); ctx.setLineDash([]);
+      ctx.setLineDash([3, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = a.purpose === 'attack' || a.raid ? 'rgba(255,170,120,0.55)' : 'rgba(123,211,137,0.45)'; ctx.stroke(); ctx.setLineDash([]);
     }
     all.push({ x: sx, y: sy, n: Math.floor(a.n), size: 11 });
   }
