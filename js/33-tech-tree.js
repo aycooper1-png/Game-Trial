@@ -19,7 +19,7 @@ const TECH_BRANCH = {
   wheel: 'trans', sailing: 'trans', horses: 'trans', carriages: 'trans', shipbuilding: 'trans', caravans: 'trans',
   railways: 'trans', automobile: 'trans', flight: 'trans',
   warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', logistics: 'mil', navalwar: 'mil', submarines: 'mil', carriers: 'mil', orbitalwar: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
-  bombers: 'mil', ipbm: 'mil',
+  bombers: 'mil', ipbm: 'mil', hbomb: 'mil',
   printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
   cais: 'sci', meteorology: 'sci', seismology: 'sci', seismo: 'sci', matrioshka: 'sci',
   spaceflight: 'space', orbital: 'space', reusable: 'space', casimir: 'space', dyson: 'space', weathersat: 'space',

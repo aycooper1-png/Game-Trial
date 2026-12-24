@@ -75,7 +75,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 
 ### Era 8 · Space Age
 - Technocracy [DESIGNED] (Society and government) · needs Computing, Republic
-- Thermonuclear Weapons [IN GAME] (Economy and industry) · needs Nuclear Weapons, Computing
+- Thermonuclear Weapons [IN GAME] (Military) · needs Nuclear Weapons, Computing
 - Strategic Bombers [IN GAME] (Military) · needs Nuclear Weapons, Flight
 - Mass Central Computation [IN GAME] (Science and computing) · needs Computing, Spaceflight
 - Weather Satellites [IN GAME] (Space and the stars) · needs Spaceflight, Meteorology
@@ -120,6 +120,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Alcubierre drive [IN GAME] (Space and the stars) · needs The Casimir Effect
 - Magnetic Shielding [IN GAME] (Living on other worlds) · needs Radiation Shielding
 - Pressure Habitats [IN GAME] (Living on other worlds) · needs Seasteading, Reusable Rockets
+- Adapted Colonists [IN GAME] (Living on other worlds) · needs Xenobiology, Artificial Intelligence
 
 ### Era 11 · Interstellar
 - Xenodiplomacy [DESIGNED] (Society and government) · needs Xenobiology, Radio
@@ -128,7 +129,6 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Traversable wormholes [DESIGNED] (Space and the stars) · needs Alcubierre drive, The Casimir Effect, Artificial Intelligence, Pulsar Navigation
 - Space elevator [DESIGNED] (Space and the stars) · needs Orbital Mechanics, Powered Exoskeletons
 - Statites and sunshades [DESIGNED] (Space and the stars) · needs Dyson Swarm
-- Adapted colonists [DESIGNED] (Living on other worlds) · needs Xenobiology, Artificial Intelligence
 - Aerostat cities [IN GAME] (From the aliens) · from the Lumen, not connected to the human tree
 - Hot-hydrogen floatships [IN GAME] (From the aliens) · from the Lumen, not connected to the human tree
 - Magsail freighters [IN GAME] (From the aliens) · from the Vel'Shari, not connected to the human tree
@@ -143,7 +143,7 @@ Branches: Society and government · Economy and industry · Transport · Militar
 - Quiet mining [IN GAME] (From the aliens) · from the Stoneborn, not connected to the human tree
 
 ### Era 12 · Galactic
-- Transcendence [DESIGNED] (Society and government) · needs Mind upload, Adapted colonists
+- Transcendence [DESIGNED] (Society and government) · needs Mind upload, Adapted Colonists
 - Ring Habitat [DESIGNED] (Space and the stars) · needs Space elevator, Dyson Swarm
 - Stellar Engine [DESIGNED] (Space and the stars) · needs Statites and sunshades, Dyson Swarm
 - Atom-by-atom assembly [IN GAME] (From the aliens) · from the Remnant, not connected to the human tree
@@ -1845,7 +1845,7 @@ Pictures:
 - In the game: a desert settlement and its reclaimer (https://aycooper1-png.github.io/Game-Trial/techs/pics/water_game.jpg): The zoomed-in map from above on desert tiles: a settlement of roofs and, beside it, three round silver tank tops joined by pipes, labelled "Water reclaimer". A small "people 220 / 220" label sits under the settlement.
 
 ### Thermonuclear Weapons [IN GAME]
-Space Age era · Economy and industry · needs Nuclear Weapons, Computing
+Space Age era · Military · needs Nuclear Weapons, Computing
 
 Does: Hydrogen bombs: a third warhead for your silos, bombers and interplanetary missiles, ten times a nuclear one (Command → 🎯 Strike)
 
@@ -2504,6 +2504,37 @@ Pictures:
 - Pressure domes on a dark sea floor (https://aycooper1-png.github.io/Game-Trial/techs/pics/pressure_ground.jpg): The deep sea floor in blue-black water. Heavy round domes of thick steel with small round lit portholes sit on the mud, joined by pipes; a small yellow submarine with headlights moves between them. Faint light filters down from far above; small particles drift in the water.
 - In the game: the sea floor from above (https://aycooper1-png.github.io/Game-Trial/techs/pics/pressure_game.jpg): The zoomed-in map from above on dark blue sea-floor tiles with mud texture: thick round domes with lit portholes joined by pipes, a small submarine hauler. Labels "pressure dome", "sub hauler".
 
+### Adapted Colonists [IN GAME]
+Stellar era · Living on other worlds · needs Xenobiology, Artificial Intelligence
+
+Does: People born for the worlds they live on: harsh worlds cost nothing extra any more, and towns under other suns grow half again as fast
+
+Proposed additions:
+For: Very late game: any harsh world
+
+Does: Settlers bred and gene-treated for heavy gravity, dim light or thin air: each harsh world's penalty is halved.
+
+Needs: Xenobiology, Artificial Intelligence
+
+Research: ×3
+
+Costs: None
+
+Trade-off: Only halves penalties; the world's own technologies are still needed. Settlers of adapted worlds do slightly worse on the home world (−10% work).
+
+In the game (proposal):
+- Halves the penalties of harsh worlds (slow work, fewer people, sickness), not the need for their technologies.
+- Settlements founded after it show a small leaf badge.
+
+How it changes your game:
+- Your people themselves change. Harsh worlds grow twice as easily, and after a while your colonies are no longer quite like home, which matters if they ever ask for their freedom.
+
+Real basis: Gene editing (CRISPR) and studies of human adaptation, such as Tibetans' adaptation to thin air.
+
+Pictures:
+- Adapted colonists on a thin-air world (https://aycooper1-png.github.io/Game-Trial/techs/pics/adapted_ground.jpg): A high rusty-red plateau under a thin pink sky. Three tall, slender people with broad chests walk in light clothes without helmets, breathing the thin air easily; one carries a tool. Bubble habitats in the distance.
+- In the game: a settlement of adapted colonists (https://aycooper1-png.github.io/Game-Trial/techs/pics/adapted_game.jpg): The zoomed-in map from above on red tiles: a settlement with a small green leaf badge on its label "Rhosa · adapted", and haulers walking without helmets. Label "penalty halved".
+
 ### Matrioshka Brain [IN GAME]
 Stellar era · Science and computing · needs Dyson Swarm, Artificial Intelligence
 
@@ -2810,34 +2841,6 @@ Pictures:
 - The thread to the sky (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_ground.jpg): A calm sea at sunset. A round white platform with a tall cone in the middle and two lit buildings; from the cone a thin bright line rises straight up through the clouds. Two climbers with small blue wings are on it. A grey ship lies alongside.
 - In the game: the anchor (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_game.jpg): The map from above: a round silver anchor at the edge of land and sea, a road and a small port. Labels: "Space elevator anchor", "climber", "port".
 - From orbit (https://aycooper1-png.github.io/Game-Trial/techs/pics/elevator_space.jpg): Orbit above the home world: a thin line runs from the ground past a docking station to a dark rock far out, with two climbers on it.
-
-### Adapted colonists [DESIGNED]
-Interstellar era · Living on other worlds · needs Xenobiology, Artificial Intelligence
-
-For: Very late game: any harsh world
-
-Does: Settlers bred and gene-treated for heavy gravity, dim light or thin air: each harsh world's penalty is halved.
-
-Needs: Xenobiology, Artificial Intelligence
-
-Research: ×3
-
-Costs: None
-
-Trade-off: Only halves penalties; the world's own technologies are still needed. Settlers of adapted worlds do slightly worse on the home world (−10% work).
-
-In the game (proposal):
-- Halves the penalties of harsh worlds (slow work, fewer people, sickness), not the need for their technologies.
-- Settlements founded after it show a small leaf badge.
-
-How it changes your game:
-- Your people themselves change. Harsh worlds grow twice as easily, and after a while your colonies are no longer quite like home, which matters if they ever ask for their freedom.
-
-Real basis: Gene editing (CRISPR) and studies of human adaptation, such as Tibetans' adaptation to thin air.
-
-Pictures:
-- Adapted colonists on a thin-air world (https://aycooper1-png.github.io/Game-Trial/techs/pics/adapted_ground.jpg): A high rusty-red plateau under a thin pink sky. Three tall, slender people with broad chests walk in light clothes without helmets, breathing the thin air easily; one carries a tool. Bubble habitats in the distance.
-- In the game: a settlement of adapted colonists (https://aycooper1-png.github.io/Game-Trial/techs/pics/adapted_game.jpg): The zoomed-in map from above on red tiles: a settlement with a small green leaf badge on its label "Rhosa · adapted", and haulers walking without helmets. Label "penalty halved".
 
 ### Statites and sunshades [DESIGNED]
 Interstellar era · Space and the stars · needs Dyson Swarm
@@ -3729,7 +3732,7 @@ Pictures:
 - In the game: under way (https://aycooper1-png.github.io/Game-Trial/techs/pics/stellarengine_game.jpg): The galaxy map as the game shows it. The Sun with a small bright crescent mirror in front of it, a dotted gold line leading to a cluster of blue stars and, behind it, a spreading red stain. Labels: "The Sun · under way", "arrives in 26 min", "Bloom", "Orvane cluster".
 
 ### Transcendence [DESIGNED]
-Galactic era · Society and government · needs Mind upload, Adapted colonists
+Galactic era · Society and government · needs Mind upload, Adapted Colonists
 
 Does: A whole people steps out of its bodies and into the light. The grandest way for a science story to end.
 
