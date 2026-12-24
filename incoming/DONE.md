@@ -10,3 +10,4 @@ GPT: add one line here each time a round is finished (round, date and time, file
 - Round 3 · 2026-12-24 15:21 UTC · worlds/deep_v1.png, worlds/life_v1.png, worlds/giant_v1.png, worlds/twilight_v1.png, worlds/barren_v1.png
 - Round 3 · 2026-12-24 15:22 UTC · techs/matrioshka_v1.png, techs/docking_v1.png, techs/comet_v1.png, techs/lightsail_v1.png
 - Round 3 · 2026-12-24 15:23 UTC · techs/pulsar_v1.png, techs/spacescope_v1.png, techs/carrier_v1.png
+- Round 3 · 2026-12-24 15:24 UTC · techs/submarine_v1.png, techs/orbitalwar_v1.png, techs/geothermal_v1.png
