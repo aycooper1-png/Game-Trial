@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **1.87.2** (build v161)
+Current version: **2.0** (build v162)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -65,8 +65,10 @@ stand. It was checked against the code on 2026-12-22.
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-23, 1.85 / build v157)**
+**Where things stand (2026-12-24, 2.0 / build v162)**
 
+- **2.0** The big update: warships, submarines, carriers, supply lines, comets, the opened galaxy with harsh worlds, war in orbit, twelve alien visitors with their gifts,
+  the Matrioshka Brain, nuclear weapons for the nations (js/60 to js/70; decisions: the "2.0" sections). Left out for now: `docs/open-items.md`.
 - **1.85** Porters can upgrade stranded trains. The affected line closes for 15 game seconds during work.
 - **1.84** The Vel'Shari and the Kraal come far more easily (owner): the traders after 12 trades and some friends, the swarm after 5 nuclear weapons.
 - **Aliens refined (2026-12-23, design pages only):** every technology and ability, new ones to win, and a draft encounter for each people, now in the
@@ -443,8 +445,31 @@ Pick one when you start a new map, and change it any time from the Command menu 
   Public discovery needs access to the directory brokers. New Rivals games need a working PeerJS/WebRTC connection.
   Public worlds are casual play, with no moderator tools or server-side anti-cheat.
 
+## 2.0: other suns, wars at sea and in orbit, and twelve visitors
+Everything here is new in 2.0. Your saved game keeps its home world, its Moon and its Aries exactly as they were.
+
+**On the ground.** Geothermal plants (free power on ice or beside a volcano), grow-light farms (wheat where nothing grows) and seismographs (hidden ore, a minute's warning of an earthquake).
+With **Military Logistics** troops need an open way back home: cut off, they are up to a quarter weaker (nobody dies of it), and so are the enemy's.
+
+**At sea and in the air.** Tap a port to build warships and submarines; tap a fleet, then where it should go. They guard your sea routes, shut an enemy's port and cover a landing. Submarines are unseen until they fire,
+and warships hunt them. Fighters hold the sky round your airports by themselves; a carrier takes that sky to sea. Nations do all this too from Normal up, and you get a warning first; never on Peaceful.
+
+**In the solar system.** The Space Telescope shows what is coming; docking stations save three quarters of the fuel; tugs bring home comets (water) and asteroids (metal); pulsars make every flight faster.
+
+**Other suns.** With the Alcubierre drive you can settle planets of other stars from the galaxy map. Harsh worlds (ice, lava, poison, heavy, flares, seas, worlds that never turn) each need their technology and cost more the harsher they are;
+none of these make other research dearer. Light sails, the Interferometer and the Deep-Space Observatory look ahead for you. Nations settle stars as well. Gas giants and hothouse worlds stay shut until somebody shows you how to live in clouds.
+
+**War in orbit.** Cruisers and landers from a docking station: hold the orbit of a world, strike from above, land soldiers anywhere.
+
+**Twelve visitors.** What you do decides who comes: at most three alien visits in a game, twenty minutes apart, never in the first half hour. Each has a film, stands on the map, and can be met in several ways; the friendly ones leave a gift (25 in all, and seven of the Archive's to
+choose from). **☰ → 👽 Visitors** lists them, their gifts and what the Observatory hears. The frightening ones never come on Peaceful, and the Leviathan has a milder version (in its window).
+
+**The Matrioshka Brain.** Four shells round your Sun (from a finished Dyson swarm), each with a gift for the whole realm. The Sun goes dark for you. With all four, once every 20 minutes, the last 3 minutes were only a thought (in games you play alone).
+
+**Nuclear weapons in other hands.** Every real nation can now learn them, like you. A king who is losing, hates you or was struck himself may fuel a missile: you get a minute's warning to break the silo, make peace or trust your air defence. Never on Peaceful.
+
 ## The test lab (v96)
-**https://aycooper1-png.github.io/Game-Trial/lab.html** lists 17 labs: war, walls and forts, porters and roads, boats,
+**https://aycooper1-png.github.io/Game-Trial/lab.html** lists 26 labs: war, walls and forts, porters and roads, boats,
 trains and planes, rockets and space, diplomacy, surrender and vassals, trade, research, exploring, expanding, climate and
 disasters, computing and the C.A.I.S., settlements through the ages, alien encounters, raider camps and early events,
 resources and industry. Each opens a small ready-made world where only that part of the game works (everything else is

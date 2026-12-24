@@ -4,6 +4,15 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 2.0 (2026-12-24): other suns, wars at sea and in orbit, twelve visitors
+- New on the ground: geothermal plants, grow-light farms, seismographs, supply lines for troops.
+- At sea and in the air: warships, submarines, fighters, carriers.
+- In space: the Space Telescope, docking stations, comet and asteroid tugs, pulsars, light sails, the Interferometer, the Deep-Space Observatory, cruisers and landers.
+- The galaxy is open: settle worlds of other stars, each kind of harsh world with its own technology; nations do too.
+- Twelve alien visitors, with films, choices and gifts; at most three alien visits a game.
+- The Matrioshka Brain; the last three minutes can be only a thought.
+- Real nations can learn nuclear weapons.
+
 **Alien films · 2026-12-24.** All twelve arrival films were remade as videos: real camera movement, soft blends, no narrator, and light work for a phone.
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.

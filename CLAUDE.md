@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.87.2** (build v161)
+Current version: **2.0** (build v162)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -255,7 +255,7 @@ These are easy to misread. Read requests with this table in mind, and ask when u
 | File | What it is |
 |---|---|
 | `index.html` | The page: canvas, HUD markup, panels, the off-screen `#ai-notes` for AIs. Loads `style.css`, `peerjs.min.js`, the code's parts in order, then `game.js`, each with `?v=N`. |
-| `js/01-config.js` … `js/59-raiders.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 59 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
+| `js/01-config.js` … `js/70-brain.js`, `game.js` | **The game's code**, about 35,000 lines of plain JavaScript in 70 parts by subject sharing one global scope; `game.js` (last) starts the game. Section 3. |
 | `play/` | **What players download**: the parts packed small by `tools/pack.mjs`. Never edit by hand. |
 | `style.css` | All styling, including the phone layout. |
 | `peerjs.min.js` | Bundled PeerJS library for multiplayer. **Do not edit.** |
@@ -279,7 +279,7 @@ The live site is published automatically from `main` by GitHub Pages; there is n
 
 ## 3. The code: how it is laid out (full map: `docs/code-map.md`; where everything is: `docs/code-index.md`)
 
-- **59 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86; 59 raiders, 1.87). `index.html` lists `js/01-config.js` … `js/59-raiders.js`, then
+- **70 parts by subject, one program** (v88; 34 raiders and early events, v89; 35 age styles and 36 protectorates and diplomacy, v90; 37 surrender, v93; 38 exploring, v94; 39 the test lab, v96; 40 water and rocket fuel, v97; 41 the haulers' dispatcher and 42 full stores and selling, v104; 43 the update log, v105; 44 the multiplayer relay, 1.57.1; 45 the realm's events, 1.65; 46 music, 1.69; 47 the first goals, 1.72; 48 fishing and Find buildings, 1.73; 49 the Contract Vault, 1.74; 50 lobby, 51 rooms, 52 sync, 53 set-up and practice, 1.75–1.79; 54 celebrations and later goals, 1.81; 55 kings, 56 council and victories, 57 chronicle, 1.82; 58 the C.A.I.S. at war and in diplomacy, 1.86; 59 raiders, 1.87; 60–70 the 2.0 update: 60 ground, 61 supply lines, 62 navy, 63 sky, 64 comets and docking, 65 worlds of other stars, 66 looking far, 67 war in orbit, 68 visitors, 69 their looks, 70 the Brain and the nations' nuclear weapons). `index.html` lists `js/01-config.js` … `js/70-brain.js`, then
   `game.js`, as plain scripts in that order. Every top-level `function`, `const` and `let` is global and shared by all
   parts, as when they were one file (until v86). Each part holds one subject (its second line says which); a few small
   pieces sit beside the code that calls them, so **find things with `docs/code-index.md`**, not by guessing.
@@ -448,7 +448,9 @@ is a reminder, not a replacement: before changing a system, read its sections in
   your attacks march too. **Warlords** have a name, face, personality and memory; bands grow tent → war camp → stronghold. Pay, hire (against a nation), or take them in as soldiers or settlers.
   Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; they get **rarer with every age but never quite stop** (1.87.2, owner), and a stronghold stays until destroyed; never on Peaceful.
   **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): a rough draft on `future.html#raiders`, not built; wait for the owner's go-ahead.
-- **Technologies to build next:** `docs/tech-notes.md` (the owner's notes, word for word) and `techs/round2.js`; all answered. **Release only as version 2.0, together with the opened galaxy**: build on a branch, never on `main`. The galaxy's rules and the harsh worlds (`harsh.html`) are settled; the work is on branch `v2`.
+- **2.0 (decisions: the "2.0" sections; `docs/tech-notes.md`, the owner's notes word for word):** 17 human technologies, the harsh worlds (`harsh.html`), the opened galaxy, twelve visitors with their gifts. **Side branches never make other
+  research dearer** and the science goal doesn't need them; cut-off troops at most a quarter weaker; gas giants and hothouse worlds shut without the Lumen; **three alien visits a game at most, monsters never on Peaceful**; the Leviathan frightening, with a milder version;
+  the Brain undoes 3 minutes once in 20, alone only. On hold (owner): fusion, deep-core mining, xenoarchaeology, wormholes, elevator, sunshades, ring habitats, stellar engine, Code of Laws, Currency; alien homes in the galaxy; film sound ("later").
 - New events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
   brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new
@@ -528,12 +530,12 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **The hydrogen bomb** (decisions: "The hydrogen bomb", 1.68)
 - Thermonuclear Weapons (after Nuclear Weapons + Computing): **10× a nuke in area and killing** (owner "c"), from silos,
   bombers and interplanetary missiles; **3 nukes for play style, 1 for the aliens**; price *AI's*. The real nations
-  (never the grey ones) can eventually unlock nukes like the player (owner, 2026-12-24): part of 2.0, not built yet.
+  (never the grey ones) can eventually unlock nukes like the player (owner, 2026-12-24): built in 2.0, with a minute's warning.
 
 **Worlds, galaxy, climate** (decisions: "The galaxy", "Climate…", v66, v67, v73, v79)
 - 1.60: before a telescope you can't zoom out past your own world (owner).
-- ~1,000 stars from the map's seed, real scale, the solar system unchanged, the same galaxy for both players; **nothing
-  beyond the solar system can be reached yet**; galaxy cards show facts and resources only (no techs or aliens); no
+- ~1,000 stars from the map's seed, real scale, the solar system unchanged, the same galaxy for both players; **since
+  2.0 other stars' worlds can be settled (Alcubierre drive)**; galaxy cards show facts and resources only (no techs or aliens); no
   Galaxy button. The Moon is 0.83 of home's width for now. A telescope ladder decides how far you can zoom out. **1.71 (owner): the
   game opens on a title screen** (the whole home world with artwork, a menu: Continue, New game, New multiplayer game,
   Continue hosting); **the opening plays for every new world** from that view (the artwork fades, the zoom starts slowly
