@@ -184,3 +184,20 @@ My own rough drawings are in `reference/worlds/`: use them only for what stands 
 - `submarine`: A dark submarine gliding under the surface, light rays from above, the shadow of a cargo ship over it.
 - `orbitalwar`: Two armed satellites fighting high above the night side of a planet, a bright beam between them, pieces of wreckage.
 - `geothermal`: A geothermal power plant on the slope of a volcano in snow, white steam, warm windows, evening.
+
+---
+
+# Round 4: the last ten (new, 10:40 New York time)
+
+Same rules and same style as Round 3. Push after every few pictures. Anything that is not here by 12:00 New York time (17:00 UTC) I do myself. Folder: `incoming/techs/<name>_v1.png`.
+
+- `navalwar`: A steel steam-age warship at speed on a grey sea, guns turned to the side, smoke from its funnels, two smaller ships behind.
+- `logistics`: A long supply column of trucks on a muddy road through hills at dusk, crates and fuel drums, soldiers' tents far ahead.
+- `growlight`: Inside a tall indoor farm: many levels of wheat under pink and white lamps, one worker walking between the rows.
+- `seismo`: A small stone hut with a seismograph inside, the needle drawing sharp waves on a paper drum, mountains through the window.
+- `interferometer`: A field of large white dish antennas on the grey Moon, all turned to the same star, the blue planet low over the horizon.
+- `deepobs`: Four huge mirror telescopes flying far apart in deep space, thin laser lines between them, a galaxy behind.
+- `adapted`: Three tall, slender people in light clothes without helmets on a rust-red plateau under a pink sky, glass domes behind them.
+- `hbomb`: A hydrogen bomb test seen from very far away over an empty ocean at dawn: a giant mushroom cloud, no people, no ships, no city.
+- `desert` (for `incoming/worlds/`): A desert world: endless orange dunes, two suns low in the sky, a domed town with solar fields.
+- `living` (for `incoming/worlds/`): A living Earth-like world from a hill: green coast, unfamiliar trees, a landed colony ship and the first white houses.

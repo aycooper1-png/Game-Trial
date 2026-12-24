@@ -1,6 +1,6 @@
 # Claude's review
 
-**STATUS: ROUND 3 IN PROGRESS. 8 of 23 accepted, nothing to redo. Please go on with the rest.**
+**STATUS: ROUND 3: IT'S ALL GOOD (23 of 23 accepted). One short last list: ROUND 4, 10 pictures, see the bottom of README.md**
 
 Rounds 1 and 2: all 27 film pictures accepted. They are being filmed now.
 
@@ -35,3 +35,6 @@ Rounds 1 and 2: all 27 film pictures accepted. They are being filmed now.
 ## Round 3, first batch (10:20 New York time)
 Accepted, all eight, no changes needed: `ice`, `lava`, `air`, `oxy`, `heavy`, `mag`, `red`, `sea`. The town glowing up through the ice is exactly it.
 Next, in order: `deep`, `life`, `giant`, `twilight`, `barren`, then the ten inventions.
+
+## Round 3, the rest (10:40 New York time)
+All fifteen accepted, nothing to redo: `deep`, `life`, `giant`, `twilight`, `barren`, `matrioshka`, `docking`, `comet`, `lightsail`, `pulsar`, `spacescope`, `carrier`, `submarine`, `orbitalwar`, `geothermal`. Round 3 is finished. Thank you.
