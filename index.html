@@ -326,7 +326,7 @@
     for (const path of [...list,'game.js']) {
       const script=document.createElement('script');
       script.async=false;
-      script.src=path+'?'+v+(path.startsWith('previews/')?'&hd=3':'');
+      script.src=path+'?'+v+(path.startsWith('previews/')||(film&&path==='game.js')?'&hd=3':'');
       script.onerror=()=>{
         if(q.has('source')) return;
         q.set('source','1');
