@@ -9,3 +9,5 @@ The twelve films are videos, filmed here from the still pictures in `previews/<i
 5. Copy them to `previews/film/`, change `?f=` in `previews/films.js` when a film changes and its length in the list at the bottom, and run `node tests/films.mjs`.
 
 The Gravemaw's cut-out (`up/maw_subject.png`) was made greyer and darker towards the bottom before filming (colour x 0.52 + grey x 0.48, times 1.05 to 0.55 from top to bottom). `worlds.c` renders the pictures of `harsh.html` (`./rm 0` to `8`).
+
+**The second version (2026-12-24):** `f2.py` holds all shots with GPT's pictures (branch `gpt-films`, `incoming/`; put them into `up/` as `<id>_<name>_v1.png`, with depth maps from `depth.py`), `sheet2.py` draws contact sheets, `ren2.py <id>:<tall|wide> …` renders. `cam.c` is the camera, compiled to `cam.so`.

@@ -7,10 +7,10 @@
 // the words an alien says itself, because they name the player's realm. Nobody narrates.
 // =====================================================================================================
 const FILM_WORDS = {      // [from, to, words] in seconds of the film
-  skaari: [[13.9, 16.9, S => `We have watched your wars, ${S.main.name}. They were good.`], [17.1, 19.6, () => 'Pay. Fight. Or send your best.']],
+  skaari: [[15.6, 18.6, S => `We have watched your wars, ${S.main.name}. They were good.`], [18.8, 21.3, () => 'Pay. Fight. Or send your best.']],
   arb: [[5.3, 9.0, S => `${S.main.name}. This is your story.`], [18.9, 23.2, () => 'You have won everything. Now you will be judged.']],
-  myco: [[15.2, 16.25, () => 'We'], [16.3, 17.35, () => 'We ... are'], [17.4, 18.55, () => 'We ... are ... here'], [18.6, 21.0, () => 'We ... are ... here ... now.']],
-  arch: [[17.4, 21.4, () => 'May I see your library?']],
+  myco: [[16.9, 17.95, () => 'We'], [18.0, 19.05, () => 'We ... are'], [19.1, 20.25, () => 'We ... are ... here'], [20.3, 22.7, () => 'We ... are ... here ... now.']],
+  arch: [[17.8, 21.8, () => 'May I see your library?']],
 };
 const FILM = { v: null, id: '', tall: null, ready: false, failed: false, needTap: false, waited: 0, over: false };
 const filmTall = () => ch > cw * 1.05;
@@ -35,7 +35,7 @@ function filmOpen(id, at) {
   v.onplaying = () => { if (FILM.v === v) { FILM.ready = true; FILM.needTap = false; } };
   v.onended = () => { if (FILM.v === v) FILM.over = true; };
   v.onerror = () => { if (FILM.v === v) FILM.failed = true; };
-  v.src = `previews/film/${id}_${FILM.tall ? 'tall' : 'wide'}.mp4?f=1`;
+  v.src = `previews/film/${id}_${FILM.tall ? 'tall' : 'wide'}.mp4?f=2`;
   if (at) v.addEventListener('loadedmetadata', () => { v.currentTime = at; }, { once: true });
   document.body.insertBefore(v, cutCv);
   filmFit(); filmTry();
@@ -83,4 +83,4 @@ function filmReel(id, dur) {
   { d: 1.1, cam() { filmClose(); const v = CUT.v0; cutCam(v, v, 0); }, draw(g, e, t, S) { cutFade(g, S.standIn ? 1 : 1 - cE(e)); } }];
 }
 // how long each film is, in seconds (tools/films prints it)
-for (const [id, dur] of Object.entries({ stone: 22.3, bloom: 18.7, skaari: 20.3, myco: 21.6, lumen: 20.1, rem: 22.1, choir: 21.6, arb: 24.1, thal: 23.1, arch: 22.2, lev: 22.2, maw: 19.6 })) filmReel(id, dur);
+for (const [id, dur] of Object.entries({ stone: 26.8, bloom: 21.1, skaari: 22.0, myco: 23.3, lumen: 21.5, rem: 23.7, choir: 23.7, arb: 24.1, thal: 23.0, arch: 23.4, lev: 24.4, maw: 19.65 })) filmReel(id, dur);
