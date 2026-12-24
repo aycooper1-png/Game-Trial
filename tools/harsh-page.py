@@ -43,19 +43,14 @@ T=[
   'With it, the whole world opens, and native plants can be farmed: they give a quarter more than wheat.',
   'Each living world also teaches you one medicine. After three worlds, sickness at home is halved.'],
  'The best places to live anywhere. There is always one near you.','If you clear the native forest, the animals come for your farms.'),
-('rail','8','Cities on Rails','Worlds where it is always day on one side and always night on the other','Terminator cities',
- 'A whole city rolls slowly along the line between day and night, always in the warm evening light.',
- ['Choose a town there and press "Put it on rails". It lays its own track and sets off.',
-  'It goes around the world about once every 40 minutes, and works every mine it passes.',
-  'It is also a train with walls: it can roll away from an army.'],
- 'One city that uses the resources of a whole planet.','Only one for each world, and it costs three times an ordinary town.'),
-('giant','9','Ships in the Clouds','Gas giants and ice giants','Floatships, taught by the Lumen',
+('giant','8','Ships in the Clouds','Gas giants and ice giants','Floatships, taught by the Lumen',
  'Golden shells as big as towns hang between towering clouds. Lightning moves far below them.',
  ['As you asked, these are places to settle again, not only a machine that sends fuel. Each floatship is a town with 24 tiles of its own, and grows ring by ring.',
   'They drift where you send them, and lock together into bigger cities.',
   'Each one also drinks fuel from the clouds: 60 a minute, for all your rockets and planes.'],
  'All the fuel you will ever need, and the most beautiful view in the game.','Humans can\'t invent it. You need the Lumen as friends, and a floatship without power sinks slowly.'),
 ]
+PRICE={'ice': ('+25%', '+15% to +40%', 'the colder, the dearer'), 'lava': ('+75%', '+50% to +100%', 'the hotter, the dearer'), 'air': ('+30%', '+20% to +50%', 'the thicker the poison, the dearer'), 'heavy': ('+40%', '+20% to +70%', 'the heavier, the dearer'), 'red': ('+50%', '+30% to +80%', 'the wilder its star, the dearer'), 'sea': ('+20%', '+10% to +60%', 'calm shallow seas are cheap, the deep sea floor is dear'), 'life': ('+10%', '+5% to +20%', 'the more hostile its nature, the dearer'), 'giant': ('+100%', '+80% to +150%', 'the stormier, the dearer')}
 css='''<style>
 :root{--bg:#0b0f17;--card:#141b27;--line:#263247;--ink:#e8edf6;--dim:#a9b8cf;--gold:#f2c14e;--green:#7ee0a0;--red:#ffb09a;--blue:#8ec5ff}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -63,7 +58,7 @@ main{max-width:1080px;margin:0 auto;padding:20px 16px 60px}h1{margin:0 0 6px;fon
 .lead{color:var(--dim);margin:0 0 14px}.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
 .box ol,.box ul{margin:6px 0;padding-left:22px}.box li{margin:7px 0}
 article{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin:18px 0}article img{display:block;width:100%;height:auto}
-.in{padding:14px 16px 16px}h3{margin:0;font-size:20px}.for{color:var(--blue);margin:2px 0 8px;font-size:15px}.see{font-style:italic;color:#d5deed;margin:0 0 8px}
+.in{padding:14px 16px 16px}h3{margin:0;font-size:20px}.for{color:var(--blue);margin:2px 0 8px;font-size:15px}.pr{margin:0 0 8px;color:var(--gold)}.see{font-style:italic;color:#d5deed;margin:0 0 8px}
 .in ul{margin:0 0 10px;padding-left:20px}.in li{margin:5px 0}.g,.b{margin:6px 0;padding-left:12px;border-left:3px solid var(--green)}.b{border-color:#c9694f}.g b{color:var(--green)}.b b{color:var(--red)}
 .was{color:var(--dim);font-size:13.5px;margin:10px 0 0}a{color:var(--blue)}
 @media(min-width:860px){article{display:grid;grid-template-columns:52% 1fr}article img{height:100%;object-fit:cover}}
@@ -71,25 +66,33 @@ article{background:var(--card);border:1px solid var(--line);border-radius:16px;o
 e=html.escape
 o=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ad Infinitum · Settling the harsh worlds</title>{css}</head><body><main>
 <h1>Settling the harsh worlds</h1>
-<p class="lead">A refined design for update 2.0, waiting for your approval. Nothing here is built yet. 14 technologies became 9, because each kind of world should need one clear thing.</p>
+<p class="lead">A refined design for update 2.0. Nothing here is built yet. Second version, with your answers of December 24 worked in: prices follow how harsh the land is, and the city on rails is out.</p>
 <div class="box"><b>Four rules that keep it simple</b><ol>
 <li><b>One lock, one key.</b> Tap a world and it says what it needs, for example "Needs Heat-Proof Shells". Once you have that technology, every world of that kind is open.</li>
 <li><b>Nothing extra to build.</b> Shells, towers, shields and decks come with each building by themselves.</li>
-<li><b>One price.</b> Everything on a harsh world costs a quarter more. That is the only number to remember.</li>
+<li><b>The harsher the land, the dearer.</b> Each world has its own price, worked out from its real heat, gravity, air and radiation. You see that one number before you settle, for example "Building costs +35% here".</li>
 <li><b>Every world is worth it.</b> Each kind has something you can't get as easily anywhere else, and one weakness.</li></ol></div>
-<h2>The nine technologies</h2>
+<h2>The eight technologies</h2>
 '''
 for k,n,name,where,was,see,game,good,bad in T:
-    o+=f'''<article id="{k}"><img src="harsh/{k}.jpg" alt="{e(name)}" loading="lazy" width="1200" height="750"><div class="in"><h3>{n}. {e(name)}</h3><p class="for">{e(where)}</p><p class="see">{e(see)}</p><ul>{''.join(f'<li>{e(x)}</li>' for x in game)}</ul><p class="g"><b>Worth it for:</b> {e(good)}</p><p class="b"><b>Weakness:</b> {e(bad)}</p><p class="was">Was: {e(was)}</p></div></article>
+    o+=f'''<article id="{k}"><img src="harsh/{k}.jpg" alt="{e(name)}" loading="lazy" width="1200" height="750"><div class="in"><h3>{n}. {e(name)}</h3><p class="for">{e(where)}</p><p class="pr"><b>Building costs {PRICE[k][1]}</b>, usually about {PRICE[k][0]}: {PRICE[k][2]}.</p><p class="see">{e(see)}</p><ul>{''.join(f'<li>{e(x)}</li>' for x in game)}</ul><p class="g"><b>Worth it for:</b> {e(good)}</p><p class="b"><b>Weakness:</b> {e(bad)}</p><p class="was">Was: {e(was)}</p></div></article>
 '''
 o+='''<h2>And at the very end: Adapted Colonists</h2>
-<div class="box"><p style="margin:0">People born for the worlds they live on. Once you have it, the extra quarter on the price disappears everywhere, and towns on harsh worlds grow at full speed. The earlier penalty at home is gone.</p></div>
+<div class="box"><p style="margin:0">People born for the worlds they live on. Once you have it, the extra price disappears everywhere, and towns on harsh worlds grow at full speed. The earlier penalty at home is gone.</p></div>
 <h2>Worlds that need none of this</h2>
 <div class="box"><ul><li><b>Barren rock, cold deserts, tundra, dry deserts and lifeless seas:</b> the bubble habitats you already have are enough. About 4 in 10 rocky worlds.</li><li><b>Barren rock</b> gets a purpose of its own: plenty of iron and very cheap launches, so it is the place for a shipyard.</li><li><b>Crushing hot air, like Venus:</b> only sky-towns, which the Lumen teach.</li><li><b>Hot Jupiters:</b> closed until the Lumen are your friends, then the richest fuel of all.</li></ul></div>
 <h2>Where they stand in the tree</h2>
-<div class="box"><ul><li>They are a side branch: they don't make other research dearer, and the science goal doesn't need them.</li><li>First: Air Works, Sea Towns and Living with Alien Life. Then Under the Ice, Heat-Proof Shells and Powered Frames. Last: Shields, Rails and Adapted Colonists.</li><li>You need only the one for the world you want. Nobody has to research them all.</li></ul></div>
-<h2>What I'd like to know</h2>
-<div class="box"><ol><li>Is it right that 14 technologies became 9?</li><li>Is one price for all harsh worlds, a quarter more, good?</li><li>Which of the nine would you change or leave out?</li></ol><p style="margin:8px 0 0;color:var(--dim)">All numbers on this page are my suggestions. The pictures show the mood of each world; in the game everything is drawn from above, like the rest of the map.</p></div>
+<div class="box"><ul><li>They are a side branch: they don't make other research dearer, and the science goal doesn't need them.</li><li>First: Air Works, Sea Towns and Living with Alien Life. Then Under the Ice, Heat-Proof Shells and Powered Frames. Last: Magnetic Shields and Adapted Colonists.</li><li>You need only the one for the world you want. Nobody has to research them all.</li></ul></div>
+<h2>What was merged, and what went</h2>
+<div class="box"><ul>
+<li><b>Towns under the Ice</b> = sub-ice habitats + the melt drill</li>
+<li><b>Heat-Proof Shells</b> = heat-proof ceramics + heat-pipe radiators</li>
+<li><b>Air Works</b> = atmospheric scrubbers + oxygen extraction</li>
+<li><b>Magnetic Shields</b> = magnetic shielding + flare shelters</li>
+<li><b>Sea Towns</b> = seasteading + pressure habitats</li>
+<li><b>Unchanged, only renamed:</b> Powered Frames, Living with Alien Life, Ships in the Clouds</li>
+<li><b>Out:</b> cities on rails (terminator cities). Worlds with a day side and a night side stay open: Magnetic Shields is all they need.</li></ul>
+<p style="margin:8px 0 0;color:var(--dim)">All numbers on this page are my suggestions. The pictures show the mood of each world; in the game everything is drawn from above, like the rest of the map.</p></div>
 <p><a href="techs.html">All technologies</a> · <a href="galaxy.html">The galaxy preview</a></p>
 </main></body></html>'''
 open('harsh.html','w').write(o)

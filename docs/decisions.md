@@ -2793,3 +2793,5 @@ Owner: GPT gets a place to put its results, and Claude reviews them there until 
 
 ## Harsh worlds, a simpler design · 2026-12-24 (waiting for the owner)
 `harsh.html` (made by `tools/harsh-page.py`): the owner asked for "a lot of refinement" and to see it before it is built. *AI's proposal:* 14 technologies become 9, one for each kind of world; a world is open or closed (no more "a quarter of their people"); nothing extra to build; everything there costs a quarter more; each kind has one gift and one weakness. Floatships are places to settle again.
+
+**The owner's answers (2026-12-24, 08:02):** "1) which ones are you getting rid of/merging? 2) no, I want variability depending on how harsh the land is. 3) probably the city on rails". So: the merge list is on the page and not yet confirmed; no single price, each world has its own from its heat, gravity, air and radiation (*AI's ranges*, +5% to +150%, in `PRICE` in `tools/harsh-page.py`); cities on rails are left out (*AI's reading of "probably"*; the picture can be made again with `tools/films/worlds.c`, scene 7).
