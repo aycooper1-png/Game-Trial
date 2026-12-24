@@ -30,7 +30,7 @@
  "js/29-climate.js": "1b31c9014f86",
  "js/30-tutorial.js": "b2f0ff6ba011",
  "js/31-notices-hud.js": "4814c24e8fca",
- "js/32-multiplayer.js": "8208b7b45b0a",
+ "js/32-multiplayer.js": "65647b049a9c",
  "js/33-tech-tree.js": "0b95fbe6ee4f",
  "js/34-raiders-events.js": "b9714fae794f",
  "js/35-age-styles.js": "cb5da4a38a1f",
@@ -63,10 +63,10 @@
  "js/62-navy.js": "32cf78c1598b",
  "js/63-sky.js": "8b3496011850",
  "js/64-visitors.js": "a29a4e634d7a",
- "js/65-starworlds.js": "388b878bd267",
+ "js/65-starworlds.js": "eea52d1db775",
  "js/66-farlook.js": "09f1df2d9cb4",
  "js/67-orbit.js": "a6dd2b449737",
- "js/68-visits.js": "c43769d8b025",
+ "js/68-visits.js": "e4cdff350a4f",
  "js/69-visit-art.js": "b2069c4750aa",
- "js/70-brain.js": "2acff981725f"
+ "js/70-brain.js": "14cd92a6b3c5"
 }

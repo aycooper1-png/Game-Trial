@@ -36,7 +36,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 30 | `js/29-climate.js` | 1937 | Climate, seasons, weather, disasters and events. |
 | 31 | `js/30-tutorial.js` | 159 | The tutorial. |
 | 32 | `js/31-notices-hud.js` | 749 | Notifications, toasts and questions (notify, toast, showModal); updating the top bar and bottom panel (updateHud). |
-| 33 | `js/32-multiplayer.js` | 982 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
+| 33 | `js/32-multiplayer.js` | 986 | Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, MP_ORDERS. |
 | 34 | `js/33-tech-tree.js` | 210 | The in-game tech tree: choosing research (owner, 2026-12-03, v88). |
 | 35 | `js/34-raiders-events.js` | 55 | The realm's age, and the early events: a travelling merchant, ancient ruins, a royal wedding offer. (Raiders: js/59-raiders.js.) |
 | 36 | `js/35-age-styles.js` | 150 | Settlements in the style of their age: six looks (ancient huts to space-age domes), each at four sizes, with houses to match. |
@@ -72,7 +72,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 66 | `js/65-starworlds.js` | 345 | 2.0: the opened galaxy: worlds of other stars as places to settle, starships, harsh worlds and their technologies, planets that sleep. |
 | 67 | `js/66-farlook.js` | 110 | 2.0: light sails, the Interferometer (maps of worlds nobody has visited), the Deep-Space Observatory. |
 | 68 | `js/67-orbit.js` | 188 | 2.0: war between worlds: cruisers and landers, the battle for an orbit, holding it, landing from it. |
-| 69 | `js/68-visits.js` | 283 | 2.0: the twelve visitors: when each comes, what it does, what you can do, and what it teaches you. |
+| 69 | `js/68-visits.js` | 284 | 2.0: the twelve visitors: when each comes, what it does, what you can do, and what it teaches you. |
 | 70 | `js/69-visit-art.js` | 77 | 2.0: how the twelve visitors look on the map, and the dark that comes with the Leviathan. |
 | 71 | `js/70-brain.js` | 98 | 2.0: the Matrioshka Brain (four shells round your Sun, and "that was only a thought"), and nuclear weapons in the hands of other nations. |
 | 72 | `game.js` | 205 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
@@ -657,11 +657,11 @@ Multiplayer: codes, the connection, the waiting room, host and friend, Rivals, M
 - line 353: the host: snapshots out, orders in
 - line 433: Rivals: two whole players
 - line 802: the friend: lay the host's world over this one
-- line 913: the friend's orders
+- line 917: the friend's orders
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 74 · `mpPeerOpts` 84 · `MP_NETERR` 90 · `mpUp` 92 · `mpWire` 97 · `mpDrop` 108 · `mpPeer` 118 · `mpDial` 160 · `mpWatch` 171 · `mpConnect` 198 · `mpAwake` 231 · `mpBanner` 238 · `mpLost` 246 · `mpStart` 255 · `mpCodeShown` 272 · `mpJoinScreen` 273 · `mpStatusText` 279 · `mpStatus` 280 · `mpWaitingRoom` 281 · `mpSetup` 298 · `mpHostSetup` 311 · `mpJoinSetup` 328 · `mpJoin` 339 · `mpHost` 347 · `mpSnapshot` 354 · `mpLiveSave` 368 · `MP_DROP` 369 · `mpClean` 370 · `mpLive` 371 · `MP_FULL_GAP` 389 · `MP_AHEAD` 389 · `mpMapKey` 391 · `mpB` 399 · `mpSlim` 400 · `mpSentFull` 414 · `MP_LOAD_SHARE` 421 · `MP_GAP_MAX` 421 · `mpFullGap` 422 · `mpHostTick` 423 · `RIV` 441 · `rivals` 442 · `runsOf` 443 · `eachRun` 444 · `aiRelease` 445 · `setTileTo` 453 · `mirrorBuildings` 465 · `rivDestroyed` 483 · `loseUnits` 491 · `myUnits` 495 · `realmSummary` 496 · `rivWorldMsg` 504 · `rivRealmMsg` 519 · `rivApplyRealm` 528 · `rivApplyWorld` 565 · `rivTick` 597 · `rivStart` 606 · `rivSyncWars` 634 · `rivOnWar` 643 · `RIV_HELD` 652 · `rivGiveBack` 653 · `rivOffer` 660 · `rivOnOffer` 675 · `rivOnAnswer` 695 · `mpOnMsg` 714 · `mpPickNation` 794 · `mpApply` 803 · `MP_KEEP_CLIM` 820 · `mpApplySlim` 822 · `mpApplyRest` 832 · `mpLight` 858 · `toGuestView` 885 · `MP_ORDERS` 915 · `MP_HOST_ONLY` 918 · `mpRef` 919 · `mpDeref` 931 · `MP_FN` 941 · `mpWrap` 942 · `mpRunCmd` 970
+`js/32-multiplayer.js`: `MP` 11 · `mpGuest` 14 · `mpRival` 15 · `SNAP_EVERY` 16 · `mpLink` 18 · `mpTestQ` 20 · `MP_ABC` 24 · `MP_MODES` 25 · `mpCodeSeed` 26 · `mpMakeCode` 31 · `mpReadCode` 39 · `mpLoadPeer` 47 · `LINK` 58 · `MP_NET` 59 · `mpPeerId` 60 · `mpOpen` 61 · `mpBusy` 63 · `mpSend` 68 · `mpOnData` 74 · `mpPeerOpts` 84 · `MP_NETERR` 90 · `mpUp` 92 · `mpWire` 97 · `mpDrop` 108 · `mpPeer` 118 · `mpDial` 160 · `mpWatch` 171 · `mpConnect` 198 · `mpAwake` 231 · `mpBanner` 238 · `mpLost` 246 · `mpStart` 255 · `mpCodeShown` 272 · `mpJoinScreen` 273 · `mpStatusText` 279 · `mpStatus` 280 · `mpWaitingRoom` 281 · `mpSetup` 298 · `mpHostSetup` 311 · `mpJoinSetup` 328 · `mpJoin` 339 · `mpHost` 347 · `mpSnapshot` 354 · `mpLiveSave` 368 · `MP_DROP` 369 · `mpClean` 370 · `mpLive` 371 · `MP_FULL_GAP` 389 · `MP_AHEAD` 389 · `mpMapKey` 391 · `mpB` 399 · `mpSlim` 400 · `mpSentFull` 414 · `MP_LOAD_SHARE` 421 · `MP_GAP_MAX` 421 · `mpFullGap` 422 · `mpHostTick` 423 · `RIV` 441 · `rivals` 442 · `runsOf` 443 · `eachRun` 444 · `aiRelease` 445 · `setTileTo` 453 · `mirrorBuildings` 465 · `rivDestroyed` 483 · `loseUnits` 491 · `myUnits` 495 · `realmSummary` 496 · `rivWorldMsg` 504 · `rivRealmMsg` 519 · `rivApplyRealm` 528 · `rivApplyWorld` 565 · `rivTick` 597 · `rivStart` 606 · `rivSyncWars` 634 · `rivOnWar` 643 · `RIV_HELD` 652 · `rivGiveBack` 653 · `rivOffer` 660 · `rivOnOffer` 675 · `rivOnAnswer` 695 · `mpOnMsg` 714 · `mpPickNation` 794 · `mpApply` 803 · `MP_KEEP_CLIM` 820 · `mpApplySlim` 822 · `mpApplyRest` 832 · `mpLight` 862 · `toGuestView` 889 · `MP_ORDERS` 919 · `MP_HOST_ONLY` 922 · `mpRef` 923 · `mpDeref` 935 · `MP_FN` 945 · `mpWrap` 946 · `mpRunCmd` 974
 
 ## 34. `js/33-tech-tree.js`
 
@@ -1193,15 +1193,15 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 - line 5: Owner (docs/tech-notes.md, aliens-encounters.js): encounters only for now, no homes in the galaxy; at most three alien encounters a game
 - line 38: when each comes (aliens-encounters.js)
 - line 86: what they teach
-- line 127: where each stands
-- line 148: what goes on while they are here
-- line 209: what you can do: [label, what it means, act(v) or false]
-- line 261: what the Deep-Space Observatory hears
-- line 266: tapping
+- line 128: where each stands
+- line 149: what goes on while they are here
+- line 210: what you can do: [label, what it means, act(v) or false]
+- line 262: what the Deep-Space Observatory hears
+- line 267: tapping
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/68-visits.js`: `VT` 11 · `VISITOR` 13 · `vst` 27 · `vOf` 28 · `vHere` 29 · `vMet` 30 · `gift` 31 · `visitCount` 32 · `S` 32 · `pastMin` 33 · `vPanels` 34 · `mw` 34 · `eachWorldMine` 35 · `minesOn` 36 · `caisOn` 37 · `V_WHEN` 39 · `myUniAny` 53 · `visitKept` 54 · `vT` 55 · `visitsStep` 56 · `visitCount0` 70 · `visitFlight` 78 · `visitLaunch` 79 · `visitSign` 80 · `visitArrive` 81 · `visitFilm` 82 · `visitGone` 83 · `visitFocus` 84 · `give` 85 · `V_TECH` 87 · `GIFTS7` 98 · `giftMine` 100 · `giftAtk` 101 · `giftHurt` 102 · `giftResearch` 103 · `giftHarvest` 104 · `giftHaul` 105 · `giftSun` 106 · `giftMW` 107 · `giftHomes` 108 · `giftFuel` 109 · `giftFast` 110 · `mindN` 111 · `remDial` 112 · `giftCost` 113 · `giftStep` 114 · `magSail` 122 · `vCap` 123 · `vPay` 124 · `vTroops` 125 · `vHomeTroops` 126 · `vStoneSpot` 128 · `vNear` 129 · `ok` 129 · `vPut` 130 · `vMineWorld` 131 · `V_PLACE` 132 · `V_TEXT` 140 · `V_CHRON` 146 · `V_COME` 147 · `V_STEP` 149 · `blT` 162 · `bloomStep` 163 · `waterAtB` 175 · `bloomBurn` 176 · `bloomRing` 181 · `levMild` 185 · `levSetMild` 186 · `levStep` 187 · `mawStep` 195 · `arbScore` 202 · `arbVerdict` 203 · `VQ` 211 · `ask` 212 · `V_DO` 216 · `giftNow` 230 · `visitList` 234 · `vact` 235 · `vactHere` 238 · `visitPic` 239 · `visitPanel` 240 · `visitsOpen` 245 · `GIFT_USE` 253 · `giftUse` 256 · `signalList` 262 · `r` 262 · `signalAng` 263 · `signalAnswer` 264 · `signalDraw` 265 · `visitAim` 267 · `visitHint` 268 · `visitTap` 269 · `visitSave` 273 · `visitLoad` 274 · `VS_BEYOND` 276 · `vsBeyond` 277 · `cutArrival` 279
+`js/68-visits.js`: `VT` 11 · `VISITOR` 13 · `vst` 27 · `vOf` 28 · `vHere` 29 · `vMet` 30 · `gift` 31 · `visitCount` 32 · `S` 32 · `pastMin` 33 · `vPanels` 34 · `mw` 34 · `eachWorldMine` 35 · `minesOn` 36 · `caisOn` 37 · `V_WHEN` 39 · `myUniAny` 53 · `visitKept` 54 · `vT` 55 · `visitsStep` 56 · `visitCount0` 70 · `visitFlight` 78 · `visitLaunch` 79 · `visitSign` 80 · `visitArrive` 81 · `visitFilm` 82 · `visitGone` 83 · `visitFocus` 84 · `give` 85 · `V_TECH` 87 · `GIFTS7` 98 · `mawHush` 100 · `giftMine` 101 · `giftAtk` 102 · `giftHurt` 103 · `giftResearch` 104 · `giftHarvest` 105 · `giftHaul` 106 · `giftSun` 107 · `giftMW` 108 · `giftHomes` 109 · `giftFuel` 110 · `giftFast` 111 · `mindN` 112 · `remDial` 113 · `giftCost` 114 · `giftStep` 115 · `magSail` 123 · `vCap` 124 · `vPay` 125 · `vTroops` 126 · `vHomeTroops` 127 · `vStoneSpot` 129 · `vNear` 130 · `ok` 130 · `vPut` 131 · `vMineWorld` 132 · `V_PLACE` 133 · `V_TEXT` 141 · `V_CHRON` 147 · `V_COME` 148 · `V_STEP` 150 · `blT` 163 · `bloomStep` 164 · `waterAtB` 176 · `bloomBurn` 177 · `bloomRing` 182 · `levMild` 186 · `levSetMild` 187 · `levStep` 188 · `mawStep` 196 · `arbScore` 203 · `arbVerdict` 204 · `VQ` 212 · `ask` 213 · `V_DO` 217 · `giftNow` 231 · `visitList` 235 · `vact` 236 · `vactHere` 239 · `visitPic` 240 · `visitPanel` 241 · `visitsOpen` 246 · `GIFT_USE` 254 · `giftUse` 257 · `signalList` 263 · `r` 263 · `signalAng` 264 · `signalAnswer` 265 · `signalDraw` 266 · `visitAim` 268 · `visitHint` 269 · `visitTap` 270 · `visitSave` 274 · `visitLoad` 275 · `VS_BEYOND` 277 · `vsBeyond` 278 · `cutArrival` 280
 
 ## 70. `js/69-visit-art.js`
 

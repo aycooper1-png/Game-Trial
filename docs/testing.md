@@ -454,3 +454,7 @@ For the arrival films, serve port 8765 and run `node tests/films.mjs [ids]`: eve
 
 ## Trackside trains · 1.85
 Serve the repository on port 8766 and run `node tests/trackside.mjs`. Creates a Moon colony and checks insufficient stock, porter capacity, exact charges, a second train and rider waiting, the saved countdown, electric refit and movement after reopening.
+
+## 2.0 (js/60 to js/70)
+`r2ground`, `r2supply`, `r2navy`, `r2sky`, `r2sky2`, `r2stars`, `r2look`, `r2orbit`, `r2visits [shots]`, `r2brain`: one part each (`PORT=` picks the server). `r2labs`: the three new labs, every trigger. `r2coop`: visitors, fleets and the Brain for the friend, and the friend's orders.
+`r2late [fixture]`: an old save with every technology and willing visitors, 50 minutes, a reload in the middle. Old failures that 1.87.2 has too: `r168hbomb` (1), `r33mega` (4), `r172` (2), `r157planets`, `r104storage`, `r182mp`, the lab "flight" in `r62lab`. `r165realm` and `r161coop` need an idle computer.

@@ -20,7 +20,7 @@ const a = await p.evaluate(() => {
   const o = {}, g = gg, A = AA, S = E('GAL').stars, all = window.ALL = []; for (const s of S) { if (s.sol) continue; E('GAL').genSys(s); for (const b of s.sys.bodies) for (const q of [b, ...b.moons]) all.push(q); }
   const by = window.BY = k => all.filter(q => E('harshOf')(q).sort === k).sort((x, y) => x.star.dist - y.star.dist)[0];
   o.need = E('starNo')(by('scorch')); o.giant = E('starNo')(by('giant'));
-  for (const t of E('CFG').techs) g.research.done.add(t.id); o.drive = E('starNo')(by('living')); g.warp = { stage: 'ready', w: 0, busy: null };
+  for (const t of E('CFG').techs) g.research.done.add(t.id); g.research.done.delete('adapted'); o.drive = E('starNo')(by('living')); g.warp = { stage: 'ready', w: 0, busy: null };
   const L = by('living'); o.route = E('starRoute')(L.star); o.far = Math.round(L.star.dist); g.research.done.delete('pulsar'); o.steps3000 = E('starRoute')(L.star); g.research.done.add('pulsar');
   let i = -1; for (let r = 2; r < 12 && i < 0; r++) for (let k = 0; k < 40 && i < 0; k++) { const x = Math.floor(A.lx + Math.cos(k) * r), y = Math.floor(A.ly + Math.sin(k) * r), j = E('idx')(x, y); if (E('owner')[j] && !E('building')[j] && E('depositOf')[j] < 0) i = j; }
   E('placeBuilding')(i, 'pad'); window.PAD = E('buildingAt')(i); PAD.rocket = { fuel: E('CFG').rocket.tank }; for (const r in A.res) A.res[r] = 3000; A.people = 500; E('placeBuilding')(i + 2, 'computer');
