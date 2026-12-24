@@ -33,5 +33,16 @@ Before the notes, on the six questions of `techs.html` (visible mood; side branc
 - Please refine traversable wormholes in every tech after that in the space and the stars category, however, hold off on them for now.
 - Technology from the aliens needs a lot more refinement, but they are good. Please pay attention to them actually giving stuff of value at that point in the game, or if necessary, come up with a new benefit for them to provide. They should not be useless.
 
+## Answers to the nine questions (2026-12-24)
+Owner, word for word: **"1) (on second thought for the ones I approved of going into the game:)I want all of this to be ready to go out, but I want it to be pushed out as part of the big 2.0 update. This update will occur when the following happens- once all of your questions are answered here, you will explain that we are moving on to the final part of the 2.0 update, opening the galaxy. Then I want you to explain all the rules in currently in place for how those planets would generate so I can review them, make final tweaks and approve everything for the big update. 2)I want you to do all of them. Have them fully developed and tested and ready to go in the game. As for when they all get put in, see answer to 1. 3)yes 4)yes 5) exactly as you say 6)ok 7)yes 8)they should wait, but the others you just mentioned about laws and taxes should wait as well. 9) as long as it will not negatively impact the results, do all of them in one go."**
+- **Nothing of this may reach players before 2.0** (the live game is what is on `main`: build it on a branch of its own).
+- (2) *The AI's reading:* all eleven visitors not yet in the game: Leviathans, Bloom, Stoneborn, Skaari, Mycelari, Lumen, Remnant, Choir, Thalassi, Archive, Gravemaw.
+- (8) replaces the earlier "laws and taxes first".
+
+## The galaxy, measured (2026-12-24, six maps, the game's own generator)
+About 1,000 stars, 7,350 worlds and moons, 6,830 rocky. Nearest star 635 to 1,312 light years; stars within 3,000: 6 to 11; 5,000: 15 to 18; 10,000: 64 to 89. Hopping 3,000 at a time reaches about 650 stars.
+Living worlds about 35 (23 breathable), the nearest 1,364 to 9,512 away. Six in ten rocky worlds are ice, barren or scorched. Hot Jupiters: one in three galaxies has one (too few: the rule wants fixing).
+**Mistake found:** the AI's older ranges (starship 100, pulsars 500, array 300 light years) reached no star at all. Now 3,000, 10,000 and 5,000 (*AI's proposal, waiting for the owner*).
+
 ## Where it stands
 The refined designs are in `techs/round2.js` (it replaces parts of `data.js` and `human.js`), pictures in `techs/art13.js`, shown on `techs.html` with a label: goes into the game, comes with its visitor, on hold.

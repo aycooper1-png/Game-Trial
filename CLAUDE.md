@@ -448,7 +448,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   your attacks march too. **Warlords** have a name, face, personality and memory; bands grow tent → war camp → stronghold. Pay, hire (against a nation), or take them in as soldiers or settlers.
   Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; they get **rarer with every age but never quite stop** (1.87.2, owner), and a stronghold stays until destroyed; never on Peaceful.
   **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): a rough draft on `future.html#raiders`, not built; wait for the owner's go-ahead.
-- **Technologies to build next:** `docs/tech-notes.md` (the owner's notes, word for word) and `techs/round2.js`; wait for the answers to `techs.html#questions`.
+- **Technologies to build next:** `docs/tech-notes.md` (the owner's notes, word for word) and `techs/round2.js`; all answered. **Release only as version 2.0, together with the opened galaxy**: build on a branch, never on `main`. Waiting for the owner's review of the galaxy's rules.
 - New events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
   brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new

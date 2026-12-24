@@ -370,7 +370,7 @@ const HUMAN = {
     real: 'The first picture of a black hole, in 2019, was made by eight observatories across the Earth working as one.',
     pics: [
       ['interferometer_at', 'A station on the Moon', 'The grey plain of the Moon under a black starry sky, the blue home world in the sky at the right. A row of five white dishes all point the same way, up and to the right; a thin violet line of light runs from the first dish to the home world.'],
-      ['interferometer_game', 'In the game: a far world comes into focus', 'A dark panel titled "Kestrel b · 212 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. Labels: "iron", "uranium", "land here". A bar reads "Picture 64%".'] ] },
+      ['interferometer_game', 'In the game: a far world comes into focus', 'A dark panel titled "Kestrel b · 2,120 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. Labels: "iron", "uranium", "land here". A bar reads "Picture 64%".'] ] },
   deepobs: { size: 'medium',
     does: 'Mirrors sent so far out that the Sun itself becomes their lens. The biggest eye there will ever be.',
     rcost: '×3', build: 'A space project: 4 mirror craft, each 100 iron, 60 silicon, 40 chips. 15 minutes to get there',

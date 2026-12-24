@@ -1772,7 +1772,7 @@ Trade-off: A sail only looks. It can't stop, land or claim anything.
 
 In the game (proposal):
 - One tap: "Launch". Twenty tiny sails leave together like a handful of sparks and fan out to the five nearest stars you know least about. Or tap a star first and they all go there.
-- They fly at a fifth of the speed of light: about a minute for every 5 light years here.
+- Real sails would need thousands of years; the game folds that time: about a minute for every 1,000 light years.
 - They can't stop. For a few seconds they fall past the star, and each sends home one picture. The system's worlds are then known, whatever your telescopes can see.
 - Every system reached gives a little research. Some give more: a ruin, a light on the night side, a signal.
 - The array is a landmark: a field of blue lamps round a lens, and a violet beam that everyone on the map can see.
@@ -2215,7 +2215,7 @@ In the game (proposal):
 - Works at once, long before starships: rockets between your worlds fly the shortest path, a quarter faster, and none is ever lost to a solar storm.
 - Flying a rocket by hand, a pale line shows the perfect way into orbit.
 - Fleets arrive together instead of one by one, which counts in a battle for an orbit.
-- Later, when starships come: one jump reaches 500 light years instead of 100.
+- For starships: one jump reaches 10,000 light years instead of 3,000.
 
 How it changes your game:
 - A quiet improvement to everything that flies, now, and the key to the far galaxy later.
@@ -2520,7 +2520,7 @@ Trade-off: One star at a time.
 
 In the game (proposal):
 - Only one new building, on the Moon or Aries. The violet line between the two worlds shows that it works.
-- Tap any star within 300 light years and choose "Look closer". In 3 minutes its worlds come into focus, line by line, from a blur to a map.
+- Tap any star within 5,000 light years (about 15 to 18 stars) and choose "Look closer". In 3 minutes its worlds come into focus, line by line, from a blur to a map.
 - You see seas, mountains and ore, and whether somebody lives there: lights at night, or a green that spreads too fast.
 - Each new world seen in full gives research, a page in the chronicle and a name you may choose.
 - You can mark a landing place. When you can fly there, that is where your ship will land.
@@ -2532,7 +2532,7 @@ Real basis: The first picture of a black hole, in 2019, was made by eight observ
 
 Pictures:
 - A station on the Moon (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_at.jpg): The rough grey plain of the Moon under a pale violet Milky Way, the blue home world in the sky. A line of five white dishes on steel legs, the first huge and close, all look the same way. A thin violet beam runs from the first to the home world. A small astronaut stands beside it.
-- In the game: a far world comes into focus (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_game.jpg): A dark panel titled "Kestrel b · 212 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. A bar reads "Picture 64%".
+- In the game: a far world comes into focus (https://aycooper1-png.github.io/Game-Trial/techs/pics/interferometer_game.jpg): A dark panel titled "Kestrel b · 2,120 light years" with a large round planet picture: its left half sharp with seas, green land and small ore marks, its right half still blurred. A dashed ring marks a landing place. A bar reads "Picture 64%".
 
 ### Orbital Warships [DESIGNED]
 Stellar era · Military · needs Orbital docking station, Interplanetary Missiles
@@ -3684,7 +3684,7 @@ Trade-off: Half that star's Dyson power goes into the push while it moves.
 
 In the game (proposal):
 - A mirror as wide as a sun is hung on one side of it. Its light can only leave the other way, and slowly, the star begins to move.
-- Tap the star, tap where it should go. It travels about 10 light years in 10 minutes, and takes its worlds, stations and towns along. On the ground nobody feels a thing; only the stars at night are a little different.
+- Tap the star, tap where it should go. It travels about 1,000 light years in 10 minutes, and takes its worlds, stations and towns along. On the ground nobody feels a thing; only the stars at night are a little different.
 - Bring it near another star of yours, and the two become neighbors: ordinary rockets fly between them.
 - Or take it away: from a dying star, a red cloud, a war.
 - Everyone in the galaxy sees it. Some peoples come out to watch you pass.
@@ -3859,27 +3859,11 @@ How each could turn up in the game as it is now, before the galaxy opens: the al
 
 ## Questions
 
-Written 2026-12-24, after the owner's notes. My suggestion follows each question.
-
-- Far stars: no ship can reach another star yet. Should light-sail probes, the Interferometer, the Deep-Space Observatory and pulsar navigation go in now, with the uses they have today, or wait for starships? Suggestion: now; each has a use from the first day.
-
-- Which visitors next? Only the Vel'Shari, the Kraal and the Arbiters are in the game, so most alien technology has nobody to bring it. Suggestion: the Void Leviathans, then the Bloom, then the Stoneborn, each with its technology.
-
-- The leviathan's fear: may it take whole stations for good, darken the screen, stop the music and use sudden sound? Suggestion: yes to all, with one setting for a milder version.
-
-- Supply lines: is "a quarter weaker at most, nobody dies of it" right, for the nations too? Suggestion: yes.
-
-- The nations at sea and in orbit: may they blockade you and attack your colonies? Suggestion: at sea from Normal up; in orbit only nations that have reached space, always with a warning; never on Peaceful.
-
-- The Matrioshka Brain: may it undo the last 3 minutes, once every 20 minutes, in games you play alone? Suggestion: yes.
-
-- Main road or side branch? Suggestion: geothermal, grow-light farms, the seismograph, telescopes, docking station, comet tugs and pulsars are main road. Everything for war, everything from visitors, and the great works are side branches: they don't raise other prices and the science goal doesn't ask for them.
-
-- Technologies you didn't mention (Workshops, Republic, Medicine, the harsh-world ones and so on): Suggestion: they wait, except Code of Laws with Currency and Taxes, which you agreed come first.
-
-- The order. Suggestion: 1 geothermal, grow-light, seismograph, chitin; 2 Code of Laws, Currency and Taxes; 3 supply lines, warships and submarines, carriers; 4 comets and asteroids, Space Telescope, docking station, tugs, pulsars; 5 probes, Interferometer, Deep-Space Observatory; 6 war in orbit; 7 the leviathans; then the Bloom, the Stoneborn and the Matrioshka Brain.
+All nine questions of 2026-12-24 are answered. Everything marked ✅ or 👽 comes out together, in the 2.0 update, when the galaxy opens.
 
 Answered
+
+- 2026-12-24, second round: the approved technologies are built and tested now but come out only with 2.0; all the visitors are built; the leviathan may take stations, darken the screen and startle you, with a milder setting; cut-off troops are at most a quarter weaker; nations may blockade and attack from Normal up, with a warning, never on Peaceful; the Brain undoes 3 minutes, once every 20, in solo games; war, alien and giant technologies are side branches; everything not mentioned waits, laws and taxes too.
 
 - 2026-12-24, "your assumptions are correct": the people's mood becomes visible with Code of Laws; side branches don't raise the price of other technologies and the science goal doesn't ask for every branch; plague comes with Medicine, rarely, never on Peaceful; three made goods; the C.A.I.S. may put its plan to a vote; Code of Laws with Currency and Taxes first, then warships with the sea pirates.
 
