@@ -447,7 +447,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 - **Raiders (1.87, owner):** raids ride over the map, go round or through walls, can be cut off or caught on the way home; the loot stays in their camp and comes back when it falls;
   your attacks march too. **Warlords** have a name, face, personality and memory; bands grow tent → war camp → stronghold. Pay, hire (against a nation), or take them in as soldiers or settlers.
   Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; they get **rarer with every age but never quite stop** (1.87.2, owner), and a stronghold stays until destroyed; never on Peaceful.
-  **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): approved, not built.
+  **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): a rough draft on `future.html#raiders`, not built; wait for the owner's go-ahead.
 - New events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the
   brainstorm page. v90: each age reached gives settlements +15% room (on top of the land rule; nations too) and a new
