@@ -264,6 +264,7 @@ const CFG = {
     { id: 'radio',       name: 'Radio',             era: 4, uses: ['iron', 'silicon'], tags: ['econ', 'mil'], req: ['electricity'] },
     { id: 'meteorology', name: 'Meteorology',       era: 4, uses: ['iron', 'wood'], tags: ['econ'],  req: ['radio'] },   // 2026-12-02: the climate's answers
     { id: 'seismology',  name: 'Seismology',        era: 4, uses: ['iron', 'stone'], tags: ['econ'], req: ['radio'] },
+    { id: 'logistics',   name: 'Military Logistics', era: 4, uses: ['wheat', 'iron'], tags: ['mil'],  req: ['railways', 'firearms'] },   // 2.0
     { id: 'mechfarm',    name: 'Mechanized Farming',era: 4, uses: ['wheat', 'oil'],  tags: ['econ'],  req: ['irrigation', 'petroleum'] },
     { id: 'automobile',  name: 'Automobiles',       era: 4, uses: ['oil', 'iron'],   tags: ['mil', 'trans'], req: ['petroleum'] },
     { id: 'flight',      name: 'Flight',            era: 5, uses: ['oil', 'iron'],   tags: ['trans', 'mil'], req: ['automobile', 'electricity'] },
@@ -308,6 +309,7 @@ const CFG = {
     geothermal:   { note: 'Geothermal plants: free power from ice caps and volcanoes' },
     growlight:    { note: 'Grow-light farms: wheat anywhere, in any season' },
     seismo:       { note: 'Seismographs you can build: they find hidden ore, and feel earthquakes a full minute ahead' },
+    logistics:    { note: 'Supply lines: your armies in the field lose 10% fewer troops, and any army cut off from home, yours or an enemy\'s, slowly weakens. Nothing to build: only keep the way behind them open' },
     quakeproof:   { note: 'Earthquakes do 70% less damage on your home world' },
     weathersat:   { note: 'Weather satellites: exact forecasts, how long each storm will last' },
     shielding:    { note: 'Solar storms no longer stop your computers, the C.A.I.S. or your self-driving and electric haulers' },

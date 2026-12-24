@@ -16,7 +16,7 @@ const TECH_BRANCH = {
   mechfarm: 'econ', geothermal: 'econ', growlight: 'econ', batteries: 'econ', fission: 'econ',
   wheel: 'trans', sailing: 'trans', horses: 'trans', carriages: 'trans', shipbuilding: 'trans', caravans: 'trans',
   railways: 'trans', automobile: 'trans', flight: 'trans',
-  warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
+  warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', logistics: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
   bombers: 'mil', ipbm: 'mil',
   printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
   cais: 'sci', meteorology: 'sci', seismology: 'sci', seismo: 'sci',
@@ -31,7 +31,7 @@ const TECH_ICON = {
   metallurgy: 'helmBronze', mechanics: 'gear', printing: 'research', refrigeration: 'granary', meteorology: 'bolt',
   seismology: 'rockA', quakeproof: 'house3', armor: 'helmModern', mccs: 'computer2', qca: 'computer3', cais: 'computerAI',
   nukes: 'nuke', weathersat: 'rocket', shielding: 'computerAI', orbital: 'shuttle', domes: 'settle4', bombers: 'bomber',
-  ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
+  logistics: 'caravan', ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
 };
 function techIcon(id) {
   if (TECH_ICON[id] && SVG[TECH_ICON[id]]) return TECH_ICON[id];

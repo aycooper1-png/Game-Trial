@@ -1000,6 +1000,7 @@ function drawTroops(z) {
     }
     all.push({ x: sx, y: sy, n: Math.floor(a.n), size: 11 });
   }
+  supplyDraw(z);                                   // 2.0: supply lines
   for (const g of badgeGroups(all)) badge(g.x, g.y, g.n, { size: g.k > 1 ? 11 : g.size, icon: helm });
   for (const at of game.attacks) {
     if (at.units < 0.5 && at.coming >= 0.5) continue;

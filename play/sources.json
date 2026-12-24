@@ -1,5 +1,5 @@
 {
- "js/01-config.js": "d027462252d2",
+ "js/01-config.js": "d7661f948fa0",
  "js/02-helpers-sprites.js": "4c8c477acbdf",
  "js/03-world-mapgen.js": "762a27294680",
  "js/04-territory.js": "44617eaacbd8",
@@ -12,11 +12,11 @@
  "js/11-research.js": "fbb5e2b2309e",
  "js/12-bridges.js": "4e82823e1136",
  "js/13-expand-military-walls.js": "da52b2a509f7",
- "js/14-fleet-porters.js": "d198a98bf3f4",
+ "js/14-fleet-porters.js": "11a913de8afc",
  "js/15-raze.js": "ad0bd2578b2b",
- "js/16-tick-save.js": "fbd51a725e56",
+ "js/16-tick-save.js": "d725023ac8f0",
  "js/17-render.js": "574b6138448b",
- "js/18-solar-system.js": "93122fb5bd3e",
+ "js/18-solar-system.js": "4144e59d111f",
  "js/19-megaprojects-missiles.js": "64276c49e63a",
  "js/20-worlds.js": "25b55e25583b",
  "js/21-space.js": "5ea2e32be3f6",
@@ -31,7 +31,7 @@
  "js/30-tutorial.js": "b2f0ff6ba011",
  "js/31-notices-hud.js": "1c20fc250151",
  "js/32-multiplayer.js": "83828622bbdf",
- "js/33-tech-tree.js": "7e55682518cd",
+ "js/33-tech-tree.js": "20a63772d041",
  "js/34-raiders-events.js": "b9714fae794f",
  "js/35-age-styles.js": "cb5da4a38a1f",
  "js/36-protectorates-diplomacy.js": "3440bcb7b3a8",
@@ -58,5 +58,6 @@
  "js/57-chronicle.js": "179c2e06a4ef",
  "js/58-cais-command.js": "7ed74419ee40",
  "js/59-raiders.js": "83f2e82f0dcf",
- "js/60-ground.js": "7f059a6f5748"
+ "js/60-ground.js": "7f059a6f5748",
+ "js/61-supply.js": "8a259d6af135"
 }

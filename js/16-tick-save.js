@@ -247,6 +247,7 @@ function tick(dt, global = true) {
   stepUniversity(dt); stepStanding(); stepFabs(dt); stepPads(dt); stepShuttlesGround(dt);   // the university; launch pads and reusable rockets on every world
   stepTerraform(dt);
   stepPlanetTerraform(dt);
+  supplyStep(dt);                                  // 2.0: is the way behind the troops open? (js/61)
   for (const at of game.attacks) stepAttack(at, dt);
   for (const at of game.attacks) if (at.done) endAttack(at);
   game.attacks = game.attacks.filter(at => !at.done);

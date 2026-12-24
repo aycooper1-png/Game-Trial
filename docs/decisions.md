@@ -2787,3 +2787,6 @@ The owner wants porters to bring materials when a train needs an upgrade between
 
 ## 2.0, group 1: geothermal, grow-light farms, seismograph · 2026-12-24 (branch `v2`)
 From the owner's notes (`docs/tech-notes.md`). *AI's choices:* the technologies are Geothermal Power (Electricity, Petroleum), Listening to the Rock (Seismology, Electronics) and Grow-light Farming (Electronics, Mechanized Farming); numbers in `GEO`, `GROWL`, `SEISMO`. The C.A.I.S. builds a geothermal plant by a volcano when power is short; the nations don't build these yet. The seismograph's lines for tunnels and the Gravemaw come with those encounters. Not tested: a long game, two-device multiplayer (veins found in co-op), a real iPhone.
+
+## 2.0: supply lines · 2026-12-24 (branch `v2`)
+Owner: nothing to build, but supplies must reach the troops; at most a quarter weaker, nobody dies, nations too. *AI's choices:* the rule starts for everyone when the player researches Military Logistics (Railways, Firearms); from then on supplied troops lose 10% fewer; a single enemy squad in the open doesn't cut a line, because the wagons go round it; numbers in `SUP`. Troops waiting in fortresses are never cut off. Not tested: a long natural war, two-device multiplayer. Warships cutting lines at sea come with the ships.

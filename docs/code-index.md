@@ -5,7 +5,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | # | File | Lines | What it holds |
 |---|---|---|---|
 | 1 | `fflate.min.js` | 2 |  |
-| 2 | `js/01-config.js` | 638 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
+| 2 | `js/01-config.js` | 640 | Stand-ins for older phones, then CFG: every tuning number (buildings, techs, units, vehicles, nations, worlds). |
 | 3 | `js/02-helpers-sprites.js` | 1808 | Small helpers; the sprites (every building, vehicle and unit drawn as SVG, then turned into images); space gear. |
 | 4 | `js/03-world-mapgen.js` | 514 | World state (the game object, tile arrays); map generation; wheat fields. |
 | 5 | `js/04-territory.js` | 376 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
@@ -20,9 +20,9 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 14 | `js/13-expand-military-walls.js` | 1424 | Expanding (pushes) and expeditions; the military: bases, forts, attacks, raids, moving troops between territories, gun ranges, the fighting withdrawal, mortars and missiles; walls part 2 (health, mending, upgrades, drawing, card). |
 | 15 | `js/14-fleet-porters.js` | 1642 | The fleet: haulers, boats, trains and planes; Request porter; Request boat (train, plane). |
 | 16 | `js/15-raze.js` | 300 | Taking buildings down (Deconstruct and Abort); what the player has been like (the C.A.I.S. remembers); the questions before a building comes down. |
-| 17 | `js/16-tick-save.js` | 744 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
+| 17 | `js/16-tick-save.js` | 745 | The simulation step (tick, tickAll); creative mode; saving and loading; victory (every rival beaten). |
 | 18 | `js/17-render.js` | 870 | The terrain picture, the camera and drawing the map (render); outer space, the Moon, the Sun, Vulcan; machines, workers and building crews at work. |
-| 19 | `js/18-solar-system.js` | 1715 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
+| 19 | `js/18-solar-system.js` | 1716 | The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what you can lock onto; the sky seen from another world. |
 | 20 | `js/19-megaprojects-missiles.js` | 559 | The late game: the Dyson swarm and the Alcubierre drive (megaprojects), nuclear bombers, interplanetary missiles. |
 | 21 | `js/20-worlds.js` | 536 | Worlds: home, the Moon, Aries; swapping a world in and out; colony ships; terraforming; bubble habitats. |
 | 22 | `js/21-space.js` | 1877 | Space: launch missions, rocket factories, freight between worlds, hand flight, stations, reusable rockets and their marks, nations in space, drawing space, the navigation menu, the launch pad card. |
@@ -65,7 +65,8 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 59 | `js/58-cais-command.js` | 347 | The C.A.I.S. beyond the economy (1.86): early warning, war command and its strategies, seeking peace, diplomacy, and its sulks. |
 | 60 | `js/59-raiders.js` | 855 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
 | 61 | `js/60-ground.js` | 171 | 2.0: what comes out of the ground: geothermal plants, grow-light farms, seismographs. |
-| 62 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
+| 62 | `js/61-supply.js` | 141 | 2.0: supply lines (Military Logistics): armies far from home need the way behind them open. |
+| 63 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
 
@@ -87,11 +88,11 @@ Stand-ins for older phones, then CFG: every tuning number (buildings, techs, uni
 
 - line 5: older phones: stand-ins for a few newer browser features (iPhones before iOS 16 lack them)
 - line 36: CONFIG — all tuning numbers live here
-- line 550: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
+- line 552: storage buildings (v104, owner 2026-12-09: "storage buildings for each resource which expands the storage
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/01-config.js`: `CFG` 38 · `STORE_LVL` 556 · `STORE_BLD` 557 · `STORE_WORD` 570 · `BLD_SHORT` 581 · `SELL` 637
+`js/01-config.js`: `CFG` 38 · `STORE_LVL` 558 · `STORE_BLD` 559 · `STORE_WORD` 572 · `BLD_SHORT` 583 · `SELL` 639
 
 ## 3. `js/02-helpers-sprites.js`
 
@@ -337,13 +338,13 @@ The simulation step (tick, tickAll); creative mode; saving and loading; victory 
 **Sections**
 
 - line 6: simulation tick
-- line 393: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
-- line 436: saving
-- line 707: every rival on this planet beaten: congratulations, and a word about what comes next
+- line 394: debug ("Do not touch"): creative mode, every resource infinite. Turning it off starts a new map
+- line 437: saving
+- line 708: every rival on this planet beaten: congratulations, and a word about what comes next
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `simRandom` 39 · `tickAll` 45 · `tickSimulation` 50 · `totalPop` 65 · `tick` 66 · `DEBUG_RES` 394 · `toggleDebug` 395 · `debugOn` 402 · `debugOff` 418 · `noSave` 437 · `saveWarned` 438 · `slowFrames` 439 · `SAVE_T` 440 · `saveGame` 441 · `inHand` 465 · `worldSave` 466 · `greenRuns` 539 · `loadGame` 548 · `newGame` 699 · `WIN_LINES` 711 · `aggression` 721 · `winProgress` 725 · `checkVictory` 731
+`js/16-tick-save.js`: `netTimer` 8 · `landTimer` 8 · `JUMP` 15 · `jumpAcc` 16 · `jumpN` 17 · `viewW` 17 · `planetBusy` 19 · `watchedPlanet` 21 · `stepPlanets` 22 · `simRandom` 39 · `tickAll` 45 · `tickSimulation` 50 · `totalPop` 65 · `tick` 66 · `DEBUG_RES` 395 · `toggleDebug` 396 · `debugOn` 403 · `debugOff` 419 · `noSave` 438 · `saveWarned` 439 · `slowFrames` 440 · `SAVE_T` 441 · `saveGame` 442 · `inHand` 466 · `worldSave` 467 · `greenRuns` 540 · `loadGame` 549 · `newGame` 700 · `WIN_LINES` 712 · `aggression` 722 · `winProgress` 726 · `checkVictory` 732
 
 ## 18. `js/17-render.js`
 
@@ -382,11 +383,11 @@ The solar system: Aries, Zeus, Poseidon and their moons; the seed world; what yo
 - line 370: painters for generated bodies
 - line 490: build the seed world and its moons
 - line 594: everything you can lock onto, in hit-test order (small moons first, the sun last)
-- line 1054: the sky from another world: on the Moon or Aries, zoom out and the Sun, your home world and the other
+- line 1055: the sky from another world: on the Moon or Aries, zoom out and the Sun, your home world and the other
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 799 · `trainWarnTap` 806 · `TRAIN_LOOK` 829 · `drawTrain` 834 · `RES_COLOR` 880 · `drawYards` 882 · `shadowCache` 904 · `tintCache` 904 · `spriteShadow` 905 · `spriteTint` 914 · `drawPlane` 920 · `drawBridge` 942 · `badge` 967 · `nameBoxes` 973 · `badgeGroups` 974 · `drawTroops` 985 · `skyHide` 1056 · `skyShift` 1057 · `skyWorldPos` 1064 · `drawHomeInSky` 1070 · `drawForeignSky` 1078 · `foreignSkyClick` 1098 · `linkLayer` 1117 · `cachedLayer` 1118 · `mapIcons` 1130 · `iconSeen` 1130 · `mapIcon` 1131 · `render` 1144 · `render0` 1148 · `GROUND` 1364 · `ROCKS` 1366 · `drawDepositsDetail` 1367 · `sprawlOf` 1407 · `OWN_HEX` 1424 · `drawSettlementDetail` 1425 · `TOWN_LIFE` 1436 · `townLife` 1437 · `PIXEL` 1475 · `settleLayer` 1478 · `drawSettlementPixels` 1479 · `drawSettlementPixels0` 1485 · `reachRing` 1506 · `reachSquare` 1512 · `drawReachPreview` 1517 · `drawHarvestPreview` 1532 · `drawSettlementHover` 1544 · `drawReachHover` 1559 · `drawVehicle` 1570 · `troopBar` 1617 · `townRing` 1624 · `drawCountryLabels` 1636 · `nearestFrontier` 1707
+`js/18-solar-system.js`: `BODY` 10 · `kepler` 11 · `makeBody` 12 · `genericPos` 31 · `genericBiomeAt` 37 · `paintBody` 47 · `paintAries` 75 · `ZEUS_STYLE` 136 · `POSEIDON_STYLE` 140 · `paintGasGiant` 144 · `paintHephaestus` 172 · `paintAthena` 191 · `paintHermes` 202 · `paintTriton` 225 · `paintAmphitrite` 238 · `hsl` 295 · `rgbStr` 300 · `hueName` 301 · `SYLLABLES` 306 · `makeName` 307 · `LIQUIDS` 314 · `MINOR_TYPES` 320 · `planetRecipe` 329 · `gasStyle` 371 · `paintRocky` 376 · `paintMinor` 432 · `SEED_PLANET` 491 · `GEN_MOON_IDS` 492 · `DRAW_ORDER` 522 · `drawBodyGeneric` 524 · `drawOuterBodies` 591 · `LOCKABLE` 596 · `LOCK` 612 · `bodyUnder` 614 · `drawLockHover` 624 · `COMP_SPR` 641 · `spriteOf` 642 · `drawSprite` 643 · `tracePath` 653 · `strokeRoute` 672 · `vehiclePos` 711 · `cargoBadge` 721 · `SHIP_SPRITE` 744 · `SEEN_FROM` 748 · `drawVehicles` 749 · `trainWarn` 799 · `trainWarnTap` 806 · `TRAIN_LOOK` 829 · `drawTrain` 834 · `RES_COLOR` 880 · `drawYards` 882 · `shadowCache` 904 · `tintCache` 904 · `spriteShadow` 905 · `spriteTint` 914 · `drawPlane` 920 · `drawBridge` 942 · `badge` 967 · `nameBoxes` 973 · `badgeGroups` 974 · `drawTroops` 985 · `skyHide` 1057 · `skyShift` 1058 · `skyWorldPos` 1065 · `drawHomeInSky` 1071 · `drawForeignSky` 1079 · `foreignSkyClick` 1099 · `linkLayer` 1118 · `cachedLayer` 1119 · `mapIcons` 1131 · `iconSeen` 1131 · `mapIcon` 1132 · `render` 1145 · `render0` 1149 · `GROUND` 1365 · `ROCKS` 1367 · `drawDepositsDetail` 1368 · `sprawlOf` 1408 · `OWN_HEX` 1425 · `drawSettlementDetail` 1426 · `TOWN_LIFE` 1437 · `townLife` 1438 · `PIXEL` 1476 · `settleLayer` 1479 · `drawSettlementPixels` 1480 · `drawSettlementPixels0` 1486 · `reachRing` 1507 · `reachSquare` 1513 · `drawReachPreview` 1518 · `drawHarvestPreview` 1533 · `drawSettlementHover` 1545 · `drawReachHover` 1560 · `drawVehicle` 1571 · `troopBar` 1618 · `townRing` 1625 · `drawCountryLabels` 1637 · `nearestFrontier` 1708
 
 ## 20. `js/19-megaprojects-missiles.js`
 
@@ -1058,7 +1059,20 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 `js/60-ground.js`: `GEO` 11 · `GROWL` 12 · `SEISMO` 13 · `geoSource` 17 · `geoReady` 26 · `geoMW` 27 · `groundCount` 29 · `groundStep` 37 · `seismoOn` 79 · `seismoHears` 80 · `seismoFind` 82 · `sideTaken` 109 · `GROUND_ART` 112 · `drawGround` 113 · `groundPreview` 148 · `groundWhy` 162 · `groundCard` 163
 
-## 62. `game.js`
+## 62. `js/61-supply.js`
+
+2.0: supply lines (Military Logistics): armies far from home need the way behind them open.
+
+**Sections**
+
+- line 5: Owner (2026-12-24): "I don't want to have to do extra building when I'm fighting a war ... just focus on commanding troops while
+- line 107: on the map: a thin green line with little wagons on it; red beyond the cut
+
+**Top-level names** (name, line; each list on one line, so a search shows the file):
+
+`js/61-supply.js`: `SUP` 11 · `supplyOn` 12 · `supplyK` 14 · `supplyHurt` 16 · `supTimer` 18 · `supplyStep` 19 · `supplyLook` 33 · `go4` 51 · `supplyFoes` 53 · `supplySources` 61 · `supSeen` 75 · `supFrom` 75 · `supplyPath` 76 · `supplyDraw` 108
+
+## 63. `game.js`
 
 Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last.
 

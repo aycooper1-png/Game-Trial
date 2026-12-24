@@ -1346,6 +1346,7 @@ messages route trade, peace, tribute, surrender and protectorates. No guest co-o
 
 ## 2.0 (branch `v2`, not published)
 - `js/60-ground.js`: **geothermal plants** (`geoSource`: ice, or within `GEO.near` tiles of a volcano; an ice well's progress `b.gp`, 0 to 1; its MW go into `c.pw.geo` through `groundCount`), **grow-light farms** (make wheat straight into their yard, no fields), **seismographs** (`seismoFind` adds veins and keeps them in `CL.deps`; `seismoHears` gives a minute's warning and halves quake damage). `groundStep` runs from `tick`, `drawGround` draws them at work, `groundPreview` lights up good ground while placing. Saved per building as `gr: [gp, source, ear, finds, grown]`. Test: `tests/r2ground.mjs`.
+- `js/61-supply.js`: **supply lines** (Military Logistics). `supplyStep` (every 2 s) looks for a way home for each of your attacks and each nation's wave (`supplyPath`: any distance over own land, `SUP.free` tiles beyond it, water with ports; blocked by enemy troops and raiders near it); `q.out` = seconds cut off, `supplyK` = how hard it still hits (1 to 0.75), used in `stepAttack`. `supplyDraw`: the line and its wagons. Test: `tests/r2supply.mjs`.
 
 ## Arrival previews
 The index loads previews/stage.js and one requested film before game.js only for listed IDs. arrivalFilm registers timed Canvas shots in CUT_SCENES. cutPreview(titleStart) keeps the home realm name, uses an existing requested world or marks a stand-in, and bypasses the title queue. No trigger or reward. See previews/README.md.
