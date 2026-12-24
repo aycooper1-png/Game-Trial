@@ -25,12 +25,12 @@ T=[
   'Soldiers trained here are 15% stronger everywhere else, for the rest of their lives.',
   'These worlds have the biggest maps of all.'],
  'The most land, the most iron, and the best soldiers.','Rockets need twice the fuel to leave. Things are easier to bring down than to take away.'),
-('red','5','Magnetic Shields','Worlds of small red stars, volcanic moons, and anything close to a dead star','Magnetic shielding + flare shelters',
+('red','5','Magnetic Shields','Volcanic moons, worlds close to a dead star, and the wildest red stars','Magnetic shielding + flare shelters',
  'A huge red sun hangs still on the horizon. When it flares, the sky goes white, and a blue bubble of light flickers over every town.',
  ['Each town carries its own shield.',
   'At a flare people go inside for 20 seconds and then carry on. Nobody dies.',
   'Every flare also charges your batteries: 20 seconds of free power for the whole world.'],
- 'Red stars live almost for ever, and they are everywhere: this opens more worlds than any other technology.','Radio is silent during a flare, so troops can\'t be given new orders for those 20 seconds.'),
+ 'Places nobody else can live, and free power with every flare. On worlds that never turn, it also ends the trouble with flares.','Radio is silent during a flare, so troops can\'t be given new orders for those 20 seconds.'),
 ('sea','6','Sea Towns','Ocean worlds, and the deep warm seas under hydrogen skies. And your own seas at home','Seasteading + pressure habitats',
  'Six-sided decks lock together into a town on the waves, with gardens, windmills and boats tied up at the edge.',
  ['You build on water exactly as on land. The deck appears under each building, and roads become causeways.',
@@ -66,7 +66,7 @@ article{background:var(--card);border:1px solid var(--line);border-radius:16px;o
 e=html.escape
 o=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ad Infinitum · Settling the harsh worlds</title>{css}</head><body><main>
 <h1>Settling the harsh worlds</h1>
-<p class="lead">A refined design for update 2.0. Nothing here is built yet. Second version, with your answers of December 24 worked in: prices follow how harsh the land is, and the city on rails is out.</p>
+<p class="lead">A refined design for update 2.0. Nothing here is built yet. Third version, with your answers of December 24 worked in: prices follow how harsh the land is, and worlds that never turn have a strip of good land between day and night.</p>
 <div class="box"><b>Four rules that keep it simple</b><ol>
 <li><b>One lock, one key.</b> Tap a world and it says what it needs, for example "Needs Heat-Proof Shells". Once you have that technology, every world of that kind is open.</li>
 <li><b>Nothing extra to build.</b> Shells, towers, shields and decks come with each building by themselves.</li>
@@ -77,7 +77,15 @@ o=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="vie
 for k,n,name,where,was,see,game,good,bad in T:
     o+=f'''<article id="{k}"><img src="harsh/{k}.jpg" alt="{e(name)}" loading="lazy" width="1200" height="750"><div class="in"><h3>{n}. {e(name)}</h3><p class="for">{e(where)}</p><p class="pr"><b>Building costs {PRICE[k][1]}</b>, usually about {PRICE[k][0]}: {PRICE[k][2]}.</p><p class="see">{e(see)}</p><ul>{''.join(f'<li>{e(x)}</li>' for x in game)}</ul><p class="g"><b>Worth it for:</b> {e(good)}</p><p class="b"><b>Weakness:</b> {e(bad)}</p><p class="was">Was: {e(was)}</p></div></article>
 '''
-o+='''<h2>And at the very end: Adapted Colonists</h2>
+o+='''<h2>Worlds that never turn</h2>
+<article id="twilight"><img src="harsh/twilight.jpg" alt="A world with one burning side, one frozen side and a green strip with town lights between them" loading="lazy" width="1200" height="750"><div class="in"><h3>The strip between day and night</h3><p class="for">Tidally locked worlds: one side always faces the sun, the other never does</p><p class="see">On one side it is always noon, on the other always midnight. Between them runs a narrow strip of endless evening, and that is where everybody lives.</p><ul>
+<li><b>At first only the strip can be settled.</b> It runs down the middle of the map, about a tenth of its width, and needs no special technology.</li>
+<li><b>Towards the light:</b> you need Heat-Proof Shells. First dry sand, then bare rock, then lava. Cobalt and uranium lie there.</li>
+<li><b>Towards the dark:</b> you need Towns under the Ice. First snow, then deep ice. All the water of the world lies there.</li>
+<li><b>Step by step:</b> building costs no more in the strip, and the further you go from it, the dearer it gets: up to +100% in the full heat, up to +40% in the deepest cold.</li>
+<li>Land you can't enter yet is shaded red or blue. Tap it and it says what you need.</li></ul>
+<p class="g"><b>Worth it for:</b> The three kinds of land on one planet, and a whole new half with each technology.</p><p class="b"><b>Weakness:</b> The strip is long and thin: everybody wants it, and it is easy to cut in two.</p></div></article>
+<h2>And at the very end: Adapted Colonists</h2>
 <div class="box"><p style="margin:0">People born for the worlds they live on. Once you have it, the extra price disappears everywhere, and towns on harsh worlds grow at full speed. The earlier penalty at home is gone.</p></div>
 <h2>Worlds that need none of this</h2>
 <div class="box"><ul><li><b>Barren rock, cold deserts, tundra, dry deserts and lifeless seas:</b> the bubble habitats you already have are enough. About 4 in 10 rocky worlds.</li><li><b>Barren rock</b> gets a purpose of its own: plenty of iron and very cheap launches, so it is the place for a shipyard.</li><li><b>Crushing hot air, like Venus:</b> only sky-towns, which the Lumen teach.</li><li><b>Hot Jupiters:</b> closed until the Lumen are your friends, then the richest fuel of all.</li></ul></div>
@@ -91,7 +99,7 @@ o+='''<h2>And at the very end: Adapted Colonists</h2>
 <li><b>Magnetic Shields</b> = magnetic shielding + flare shelters</li>
 <li><b>Sea Towns</b> = seasteading + pressure habitats</li>
 <li><b>Unchanged, only renamed:</b> Powered Frames, Living with Alien Life, Ships in the Clouds</li>
-<li><b>Out:</b> cities on rails (terminator cities). Worlds with a day side and a night side stay open: Magnetic Shields is all they need.</li></ul>
+<li><b>Out:</b> cities on rails (terminator cities). Instead, worlds that never turn have the strip between day and night.</li></ul>
 <p style="margin:8px 0 0;color:var(--dim)">All numbers on this page are my suggestions. The pictures show the mood of each world; in the game everything is drawn from above, like the rest of the map.</p></div>
 <p><a href="techs.html">All technologies</a> · <a href="galaxy.html">The galaxy preview</a></p>
 </main></body></html>'''

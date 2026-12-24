@@ -88,5 +88,5 @@ makes it yellow); `techs/art11.js` (their new pictures; `tHabitat` and `tLattice
 
 The gallery in `aliens.html` switches between three original JPEG paintings in `aliens/pics/` (lev_them, lev_strike and lev_remora). Keep those source paintings when rebuilding. The overhead art in `aliens-art.js` also feeds the technology illustrations. Run `node tools/lev-folio.mjs` after both sets of pictures are ready to refresh the standalone illustrated supplement. The two older combined PDFs predate this redesign.
 
-`previews/films.js`, `previews/film/`: the twelve arrival films and what plays them; `previews/<id>/`: the pictures they are filmed from. `tools/films/`: how they are made. `harsh.html`, `harsh/`, `tools/harsh-page.py`: the harsh-world design for the owner to approve.
+`previews/films.js`, `previews/film/`: the twelve arrival films and what plays them; `previews/<id>/`: the pictures they are filmed from. `tools/films/`: how they are made. `harsh.html`, `harsh/`, `tools/harsh-page.py`, `tools/films/twilight.py` (its picture of a world that never turns): the harsh-world design for the owner to approve.
 `docs/cutscene-rules.md`: how to build an alien's arrival cutscene (for the AIs the owner gives a script to).
