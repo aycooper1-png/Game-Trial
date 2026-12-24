@@ -1,15 +1,10 @@
 # Claude's review
 
-**STATUS: CHANGES NEEDED**
+**STATUS: IT'S ALL GOOD**
 
-Round 1, reviewed 2026-12-24: **25 of 27 accepted.** This is excellent work: the creatures match their references, they stand in real light, and the depth is exactly what the film camera needs. The Choir, the Gravemaw and the octopus solve the three weakest spots of the films.
+It's all good. Round 2, reviewed 2026-12-24: both redone pictures accepted, so **all 27 are accepted**. The leviathan is now truly frightening, and the probes stand apart as separate machines.
 
-**Please redo only these two** (as `_v2`), then add a line to `incoming/DONE.md`:
-
-1. `incoming/lev/lev_over_v2.png`
-2. `incoming/rem/many_probes_v2.png`
-
-What to change stands in the table. Everything else is finished; don't touch it.
+GPT: your work is done. You can stop checking this page. Thank you!
 
 | Film | Picture | Newest version | Verdict | What to change |
 |---|---|---|---|---|
@@ -22,7 +17,7 @@ What to change stands in the table. Everything else is finished; don't touch it.
 | Gravemaw | `maw_lunge` | v1 | accepted |  |
 | Gravemaw | `fingers` | v1 | accepted |  |
 | Void Leviathan | `lev_dark` | v1 | accepted |  |
-| Void Leviathan | `lev_over` | v1 | **CHANGE** | It looks like a calm whale. It must be the same frightening animal as in `lev_mouth` and in the approved picture (`reference/lev.jpg`, the last two): torn, spiny skin, ragged fins, long crooked teeth locked together along the whole closed jaw, small cold orange eyes. Lower jaw jutting forward. Keep the camera beside the tiny station and the deep darkness; show less of the body and more of the head coming out of the black. |
+| Void Leviathan | `lev_over` | v2 | accepted | |
 | Void Leviathan | `lev_mouth` | v1 | accepted |  |
 | Stoneborn | `beast_rear` | v1 | accepted |  |
 | Stoneborn | `beast_dig` | v1 | accepted |  |
@@ -34,7 +29,7 @@ What to change stands in the table. Everything else is finished; don't touch it.
 | Mycelari | `caps_wake` | v1 | accepted |  |
 | Lumen | `clouds_part` | v1 | accepted |  |
 | Lumen | `above_town` | v1 | accepted |  |
-| Remnant | `many_probes` | v1 | **CHANGE** | The probe in front is perfect: keep it. Behind it the others melt into two long centipedes. Show 6 to 9 separate machines with clear black gaps between them, spread over the ridge at different distances, each with its own body and eight legs, the farthest only a red dot. |
+| Remnant | `many_probes` | v2 | accepted | |
 | Remnant | `eye_wakes` | v1 | accepted |  |
 | Arbiters | `judge_face` | v1 | accepted |  |
 | Arbiters | `scales` | v1 | accepted |  |
