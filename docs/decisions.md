@@ -151,6 +151,7 @@ The owner: "significantly improve the raider camps and how they interact with pl
 - **D (raiders through the ages):** "I like the draft d idea" → **to follow, one age at a time**; not in 1.87.
 - **The five questions:** the suggested answers were accepted: annoying at first, a real threat if ignored, never able to take a territory; they raid nations too; new camps stop at Gunpowder but a stronghold stays until destroyed; never on Peaceful.
 **The AI's choices:** every number in `RAID` and `WARLORD`; the names, faces and sayings; the four personalities' exact behaviour; the duel; 60% of a hired raid's loot; your garrisons can be sent within 90 tiles.
+**1.87.1:** the owner: "refine the look of the raider camps and the raiders themselves a little bit". Looks only; the drawing details are the AI's.
 **Found in long test games:** the border used to make a camp vanish, so no warlord lived long enough to grow. Now a small camp pulls back (and rides soon after) and a war camp or stronghold stands its ground (*AI's choice; replaces "a camp your border reaches flees", v89*).
 
 ## The C.A.I.S. reworked (1.86, 2026-12-23)

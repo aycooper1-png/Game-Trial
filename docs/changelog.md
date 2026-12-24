@@ -6,6 +6,10 @@ here are described in the README's topic sections and, for whoever works on the 
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
+## 1.87.1 (2026-12-23): the raiders' new look
+- Riders have four coats of horse, a real gallop, cloaks, different headgear and weapons; the chief rides in front with the banner; laden riders carry sacks and go at a walk.
+- Camps have hide tents, a campfire with smoke, stakes, and a stronghold with towers, lookouts and torches. Stolen goods lie outside. Every banner has the warlord's color and a skull.
+
 ## 1.87 (2026-12-23): raiders with names
 - **Raids you can see:** riders cross the map, go round walls or batter through, loot, and carry the goods home slowly. Troops nearby ride out by themselves; tap the riders to send more. Catch them and the goods are yours again. Your attacks on a camp march there too.
 - **Warlords:** each band has a leader with a name, a face, a personality (Greedy, Proud, Cruel, Honorable) and a memory. Bands grow from a tent to a war camp to a stronghold. Beaten leaders often come back angrier.

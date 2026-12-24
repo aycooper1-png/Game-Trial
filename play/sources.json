@@ -41,7 +41,7 @@
  "js/40-water.js": "711b85b85336",
  "js/41-dispatch.js": "70179e9b2f9e",
  "js/42-storage-sales.js": "7418883d2bb8",
- "js/43-updates.js": "0788fde8166f",
+ "js/43-updates.js": "632aa935f175",
  "js/44-relay.js": "db14d9292798",
  "js/45-realm.js": "c018c508d29b",
  "js/46-music.js": "47fa200294d3",
@@ -57,5 +57,5 @@
  "js/56-council.js": "e56f141b6d31",
  "js/57-chronicle.js": "179c2e06a4ef",
  "js/58-cais-command.js": "7ed74419ee40",
- "js/59-raiders.js": "ee10bee8143a"
+ "js/59-raiders.js": "1d9bf1a85837"
 }
