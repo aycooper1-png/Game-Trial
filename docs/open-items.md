@@ -349,4 +349,6 @@ two far nations may be drawn going straight over land or sea.
 
 ## 2.0 on branch `v2`: what is built and what is left (2026-12-24)
 Built and tested by themselves: geothermal, grow-light, seismograph, supply lines, warships, submarines, carriers, comets and asteroids, Space Telescope, docking stations, tugs, pulsars, the opened galaxy with the harsh worlds (floatships wait for the Lumen), light sails, Interferometer, Deep-Space Observatory, war between worlds.
-Left: the twelve visitors (js/68) with what they teach, chitin from the Kraal, the Observatory's signals, the Matrioshka Brain, nuclear weapons for the nations, pictures for landings and inventions (GPT's round 3, else the AI's), labs for the new parts, `techs.html` rebuilt, the update log and version 2.0, long test games on every difficulty, old saves, multiplayer. Then merge onto `main` when the owner agrees. Version 1.87.2 stays ready to roll back to.
+Built too: the twelve visitors and what they teach (js/68, js/69), the Observatory's signals, chitin, the Matrioshka Brain and the nations' nuclear weapons (js/70).
+
+Left: pictures for landings and inventions (GPT's round 3, else the AI's), labs for the new parts, `techs.html` rebuilt, the update log and version 2.0, long test games on every difficulty, old saves, multiplayer. Then merge onto `main` when the owner agrees. Version 1.87.2 stays ready to roll back to. Not in 2.0: nations firing nuclear missiles at each other (only at you).

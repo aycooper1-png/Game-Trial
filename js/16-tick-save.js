@@ -249,6 +249,7 @@ function tick(dt, global = true) {
   stepTerraform(dt);
   stepPlanetTerraform(dt);
   if (!WORLD) starStep(dt);                        // 2.0: planets that sleep, flares, nations among the stars (js/65)
+  if (!WORLD) { brainStep(); brainKeep(); nationNukes(dt); }   // 2.0: the Brain, and nuclear weapons in other hands (js/70)
   if (!WORLD) visitsStep(dt);                      // 2.0: the twelve visitors (js/68)
   if (!WORLD) orbStep(dt);                         // 2.0: war between worlds (js/67)
   if (!WORLD) visStep(dt);                         // 2.0: comets, asteroids, tugs (js/64)
@@ -519,7 +520,7 @@ function worldSave() {
       realm: WORLD ? undefined : game.realm || null,   // (1.65) the realm's events (with the home world)
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
-        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0, pa: n.peaceAt || undefined })),
+        units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0, pa: n.peaceAt || undefined, nk: n.nk || undefined })),
       buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.pl >= 1 ? { pl: Math.floor(b.pl) } : {}), ...(b.yard && b.yard.length ? { yd: b.yard.map(Y => [Y.k, Math.round(Y.t)]) } : {}), ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined, gr: GROUND_ART[b.type] ? [b.gp ?? null, b.gsrc || null, Math.round(b.ear || 0), b.finds || 0, b.grown ?? 1] : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
@@ -596,6 +597,7 @@ function loadGame(sv) {
     if (sn.pers) n.pers = sn.pers;
     if (sn.stock) n.stock = sn.stock;
     if (sn.outposts) n.outposts = sn.outposts;
+    n.nk = sn.nk || null;                          // 2.0 (js/70)
     if (sn.trades) n.trades = sn.trades;
     n.king = sn.king || null; n.proj = sn.proj || 0;   // (1.82) its king; how far its great work is
     if (sn.war0) n.war0 = sn.war0;

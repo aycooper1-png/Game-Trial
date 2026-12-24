@@ -438,7 +438,7 @@ function stepFabs(dt) {
         F.cur = { kind, auto, ...(mk > 0 ? { mk } : {}) }; F.t = 0; F.wait = null;
         floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, `Building a ${FAB_NAME[kind].toLowerCase()}: -${costText(cost)}`, '#f2c14e');
       }
-      F.t += dt * clamp(C.sat ?? 1, 0.1, 1);       // short of power: slower
+      F.t += dt * clamp(C.sat ?? 1, 0.1, 1) * brainLoom() * brainMine();       // short of power: slower
       if (F.t < FAB.T[F.cur.kind]) continue;
       const kind = F.cur.kind, mk = F.cur.mk || 0; F.cur = null; F.t = 0;
       if (kind === 'oneway') { F.st++; floatText(b.i % W + 0.5, ((b.i / W) | 0) - 1.5, 'Rocket ready: a hauler takes it to a pad', '#f2c14e'); continue; }
@@ -1791,6 +1791,7 @@ function buildSheet(b) {
     else if (M.stage === 'down') rows.push({ ic, name: K.name, prog: M.t / M.T, dt: 'Your reusable rockets are bringing it down: half of what it cost comes back' });
     else rows.push({ ic, name: K.name, dt: k === 'dyson' ? 'Complete: Dyson receivers on any world pour out power' : `Ready, in orbit round ${WORLDS[M.w].name}`, btns: [{ label: 'Dismantle…', act: () => askMegaCancel(k) }] });
   }
+  if (game.research.done.has('matrioshka')) rows.push({ ic: '🧠', name: 'Matrioshka Brain', dt: 'Four shells round your Sun, from a finished Dyson swarm', btns: [{ label: 'Open', cls: 'go', act: brainOpen }] });   // 2.0 (js/70)
   sheetModal('Build in space', 'Each choice adds its missions to the end of the queue.', rows);
 }
 function colonySheet(b) {

@@ -103,7 +103,7 @@ function stepMega(k, dt) {
   }
   if (!M || M.stage !== 'building') return;
   if (M.run) {
-    M.run.t += dt;
+    M.run.t += dt * brainLoom();
     if (M.run.t < M.run.T) return;
     if (M.run.leg === 'out') {                     // a load delivered: the structure grows
       M.runs++;
@@ -140,7 +140,7 @@ function megaLaunch(k, b, sh) {
   return 'go';
 }
 function stepDyson(dt) { stepMega('dyson', dt); stepMega('warp', dt); stepWarpUsers(); stepTroopFlights(dt); }
-const dysonPower = () => (dysonStage() === 'done' ? 1 : dysonStage() === 'building' ? megaFrac('dyson') * 0.5 : dysonStage() === 'down' ? megaFrac('dyson') : 0);   // half power while it's built; less and less while it comes down
+const dysonPower = () => brainSun() * (dysonStage() === 'done' ? 1 : dysonStage() === 'building' ? megaFrac('dyson') * 0.5 : dysonStage() === 'down' ? megaFrac('dyson') : 0);   // half power while it's built; less and less while it comes down
 function buildDysonRocket(b) { return startMega('dyson', b); }
 function launchDyson() { /* the swarm needs no launch any more: it is built in place */ }
 // where a supply run is, in home's coordinates

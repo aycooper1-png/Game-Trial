@@ -459,7 +459,7 @@ function stepPlanetTerraform(dt) {
   const have = poweredTerraformers(), need = terraNeed();
   P.active = have >= need;
   if (!P.active) return;
-  const k = Math.round(TERRA.rate * Math.min(3, have / need));
+  const k = Math.round(TERRA.rate * Math.min(3, have / need) * brainGarden());
   for (let t = 0, tries = 0; t < k && tries < k * 40; tries++) {
     const i = (Math.random() * N) | 0;
     if (biome[i] !== DESERT) continue;
@@ -523,7 +523,7 @@ function stepTerraform(dt) {
     if (b.type !== 'terraformer' || underway(b) || !owner[b.i]) continue;
     const C = countryAt(b.i);
     if (!C || (C.sat ?? 1) < 0.3) continue;
-    for (let k = 0; k < T.rate * (C.sat ?? 1); k++) {
+    for (let k = 0; k < T.rate * (C.sat ?? 1) * brainGarden(); k++) {
       const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * T.reach;
       const x = Math.floor(b.i % W + 0.5 + Math.cos(a) * r), y = Math.floor(((b.i / W) | 0) + 0.5 + Math.sin(a) * r);
       if (!inb(x, y)) continue;

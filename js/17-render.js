@@ -645,6 +645,7 @@ function drawSun(z) {
     ctx.drawImage(sunCanvas, -rr * 128 / 126, -rr * 128 / 126, rr * 256 / 126, rr * 256 / 126);
     ctx.restore();
   }
+  drawBrain(z);                                    // 2.0: the shells (js/70)
   if (rr < 160) pill(sx, sy + Math.max(rr, 4) + 24, 'The Sun', { fg: '#ffe2a8', size: 12 });
 }
 

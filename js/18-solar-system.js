@@ -1291,7 +1291,7 @@ function render0() {
   drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
   if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationOrders(z); drawStationHint(z); }
-  drawVisits(z);                                   // 2.0: the visitors (js/69)
+  drawNukeAims(z); drawVisits(z);                                   // 2.0: the visitors (js/69)
   drawStarWorld(z);                                // 2.0: the look of another star's world (js/65)
   drawBeam(z);                                     // 2.0: the laser array (js/66)
   drawOrbitWar(z); orbHint();                      // 2.0: war between worlds (js/67)

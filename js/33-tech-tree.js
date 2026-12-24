@@ -21,7 +21,7 @@ const TECH_BRANCH = {
   warrior: 'mil', metallurgy: 'mil', gunpowder: 'mil', firearms: 'mil', logistics: 'mil', navalwar: 'mil', submarines: 'mil', carriers: 'mil', orbitalwar: 'mil', armor: 'mil', rocketry: 'mil', nukes: 'mil',
   bombers: 'mil', ipbm: 'mil',
   printing: 'sci', optics: 'sci', electricity: 'sci', radio: 'sci', electronics: 'sci', computing: 'sci', mccs: 'sci', qca: 'sci',
-  cais: 'sci', meteorology: 'sci', seismology: 'sci', seismo: 'sci',
+  cais: 'sci', meteorology: 'sci', seismology: 'sci', seismo: 'sci', matrioshka: 'sci',
   spaceflight: 'space', orbital: 'space', reusable: 'space', casimir: 'space', dyson: 'space', weathersat: 'space',
   domes: 'live', terraform: 'live', quakeproof: 'live', shielding: 'live', iceharvest: 'live', waterloop: 'live',
 };
@@ -34,7 +34,7 @@ const TECH_ICON = {
   seismology: 'rockA', quakeproof: 'house3', armor: 'helmModern', mccs: 'computer2', qca: 'computer3', cais: 'computerAI',
   nukes: 'nuke', weathersat: 'rocket', shielding: 'computerAI', orbital: 'shuttle', domes: 'settle4', bombers: 'bomber',
   subglacial: 'settle4', heatshell: 'settle4', scrubbers: 'computer', oxygen: 'solar', exo: 'helmModern', magshield: 'computer3', flareshelter: 'house3', seastead: 'port', pressurehab: 'settle4', xenobio: 'farm',
-  lightsail: 'laserarray', interferometer: 'arraystation', deepobs: 'observatory', spacescope: 'observatory', pulsar: 'radioscope', docking: 'rocket', comet: 'shuttle', logistics: 'caravan', navalwar: 'steamship', submarines: 'boat', carriers: 'airport', orbitalwar: 'shuttle', ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
+  lightsail: 'laserarray', interferometer: 'arraystation', deepobs: 'observatory', spacescope: 'observatory', pulsar: 'radioscope', docking: 'rocket', comet: 'shuttle', logistics: 'caravan', navalwar: 'steamship', submarines: 'boat', carriers: 'airport', orbitalwar: 'shuttle', matrioshka: 'computerAI', ipbm: 'nuke', casimir: 'shuttle', railways: 'station',
 };
 function techIcon(id) {
   if (TECH_ICON[id] && SVG[TECH_ICON[id]]) return TECH_ICON[id];

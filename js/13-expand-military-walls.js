@@ -877,6 +877,7 @@ function explode(x, y, m) {
   if (m.ai < 0 && hb) styleAdd('hnukes', 1);        // (1.68, owner) a hydrogen bomb weighs as 3 nukes on how you play (one for the aliens)
   if (m.ai < 0 && m.nuke) { vsOnNuke(); krHint(); }   // a promise to the Vel'Shari broken; the fourth is a warning (js/28)
   krBlast(x, y, R, !!m.nuke);                       // the swarm under it burns
+  nukeStruck(m, x, y);                             // 2.0: a nation you strike with one answers, if it can (js/70)
   if (m.nuke) nukeFallout(x, y, R, m);
   const foe = m.ai >= 0 ? game.nations[m.ai] : null;
   const hit = new Map();                           // nation or country -> tiles hit
@@ -993,10 +994,10 @@ const WALLUP = {
   aa:     { name: 'Air defenses', tech: 'flight', desc: 'Anti-aircraft guns along the wall: they shoot down missiles and shells coming down nearby.', tile: { iron: 1.2, oil: 0.4 } },
   iron:   { name: 'Iron wall', tech: 'electricity', desc: 'Clad in steel: planes and missiles crossing it are stopped (not ones that go round it or come from other worlds). Troops on it are far harder to beat, and it is far harder to break.', tile: { iron: 4 }, base: { iron: 120 } },
 };
-const wallMax = w => (6 + w.len * 0.5) * wallTech() * (w.up && w.up.iron ? 3 : 1);
+const wallMax = w => brainGuard() * (6 + w.len * 0.5) * wallTech() * (w.up && w.up.iron ? 3 : 1);
 const fortWalls = i => game.walls.filter(w => w.a === i || w.b === i);
 const fortHas = (b, u) => fortWalls(b.i).some(w => w.up && w.up[u]);
-const fortMax = b => 8 * wallTech() * (fortHas(b, 'iron') ? 2 : 1);
+const fortMax = b => brainGuard() * 8 * wallTech() * (fortHas(b, 'iron') ? 2 : 1);
 const stateOf = f => (f >= 1 ? 'breached' : f >= 0.45 ? 'cracked' : 'ok');
 const wallState = w => stateOf((w.dmg || 0) / wallMax(w));
 const fortState = b => stateOf((b.dmg || 0) / fortMax(b));

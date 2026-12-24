@@ -97,13 +97,13 @@ const V_TECH = {
 };
 const GIFTS7 = ['gift_grammar', 'gift_foresight', 'gift_cold', 'gift_routes', 'gift_library', 'gift_weather', 'gift_sleep'];
 // what the rest of the game asks (each is 1, or nothing, for a game without visitors)
-const giftMine = () => (game.visits ? (gift('quietmine') ? 1.25 : 1) * (gift('bluedsteel') ? 1.1 : 1) * (remDial() >= 0.3 && vOf('rem').up3 ? 1.1 : 1) : 1);
+const giftMine = () => brainMine() * (game.visits ? (gift('quietmine') ? 1.25 : 1) * (gift('bluedsteel') ? 1.1 : 1) * (remDial() >= 0.3 && vOf('rem').up3 ? 1.1 : 1) : 1);
 const giftAtk = () => (game.visits ? (gift('raillance') ? 1.25 : gift('bluedsteel') ? 1.1 : 1) * (mindN() >= 10 ? 1.05 : 1) : 1);
-const giftHurt = at => (game.visits ? (gift('bluedsteel') ? 0.92 : 1) * (gift('chitin') ? 0.85 : 1) * (gift('gift_sleep') ? 0.8 : 1) * (at && at.defend && gift('gift_foresight') ? 0.87 : 1) : 1);
+const giftHurt = at => (at && at.defend ? 1 / brainGuard() : 1) * (game.visits ? (gift('bluedsteel') ? 0.92 : 1) * (gift('chitin') ? 0.85 : 1) * (gift('gift_sleep') ? 0.8 : 1) * (at && at.defend && gift('gift_foresight') ? 0.87 : 1) : 1);
 const giftResearch = () => (game.visits ? (gift('gift_cold') ? 1.25 : 1) * (1 + 0.0025 * mindN()) * (game.visits.V.rem && game.visits.V.rem.up1 ? 1.08 : 1) * (vMet('lev') && vOf('lev').seen ? 1.03 : 1) : 1);
-const giftHarvest = () => (game.visits ? (gift('gift_weather') ? 1.15 : 1) * (mindN() >= 40 ? 1.05 : 1) * (game.visits.rich && game.visits.rich[WORLD] ? 1.2 : 1) : 1);
+const giftHarvest = () => brainMine() * (game.visits ? (gift('gift_weather') ? 1.15 : 1) * (mindN() >= 40 ? 1.05 : 1) * (game.visits.rich && game.visits.rich[WORLD] ? 1.2 : 1) : 1);
 const giftHaul = () => (game.visits ? (gift('gift_routes') ? 1.33 : 1) * (game.visits.V.rem && game.visits.V.rem.up2 ? 1.08 : 1) : 1);
-const giftSun = () => (game.visits ? (gift('flarechannel') ? 1.5 : 1) * (game.visits.sunK || 1) : 1);
+const giftSun = () => brainSun() * (game.visits ? (gift('flarechannel') ? 1.5 : 1) * (game.visits.sunK || 1) : 1);
 const giftMW = c => { if (!game.visits) return 0; const S = game.visits; let m = 0; if (gift('blackhole') && (S.bhW || 0) === WORLD) { const C = game.countries.filter(q => q.alive).sort((a, b) => b.tiles - a.tiles)[0]; if (C === c) m += 5000; } if (!WORLD && S.mast === c.id) m += 30; if (!WORLD && gift('aerostat') && S.sky === c.id) m += 10; return m; };
 const giftHomes = c => { if (!game.visits || WORLD) return 0; const S = game.visits; return (gift('aerostat') && S.sky === c.id ? 400 : 0) + (gift('tidelock') && S.tide === c.id ? 1500 : 0) + (gift('spinhab') && S.spin === c.id ? 600 : 0); };
 const giftFuel = w => (gift('massdriver') && w === 0 ? 0.05 : 1);

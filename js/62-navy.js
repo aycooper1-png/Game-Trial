@@ -42,7 +42,7 @@ function navFoe(a, b) {                            // two sides at war (another 
   return atWar(navId(a), navId(b)) && !treaty('truce', a && b ? a - 1 : (a || b) - 1);
 }
 // strength in a fight: warships and carriers count whole, submarines half
-const navForce = F => ((F.war || 0) + (F.sub || 0) * 0.5 + (F.car || 0) * 3) * navPow(F.s);
+const navForce = F => ((F.war || 0) + (F.sub || 0) * 0.5 + (F.car || 0) * 3) * navPow(F.s) * (F.s ? 1 : brainGuard());
 // can side s see this fleet? Submarines only when they have just fired, or when a warship of s is close enough to hear them
 function navSeen(F, s = 0) {
   if (F.s === s || !navSilent(F) || (F.shown || 0) > game.time) return true;

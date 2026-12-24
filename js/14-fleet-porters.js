@@ -317,7 +317,7 @@ function takeUpTo(src, cap) {                      // up to `cap` out of a box o
 function siteCheck(b) {
   const S = b && b.site;
   if (!S || S.crew != null || !S.ready || boxSum(S.need) >= 0.01 || boxSum(siteHaul(S)) >= 0.5 || (S.cars || 0) > 0 || (S.pending || 0) > 0.5) return;
-  const dur = 2 + Math.min(6, boxSum(S.cost || {}) / 40); S.crew = game.time + dur; S.crewDur = dur;
+  const dur = (2 + Math.min(6, boxSum(S.cost || {}) / 40)) / brainLoom(); S.crew = game.time + dur; S.crewDur = dur;
 }
 const siteArrived = (b, res) => { if (b && b.site) { b.site.pending = Math.max(0, (b.site.pending || 0) - boxSum(res)); siteCheck(b); } };
 // a car has reached the end of its route: do what it came for, then pick its next leg

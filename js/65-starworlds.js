@@ -96,7 +96,7 @@ function starLock(i, w = WORLD) {
 }
 // how much dearer building is here (0.35 = +35%): the world's own price, and on a world that never turns the distance from the evening
 function starDear(i = -1, w = WORLD) {
-  const P = WORLDS[w]; if (!P || !P.star) return 0;
+  const P = WORLDS[w]; if (!P || !P.star || shellOn('garden')) return 0;
   if (P.h.locked) { if (i < 0) return 0; const u = starStrip(i % W); return u < 0 ? -u * STAR.light : u * STAR.dark; }
   return P.h.soft && !game.research.done.has(P.h.soft) ? 0 : P.h.k;
 }

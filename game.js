@@ -123,6 +123,7 @@ function start() {
   // someone sent, not the friend's side of a multiplayer game: the host's scene comes to them)
   const wasCreative = !!game.debug;               // opened in creative mode (switching it on later is another matter)
   let freshReload = false; try { freshReload = sessionStorage.getItem('gt-fresh-now') === '1'; sessionStorage.removeItem('gt-fresh-now'); } catch (e) { /* private mode */ }
+  setTimeout(brainWoke, 1500);                     // 2.0: the last minutes were only a thought (js/70)
   if (RESUME && !noSave && !params.has('shared') && MP.role !== 'guest' && !freshReload && (!navigator.webdriver || params.has('cuttest'))) setTimeout(() => { try { if (wasCreative && !cutLater(cutOnOpen)) cutOnOpen(); } catch (e) { console.error(e); } }, 1200);
 
   const step = 1 / CFG.tickHz;
