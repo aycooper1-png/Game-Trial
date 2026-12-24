@@ -279,7 +279,7 @@ function recomputeBuildings() {
   }
   for (const c of game.countries) if (c.pw.plants) connectCoolant(c.pw);
   recomputeHarvest();
-  for (const c of game.countries) c.cap = c.capBase + c.pw.capPow * c.sat;
+  for (const c of game.countries) c.cap = c.capBase + c.pw.capPow * c.sat + giftHomes(c);
   for (const c of game.countries) if (c.alive && c.tiles) retitle(c, !game.started);
   const DT = depositTiles();
   for (let j = 0; j < DT.flat.length; j++) { const t = DT.flat[j]; if (owner[t] && depositOf[t] >= 0) game.countries[countryOf[t]].ownedDep[DT.type[j]]++; }

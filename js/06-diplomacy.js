@@ -8,7 +8,7 @@
 // ======================================================================
 const opKey = (a, b) => (String(a) < String(b) ? `${a}|${b}` : `${b}|${a}`);
 const getOp = (a, b) => game.dip.op[opKey(a, b)] ?? 0;
-function addOp(a, b, d) { const k = opKey(a, b); game.dip.op[k] = clamp((game.dip.op[k] ?? 0) + d, -100, 100); }
+function addOp(a, b, d) { const k = opKey(a, b); if (d > 0 && (a === 'P' || b === 'P') && gift('contact')) d *= 2; game.dip.op[k] = clamp((game.dip.op[k] ?? 0) + d, -100, 100); }   // (2.0: the contact crystal, js/68)
 const nameOf = id => (id === 'P' ? 'you' : game.nations[id].full);
 const shortOf = id => (id === 'P' ? 'you' : game.nations[id].short);
 // at war: you and a nation (its hostile flag), or two nations

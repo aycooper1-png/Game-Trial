@@ -227,7 +227,7 @@ function missionStep(b, C) {
 }
 // a docked reusable rocket starts a run: its plan and load (trucks bring the load; with none, straight from stock)
 function shStart(sh, P, C) {
-  sh.plan = P.plan; sh.want = P.load; sh.sale = P.sale || null; sh.claimed = 0; sh.wclaim = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel * dockFuel(sh.w); sh.wantPeople = P.people; sh.since = game.time;
+  sh.plan = P.plan; sh.want = P.load; sh.sale = P.sale || null; sh.claimed = 0; sh.wclaim = 0; sh.cargo = {}; sh.people = 0; sh.needFuel = P.fuel * dockFuel(sh.w) * giftFuel(sh.w); sh.wantPeople = P.people; sh.since = game.time;
   if (!game.cars.some(v => v.country === C.id)) {
     for (const r in sh.want) { const k = Math.min(sh.want[r], Math.max(0, C.res[r])); C.res[r] -= k; sh.cargo[r] = k; }
     sh.want = {};
@@ -1146,7 +1146,7 @@ function stepShuttlesGround(dt) {
       sh.needFuel = Math.min(sh.fuel, sh.needFuel * heavy);
       sh.people = Math.floor(Math.max(0, Math.min(sh.wantPeople || 0, C.people - 30))); C.people -= sh.people;
       sh.want = {}; sh.claimed = 0; sh.wclaim = 0;
-      sh.fuel -= sh.needFuel; sh.state = 'fly';
+      sh.fuel -= sh.needFuel; sh.state = 'fly'; visitLaunch();
       startLeg(sh, sh.w === 0 ? tileCenter(sh.pad) : (LOCK[WORLDS[sh.w].body] ? LOCK[WORLDS[sh.w].body].pos().slice(0, 2) : [DISK.cx, DISK.cy]));
       sh.launchW = sh.w; sh.launchAt = sh.pad; sh.launchT = game.time;
       floatText(pad.i % W + 0.5, ((pad.i / W) | 0) - 1.5, 'Lift-off!', '#f2c14e');
@@ -1219,7 +1219,7 @@ function stepShuttlesAir(dt) {
       if (o) { for (const r in o.res) o.res[r] = Math.max(0, o.res[r] - (sh.cargo[r] || 0)); o.sh = null; if (boxSum(o.res) < 1) o.done = true; }
       if (game.shipIns.some(x => x.done)) game.shipIns = game.shipIns.filter(x => !x.done);
     }
-    sh.w = w; sh.at = stop.i; sh.state = 'landed'; sh.since = game.time; sh.runs++; sh.mission = null;
+    sh.w = w; sh.at = stop.i; sh.state = 'landed'; sh.since = game.time; sh.runs++; sh.mission = null; visitFlight(sh, w);
     onWorld(w, () => {
       const D = owner[stop.i] ? game.countries[countryOf[stop.i]] : null;
       if (D) {
@@ -1246,7 +1246,7 @@ function startLeg(sh, from) {
   sh.from = from; sh.t = 0; sh.leg = next.leg;
   const far2 = WORLDS[sh.w || 0].star || WORLDS[next.w || 0].star;   // 2.0: between stars, through the drive
   const tw = next.w || 0, gap = next.leg === 'trip' ? (worldGap(sh.w, tw) || WORLDS[next.w || next.from || sh.w || 1].trip) : 0;   // (from the world it is leaving: the Moon to Aries isn't the trip from home)
-  sh.T = far2 ? starLeg(sh.w || 0, next.w || 0) : next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed / pulsarK();   // later marks fly faster; the drive, near instantly
+  sh.T = far2 ? starLeg(sh.w || 0, next.w || 0) : next.warp ? WARP.trip : (next.leg === 'trip' ? gap * CFG.shuttle.time.trip : CFG.shuttle.time[next.leg]) / shMk(sh).speed / pulsarK() / giftFast(sh.w || 0);   // later marks fly faster; the drive, near instantly
 }
 // where a reusable rocket is, seen from home: up curves bow out from the world, landings drop in from above
 function shuttlePos(sh, lead = 0) {

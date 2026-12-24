@@ -208,6 +208,7 @@ function vsPanel() {
   if (!busy('timber')) h += deal('timber', 'Timber pact', `Their rings have no forests. Deliver ${VS.timber.wood} wood every ${VS.timber.every / 60} minutes, ${VS.timber.times} times; they pay ${VS.timber.pay}× the market price each time. Miss one and the deal is broken.`, null);
   const foes = game.nations.filter(n => n.alive && n.tiles && n.hostile);
   if (foes.length && !busy('peace')) h += row('Brokered peace', `They make a nation at war with you sign peace. You must leave it alone for ${VS.peace.keep / 60} minutes.<br><small>Price: ${fmtNum(VS.peace.gold)} gold</small>`, foes.slice(0, 4).map(n => b(`peace:${n.id}`, `With ${n.short}`)).join(''));
+  h += '<div class="vs-h">Things from beyond</div>' + VS_BEYOND.filter(q => !gift(q[0])).map(q => row(V_TECH[q[0]][0], V_TECH[q[0]][1], b('beyond:' + q[0], `${fmtNum(q[1])} gold`))).join('');   // 2.0 (js/68)
   const K = A.kr, nukes = (game.style || {}).nukes || 0;
   if (!V.info && K.state === 'none' && nukes < AL.krNukes) h += deal('info', 'Information', 'Something they know about this part of space, and think you should too. Sold only once.', { gold: VS.info.gold });
   if (V.info && V.follow === 'nukes' && !busy('pledge') && !V.pledged) h += row('A promise', `They will pay you to agree never to fire a nuclear weapon. Firing one breaks the deal.<br><small>They pay: ${fmtNum(VS.pledge.gold)} gold</small>`, b('pledge', 'Promise'));
@@ -234,6 +235,7 @@ const vsAgain = () => { if (!vsRemote()) setTimeout(vsPanel, 0); };
 function vsAct(a) {
   const V = alState().vs, [k, x, y] = a.split(':');
   if (k === "vault") return vaultPanel();
+  if (k === 'beyond') { vsBeyond(x); return vsAgain(); }
   if (k === 'buy') return vsBuy(x, +y);
   if (k === 'back') { const d = V.deals[+x]; if (!d) return; showModal(`<div class="md-title">Back out of the deal?</div><div class="md-body">The Vel'Shari never forget a broken deal. They will leave, and never come back.</div>`, [{ label: 'Back out', cls: 'danger', act: () => vsBackOut(+x) }, { label: 'Keep my word', cls: 'go', act: vsAgain }]); return; }
   if (k === 'deal' || k === 'haggle') return vsDeal(x, k === 'haggle');
@@ -761,6 +763,7 @@ function krLaunch(h) {
 function krQueenDies(h, how) {
   if (h.dead) return;
   h.dead = true;
+  if (h.w === WORLD || !game.over) give('chitin', 'The Kraal');   // 2.0 (js/68)
   notify('☣ The queen-hive is dead', `${how} The Kraal on ${krWorldName(h.w)} are dying.`, null, null, null, true);
 }
 function krCollapse(w, dt) {

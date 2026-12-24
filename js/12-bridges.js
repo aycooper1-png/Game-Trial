@@ -118,7 +118,7 @@ function totalCost(type, plan, i = -1) {
   const have = i >= 0 && building[i] ? buildingAt(i).type : null;
   let cost = {};
   for (const t of ladderSteps(type, have) || [type]) cost = addCost(cost, CFG.buildings[t].cost);
-  return starCost(addCost(cost, plan && plan.extra), i);   // (2.0: dearer on harsh worlds, js/65)
+  return giftCost(starCost(addCost(cost, plan && plan.extra), i), type);   // (2.0: dearer on harsh worlds, js/65)
 }
 function missingFor(cost, C = activeCountry()) {
   for (const [r, n] of Object.entries(cost)) if (!C || C.res[r] < n) return r;

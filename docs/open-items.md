@@ -346,3 +346,7 @@ people at 90 minutes; the owner's own saves have 30,000 to 45,000), so nothing h
 Measured in desktop Chrome on saved games (steps over 50 ms in a minute: 34 to 8 and 36 to 15 on two of them); a real iPhone was not
 available. Left: `markNet` after a new road, `recomputeBuildings` in big wars, and searches in fleets of 1,500 or more haulers. A cargo between
 two far nations may be drawn going straight over land or sea.
+
+## 2.0 on branch `v2`: what is built and what is left (2026-12-24)
+Built and tested by themselves: geothermal, grow-light, seismograph, supply lines, warships, submarines, carriers, comets and asteroids, Space Telescope, docking stations, tugs, pulsars, the opened galaxy with the harsh worlds (floatships wait for the Lumen), light sails, Interferometer, Deep-Space Observatory, war between worlds.
+Left: the twelve visitors (js/68) with what they teach, chitin from the Kraal, the Observatory's signals, the Matrioshka Brain, nuclear weapons for the nations, pictures for landings and inventions (GPT's round 3, else the AI's), labs for the new parts, `techs.html` rebuilt, the update log and version 2.0, long test games on every difficulty, old saves, multiplayer. Then merge onto `main` when the owner agrees. Version 1.87.2 stays ready to roll back to.

@@ -88,6 +88,7 @@ function initUI() {
     else if (act === 'updates') { showUpdateLog(); return; }   // v105: the update log
     else if (act === 'events') { showEventLog(); return; }
     else if (act === 'council') { councilOpen('council'); return; }   // (1.82)
+    else if (act === 'visitors') { visitsOpen(); return; }   // 2.0 (js/68)
     else if (act === 'race') { councilOpen('race'); return; }
     else if (act === 'chron') { chronOpen(); return; }
     else if (act === 'controls') { showControls(); return; }   // (2026-12-17) the controls box

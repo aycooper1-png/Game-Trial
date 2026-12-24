@@ -128,7 +128,8 @@ function tick(dt, global = true) {
       // cobalt is hard rock: a miner's camp only scratches at it (a quarter speed); a mining rig cuts it properly (double)
       const hard = k === 'cobalt' ? (rig ? CFG.cobaltRig : CFG.cobaltCamp) : 1;
       const rate = k === 'wheat' ? n * WH.perTile * farm * C.staff * (B[b.type].fish ? 1 : worldFarm()) * (1 + ((C.fx && C.fx.wheat) || 0)) * (b.climK ?? 1) : n * CFG.prodPerTile[k] * hard * (rig ? CFG.power.rigMult * (C.sat ?? 1) : b.type === 'refinery' ? C.staff * (C.sat ?? 1) : C.staff);
-      const rk = rate * (k === 'gold' ? realmGoldK(C) : realmWorkK(C));   // (1.65) a golden age's gold; war weariness slows work
+      const rk = rate * (k === 'gold' ? realmGoldK(C) : realmWorkK(C)) * (k === 'wheat' ? giftHarvest() : giftMine());   // (2.0: what visitors taught, js/68)
+        // (1.65) a golden age's gold; war weariness slows work
       if (k === 'gold') { gold += rk; C.goldRate += rk; }
       const r = DEP_RES[k];
       b.buf[r] = (b.buf[r] || 0) + rk * dt; C.prod[r] += rk;
@@ -145,18 +146,18 @@ function tick(dt, global = true) {
     // power: solar first (free), then reactors (uranium), oil plants (oil), steam plants (wood).
     // While a reactor is short of coolant the water systems get first call on emergency power.
     const P = c.pw;
-    const beamed = P.receivers * B.receiver.gen * dysonPower() + (P.geo || 0) + (WORLD > 2 ? starHeat(c) : 0);   // free power: the Dyson swarm, and the heat below (2.0)
+    const beamed = P.receivers * B.receiver.gen * dysonPower() + (P.geo || 0) + (WORLD > 2 ? starHeat(c) : 0) + giftMW(c);   // free power: the Dyson swarm, and the heat below (2.0)
     // the computer cuts what everything else uses; the AI draws its share of the spare power; batteries soak up the rest
     const fx = c.fx || compFx(c), ai = aiOfDomain(c);
     const base = (Math.max(0, P.need - (c.stopMW || 0)) + (c.trainMW || 0) + (c.carMW || 0) + dockMW(c)) * (1 - fx.power) + P.compMW;
     c.aiMW = 0;
-    if (ai) c.aiMW = aiPowerDraw(c, aiState(ai).energy, P.solar * B.solar.gen + beamed, base, [
+    if (ai) c.aiMW = aiPowerDraw(c, aiState(ai).energy, P.solar * B.solar.gen * giftSun() + beamed, base, [
       [P.reactors * B.reactor.gen, P.reactors * F.reactor, c.res.uranium], [P.oilplants * B.oilplant.gen, P.oilplants * F.oilplant, c.res.oil],
       [P.burners * B.burner.gen, P.burners * CFG.power.burnerWood, c.res.wood]]);   // (1.86) only from plants that have fuel
     const batCap = (c.res.batteries || 0) * BATTERY.store, batRate = (c.res.batteries || 0) * BATTERY.rate;
     c.charge = Math.min(c.charge || 0, batCap);
     const charging = batCap - c.charge > 0.5 ? Math.min(batRate, (batCap - c.charge) / Math.max(dt, 1e-3)) : 0;
-    let need = base + c.aiMW + charging, made = Math.min(need, P.solar * B.solar.gen + beamed);
+    let need = base + c.aiMW + charging, made = Math.min(need, P.solar * B.solar.gen * giftSun() + beamed);
     const burnFrom = (count, gen, perMax, stock) => {
       const max = count * gen;
       let out = Math.min(Math.max(0, need - made), max), use = max ? out / gen * (perMax) : 0;
@@ -175,8 +176,8 @@ function tick(dt, global = true) {
     made = Math.min(made, need);
     allocateWaterPower(c, made, need, 1 - fx.power);
     const cooling = P.plants ? spendCoolant(c, rx, dt) : 0;
-    c.mw = { gen: made, max: P.solar * B.solar.gen + beamed + rx.max + op.max + bn.max, need, burn: bn.use };
-    c.housing = c.capBase + P.capPow * c.sat;
+    c.mw = { gen: made, max: P.solar * B.solar.gen * giftSun() + beamed + rx.max + op.max + bn.max, need, burn: bn.use };
+    c.housing = c.capBase + P.capPow * c.sat + giftHomes(c);
     c.store = {};                                  // how much of each resource this domain can hold
     for (const r in CFG.storage) c.store[r] = (CFG.storage[r].base + CFG.storage[r].perCap * c.housing) * (r === 'wheat' && game.research.done.has('refrigeration') ? 1.5 : 1) + ((c.pw.store && c.pw.store[r]) || 0);   // granaries hold wheat for the winter; v104: every storage building its goods
     // fuel: oil burned by trucks, planes, ships, motorized troops and oil plants; wood by early steamships
@@ -248,6 +249,7 @@ function tick(dt, global = true) {
   stepTerraform(dt);
   stepPlanetTerraform(dt);
   if (!WORLD) starStep(dt);                        // 2.0: planets that sleep, flares, nations among the stars (js/65)
+  if (!WORLD) visitsStep(dt);                      // 2.0: the twelve visitors (js/68)
   if (!WORLD) orbStep(dt);                         // 2.0: war between worlds (js/67)
   if (!WORLD) visStep(dt);                         // 2.0: comets, asteroids, tugs (js/64)
   skyStep(dt);                                     // 2.0: fighters and carriers (js/63)
@@ -510,6 +512,7 @@ function worldSave() {
         return { short: c.short, full: c.full, tier: c.tier, alive: c.alive, mergedInto: c.mergedInto, hex: c.hex, sign: c.sign, people: c.people + back[c.id].people, res, chip: c.chip || null, wg: c.wg ? 1 : undefined, sale: c.sale && boxSum(c.sale) >= 0.5 ? c.sale : undefined, rm: c.realm || undefined };   // (rm: 1.65, the people's mood)
       }),
       far: WORLD ? undefined : farSave(),          // 2.0 (js/65)
+      visits: WORLD ? undefined : visitSave(),     // 2.0 (js/68)
       orb: WORLD ? undefined : orbSave(),          // 2.0 (js/67)
       vis: WORLD ? undefined : visSave(),          // 2.0 (js/64)
       navy: WORLD ? undefined : navSave(),         // 2.0 (js/62)
@@ -603,6 +606,7 @@ function loadGame(sv) {
   const RS = sv.research || {};
   if (home) game.more = sv.more || {};           // (1.81) the university goal, and what later parts keep
   if (home) farLoad(sv.far);                       // 2.0: the worlds of other stars join the list first (js/65)
+  if (home) visitLoad(sv.visits);                  // 2.0 (js/68)
   if (home) orbLoad(sv.orb);                       // 2.0 (js/67)
   if (home) visLoad(sv.vis);                       // 2.0: the sky's visitors (js/64)
   if (home) navLoad(sv.navy);                      // 2.0: the fleets (js/62)

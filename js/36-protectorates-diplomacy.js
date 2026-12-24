@@ -53,6 +53,7 @@ function signTreatyMore(n, kind, opt) {
 // two nations that may not trade: an embargo you arranged, or a protectorate's terms
 function tradeBanned(a, b) {
   const em = (x, y) => game.treaties.some(t => t.kind === 'embargo' && t.n === x && t.foe === y && t.until > game.time);
+  if ((a === 'P' || b === 'P') && game.visits && game.visits.noTrade > game.time) return true;   // 2.0: the Arbiters' judgement (js/68)
   if (em(a, b) || em(b, a) || councilShuns(a, b)) return true;   // (1.82: or the World Council's embargo)
   const pa = protOf(a), pb = protOf(b);
   return !!((pa && (pa.lim.trade || []).includes(b)) || (pb && (pb.lim.trade || []).includes(a)));

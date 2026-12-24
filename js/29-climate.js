@@ -388,7 +388,7 @@ const DIS_ICON = { volcano: '🌋', quake: '🌐', tsunami: '🌊', flood: '🌊
 const NO_DMG = new Set(['settlement', 'port', 'station', 'airport', 'pad', 'lpad', 'fort', 'base', 'computer', 'university', 'rocketfab']);
 const quakeName = w => (w === 1 ? 'Moonquake' : w === 2 ? 'Marsquake' : 'Earthquake');
 const disOn = () => worldOptions.disasters!=='off' && MODE().war !== false && game.gmode !== 'peaceful';   // owner: no disasters on Peaceful
-const shielded = () => game.research.done.has('shielding');
+const shielded = () => game.research.done.has('shielding') || gift('flarechannel');
 const solarDown = () => !!(CL.solar && game.time < CL.solar.until && !shielded());
 // a building hit: damaged (it stops until your haulers bring a tenth of its price in stone and wood and the builders
 // mend it), a settlement hurt (it holds fewer people until it mends, and some of its people are lost)

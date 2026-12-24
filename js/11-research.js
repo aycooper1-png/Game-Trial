@@ -225,7 +225,7 @@ function researchTick(dt, gold) {
 // research points a second from your people now (people in space are all scientists; research pacts, the university,
 // printing and a comet in the sky help); gold comes on top (goldBoost)
 function researchPace(uni) {
-  return (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? uniBonus() : 1) * (game.research.done.has('printing') ? CFG.research.printing : 1) * climResearchK();
+  return (researchPeople() + stationPeople() * CFG.station.research) * CFG.research.perPerson * pactBoost() * (uni ? uniBonus() : 1) * (game.research.done.has('printing') ? CFG.research.printing : 1) * climResearchK() * giftResearch();
 }
 function completeTech(id, quiet = false) {
   const RS = game.research, t = TECH[id], era0 = realmEra();

@@ -25,13 +25,13 @@ const workTier = v => {
 // what each kind of vehicle can do now: its tier, made better by everything you know (free and automatic)
 let vehKey = '', vehCache = new Map();
 function scaledTier(kind, t) {
-  const R = game.research.done, key = R.size + ':' + WORLD;
+  const R = game.research.done, key = R.size + ':' + WORLD + ':' + giftHaul();
   if (key !== vehKey) { vehKey = key; vehCache = new Map(); }
   const ck = kind + t;
   if (vehCache.has(ck)) return vehCache.get(ck);
   const T = FLEET[kind].tiers[t];
   if (!T) return T;
-  let sp = 1, cg = 1;
+  let sp = kind === 'car' ? giftHaul() : 1, cg = 1;
   for (const id of R) { const f = CFG.techFx[id] && CFG.techFx[id].veh && CFG.techFx[id].veh[kind]; if (f) { sp *= f.speed || 1; cg *= f.cargo || 1; } }
   const out = sp === 1 && cg === 1 ? T : { ...T, speed: T.speed * sp, cargo: Math.round(T.cargo * cg) };
   vehCache.set(ck, out);
@@ -1296,7 +1296,8 @@ function waterBetween(a, b) {
 // the sea crossing for an attack: from your port nearest the target to the shore by their land.
 // { port, pts, spd } or null (no port, or no way by sea)
 function seaCrossing(beach) {
-  if (!game.research.done.has('sailing')) return null;
+  const suit = gift('watersuit');                  // 2.0: they walk along the sea floor, from any shore of yours (js/68)
+  if (!game.research.done.has('sailing') && !suit) return null;
   const bx = beach % W, by = (beach / W) | 0;
   let land = -1, ld = Infinity;                     // a coast tile of theirs (or free) near the target to land on
   for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) {
@@ -1304,11 +1305,12 @@ function seaCrossing(beach) {
     if (d < ld && inb(x, y) && !owner[idx(x, y)] && isLand(idx(x, y)) && isCoastal(idx(x, y))) { ld = d; land = idx(x, y); }
   }
   if (land < 0) return null;
-  const ports = game.hubs.sea.filter(t => owner[t]).sort((p, q) => tileDist(p, bx, by) - tileDist(q, bx, by));
+  let ports = game.hubs.sea.filter(t => owner[t]).sort((p, q) => tileDist(p, bx, by) - tileDist(q, bx, by));
+  if (suit) { ports = []; let bd = Infinity; for (let i = 0; i < N; i++) if (owner[i] && isCoastal(i)) { const d = tileDist(i, bx, by); if (d < bd) { bd = d; ports.unshift(i); } } }
   for (const P of ports.slice(0, 3)) {
     const r = seaPath(P, [land]);
     if (!r) continue;
-    const sp = rideSpeed('sea'), pts = [], spd = [];
+    const sp = suit ? Math.max(unitStats().speed, 4) : rideSpeed('sea'), pts = [], spd = [];
     for (let k = 0; k < r.path.length; k += 2) { pts.push(tileCenter(r.path[k])); spd.push(sp); }
     pts.push(tileCenter(land)); spd.push(unitStats().speed);
     return { port: P, pts, spd, land };
@@ -1386,8 +1388,8 @@ function stepAttack(at, dt) {
   if (foeN >= 0.5) {
     const k = M.kill * dt * eng, home = at.defend ? 1.15 : 1;  // defenders fight on home ground
     const edge = rangeEdge(us.range, them.range), kite = at.kite ? FALLBACK : null;   // longer guns hit first; falling back, they keep their distance
-    const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1) * realmAtkK() * supplyK(at) * navCover(at) * skyTroops(at.lx, at.ly, 0) * starVets());   // (1.65: a triumph's glow)
-    const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)) * supplyK(raid) * supplyHurt(at) * skyTroops(at.lx, at.ly, n.id + 1));   // attacking in snow costs more; 2.0: cut-off troops hit less, supplied ones lose fewer
+    const ourKill = Math.min(foeN, k * us.atk * home / them.hp * (1 + edge) * (kite ? kite.kill : 1) * realmAtkK() * supplyK(at) * navCover(at) * skyTroops(at.lx, at.ly, 0) * starVets() * giftAtk());   // (1.65: a triumph's glow)
+    const theirKill = Math.min(at.units, k * them.atk * them.def / us.hp * (1 - edge) * (kite ? kite.hurt : 1) * (at.defend ? 1 : winterK(at.lx, at.ly)) * supplyK(raid) * supplyHurt(at) * giftHurt(at) * skyTroops(at.lx, at.ly, n.id + 1));   // attacking in snow costs more; 2.0: cut-off troops hit less, supplied ones lose fewer
     if (raid) { raid.budget -= ourKill; raid.killed = (raid.killed || 0) + ourKill; } else { n.units -= ourKill; if (at.pool != null) at.pool = Math.max(0, at.pool - ourKill); }
     n.lost = (n.lost || 0) + ourKill;
     at.units -= theirKill; at.killed = (at.killed || 0) + ourKill; at.lost = (at.lost || 0) + theirKill;

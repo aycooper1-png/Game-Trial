@@ -54,6 +54,7 @@ const SORT_MAP = {
   poison: { w: 0.2, m: 0.14, d: [[190, 172, 92], [146, 128, 66]], t: [[128, 114, 74], [206, 196, 140]], s: [[132, 140, 60], [84, 96, 44]], x: { silicon: 1.5 }, f: 0.5 }, heavy: { w: 0.22, m: 0.24, d: [[176, 140, 110], [134, 102, 82]], t: [[104, 88, 82], [172, 156, 148]], s: null, x: { iron: 2.2, gold: 1.6 }, f: 0.7 },
   volcanic: { w: 0.1, m: 0.18, d: [[226, 200, 92], [196, 158, 66]], t: [[150, 112, 66], [238, 226, 170]], s: [[255, 140, 40], [200, 60, 20]], x: { cobalt: 2.5, uranium: 2.5, gold: 1.5 }, f: 0.3, lava: 1 }, radiation: { w: 0, m: 0.14, d: [[150, 146, 150], [108, 104, 112]], t: [[128, 124, 134], [206, 204, 214]], s: null, x: { uranium: 2.5, cobalt: 1.8 }, f: 0.3 },
   ocean: { w: 0.03, m: 0.012, d: [[52, 124, 186], [34, 92, 158]], t: [[116, 168, 96], [214, 206, 160]], s: [[24, 70, 130], [14, 46, 98]], x: { oil: 2 }, f: 1.1, deck: 1 }, deep: { w: 0.05, m: 0.12, d: [[24, 60, 84], [14, 38, 60]], t: [[34, 62, 78], [86, 128, 142]], s: [[8, 18, 34], [4, 10, 22]], x: { iron: 1.6, cobalt: 2, gold: 2 }, f: 0.5, deep: 1 },
+  giant: { w: 0.03, m: 0.02, d: [[226, 196, 150], [188, 146, 108]], t: [[240, 226, 200], [255, 250, 238]], s: [[150, 92, 60], [104, 58, 44]], x: { oil: 5, iron: 0.4, stone: 0.4 }, f: 0.8, deck: 1 }, venus: { w: 0.03, m: 0.02, d: [[238, 214, 146], [214, 178, 104]], t: [[250, 236, 190], [255, 250, 226]], s: [[196, 140, 60], [150, 96, 40]], x: { silicon: 2, iron: 0.6 }, f: 0.9, deck: 1 },
   twilight: { w: 0.12, m: 0.13, d: [[176, 146, 104], [132, 112, 84]], t: [[120, 106, 96], [208, 196, 184]], s: null, x: { cobalt: 2, uranium: 2 }, f: 0.9, strip: 1 }, living: { w: 0.45, m: 0.12, g: 1, d: [[204, 178, 120], [172, 146, 96]], t: null, s: null, x: {}, f: 1, life: 1 },
   seas: { w: 0.5, m: 0.14, d: [[190, 160, 116], [150, 122, 90]], t: [[134, 116, 100], [214, 204, 190]], s: null, x: {}, f: 0.7 }, barren: { w: 0, m: 0.12, d: [[158, 152, 146], [116, 110, 106]], t: [[136, 130, 126], [220, 216, 210]], s: null, x: { iron: 3 }, f: 0.45 },
   desert: { w: 0.03, m: 0.13, d: [[222, 180, 112], [190, 142, 84]], t: [[150, 112, 76], [220, 190, 146]], s: null, x: { silicon: 2, oil: 2 }, f: 0.6 }, colddes: { w: 0.05, m: 0.16, d: [[196, 118, 78], [156, 88, 58]], t: [[134, 80, 58], [214, 160, 120]], s: null, x: {}, f: 0.6 }, tundra: { w: 0.22, m: 0.14, g: 0.25, d: [[176, 180, 168], [140, 148, 142]], t: [[130, 134, 138], [230, 234, 238]], s: null, x: {}, f: 0.6 },
@@ -66,7 +67,7 @@ const starName = b => (far().names[[b.star.id, b.parent ? b.parent.i : b.i, b.pa
 function starJoin(d) {
   const b = starBody(d), h = harshOf(b), M = SORT_MAP[h.sort]; if (!M) return null;
   const id = WORLDS.length, key = 'star' + id, R = b.R || 1, size = Math.min(1, Math.max(STAR.minTiles / (2 * DISK_R0), 0.5 * Math.pow(R, 0.75) * (h.heavy ? 1.2 : 1)));
-  const deps = ['stone', 'iron', 'gold', 'uranium', 'silicon', 'cobalt'].concat(['desert', 'colddes', 'carbon', 'titan', 'living', 'seas', 'ocean', 'deep'].includes(h.sort) ? ['oil'] : []);
+  const deps = ['stone', 'iron', 'gold', 'uranium', 'silicon', 'cobalt'].concat(['desert', 'colddes', 'carbon', 'titan', 'living', 'seas', 'ocean', 'deep', 'giant'].includes(h.sort) ? ['oil'] : []);
   const P = { id, key, name: starName(b), short: starName(b), star: { st: d.st, b: d.b, m: d.m }, trip: Math.round(starTime(b.star.dist)), shrink: Math.round(size * 1000) / 1000, cap: h.sort === 'living' ? 1 : 0.28, farm: M.f, dome: 50, deps, air: h.breath || undefined, h, map: M,
     gen: { waterFraction: Math.max(M.w, 0.0001), desertShare: M.g ? 1 - 0.75 * M.g : 1, mountainShare: M.m, continentScale: 130 + 70 * hash2(d.st, d.b, 4), poles: { start: h.sort === 'ice' || h.sort === 'lava' || h.sort === 'deep' || h.sort === 'ocean' ? 0.97 : 0.86, wobble: 0.04, strait: 0 } }, craters: b.p < 0.05 ? 160 : b.p < 0.4 ? 40 : 0,
     blurb: `${SORT_NAME[h.sort]}. ${SORT_GOOD[h.sort]}` };
@@ -128,8 +129,8 @@ const starSettled = w => { const d = WORLDS[w] && (w === WORLD ? game : asleep[w
 // why you can't settle this world of the galaxy now, or null
 function starNo(b) {
   const h = harshOf(b), R = game.research.done, own = far().claims[b.star.id];
-  if (h.lock === 'floatship' && !R.has('floatship')) return 'Nobody on Earth knows how to live in the clouds. Perhaps somebody out there does.';
-  if (h.lock && !R.has(h.lock)) return `Needs ${HARSH[h.lock].name}: ${HARSH[h.lock].what}.`;
+  if (h.lock === 'floatship' && !gift('floatships')) return 'Nobody on Earth knows how to live in the clouds. Perhaps somebody out there does.';
+  if (h.lock && h.lock !== 'floatship' && !R.has(h.lock)) return `Needs ${HARSH[h.lock].name}: ${HARSH[h.lock].what}.`;
   if (own != null && game.nations[own] && game.nations[own].alive) return `${game.nations[own].full} holds this star.`;
   if (!R.has('domes')) return 'Needs Bubble Habitats.';
   if (!starShips()) return 'Needs a starship: build the Alcubierre drive (The Casimir Effect).';

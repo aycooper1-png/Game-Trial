@@ -105,7 +105,7 @@ function showModal(html, buttons) {
   wrap.innerHTML = '';
   for (const b of buttons) {
     const el = document.createElement('button');
-    el.textContent = b.label; if (b.cls) el.className = b.cls; el.disabled = !!b.off;
+    el.textContent = b.label; if (b.html) { el.innerHTML = b.html; el.classList.add('vs-act'); } if (b.cls) el.className = b.cls; el.disabled = !!b.off;
     el.addEventListener('click', () => { closeModal(); b.act(); });
     wrap.appendChild(el);
   }
