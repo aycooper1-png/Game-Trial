@@ -1,4 +1,4 @@
-// v89: raider camps (spawn, strike, beaten off by a garrison, attack, pay off, saved, scatter with Gunpowder), the early
+// v89: raider camps (spawn, strike, beaten off by a garrison, attack, pay off, saved, still there after Gunpowder), the early
 // events (merchant, ruins, royal wedding) and ten nations on a new map. node r54raid.mjs
 import { chromium, CHROME } from './pw.mjs';
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox', '--use-gl=swiftshader'] });
@@ -26,8 +26,8 @@ const r = await page.evaluate(() => {
   const g2 = window.__game.game;
   ok('camps survive a save', g2.raiders.length === 1 && g2.raiders[0].lead.n === c.lead.n);
   ok('attacking and paying are multiplayer orders', E("MP_ORDERS.includes('attackRaiders') && MP_ORDERS.includes('bribeRaiders')"));
-  G.completeTech('gunpowder', true); g2.raiders[0].rank = 0; g2.raiders[0].next = 0; E('raidStep(1)');
-  ok('with Gunpowder the bands scatter', !g2.raiders.length, g2.raiders.length);
+G.completeTech('gunpowder', true); E('raidStep(1)');
+  ok('they outlast Gunpowder (1.87.2)', g2.raiders.length === 1, g2.raiders.length);
   // the events run, and their buttons do what they say
   document.getElementById('notes').innerHTML = '';
   const C2 = window.__game.activeCountry(); C2.res.gold = 300; C2.res.wood = 10; C2.res.stone = 400; C2.res.wheat = 300;

@@ -59,7 +59,7 @@ cd <repo folder>/tests && node r13.mjs                # run any test
   - Diplomacy, war, walls: `r5dip`, `r5wall`, `r5a`, `r6a`.
   - **The C.A.I.S. (1.86): `r86cais`** (20 checks, `node tests/r86cais.mjs 5,8` runs some): power, allowance, permissions, mines, trade, haulers, roads, warnings, strategies, peace, surrender, the lock, pausing, the sulk, old saves.
     (`r6c` and `r37trade` stop at the start since the creative button and trade screen moved; `r13b` ends early. The same before 1.86.)
-  - **Raiders (1.87): `r87raiders`** (17 checks, `node tests/r87raiders.mjs 2,5` runs some): raids, the chase, garrisons, walls, attacks, defeat, revenge, growth, paying, hiring, soldiers, settlers, the duel, saves, orders, borders. `r54raid` keeps the basics and the early events.
+  - **Raiders (1.87): `r87raiders`** (18 checks, `node tests/r87raiders.mjs 2,5` runs some): raids, the chase, garrisons, walls, attacks, defeat, revenge, growth, paying, hiring, soldiers, settlers, the duel, saves, orders, borders. `r54raid` keeps the basics and the early events.
   - In-game AI and computers: `r6b`, `r6c` (r6c builds 27 buildings with 3 porters: slow on purpose since real loads).
   - Space: `r5pad`, `shut4`, `late4`, `ipbm4`.
   - Multiplayer over a real connection: `r17mp` (`node r17mp.mjs coop` and `rivals`): Host a game → the code → Join a
@@ -257,7 +257,7 @@ cd <repo folder>/tests && node r13.mjs                # run any test
     `r53help` (red ! marks without changing the top bar's height, the ★ suggested pick,
     learning by doing and its head starts surviving a save), `r54raid` (ten nations; a raider camp pitches outside the
     border, is paid off; camps saved (the raids themselves: `r87raiders`, 1.87);
-    Gunpowder scatters them; the merchant, ruins and royal wedding events and their buttons). `r49hud` updated (it runs 3 s of
+    they outlast Gunpowder (1.87.2); the merchant, ruins and royal wedding events and their buttons). `r49hud` updated (it runs 3 s of
     the game before the university check, and checks the new 8 + 4 s fade). **Speed tools:** `perf_prof.mjs`,
     `perf_parts.mjs` and `perf_bench.mjs` now wait for loading with `polling: 500` (they hung with the frame loop off).
     Ad hoc measurements this round (not kept as tests): a two-hour forward run of `owner-dec06.txt`, 600 extra porters and

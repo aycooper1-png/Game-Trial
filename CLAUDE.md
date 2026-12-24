@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **1.87.1** (build v160)
+Current version: **1.87.2** (build v161)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -446,7 +446,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
 **The early ages** (decisions: "Raiders reworked", 1.87; "Freezes, notices, the first hours…", v89)
 - **Raiders (1.87, owner):** raids ride over the map, go round or through walls, can be cut off or caught on the way home; the loot stays in their camp and comes back when it falls;
   your attacks march too. **Warlords** have a name, face, personality and memory; bands grow tent → war camp → stronghold. Pay, hire (against a nation), or take them in as soldiers or settlers.
-  Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; new camps stop at Gunpowder but a stronghold stays until destroyed; never on Peaceful.
+  Annoying at first, a real threat if ignored, **never able to take a territory**; they raid nations too; they get **rarer with every age but never quite stop** (1.87.2, owner), and a stronghold stays until destroyed; never on Peaceful.
   **Next, one age at a time:** raiders through the ages (pirates, outlaws, smugglers and hackers, space pirates): approved, not built.
 - New events: merchant, ruins, royal wedding;
   10 nations on new maps. Royal goals: undecided (brainstorm); wonders "not yet"; the chronicle and recent news are on the

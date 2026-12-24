@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 218 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 219 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 425 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -63,7 +63,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 57 | `js/56-council.js` | 399 | Ways to win (conquest, science, diplomacy), the race with the rivals, the World Council, joint studies, and who won a multiplayer round (1.82). |
 | 58 | `js/57-chronicle.js` | 161 | The realm's chronicle: a book that writes itself as you play, a chapter for each age, with an epilogue (1.82). |
 | 59 | `js/58-cais-command.js` | 347 | The C.A.I.S. beyond the economy (1.86): early warning, war command and its strategies, seeking peace, diplomacy, and its sulks. |
-| 60 | `js/59-raiders.js` | 849 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
+| 60 | `js/59-raiders.js` | 855 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
 | 61 | `game.js` | 204 | Starting the game: a copy someone sent, Send my game, the version check, init, the frame loop, the exports for tests. Loaded last. |
 
 ## 1. `fflate.min.js`
@@ -809,7 +809,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 176 · `SEEN_KEY` 177 · `updateIdx` 179 · `isTweak` 185 · `showUpdateLog` 198 · `updateNotice` 205
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 177 · `SEEN_KEY` 178 · `updateIdx` 180 · `isTweak` 186 · `showUpdateLog` 199 · `updateNotice` 206
 
 ## 45. `js/44-relay.js`
 
@@ -1025,20 +1025,20 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 **Sections**
 
-- line 69: the way over land
-- line 103: once a second: camps come, grow, ride out and go
-- line 171: what a warlord does next
-- line 205: riding out
-- line 253: every tick: parties ride, loot, fight and carry it home
-- line 381: your soldiers against them
-- line 494: talking to them
-- line 545: the orders (multiplayer orders too)
-- line 624: how they look
-- line 674: how they look on the map (refined in 1.87.1: each picture is drawn once and kept)
+- line 73: the way over land
+- line 107: once a second: camps come, grow, ride out and go
+- line 177: what a warlord does next
+- line 211: riding out
+- line 259: every tick: parties ride, loot, fight and carry it home
+- line 387: your soldiers against them
+- line 500: talking to them
+- line 551: the orders (multiplayer orders too)
+- line 630: how they look
+- line 680: how they look on the map (refined in 1.87.1: each picture is drawn once and kept)
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/59-raiders.js`: `RAID` 12 · `RANKS` 35 · `WARLORD` 38 · `WL_KEYS` 44 · `WL_M` 45 · `WL_F` 45 · `WL_BY` 46 · `raidGoods` 48 · `raidX` 49 · `raidMen` 51 · `raidMax` 52 · `raidOn` 53 · `raidLives` 54 · `raidOf` 55 · `raidT` 56 · `raidShe` 57 · `raidId` 58 · `raidOut` 59 · `raidLeader` 60 · `rpick` 65 · `raidFix` 67 · `raidWay` 73 · `raidStep` 104 · `raidSpot` 143 · `raidSpawn` 156 · `raidLook` 169 · `raidMove` 172 · `raidDemand` 192 · `raidChallenge` 198 · `raidGoal` 206 · `raidParty` 208 · `raidStrike` 213 · `raidReach` 239 · `raidOnNation` 245 · `raidGlide` 254 · `raidBatter` 266 · `ridersTick` 275 · `raidPace` 292 · `raidSally` 294 · `raidThere` 301 · `raidGrow` 316 · `raidTurn` 326 · `raidLoot` 332 · `raidDrop` 348 · `raidNationHit` 356 · `raidShare` 374 · `raidForce` 383 · `raidSend` 394 · `raidMarch` 407 · `raidHomeward` 426 · `raidFights` 436 · `raidFall` 478 · `raidBribe` 495 · `raidHire` 496 · `raidStr` 497 · `raidNeed` 499 · `raidBusy` 500 · `raidCard` 502 · `raidStrMax` 513 · `k` 513 · `roundRes` 514 · `raidTalk` 515 · `raidHireList` 529 · `raidJoinCost` 534 · `raidSettleCost` 534 · `raidRoom` 535 · `raidBow` 537 · `attackRaiders` 546 · `huntRiders` 554 · `duelRaiders` 561 · `bribeRaiders` 567 · `hireRaiders` 575 · `recruitRaiders` 583 · `settleRaiders` 584 · `raidTakeIn` 585 · `raidWelcome` 601 · `raidTap` 611 · `raidRiderCard` 617 · `RAIDER_PICS` 625 · `raiderPic` 626 · `WL_COL` 634 · `raiderFace` 635 · `raidTone` 676 · `f` 676 · `raidEdge` 678 · `RIDER_SPR` 687 · `RIDER_COAT` 687 · `RIDER_STAND` 688 · `RIDER_STEP` 689 · `riderSpr` 694 · `CAMP_SPR` 738 · `CAMP_U` 738 · `campSpr` 739 · `raidFlame` 796 · `drawRaiders` 801
+`js/59-raiders.js`: `RAID` 13 · `RANKS` 38 · `WARLORD` 41 · `WL_KEYS` 47 · `WL_M` 48 · `WL_F` 48 · `WL_BY` 49 · `raidGoods` 51 · `raidX` 52 · `raidMen` 54 · `raidMax` 55 · `raidOn` 56 · `raidAge` 57 · `raidWait` 58 · `raidOf` 59 · `raidT` 60 · `raidShe` 61 · `raidId` 62 · `raidOut` 63 · `raidLeader` 64 · `rpick` 69 · `raidFix` 71 · `raidWay` 77 · `raidStep` 108 · `raidSpot` 149 · `raidSpawn` 162 · `raidLook` 175 · `raidMove` 178 · `raidDemand` 198 · `raidChallenge` 204 · `raidGoal` 212 · `raidParty` 214 · `raidStrike` 219 · `raidReach` 245 · `raidOnNation` 251 · `raidGlide` 260 · `raidBatter` 272 · `ridersTick` 281 · `raidPace` 298 · `raidSally` 300 · `raidThere` 307 · `raidGrow` 322 · `raidTurn` 332 · `raidLoot` 338 · `raidDrop` 354 · `raidNationHit` 362 · `raidShare` 380 · `raidForce` 389 · `raidSend` 400 · `raidMarch` 413 · `raidHomeward` 432 · `raidFights` 442 · `raidFall` 484 · `raidBribe` 501 · `raidHire` 502 · `raidStr` 503 · `raidNeed` 505 · `raidBusy` 506 · `raidCard` 508 · `raidStrMax` 519 · `k` 519 · `roundRes` 520 · `raidTalk` 521 · `raidHireList` 535 · `raidJoinCost` 540 · `raidSettleCost` 540 · `raidRoom` 541 · `raidBow` 543 · `attackRaiders` 552 · `huntRiders` 560 · `duelRaiders` 567 · `bribeRaiders` 573 · `hireRaiders` 581 · `recruitRaiders` 589 · `settleRaiders` 590 · `raidTakeIn` 591 · `raidWelcome` 607 · `raidTap` 617 · `raidRiderCard` 623 · `RAIDER_PICS` 631 · `raiderPic` 632 · `WL_COL` 640 · `raiderFace` 641 · `raidTone` 682 · `f` 682 · `raidEdge` 684 · `RIDER_SPR` 693 · `RIDER_COAT` 693 · `RIDER_STAND` 694 · `RIDER_STEP` 695 · `riderSpr` 700 · `CAMP_SPR` 744 · `CAMP_U` 744 · `campSpr` 745 · `raidFlame` 802 · `drawRaiders` 807
 
 ## 61. `game.js`
 

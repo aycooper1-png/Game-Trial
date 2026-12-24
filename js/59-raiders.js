@@ -4,7 +4,8 @@
 // =====
 // Owner, 2026-12-23: drafts A (raids you can see) and B (warlords with a name), and from C hiring them for a raid, taking
 // them in as soldiers or settlers, and paying them to leave you alone. A threat if ignored, never able to take a
-// territory; they raid other nations too; new camps stop at Gunpowder but a stronghold stays until destroyed; never on
+// territory; they raid other nations too; they grow rarer with every age but never quite
+// stop (owner, 1.87.2; until then new camps stopped at Gunpowder); a stronghold stays until destroyed; never on
 // Peaceful. All numbers are the AI's (the assistant's).
 //
 // game.raiders: the camps { id, x, y, men, next, lead, rank, wins, hoard, truce, grudge }
@@ -12,7 +13,9 @@
 const RAID = {
   first: 480,          // the first camp, once the game has run 8 minutes
   every: [300, 540],   // then one every 5 to 9 minutes, while there are fewer than `max`
-  max: 3,
+  max: [3, 3, 2, 2, 1],                               // at most this many camps, by age (the last number for all later ages)
+  rare: [1, 1.15, 1.5, 2.4, 3.6, 5, 7, 9, 12, 15],    // new camps, and beaten warlords, take this many times longer, by age
+  lazy: [1, 1, 1.3, 1.7, 2.4, 3, 3.6, 4.3, 5, 6],     // and each camp waits this many times longer between raids
   dist: [12, 34],      // tiles out from your border
   strike: [190, 300],  // each camp rides out every 3 to 5 minutes
   reach: 55,           // ...to a building of yours within this many tiles
@@ -50,8 +53,9 @@ const raidX = () => { const X = game.raidX || (game.raidX = {}); if (!X.riders) 
 // (a camp's men, as they pitch it)
 const raidMen = () => 6 + 4 * realmEra() + Math.floor(Math.random() * 7);
 const raidMax = c => RAID.cap[c.rank] + realmEra() * [5, 8, 12][c.rank];
-const raidOn = () => !!MODE().war && !game.research.done.has('gunpowder');
-const raidLives = c => raidOn() || (c.rank >= 2 && !!MODE().war);
+const raidOn = () => !!MODE().war;
+const raidAge = A => A[Math.min(realmEra(), A.length - 1)];   // a number that goes by the realm's age
+const raidWait = () => (RAID.every[0] + Math.random() * (RAID.every[1] - RAID.every[0])) * raidAge(RAID.rare);
 const raidOf = id => (game.raiders || []).find(q => q.id === id && !q.gone);
 const raidT = c => WARLORD[c.lead.t] || WARLORD.greedy;
 const raidShe = c => (c.lead.f ? 'she' : 'he');
@@ -119,25 +123,27 @@ function raidStep(dt) {
     c.moved = (c.moved || 0) + 1;
     if (mine && c.moved < 2) notify(`🏕 ${c.lead.n} pulls back`, `Your border reached the camp, so the band has moved further out, and is angry about it. Expect a visit.`, null, null, () => raidLook(c), true);
   }
-  if (!raidOn()) {                                 // Gunpowder (or Peaceful): the bands melt away, one by one; strongholds stay
-    const c = game.raiders.find(q => !q.gone && !raidLives(q) && !raidOut(q).length);
-    if (c && t > (c.next || 0)) { c.gone = true; notify('🏕 The raiders scatter', `With firearms in the land, ${c.lead.n}'s band breaks up and goes home.`); }
-    X.foes = [];
+  // more camps than this age has (or Peaceful): the smallest breaks up, one at a time; a stronghold stays
+  if (!raidOn()) X.foes = [];
+  if (!LAB && game.raiders.length > (raidOn() ? raidAge(RAID.max) : 0)) {
+    const c = game.raiders.filter(q => !q.gone && !q.war && (q.rank < 2 || !raidOn()) && t > (q.next || 0) && !raidOut(q).length).sort((p, q) => p.men - q.men)[0];
+    if (c) { c.gone = true; notify('🏕 A band breaks up', `Raiding is harder work every year. ${c.lead.n}'s people have gone home.`); }
   }
   game.raiders = game.raiders.filter(c => !c.gone);
   if (LAB && !LAB.raid) return;                    // (the test lab: only from ⚡, v96)
   if (raidOn()) {
     if (!game.raidNext) game.raidNext = Math.max(t + 60, RAID.first);
+    if (game.raidNext < t - 60) game.raidNext = t + raidWait() * Math.random();   // (a game from before 1.87.2)
     if (t >= game.raidNext) {
       // word gets round that you pay: they come sooner (it fades)
-      game.raidNext = t + (RAID.every[0] + Math.random() * (RAID.every[1] - RAID.every[0])) / (1 + Math.min(0.6, X.paid * 0.12));
+      game.raidNext = t + raidWait() / (1 + Math.min(0.6, X.paid * 0.12));
       X.paid = Math.max(0, X.paid - 0.25);
-      if (game.raiders.length < RAID.max) raidSpawn();
+      if (game.raiders.length < raidAge(RAID.max)) raidSpawn();
     }
-    const f = X.foes.find(q => t >= q.at);
+    const f = game.raiders.length < raidAge(RAID.max) && X.foes.find(q => t >= q.at);
     if (f) { X.foes = X.foes.filter(q => q !== f); if (!raidSpawn(f)) { f.at = t + 60; X.foes.push(f); } }
   }
-  for (const c of game.raiders) if (raidLives(c) && t >= c.next && !raidOut(c).length) { c.next = t + RAID.strike[0] + Math.random() * (RAID.strike[1] - RAID.strike[0]); raidMove(c); }
+  for (const c of game.raiders) if (raidOn() && t >= c.next && !raidOut(c).length) { c.next = t + (RAID.strike[0] + Math.random() * (RAID.strike[1] - RAID.strike[0])) * raidAge(RAID.lazy); raidMove(c); }
 }
 // a new camp: empty land (nobody's), RAID.dist tiles out from one of your border tiles. f: a warlord who is back
 function raidSpot(dist = RAID.dist) {
@@ -319,7 +325,7 @@ function raidGrow(c) {
   const rank = c.wins >= RAID.wins[1] ? 2 : c.wins >= RAID.wins[0] ? 1 : 0;
   if (rank <= c.rank) return;
   c.rank = rank;
-  notify(rank === 2 ? `🏰 ${c.lead.n} has built a stronghold` : `⛺ ${c.lead.n}'s band is growing`, rank === 2 ? `Walls, towers and ${c.men} raiders. They can strike your towns now, and neither your border nor firearms will drive them away: it must be stormed.` : `Every raid that works brings new riders: ${c.men} now, behind a fence of stakes. Your border no longer frightens them. Stop them before they build walls.`, null, null, () => raidLook(c), true, 'warn');
+  notify(rank === 2 ? `🏰 ${c.lead.n} has built a stronghold` : `⛺ ${c.lead.n}'s band is growing`, rank === 2 ? `Walls, towers and ${c.men} raiders. They can strike your towns now, and your border will not drive them away: it must be stormed.` : `Every raid that works brings new riders: ${c.men} now, behind a fence of stakes. Your border no longer frightens them. Stop them before they build walls.`, null, null, () => raidLook(c), true, 'warn');
   if (rank === 2) chronAdd(`${c.lead.n} stopped living in a tent. The stronghold in the hills had walls, and at night we could see its fires.`, { x: c.x, y: c.y, key: 'rs' + c.lead.look });
 }
 // they turn for home with what they have
@@ -485,7 +491,7 @@ function raidFall(c, C, lost) {
   if (C) storeIn(C, loot);
   L.beat = (L.beat || 0) + 1;
   const boss = !away && (L.beat > 1 || c.rank === 2);
-  if (away) raidX().foes.push({ lead: L, men, at: game.time + RAID.back[0] + Math.random() * (RAID.back[1] - RAID.back[0]) });
+  if (away) raidX().foes.push({ lead: L, men, at: game.time + (RAID.back[0] + Math.random() * (RAID.back[1] - RAID.back[0])) * raidAge(RAID.rare) });
   notify(`⚔ ${RANKS[c.rank]} destroyed`, `Your troops overran ${L.n}'s ${c.rank === 2 ? 'stronghold' : 'camp'}${lost ? ` (${lost} fell)` : ''} and brought back ${raidGoods(loot)}. ${away ? `${L.n} got away on a fast horse, swearing you will meet again.` : `${L.n} will not raid again.`}`, null, null, null, true);
   if (boss) { cheer({ icon: '🏴', title: `${L.n} is beaten for good`, text: `The roads are safe again, and ${raidGoods({ gold: loot.gold })} came home.` }); }
   chronAdd(boss ? `They brought back ${L.n}'s banner and hung it over the gate, upside down. Children who had been sent to bed with that name slept badly for one more night, and then very well.` : `The camp of ${L.n} burned, and what had been stolen came home on our own carts.${away ? ` But ${L.n} was not among the dead.` : ''}`, { x: c.x, y: c.y });

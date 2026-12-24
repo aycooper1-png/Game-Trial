@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **1.87.1** (build v160)
+Current version: **1.87.2** (build v161)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter remains a proposal. That gallery change shipped with v156.
 
@@ -484,7 +484,7 @@ their maps as they were.
 - **Bands grow:** 2 raids that work make a war camp, 4 a **stronghold**, which can strike towns. A small camp your border reaches pulls back and pitches further out; a war camp or a stronghold stays where it is until it is stormed. They raid the nations near them as well, and a strong nation may burn them out.
 - **Tap a camp** to deal with it. **Attack:** your troops march there and fight. **Talk:** pay them to leave you alone for a while (others hear that you pay, and ask more), **hire** them to raid a nation of your choice (you get 60% of the loot; if they are caught, that nation knows), or take them in as **soldiers** or **settlers** once you are strong enough near them or have beaten them. A Proud warlord accepts a duel of equal numbers.
 - A beaten warlord often gets away and is back 8 to 13 minutes later, stronger and with a grudge. Beating one for good brings a big reward, a celebration and a page in the chronicle.
-- Once you know **Gunpowder** no new camps come and the small ones break up. A stronghold stays until you destroy it. Raiders can never take a territory.
+- **Raiders get rarer with every age, but never quite stop** (1.87.2): at most 3 camps in the Ancient and Classical ages, 2 in the Medieval and Renaissance, 1 from the Industrial age on. New camps come about every 7 minutes at first, every 25 in the Industrial age and close to every 2 hours at the very end, and each camp waits longer between raids. When an age has room for fewer camps, the smallest breaks up. A stronghold stays until you destroy it. Raiders can never take a territory.
 
 ## Settlements through the ages (v90)
 - Each age your realm reaches (from its technologies) makes **every settlement hold 15% more people** on the same land, on top of the usual rule (about twice as many by the space age); the nations' towns grow with their own ages too. A notice marks each new age.
