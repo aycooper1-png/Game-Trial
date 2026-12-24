@@ -354,6 +354,6 @@ two far nations may be drawn going straight over land or sea.
 Built and tested by themselves: geothermal, grow-light, seismograph, supply lines, warships, submarines, carriers, comets and asteroids, Space Telescope, docking stations, tugs, pulsars, the opened galaxy with the harsh worlds (floatships wait for the Lumen), light sails, Interferometer, Deep-Space Observatory, war between worlds.
 Built too: the twelve visitors and what they teach (js/68, js/69), the Observatory's signals, chitin, the Matrioshka Brain and the nations' nuclear weapons (js/70).
 
-Published with the owner's go-ahead on 2026-12-24 (v162). To roll back: tag `v1.87.2` is the last version before it.
+Published with the owner's go-ahead on 2026-12-24 (v162). To roll back: commit `db1ba6c` is the last version before it (1.87.2).
 Not in 2.0, or simpler than its design page: nations fire nuclear missiles only at you, not at each other; Seasteading at home; melt drills as a building; medicine from living worlds; the alien gifts are effects for the whole realm (no sky-town or Tide-lock you place by hand); the Sun's dimming doesn't change the climate; films have no sound (owner: "later").
 Never tested: a real iPhone, two real devices with the 2.0 parts.
