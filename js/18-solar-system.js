@@ -1290,7 +1290,7 @@ function render0() {
   drawKraal(z); drawHover(z); drawVelshari(z); drawVsRing(z);
   drawDisasters(z); drawWeather(z); drawClimateLabels(z);   // the climate (2026-12-02)   // the alien encounters
   if (WORLD) drawFlights(z);                       // (rockets flown by hand from another world)
-  if (!WORLD) { drawStations(z); drawFlights(z); drawColonyShips(z); drawDyson(z); drawStationOrders(z); drawStationHint(z); } else { drawShuttlesHere(z); drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationOrders(z); drawStationHint(z); }
+  if (!WORLD) { drawStations(z); drawFlights(z); drawDyson(z); drawStationHint(z); } else { drawReceiverSkyBeams(z); drawOrbitHere(z); drawStationHint(z); }
   drawNukeAims(z); drawVisits(z);                                   // 2.0: the visitors (js/69)
   drawStarWorld(z);                                // 2.0: the look of another star's world (js/65)
   drawBeam(z);                                     // 2.0: the laser array (js/66)
@@ -1313,6 +1313,7 @@ function render0() {
   drawDiskLabel(z);
 
   drawCountryLabels(z);
+  drawRockets(z);                                  // 2.0.2: every rocket in the air (js/72)
   drawVisitSky(z);                                 // 2.0: the dark of the Leviathan, the song in the Sun (js/69)
 
   // pushes: gold number at the advancing edge

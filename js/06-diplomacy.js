@@ -92,7 +92,7 @@ function callAllies(victim, attacker) {
   const al = allianceOf(victim);
   if (!al) return;
   for (const m of al.members) {
-    if (m === victim || m === attacker || atWar(m, attacker) || allied(m, attacker)) continue;
+    if (m === victim || m === attacker || atWar(m, attacker) || allied(m, attacker) || sameRulerK(m, attacker) < 1) continue;
     if (attacker === 'P' && m !== 'P' && treaty('nonagg', m)) continue;   // bound by a treaty with you
     if (m === 'P') { notify(`🛡 ${nameOf(victim)} is under attack`, `${nameOf(attacker)[0].toUpperCase() + nameOf(attacker).slice(1)} attacked your ally. Declare war on them from the diplomacy menu if you want to help.`); continue; }
     const n = game.nations[m];

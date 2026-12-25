@@ -255,6 +255,10 @@ const LIMITS = {
 const protList = () => game.protect || (game.protect = []);
 const protWord = p => (p && p.kind === 'subject' ? 'vassal state' : 'protectorate');   // v93: a subject protectorate is called a vassal state (owner)
 const protOf = id => protList().find(p => p.s === id) || null;
+// (2.0.2, owner: "players that are under me should be much less likely to go to war with each other") two protectorates or vassal
+// states of one ruler, you or a nation: one twentieth as likely to start a war, they don't join wars against each other, and a war
+// they are in soon ends (js/05 relatePair and dumbPair, js/06 callAllies)
+const sameRulerK = (a, b) => { const p = protOf(a), q = p && protOf(b); return q && p.r === q.r ? 0.05 : 1; };
 const protsBy = id => protList().filter(p => p.r === id);
 const limText = lim => [...Object.keys(LIMITS).filter(k => lim[k]).map(k => LIMITS[k].name), ...(lim.army ? [`an army of at most ${lim.army}`] : []), ...((lim.trade || []).length ? [`no trade with ${lim.trade.map(id => shortOf(id)).join(', ')}`] : [])].join(', ') || 'no limits';
 const limCount = lim => Object.keys(LIMITS).filter(k => lim[k]).length + (lim.army ? 1 : 0) + ((lim.trade || []).length ? 1 : 0);

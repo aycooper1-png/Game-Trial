@@ -112,13 +112,13 @@ function vsArrive() {
   const M = cutMain(), C = M.C;
   // a spot just south of the middle of your main territory, on your land
   let best = -1, bd = Infinity;
-  for (let dy = -14; dy <= 14; dy++) for (let dx = -14; dx <= 14; dx++) {
+  for (const room of [3, 2, 1, 0]) if (best < 0) for (let dy = -22; dy <= 22; dy++) for (let dx = -22; dx <= 22; dx++) {   // (2.0.2, owner: with some empty space round him)
     const x = Math.round(M.x + 3 + dx), y = Math.round(M.y + 9 + dy);
     if (!inb(x, y)) continue;
     const i = idx(x, y);
     if (!owner[i] || building[i] || !isLand(i)) continue;
     const d = dx * dx + dy * dy;
-    if (d < bd) { bd = d; best = i; }
+    if (d < bd && (!room || vEmpty(x, y, room, V_NONE))) { bd = d; best = i; }
   }
   if (best >= 0) { V.x = best % W + 0.5; V.y = ((best / W) | 0) + 0.5; } else { V.x = M.x; V.y = M.y + 3; }
   saveGame();
@@ -541,7 +541,8 @@ function krPick() {
 }
 // a random spot on the land of the world in hand (every land tile as likely as any other; not the sea or the polar ice)
 function krRandomSpot() {
-  for (let k = 0; k < 20000; k++) { const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * DISK.R * 0.95, x = Math.floor(DISK.cx + Math.cos(a) * d), y = Math.floor(DISK.cy + Math.sin(a) * d); if (inb(x, y) && isLand(idx(x, y)) && biome[idx(x, y)] !== POLAR) return [x + 0.5, y + 0.5]; }
+  for (let k = 0; k < 20000; k++) { const room = k < 6000 ? 5 : k < 12000 ? 2 : 0;   // (2.0.2) open ground, not on top of a building or a resource
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * DISK.R * 0.95, x = Math.floor(DISK.cx + Math.cos(a) * d), y = Math.floor(DISK.cy + Math.sin(a) * d); if (inb(x, y) && isLand(idx(x, y)) && (!room || vEmpty(x, y, room, V_NONE)) && biome[idx(x, y)] !== POLAR) return [x + 0.5, y + 0.5]; }
   return [DISK.cx, DISK.cy];
 }
 function krLead() {

@@ -12,7 +12,7 @@ const FILM_WORDS = {      // [from, to, words] in seconds of the film
   myco: [[16.9, 17.95, () => 'We'], [18.0, 19.05, () => 'We ... are'], [19.1, 20.25, () => 'We ... are ... here'], [20.3, 22.7, () => 'We ... are ... here ... now.']],
   arch: [[17.8, 21.8, () => 'May I see your library?']],
 };
-const FILM = { v: null, id: '', tall: null, ready: false, failed: false, needTap: false, waited: 0, over: false };
+const FILM = { v: null, id: '', tall: null, ready: false, failed: false, needTap: false, waited: 0, over: false, bad: null };
 const filmTall = () => ch > cw * 1.05;
 function filmFit() {                                               // fill the screen when the shape nearly fits, otherwise show all of it
   const v = FILM.v, a = FILM.tall ? 3 / 4 : 16 / 9, s = cw / ch, k = s > a ? s / a : a / s;
@@ -61,7 +61,7 @@ function filmReel(id, dur) {
       if (FILM.v.currentTime !== FILM.seen) { FILM.seen = FILM.v.currentTime; FILM.waited = 0; }
       if (FILM.needTap) FILM.waited = 0;
       filmFit();
-      if (FILM.over || FILM.failed && FILM.waited > 2 || FILM.waited > 20) { filmClose(); CUT.t = dur; }
+      if (FILM.over || FILM.failed && FILM.waited > 2 || FILM.waited > 20) { if (!FILM.over && CUT.t < dur * 0.8) FILM.bad = id; filmClose(); CUT.t = dur; }
       else CUT.t = Math.min(FILM.v.currentTime, dur - 0.02);
     },
     draw(g, e, t, S) {

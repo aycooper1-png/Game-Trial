@@ -48,6 +48,7 @@ function cutPlay(id, opt = {}) {
 }
 // the friend's side: the host's scene (an alien scene ends this multiplayer game for both: a fresh world each)
 function cutFromHost(m) {
+  if (!CUT_SCENES[m.id] && typeof VISITOR === 'object' && VISITOR[m.id] && !m.got) { m.got = 1; filmsReady(() => cutFromHost(m)); return; }   // (2.0.2) an arrival film: its player first
   if (!CUT_SCENES[m.id] || (CUT.on && CUT.id === m.id)) return;
   if (cutLater(() => cutFromHost(m))) return;
   const wipe = m.id === 'aliens' || m.id === 'galaxy';

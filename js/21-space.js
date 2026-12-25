@@ -734,9 +734,6 @@ function stepStationOrders(dt) {
   }
   if (game.stationOrders.some(o => o.done)) game.stationOrders = game.stationOrders.filter(o => !o.done);
 }
-function drawStationOrders(z) {
-  for (const o of game.stationOrders) { if ((o.w || 0) !== WORLD) continue; const [x, y] = orderPos(o), [x2, y2] = orderPos(o, 0.05); drawMovingRocket(x, y, x2, y2, z * 1.4, 'rocket'); }
-}
 // the hint, once you can: a glowing marker over your launch pads (or a word on where to build one)
 function drawStationHint(z) {
   if (isMoonWorld(WORLD) || !game.research.done.has('spaceflight') || myStations().length || game.stationOrders.length || game.flights.length) return;
@@ -1271,17 +1268,6 @@ function shuttlePos(sh, lead = 0) {
   const bow = Math.sin(Math.PI * u) * (sh.leg === 'trip' ? 120 : 60);
   return [x + dx / d * bow, y + dy / d * bow];
 }
-// on another world's map: the rocket coming down onto its landing pad, or climbing away from its launch pad
-function drawShuttlesHere(z) {
-  for (const sh of game.shuttles) {
-    let tile = -1, k = 0, retro = false;
-    if (sh.state === 'fly' && WORLD && sh.plan[0] && (sh.plan[0].w || 0) === WORLD && sh.t / sh.T > 0.8) { tile = sh.plan[0].i; k = (1 - sh.t / sh.T) / 0.2; retro = true; }
-    else if (sh.state === 'fly' && WORLD && sh.launchW === WORLD && game.time - sh.launchT < 4) { tile = sh.launchAt; k = (game.time - sh.launchT) / 4; }
-    if (tile < 0) continue;
-    const [x, y] = tileCenter(tile), h = k * k * 60;
-    drawMovingRocket(x, y - h, x, y - h - (retro ? -1 : 1), z, 'shuttle', retro);
-  }
-}
 // ---------- the more advanced AI nations go to space too ----------
 let aiSpaceTimer = 0;
 function aiSpace(dt) {
@@ -1375,13 +1361,6 @@ function drawDome(b, z) {
   const [sx, sy] = toScreen(...tileCenter(b.i)), r = z * (3.2 + Math.min(3, (b.base || 0) / 40));
   bubbleCluster(b, sx, sy, r, z);
 }
-function drawColonyShips(z) {
-  for (const s of game.colonyShips) {
-    const u = s.t / s.T;
-    if (s.warp && u >= WARP.dockAt - 0.02 && u < WARP.castAt) continue;   // in the drive's cradle
-    const [x, y] = colonyShipPos(s), [x2, y2] = colonyShipPos(s, 0.05); drawMovingRocket(x, y, x2, y2, z * 1.3, 'rocket');
-  }
-}
 function drawExhaust(size, k) {
   const L = size * k * (0.85 + 0.3 * Math.random());
   const g = ctx.createLinearGradient(0, size * 0.4, 0, size * 0.4 + L);
@@ -1451,7 +1430,6 @@ function drawMovingRocket(x, y, x2, y2, z, sprite, retro = false) {
 }
 // (1.67) a world's own stations, supply rockets and rockets waiting in orbit for a pad (on any world)
 function drawOrbitHere(z) {
-  for (const r of game.supplyRuns) { if ((r.w || 0) !== WORLD) continue; const [x, y] = supplyPos(r), [x2, y2] = supplyPos(r, 0.05); drawMovingRocket(x, y, x2, y2, z, 'rocket'); }
   for (const st of game.orbitals) if (stW(st) === WORLD) drawStation(st, z);
   const R = DISK.R + 26;
   for (const sh of game.shuttles) {
@@ -1460,15 +1438,7 @@ function drawOrbitHere(z) {
     drawMovingRocket(x, y, x - Math.sin(a), y + Math.cos(a), z, 'shuttle');
   }
 }
-function drawStations(z) {
-  drawOrbitHere(z);
-  for (const sh of game.shuttles) {
-    if (sh.state !== 'fly') continue;
-    const [x, y] = shuttlePos(sh), [x2, y2] = shuttlePos(sh, 0.05), u = sh.t / sh.T;
-    if (sh.plan[0] && sh.plan[0].warp && u >= WARP.dockAt - 0.02 && u < WARP.castAt) continue;   // in the drive's cradle: the drive draws it
-    drawMovingRocket(x, y, x2, y2, z, 'shuttle', sh.leg === 'down' && u > 0.7);
-  }
-}
+const drawStations = z => drawOrbitHere(z);          // (rockets in the air: js/72)
 const stationSize = (st, z) => Math.max(z * 6, 16) * (1 + 0.1 * (st.level - 1));
 // solar wings on a truss, and a spinning habitat ring of lit windows round a hub; an AI nation's wears its colours
 function drawStation(st, z) {

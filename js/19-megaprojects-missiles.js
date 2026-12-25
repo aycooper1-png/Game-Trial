@@ -184,7 +184,6 @@ function warpPath(fromPt, toPt, u, D) {
 }
 // ---------- drawing the megaprojects ----------
 function drawDyson(z) {
-  for (const k of ['dyson', 'warp']) { const M = megaOf(k); if (M && M.run) { const [x, y] = megaRunPos(k), [x2, y2] = megaRunPos(k, 0.05); drawMovingRocket(x, y, x2, y2, z * 1.5, 'rocket', M.run.leg === 'back' && M.run.t / M.run.T > 0.75); } }
   for (const k of ['dyson', 'warp']) {             // a self-destructing one fades out as the blast swallows it
     const M = megaOf(k), e = M && M.stage === 'boom' ? clamp((game.time - M.boomAt) / MEGA_BOOM, 0, 1) : -1;
     ctx.save(); if (e >= 0) ctx.globalAlpha = clamp(1 - e * 3, 0, 1);
@@ -192,7 +191,6 @@ function drawDyson(z) {
     ctx.restore();
     if (e >= 0) { const [wx, wy] = megaPos(k), [sx, sy] = toScreen(wx, wy); if (k === 'dyson') drawMegaBoom(sx, sy, Math.max(6, SUN.r * z * 0.35), e, Math.max(10, SUN.r * z * 1.75)); else drawMegaBoom(sx, sy, clamp(z * 9, 34, 160) * 0.6, e); }
   }
-  drawTroopFlights(z);
   drawReceiverBeams(z);
 }
 // a megaproject blowing itself up, e = 0 → 1: a white flash, a fireball cooling to red, a shock ring, wreckage flung

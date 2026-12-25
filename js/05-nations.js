@@ -882,7 +882,7 @@ function relatePair(A, B) {
         const cool = truced(X, Y);
         if (cool || !canReach(X, Y)) continue;
         if ((protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) || (protOf(Y.id) && protOf(Y.id).r === X.id) || vassalHeld(X.id, Y.id)) continue;   // a protectorate doesn't start wars it may not, nor fight its ruler (v90); a vassal state only its overlord's enemies (1.62)
-        const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1) * kingWarK(X.id, Y.id);
+        const p = MODE().aiWars * X.pers.aggression * 0.45 * (op < -40 ? 2.2 : op < -10 ? 1.2 : op < 20 ? 0.5 : 0.08) * (sx > sy * 1.3 ? 1.6 : sx < sy * 0.7 ? 0.3 : 1) * ((X.stuck || 0) >= 4 ? 2 : 1) * kingWarK(X.id, Y.id) * sameRulerK(X.id, Y.id);
         if (Math.random() < p) {
           setWar(X.id, Y.id, true); addOp(X.id, Y.id, -25);
           vassalJoins(X.id, Y.id);
@@ -895,7 +895,8 @@ function relatePair(A, B) {
       // peace: when the war is costly, opinions soften, or one side is clearly losing and the winner is content
       const weary = ((A.lost || 0) + (B.lost || 0)) / Math.max(20, A.units + B.units);
       const p = 0.012 + weary * 0.05 + (op > -20 ? 0.03 : 0) + (A.pers.id === 'warlord' || B.pers.id === 'warlord' ? -0.01 : 0);
-      if (warAge(A.id, B.id) >= WAR_MIN && Math.random() < p) {
+      const kin = sameRulerK(A.id, B.id) < 1;       // (2.0.2) two nations under one ruler: it makes them stop soon
+      if (warAge(A.id, B.id) >= (kin ? 30 : WAR_MIN) && Math.random() < (kin ? Math.max(p, 0.3) : p)) {
         setWar(A.id, B.id, false); addOp(A.id, B.id, 12); A.lost = B.lost = 0;
         (A.peaceAt || (A.peaceAt = {}))[B.id] = game.time; (B.peaceAt || (B.peaceAt = {}))[A.id] = game.time;
         news(`🕊 Peace between ${A.short} and ${B.short}`, `${A.full} and ${B.full} have signed a peace.`, cares(A) || cares(B));
@@ -938,7 +939,7 @@ function dumbPair(A, B, war, touch) {
       if (protOf(X.id) && (protOf(X.id).lim.war || protOf(X.id).r === Y.id)) continue;
       if (vassalHeld(X.id, Y.id)) continue;                // (1.62)
       const p = X.dumb ? D.npcWar * MODE().aiWars : MODE().aiWars * X.pers.aggression * 0.45 * 0.5;
-      if (Math.random() < p) {
+      if (Math.random() < p * sameRulerK(X.id, Y.id)) {
         setWar(X.id, Y.id, true);
         vassalJoins(X.id, Y.id);
         W2[key] = game.time + D.warLen[0] + Math.random() * (D.warLen[1] - D.warLen[0]);
@@ -950,6 +951,7 @@ function dumbPair(A, B, war, touch) {
     return;
   }
   if (W2[key] == null) W2[key] = game.time + D.warLen[0] + Math.random() * (D.warLen[1] - D.warLen[0]);
+  if (sameRulerK(A.id, B.id) < 1) W2[key] = Math.min(W2[key], game.time + 60);
   if (game.time > W2[key]) {
     setWar(A.id, B.id, false); delete W2[key]; A.lost = B.lost = 0;
     (A.peaceAt || (A.peaceAt = {}))[B.id] = game.time; (B.peaceAt || (B.peaceAt = {}))[A.id] = game.time;

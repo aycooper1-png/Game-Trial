@@ -4,6 +4,13 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 2.0.2 (2026-12-25): the owner's first notes on 2.0
+- **Nations under one ruler** (your protectorates and vassal states, or another nation's) are a twentieth as likely to start a war with each other, don't join wars against each other, and stop soon if they are at war.
+- **Arrival films**: they never played in a multiplayer game, and one that met another scene or a failed download counted as seen. Now they play for the host and the friend, are tried again until shown, and the visitor's window has "Watch their arrival". A visitor already here in an older save shows its film once.
+- **The visitors' look**: redrawn as flat pictures with dark outlines and soft shadows, like the buildings. Same beings.
+- **Where they land**: open ground with nothing on it, 3 to 6 tiles free all round, near what they came for. One that stands on something steps aside. The Vel'Shari's envoy and the Kraal's asteroid too.
+- **Rockets**: a real lift-off from the pad (fire, smoke, straight up) and a landing on every world; the flight between worlds has a tail and its way ahead, also in the sky of other worlds. All kinds of rockets.
+
 ## 2.0.1 (2026-12-24): worlds help each other's launch pads
 - A launch pad or rocket factory short of something: another world does the job, or the goods are flown over by themselves. The pad says what is on its way.
 - Fixed: rockets that left without goods still on the trucks; idle rockets on other worlds that nobody towed to a waiting pad.

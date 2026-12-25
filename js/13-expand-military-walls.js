@@ -406,15 +406,6 @@ function stepTroopFlights(dt) {
   }
   if (game.troopFlights.some(f => f.done)) game.troopFlights = game.troopFlights.filter(f => !f.done);
 }
-function drawTroopFlights(z) {
-  for (const f of game.troopFlights) {
-    const pos = lead => { const u = clamp((f.t + lead) / f.T, 0, 1), e = u * u * (3 - 2 * u), a = f.from ? worldAnchor(f.from) : tileCenter(f.pad), b = f.to ? worldAnchor(f.to) : tileCenter(f.lpad);
-      const x = lerp(a[0], b[0], e), y = lerp(a[1], b[1], e), dx = x - DISK.cx, dy = y - DISK.cy, d = Math.hypot(dx, dy) || 1, bow = Math.sin(Math.PI * u) * 60; return [x + dx / d * bow, y + dy / d * bow]; };
-    const [x, y] = pos(0), [x2, y2] = pos(0.05);
-    drawMovingRocket(x, y, x2, y2, z * 1.3, 'rocket');
-    const [sx, sy] = toScreen(x, y); if (z >= 0.5 && !f.porter) badge(sx, sy - 18, f.n, { icon: unitStats().helm });
-  }
-}
 // the transfer dialog: how many, then where (grouped by world), then confirm
 function showTransfer(b) {
   const A = countryAt(b.i), have = Math.floor(b.units || 0);

@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['2.0.2', '2026-12-25', 'Three, two, one, LIFT-OFF! Watch every rocket roar off its pad, cross the dark between your worlds and land on its flames. The visitors have a new look, park on open ground and never miss their big entrance, and the nations under your wing have learned to get along.', 164],
   ['2.0.1', '2026-12-24', 'Your worlds have started talking to each other! Launch pad short of something rare? Another world takes the job, or a rocket brings the goods over. Fixes rockets that left without their cargo, and rockets nobody towed to the pad on faraway worlds.', 163],
   ['2.0', '2026-12-24', 'The biggest update ever! Sail warships, launch carriers, tow comets home, settle planets under other suns, fight wars in orbit, and wrap your own Sun in a machine that dreams. Twelve strangers may come to visit. Most of them are nice. Look up now and then, and if the stars go out, please turn off the lights.', 162],
   ['1.87.2', '2026-12-23', 'Raiding is a dying trade. The raiders from 1.87 turn up less and less as the ages go by. Less is not never, so keep a lookout.', 161],
