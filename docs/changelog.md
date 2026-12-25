@@ -4,6 +4,11 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 2.0.4 (2026-12-25): dock and fleet, seismographs, fewer notices
+- A space station's dock, comet tugs and war fleet have a window of their own, "Dock and fleet". It appears once you know two of Docking Stations, Comet Tugs and Orbital Warships.
+- A seismograph finds 5 to 20 hidden veins in all (chance, by its place), then only listens for earthquakes. Its card says so. One from an older save counts two veins for each find so far.
+- A visitor whose film plays sends no notice any more: its window opens after the film. If the film can't be shown, the notice comes after half a minute. In co-op the friend's window opens after the film too.
+
 ## 2.0.3 (2026-12-25): a check of everything in 2.0
 Fixed:
 - Goods brought down from orbit because no pad was free (2.0.1) didn't finish their order, so the rocket stayed up there: half a line of code had ended up behind a comment.

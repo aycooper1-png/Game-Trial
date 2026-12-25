@@ -52,7 +52,7 @@ function cutFromHost(m) {
   if (!CUT_SCENES[m.id] || (CUT.on && CUT.id === m.id)) return;
   if (cutLater(() => cutFromHost(m))) return;
   const wipe = m.id === 'aliens' || m.id === 'galaxy';
-  cutStart(m.id, { level: m.level, one: m.one, rivals: m.rivals || [], main: m.main, done: wipe ? () => newGame(game.gmode) : null });
+  cutStart(m.id, { level: m.level, one: m.one, rivals: m.rivals || [], main: m.main, done: wipe ? () => newGame(game.gmode) : typeof VISITOR === 'object' && VISITOR[m.id] ? () => { if (vHere(m.id)) visitPanel(m.id); } : null });   // (2.0.4: the friend's window opens after the film too)
 }
 // the world-ending scenes: the game is gone; a new world in the mode the player had before the kings raised it
 function cutWipe(id) {

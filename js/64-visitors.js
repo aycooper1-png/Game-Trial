@@ -128,12 +128,23 @@ function tugBuild(n) {                                                 // an ord
 // a button that buys something: a picture, the name, and the price with its pictures (as on the port's and the garage's card)
 const buyBtn = (name, ic, cost, C, act, more = {}) => ({ label: `${name} · ${costText(cost)}`, html: `<span class="buy-plus">${ic}</span><span class="buy-t"><b>${name}</b><span class="buy-c">costs ${costHtml(cost, C)}</span></span>`, cls: 'buy', act, ...more });
 const stationC = st => onWorld(stW(st), () => liveCountry(st.home) || activeCountry());
+// 2.0.4 (owner: the dock and the war fleet get a window of their own, "it should open up when multiple of those technologies open up"):
+// with one of the three known, its lines and button are on the station's card; from the second on there is one button, "Dock and fleet"
+const dockMany = () => ['docking', 'comet', 'orbitalwar'].filter(visOn).length > 1;
+const dockTugs = () => { const V = vis(); return `${V.tugs}${V.out.length ? `, ${V.out.length} under way` : ''}${V.park.length ? ` · ${V.park.length} asteroid${V.park.length > 1 ? 's' : ''} being mined beside it` : ''}`; };
 function dockCard(st, lines, btns) {
   if (st.nation != null) return;
-  if (st.dock) {
-    lines.push(`<b>A docking station.</b> Rockets that leave ${WORLDS[stW(st)].name} use a quarter of the fuel. It draws ${VISIT.dockMW} MW from below.`);
-    if (visOn('comet')) { const V = vis(); lines.push(`Comet tugs: <b>${V.tugs}</b>${V.out.length ? `, ${V.out.length} under way` : ''}${V.park.length ? ` · ${V.park.length} asteroid${V.park.length > 1 ? 's' : ''} being mined beside it` : ''}`); btns.push(buyBtn('Build a comet tug', '☄', VISIT.tug, stationC(st), () => { tugBuild(st.n); showStationCard(st); }, { off: V.tugs >= VISIT.maxTugs })); }
-  } else if (visOn('docking')) btns.push(buyBtn('Make it a docking station', '🛰', VISIT.dock, stationC(st), () => { dockBuild(st.n); showStationCard(st); }));
+  if (!st.dock) { if (visOn('docking')) btns.push(buyBtn('Make it a docking station', '🛰', VISIT.dock, stationC(st), () => { dockBuild(st.n); showStationCard(st); if (st.dock && dockMany()) dockWindow(st.n); })); return; }
+  lines.push(`<b>A docking station.</b> Rockets that leave ${WORLDS[stW(st)].name} use a quarter of the fuel. It draws ${VISIT.dockMW} MW from below.`);
+  if (!dockMany()) return;
+  const F = visOn('orbitalwar') && orbAt(stW(st), 0)[0], A = [visOn('comet') && vis().tugs ? orbCount(vis().tugs, 'comet tug') : '', F ? orbShips(F) : ''].filter(Boolean); if (A.length) lines.push(A.join(' · '));
+  btns.push({ label: 'Dock and fleet…', cls: 'go', act: () => dockWindow(st.n) });
+}
+function dockWindow(n) {
+  const st = game.orbitals.find(q => q.n === n && q.dock && q.nation == null && !q.dead); if (!st) return; const rows = [], again = f => () => { f(); dockWindow(n); }, w = stW(st);
+  if (visOn('comet')) rows.push({ ic: '☄', name: 'Comet tugs', dt: `You have ${dockTugs()}. They catch comets and asteroids: tap one on the solar map.<br><b>Costs ${costText(VISIT.tug)}</b>`, btns: [{ label: 'Build', cls: 'go', off: vis().tugs >= VISIT.maxTugs, act: again(() => tugBuild(n)) }] });
+  if (visOn('orbitalwar')) orbRows(st, w, rows, again);
+  sheetModal('Dock and fleet', `Station ${n}, over ${WORLDS[w].name}.`, rows);
 }
 // send a tug after something: dest for a comet is { w, x, y }
 function tugSend(id, dest) {                                           // an order

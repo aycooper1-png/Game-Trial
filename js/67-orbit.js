@@ -131,12 +131,12 @@ function orbNations(T) {
 function orbAiStrike(F, s) { onWorld(F.w, () => { const L = game.buildings.filter(b => owner[b.i] && !underway(b) && b.type !== 'settlement'); if (!L.length) return; const b = L[(Math.random() * L.length) | 0]; orbFire(b.i % W + 0.5, ((b.i / W) | 0) + 0.5, s - 1); }); if (viewW !== F.w) toast(`${game.nations[s - 1].short}'s cruisers struck a building on ${WORLDS[F.w].name}.`); }
 
 // ---------- what you see and tap ----------
-function orbCard(st, lines, btns) {                  // the docking station's card
-  if (!st.dock || !visOn('orbitalwar')) return; const w = stW(st), F = orbAt(w, 0)[0], fly = orb().F.filter(q => !q.s && q.to != null);
-  lines.push(F ? `<b>War fleet here:</b> ${orbCount(F.cr, 'cruiser')}, ${orbCount(F.la, 'lander')}${F.cr < navN(F.cr) - 0.01 || F.la < navN(F.la) - 0.01 ? ' (being mended)' : ''}.` : 'No warships here yet.');
-  for (const q of fly) lines.push(`<span class="g">A fleet is on its way to ${WORLDS[q.to].name}: ${Math.max(1, Math.ceil((q.T - game.time + q.t0) / 60))} min.</span>`);
-  const C = stationC(st); btns.push(buyBtn('Build a cruiser', '🚀', ORB.cr, C, () => { orbBuild(st.n, 'cr'); showStationCard(st); }), buyBtn(`Build a lander for ${ORB.men}`, '🪖', ORB.la, C, () => { orbBuild(st.n, 'la'); showStationCard(st); }));
-  if (F) btns.push({ label: 'Send the fleet…', cls: 'go', act: () => orbAsk(F) });
+const orbShips = F => [F.cr ? orbCount(F.cr, 'cruiser') : '', F.la ? orbCount(F.la, 'lander') : ''].filter(Boolean).join(' and ') || 'no ships';
+function orbRows(st, w, rows, again) {               // the war fleet in the dock's window (js/64 dockWindow)
+  const F = orbAt(w, 0)[0], n = st.n, hurt = F && (F.cr < navN(F.cr) - 0.01 || F.la < navN(F.la) - 0.01);
+  rows.push({ ic: '⚔', name: 'War fleet', dt: F ? `${orbShips(F)} here${hurt ? ', being mended' : ''}.` : 'No warships here yet.', btns: F ? [{ label: 'Send…', cls: 'go', act: () => orbAsk(F) }] : [] });
+  for (const q of orb().F.filter(q => !q.s && q.to != null)) rows.push({ ic: '🚀', name: `On its way to ${WORLDS[q.to].name}`, dt: `${orbShips(q)}, there in ${Math.max(1, Math.ceil((q.T - game.time + q.t0) / 60))} min.` });
+  rows.push({ ic: '🚀', name: 'Cruiser', dt: `Fights for the orbit of a world.<br><b>Costs ${costText(ORB.cr)}</b>`, btns: [{ label: 'Build', cls: 'go', act: again(() => orbBuild(n, 'cr')) }] }, { ic: '🪖', name: 'Lander', dt: `Carries ${ORB.men} soldiers down to a world.<br><b>Costs ${costText(ORB.la)}</b>`, btns: [{ label: 'Build', cls: 'go', act: again(() => orbBuild(n, 'la')) }] });
 }
 function orbAsk(F) {
   const L = WORLDS.filter(P => P.id !== F.w && (P.id === 0 || worldData[P.id] || asleep[P.id])), who = w => { const h = orbHolder(w); return h == null ? 'nobody holds its orbit' : h ? `${game.nations[h - 1].short} holds its orbit` : 'you hold its orbit'; };

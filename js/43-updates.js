@@ -15,6 +15,7 @@
 // specific or technical** ("porters are now more efficient", "porters waste less time"); new buildings are just named.
 // Versions that only changed notes or design pages are "behind the scenes".
 const UPDATES = [
+  ['2.0.4', '2026-12-25', 'Your space stations open for business: docks, tugs and war fleets now share one tidy window. And every seismograph hides a surprise: will it find 5 hidden mines, or 20?', 166],
   ['2.0.3', '2026-12-25', 'A big tidy-up among the stars! Clearer buttons, easier-to-read windows, one tap bar at a time, and a pile of little bugs swept out of the airlock.', 165],
   ['2.0.2', '2026-12-25', 'Three, two, one, LIFT-OFF! Watch every rocket roar off its pad, cross the dark between your worlds and land on its flames. The visitors have a new look, park on open ground and never miss their big entrance, and the nations under your wing have learned to get along.', 164],
   ['2.0.1', '2026-12-24', 'Your worlds have started talking to each other! Launch pad short of something rare? Another world takes the job, or a rocket brings the goods over. Fixes rockets that left without their cargo, and rockets nobody towed to the pad on faraway worlds.', 163],

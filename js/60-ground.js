@@ -10,7 +10,7 @@
 // =====================================================================================================
 const GEO = { near: 3, volcMW: 25, iceMW: 15, drillMW: 20, drillS: 300 };          // tiles from a volcano; MW; seconds of drilling on full power
 const GROWL = { wheat: 1.8, keep: 300 };                                           // wheat a second (a plain farm's summer); seconds the plants last in the dark
-const SEISMO = { reach: 40, first: 180, every: 1200, veins: [2, 3], warn: 60, half: 0.5, keepOff: 3 };
+const SEISMO = { reach: 40, first: 180, every: 1200, veins: [2, 3], warn: 60, half: 0.5, keepOff: 3, total: [5, 20] };
 
 // ---------- geothermal ----------
 // what heats tile i: 'volcano' (within GEO.near tiles of one), 'ice', or null
@@ -68,6 +68,7 @@ function groundStep(dt) {
     if (underway(b) || !owner[b.i]) continue;
     const C = countryAt(b.i);
     if (!C || !C.alive || (C.sat ?? 1) < 0.3) continue;                            // without power the needle stands still
+    if (!seismoLeft(b)) continue;
     b.ear = (b.ear || 0) + dt;
     if (b.ear < (b.finds ? SEISMO.every : SEISMO.first)) continue;
     b.ear = 0; b.finds = (b.finds || 0) + 1;
@@ -78,6 +79,9 @@ function groundStep(dt) {
 // ---------- the seismograph ----------
 const seismoOn = b => !underway(b) && owner[b.i] && ((countryAt(b.i) || {}).sat ?? 1) >= 0.3;
 const seismoHears = (x, y) => byType('seismo').some(b => seismoOn(b) && Math.hypot(b.i % W + 0.5 - x, ((b.i / W) | 0) + 0.5 - y) <= SEISMO.reach);
+// 2.0.4 (owner: "randomly 5-20 mines"): so many veins each seismograph finds in all, by its place; then it only listens for earthquakes
+const seismoMost = b => SEISMO.total[0] + Math.floor(hash2(b.i % 9973, SEED % 9973, 61) * (SEISMO.total[1] - SEISMO.total[0] + 1));
+const seismoLeft = b => Math.max(0, seismoMost(b) - (b.veins ?? (b.finds || 0) * 2));   // (one from before: two a find)
 // it marks a few veins of ore on open ground in its circle (yours, or nobody's), and tells you once
 function seismoFind(b) {
   const bx = b.i % W, by = (b.i / W) | 0, kinds = (WORLD ? WORLDS[WORLD].deps || [] : ['iron', 'stone', 'gold', 'silicon', 'cobalt', 'uranium'])
@@ -85,7 +89,8 @@ function seismoFind(b) {
   if (!kinds.length) return;
   const w8 = { iron: 4, stone: 2, gold: 2, silicon: 1.5, cobalt: 1.5, uranium: 1 }, C = countryAt(b.i), found = [];
   const ok = i => isLand(i) && biome[i] !== POLAR && biome[i] !== MOUNTAIN && biome[i] !== ICE && depositOf[i] < 0 && !building[i] && !NET[i] && !WBLK[i] && (!owner[i] || countryAt(i) === C) && !sideTaken(i);
-  let want = SEISMO.veins[0] + (Math.random() < 0.5 ? 1 : 0), tries = 200;
+  b.veins = b.veins ?? Math.max(0, (b.finds || 1) - 1) * 2;
+  let want = Math.min(seismoLeft(b), SEISMO.veins[0] + (Math.random() < 0.5 ? 1 : 0)), tries = 200;
   while (want > 0 && tries-- > 0) {
     const a = Math.random() * 6.283, r = SEISMO.keepOff + Math.sqrt(Math.random()) * (SEISMO.reach - 6), x = Math.floor(bx + Math.cos(a) * r), y = Math.floor(by + Math.sin(a) * r);
     if (!inb(x, y) || !ok(idx(x, y)) || found.some(f => Math.hypot(f.x - x, f.y - y) < 10)) continue;
@@ -99,10 +104,11 @@ function seismoFind(b) {
     found.push({ x, y, type }); want--;
   }
   if (!found.length) return;
+  b.veins += found.length;
   game.bldDirty = true;
   b.marks = found.map(f => [f.x, f.y]); b.markAt = game.time;
   const w = WORLD, names = [...new Set(found.map(f => f.type))].join(' and ');
-  notify('🪨 The needle heard something', `Your seismograph found ${found.length} hidden vein${found.length > 1 ? 's' : ''} of ${names} in the rock around it. Mine them like any other.`,
+  notify('🪨 The needle heard something', `Your seismograph found ${found.length} hidden vein${found.length > 1 ? 's' : ''} of ${names} in the rock around it. Mine them like any other.${seismoLeft(b) ? '' : ' That was the last of it: from now on it only listens for earthquakes.'}`,
     [{ label: 'Show me', act: () => { if (WORLD !== w) viewWorld(w); cam.anim = null; cam.x = found[0].x + 0.5; cam.y = found[0].y + 0.5; cam.zoom = Math.max(cam.zoom, 9); } }]);
 }
 // land another nation holds is not searched
@@ -166,5 +172,5 @@ function groundCard(b, C, lines) {
     if (geoReady(b)) lines.push(`<span class="g"><b>${geoMW(b)} MW, for ever.</b></span> No fuel, no upkeep.${b.gp == null ? ' An eruption could take it.' : ''}`);
     else { const left = Math.ceil((1 - (b.gp || 0)) * GEO.drillS / Math.max(0.05, C ? C.sat ?? 1 : 1)); lines.push(`<b>Drilling to the heat: ${Math.floor((b.gp || 0) * 100)}%.</b> ${b.drilling ? `About ${left >= 60 ? Math.ceil(left / 60) + ' min' : left + ' s'} to go.` : '<span class="a">Waiting for power; it keeps its place.</span>'} The drill draws ${GEO.drillMW} MW until then, and afterwards it gives ${GEO.iceMW} MW for ever.`); }
   } else if (b.type === 'growfarm') lines.push(b.lit ? `Grows ${(GROWL.wheat * (C ? C.sat ?? 1 : 1) * (b.grown ?? 1)).toFixed(1)} wheat a second, summer and winter, drought or storm.` : b.stopFull ? 'Your stores are full: the lamps are off.' : '<span class="a">Dark: it needs 4 MW. The plants keep for five minutes.</span>');
-  else if (b.type === 'seismo') lines.push(seismoOn(b) ? `Listening ${SEISMO.reach} tiles around. Next search of the rock in about ${Math.max(1, Math.ceil(((b.finds ? SEISMO.every : SEISMO.first) - (b.ear || 0)) / 60))} min.${b.finds ? ` It has found ore ${b.finds} time${b.finds > 1 ? 's' : ''}.` : ''}` : '<span class="a">The needle stands still: it needs 3 MW.</span>', 'It feels an earthquake a full minute ahead, and buildings in its circle take half the damage.');
+  else if (b.type === 'seismo') lines.push(seismoOn(b) ? seismoLeft(b) ? `Listening ${SEISMO.reach} tiles around. Next search of the rock in about ${Math.max(1, Math.ceil(((b.finds ? SEISMO.every : SEISMO.first) - (b.ear || 0)) / 60))} min.${b.veins ? ` It has found ${b.veins} vein${b.veins > 1 ? 's' : ''} so far.` : ''}` : `It has found all the hidden ore here${b.veins ? `: ${b.veins} veins` : ''}. Now it only listens for earthquakes.` : '<span class="a">The needle stands still: it needs 3 MW.</span>', 'It feels an earthquake a full minute ahead, and buildings in its circle take half the damage.');
 }

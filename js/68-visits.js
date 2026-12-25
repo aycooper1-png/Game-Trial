@@ -56,7 +56,7 @@ let vT = 0;
 function visitsStep(dt) {                            // with the home world
   if (!game.started || game.over || (mpGuest() && !mpRival())) return;
   visitCount0(dt); vT += dt; if (vT < 1) return; const T = vT; vT = 0; const S = vst(), t = game.time;
-  for (const id in S.V) { const v = S.V[id]; if (v.st === 'sign' && t >= v.at && !CUT.on) visitArrive(id); else if (v.st === 'here' && V_STEP[id]) V_STEP[id](v, T); }
+  for (const id in S.V) { const v = S.V[id]; if (v.st === 'sign' && t >= v.at && !CUT.on) visitArrive(id); else if (v.st === 'here') { visitTold(id, v); if (V_STEP[id]) V_STEP[id](v, T); } }
   if ((S.as = (S.as || 0) + T) >= 12) { S.as = 0; for (const id in S.V) visitAside(id); } filmsStep(); giftStep(T); if (LAB) return;
   S.ck = (S.ck || 0) + T; if (S.ck < VT.check) return; S.ck = 0; const peace = !MODE().war;
   for (const id of Object.keys(VISITOR)) {          // the order of the list: from the most to the least likely (owner)
@@ -78,8 +78,11 @@ function visitCount0(dt) {
 function visitFlight(sh, w) { const C = vst().C, t = Math.round(game.time); if ((sh.launchW ?? w) !== w) { C.fly = C.fly.slice(-60).concat(t); if (w === 0) C.home += boxSum(sh.cargo || {}); } if (w) C.land = C.land.slice(-8).concat(t); }
 function visitLaunch() { const C = vst().C; C.up = C.up.slice(-60).concat(Math.round(game.time)); }
 function visitSign(id) { const D = VISITOR[id], v = vOf(id), S = vst(); v.st = 'sign'; v.t0 = game.time; v.at = game.time + (id === 'lumen' ? 300 : VT.sign + Math.random() * 60); v.mood = S.sig[id] === 1 ? 1 : 0; v.d = {}; S.last = game.time; V_PLACE[id](v); notify(D.sign[0], D.sign[1], v.x != null ? [{ label: 'Show me', act: () => visitFocus(id) }] : null); evLog(D.icon, D.sign[1], v.x, v.y, v.w); return v; }
-function visitArrive(id) { const D = VISITOR[id], v = vOf(id); v.st = 'here'; v.t0 = game.time; v.d = v.d || {}; if (V_COME[id]) V_COME[id](v); typeof musCue === 'function' && musCue('alien'); visitFilm(id); notify(`${D.icon} ${D.name}`, V_TEXT[id], [{ label: 'Meet them', cls: 'go', act: () => visitPanel(id) }, ...(v.x != null ? [{ label: 'Show me', act: () => visitFocus(id) }] : [])], null, () => visitPanel(id), true); evLog(D.icon, `${D.name} came`, v.x, v.y, v.w); chronAdd(V_CHRON[id], { key: 'visit' + id }); }
-function visitFilm(id) { if (LAB && LAB.quiet || MP.role === 'guest' && !mpRival() || params.get('nofilm')) return; cutArrival(id); }
+function visitArrive(id) { const D = VISITOR[id], v = vOf(id); v.st = 'here'; v.t0 = game.time; v.d = v.d || {}; if (V_COME[id]) V_COME[id](v); typeof musCue === 'function' && musCue('alien'); if (visitFilm(id)) v.tell = 1; else visitTell(id); evLog(D.icon, `${D.name} came`, v.x, v.y, v.w); chronAdd(V_CHRON[id], { key: 'visit' + id }); }
+// 2.0.4 (owner): no notice when the film plays, since the visitor's window opens after it. If no film has come within half a minute, the notice does
+function visitTell(id) { const D = VISITOR[id], v = vOf(id); v.tell = 0; notify(`${D.icon} ${D.name}`, V_TEXT[id], [{ label: 'Meet them', cls: 'go', act: () => visitPanel(id) }, ...(v.x != null ? [{ label: 'Show me', act: () => visitFocus(id) }] : [])], null, () => visitPanel(id), true); }
+function visitTold(id, v) { if (!v.tell) return; if (cutState().seen['film_' + id]) v.tell = 0; else if (!CUT.on && game.time - v.t0 > 30) visitTell(id); }
+function visitFilm(id) { if (LAB && LAB.quiet || MP.role === 'guest' && !mpRival() || params.get('nofilm')) return false; cutArrival(id); return true; }
 function visitGone(id, text, friend) { const v = vOf(id); v.st = 'gone'; v.t1 = game.time; if (friend) v.friend = 1; if (text) notify(`${VISITOR[id].icon} ${VISITOR[id].name}`, text); evLog(VISITOR[id].icon, `${VISITOR[id].name} left${friend ? ' as friends' : ''}`); }
 function visitFocus(id) { const v = vOf(id); if (v.x == null) return; if (WORLD !== (v.w || 0)) viewWorld(v.w || 0); stopFollow(); cam.anim = null; cam.x = v.x; cam.y = v.y; cam.zoom = Math.max(8, Math.min(cam.zoom, 14)); }
 function give(k, from) { const S = vst(); if (S.G[k]) return false; S.G[k] = Math.round(game.time); const T = V_TECH[k]; notify(`🎁 ${T[0]}`, `${from ? `${VISITOR[from] ? VISITOR[from].name : from} ${VISITOR[from] ? 'taught' : from === 'The Kraal' ? 'left' : 'sold'} you this. ` : ''}${T[1]}`); evLog('🎁', `You learned: ${T[0]}`); game.bldDirty = true; return true; }

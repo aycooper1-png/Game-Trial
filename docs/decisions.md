@@ -2850,3 +2850,6 @@ Owner: "players that are under me ie protectorates should be much less likely to
 Owner: "scan for bugs and potential errors in all of the stuff introduced in update 2.0 refine it as well, fix up how it works to make sure that the look and controls remain simple and fit in with the rest of the game. Fix any potential issues but for larger edits and fixes double check with me."
 - The AI read js/60 to js/72 again, tried them with random presses and orders (`tests/r2monkey.mjs`), and looked at the windows on a phone's screen. Small things were fixed (see the changelog). The two-minute wait between Stoneborn trades is the AI's number.
 - Put to the owner, not built: a window of its own for a station's war fleet and dock; a limit on seismographs.
+
+## Three answers after the check of 2.0 · 2026-12-25 (2.0.4)
+Owner: 1) the station's window "should open up when multiple of those technologies open up"; 2) seismographs "randomly 5-20 mines"; 3) the notice beside a visitor's film: "ok" (goes). The AI's reading of 2: each seismograph, its whole life; a new one, or one built again, has its own number.

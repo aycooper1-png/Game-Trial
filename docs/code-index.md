@@ -11,7 +11,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 5 | `js/04-territory.js` | 377 | Territory layers; your territories (split, merge, insignia, people, land, power, handing land over). |
 | 6 | `js/05-nations.js` | 1132 | Computer nations: claiming land, settling, arming; game modes; peace, alliances, research, training, thinking, raids and fire; their lives among themselves (borders, opinions, wars, alliances); their offers to you. |
 | 7 | `js/06-diplomacy.js` | 815 | Diplomacy: opinions between every pair of players, treaties, surrender, asking every nation, what nations need, the diplomacy panel, counter-offers. |
-| 8 | `js/07-trade.js` | 956 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
+| 8 | `js/07-trade.js` | 955 | Trade: what goods are worth, shipments (goods and marching troops) between nations and you, gold, the market price, a nation weighing a deal, standing orders, the trade screen and its orders. |
 | 9 | `js/08-roads-paths.js` | 1359 | Roads and walls (part 1: the network); tile path search (A*); goods kept on land; route finding (rail); tapping a road (lanes, delete); Connect to road. |
 | 10 | `js/09-settlements-buildings.js` | 486 | Settlements and the land they hold; collectors; placing buildings and what a collector may claim; the stock each settlement holds. |
 | 11 | `js/10-logistics-imports.js` | 911 | Logistics: stock per territory, links (sea, rail, air), goods and troops between your territories, shipping between worlds, imports, which way goods go, importing for a purchase. |
@@ -47,7 +47,7 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 41 | `js/40-water.js` | 314 | Water and rocket fuel (v97): water on dry worlds, ice melters and water recyclers, the launch pads' own fuel stores and the haulers that fill them. |
 | 42 | `js/41-dispatch.js` | 386 | Porters (v104): a dispatcher hands out each territory's jobs to its nearest free hauler; idle haulers spread out to where work comes up. |
 | 43 | `js/42-storage-sales.js` | 200 | Full stores stop the work; "sell excess": goods your stores can't hold go to the nations for gold (on other worlds, by rocket when it's worth it); the resource card. |
-| 44 | `js/43-updates.js` | 223 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
+| 44 | `js/43-updates.js` | 224 | The update log (every version since 1, one sentence each, newest first) and the one-time notice of a new update. |
 | 45 | `js/44-relay.js` | 157 |  |
 | 46 | `js/45-realm.js` | 425 | Your people: a hidden mood in each territory, and the realm's events (golden ages, triumphs, festivals, statues, strikes and the like). |
 | 47 | `js/46-music.js` | 815 | Music: made up as the game runs, by mood and age, with quiet gaps; the owner's own songs at great moments. |
@@ -64,15 +64,15 @@ Made by `node tools/code-index.mjs` from the code itself: do not edit by hand. S
 | 58 | `js/57-chronicle.js` | 161 | The realm's chronicle: a book that writes itself as you play, a chapter for each age, with an epilogue (1.82). |
 | 59 | `js/58-cais-command.js` | 347 | The C.A.I.S. beyond the economy (1.86): early warning, war command and its strategies, seeking peace, diplomacy, and its sulks. |
 | 60 | `js/59-raiders.js` | 855 | Raiders (1.87): warlords with a name, a face and a memory; raids that ride over the map, go round or through walls, and carry the loot home; paying, hiring, recruiting and settling them. |
-| 61 | `js/60-ground.js` | 171 | 2.0: what comes out of the ground: geothermal plants, grow-light farms, seismographs. |
+| 61 | `js/60-ground.js` | 177 | 2.0: what comes out of the ground: geothermal plants, grow-light farms, seismographs. |
 | 62 | `js/61-supply.js` | 142 | 2.0: supply lines (Military Logistics): armies far from home need the way behind them open. |
 | 63 | `js/62-navy.js` | 499 | 2.0: warships and submarines: guard your sea routes, close an enemy's port, cover a landing. |
 | 64 | `js/63-sky.js` | 152 | 2.0: fighters that hold the sky round every airport, and carriers that take that sky to sea. |
-| 65 | `js/64-visitors.js` | 328 | 2.0: comets and asteroids that really fly by, the Space Telescope, docking stations, comet tugs, pulsar navigation. |
+| 65 | `js/64-visitors.js` | 339 | 2.0: comets and asteroids that really fly by, the Space Telescope, docking stations, comet tugs, pulsar navigation. |
 | 66 | `js/65-starworlds.js` | 345 | 2.0: the opened galaxy: worlds of other stars as places to settle, starships, harsh worlds and their technologies, planets that sleep. |
 | 67 | `js/66-farlook.js` | 110 | 2.0: light sails, the Interferometer (maps of worlds nobody has visited), the Deep-Space Observatory. |
 | 68 | `js/67-orbit.js` | 190 | 2.0: war between worlds: cruisers and landers, the battle for an orbit, holding it, landing from it. |
-| 69 | `js/68-visits.js` | 320 | 2.0: the twelve visitors: when each comes, what it does, what you can do, and what it teaches you. |
+| 69 | `js/68-visits.js` | 323 | 2.0: the twelve visitors: when each comes, what it does, what you can do, and what it teaches you. |
 | 70 | `js/69-visit-art.js` | 120 | 2.0: how the twelve visitors look on the map (flat pictures like the game's own), and the dark that comes with the Leviathan. |
 | 71 | `js/70-brain.js` | 98 | 2.0: the Matrioshka Brain (four shells round your Sun, and "that was only a thought"), and nuclear weapons in the hands of other nations. |
 | 72 | `js/71-share.js` | 155 | A launch pad (or rocket factory) that is short of something: another of your pads takes the job over, or your other territories and worlds send the goods. |
@@ -206,7 +206,7 @@ Trade: what goods are worth, shipments (goods and marching troops) between natio
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/07-trade.js`: `PRICE` 6 · `settlementLand` 8 · `settlementValue` 22 · `offerValue` 23 · `tradeEnd` 31 · `techOf` 45 · `tierSpeed` 46 · `legOf` 47 · `straightLeg` 48 · `polyLeg` 49 · `overland` 50 · `max` 50 · `shoreOf` 52 · `TP_G` 59 · `TP_FROM` 59 · `tradePath` 60 · `portOn` 95 · `QUAY_WAIT` 104 · `shipGoods` 105 · `stepShipments` 160 · `shipmentPos` 185 · `drawShipments` 193 · `goldOf` 224 · `MK_ORDER` 225 · `TRADE` 234 · `natHave` 246 · `natWant` 247 · `rarAt` 257 · `rarV` 257 · `rarity` 258 · `lowOf` 270 · `natLow` 271 · `mktAt` 274 · `mktV` 274 · `mktPrices` 275 · `mktPrice` 286 · `mktValue` 287 · `gouge` 289 · `natPrice` 296 · `natSide` 303 · `greedOf` 304 · `tradeC` 306 · `tradeNations` 310 · `aiConsider` 314 · `doTrade` 331 · `quoteFrom` 353 · `quoteDeal` 374 · `takeQuote` 380 · `tradeBlock` 398 · `standLabel` 411 · `addStanding` 416 · `cancelStanding` 421 · `stepStanding` 433 · `standDeal` 458 · `standingGo` 469 · `standingSkip` 476 · `setStandingOn` 477 · `setStandAuto` 478 · `setStandAsk` 479 · `TR` 482 · `trOpen` 483 · `showTrade` 484 · `showMarket` 492 · `fmtG` 493 · `trDeal` 495 · `trDrawSwap` 506 · `trDraw` 581 · `bestPartner` 660 · `stepTradeUI` 673 · `tradePropose` 677 · `tradeAskAll` 707 · `rushCost` 730 · `rushSite` 737 · `MERC` 746 · `mercCost` 747 · `hireTroops` 748 · `cardOf` 759 · `CARD_HELD` 759 · `refreshCard` 760 · `showStationCard` 769 · `vesselBtn` 792 · `showBuildingCard` 799
+`js/07-trade.js`: `PRICE` 6 · `settlementLand` 8 · `settlementValue` 22 · `offerValue` 23 · `tradeEnd` 31 · `techOf` 45 · `tierSpeed` 46 · `legOf` 47 · `straightLeg` 48 · `polyLeg` 49 · `overland` 50 · `max` 50 · `shoreOf` 52 · `TP_G` 59 · `TP_FROM` 59 · `tradePath` 60 · `portOn` 95 · `QUAY_WAIT` 104 · `shipGoods` 105 · `stepShipments` 160 · `shipmentPos` 185 · `drawShipments` 193 · `goldOf` 224 · `MK_ORDER` 225 · `TRADE` 234 · `natHave` 246 · `natWant` 247 · `rarAt` 257 · `rarV` 257 · `rarity` 258 · `lowOf` 270 · `natLow` 271 · `mktAt` 274 · `mktV` 274 · `mktPrices` 275 · `mktPrice` 286 · `mktValue` 287 · `gouge` 289 · `natPrice` 296 · `natSide` 303 · `greedOf` 304 · `tradeC` 306 · `tradeNations` 310 · `aiConsider` 314 · `doTrade` 331 · `quoteFrom` 353 · `quoteDeal` 374 · `takeQuote` 380 · `tradeBlock` 398 · `standLabel` 411 · `addStanding` 416 · `cancelStanding` 421 · `stepStanding` 433 · `standDeal` 458 · `standingGo` 469 · `standingSkip` 476 · `setStandingOn` 477 · `setStandAuto` 478 · `setStandAsk` 479 · `TR` 482 · `trOpen` 483 · `showTrade` 484 · `showMarket` 492 · `fmtG` 493 · `trDeal` 495 · `trDrawSwap` 506 · `trDraw` 581 · `bestPartner` 660 · `stepTradeUI` 673 · `tradePropose` 677 · `tradeAskAll` 707 · `rushCost` 730 · `rushSite` 737 · `MERC` 746 · `mercCost` 747 · `hireTroops` 748 · `cardOf` 759 · `CARD_HELD` 759 · `refreshCard` 760 · `showStationCard` 769 · `vesselBtn` 791 · `showBuildingCard` 798
 
 ## 9. `js/08-roads-paths.js`
 
@@ -822,7 +822,7 @@ The update log (every version since 1, one sentence each, newest first) and the 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 181 · `SEEN_KEY` 182 · `updateIdx` 184 · `isTweak` 190 · `showUpdateLog` 203 · `updateNotice` 210
+`js/43-updates.js`: `UPDATES` 17 · `GAME_VERSION` 182 · `SEEN_KEY` 183 · `updateIdx` 185 · `isTweak` 191 · `showUpdateLog` 204 · `updateNotice` 211
 
 ## 45. `js/44-relay.js`
 
@@ -1062,13 +1062,13 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 - line 5: Owner (2026-12-24, docs/tech-notes.md): geothermal "only ... on ice or by/on volcanos. When placed on ice it would have to
 - line 15: geothermal
 - line 36: their step (from tick, after the ice drills; the world in hand)
-- line 78: the seismograph
-- line 111: on the map
-- line 161: its card, and why it can't stand somewhere
+- line 79: the seismograph
+- line 117: on the map
+- line 167: its card, and why it can't stand somewhere
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/60-ground.js`: `GEO` 11 · `GROWL` 12 · `SEISMO` 13 · `geoSource` 17 · `geoReady` 26 · `geoMW` 27 · `groundCount` 29 · `groundStep` 37 · `seismoOn` 79 · `seismoHears` 80 · `seismoFind` 82 · `sideTaken` 109 · `GROUND_ART` 112 · `drawGround` 113 · `groundPreview` 148 · `groundWhy` 162 · `groundCard` 163
+`js/60-ground.js`: `GEO` 11 · `GROWL` 12 · `SEISMO` 13 · `geoSource` 17 · `geoReady` 26 · `geoMW` 27 · `groundCount` 29 · `groundStep` 37 · `seismoOn` 80 · `seismoHears` 81 · `seismoMost` 83 · `seismoLeft` 84 · `seismoFind` 86 · `sideTaken` 115 · `GROUND_ART` 118 · `drawGround` 119 · `groundPreview` 154 · `groundWhy` 168 · `groundCard` 169
 
 ## 62. `js/61-supply.js`
 
@@ -1128,12 +1128,12 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 - line 28: what comes, and where it is
 - line 98: the Space Telescope
 - line 111: docking stations and tugs
-- line 199: tapping them
-- line 248: drawing
+- line 210: tapping them
+- line 259: drawing
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/64-visitors.js`: `VISIT` 12 · `vis` 19 · `visOn` 20 · `visScope` 21 · `dockOf` 22 · `anyDock` 23 · `dockFuel` 24 · `pulsarK` 25 · `dockMW` 26 · `visRnd` 29 · `visStep` 30 · `visAsk` 43 · `visAdd` 51 · `visComet` 52 · `visPeace` 60 · `visRock` 62 · `visAim` 67 · `visTell` 68 · `visPush` 74 · `visWorldAt` 85 · `visAt` 86 · `visDockAt` 96 · `visLaunch` 99 · `dockBuild` 112 · `tugBuild` 121 · `buyBtn` 129 · `more` 129 · `stationC` 130 · `dockCard` 131 · `tugSend` 139 · `visTugs` 151 · `visMine` 166 · `cometFall` 176 · `visShow` 200 · `visFocus` 201 · `visZoomOK` 203 · `visShift` 204 · `visTap` 205 · `visCard` 212 · `visPick` 225 · `visWhere` 226 · `visHint` 231 · `visDrop` 236 · `visMark` 246 · `drawVisitors` 249 · `rockDraw` 266 · `cometDraw` 272 · `tugDraw` 281 · `scopeDraw` 286 · `dockDraw` 291 · `drawCometFall` 306 · `drawPods` 321 · `visSave` 326 · `visLoad` 327
+`js/64-visitors.js`: `VISIT` 12 · `vis` 19 · `visOn` 20 · `visScope` 21 · `dockOf` 22 · `anyDock` 23 · `dockFuel` 24 · `pulsarK` 25 · `dockMW` 26 · `visRnd` 29 · `visStep` 30 · `visAsk` 43 · `visAdd` 51 · `visComet` 52 · `visPeace` 60 · `visRock` 62 · `visAim` 67 · `visTell` 68 · `visPush` 74 · `visWorldAt` 85 · `visAt` 86 · `visDockAt` 96 · `visLaunch` 99 · `dockBuild` 112 · `tugBuild` 121 · `buyBtn` 129 · `more` 129 · `stationC` 130 · `dockMany` 133 · `dockTugs` 134 · `dockCard` 135 · `dockWindow` 143 · `tugSend` 150 · `visTugs` 162 · `visMine` 177 · `cometFall` 187 · `visShow` 211 · `visFocus` 212 · `visZoomOK` 214 · `visShift` 215 · `visTap` 216 · `visCard` 223 · `visPick` 236 · `visWhere` 237 · `visHint` 242 · `visDrop` 247 · `visMark` 257 · `drawVisitors` 260 · `rockDraw` 277 · `cometDraw` 283 · `tugDraw` 292 · `scopeDraw` 297 · `dockDraw` 302 · `drawCometFall` 317 · `drawPods` 332 · `visSave` 337 · `visLoad` 338
 
 ## 66. `js/65-starworlds.js`
 
@@ -1184,7 +1184,7 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/67-orbit.js`: `ORB` 11 · `orb` 17 · `orbAt` 18 · `s` 18 · `orbCount` 19 · `orbName` 20 · `orbHolder` 22 · `orbShut` 23 · `s` 23 · `orbWreck` 24 · `orbBuild` 25 · `orbTime` 32 · `orbSend` 34 · `orbBack` 41 · `orbStrike` 42 · `orbFire` 47 · `orbLand` 49 · `orbDown` 66 · `orbT` 69 · `orbStep` 70 · `orbStep2` 74 · `orbArrive` 92 · `orbFight` 98 · `orbGround` 111 · `orbNT` 116 · `orbNations` 117 · `orbAiStrike` 131 · `orbCard` 134 · `orbAsk` 141 · `orbHow` 146 · `orbAim` 147 · `orbHint` 148 · `orbTap` 156 · `orbWin` 158 · `orbWatch` 159 · `orbPaint` 163 · `orbShip` 175 · `drawOrbitWar` 180 · `orbSave` 188 · `orbLoad` 189
+`js/67-orbit.js`: `ORB` 11 · `orb` 17 · `orbAt` 18 · `s` 18 · `orbCount` 19 · `orbName` 20 · `orbHolder` 22 · `orbShut` 23 · `s` 23 · `orbWreck` 24 · `orbBuild` 25 · `orbTime` 32 · `orbSend` 34 · `orbBack` 41 · `orbStrike` 42 · `orbFire` 47 · `orbLand` 49 · `orbDown` 66 · `orbT` 69 · `orbStep` 70 · `orbStep2` 74 · `orbArrive` 92 · `orbFight` 98 · `orbGround` 111 · `orbNT` 116 · `orbNations` 117 · `orbAiStrike` 131 · `orbShips` 134 · `orbRows` 135 · `orbAsk` 141 · `orbHow` 146 · `orbAim` 147 · `orbHint` 148 · `orbTap` 156 · `orbWin` 158 · `orbWatch` 159 · `orbPaint` 163 · `orbShip` 175 · `drawOrbitWar` 180 · `orbSave` 188 · `orbLoad` 189
 
 ## 69. `js/68-visits.js`
 
@@ -1194,16 +1194,16 @@ Raiders (1.87): warlords with a name, a face and a memory; raids that ride over 
 
 - line 5: Owner (docs/tech-notes.md, aliens-encounters.js): encounters only for now, no homes in the galaxy; at most three alien encounters a game
 - line 38: when each comes (aliens-encounters.js)
-- line 86: what they teach
-- line 128: where each stands
-- line 164: what goes on while they are here
-- line 234: what you can do: [label, what it means, act(v) or false]
-- line 286: what the Deep-Space Observatory hears
-- line 291: tapping
+- line 89: what they teach
+- line 131: where each stands
+- line 167: what goes on while they are here
+- line 237: what you can do: [label, what it means, act(v) or false]
+- line 289: what the Deep-Space Observatory hears
+- line 294: tapping
 
 **Top-level names** (name, line; each list on one line, so a search shows the file):
 
-`js/68-visits.js`: `VT` 11 · `VISITOR` 13 · `vst` 27 · `vOf` 28 · `vHere` 29 · `vMet` 30 · `gift` 31 · `visitCount` 32 · `S` 32 · `pastMin` 33 · `vPanels` 34 · `mw` 34 · `eachWorldMine` 35 · `minesOn` 36 · `caisOn` 37 · `V_WHEN` 39 · `myUniAny` 53 · `visitKept` 54 · `vT` 55 · `visitsStep` 56 · `visitCount0` 70 · `visitFlight` 78 · `visitLaunch` 79 · `visitSign` 80 · `visitArrive` 81 · `visitFilm` 82 · `visitGone` 83 · `visitFocus` 84 · `give` 85 · `V_TECH` 87 · `GIFTS7` 98 · `mawHush` 100 · `giftMine` 101 · `giftAtk` 102 · `giftHurt` 103 · `giftResearch` 104 · `giftHarvest` 105 · `giftHaul` 106 · `giftSun` 107 · `giftMW` 108 · `giftHomes` 109 · `giftFuel` 110 · `giftFast` 111 · `mindN` 112 · `remDial` 113 · `giftCost` 114 · `giftStep` 115 · `magSail` 123 · `vCap` 124 · `vPay` 125 · `vTroops` 126 · `vHomeTroops` 127 · `V_NONE` 129 · `vStoneSpot` 130 · `vNear` 131 · `ok` 131 · `vEmpty` 134 · `vOpen` 137 · `V_ROOM` 144 · `vAt` 145 · `vPut` 146 · `vMineWorld` 147 · `V_PLACE` 148 · `V_TEXT` 156 · `V_CHRON` 162 · `V_COME` 163 · `lumenTo` 166 · `visitAside` 170 · `V_STEP` 174 · `blT` 187 · `bloomStep` 188 · `waterAtB` 200 · `bloomBurn` 201 · `bloomRing` 206 · `levMild` 210 · `levSetMild` 211 · `levStep` 212 · `mawStep` 220 · `arbScore` 227 · `arbVerdict` 228 · `VQ` 236 · `ask` 237 · `V_DO` 241 · `giftNow` 255 · `visitList` 259 · `vact` 260 · `vactHere` 263 · `visitPic` 264 · `visitPanel` 265 · `visitsOpen` 270 · `GIFT_USE` 278 · `giftUse` 281 · `signalList` 287 · `r` 287 · `signalAng` 288 · `signalAnswer` 289 · `signalDraw` 290 · `visitAim` 292 · `visitHint` 293 · `visitTap` 294 · `visitSave` 299 · `visitLoad` 300 · `VS_BEYOND` 302 · `vsBeyond` 303 · `filmsLoad` 307 · `filmsAt` 307 · `filmsReady` 308 · `cutArrival` 312 · `filmsStep` 316
+`js/68-visits.js`: `VT` 11 · `VISITOR` 13 · `vst` 27 · `vOf` 28 · `vHere` 29 · `vMet` 30 · `gift` 31 · `visitCount` 32 · `S` 32 · `pastMin` 33 · `vPanels` 34 · `mw` 34 · `eachWorldMine` 35 · `minesOn` 36 · `caisOn` 37 · `V_WHEN` 39 · `myUniAny` 53 · `visitKept` 54 · `vT` 55 · `visitsStep` 56 · `visitCount0` 70 · `visitFlight` 78 · `visitLaunch` 79 · `visitSign` 80 · `visitArrive` 81 · `visitTell` 83 · `visitTold` 84 · `visitFilm` 85 · `visitGone` 86 · `visitFocus` 87 · `give` 88 · `V_TECH` 90 · `GIFTS7` 101 · `mawHush` 103 · `giftMine` 104 · `giftAtk` 105 · `giftHurt` 106 · `giftResearch` 107 · `giftHarvest` 108 · `giftHaul` 109 · `giftSun` 110 · `giftMW` 111 · `giftHomes` 112 · `giftFuel` 113 · `giftFast` 114 · `mindN` 115 · `remDial` 116 · `giftCost` 117 · `giftStep` 118 · `magSail` 126 · `vCap` 127 · `vPay` 128 · `vTroops` 129 · `vHomeTroops` 130 · `V_NONE` 132 · `vStoneSpot` 133 · `vNear` 134 · `ok` 134 · `vEmpty` 137 · `vOpen` 140 · `V_ROOM` 147 · `vAt` 148 · `vPut` 149 · `vMineWorld` 150 · `V_PLACE` 151 · `V_TEXT` 159 · `V_CHRON` 165 · `V_COME` 166 · `lumenTo` 169 · `visitAside` 173 · `V_STEP` 177 · `blT` 190 · `bloomStep` 191 · `waterAtB` 203 · `bloomBurn` 204 · `bloomRing` 209 · `levMild` 213 · `levSetMild` 214 · `levStep` 215 · `mawStep` 223 · `arbScore` 230 · `arbVerdict` 231 · `VQ` 239 · `ask` 240 · `V_DO` 244 · `giftNow` 258 · `visitList` 262 · `vact` 263 · `vactHere` 266 · `visitPic` 267 · `visitPanel` 268 · `visitsOpen` 273 · `GIFT_USE` 281 · `giftUse` 284 · `signalList` 290 · `r` 290 · `signalAng` 291 · `signalAnswer` 292 · `signalDraw` 293 · `visitAim` 295 · `visitHint` 296 · `visitTap` 297 · `visitSave` 302 · `visitLoad` 303 · `VS_BEYOND` 305 · `vsBeyond` 306 · `filmsLoad` 310 · `filmsAt` 310 · `filmsReady` 311 · `cutArrival` 315 · `filmsStep` 319
 
 ## 70. `js/69-visit-art.js`
 

@@ -781,8 +781,7 @@ function showStationCard(st) {
     const E = S.expand, can = Object.keys(E).every(r => st.res[r] >= E[r]);
     btns.push({ label: `Expand: +${S.cap} room · ${costText(E)} from its stock`, cls: can ? 'go' : '', act: () => { expandStation(st); refreshCard(true); }, off: !can });
     lines.push(bestComputer() >= 0 ? 'Supplied by your launch pads: a supply mission joins their queue whenever it needs people or goods.' : '<span class="a">Supply rockets need a computer to steer them: build a central computer and your launch pads supply it by themselves.</span>');
-    orbCard(st, lines, btns);                      // 2.0 (js/67)
-    dockCard(st, lines, btns);                     // 2.0 (js/64)
+    dockCard(st, lines, btns);                     // 2.0: the dock, tugs and war fleet (js/64)
     lines.push(`${st.runs} supply run${st.runs === 1 ? '' : 's'} so far`);
   }
   lines.push(`Orbit: ${o.escape ? 'escaping' : `${Math.round(o.pe - DISK.R)} to ${Math.round(o.ap - DISK.R)} tiles up, once round every ${Math.round(o.period)} s`}`);

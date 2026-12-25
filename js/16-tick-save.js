@@ -521,7 +521,7 @@ function worldSave() {
       dip: { op: game.dip.op, wars: [...game.dip.wars] }, treaties: game.treaties, standing: game.standing || [], standSeq: game.standSeq || 0, standAuto: game.standAuto !== false, standAsk: game.standAsk || 'ask', alliances: game.alliances, autoDefend: game.autoDefend, fallback: !!game.fallback, mpNid: game.mpNid ?? null,
       nations: game.nations.map(n => ({ people: n.people, alive: n.alive, hostile: !!n.hostile, iron: n.iron ?? CFG.iron.aiStart, stock: n.stock,
         units: n.units + n._back, R: [...n.R], rpts: n.rpts, pers: n.pers, lastRaid: n.lastRaid ?? null, outposts: n.outposts || null, trades: n.trades || null, king: n.king || undefined, proj: n.proj || undefined, war0: n.war0 || null, engaged: !!n.engaged, kp: n.knowsP ? 1 : 0, pa: n.peaceAt || undefined, nk: n.nk || undefined })),
-      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.pl >= 1 ? { pl: Math.floor(b.pl) } : {}), ...(b.yard && b.yard.length ? { yd: b.yard.map(Y => [Y.k, Math.round(Y.t)]) } : {}), ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined, gr: GROUND_ART[b.type] ? [b.gp ?? null, b.gsrc || null, Math.round(b.ear || 0), b.finds || 0, b.grown ?? 1] : undefined,
+      buildings: game.buildings.map(b => ({ i: b.i, t: b.type, ...(b.pl >= 1 ? { pl: Math.floor(b.pl) } : {}), ...(b.yard && b.yard.length ? { yd: b.yard.map(Y => [Y.k, Math.round(Y.t)]) } : {}), ...(b.rk ? { rk: 1 } : {}), ready: b.ready || 0, units: (b.units || 0) + (homeUnits.get(b.i) || 0), oil: b.oil || 0, gl: b.gl != null ? b.gl : undefined, cool: b.cool || undefined, gr: GROUND_ART[b.type] ? [b.gp ?? null, b.gsrc || null, Math.round(b.ear || 0), b.finds || 0, b.grown ?? 1, b.veins ?? null] : undefined,
         buf: b.buf && boxSum(b.buf) >= 0.5 ? b.buf : null, why: b.why || undefined, when: b.why ? b.when : undefined, lvl: b.lvl || undefined, ai: b.ai ? { ...b.ai, asked: 0 } : undefined, inv: b.type === 'settlement' && b.inv ? Object.fromEntries(Object.entries(b.inv).map(([r, v]) => [r, Math.round(v * 10) / 10])) : undefined,
         fab: b.type === 'rocketfab' && b.fab ? { kind: b.fab.kind, q: b.fab.q, cur: b.fab.cur, t: b.fab.t, st: b.fab.st + game.cars.filter(v => v.job && v.job.type === 'rocketHaul' && v.job.fab === b.i).length } : undefined,
         sp: b.type === 'pad' ? { rocket: b.rocket ? b.rocket.fuel : null, made: b.made || 0, ...(b.pst ? { pf: [Math.round(b.pst.rfuel), Math.round(b.pst.oil)] } : {}) } : undefined,
@@ -635,7 +635,7 @@ function loadGame(sv) {
     if (sb.gl != null) b.gl = sb.gl;
     if (sb.pl) b.pl = sb.pl;
     if (sb.yd) b.yard = sb.yd.map(Y => ({ k: Y[0], t: Y[1] }));   // 2.0 (js/62)
-    if (sb.gr) { if (sb.gr[0] != null) b.gp = sb.gr[0]; if (sb.gr[1]) b.gsrc = sb.gr[1]; b.ear = sb.gr[2]; b.finds = sb.gr[3]; b.grown = sb.gr[4]; }   // 2.0 (js/60)
+    if (sb.gr) { if (sb.gr[0] != null) b.gp = sb.gr[0]; if (sb.gr[1]) b.gsrc = sb.gr[1]; b.ear = sb.gr[2]; b.finds = sb.gr[3]; b.grown = sb.gr[4]; if (sb.gr[5] != null) b.veins = sb.gr[5]; }   // 2.0 (js/60)
     if (sb.cool) b.cool = sb.cool;                 // (2026-12-17) an inland reactor's cooling water
     if (sb.why) { b.why = sb.why; b.when = sb.when; }   // (1.65) a statue: why the people raised it               // a fortress of the C.A.I.S.'s border line
     if (sb.ai) b.ai = sb.ai;
