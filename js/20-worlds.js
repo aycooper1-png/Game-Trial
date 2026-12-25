@@ -295,7 +295,7 @@ function viewWorld(w) {
   if (!worldGenerated(w)) genWorld(w);
   camOf[WORLD] = { x: cam.x, y: cam.y, zoom: cam.zoom };
   if (game.colonyPick && !(game.colonyFrom && game.colonyFrom.w === w)) { if (game.colonyFrom && game.colonyFrom.rk) rkDown(game.colonyFrom.rk); game.colonyPick = false; game.colonyFrom = null; }   // (1.67) a rocket waiting to come down lands by itself if you look away   // leaving the world you were picking a landing site on: the pick is off
-  stopFollow(); cam.anim = null; setTool(null); setAiming(false); showBuildingCard(null); closeDiplomacy();
+  stopFollow(); cam.anim = null; setTool(null); setAiming(false); aimOnly(); showBuildingCard(null); closeDiplomacy();
   game.flying = null;
   useWorld(w);
   const c = camOf[w] || (() => { const C = activeCountry(); return C ? { x: C.lx, y: C.ly, zoom: 6 } : { x: DISK.cx, y: DISK.cy, zoom: fitZoom() }; })();

@@ -109,7 +109,8 @@ function helpArrived(at, res, C) {
 // a rocket is down (or in orbit) at world w with goods for order o: they are kept aside for whoever asked. Takes them out of `cargo`
 function helpLanded(o, cargo, w) {
   if (!o || !o.h || o.h.st) return false; const H = helpFor(o.h, w), box = {}; for (const r in o.res) { const k = Math.min(o.res[r], cargo[r] || 0); if (k > 0) box[r] = k; } if (!H || !boxSum(box)) return false;
-  const C = liveCountry2(w, H.at ? onWorld(w, () => countryOf[H.at.i]) : o.c); if (!C) return false; helpKeep(H, w, C, box); for (const r in box) { cargo[r] -= box[r]; o.res[r] -= box[r]; } o.res = Object.fromEntries(Object.entries(o.res).filter(([r]) => o.first && o.first[r] > (box[r] || 0) + 0.5).map(([r]) => [r, o.first[r] - (box[r] || 0)])); o.first = { ...o.res };   // (what didn't fit is flown again only as far as it is needed) if (boxSum(o.res) < 1) o.done = true; return true;
+  const C = liveCountry2(w, H.at ? onWorld(w, () => countryOf[H.at.i]) : o.c); if (!C) return false; helpKeep(H, w, C, box); for (const r in box) { cargo[r] -= box[r]; o.res[r] -= box[r]; } o.res = Object.fromEntries(Object.entries(o.res).filter(([r]) => o.first && o.first[r] > (box[r] || 0) + 0.5).map(([r]) => [r, o.first[r] - (box[r] || 0)])); o.first = { ...o.res };   // (what didn't fit is flown again only as far as it is needed)
+  if (boxSum(o.res) < 1) o.done = true; return true;
 }
 // no pad open for a rocket that brings goods for the very mission that blocks the pad: the goods come down in its cargo lander, and it flies back
 function helpFromOrbit(sh) {

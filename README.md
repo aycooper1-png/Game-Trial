@@ -1,6 +1,6 @@
 # Ad Infinitum (the Game Trial project)
 
-Current version: **2.0.2** (build v164)
+Current version: **2.0.3** (build v165)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter is in the game since 2.0. That gallery change shipped with v156.
 
@@ -65,8 +65,9 @@ stand. It was checked against the code on 2026-12-22.
   needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
   mostly on an iPhone; the game link goes at the end of a report only when the game changed.
 
-**Where things stand (2026-12-25, 2.0.2 / build v164)**
+**Where things stand (2026-12-25, 2.0.3 / build v165)**
 
+- **2.0.3** Everything in 2.0 read again and tried roughly: small bugs fixed, buttons and bars made alike.
 - **2.0.2** The owner's first notes on 2.0: rockets are seen lifting off, flying and landing on every world (js/72); the visitors are redrawn in the game's own style, land on open ground, and their films always play; protectorates and vassal states of one ruler hardly fight each other.
 - **2.0.1** A launch pad or rocket factory short of something gets help from your other worlds (js/71); rockets no longer leave without the goods still on the trucks; idle rockets on other worlds are towed to waiting pads.
 - **2.0** The big update: warships, submarines, carriers, supply lines, comets, the opened galaxy with harsh worlds, war in orbit, twelve alien visitors with their gifts,

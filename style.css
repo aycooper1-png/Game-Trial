@@ -472,14 +472,16 @@ body.sheet-open #notes .note:not(.offer) { display: none; }
   #season { font-size: 11px; padding: 2px 6px; }
 }
 /* building a wall: what to do, and a way out */
-#wall-hint, #navy-hint, #comet-hint, #colony-hint, #shared-hint, #pick-hint {
+#wall-hint, #navy-hint, #comet-hint, #visit-hint, #colony-hint, #shared-hint, #pick-hint {
   position: fixed; left: 50%; top: calc(var(--top-h, 58px) + 56px); transform: translateX(-50%); z-index: 9;
   display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 24px);
   background: rgba(20, 26, 37, 0.95); border: 1px solid #f2c14e; color: var(--text);
   padding: 6px 8px 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
 }
-@media (max-width: 760px) { #navy-hint, #comet-hint { width: calc(100vw - 24px); justify-content: space-between; } }
-#wall-hint button, #navy-hint button, #comet-hint button, #colony-hint button, #shared-hint button, #pick-hint button { padding: 6px 12px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
+@media (max-width: 760px) { #navy-hint, #comet-hint, #visit-hint { width: calc(100vw - 24px); justify-content: space-between; } }
+/* (2.0.3) on a phone the notices move down while such a bar tells you what to tap, so it isn't lying on top of them */
+@media (max-width: 760px) { body:has(#wall-hint, #navy-hint, #comet-hint, #visit-hint, #colony-hint, #shared-hint, #pick-hint) #notes { top: calc(var(--top-h, 58px) + 116px); } }
+#wall-hint button, #navy-hint button, #comet-hint button, #visit-hint button, #orbit-hint button, #colony-hint button, #shared-hint button, #pick-hint button { padding: 6px 12px; white-space: nowrap; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
 /* a settlement's stock, laid out like the stock in the top bar */
 .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 4px; margin: 4px 0 2px; }
 .inv-res { display: flex; align-items: center; gap: 7px; padding: 5px 7px 5px 4px; border-radius: 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line); }
@@ -1319,8 +1321,7 @@ body.sheet-open #goals, body.dip-open #goals, body.tt-on #goals, body.cutting #g
 #galcard .gno { color: #ffb4a6; } #galcard .gok { color: #9fe6b5; }
 
 /* 2.0: war between worlds (js/67) */
-#orbit-hint { position: fixed; left: 50%; bottom: calc(var(--bottom-h, 170px) + 12px); transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 24px); background: rgba(16, 26, 20, 0.94); border: 1px solid #7fe0a0; color: var(--text); padding: 6px 7px 6px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-#orbit-hint button { padding: 7px 11px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
+#orbit-hint { position: fixed; left: 50%; bottom: calc(var(--bottom-h, 170px) + 12px); transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 24px); background: rgba(20, 26, 37, 0.95); border: 1px solid #7fe0a0; color: var(--text); padding: 6px 8px 6px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
 #orbit-battle { position: fixed; inset: 0; z-index: 60; background: #04060d; }
 #orbit-battle canvas { width: 100%; height: 100%; display: block; }
 #orbit-battle .ob-top { position: absolute; left: 14px; right: 14px; top: calc(env(safe-area-inset-top, 0px) + 16px); display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: #dfe8f2; text-shadow: 0 1px 3px #000; }
@@ -1333,8 +1334,6 @@ body.sheet-open #goals, body.dip-open #goals, body.tt-on #goals, body.cutting #g
 .vs-mood { margin-top: 8px; opacity: 0.75; font-size: 0.92em; }
 #md-btns button.vs-act { text-align: left; line-height: 1.35; padding: 10px 13px; white-space: normal; flex: 1 1 100%; }
 #md-btns button.vs-act b { display: block; font-weight: 700; } #md-btns button.vs-act small { display: block; opacity: 0.72; font-weight: 400; font-size: 0.86em; }
-#visit-hint { position: fixed; left: 50%; bottom: calc(var(--bottom-h, 170px) + 12px); transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 9px; max-width: calc(100vw - 24px); padding: 9px 12px; border-radius: 12px; background: var(--panel); border: 1px solid #7a2a3c; color: var(--text); font-size: 14px; }
-#visit-hint button { padding: 8px 12px; border-radius: 7px; border: 1px solid #3a4658; background: #1c2431; color: var(--text); font: inherit; cursor: pointer; }
 
 /* 2.0: the Brain takes the last minutes back (js/70) */
 .thought { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; background: #02030a; color: #cfe6ff; font-size: 22px; letter-spacing: 0.02em; animation: thought 1.4s ease-out both; }

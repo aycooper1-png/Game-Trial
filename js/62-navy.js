@@ -187,8 +187,9 @@ let navSlow = 0;
 function navyStep(dt) {
   navYards(dt);
   if (!WORLD) navNations(dt);
+  for (const F of navFleets()) if (F.s && !(game.nations[F.s - 1] || {}).alive) F.done = true;   // a fallen nation's ships go with it
   const L = navHere();
-  if (!L.length) return;
+  if (!L.length) { if (navFleets().some(F => F.done)) game.fleets = navFleets().filter(F => !F.done); return; }
   for (const F of L) navMove(F, dt);
   const T = navT[WORLD] = (navT[WORLD] || 0) + dt;   // each world keeps its own time
   if (T < 0.5) return;
@@ -286,7 +287,7 @@ function navRest(F, T, L) {
   if (game.time - (F.hurtAt || -99) > 6) for (const k of ['war', 'sub', 'car']) if (F[k] > 0 && F[k] < navN(F[k]) - 0.001 && navPorts(F.s).some(b => Math.hypot(b.i % W - F.x, ((b.i / W) | 0) - F.y) <= 4)) { F[k] = Math.min(navN(F[k]), F[k] + NAVY.mend * T); break; }
   // two resting fleets of one side side by side become one
   const E = L.find(q => q !== F && !q.done && !q.path && !q.busy && q.s === F.s && q.id < F.id && navSilent(q) === navSilent(F) && Math.hypot(q.x - F.x, q.y - F.y) < 1.6);
-  if (E && !F.guard && !E.guard && !F.ai === !E.ai) { for (const k of ['war', 'sub', 'car']) E[k] = (E[k] || 0) + (F[k] || 0); F.done = true; if (navSel === F.id) navChoose(E.id); return; }
+  if (E && !F.guard && !E.guard && !F.ai === !E.ai) { for (const k of ['war', 'sub', 'car']) E[k] = (E[k] || 0) + (F[k] || 0); if (F.pl) E.pl = (E.pl || 0) + F.pl; F.done = true; if (navSel === F.id) navChoose(E.id); return; }
   if (F.guard && F.guard.at != null) {             // the escort: stay until the landing is over, then home
     if (game.attacks.some(q => q.id === F.guard.at && !q.done)) return;
     const [x, y] = F.guard.back; F.guard = null; navSail(F, navNearSea(x, y)); return;
@@ -384,13 +385,22 @@ function navOff(d) {                               // open water 4 to 6 tiles of
 
 // ---------- tapping a fleet, then the sea ----------
 let navSel = null;
+// one thing at a time: picking a fleet's goal, a comet's landing place, a target from orbit or ground to burn ends whichever of the
+// others was on; looking at another world ends them all (js/20 viewWorld). Otherwise a bar could stay and swallow every tap.
+function aimOnly(keep) {
+  if (keep !== 'navy' && navSel != null) navChoose(null);
+  if (keep !== 'comet' && visPick) { visPick = null; visHint(); }
+  if (keep !== 'visit' && visitAim) { visitAim = null; visitHint(); }
+  if (keep !== 'orbit' && orbAim) { orbAim = null; orbHint(); }
+}
 function navChoose(id) {
+  if (id != null) aimOnly('navy');
   navSel = id; navStrike = null; let el = $('navy-hint'); if (el) el.remove();
   const F = id != null && navFleets().find(q => q.id === id && !q.done);
   if (!F) { navSel = null; return; }
   el = document.createElement('div'); el.id = 'navy-hint';
   const cais = game.countries.some(c => c.alive && c.tiles && typeof compOf === 'function' && compOf(c) && (compOf(c).lvl || 0) >= 3);
-  el.innerHTML = `<span><b>${navWord(F)}</b><br>${say('Click', 'Tap')} the sea, a port or a coast to send ${navShips(F) > 1 ? 'them' : 'it'} there</span>${cais && F.war > 0 ? `<button data-a="auto">${F.auto ? 'C.A.I.S.: on' : 'Leave to C.A.I.S.'}</button>` : ''}${F.car > 0.01 ? `<button data-a="strike">${skyReady(F) > 0 ? `Strike in ${Math.ceil(skyReady(F))} s` : '✈ Strike'}</button>` : ''}<button data-a="x">Done</button>`;
+  el.innerHTML = `<span><b>${navWord(F)}</b><br>${say('Click', 'Tap')} the sea, a port or a coast to send ${navShips(F) > 1 ? 'them' : 'it'} there</span>${cais && F.war > 0 ? `<button data-a="auto">${F.auto ? 'C.A.I.S.: on' : 'Leave to C.A.I.S.'}</button>` : ''}${F.car > 0.01 ? `<button data-a="strike">✈ Strike</button>` : ''}<button data-a="x">Done</button>`;
   el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.a === 'strike') { if (skyReady(F) > 0) return toast(`The planes are being made ready: ${Math.ceil(skyReady(F))} seconds more.`); navStrike = F.id; el.querySelector('span').innerHTML = `<b>Strike</b><br>${say('Click', 'Tap')} a target inside the circle`; b.remove(); return; } if (b.dataset.a === 'auto') { navAuto(F.id, !F.auto); toast(F.auto ? 'The C.A.I.S. looks after your ports with this fleet.' : 'You command this fleet again.'); } navChoose(null); });
   document.body.appendChild(el);
 }

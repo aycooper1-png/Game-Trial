@@ -4,6 +4,21 @@ The player-facing story of each round, newest first. (Until v86 these were secti
 here are described in the README's topic sections and, for whoever works on the game, in `docs/decisions.md`.
 **From v87 on, add a short entry at the top for every update that changes what players see.**
 
+## 2.0.3 (2026-12-25): a check of everything in 2.0
+Fixed:
+- Goods brought down from orbit because no pad was free (2.0.1) didn't finish their order, so the rocket stayed up there: half a line of code had ended up behind a comment.
+- A "tap here" bar (send a fleet, drop a comet, burn the Bloom, aim from orbit) could stay on after you looked at another world or the Bloom was gone, and swallow every tap. Two could lie on top of each other. Now one at a time.
+- A rock pushed aside jumped to another place in the sky. A comet's landing place could be picked after it had gone, with no answer.
+- Ships of a fallen nation stayed on the sea for ever. Two carriers that joined lost one's planes.
+- "Watch it" at the Leviathan gave research every time: once now. The Stoneborn trade at most every two minutes.
+- The Stoneborn's new mine moved the view to the wrong place when you were on another world.
+- "Show me" on a comet left it outside a phone's screen.
+Clearer:
+- Buttons for cruisers, landers, tugs and the dock look like the port's (picture, name, price). The visitors' list has short buttons with the price in the text (long ones squeezed the text to one word a line).
+- Notices move below a "tap here" bar on a phone. All these bars have one style.
+- "Send the fleet" says so when there is nowhere to send it. The Remnant's "dial" is now "its hold on your computer".
+- Only one dotted line for a rocket on the solar map (the Space Telescope drew a second).
+
 ## 2.0.2 (2026-12-25): the owner's first notes on 2.0
 - **Nations under one ruler** (your protectorates and vassal states, or another nation's) are a twentieth as likely to start a war with each other, don't join wars against each other, and stop soon if they are at war.
 - **Arrival films**: they never played in a multiplayer game, and one that met another scene or a failed download counted as seen. Now they play for the host and the friend, are tried again until shown, and the visitor's window has "Watch their arrival". A visitor already here in an older save shows its film once.

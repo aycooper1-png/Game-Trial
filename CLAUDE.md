@@ -1,6 +1,6 @@
 # Game Trial: notes for any AI (or developer) working on the game
 
-Current version: **2.0.2** (build v164)
+Current version: **2.0.3** (build v165)
 
 **Design gallery · 2026-12-23.** [Void Leviathan and Remoras](https://aycooper1-png.github.io/Game-Trial/aliens.html#lev) now show how a galaxy-skinned predator hides among the stars. The encounter is in the game since 2.0. That gallery change shipped with v156.
 
@@ -481,6 +481,7 @@ is a reminder, not a replacement: before changing a system, read its sections in
   turns NOW into NEXT). Supplies between worlds and for stations are made automatically. Factories make reusable rockets
   only while a pad waits for one and none can come (an idle one elsewhere is called back first); one on/off switch per
   world. Navigation menu with a computer: countdown from 10, the player starts the engine, no autopilot along the line.
+- **2.0.3 (owner, a check of all of 2.0: "make sure that the look and controls remain simple and fit in with the rest of the game"):** one "tap here" bar at a time (`aimOnly`, js/62; call it when a new one starts), all bars in the same style, buttons that buy something use `buyBtn` (js/64: picture, name, price), buttons in lists (`sheetModal`) are one or two words with the price in the text. **Larger edits: ask the owner first.**
 - **2.0.2 (owner):** nations under one ruler hardly fight each other (`sameRulerK`, js/36); visitors look like the game's own flat pictures with dark outlines (**no glows or see-through light on the map**), land on **open ground, never on a building or resource** (`vOpen`, js/68), and their films always get shown, in multiplayer too; every rocket is seen lifting off, flying and landing (js/72).
 - **2.0.1 (owner):** a pad that waits for goods other planets have: **another planet does the job, or the goods are flown over**, by itself (js/71).
 - **1.67 (owner; decisions: "Rocket fixes"):** every rocket lands on any **open** launch pad or landing pad, else **waits

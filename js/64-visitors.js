@@ -78,7 +78,7 @@ function visPush(id) {                                                 // an ord
   if (!sh && !T) { toast('It takes a reusable rocket with fuel on a launch pad, or a free comet tug.'); return false; }
   if (sh) sh.fuel = Math.max(0, sh.fuel - CFG.shuttle.tank * 0.25);
   const D = CL.dis.find(d => d.vis === v.id); if (D) D.st = 'done';
-  v.w = null; v.pushed = game.time; v.b = 2.6; v.dis = false; v.from = visAt(v); v.T += 60;
+  v.from = visAt(v); v.w = null; v.pushed = game.time; v.b = 2.6; v.dis = false; v.T += 60;   // (from where it is now, not from a passing rock's path)
   toast(sh ? 'A rocket is on its way: the rock will miss.' : 'Your tug nudges it: the rock will miss.'); evLog('☄', 'An asteroid was pushed aside before it could strike'); return true;
 }
 // where it is now, in the sky round your home world
@@ -125,12 +125,15 @@ function tugBuild(n) {                                                 // an ord
   for (const r in VISIT.tug) C.res[r] -= VISIT.tug[r];
   vis().tugs++; toast('A comet tug is ready. When a comet or an asteroid crosses the solar system, tap it and choose Catch it.'); return true;
 }
+// a button that buys something: a picture, the name, and the price with its pictures (as on the port's and the garage's card)
+const buyBtn = (name, ic, cost, C, act, more = {}) => ({ label: `${name} · ${costText(cost)}`, html: `<span class="buy-plus">${ic}</span><span class="buy-t"><b>${name}</b><span class="buy-c">costs ${costHtml(cost, C)}</span></span>`, cls: 'buy', act, ...more });
+const stationC = st => onWorld(stW(st), () => liveCountry(st.home) || activeCountry());
 function dockCard(st, lines, btns) {
   if (st.nation != null) return;
   if (st.dock) {
     lines.push(`<b>A docking station.</b> Rockets that leave ${WORLDS[stW(st)].name} use a quarter of the fuel. It draws ${VISIT.dockMW} MW from below.`);
-    if (visOn('comet')) { const V = vis(); lines.push(`Comet tugs: <b>${V.tugs}</b>${V.out.length ? `, ${V.out.length} under way` : ''}${V.park.length ? ` · ${V.park.length} asteroid${V.park.length > 1 ? 's' : ''} being mined beside it` : ''}`); btns.push({ label: `Build a comet tug · ${costText(VISIT.tug)}`, act: () => { tugBuild(st.n); showStationCard(st); }, off: V.tugs >= VISIT.maxTugs }); }
-  } else if (visOn('docking')) btns.push({ label: `Make it a docking station · ${costText(VISIT.dock)}`, cls: 'go', act: () => { dockBuild(st.n); showStationCard(st); } });
+    if (visOn('comet')) { const V = vis(); lines.push(`Comet tugs: <b>${V.tugs}</b>${V.out.length ? `, ${V.out.length} under way` : ''}${V.park.length ? ` · ${V.park.length} asteroid${V.park.length > 1 ? 's' : ''} being mined beside it` : ''}`); btns.push(buyBtn('Build a comet tug', '☄', VISIT.tug, stationC(st), () => { tugBuild(st.n); showStationCard(st); }, { off: V.tugs >= VISIT.maxTugs })); }
+  } else if (visOn('docking')) btns.push(buyBtn('Make it a docking station', '🛰', VISIT.dock, stationC(st), () => { dockBuild(st.n); showStationCard(st); }));
 }
 // send a tug after something: dest for a comet is { w, x, y }
 function tugSend(id, dest) {                                           // an order
@@ -195,7 +198,8 @@ function cometFall(w, x, y, great) {
 
 // ---------- tapping them ----------
 const visShow = v => ({ label: 'Show me', act: () => visFocus(v) });
-function visFocus(v) { if (v.done || !vis().L.includes(v)) return toast('It has already gone.'); if (WORLD) viewWorld(0); if (scopeLevel() < 1) return toast('You see a light in the sky. With a telescope you could follow it.'); cam.follow = null; cam.anim = null; const p = visAt(v), S = sunPos(); cam.x = (p[0] + DISK.cx + S[0]) / 3; cam.y = (p[1] + DISK.cy + S[1]) / 3; cam.zoom = Math.min(cw, ch - 200) / (SUN.dist * 3.6); }
+function visFocus(v) { if (v.done || !vis().L.includes(v)) return toast('It has already gone.'); if (WORLD) viewWorld(0); if (scopeLevel() < 1) return toast('You see a light in the sky. With a telescope you could follow it.'); cam.follow = null; cam.anim = null; const p = visAt(v), S = sunPos(), X = [p[0], DISK.cx, S[0]], Y = [p[1], DISK.cy, S[1]], mid = L => (Math.min(...L) + Math.max(...L)) / 2; cam.x = mid(X); cam.y = mid(Y);
+  cam.zoom = Math.min((cw - 110) / Math.max(1, Math.max(...X) - Math.min(...X)), (ch - 420) / Math.max(1, Math.max(...Y) - Math.min(...Y)), cw / (SUN.dist * 1.6)); }   // (it, your world and the Sun, all three on the screen)
 const visZoomOK = z => DISK.R * z < Math.min(cw, ch) * 0.36;           // only when the world is small on the screen
 const visShift = () => (WORLD ? skyShift() || [0, 0] : [0, 0]);
 function visTap(x, y) {
@@ -222,7 +226,7 @@ let visPick = null;                                                    // the co
 function visWhere(v) {
   const L = WORLDS.filter(P => worldGenerated(P.id));
   showModal('<div class="md-title">Where should the comet come down?</div><div class="md-body">It leaves a round lake. On a dry world it brings 5,000 water and turns the land round it green.</div>',
-    [...L.map(P => ({ label: P.name[0].toUpperCase() + P.name.slice(1), cls: P.id ? 'go' : '', act: () => { if (WORLD !== P.id) viewWorld(P.id); cam.follow = null; cam.anim = null; if (visZoomOK(cam.zoom)) { cam.x = DISK.cx; cam.y = DISK.cy; cam.zoom = fitZoom(); } visPick = { id: v.id, w: P.id }; visHint(); } })), { label: 'Cancel', act: () => {} }]);
+    [...L.map(P => ({ label: P.name[0].toUpperCase() + P.name.slice(1), cls: P.id ? 'go' : '', act: () => { if (WORLD !== P.id) viewWorld(P.id); cam.follow = null; cam.anim = null; if (visZoomOK(cam.zoom)) { cam.x = DISK.cx; cam.y = DISK.cy; cam.zoom = fitZoom(); } aimOnly('comet'); visPick = { id: v.id, w: P.id }; visHint(); } })), { label: 'Cancel', act: () => {} }]);
 }
 function visHint() {
   let el = $('comet-hint'); if (el) el.remove(); if (!visPick) return;
@@ -232,7 +236,7 @@ function visHint() {
 function visDrop(t) {
   const P = visPick, x = t % W + 0.5, y = ((t / W) | 0) + 0.5, n = nationAt(t), near = game.buildings.filter(b => owner[b.i] && tileDist(b.i, x, y) < VISIT.near).length;
   if (WORLD !== P.w) { visPick = null; visHint(); return; }
-  const go = () => { if (tugSend(P.id, { w: P.w, x, y }) !== false) { visPick = null; visHint(); } };
+  const go = () => { if (!vis().L.some(q => q.id === P.id && !q.done)) { visPick = null; visHint(); return toast('It has already gone.'); } if (tugSend(P.id, { w: P.w, x, y }) !== false) { visPick = null; visHint(); } };
   visMark = { w: P.w, x, y };
   if (n && n.human) return toast('Not there.');
   if (near) return showModal(`<div class="md-title">That is your own town</div><div class="md-body">${near} of your buildings stand within reach of the blow. Whatever stands in the lake is gone.</div>`, [{ label: 'Choose another place', cls: 'go', act: () => {} }, { label: 'Drop it there', cls: 'danger', act: go }]);
@@ -244,9 +248,8 @@ let visMark = null;
 // ---------- drawing ----------
 function drawVisitors(z) {                                             // on the solar map (home, and the sky from another world)
   const V = game.vis; if (!V || !visZoomOK(z) || skyFar && !visScope()) return;
-  const d = visShift(), at = p => toScreen(p[0] + d[0], p[1] + d[1]), t = game.time, scope = visScope(), S = at(sunPos());
+  const d = visShift(), at = p => toScreen(p[0] + d[0], p[1] + d[1]), t = game.time, scope = visScope(), S = at(sunPos());   // (rockets have their own way ahead: js/72)
   if (scopeLevel() < 1) return;
-  if (scope && !WORLD) for (const sh of game.shuttles) if (sh.state === 'fly' && sh.plan[0] && sh.leg === 'trip') { const a = at(shuttlePos(sh)), b = at(stopPos(sh.plan[0]) || [DISK.cx, DISK.cy]); ctx.setLineDash([2, 5]); ctx.strokeStyle = 'rgba(159,216,255,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...a); ctx.lineTo(...b); ctx.stroke(); ctx.setLineDash([]); }
   for (const v of V.L) {
     const [x, y] = at(visAt(v)), left = v.t0 + v.T - t, bad = v.w != null && (v.warned || v.dis), clock = `${Math.floor(left / 60)}:${String(Math.max(0, Math.floor(left % 60))).padStart(2, '0')}`;
     if ((scope || v.k === 'comet') && !v.tow) {                        // its path

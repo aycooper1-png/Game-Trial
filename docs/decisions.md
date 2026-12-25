@@ -2845,3 +2845,8 @@ Owner: "players that are under me ie protectorates should be much less likely to
 - Films: skipped on purpose in multiplayer until now (AI's old choice, wrong); "seen" now means played. Three failed tries, then it gives up. In a rivals game each player sees only their own.
 - Look: the AI redrew all twelve in the buildings' style without asking first, because the owner had said what was wrong; the portraits and films are unchanged. The Vel'Shari's envoy and the Kraal keep their older, approved look.
 - Rockets: at home they slid off sideways and left a close view in half a second; elsewhere only reusable rockets were drawn, for 4 s. The lift-off lasts 4.6 s, the landing 3.4 s; flight times are unchanged.
+
+## A check of all of 2.0 · 2026-12-25 (2.0.3)
+Owner: "scan for bugs and potential errors in all of the stuff introduced in update 2.0 refine it as well, fix up how it works to make sure that the look and controls remain simple and fit in with the rest of the game. Fix any potential issues but for larger edits and fixes double check with me."
+- The AI read js/60 to js/72 again, tried them with random presses and orders (`tests/r2monkey.mjs`), and looked at the windows on a phone's screen. Small things were fixed (see the changelog). The two-minute wait between Stoneborn trades is the AI's number.
+- Put to the owner, not built: a window of its own for a station's war fleet and dock; a limit on seismographs.

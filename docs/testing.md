@@ -459,5 +459,6 @@ Serve the repository on port 8766 and run `node tests/trackside.mjs`. Creates a 
 `r2ground`, `r2supply`, `r2navy`, `r2sky`, `r2sky2`, `r2stars`, `r2look`, `r2orbit`, `r2visits [shots]`, `r2brain`: one part each (`PORT=` picks the server). `r2labs`: the three new labs, every trigger. `r2coop`: visitors, fleets and the Brain for the friend, and the friend's orders.
 `r2late [fixture]`: an old save with every technology and willing visitors, 50 minutes, a reload in the middle. Old failures that 1.87.2 has too: `r168hbomb` (1), `r33mega` (4), `r172` (2), `r157planets`, `r104storage`, `r182mp`, the lab "flight" in `r62lab`. `r165realm` and `r161coop` need an idle computer.
 `r2films`: every alien film plays in the packed game and the visitor's window opens after it.
+`r203`: the bugs found in the check of 2.0 (2.0.3). `r2monkey [rounds] [seed]`: random choices, orders, taps and worlds in the three 2.0 labs; run it after any change to js/60 to js/72.
 `r202`: visitors' landing places, films (host, friend, tried again), wars under one ruler, rockets seen on every world, four old saves (2.0.2).
 `r2share`: a pad short of something (2.0.1), on the owner's game with goods set by the test.
