@@ -11,6 +11,8 @@ A remake of the [Map Factory prototype](https://yclen.github.io/map-factory/prot
 
 **▶ Play:** https://aycooper1-png.github.io/Game-Trial/
 
+**🤖 An AI picking this up?** Go to [the handoff](#handoff-start-here-if-you-are-picking-this-project-up-with-no-memory-of-it): where things stand, how the owner works, what could come next.
+
 **Working on the game (people or AI):** start with [CLAUDE.md](CLAUDE.md) (also at https://aycooper1-png.github.io/Game-Trial/CLAUDE.md). It says how to handle a request, which notes to read, how the code is organised, how to test and publish, and the design decisions already made. The rules live there only, so they never disagree.
 
 The game works on phones as well as on desktops. It autosaves in your browser every 20 seconds (and whenever you leave the page; a very big game, with dozens of busy planets, is packed and saved every minute). Add `?seed=123` to the address to play a specific map.
@@ -28,7 +30,7 @@ History: [what changed, round by round](docs/changelog.md).
 
 The rules for working on the game (how to handle a request, what to read, testing, publishing) are in
 [CLAUDE.md](CLAUDE.md); the rest of the notes are in [docs/](docs/). This section only keeps the links and where things
-stand. It was checked against the code on 2026-12-22.
+stand. The links were checked against the code on 2026-12-22, the handoff was rewritten on 2026-12-29.
 
 **Every link**
 
@@ -52,18 +54,38 @@ stand. It was checked against the code on 2026-12-22.
 | The original prototype this remakes (yclen's Map Factory) | https://yclen.github.io/map-factory/prototype · galaxy demo: https://yclen.github.io/map-factory/galaxy-demo/ |
 | The owner's and a friend's saved games, for tests | `tests/fixtures/`: `friend-yossi-dec13.txt` (2026-12-13, a friend's 2.3-hour game, many nations broken up), `owner-coop-dec13.txt` (2026-12-13, 2.5 h of co-op, Murder, four Moon territories; the owner was the friend, on a phone), `owner-dec06.txt` (2026-12-06, 2 h 50 min, three worlds, the freeze report), `owner-dec03.txt` (2026-12-03), `owner-lag.txt` (2026-11-29, colonies on the Moon and Aries), `friend-freeze.txt`, `friend-rockets.txt` (4,000 haulers) |
 
-**Current handoff (2026-12-21)**
+**Current handoff (2026-12-29): everything you need to continue**
 
-- Ad Infinitum 1.79 supports up to eight independent players in public or private Rivals. Co-op remains two people
-  on one realm. Save the optional host-picked 2v2 or 2v1 mode for a later Co-op update.
-- **After that:** **city zones and walls (F4)** and **smoother fronts with diverted troops (F5)**: the owner wants a
-  design and **balance tests before building** (with a test bot, F11), shown to them first.
-- **Older open items:** the nations using nukes and hydrogen bombs (questions in `docs/open-questions.md`); Grok's review
-  R01-P5–P7 (`docs/open-items.md`, `grok-bot/STATUS.md`); the tech tree page's questions.
-- **How the owner works now (2026-12-18/19):** they watch their usage, may move to the $20 Pro plan, and asked once to
-  "minimize your efforts in areas you don't need to look at" to save tokens: keep reading and testing to what a request
-  needs (the reading rule in CLAUDE.md still holds), and prefer one fresh chat per round over very long chats. They play
-  mostly on an iPhone; the game link goes at the end of a report only when the game changed.
+*If the owner gave you only this link: read this section, then [CLAUDE.md](CLAUDE.md) in full and
+[docs/open-questions.md](docs/open-questions.md). You then know the project. The section after this one says what the last
+updates did.*
+
+1. **State.** Version 2.0.4 (build v166, 25 December) is live and finished: nothing is half-built and no branch or pull
+   request waits (the branches `gpt-films` and `codex/1.79-…` are finished work). No code has changed since then. The owner has been busy with his other game, Pirate World (its own
+   repository, `aycooper1-png/Pirate-World`; Ad Infinitum only has an invitation to it inside a working university).
+2. **The owner.** Yaakov. Not a programmer; plays and writes on a phone (iPhone layout first, both ways round). He wants short
+   replies in plain words, item by item in his own numbering, an honest list of what wasn't tested, and your own choices
+   named as yours. He watches his usage: read and test what the request needs, and prefer a fresh chat for each round.
+3. **How a request goes.** Read what it touches → ask only the questions that change the result, and wait for the
+   answers → build in stages → pack with `node tools/pack.mjs` (players download the packed copies in `play/`) →
+   `node tests/check.mjs` → push to `main` (that *is* publishing; the site updates in a minute or two; for something as
+   big as 2.0 he gave the go-ahead himself first) → report, with the game's link at the end only if the game changed. The full
+   rules are in CLAUDE.md, section 0.
+4. **How to run it.** Clone the repository, `python3 -m http.server` in its folder, open `index.html`. Plain JavaScript in `js/` and
+   `game.js`; no build step, no server. Tests need Node and a Chromium: [docs/testing.md](docs/testing.md).
+5. **What could come next** (nothing is asked for right now; let the owner pick):
+   - his notes on 2.0, above all the new look of the visitors, which he hasn't judged yet;
+   - **city zones and walls (F4)**: he wants a design and balance tests shown to him before any building;
+   - **Co-op teams**, 2 against 2 or 2 against 1, picked by the host;
+   - more alien encounters, Stoneborn first, at most three in a game;
+   - what 2.0 left out: nations firing nuclear missiles at each other, Seasteading, sound for the films
+     ([docs/open-items.md](docs/open-items.md), last section);
+   - Grok's review R01, points P5 to P7 (`docs/open-items.md`, `grok-bot/STATUS.md`).
+6. **Waiting for his answer:** the questions in [docs/open-questions.md](docs/open-questions.md): the technology page's nine (three
+   are answered), the Gravity Vault, fungal medicine, and which encounter comes first.
+7. **Never tested:** a real iPhone, and two real devices playing together. Say so in every report.
+   [docs/iphone-checklist.md](docs/iphone-checklist.md) is his five-minute check.
+8. **To go back:** commit `db1ba6c` is the last version before 2.0 (1.87.2).
 
 **Where things stand (2026-12-25, 2.0.4 / build v166)**
 
